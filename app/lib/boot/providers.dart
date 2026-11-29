@@ -79,7 +79,6 @@ final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
     createStore: () async => ref.read(storeProvider),
     seedChanges: seedChanges,
     onSaveState: banner.receiveSaveState,
-    onPlanError: banner.receivePlanErrors,
     onRetry: () {
       ref.invalidate(storeProvider);
       ref.invalidate(ledgerDatabaseProvider);
