@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-11-28
+Last reconciled: 2026-11-29
 
 ## Feature overview
 
@@ -421,8 +421,7 @@ Exact and verified against `app_boot.dart`:
 5. Create the `EventBus`.
 6. Create `PersistenceProcessor(store, bus)` and call `processor.start()`.
 7. Create `Ledger(state, bus)`.
-8. Wire `ledger.onPlanError = showPlanError`.
-9. Phase → `ready(ledger, processor)`.
+8. Phase → `ready(ledger, processor)`.
 
 Any uncaught boot error lands in `failed(error)`; there is no partial-ready state. Provider
 dependency direction is `appBootProvider → appPhaseProvider → ledgerProvider →
@@ -481,24 +480,22 @@ ViewModels (transactions, accounts, budgets, plans, the entry form) still read
 `budgetsMonthChoiceProvider`, `budgetsMonthProvider`; `app/lib/ui/shell/app_shell.dart` -
 `_AppShellState`; `app/test/boot/clock_test.dart`.
 
-## `resolvePlans` + `onPlanError`
+## `resolvePlans`
 
 `resolvePlans(now)` runs `state.resolvePlans(now)` inside `mutate`; the materialized entries,
 updated plan cursors, and retired-plan changes land as one batch. Failures do not abort the
-mutation - successful occurrences still commit. After `mutate` completes, if failures are
-non-empty, `onPlanError?.call(failures)` runs. `PlanFailure` carries `planID`, `occurrence`, and
-`error` (an entry-validation failure, distinct from a plan silently reaching its `endDate`).
+mutation - successful occurrences still commit and failures are dropped, to be retried on a later
+sweep. Nothing in `Ledger` reports them; the Plans list derives its notices from
+`LedgerState.blockedPlans` (`recurring-plans-and-accounting.md`). Sweeps run at boot, on resume, on Add
+entry with Repeat, on Edit plan save, and on the plans notice Restore action. Restoring from the
+Settings recycle bin does not sweep; missed entries are added at the next sweep.
 
 ## Banners
 
 `StatusBanner` is bottom-anchored inside a `SafeArea` with a 16 dp minimum bottom inset. It shows
-only `bannerStateProvider.message`, in a single banner slot, which is `planError ?? saveStateMessage`
-with plan error taking precedence. Save-state messages come from the store's error handler
+only `bannerStateProvider.message`, which is the save state only. Save-state messages come from the store's error handler
 (`persistence.md` §1): `retrying` → "Couldn't save changes, retrying"; `failedWillRetry` →
-"Couldn't save changes, will retry shortly"; `clear` → no banner. Plan-error message is
-count-aware over distinct plan IDs ("A recurring plan couldn't add its entry" / "N recurring plans
-couldn't add their entries"), auto-dismisses after 4 seconds, and a re-fire cancels the prior
-dismissal timer. Source: `app/lib/ui/shell/status_banner.dart`, `app/lib/boot/banner_state.dart`.
+"Couldn't save changes, will retry shortly"; `clear` → no banner. Source: `app/lib/ui/shell/status_banner.dart`, `app/lib/boot/banner_state.dart`.
 
 ## Seeding contract
 

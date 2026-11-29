@@ -1,6 +1,6 @@
 # Accounts UI
 
-Last reconciled: 7d891059
+Last reconciled: 2026-11-29
 
 ## Feature overview
 
@@ -60,8 +60,23 @@ Edit plan opens the AppSheet form in `app/lib/ui/plans/plan_form/plan_form.dart`
 `showDestructiveConfirmation` with the title "Delete the <name> plan?" and the body "Entries it already
 added stay in History.", then deletes only the plan. On open and desktop, the list uses
 `OpenSplitLayout` (3:2) only when `plansWideComposition` is true, which means no sheet and no selection.
-The secondary column is empty and reserved for #323, and no floating action is shown. The needs-attention
-notice is out of scope (issue 593).
+The secondary column is empty and reserved for #323, and no floating action is shown.
+
+Needs-attention notices: above the "Next up" tray the list shows one `NoticeCard` per blocked plan
+(`LedgerState.blockedPlans`, see `recurring-plans-and-accounting.md`). `planAttentionNotices`
+(`plan_attention.dart`) maps each blocked plan to a title ("<name> missed <date>", with "and N more
+dates" when several are due), a reason and actions, ordered by first missed date, then name, then id;
+`plans_list_view.dart` renders them. Actions follow the cause: a category in the bin offers
+"Restore <name>" with "Change category"; an unavailable or kind-mismatched category offers "Change
+category"; an account or pocket in the bin offers "Restore <name>"; a zero amount or a permanently
+deleted account offers "Delete plan". A blocked plan's row caption is "<frequency> / Needs attention".
+
+`PlanListNotifier.runAttentionAction` re-reads the blocked plan, then restores the category or holder
+and sweeps with `ledger.resolvePlans`. Change category and Delete plan emit list steps, which
+`PlansFlow` consumes through `ref.listenManual`: Change category opens the Edit plan sheet, and Delete
+plan uses the same confirmation as the detail path and clears the selection only when that plan's
+detail is shown. Edit plan has a Category row after Account for income and expense plans (the picker is
+filtered to the plan kind; transfers hide the row), and saving runs `resolvePlans`.
 
 ## Key files
 
