@@ -46,6 +46,10 @@ final _cutDateFormat = DateFormat('d MMMM');
 const _cutDatePrefix = 'Closes ';
 const _owingCardName = 'Amex Card';
 const _octoberCaption = 'October so far';
+const _octoberRange = 'Nov 2025 - Oct 2026';
+const _spendingMonthCount = 12;
+const _septemberSlot = 10;
+final _lastSpendingSlot = _spendingMonthCount - 1;
 
 String _daysLabel(int days) => days == 1 ? '1 day' : '$days days';
 
@@ -270,6 +274,81 @@ void main() {
 
         expect(top.caption, _octoberCaption);
         expect(top.rows, isNotEmpty);
+      },
+    );
+  });
+
+  group('Spending over time', () {
+    test('the seed ledger fills twelve months ending in October', () async {
+      final state = LedgerState();
+      buildSeed(state, today: fixtureToday);
+
+      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+
+      expect(spending.rangeTitle, _octoberRange);
+      expect(spending.months, hasLength(_spendingMonthCount));
+      expect(spending.months.last.semanticLabel, 'October 2026');
+      expect(spending.months.last.value, 167.40);
+      expect(spending.isEmpty, isFalse);
+    });
+
+    test('an expense on 30 September lands in the September slot', () async {
+      final state = emptyState();
+      state.addEntry(
+        entry(1, '-25.00', DateTime.utc(2026, 9, 30), categoryID: groceriesID),
+      );
+
+      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+
+      expect(spending.months[_septemberSlot].semanticLabel, 'September 2026');
+      expect(spending.months[_septemberSlot].value, 25.0);
+      expect(spending.months[_lastSpendingSlot].value, 0.0);
+    });
+
+    test('a ledger with no entries is empty but keeps the range', () async {
+      final spending = (await _settled(Ledger(state: emptyState())))
+          .spendingOverTime!;
+
+      expect(spending.isEmpty, isTrue);
+      expect(spending.rangeTitle, _octoberRange);
+    });
+
+    test('a month with only income is empty but keeps the range', () async {
+      final state = emptyState();
+      state.addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
+
+      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+
+      expect(spending.isEmpty, isTrue);
+      expect(spending.rangeTitle, _octoberRange);
+    });
+
+    test('stays null while the analysis computes', () async {
+      final pending = Completer<List<AnalysisItem>>();
+      final container = overviewContainer(
+        Ledger(state: defaultState()),
+        runner: (_) => pending.future,
+      );
+      container.listen(overviewViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+
+      expect(_viewState(container).spendingOverTime, isNull);
+    });
+
+    test(
+      'reads the month of today even when the Budgets month changes',
+      () async {
+        final ledger = Ledger(state: defaultState());
+        final container = overviewContainer(ledger);
+        container.listen(overviewViewModelProvider, (_, _) {});
+        container.listen(budgetsMonthChoiceProvider, (_, _) {});
+        container.read(budgetsMonthChoiceProvider.notifier).state =
+            DateTime.utc(2026, 3);
+        await settleAnalysis(container, ledger);
+
+        final spending = _viewState(container).spendingOverTime!;
+
+        expect(spending.rangeTitle, _octoberRange);
       },
     );
   });

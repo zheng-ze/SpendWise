@@ -81,6 +81,45 @@ void main() {
     expect(viewState.topCategories, isNotNull);
   });
 
+  test('a failed month spread read is flagged and Retry recomputes', () async {
+    final ledger = Ledger(state: defaultState());
+    var failing = true;
+    final container = overviewContainer(
+      ledger,
+      runner: (state) =>
+          failing ? Future.error(StateError('boom')) : syncComputeRunner(state),
+    );
+    container.listen(overviewViewModelProvider, (_, _) {});
+    await pumpEventQueue();
+    final failed = container.read(overviewViewModelProvider).requireValue;
+    expect(failed.spendingOverTimeFailed, isTrue);
+    expect(failed.spendingOverTime, isNull);
+
+    failing = false;
+    container.read(overviewViewModelProvider.notifier).retryReads();
+    await settleAnalysis(container, ledger);
+
+    final viewState = container.read(overviewViewModelProvider).requireValue;
+    expect(viewState.spendingOverTimeFailed, isFalse);
+    expect(viewState.spendingOverTime, isNotNull);
+  });
+
+  test('Spending over time rolls over to the new month with the day', () async {
+    var now = DateTime.utc(2026, 10, 31);
+    final ledger = Ledger(state: defaultState());
+    final container = overviewContainer(ledger, clock: () => now);
+    container.listen(overviewViewModelProvider, (_, _) {});
+    await settleAnalysis(container, ledger);
+
+    now = DateTime.utc(2026, 11, 1);
+    container.invalidate(todayProvider);
+    await settleAnalysis(container, ledger);
+
+    final viewState = container.read(overviewViewModelProvider).requireValue;
+    expect(viewState.spendingOverTime!.rangeTitle, 'Dec 2025 - Nov 2026');
+    expect(viewState.spendingOverTimeFailed, isFalse);
+  });
+
   test('This month rolls over to the new month with the day', () async {
     var now = DateTime.utc(2026, 10, 31);
     final ledger = Ledger(state: defaultState());
