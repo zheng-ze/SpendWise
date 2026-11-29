@@ -22,8 +22,8 @@ class MonthBarChart extends StatelessWidget {
   const MonthBarChart({
     super.key,
     required this.columns,
-    required this.selectedIndex,
-    required this.onSelect,
+    this.selectedIndex,
+    this.onSelect,
     this.limit,
     this.maxValue,
     this.barsHeight = _defaultBarsHeight,
@@ -31,7 +31,7 @@ class MonthBarChart extends StatelessWidget {
 
   final List<MonthBarColumn> columns;
   final int? selectedIndex;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int>? onSelect;
   final double? limit;
   final double? maxValue;
   final double barsHeight;
@@ -82,7 +82,7 @@ class _MonthAxis extends StatelessWidget {
 
   final List<MonthBarColumn> columns;
   final int? selectedIndex;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,7 @@ class _AxisCell extends StatelessWidget {
   final MonthBarColumn column;
   final int index;
   final bool selected;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int>? onSelect;
 
   static const _height = 28.0;
   static const _labelTopPadding = 4.0;
@@ -134,16 +134,24 @@ class _AxisCell extends StatelessWidget {
       padding: const EdgeInsets.only(top: _labelTopPadding),
       child: Align(alignment: Alignment.topCenter, child: label),
     );
-    final surface = InkWell(
-      onTap: () => onSelect(index),
-      child: SizedBox(height: _height, child: aligned),
-    );
+    final sized = SizedBox(height: _height, child: aligned);
+    final select = onSelect;
+    if (select == null) {
+      return Expanded(
+        child: Semantics(
+          label: column.semanticLabel,
+          excludeSemantics: true,
+          child: sized,
+        ),
+      );
+    }
+    final surface = InkWell(onTap: () => select(index), child: sized);
     final cell = Semantics(
       button: true,
       selected: selected,
       label: column.semanticLabel,
       excludeSemantics: true,
-      onTap: () => onSelect(index),
+      onTap: () => select(index),
       child: surface,
     );
     return Expanded(child: cell);
