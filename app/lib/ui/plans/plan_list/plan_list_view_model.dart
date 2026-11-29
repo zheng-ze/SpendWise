@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
+import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
+
+// MARK: - Constants
+const _needsAttentionLabel = 'Needs attention';
 
 // MARK: - Helpers
 
@@ -32,11 +37,18 @@ List<RecurringPlan> sortedPlans(List<RecurringPlan> plans, DateTime now) {
 
 String planCountLabel(int count) => count == 1 ? '1 plan' : '$count plans';
 
-PlanRowView _planRow(RecurringPlan plan, LedgerState state, DateTime today) {
+PlanRowView _planRow(
+  RecurringPlan plan,
+  LedgerState state,
+  DateTime today,
+  Set<String> blockedIDs,
+) {
   final template = plan.template;
   final next = plan.nextOccurrence(onOrAfter: today);
   final kind = planAmountKind(template);
-  final account = planAccountName(state, template.sourceID);
+  final place = blockedIDs.contains(plan.id)
+      ? _needsAttentionLabel
+      : planAccountName(state, template.sourceID);
   final nextDate = next == null
       ? null
       : (day: '${next.day}', month: formatMonthShort(next));
@@ -44,7 +56,7 @@ PlanRowView _planRow(RecurringPlan plan, LedgerState state, DateTime today) {
     id: plan.id,
     name: template.name,
     nextDate: nextDate,
-    caption: '${addFrequencyLabels[plan.frequency]} / $account',
+    caption: '${addFrequencyLabels[plan.frequency]} / $place',
     amount: formatSignedMoney(template.amount, kind: kind, symbol: false),
     kind: kind,
   );
@@ -69,22 +81,59 @@ class PlanRowView {
   final AmountKind kind;
 }
 
+// MARK: - Steps
+sealed class PlanListStep {}
+
+class PlanAttentionEditRequested extends PlanListStep {
+  PlanAttentionEditRequested(this.planID);
+
+  final String planID;
+}
+
+class PlanAttentionDeleteRequested extends PlanListStep {
+  PlanAttentionDeleteRequested(this.planID);
+
+  final String planID;
+}
+
 // MARK: - PlanListViewState
-class PlanListViewState {
-  const PlanListViewState({required this.rows, required this.countLabel});
+class PlanListViewState implements HasStep<PlanListViewState, PlanListStep> {
+  const PlanListViewState({
+    required this.rows,
+    required this.countLabel,
+    this.notices = const [],
+    this.step,
+  });
 
   final List<PlanRowView> rows;
   final String countLabel;
+  final List<PlanAttentionNotice> notices;
+  @override
+  final PlanListStep? step;
+
+  @override
+  PlanListViewState withStep(PlanListStep? Function() step) =>
+      PlanListViewState(
+        rows: rows,
+        countLabel: countLabel,
+        notices: notices,
+        step: step(),
+      );
 }
 
 // MARK: - PlanListViewModel
 abstract class PlanListViewModel {
   void selectPlan(String id);
+  void runAttentionAction(String planID, PlanAttentionAction action);
+  void deletePlan(String planID);
+  void clearStep();
 }
 
 // MARK: - PlanListNotifier
 class PlanListNotifier extends AsyncNotifier<PlanListViewState>
-    with LedgerBackedNotifier<PlanListViewState>
+    with
+        LedgerBackedNotifier<PlanListViewState>,
+        StepEmitting<PlanListViewState, PlanListStep>
     implements PlanListViewModel {
   @override
   PlanListViewState build() {
@@ -101,15 +150,71 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
   PlanListViewState _viewState(DateTime today) {
     final ledgerState = ledger.state;
     final plans = sortedPlans(ledgerState.plans.values.toList(), today);
+    final blocked = ledgerState.blockedPlans(today: today);
+    final blockedIDs = {for (final item in blocked) item.planID};
     return PlanListViewState(
-      rows: [for (final plan in plans) _planRow(plan, ledgerState, today)],
+      rows: [
+        for (final plan in plans)
+          _planRow(plan, ledgerState, today, blockedIDs),
+      ],
       countLabel: planCountLabel(plans.length),
+      notices: planAttentionNotices(ledgerState, blocked),
+      step: state.value?.step,
     );
   }
 
   @override
   void selectPlan(String id) =>
       ref.read(selectedPlanProvider.notifier).select(id);
+
+  @override
+  void runAttentionAction(String planID, PlanAttentionAction action) {
+    final today = ref.read(todayProvider);
+    final blocked = ledger.state
+        .blockedPlans(today: today)
+        .where((item) => item.planID == planID)
+        .firstOrNull;
+    if (blocked == null) return;
+
+    switch (action) {
+      case PlanAttentionAction.restore:
+        _restoreAndSweep(blocked, today);
+      case PlanAttentionAction.changeCategory:
+        emitStep(PlanAttentionEditRequested(planID));
+      case PlanAttentionAction.deletePlan:
+        emitStep(PlanAttentionDeleteRequested(planID));
+    }
+  }
+
+  void _restoreAndSweep(BlockedPlan blocked, DateTime today) {
+    final restoreID = blocked.restoreID;
+    if (restoreID == null) return;
+
+    switch (blocked.cause) {
+      case PlanBlockCause.categoryInBin:
+        ledger.restoreCategory(restoreID);
+      case PlanBlockCause.holderInBin:
+        _restoreHolder(restoreID);
+      case PlanBlockCause.zeroAmount ||
+          PlanBlockCause.categoryUnavailable ||
+          PlanBlockCause.categoryKindMismatch ||
+          PlanBlockCause.holderUnavailable:
+        return;
+    }
+    ledger.resolvePlans(today);
+  }
+
+  void _restoreHolder(String restoreID) {
+    final holder = ledger.state.moneySources[restoreID];
+    if (holder?.asAccount != null) {
+      ledger.restoreAccount(restoreID);
+      return;
+    }
+    ledger.restorePocket(restoreID);
+  }
+
+  @override
+  void deletePlan(String planID) => ledger.deletePlan(planID);
 }
 
 // MARK: - Constants
