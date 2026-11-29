@@ -18,6 +18,8 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
+import 'package:spendwise/ui/overview/overview_notices.dart';
+import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
@@ -188,6 +190,8 @@ class OverviewBudgetRequested extends OverviewStep {
 
 class OverviewEditOverviewRequested extends OverviewStep {}
 
+class OverviewPlansRequested extends OverviewStep {}
+
 class OverviewEntryRequested extends OverviewStep {
   OverviewEntryRequested(this.entryId);
 
@@ -203,6 +207,7 @@ abstract class OverviewViewModel {
   void requestEditOverview();
   void openEntry(String id);
   void openBudget(String budgetID);
+  void runNoticeAction(OverviewNoticeAction action);
   void clearStep();
 }
 
@@ -346,6 +351,22 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
         false;
     if (!exists) return;
     emitStep(OverviewBudgetRequested(budgetID));
+  }
+
+  @override
+  void runNoticeAction(OverviewNoticeAction action) {
+    switch (action) {
+      case OverviewNoticeAction.reviewPlans:
+        emitStep(OverviewPlansRequested());
+      case OverviewNoticeAction.dismissPlans:
+        _dismissBlockedPlans();
+    }
+  }
+
+  void _dismissBlockedPlans() {
+    final blocked = ledger.state.blockedPlans(today: ref.read(todayProvider));
+    final keys = blocked.map(planNoticeKey);
+    ref.read(planNoticeDismissalsProvider.notifier).dismiss(keys);
   }
 }
 

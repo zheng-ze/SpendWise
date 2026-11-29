@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
+import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -33,6 +34,9 @@ class _FakeOverviewViewModel implements OverviewViewModel {
 
   @override
   void retryReads() {}
+
+  @override
+  void runNoticeAction(OverviewNoticeAction action) {}
 }
 
 final _day = DateTime.utc(2026, 5, 20);

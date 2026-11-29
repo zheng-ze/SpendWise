@@ -5,6 +5,7 @@ import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
+import 'package:spendwise/ui/overview/overview_notice_slot.dart';
 import 'package:spendwise/ui/overview/overview_slot_grid.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
@@ -67,6 +68,7 @@ class _OverviewBody extends StatelessWidget {
                 day: viewState.day,
                 onEditOverview: viewModel.requestEditOverview,
               ),
+              OverviewNoticeSlot(viewModel: viewModel),
               OverviewSlotGrid(
                 layoutMode: layoutMode,
                 presentation: presentation,
