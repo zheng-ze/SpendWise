@@ -330,13 +330,17 @@ void main() {
     );
     final feb20 = DateTime.utc(2026, 2, 20);
 
-    RecurringPlan categorized(String name, {String? sourceID}) {
+    RecurringPlan categorized(
+      String name, {
+      String? sourceID,
+      String? categoryID,
+    }) {
       return RecurringPlan(
         template: EntryTemplate(
           amount: dec('-10'),
           name: name,
           sourceID: sourceID ?? source.id,
-          categoryID: category.id,
+          categoryID: categoryID ?? category.id,
         ),
         frequency: RecurrenceFrequency.monthly,
         anchor: DateTime.utc(2026, 2, 15),
@@ -412,6 +416,44 @@ void main() {
         ledger.state.moneySources[pocket.id]!.lifecycle,
         LifecycleState.active,
       );
+      expect(ledger.state.entries, hasLength(1));
+      expect(read(container).notices, isEmpty);
+    });
+
+    test('restoring a child under a binned parent restores the parent', () {
+      final parent = TransactionCategory(
+        id: 'c0000000-0000-0000-0000-000000000002',
+        name: 'Housing',
+        kind: CategoryKind.expense,
+        colorHex: '#888888',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      );
+      final child = TransactionCategory(
+        id: 'c0000000-0000-0000-0000-000000000003',
+        name: 'Utilities',
+        kind: CategoryKind.expense,
+        colorHex: '#888888',
+        includeInAnalysis: true,
+        parentID: parent.id,
+        symbol: 'tag',
+      );
+      final rent = categorized('Rent plan', categoryID: child.id);
+      final ledger = seededLedger([]);
+      ledger.addCategory(parent);
+      ledger.addCategory(child);
+      ledger.addPlan(rent);
+      ledger.deleteCategory(child.id);
+      ledger.deleteCategory(parent.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.restore);
+
+      final categories = ledger.state.categories;
+      expect(categories[parent.id]!.lifecycle, LifecycleState.active);
+      expect(categories[child.id]!.lifecycle, LifecycleState.active);
       expect(ledger.state.entries, hasLength(1));
       expect(read(container).notices, isEmpty);
     });

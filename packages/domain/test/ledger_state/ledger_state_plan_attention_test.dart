@@ -84,6 +84,29 @@ void main() {
     ),
   };
 
+  MoneySource accountSource(
+    LifecycleState lifecycle, {
+    Set<String> subPocketIDs = const {},
+  }) => AccountSource(
+    Account(
+      id: accountID,
+      name: 'Checking',
+      type: AccountType.cash,
+      subPocketIDs: subPocketIDs,
+      lifecycle: lifecycle,
+    ),
+  );
+
+  MoneySource pocketSource(LifecycleState lifecycle) => PocketSource(
+    SubPocket(id: pocketID, name: 'Bills', lifecycle: lifecycle),
+  );
+
+  Map<String, TransactionCategory> categoriesWith(
+    String id,
+    CategoryKind kind,
+    LifecycleState lifecycle,
+  ) => {id: category(id, kind: kind, lifecycle: lifecycle)};
+
   LedgerState rawState({
     Map<String, MoneySource>? moneySources,
     Map<String, TransactionCategory>? categories,
@@ -110,6 +133,11 @@ void main() {
 
   Entry recorded(DateTime date, {String? forPlanID}) =>
       template().makeEntry(forPlanID ?? planID, date);
+
+  Map<String, Entry> entriesOn(List<DateTime> dates, {String? forPlanID}) {
+    final made = [for (final d in dates) recorded(d, forPlanID: forPlanID)];
+    return {for (final e in made) e.id: e};
+  }
 
   BlockedPlan blocked({
     required PlanBlockCause cause,
@@ -142,27 +170,20 @@ void main() {
     });
 
     test('dates already recorded as entries', () {
-      final state = rawState(
-        entries: {
-          for (final d in [feb15, mar15]) recorded(d).id: recorded(d),
-        },
-      );
+      final state = rawState(entries: entriesOn([feb15, mar15]));
 
       expect(state.blockedPlans(today: mar15), isEmpty);
     });
 
     test('a date recorded in binned entries', () {
-      final state = rawState(
-        binnedEntries: {recorded(feb15).id: recorded(feb15)},
-      );
+      final state = rawState(binnedEntries: entriesOn([feb15]));
 
       expect(state.blockedPlans(today: feb20), isEmpty);
     });
 
     test('dates after the end date are ignored', () {
-      final state = rawState(
-        storedPlan: plan(endDate: DateTime.utc(2026, 2, 1)),
-      );
+      final ended = plan(endDate: DateTime.utc(2026, 2, 1));
+      final state = rawState(storedPlan: ended);
 
       expect(state.blockedPlans(today: apr20), isEmpty);
     });
@@ -216,14 +237,11 @@ void main() {
 
     test('as the transfer destination restores the pocket', () {
       final state = seeded();
-      state.addPlan(
-        plan(
-          entryTemplate: template(
-            amount: Decimal.fromInt(25),
-            destinationID: pocketID,
-          ),
-        ),
+      final transferTemplate = template(
+        amount: Decimal.fromInt(25),
+        destinationID: pocketID,
       );
+      state.addPlan(plan(entryTemplate: transferTemplate));
       state.deletePocket(pocketID);
 
       expect(state.blockedPlans(today: feb20), [
@@ -236,27 +254,15 @@ void main() {
     });
 
     test('with an archived owning account restores the account', () {
-      final state = rawState(
-        moneySources: {
-          accountID: AccountSource(
-            Account(
-              id: accountID,
-              name: 'Checking',
-              type: AccountType.cash,
-              subPocketIDs: {pocketID},
-              lifecycle: LifecycleState.archived,
-            ),
-          ),
-          pocketID: PocketSource(
-            SubPocket(
-              id: pocketID,
-              name: 'Bills',
-              lifecycle: LifecycleState.archived,
-            ),
-          ),
-        },
-        storedPlan: plan(entryTemplate: template(sourceID: pocketID)),
-      );
+      final sources = {
+        accountID: accountSource(
+          LifecycleState.archived,
+          subPocketIDs: {pocketID},
+        ),
+        pocketID: pocketSource(LifecycleState.archived),
+      };
+      final pocketPlan = plan(entryTemplate: template(sourceID: pocketID));
+      final state = rawState(moneySources: sources, storedPlan: pocketPlan);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -268,18 +274,8 @@ void main() {
     });
 
     test('an archived account without an owner restores itself', () {
-      final state = rawState(
-        moneySources: {
-          accountID: AccountSource(
-            Account(
-              id: accountID,
-              name: 'Checking',
-              type: AccountType.cash,
-              lifecycle: LifecycleState.archived,
-            ),
-          ),
-        },
-      );
+      final sources = {accountID: accountSource(LifecycleState.archived)};
+      final state = rawState(moneySources: sources);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -293,14 +289,12 @@ void main() {
 
   group('causes production cannot produce today', () {
     test('a purged category is unavailable', () {
-      final state = rawState(
-        categories: {
-          expenseCategoryID: category(
-            expenseCategoryID,
-            lifecycle: LifecycleState.referenceOnly,
-          ),
-        },
+      final categories = categoriesWith(
+        expenseCategoryID,
+        CategoryKind.expense,
+        LifecycleState.referenceOnly,
       );
+      final state = rawState(categories: categories);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -322,15 +316,15 @@ void main() {
     });
 
     test('a category of the wrong kind is a mismatch', () {
-      final state = rawState(
-        categories: {
-          incomeCategoryID: category(
-            incomeCategoryID,
-            kind: CategoryKind.income,
-          ),
-        },
-        storedPlan: plan(entryTemplate: template(categoryID: incomeCategoryID)),
+      final categories = categoriesWith(
+        incomeCategoryID,
+        CategoryKind.income,
+        LifecycleState.active,
       );
+      final incomePlan = plan(
+        entryTemplate: template(categoryID: incomeCategoryID),
+      );
+      final state = rawState(categories: categories, storedPlan: incomePlan);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -341,18 +335,8 @@ void main() {
     });
 
     test('a purged holder is unavailable', () {
-      final state = rawState(
-        moneySources: {
-          accountID: AccountSource(
-            Account(
-              id: accountID,
-              name: 'Checking',
-              type: AccountType.cash,
-              lifecycle: LifecycleState.referenceOnly,
-            ),
-          ),
-        },
-      );
+      final sources = {accountID: accountSource(LifecycleState.referenceOnly)};
+      final state = rawState(moneySources: sources);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -374,9 +358,8 @@ void main() {
     });
 
     test('a zero amount has no reference', () {
-      final state = rawState(
-        storedPlan: plan(entryTemplate: template(amount: Decimal.zero)),
-      );
+      final zeroPlan = plan(entryTemplate: template(amount: Decimal.zero));
+      final state = rawState(storedPlan: zeroPlan);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(cause: PlanBlockCause.zeroAmount),
@@ -412,11 +395,7 @@ void main() {
     });
 
     test('counts only unrecorded dates when other dates are recorded', () {
-      final state = binnedCategoryState(
-        entries: {
-          for (final d in [feb15, apr15]) recorded(d).id: recorded(d),
-        },
-      );
+      final state = binnedCategoryState(entries: entriesOn([feb15, apr15]));
 
       expect(state.blockedPlans(today: apr20), [
         blocked(
@@ -443,14 +422,10 @@ void main() {
 
   group('today', () {
     test('is normalized to its calendar day, matching ids with letters', () {
+      final entries = entriesOn([feb15], forPlanID: lettersPlanID);
       final state = rawState(
         storedPlan: plan(id: lettersPlanID),
-        entries: {
-          recorded(feb15, forPlanID: lettersPlanID).id: recorded(
-            feb15,
-            forPlanID: lettersPlanID,
-          ),
-        },
+        entries: entries,
       );
 
       final result = state.blockedPlans(today: DateTime(2026, 3, 15, 0, 30));
@@ -480,19 +455,11 @@ void main() {
     test('groups the same earliest date and count per plan', () {
       final state = seeded();
       state.addCategory(category(parentCategoryID));
+      final pocketTemplate = template(sourceID: pocketID);
+      final parentTemplate = template(categoryID: parentCategoryID);
       state.addPlan(plan(id: uuid(11)));
-      state.addPlan(
-        plan(
-          id: uuid(12),
-          entryTemplate: template(sourceID: pocketID),
-        ),
-      );
-      state.addPlan(
-        plan(
-          id: uuid(13),
-          entryTemplate: template(categoryID: parentCategoryID),
-        ),
-      );
+      state.addPlan(plan(id: uuid(12), entryTemplate: pocketTemplate));
+      state.addPlan(plan(id: uuid(13), entryTemplate: parentTemplate));
       state.resolvePlans(feb20);
       state.updatePlan(plan(id: uuid(11)));
       state.deleteCategory(expenseCategoryID);
