@@ -537,10 +537,10 @@ under the confirmation helper.
   optional title and optional retry; `ErrorSection`, the Overview rows, Trends and the category detail
   use it.
 - **Selection** - `SegmentedControl` and the selectable charts report choices through
-  callbacks; the caller supplies the selected value/index on rebuild. `MonthBarChart` (baseline, `MonthBars` and the month axis cells, used by `TrendsChart` and
-  `BudgetDetailChart`) and `DonutChart` use `selectedMark` fill with no selection stroke. Gap and blank
+  callbacks; the caller supplies the selected value/index on rebuild. `MonthBarChart` (baseline, `MonthBars` and the month axis cells, used by `TrendsChart`,
+  `BudgetDetailChart` and the Overview Spending over time card) and `DonutChart` use `selectedMark` fill with no selection stroke. Gap and blank
   months draw no bar, selected or not, and incomplete months draw like any value month. Tapping an axis
-  cell selects its month even when it has no bar. `MonthBarChart` optionally draws a dashed limit line,
+  cell selects its month even when it has no bar. Omitting `onSelect` (and `selectedIndex`) makes `MonthBarChart` static: its axis cells take no tap, draw no selection and carry plain label semantics, as the Overview Spending over time card uses it (`app/lib/ui/common/charts/month_bar_chart.dart`). `MonthBarChart` optionally draws a dashed limit line,
   the only difference between the budget chart and the Trends chart. (`app/lib/ui/common/inputs/segmented_control.dart`,
   `app/lib/ui/common/charts/month_bar_chart.dart`, `app/lib/ui/common/charts/month_bars.dart`, `app/lib/ui/common/charts/donut_chart.dart`)
 - **CategoryMap** (`app/lib/ui/common/charts/category_map.dart`) uses pure squarified

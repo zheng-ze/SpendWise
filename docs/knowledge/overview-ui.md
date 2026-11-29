@@ -26,12 +26,12 @@ two-column card takes the adjacent column pair that wastes the least space under
 then the lower top, then the leftmost pair. With one column every card stacks in stored order. With
 two columns each spanning card takes both columns. Only kinds whose builder returns a widget take
 part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Budget watch,
-Insights and Week so far. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
+Insights, Spending over time and Week so far. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
 mapping, an exhaustive switch with no default. Each `OverviewCard` carries a `title`, a `subtitle`
 and the `build` function that creates the widget; `OverviewSlotBuilder` returns a nullable `Widget`.
-Nine kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
-`comingUp`, `budgetWatch`, `insights` and `weekSoFar`. The other three (`accountBalances`,
-`spendingOverTime` and `savingsPocket`) map to null and render nothing, with no placeholder. A card
+Ten kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
+`comingUp`, `budgetWatch`, `insights`, `spendingOverTime` and `weekSoFar`. The other two
+(`accountBalances` and `savingsPocket`) map to null and render nothing, with no placeholder. A card
 ticket adds a kind by replacing its null arm. `overviewSlotFor` is a thin wrapper over
 `overviewCardFor` that returns the built widget or null, and `overviewCardKinds` lists the kinds that
 have a card in enum declaration order as the Edit Overview catalogue.
@@ -42,7 +42,7 @@ kind, either because it is empty or because it holds only kinds without a card,
 that list. A stored list with at least one card kind passes through unchanged, kinds without a card
 included, and is never replaced even if its cards render nothing. The stored value is not rewritten
 when the screen renders; it changes only when the user taps Done in Edit Overview. A user who has
-ever saved a display setting keeps the stored list, so the Card statement, Budget watch, Insights and Week so far
+ever saved a display setting keeps the stored list, so the Card statement, Budget watch, Insights, Spending over time and Week so far
 defaults reach only installs that have never saved one.
 
 The header carries an 'Edit Overview' action that opens the Edit Overview sheet, described in its own
@@ -60,7 +60,7 @@ totals.
   and `netKind`). `OverviewViewState.budgetWatch` holds the Budget watch rows (`BudgetListCard`) and
   `budgetWatchFailed` flags a failed read. It also carries `insights` (`OverviewInsights?`),
   `insightsFailed`, `insightsSettledEmpty`, `weekSoFar` (`OverviewWeekSoFar?`) and `weekSoFarFailed`. It
-  also carries `topCategories` (`OverviewTopCategories?`) and `topCategoriesFailed`. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
+  also carries `topCategories` (`OverviewTopCategories?`) and `topCategoriesFailed`. It also carries `spendingOverTime` (`OverviewSpendingOverTime?`) and `spendingOverTimeFailed`. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
   and null renders the skeleton. The view state carries an
   `OverviewStep` (`HasStep`/`StepEmitting`); `requestHistory` emits `OverviewHistoryRequested`,
   `requestBudgets` emits `OverviewBudgetsRequested`, `requestTrends` emits `OverviewTrendsRequested`,
@@ -93,7 +93,7 @@ totals.
   over it), `overviewCardKinds` (the editor catalogue) and `overviewWidgetsOrDefault` (the seeding
   rule). `thisMonth` maps to `ThisMonthTray`, `cardStatement` maps to `CardStatementTray`, `budgetWatch` maps to `BudgetWatchTray`,
   `insights` maps to `InsightsTray`, `weekSoFar` maps to `WeekSoFarTray` and `topCategories` maps to
-  `TopCategoriesTray`. `OverviewSlotBuilder` is
+  `TopCategoriesTray`, and `spendingOverTime` maps to `SpendingOverTimeTray`. `OverviewSlotBuilder` is
   nullable: the `insights` builder returns null while `OverviewViewState.insightsSettledEmpty` is
   true.
 - `app/lib/ui/overview/overview_card_statement_mapping.dart` - the pure mapping `overviewCardStatements`
@@ -122,6 +122,14 @@ totals.
   failed, skeleton and content states), `TopCategoriesContent` (caption, rows or the empty copy, and
   the 'Open Trends' link), `TopCategoriesRows`, `OverviewTopCategoryRowView` and `TopCategoryBar`.
   The bar colour comes from `CategoryPalette.resolve` with the stored `chartColours`.
+- `app/lib/ui/overview/overview_spending_over_time_mapping.dart` - the pure mapping
+  `overviewSpendingOverTime` from a `MonthSpread` to `OverviewSpendingOverTime` (`rangeTitle`, `months`
+  and `isEmpty`). Each `OverviewSpendingMonth` holds `label` (the month initial), `semanticLabel` (the
+  full month and year) and `value`, the total converted to a `double` only at this presentation boundary.
+- `app/lib/ui/overview/overview_spending_over_time_section.dart` - `SpendingOverTimeTray` (the card, with
+  the failed, skeleton and content states), `SpendingOverTimeContent` (the empty copy or the chart, and the
+  'Open Trends' link) and `SpendingOverTimeChart`, a `MonthBarChart` built without `onSelect`, so its bars
+  take no tap and no selection.
 - `app/lib/ui/overview/overview_budget_watch_section.dart` - `BudgetWatchTray` (the card, with the
   failed, skeleton, empty and rows states), `BudgetWatchEmpty` and `BudgetWatchRows`, which renders each
   row with `BudgetCard`.
@@ -171,8 +179,8 @@ totals.
   account lines, symbols and amount kinds for entries and projected plan occurrences.
 - `app/test/ui/overview/` - view model tests, the `overview_screen_test.dart` button-to-step tests
   (320x760), `overview_grid_placement_test.dart`, `overview_slots_test.dart` (card kinds and the
-  seeding rule and the nullable slot), `overview_content_test.dart` (the This month, Budget watch, Top categories and Card statement
-  reads), `overview_top_categories_mapping_test.dart` (the pure Top categories mapping), `overview_insights_mapping_test.dart` (the pure mapping),
+  seeding rule and the nullable slot), `overview_content_test.dart` (the This month, Budget watch, Top categories, Card statement and Spending over time
+  reads), `overview_top_categories_mapping_test.dart` (the pure Top categories mapping), `overview_spending_over_time_mapping_test.dart` (the pure Spending over time mapping), `overview_insights_mapping_test.dart` (the pure mapping),
   `overview_insights_content_test.dart` (the Insights and Week so far reads),
   `overview_edit_draft_test.dart` (the draft), `overview_edit_sheet_test.dart` (the
   sheet's two widget cases) and the shared fixture.
@@ -214,7 +222,7 @@ The draft rules:
 - `canApply` is true while at least one kind is shown. A saved list without a card kind would
   render as the defaults, so Done is disabled instead of saving it. The last shown card may still be
   dragged into Hidden.
-- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the eight-kind
+- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the nine-kind
   default, with no confirmation. It replaces the whole list, so stored kinds without a card are
   dropped.
 
@@ -287,6 +295,13 @@ null, which renders a skeleton, until the read is current for the Ledger revisio
 `topCategoriesFailed`, and the tray renders 'Couldn't load your top categories' and a filled Retry
 that calls `OverviewNotifier.retryReads`, the same path as the other Retry buttons. The month comes
 from `todayProvider`, so the card never follows the month chosen on another screen.
+`OverviewNotifier.build` also calls `AnalysisQueries.readMonthSpread` with `endMonth` the month start of
+today and `kind` `CategoryKind.expense`. The read always holds twelve months ending in that month
+(`app/lib/ledger/analysis/summaries/month_spread.dart`). `spendingOverTime` follows the same
+current-revision gate as `today`: it is null, which renders a skeleton, until the read is current for the
+Ledger revision. A failed read sets `spendingOverTimeFailed`, and the tray renders 'Couldn't load your
+monthly totals' and a filled Retry that calls `OverviewNotifier.retryReads`. The 'Open Trends' link calls
+`OverviewViewModel.requestTrends`, the same path as the Top categories link.
 The 'Open Trends' link calls `OverviewViewModel.requestTrends`, which emits `OverviewTrendsRequested`.
 `OverviewFlow` consumes it once, clears it and calls `onTrendsSelected`, and `BootChrome` wires that to
 `shellNavigationProvider.notifier.openHistoryTrends()` (`app/lib/ui/shell/shell_navigation.dart`).
@@ -354,6 +369,15 @@ Overview tab and does not change the shell selection.
   is full width and the others are relative to it. The caption is '<Month> so far'. With no rows the
   card shows 'No spending yet' under the caption and keeps the 'Open Trends' link. Fewer than three
   rows render without padding.
+- Spending over time: twelve monthly expense totals from `readMonthSpread`, oldest first, ending with the
+  month of today, mapped by `overviewSpendingOverTime`. The title is the range of the first and last
+  month ('Nov 2025 - Oct 2026'), and it reads 'Spending over time' while the read is loading or failed.
+  Each month is one bar, labelled with its month initial and read aloud with its full month and year.
+  Every bar is a value bar: the gap, blank and incomplete statuses of `MonthBarSlot` are not used, and the
+  card has no qualifier line. The card is empty when all twelve totals are zero. It then shows 'Your
+  monthly totals appear here once you record spending.' in place of the chart and keeps the 'Open Trends'
+  link. Income never counts, because the read is for the expense kind. The bars take no tap and make no
+  selection.
 - Insights: up to 2 lines from `readMatchedDayInsights`, mapped by `overviewInsights`
   (`overview_insights_mapping.dart`) in the read's own ranked order; the read's
   `InsightRules.maximumCategoryChanges` is the only cap. A line reads '<Category> is S$X higher than
@@ -406,9 +430,8 @@ Overview tab and does not change the shell selection.
 - Placement never reorders cards, so some space cannot be removed. With column bottoms of 100, 400
   and 100, a two-column card goes at the top of 400 and leaves a 300 gap above it. The bottom edges
   of the last cards are also ragged.
-- Placement runs only over slots whose builder returns a widget, so the three unmapped kinds never take
-  a cell. `spendingOverTime` has a span of two but no card yet, so its span is covered only by the
-  pure tests until its card ships.
+- Placement runs only over slots whose builder returns a widget, so the two unmapped kinds
+  (`accountBalances` and `savingsPocket`) never take a cell.
 - An empty Insights card takes no slot. `OverviewSlotBuilder` is nullable, and the `insights` builder
   returns null while `insightsSettledEmpty` is true. `OverviewSlotGrid` leaves a null slot out of the
   slot map, so no cell and no 10 dp gap is added; a `SizedBox.shrink()` would still leave the gap.
@@ -438,6 +461,8 @@ Overview tab and does not change the shell selection.
   History destination without carrying a category.
 - A stored `overviewWidgets` list never gains `topCategories`. `DisplayPreferences.defaults` is
   unchanged, so only Edit Overview adds the card to a saved list.
+- A stored `overviewWidgets` list never gains `spendingOverTime`. Only the defaults carry it, so a saved
+  list shows the card after the user adds it in Edit Overview.
 - The Card statement card is untappable. It has no tap target, sends no request and emits no step.
 - On a statement day Coming up shows the card's statement closing today, while Card statement shows the
   cut in the next month. Coming up shifts back one day on the cut day and Card statement does not, so
@@ -488,9 +513,11 @@ Overview tab and does not change the shell selection.
   least one card kind is returned unchanged, kinds without a card included
   (`app/test/ui/overview/overview_slots_test.dart`). The grid's use of the function has no widget
   test.
-- `overviewCardKinds` lists the nine kinds with a card in declaration order, and the defaults are
-  the eight-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
-  card listed right after `recentEntries` (same file). `overviewSlotFor` returns
+- `overviewCardKinds` lists the ten kinds with a card in declaration order, and the defaults are
+  the nine-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
+  card listed right after `recentEntries` (same file). `spendingOverTime` has a titled card and builds a
+  widget while pending, after a failure, when empty and with months (same file, group 'overviewCardFor
+  spendingOverTime'), and it sits at index 7 of the defaults, before `weekSoFar` (same file). `overviewSlotFor` returns
   null for `insights` while `insightsSettledEmpty` is true and a widget for a history-needed or
   failed Insights state (same file, with a hand-written fake `OverviewViewModel`).
 - Insights lines, amount kinds, the 2-row cap, the 'Uncategorized is' and 'Savings transfers are'
@@ -553,7 +580,7 @@ Overview tab and does not change the shell selection.
   moving it past the Hidden header, shows a card at its drop position, keeps kinds without a card at
   their exact index when shown cards are reordered (and in their relative order when a card is
   hidden or shown), reports `canApply` false when nothing is shown, restores the
-  eight-kind default and applies itself to the other display preferences unchanged
+  nine-kind default and applies itself to the other display preferences unchanged
   (`app/test/ui/overview/overview_edit_draft_test.dart`, groups 'shown and hidden', 'move within
   shown', 'move shown to hidden', 'move hidden to shown', 'moves that change nothing',
   'restoreDefault and applyTo'). An injected fifth card kind appears in `hidden` ('an injected fifth
@@ -565,7 +592,7 @@ Overview tab and does not change the shell selection.
 - On phone, dragging a grip reorders the list without dismissing the sheet, and Done saves the new
   order to `overviewWidgets`. Dragging a card into Hidden and then tapping outside discards the draft
   and leaves `overviewWidgets` unchanged
-  (`app/test/ui/overview/overview_edit_sheet_test.dart`, seeded with all nine card kinds). Both
+  (`app/test/ui/overview/overview_edit_sheet_test.dart`, seeded with all ten card kinds). Both
   cases assert preference values and the presence of the sheet only.
 - The sheet shows Shown and Hidden as two separate sections, each with a heading, a tray surface and
   an empty-state hint row that is a drop target (`overviewEditShownHint`, `overviewEditHiddenHint`).
@@ -609,6 +636,19 @@ Overview tab and does not change the shell selection.
   recomputes'). `requestTrends` emits `OverviewTrendsRequested`, and `clearStep` clears it (same file).
   The zero-net-month empty copy follows from the read's positive-amount filter and has no Overview
   test, and neither do the failure copy and the Retry button.
+- The Spending over time mapping keeps the twelve slots in order, labels each month with its initial and
+  its full name and year, titles the range (including a range that crosses the year end), sums each
+  slot as a double, and reports an all-zero spread as empty with its range and months kept
+  (`app/test/ui/overview/overview_spending_over_time_mapping_test.dart`).
+- The Spending over time view state fills twelve months for the seed ledger ending in October, places a
+  30 September expense in the September slot, is empty with its range for an empty ledger and for a month
+  with only income, stays null while the analysis computes, and reads the month of today when the Budgets
+  month changes (`app/test/ui/overview/overview_content_test.dart`, group 'Spending over time').
+- Tapping 'Open Trends' on the Spending over time card selects the History destination with Trends on top
+  (`app/test/ui/shell/destination_lifetime_test.dart`: 'Spending over time Open Trends opens History with
+  Trends on top'). This is a navigation widget test, kept because a logic test cannot prove the route.
+- The Spending over time failure copy, the Retry button, the empty copy and the static bars have no
+  widget test. The static chart has no test added by this change.
 - Tapping 'Open Trends' selects the History destination with Trends on top and leaves
   `shellNavigationProvider` consumed (`app/test/ui/shell/destination_lifetime_test.dart`: 'Top
   categories Open Trends opens History with Trends on top'). This is a navigation widget test, kept
