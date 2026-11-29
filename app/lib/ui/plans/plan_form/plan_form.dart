@@ -1,8 +1,10 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
@@ -10,9 +12,11 @@ import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:spendwise/ui/common/inputs/form_section_card.dart';
 import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
+import 'package:spendwise/ui/common/pickers/category_picker.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/ends_choice_sheet.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
+import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
@@ -26,6 +30,7 @@ const _sheetTitle = 'Edit plan';
 const _saveLabel = 'Save plan';
 const _nameHint = 'Name';
 const _accountLabel = 'Account';
+const _categoryLabel = 'Category';
 const _repeatLabel = 'Repeat';
 const _firstDateLabel = 'First date';
 const _endsLabel = 'Ends';
@@ -131,6 +136,8 @@ class _PlanFormState extends ConsumerState<PlanForm>
         _pickAnchor();
       case PickEndDateRequested():
         _pickEndDate();
+      case PickCategoryRequested(:final kind, :final categoryID):
+        _pickCategory(kind, categoryID);
       case PlanFormSaved():
         dismissSheetRoute(_route);
     }
@@ -148,6 +155,25 @@ class _PlanFormState extends ConsumerState<PlanForm>
     );
     if (!_formIsActive) return;
     _viewModel.applyPickedRecurrence(picked);
+  }
+
+  Future<void> _pickCategory(CategoryKind kind, String? categoryID) async {
+    final ledger = ref.read(ledgerProvider);
+    if (ledger == null) return;
+    final outcome = await showCategoryPickerSheet(
+      context: context,
+      sheetPresentation: shellSheetPresentation,
+      state: ledger.state,
+      kind: kind,
+      selectedId: categoryID,
+      onRouteCreated: _trackPicker,
+    );
+    if (!_formIsActive) return;
+    final pickedID = switch (outcome) {
+      PickerChose(:final id) => id,
+      null => null,
+    };
+    _viewModel.applyPickedCategory(pickedID);
   }
 
   Future<DateTime?> _chooseDate({
@@ -271,6 +297,11 @@ class _PlanFormBody extends StatelessWidget {
       child: lockedAccountRow,
     );
     final account = FormSheetRow(label: _accountLabel, trailing: lockedAccount);
+    final category = FormSheetRow(
+      label: _categoryLabel,
+      trailing: Text(formState.categoryLabel),
+      onTap: viewModel.requestPickCategory,
+    );
     final repeat = FormSheetRow(
       label: _repeatLabel,
       trailing: Text(addFrequencyLabels[formState.frequency]!),
@@ -299,6 +330,7 @@ class _PlanFormBody extends StatelessWidget {
         amount,
         const SizedBox(height: _fieldGap),
         account,
+        if (formState.hasCategory) category,
         repeat,
         firstDate,
         ends,
