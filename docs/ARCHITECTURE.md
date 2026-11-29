@@ -71,7 +71,7 @@ document is the wide-angle view that ties those entries together.
   `setErrorHandler`) backed by Drift (SQLite), with an in-memory implementation for tests. Writes
   flow through an ordered ingest queue with a 250 ms debounce and per-row-key coalescing, so only the
   last write to a given row within a batch is applied (see `docs/knowledge/persistence.md` for the pipeline). A failed write retries twice with backoff;
-  the save-banner state machine (`clear` / `retrying` / `failedWillRetry`) reflects this, and
+  the save-state machine (`clear` / `retrying` / `failedWillRetry`) reflects this, and
   `flushNow` provides a barrier that waits until every write enqueued before the call is on disk.
   A delete removes its row. Store metadata records whether the store has been seeded.
 - **UI** - four top-level destinations: Overview, History, Money, and Settings. Overview
@@ -82,8 +82,8 @@ document is the wide-angle view that ties those entries together.
   nested under their parent and card accounts showing payable and outstanding balances.
   Forms exist for entries, accounts, pockets, categories, and plans, plus a category picker, a
   recurrence picker, and a recycle bin for restoring or purging archived rows. The app seeds sample
-  data on first launch and shows save-error and plan-error banners plus a retry screen on load
-  failure.
+  data on first launch, shows save-error and plan-attention notices on Overview, and shows a retry
+  screen on load failure.
 
 ## 2. Repository layout
 
@@ -102,7 +102,7 @@ SpendWise/
       test/
   app/                         # the Flutter app
     lib/
-      boot/                   # boot phase machine (loading / ready / failed), seeding, banner state
+      boot/                   # boot phase machine (loading / ready / failed), seeding, save state
       ledger/                 # Ledger (mutation hub), EventBus, AnalysisCache
       ocr/                    # scan/crop orchestration, delegating recognition to packages/ocr
       persistence/            # LedgerStore, InMemoryLedgerStore, PersistenceProcessor, Drift store
@@ -235,8 +235,8 @@ separator input is a recorded non-goal until localization work begins.
 - The write pipeline is a FIFO ingest queue with a 250 ms debounce (`Timer`), coalescing to the
   last change per row key (see `docs/knowledge/persistence.md`). A batch stays pending until its save succeeds, retries twice with 200 ms
   backoff, then settles into `failedWillRetry`. `flushNow` loops until the pending queue is empty,
-  and a `clear` banner state is only reported after a preceding non-clear state, so a client
-  watching the banner never misses a transition. After `failedWillRetry`, the store schedules a
+  and a `clear` save state is only reported after a preceding non-clear state, so a client
+  watching the save state never misses a transition. After `failedWillRetry`, the store schedules a
   timed re-flush on the same backoff cadence rather than waiting passively for the next mutation to
   trigger a retry.
 - App lifecycle: on `resumed`, the app calls `ledger.resolvePlans()`; on `inactive`/`paused`, it
@@ -254,8 +254,7 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
 - Phone shows a rounded five-position bar (Overview, History, centred Add, Money, Settings;
   Add opens the shared entry presenter). Open shows a vertical rail docked bottom right
   (Overview, History, Money, Settings, filled Add; 54 dp wide with 9 dp right and 10 dp bottom
-  insets, 18 dp radius) over content reserving a 72 dp gutter, with the status banner clearing
-  the same gutter. Phone and open share one Scaffold and content Stack. `AppShell` mounts only the
+  insets, 18 dp radius) over content reserving a 72 dp gutter. Phone and open share one Scaffold and content Stack. `AppShell` mounts only the
   selected destination's body, keyed by its `ShellDestination`, so a destination's Flow State,
   Navigator State and nested routes exist only while that destination is selected. Leaving a
   destination disposes its body and resets that state, and selecting it again starts fresh.
@@ -350,8 +349,8 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   message). Recurring plans are managed in Money.
 - Boot: a sealed `AppPhase` machine (`Loading` / `Ready` / `Failed`) living in `boot/`, with
   `Ready` carrying the `Ledger` and `PersistenceProcessor`; sample-data seeding gated on
-  `hasSeeded`; a retry that invalidates the prior provider (ADR-0047); and save/plan-error banners
-  shown as a persistent overlay (ADR-0025).
+  `hasSeeded`; a retry that invalidates the prior provider (ADR-0047); and save-error and
+  plan-attention notices shown on Overview.
 
 ## 5. Domain and implementation rules
 

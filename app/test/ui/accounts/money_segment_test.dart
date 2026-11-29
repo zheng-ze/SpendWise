@@ -56,4 +56,12 @@ void main() {
 
     expect(container.read(moneySegmentProvider), MoneySegment.budgets);
   });
+
+  test('openAt Plans selects Money and shows the Plans segment', () async {
+    container.read(moneySegmentProvider.notifier).openAt(MoneySegment.plans);
+    await container.pump();
+
+    expect(container.read(selectedDestinationProvider), ShellDestination.money);
+    expect(container.read(moneySegmentProvider), MoneySegment.plans);
+  });
 }

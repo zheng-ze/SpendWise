@@ -116,6 +116,7 @@ Future<ProviderContainer> _pumpOverview(WidgetTester tester) async {
         onHistorySelected: _ignore,
         onBudgetsSelected: _ignore,
         onTrendsSelected: _ignore,
+        onPlansSelected: () {},
         onBudgetSelected: _ignoreBudget,
       ),
     },

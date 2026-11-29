@@ -218,7 +218,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   same presenter. The rail keeps labelled button semantics with 48 dp minimum
   hit targets, scrolls vertically when height or text scaling requires it, and
   renders no header gear. Open content reserves an `openRailGutter` of 72 dp
-  for existing single pages, and `StatusBanner` shifts by the same gutter.
+  for existing single pages.
   Desktop shows a sidebar with the SpendWise wordmark, Overview,
   History, Money, an Add entry button, flexible separation and
   Settings at the bottom. Overview hosts `OverviewFlow`, Money hosts

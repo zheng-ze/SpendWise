@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/banner_state.dart';
+import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -37,11 +37,11 @@ final storeProvider = Provider<LedgerStore>((ref) {
   return DriftLedgerStore(ref.watch(ledgerDatabaseProvider));
 });
 
-// MARK: - Banners
+// MARK: - Save state
 
-final bannerStateProvider = ChangeNotifierProvider<BannerState>((ref) {
-  return BannerState();
-});
+final saveStateProvider = NotifierProvider<SaveStateNotifier, SaveBannerState>(
+  SaveStateNotifier.new,
+);
 
 // MARK: - Analysis
 
@@ -73,12 +73,12 @@ final analysisQueriesProvider = ChangeNotifierProvider<AnalysisQueries?>((ref) {
 // MARK: - Boot
 
 final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
-  final banner = ref.read(bannerStateProvider.notifier);
+  final saveState = ref.read(saveStateProvider.notifier);
 
   final boot = AppBoot(
     createStore: () async => ref.read(storeProvider),
     seedChanges: seedChanges,
-    onSaveState: banner.receiveSaveState,
+    onSaveState: saveState.receive,
     onRetry: () {
       ref.invalidate(storeProvider);
       ref.invalidate(ledgerDatabaseProvider);

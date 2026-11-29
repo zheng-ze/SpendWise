@@ -49,6 +49,21 @@ an available Insights card with no rows, which renders nothing. A section whose 
 renders a `LoadingSkeleton`. The screen reads only through `AnalysisQueries`; widgets compute no
 totals.
 
+Notices sit in their own slot between the header and the widget grid. `OverviewNoticeSlot`
+(`overview_notice_slot.dart`) renders one `NoticeCard` for each notice that `overviewNoticesProvider`
+returns, in order, and renders nothing when there are none. A notice is not a widget kind. Its key is
+`OverviewNoticeKind`, it is never stored in `overviewWidgets`, and Edit Overview neither lists nor hides
+it. The slot is built only in the data state of `OverviewScreen`, so the loading and failure states show
+no notices. Two kinds exist. The save notice (`saveRetrying`) appears while the store reports `retrying`
+or `failedWillRetry`, with the title "Couldn't save changes", the body "Retrying." and no actions. The
+plan notice (`planAttention`) summarizes the plans that `LedgerState.blockedPlans(today:)` reports as
+blocked. One blocked plan gives the title "A plan needs attention" and the body "<name> missed <date>.",
+where the date comes from `formatDayMonthLong`. Several blocked plans give the title "<n> plans need
+attention" with no body. Review emits `OverviewPlansRequested` and Dismiss hides the notice, as described
+under Module interactions and Gotchas. The pure composers in `overview_notices.dart` build these values,
+and `OverviewNoticesNotifier` in `overview_notices_view_model.dart` recomposes them whenever the Ledger
+changes, the save state changes, the day changes or the plan dismissals change.
+
 ## Key files
 
 - `app/lib/ui/overview/overview_view_model.dart` - `OverviewViewModel` (abstract), `OverviewNotifier`
@@ -65,10 +80,24 @@ totals.
   `requestEditOverview` emits
   `OverviewEditOverviewRequested`, `openEntry` emits `OverviewEntryRequested`, `openBudget` emits
   `OverviewBudgetRequested` and `clearStep` clears it. `OverviewEntryRow.entryId`
-  identifies the entry a Recent row opens. Rebuilds preserve a pending step.
+  identifies the entry a Recent row opens. Rebuilds preserve a pending step. `runNoticeAction` routes a
+  notice button: `reviewPlans` emits `OverviewPlansRequested`, and `dismissPlans` records the dismissal
+  of the plans blocked at that moment.
+- `app/lib/ui/overview/overview_notice_slot.dart` - `OverviewNoticeSlot`, a `ConsumerWidget` that watches
+  `overviewNoticesProvider`, renders one `NoticeCard` per notice keyed by its `OverviewNoticeKind`, and
+  sends each card's action to `OverviewViewModel.runNoticeAction`.
+- `app/lib/ui/overview/overview_notices.dart` - `OverviewNotice` (kind, title, body and the optional
+  primary and secondary action with its label), `OverviewNoticeKind` (`saveRetrying`, `planAttention`),
+  `OverviewNoticeAction` (`reviewPlans`, `dismissPlans`), `PlanNoticeKey` (the plan ID with its first
+  missed date), the composers `overviewSaveNotice`, `overviewPlanNotice` and `overviewNotices`, and the
+  copy constants.
+- `app/lib/ui/overview/overview_notices_view_model.dart` - `OverviewNoticesNotifier` and
+  `overviewNoticesProvider`, an `autoDispose` provider that watches the save state, `todayProvider` and
+  the dismissals, and listens to the ready Ledger. `planNoticeDismissalsProvider` is a non-autoDispose
+  in-memory set of `PlanNoticeKey` values, so it lasts until the app restarts.
 - `app/lib/ui/overview/overview_screen.dart` - `OverviewScreen` and its header, which holds the 'Edit
   Overview' action wired to `requestEditOverview`; the body places
-  `OverviewSlotGrid` under the header. `OverviewScreen` takes `layoutMode` (default phone) and
+  `OverviewNoticeSlot` and then `OverviewSlotGrid` under the header. `OverviewScreen` takes `layoutMode` (default phone) and
   `presentation` (default full page) and passes both to the body, so direct fixtures keep the
   single-column stored-order behavior. The Recent entries tray (`overview_recent_section.dart`)
   ends in the shared `AppLinkButton` (action colour, trailing chevron) labelled 'View History', shown for nonempty, empty
@@ -169,7 +198,7 @@ totals.
   callback for `OverviewTrendsRequested`, its required `onBudgetSelected`
   callback for a single-budget request, `openEditOverview` for Edit Overview requests and
   `openEditEntry` for entry requests.
-  `BootChrome` supplies the budget, history and trends callbacks (`app/lib/ui/shell/boot_chrome.dart`). It supplies its page
+  `BootChrome` supplies the budget, history, trends and plans callbacks (`app/lib/ui/shell/boot_chrome.dart`). It supplies its page
   through `ShellPaneHost`. Its page builder
   passes the layout mode from `ShellPaneScope` and the page presentation to `OverviewScreen`.
 - `app/lib/ledger/analysis/summaries/today_summary.dart` - `TodaySummary` carries `spent`, `dailyGuide` and
@@ -182,7 +211,9 @@ totals.
   reads), `overview_top_categories_mapping_test.dart` (the pure Top categories mapping), `overview_spending_over_time_mapping_test.dart` (the pure Spending over time mapping), `overview_insights_mapping_test.dart` (the pure mapping),
   `overview_insights_content_test.dart` (the Insights and Week so far reads),
   `overview_edit_draft_test.dart` (the draft), `overview_edit_sheet_test.dart` (the
-  sheet's two widget cases) and the shared fixture.
+  sheet's two widget cases), `overview_notices_test.dart` (the pure composers and copy) and
+  `overview_notices_view_model_test.dart` (the save and plan notices, Dismiss and the dismissal lifetime)
+  and the shared fixture.
 
 ## Edit Overview
 
@@ -335,6 +366,17 @@ for entries active in the ledger, and `OverviewFlow` calls `openEditEntry`
 (`app/lib/ui/transactions/entry/edit_entry_presenter.dart`). The Edit entry sheet presents over the
 Overview tab and does not change the shell selection.
 
+The save notice and the plan notice read the save state (`saveStateProvider`, written by the app boot,
+see `ledger-runtime.md`), the ready Ledger and `todayProvider`. They do not read any other view model.
+The plan notice's Review button calls `OverviewViewModel.runNoticeAction(reviewPlans)`, which emits
+`OverviewPlansRequested`. `OverviewFlow` consumes that step once, clears it and calls `onPlansSelected`.
+`BootChrome` wires the callback to `moneySegmentProvider.notifier.openAt(MoneySegment.plans)`
+(`app/lib/ui/shell/boot_chrome.dart`), which selects the Money destination on the Plans segment. Overview
+does not know about Money or Plans. The Dismiss button calls `runNoticeAction(dismissPlans)`, which emits
+no step. It writes the keys of every plan that `blockedPlans` reports at that moment into
+`planNoticeDismissalsProvider`, and the notice disappears. The Plans list (Money > Plans) keeps its own
+notices and is not affected by that dismissal.
+
 ## Read definitions
 
 - Today: expense items dated today. The daily guide and `monthlyCap` come from the unscoped
@@ -482,8 +524,18 @@ Overview tab and does not change the shell selection.
 - Very large figures (7-8 digits) can overflow at the narrowest 220 dp column with 2x text. Recent
   entries rows can overflow the same way.
 - The header has the 'Edit Overview' action. The gear of the reference frame is still not rendered.
-- Notices above the sections (save retry, plan attention) are not part of this screen. The
-  shell's `StatusBanner` owns notice display.
+- The save notice and the plan notice appear only on Overview. No other destination shows the save
+  state. The Plans list in Money keeps its own per-plan notices (`accounts-ui.md`, Plans segment), so a
+  blocked plan can show in both places.
+- Plan dismissals (`planNoticeDismissalsProvider`) are held in memory and last until the app restarts. A dismissal is keyed by plan ID
+  and first missed date, so a plan that blocks on a later missed date shows its notice again. A
+  dismissal never resolves the block, and a plan that stops being blocked drops out of the notice
+  on its own.
+- A plan dismissed earlier stays out of the notice while it remains blocked on the same missed date.
+  If a second plan becomes blocked, the notice names only that second plan. The title and the count use
+  only the plans that are not dismissed.
+- The save notice uses one copy for both `retrying` and `failedWillRetry`. It has no action and no
+  dismissal.
 - The fresh-install framing of the reference ('Start with an account' tray, 'Add your first entry'
   link) is not rendered.
 - `OverviewFlow` is mounted by `AppShell` as the default `overview` destination on both
@@ -660,3 +712,17 @@ Overview tab and does not change the shell selection.
   covered by the unit tests above. Restart persistence rests on
   `displayPreferencesProvider.notifier.replace` and the preferences store round trip
   (`app/test/settings/display_preferences_provider_test.dart`).
+- The save notice is absent for `clear` and present with the same copy for `retrying` and
+  `failedWillRetry` (`app/test/ui/overview/overview_notices_test.dart`,
+  `app/test/ui/overview/overview_notices_view_model_test.dart`). The save state starts at `clear` and
+  takes each value it receives (`app/test/boot/save_state_test.dart`), and the store's error handler
+  feeds it through `appBootProvider` (`app/test/boot/providers_test.dart`, 'saveStateReceivesASaveStateFromTheStore').
+- The plan notice's title and body for one plan, the count form for several plans, the Review and
+  Dismiss labels and actions, the dismissal that survives disposing the notices provider, the re-show on
+  a new missed date and a plan that blocks after a dismissal showing only itself are covered by the two
+  notice test files.
+  `reviewPlans` emits `OverviewPlansRequested`, and `clearStep` clears it
+  (`app/test/ui/overview/overview_view_model_test.dart`, 'reviewPlans emits a plans request that clearStep
+  clears'). `openAt(MoneySegment.plans)` selects Money on Plans (`app/test/ui/accounts/money_segment_test.dart`).
+- No test covers the slot widget, the card rendering, a tap on Review or Dismiss, or the `BootChrome`
+  route from Review to Money on Plans as one path. Each piece above is covered alone.
