@@ -106,6 +106,7 @@ class DisplayPreferences {
       OverviewWidgetKind.comingUp,
       OverviewWidgetKind.budgetWatch,
       OverviewWidgetKind.insights,
+      OverviewWidgetKind.spendingOverTime,
       OverviewWidgetKind.weekSoFar,
     ],
     this.breakdownChart = BreakdownChart.donut,

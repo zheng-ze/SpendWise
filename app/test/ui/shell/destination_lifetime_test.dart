@@ -304,6 +304,27 @@ void main() {
     expect(find.byType(TrendsFlow), findsOneWidget);
     expect(container.read(shellNavigationProvider), isNull);
   }, timeout: uiTestTimeout);
+
+  testWidgets(
+    'Spending over time Open Trends opens History with Trends on top',
+    (tester) async {
+      final container = await _pumpOverviewWithKinds(
+        tester,
+        shownKinds: const [OverviewWidgetKind.spendingOverTime],
+      );
+
+      await tester.tap(find.text(overviewSpendingOverTimeTrendsLink));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(selectedDestinationProvider),
+        ShellDestination.history,
+      );
+      expect(find.byType(TrendsFlow), findsOneWidget);
+      expect(container.read(shellNavigationProvider), isNull);
+    },
+    timeout: uiTestTimeout,
+  );
 }
 
 Ledger _noCapLedgerWithEntryToday() {

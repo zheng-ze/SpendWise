@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-11-28
+Last reconciled: 2026-11-29
 
 ## Feature overview
 
@@ -74,9 +74,9 @@ colours and the savings pocket id
 persist in SharedPreferences under the `display.v1.*` keys and stay device-local.
 `DisplayPreferences` is immutable with stable string codes, and
 decoding is total: an unknown code falls back to its default, and unknown or
-duplicate widget codes are dropped. An absent widget key loads the eight-kind
+duplicate widget codes are dropped. An absent widget key loads the nine-kind
 default (`DisplayPreferences.defaults.overviewWidgets`: Today, This month,
-Recent entries, Card statement, Coming up, Budget watch, Insights and Week so far), while an empty value loads an empty list. The
+Recent entries, Card statement, Coming up, Budget watch, Insights, Spending over time and Week so far), while an empty value loads an empty list. The
 store does not replace that empty list at load. Overview and the Edit Overview
 sheet treat any stored list with no card kind (an empty list, or one holding
 only kinds without a card) as the defaults, through `overviewWidgetsOrDefault`
