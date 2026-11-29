@@ -5,6 +5,7 @@ import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
+import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
@@ -43,6 +44,8 @@ OverviewViewState _viewState({
   bool insightsSettledEmpty = false,
   List<OverviewCardStatementRow>? cardStatements,
   OverviewTopCategories? topCategories,
+  OverviewSpendingOverTime? spendingOverTime,
+  bool spendingOverTimeFailed = false,
 }) => OverviewViewState(
   day: _day,
   today: null,
@@ -55,6 +58,8 @@ OverviewViewState _viewState({
   insightsSettledEmpty: insightsSettledEmpty,
   cardStatements: cardStatements,
   topCategories: topCategories,
+  spendingOverTime: spendingOverTime,
+  spendingOverTimeFailed: spendingOverTimeFailed,
 );
 
 void main() {
@@ -75,6 +80,7 @@ void main() {
     OverviewWidgetKind.topCategories,
     OverviewWidgetKind.cardStatement,
     OverviewWidgetKind.comingUp,
+    OverviewWidgetKind.spendingOverTime,
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.weekSoFar,
@@ -127,6 +133,59 @@ void main() {
         ],
       );
       expect(buildSlot(withRows), isA<Widget>());
+    });
+  });
+
+  group('overviewCardFor spendingOverTime', () {
+    final viewModel = _FakeOverviewViewModel();
+    final card = overviewCardFor(OverviewWidgetKind.spendingOverTime)!;
+
+    Widget? buildSlot({
+      OverviewSpendingOverTime? spendingOverTime,
+      bool failed = false,
+    }) => card.build(
+      _viewState(
+        spendingOverTime: spendingOverTime,
+        spendingOverTimeFailed: failed,
+      ),
+      viewModel,
+    );
+
+    test('carries its title and subtitle', () {
+      expect(card.title, 'Spending over time');
+      expect(card.subtitle, 'Your monthly totals for the past year');
+    });
+
+    test('builds a widget while the read is pending', () {
+      expect(buildSlot(), isA<Widget>());
+    });
+
+    test('builds a widget when the read failed', () {
+      expect(buildSlot(failed: true), isA<Widget>());
+    });
+
+    test('builds a widget with no spending', () {
+      final empty = OverviewSpendingOverTime(
+        rangeTitle: 'Jun 2025 - May 2026',
+        months: const [],
+        isEmpty: true,
+      );
+      expect(buildSlot(spendingOverTime: empty), isA<Widget>());
+    });
+
+    test('builds a widget with months', () {
+      final withMonths = OverviewSpendingOverTime(
+        rangeTitle: 'Jun 2025 - May 2026',
+        months: const [
+          OverviewSpendingMonth(
+            label: 'May',
+            semanticLabel: 'May 2026, 10.00',
+            value: 10,
+          ),
+        ],
+        isEmpty: false,
+      );
+      expect(buildSlot(spendingOverTime: withMonths), isA<Widget>());
     });
   });
 
