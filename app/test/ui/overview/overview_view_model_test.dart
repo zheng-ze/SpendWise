@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import 'overview_fixture.dart';
@@ -187,6 +188,25 @@ void main() {
       await container.pump();
 
       expect(container.read(overviewViewModelProvider).value?.step, isNull);
+    });
+  });
+
+  group('Plans step', () {
+    test('reviewPlans emits a plans request that clearStep clears', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+
+      notifier.runNoticeAction(OverviewNoticeAction.reviewPlans);
+
+      expect(
+        container.read(overviewViewModelProvider).requireValue.step,
+        isA<OverviewPlansRequested>(),
+      );
+      notifier.clearStep();
+      expect(
+        container.read(overviewViewModelProvider).requireValue.step,
+        isNull,
+      );
     });
   });
 
