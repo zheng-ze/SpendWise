@@ -13,7 +13,7 @@ themselves. Feature entries fold in still-current legacy material when a feature
 | Feature | Entry |
 |---|---|
 | Domain models, `LedgerState`, lifecycle machine | [ledger-and-money-model.md](ledger-and-money-model.md) |
-| Runtime hub, event bus, analysis cache, boot, banners, seeding | [ledger-runtime.md](ledger-runtime.md) |
+| Runtime hub, event bus, analysis cache, boot, save state, seeding | [ledger-runtime.md](ledger-runtime.md) |
 | Persistence (Drift store, coalescing, replay) | [persistence.md](persistence.md) |
 | Recurring plans, occurrences, accounting, analysis | [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md) |
 | Budgets, retained open/desktop detail panes and phone route reconciliation | [budgets.md](budgets.md) |

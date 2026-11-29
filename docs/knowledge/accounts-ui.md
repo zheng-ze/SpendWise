@@ -18,7 +18,8 @@ defaults to Accounts. Its `build` listens to `selectedDestinationProvider` and r
 Accounts whenever the selected destination is not Money, so Money always opens at Accounts after the
 destination is left. The segmented control writes through `show(segment)`. `openAt(segment)` sets the
 segment and selects the Money destination. The segment is kept while Money is unmounted, so a caller
-outside Money lands on that segment; the Overview Today link opens Budgets this way. Switching segments unmounts
+outside Money lands on that segment; the Overview "Set a monthly cap" link opens Budgets this way, and the Overview plan notice's Review
+action opens Plans this way (`overview-ui.md`). Switching segments unmounts
 the previous segment and resets its state.
 `MoneyFlow` passes a `MoneyHeader` to the segment root, and each segment renders it at the top of
 its own root page (`HeaderedPage`), so the header is part of the segment and a route pushed over the
@@ -70,6 +71,8 @@ dates" when several are due), a reason and actions, ordered by first missed date
 "Restore <name>" with "Change category"; an unavailable or kind-mismatched category offers "Change
 category"; an account or pocket in the bin offers "Restore <name>"; a zero amount or a permanently
 deleted account offers "Delete plan". A blocked plan's row caption is "<frequency> / Needs attention".
+Overview shows a separate summary notice for the same blocked plans (`overview-ui.md`). Dismissing that
+notice on Overview does not change these per-plan notices.
 
 `PlanListNotifier.runAttentionAction` re-reads the blocked plan, then restores the category or holder
 and sweeps with `ledger.resolvePlans`. Change category and Delete plan emit list steps, which

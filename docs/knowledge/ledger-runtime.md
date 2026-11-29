@@ -7,8 +7,8 @@ Last reconciled: 2026-11-29
 The app-layer runtime that wraps the domain: `Ledger` (the sole mutation hub), `EventBus`
 (synchronous broadcast of `LedgerChange` batches), `AnalysisCache` (a source-revision-stamped cache of analysis
 items), `AnalysisQueries` (the shared app-layer read service), `PersistenceProcessor`
-(the pipe from bus to store), the boot phase machine, the save/plan
-banners, and first-launch seeding. These live in `app/lib/ledger/` and `app/lib/boot/`.
+(the pipe from bus to store), the boot phase machine, the save state
+and its Overview notice, and first-launch seeding. These live in `app/lib/ledger/` and `app/lib/boot/`.
 
 ## Key files
 
@@ -42,15 +42,14 @@ banners, and first-launch seeding. These live in `app/lib/ledger/` and `app/lib/
   Ledger and cache to ViewModels.
 - `app/lib/persistence/store/persistence_processor.dart` - subscribes to the bus and forwards each
   batch of changes to `store.enqueue`.
-- `app/lib/boot/app_boot.dart`, `app_phase.dart`, `banner_state.dart`, `providers.dart`,
-  `seed_data.dart` - boot state machine, banner state, Riverpod wiring, and the sample dataset.
+- `app/lib/boot/app_boot.dart`, `app_phase.dart`, `providers.dart`, `seed_data.dart` - boot state
+  machine, Riverpod wiring, and the sample dataset.
   `providers.dart` also holds `clockProvider` and `todayProvider`; the day
   rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
   override in `app/lib/ui/shell/shell_providers.dart`.
-- `app/lib/ui/shell/status_banner.dart` - the bottom status banner overlay. The browser-storage
-  durability warning (`storage_warning.dart`, `storageIsDurableProvider`) was removed in commit
-  `4d465f0` alongside the dropped web platform target; `status_banner.dart` is now the only banner
-  in the shell.
+- `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState` and is
+  exposed as `saveStateProvider` in `providers.dart`. Overview's notice composition is its only reader
+  (`overview-ui.md`).
 
 ## Module interactions
 
@@ -415,7 +414,7 @@ Exact and verified against `app_boot.dart`:
 
 1. Create the store; any throw → `failed`.
 2. `store.setErrorHandler(handler)` before seeding, so a failing seed save surfaces through the
-   banner.
+   save state.
 3. `store.seedIfFirstLaunch(sampleSeedChanges)`.
 4. `state = await store.load()`; throw → `failed`.
 5. Create the `EventBus`.
@@ -426,8 +425,8 @@ Exact and verified against `app_boot.dart`:
 Any uncaught boot error lands in `failed(error)`; there is no partial-ready state. Provider
 dependency direction is `appBootProvider → appPhaseProvider → ledgerProvider →
 ledgerSessionProvider`; `persistenceProcessorProvider` also derives from the phase. The cache
-follows Ledger identity across retries, while `bannerStateProvider` is read by boot independently
-(`app/lib/boot/providers.dart`). `ledgerDatabaseProvider` is
+follows Ledger identity across retries, while the save state is fed by boot independently through
+`onSaveState` (`app/lib/boot/providers.dart`). `ledgerDatabaseProvider` is
 the sole boot owner of the shared `LedgerDatabase`; `storeProvider` builds `DriftLedgerStore`
 from it. `AppBoot.onRetry` invalidates `storeProvider`, `ledgerDatabaseProvider` and
 `databaseConnectionProvider`, ensuring a retry can reopen the database after
@@ -437,7 +436,7 @@ a failed lazy connection. Source: `app/lib/boot/providers.dart` - provider defin
 ## Boot phase machine
 
 `AppPhase` is `loading` (a centered SpendWise wordmark and accessible progress indicator),
-`ready` (root shell with the ledger injected and the banner overlay active), or `failed(error)`
+`ready` (root shell with the ledger injected), or `failed(error)`
 (the wordmark, headline "Couldn't load your data", the friendly explanation, and a filled Retry
 button that resets phase to `loading` and re-runs the whole boot). The Loading and Failed states
 use the theme background, mount no shell navigation or destination Flows, and keep raw errors out
@@ -490,12 +489,15 @@ sweep. Nothing in `Ledger` reports them; the Plans list derives its notices from
 entry with Repeat, on Edit plan save, and on the plans notice Restore action. Restoring from the
 Settings recycle bin does not sweep; missed entries are added at the next sweep.
 
-## Banners
+## Save state
 
-`StatusBanner` is bottom-anchored inside a `SafeArea` with a 16 dp minimum bottom inset. It shows
-only `bannerStateProvider.message`, which is the save state only. Save-state messages come from the store's error handler
-(`persistence.md` §1): `retrying` → "Couldn't save changes, retrying"; `failedWillRetry` →
-"Couldn't save changes, will retry shortly"; `clear` → no banner. Source: `app/lib/ui/shell/status_banner.dart`, `app/lib/boot/banner_state.dart`.
+`appBootProvider` passes `SaveStateNotifier.receive` as its `onSaveState` callback, so every save report
+from the store's error handler (`persistence.md` §1) lands in `saveStateProvider`. The notifier starts at
+`clear` and is not `autoDispose`, so its last value survives leaving Overview. `SaveBannerState` has three
+values. `retrying` and `failedWillRetry` make Overview show the save notice, titled "Couldn't save changes"
+with the body "Retrying.", and `clear` removes it. `overviewNoticesProvider` is the only reader, so no
+other screen shows the save state (`overview-ui.md`). Source: `app/lib/boot/save_state.dart`,
+`app/lib/boot/providers.dart`, `app/lib/ui/overview/overview_notices.dart`.
 
 ## Seeding contract
 

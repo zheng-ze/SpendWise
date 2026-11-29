@@ -1,6 +1,6 @@
 # Persistence
 
-Last reconciled: 2026-11-28
+Last reconciled: 2026-11-29
 
 ## Feature overview
 
@@ -18,8 +18,9 @@ Lives in `app/lib/persistence/`.
   `drift_store_loading.dart` (`loadChanges`), `drift_store_scheduling.dart` (ingest, debounce, save
   cycle, retry), `drift_store_writes.dart` (row keys, coalescing, applying changes) and
   `store_failures.dart` (`PersistenceBarrierFailure`).
-- `app/lib/boot/banner_state.dart` - the `SaveBannerState` consumer that maps `retrying` and
-  `failedWillRetry` to banner messages.
+- `app/lib/boot/save_state.dart` - `SaveStateNotifier`, the consumer that holds the latest
+  `SaveBannerState` for the app. Overview's save notice maps `retrying` and `failedWillRetry` to its copy
+  (`ledger-runtime.md`, `overview-ui.md`).
 - `app/lib/persistence/database/ledger_database.dart`, `ledger_database.g.dart`, `tables.dart` -
   schema and generated row models.
 - `app/lib/persistence/mappers/mappers.dart` - domain to row mapping.
@@ -50,7 +51,7 @@ seeding.
 | `start()` | Begins draining the ingest queue. Idempotent; safe to call from `flushNow`. |
 | `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches ingest in call order. |
 | `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Throws `PersistenceBarrierFailure` if a save cycle gives up with writes still pending. |
-| `setErrorHandler(h)` | Registers the single banner callback; replaces it; no multicast. |
+| `setErrorHandler(h)` | Registers the single save-state callback; replaces it; no multicast. |
 | `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`ledger_store.dart:SaveBannerState`, `SaveErrorHandler`) |
 
 Ledger-row conventions (tables mixing in `LedgerRow` in `tables.dart`): `LedgerRow` holds only
@@ -190,7 +191,7 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
   running one trailing flush that could early-return. Pinned by the required test
   `flushNowCoversBatchBufferedDuringInFlightSave` (`persistence.md` §8.1).
 - **`failedWillRetry` scheduled nothing** - the port arms a timed retry at `retryBackoff` cadence
-  that retries a normal flush cycle until success, keeping the banner `failedWillRetry` across
+  that retries a normal flush cycle until success, keeping the save state `failedWillRetry` across
   failed timed cycles. Pinned by the required test
   `failedWillRetryEventuallyPersistsWhenStoreRecovers` (`persistence.md` §8.2).
 - **`category_parent_id` is immutable on upsert** - an existing category's `parent_id` is never

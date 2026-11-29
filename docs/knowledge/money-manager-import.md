@@ -1,6 +1,6 @@
 # Money Manager Import
 
-Last reconciled: 2026-11-28
+Last reconciled: 2026-11-29
 
 ## Feature overview
 
@@ -172,7 +172,7 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
 - **Errors survive leaving Settings.** The keep-alive link is held until `dismissImportErrors`, and
   `applyPickedFile` returns early when `ref.mounted` is false.
 - **Edits made during the save-retry window are discarded** if the save then fails, because the
-  rollback restores the pre-import snapshot. The shell's save-failure banner can appear alongside
+  rollback restores the pre-import snapshot. The Overview save notice can appear alongside
   the "Couldn't save the import" message until the timed retry commits the net result.
 - **Debug builds are slower.** With asserts enabled, every mutator runs the full invariant sweep
   after it applies, and release builds skip it. In a measurement of `buildMoneyManagerLedger` on

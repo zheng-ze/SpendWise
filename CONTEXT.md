@@ -163,8 +163,7 @@ likewise mounts only its visible segment. `ShellDestination` is overview, histor
 settings, opening on overview. Trends is not a destination; History pushes it. Phone renders a
 rounded five-position bar (Overview, History, centred Add, Money, Settings); open renders a
 vertical rail docked bottom right (Overview, History, Money, Settings, filled Add; 54 dp wide
-with 9 dp right and 10 dp bottom insets, 18 dp radius) over content reserving a 72 dp gutter, with
-`StatusBanner` clearing the same gutter. A shell History selected at an open-to-phone switch stays
+with 9 dp right and 10 dp bottom insets, 18 dp radius) over content reserving a 72 dp gutter. A shell History selected at an open-to-phone switch stays
 selected and visible with a root back control labelled Overview. Desktop renders a sidebar (wordmark, Overview, History, Money, Add
 entry, Settings at the bottom) over the same four destinations. Add in every layout is never selected
 and opens the shared `openNewEntry` presenter. Shell Add captures the top scoped Money route's

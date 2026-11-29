@@ -29,7 +29,9 @@ classification from the entry log as pure static functions.
 
 `Ledger.resolvePlans(now)` runs `state.resolvePlans(now)` inside `mutate`, commits the successes and
 drops the failures (`app/lib/ledger/ledger.dart`; [ledger-runtime.md](ledger-runtime.md)). The Plans
-list derives its needs-attention notices from `LedgerState.blockedPlans` instead.
+list derives its needs-attention notices from `LedgerState.blockedPlans` instead. Overview is a second
+consumer of the same result: its plan notice summarizes the blocked plans that the user has not
+dismissed there (`overview-ui.md`).
 `AnalysisCache` caches `Accounting.analysisItems` for analysis consumers, including Budgets and
 the retained Category Detail implementation, avoiding a full-ledger scan per frame. Accounting is
 pure and reads `LedgerState`; it never mutates it.
@@ -242,7 +244,8 @@ The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/pl
 - `lastResolvedDate` is seeded to the anchor so the anchor occurrence itself is never emitted
   (strictly-after); seed the cursor before the anchor to emit the anchor.
 - A resolve with nothing due returns `changes == []` and does not re-persist the plan.
-- Plan failures surface only as Money > Plans notices. Nothing reports them elsewhere.
+- Blocked plans surface as Money > Plans notices and as the Overview plan notice. Nothing else reports
+  them.
 - Self-transfers on a flagged holder emit an expense and income of equal amount, netting to zero,
   with no explicit self-transfer branch - it falls out of the symmetry.
 - The `[start, end)` window is the ruled convention for ALL window filters in the port.
