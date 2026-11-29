@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
+import 'package:spendwise/ui/common/feedback/notice_card.dart';
 import 'package:spendwise/ui/common/lists/date_badge.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
@@ -19,6 +21,8 @@ const _contentPadding = EdgeInsets.all(12);
 const _rowPadding = EdgeInsets.symmetric(vertical: 7);
 const _amountGap = 9.0;
 const _helperTopGap = 10.0;
+const _noticeGap = 8.0;
+const _noticesToTrayGap = 10.0;
 const _endedWidth = 30.0;
 const _trayTitle = 'Next up';
 const _endedLabel = 'Ended';
@@ -87,6 +91,10 @@ class PlansListView extends StatelessWidget {
       trailing: Text(viewState.countLabel, style: countStyle),
       child: Column(children: rows),
     );
+    final notices = [
+      for (final notice in viewState.notices)
+        _PlanNotice(notice: notice, viewModel: viewModel),
+    ];
     final helper = Text(_helperCopy, style: helperStyle);
     const emptyState = EmptyState(
       icon: _emptyIcon,
@@ -99,11 +107,48 @@ class PlansListView extends StatelessWidget {
         if (rows.isEmpty)
           emptyState
         else ...[
+          for (final notice in notices) ...[
+            notice,
+            const SizedBox(height: _noticeGap),
+          ],
+          if (notices.isNotEmpty) const SizedBox(height: _noticesToTrayGap),
           tray,
           const SizedBox(height: _helperTopGap),
           helper,
         ],
       ],
+    );
+  }
+}
+
+// MARK: - PlanNotice
+class _PlanNotice extends StatelessWidget {
+  const _PlanNotice({required this.notice, required this.viewModel});
+
+  final PlanAttentionNotice notice;
+  final PlanListViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondaryAction = notice.secondaryAction;
+    final secondaryLabel = notice.secondaryLabel;
+    final primary = NoticeCardAction(
+      label: notice.primaryLabel,
+      onPressed: () =>
+          viewModel.runAttentionAction(notice.planID, notice.primaryAction),
+    );
+    final secondary = secondaryAction == null || secondaryLabel == null
+        ? null
+        : NoticeCardAction(
+            label: secondaryLabel,
+            onPressed: () =>
+                viewModel.runAttentionAction(notice.planID, secondaryAction),
+          );
+    return NoticeCard(
+      title: notice.title,
+      body: notice.reason,
+      primaryAction: primary,
+      secondaryAction: secondary,
     );
   }
 }
