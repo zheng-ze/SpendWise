@@ -459,8 +459,8 @@ Overview tab and does not change the shell selection.
   Module interactions.
 - Top categories rows are not tappable. Only the 'Open Trends' link acts, and it opens Trends from the
   History destination without carrying a category.
-- A stored `overviewWidgets` list never gains `topCategories`. `DisplayPreferences.defaults` is
-  unchanged, so only Edit Overview adds the card to a saved list.
+- A stored `overviewWidgets` list never gains `topCategories`. `DisplayPreferences.defaults` does not
+  include `topCategories`, so only Edit Overview adds the card to a saved list.
 - A stored `overviewWidgets` list never gains `spendingOverTime`. Only the defaults carry it, so a saved
   list shows the card after the user adds it in Edit Overview.
 - The Card statement card is untappable. It has no tap target, sends no request and emits no step.
