@@ -540,6 +540,57 @@ void main() {
       expect(ledger.state.plans, isEmpty);
       expect(read(container).rows, isEmpty);
     });
+
+    test('deletePlan keeps another plan selected and removes only its own', () {
+      final rent = categorized('Rent plan');
+      final gym = categorized('Gym plan');
+      final ledger = seededLedger([rent, gym]);
+      final container = buildContainer(ledger, now: () => feb20);
+      viewModel(container).selectPlan(gym.id);
+
+      viewModel(container).deletePlan(rent.id);
+
+      expect(container.read(selectedPlanProvider), gym.id);
+      expect(ledger.state.plans.keys, [gym.id]);
+    });
+
+    test(
+      'deletePlan clears the selection when the deleted plan is selected',
+      () {
+        final rent = categorized('Rent plan');
+        final ledger = seededLedger([rent]);
+        final container = buildContainer(ledger, now: () => feb20);
+        viewModel(container).selectPlan(rent.id);
+
+        viewModel(container).deletePlan(rent.id);
+
+        expect(container.read(selectedPlanProvider), isNull);
+      },
+    );
+
+    test('deletePlan emits no step', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container).deletePlan(rent.id);
+
+      expect(read(container).step, isNull);
+    });
+
+    test('changeCategory on the second blocked plan targets that plan', () {
+      final rent = categorized('Rent plan');
+      final gym = categorized('Gym plan');
+      final ledger = seededLedger([rent, gym]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(gym.id, PlanAttentionAction.changeCategory);
+
+      final step = read(container).step! as PlanAttentionEditRequested;
+      expect(step.planID, gym.id);
+    });
   });
 }
 

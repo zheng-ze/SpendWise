@@ -214,7 +214,11 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
   }
 
   @override
-  void deletePlan(String planID) => ledger.deletePlan(planID);
+  void deletePlan(String planID) {
+    ledger.deletePlan(planID);
+    final selection = ref.read(selectedPlanProvider.notifier);
+    if (ref.read(selectedPlanProvider) == planID) selection.clear();
+  }
 }
 
 // MARK: - Constants

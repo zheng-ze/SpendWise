@@ -171,10 +171,9 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
 
     final confirmed = await _askDelete(context, name);
     if (!confirmed || !mounted) return;
+    final wasShown = _detail.shownID == planID;
     ref.read(planListViewModelProvider.notifier).deletePlan(planID);
-    if (_detail.shownID != planID) return;
-    ref.read(selectedPlanProvider.notifier).clear();
-    _detail.reconcileNow();
+    if (wasShown) _detail.reconcileNow();
   }
 
   Future<bool> _askDelete(BuildContext context, String name) =>
