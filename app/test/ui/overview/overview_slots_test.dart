@@ -71,6 +71,7 @@ void main() {
     OverviewWidgetKind.comingUp,
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
+    OverviewWidgetKind.spendingOverTime,
     OverviewWidgetKind.weekSoFar,
   ];
   const cardKinds = [
@@ -197,9 +198,18 @@ void main() {
       );
     });
 
-    test('the defaults are the eight card kinds', () {
+    test('the defaults are the nine card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
+
+    test(
+      'spendingOverTime is at index 7 of the defaults, before weekSoFar',
+      () {
+        final kinds = DisplayPreferences.defaults.overviewWidgets;
+        expect(kinds[7], OverviewWidgetKind.spendingOverTime);
+        expect(kinds[8], OverviewWidgetKind.weekSoFar);
+      },
+    );
 
     test('a list with only cardless kinds becomes the defaults', () {
       expect(
