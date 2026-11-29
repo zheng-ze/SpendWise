@@ -91,29 +91,24 @@ void main() {
     expect(cache.revision, revisionBeforeMutate + 1);
   });
 
-  test('bannerStateReceivesASaveStateFromTheStore', () async {
+  test('saveStateReceivesASaveStateFromTheStore', () async {
     final store = InMemoryLedgerStore(hasSeeded: true);
     final container = _containerFor(store);
     await readyPhase(container);
 
     store.errorHandler!(SaveBannerState.retrying);
 
-    expect(
-      container.read(bannerStateProvider).message,
-      "Couldn't save changes, retrying",
-    );
+    expect(container.read(saveStateProvider), SaveBannerState.retrying);
   });
 
   test('disposingTheContainerDisposesWhatTheProvidersOwn', () async {
     final container = _containerFor(InMemoryLedgerStore(hasSeeded: true));
     final ready = await readyPhase(container);
-    final banner = container.read(bannerStateProvider);
     final cache = _readySession(container).analysisCache;
 
     container.dispose();
     await Future<void>.delayed(Duration.zero);
 
-    expect(() => banner.addListener(() {}), throwsFlutterError);
     expect(() => cache.addListener(() {}), throwsFlutterError);
     expect(() => ready.ledger.addAccount(testAccount()), throwsFlutterError);
   });

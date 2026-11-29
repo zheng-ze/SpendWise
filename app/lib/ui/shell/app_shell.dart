@@ -12,7 +12,6 @@ import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
-import 'package:spendwise/ui/shell/status_banner.dart';
 
 // MARK: - Constants
 const _noSafeLeftInset = 0.0;
@@ -183,14 +182,7 @@ class _ShellStack extends StatelessWidget {
             bottom: openRailBottomInset,
             child: _ShellRailViewport(rail: rail),
           );
-    final content = Stack(
-      fit: StackFit.expand,
-      children: [
-        viewport,
-        StatusBanner(rightGutter: gutter),
-        ?docked,
-      ],
-    );
+    final content = Stack(fit: StackFit.expand, children: [viewport, ?docked]);
     return ShellPaneScope(
       mode: mode,
       splitOffset: splitOffset,
