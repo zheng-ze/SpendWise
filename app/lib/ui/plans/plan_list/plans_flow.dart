@@ -11,6 +11,7 @@ import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
+import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_list_view.dart';
 import 'package:spendwise/ui/shell/selected_detail_controller.dart';
@@ -44,16 +45,24 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
 
   void Function(PlanDetailStep? step)? _forwardStep;
 
+  ProviderSubscription<AsyncValue<PlanListViewState>>? _listSteps;
+
   // MARK: - Lifecycle
 
   @override
   void initState() {
     super.initState();
     _detail.start();
+    _listSteps = ref.listenManual(planListViewModelProvider, (_, next) {
+      final step = next.value?.step;
+      if (step != null) _handleListStep(step);
+    });
   }
 
   @override
   void dispose() {
+    _listSteps?.close();
+    _listSteps = null;
     _detail.dispose();
     _editSheet?.retire();
     _editSheet = null;
@@ -101,7 +110,20 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
       case PlanEditRequested():
         _openEditSession(context, planID);
       case PlanDeleteRequested():
-        unawaited(_confirmDelete(context, planID));
+        unawaited(_confirmDetailDelete(context, planID));
+    }
+  }
+
+  void _handleListStep(PlanListStep step) {
+    final context = navigatorContext;
+    if (context == null) return;
+    final listViewModel = ref.read(planListViewModelProvider.notifier);
+    listViewModel.clearStep();
+    switch (step) {
+      case PlanAttentionEditRequested(:final planID):
+        _openEditSession(context, planID);
+      case PlanAttentionDeleteRequested(:final planID):
+        unawaited(_confirmListDelete(context, planID));
     }
   }
 
@@ -131,20 +153,35 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
     if (identical(_editSheet, sheet)) _editSheet = null;
   }
 
-  Future<void> _confirmDelete(BuildContext context, String planID) async {
+  Future<void> _confirmDetailDelete(BuildContext context, String planID) async {
     final name = ref.read(planDetailViewModelProvider(planID)).value?.name;
     if (name == null) return;
 
-    final confirmed = await showDestructiveConfirmation(
-      context,
-      title: 'Delete the $name plan?',
-      body: _deleteBodyText,
-    );
+    final confirmed = await _askDelete(context, name);
     if (!confirmed || !mounted || _detail.shownID != planID) return;
     ref.read(planDetailViewModelProvider(planID).notifier).deletePlan();
     ref.read(selectedPlanProvider.notifier).clear();
     _detail.reconcileNow();
   }
+
+  Future<void> _confirmListDelete(BuildContext context, String planID) async {
+    final rows = ref.read(planListViewModelProvider).value?.rows ?? const [];
+    final name = rows.where((row) => row.id == planID).firstOrNull?.name;
+    if (name == null) return;
+
+    final confirmed = await _askDelete(context, name);
+    if (!confirmed || !mounted) return;
+    final wasShown = _detail.shownID == planID;
+    ref.read(planListViewModelProvider.notifier).deletePlan(planID);
+    if (wasShown) _detail.reconcileNow();
+  }
+
+  Future<bool> _askDelete(BuildContext context, String name) =>
+      showDestructiveConfirmation(
+        context,
+        title: 'Delete the $name plan?',
+        body: _deleteBodyText,
+      );
 
   @override
   Widget buildRoot(BuildContext context) =>

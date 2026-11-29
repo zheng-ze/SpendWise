@@ -18,7 +18,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     required this.createStore,
     required this.seedChanges,
     this.onSaveState,
-    this.onPlanError,
     this.onRetry,
     DateTime Function()? now,
   }) : now = now ?? utcNowFor;
@@ -37,8 +36,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
   final SeedBuilder seedChanges;
 
   final SaveErrorHandler? onSaveState;
-
-  final PlanErrorHandler? onPlanError;
 
   final void Function()? onRetry;
 
@@ -74,7 +71,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
       await persistence.start();
 
       final ledger = _ledger = Ledger(state: state, bus: bus);
-      ledger.onPlanError = _handlePlanError;
 
       _setPhase(Ready(ledger: ledger, persistence: persistence));
 
@@ -163,9 +159,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
   // MARK: - Handlers
 
   void _handleSaveState(SaveBannerState state) => onSaveState?.call(state);
-
-  void _handlePlanError(List<PlanFailure> failures) =>
-      onPlanError?.call(failures);
 
   void _setPhase(AppPhase phase) {
     _phase = phase;

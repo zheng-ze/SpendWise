@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-11-22
+Last reconciled: 2026-11-29
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -27,8 +27,9 @@ classification from the entry log as pure static functions.
 
 ## Module interactions
 
-`Ledger.resolvePlans(now)` runs `state.resolvePlans(now)` inside `mutate` and reports failures
-through `onPlanError` (`app/lib/ledger/ledger.dart`; [ledger-runtime.md](ledger-runtime.md)).
+`Ledger.resolvePlans(now)` runs `state.resolvePlans(now)` inside `mutate`, commits the successes and
+drops the failures (`app/lib/ledger/ledger.dart`; [ledger-runtime.md](ledger-runtime.md)). The Plans
+list derives its needs-attention notices from `LedgerState.blockedPlans` instead.
 `AnalysisCache` caches `Accounting.analysisItems` for analysis consumers, including Budgets and
 the retained Category Detail implementation, avoiding a full-ledger scan per frame. Accounting is
 pure and reads `LedgerState`; it never mutates it.
@@ -66,6 +67,18 @@ plan it computes `occurrences(after: lastResolvedDate, upTo: now)`, builds each 
 occurrence before that failure, then still attempts later dates. A failed occurrence is recorded in
 `failures` and retried on a later sweep. The plan is retired (removed + `DeletePlan`) if exhausted, else
 upserted if due, else left alone. A `PlanResolution` carries both `changes` and `failures`.
+
+**`blockedPlans({required today})`** (`ledger_state_plan_attention.dart`) returns a `List<BlockedPlan>`
+in plan-id order (`packages/domain/lib/src/plans/blocked_plan.dart`: `planID`, `firstMissed`,
+`missedCount`, `cause`, `referenceID`, `restoreID`). A plan is blocked when it has a due occurrence on
+or before today that is neither an entry nor a binned entry and fails entry validation. The result is
+derived and never stored, and a valid but unswept plan is not blocked. `PlanBlockCause` is
+`zeroAmount`, `categoryInBin`, `categoryUnavailable`, `categoryKindMismatch`, `holderInBin` or
+`holderUnavailable`; the cause, `firstMissed` and `referenceID` come from the first failing
+occurrence. Only the `archived` lifecycle counts as "in the bin". `restoreID` is the archived parent
+category or owning account when one is archived, else the row itself, so one restore unblocks the
+plan. Purged or unknown references, a kind mismatch and a zero amount are reachable only through old
+data or the known purge gap.
 
 **Template note** - `EntryTemplate.note` is an optional trimmed string carried on the
 recurring plan (`packages/domain/lib/src/entries/entry_template.dart`). `makeEntry` forwards it
@@ -217,17 +230,19 @@ The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/pl
   holds an entry.
 - **Edit** opens an AppSheet form (`app/lib/ui/plans/plan_form/plan_form.dart`, header "Edit plan",
   footer "Save plan", no Cancel). Its rows use the shared `FormSheetRow`
-  (`app/lib/ui/common/inputs/form_sheet_row.dart`). The template's sign is kept on save, and the source account is shown locked. Editing the
+  (`app/lib/ui/common/inputs/form_sheet_row.dart`). The template's sign is kept on save, and the source account is shown locked. Income and expense
+  plans have a Category row (picker filtered to the plan kind); transfers hide it. Save runs
+  `resolvePlans`. Editing the
   anchor or frequency does not retro-generate or delete existing entries.
 - **Delete** asks through `showDestructiveConfirmation` and then runs `deletePlan`, which hard-deletes
   only the plan. Entries it already added stay in History. Plans have no recycle bin.
-- **Out of scope**: the needs-attention notice for plans (issue 593) is not part of this feature.
 
 ## Gotchas and invariants
 
 - `lastResolvedDate` is seeded to the anchor so the anchor occurrence itself is never emitted
   (strictly-after); seed the cursor before the anchor to emit the anchor.
 - A resolve with nothing due returns `changes == []` and does not re-persist the plan.
+- Plan failures surface only as Money > Plans notices. Nothing reports them elsewhere.
 - Self-transfers on a flagged holder emit an expense and income of equal amount, netting to zero,
   with no explicit self-transfer branch - it falls out of the symmetry.
 - The `[start, end)` window is the ruled convention for ALL window filters in the port.

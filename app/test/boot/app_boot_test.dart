@@ -133,22 +133,6 @@ void main() {
     expect(store.state.moneySources, contains(account.id));
   });
 
-  test('planErrorsFromTheBootedLedgerReachTheHandler', () async {
-    final store = RecordingLedgerStore(hasSeeded: true);
-    final failures = <List<PlanFailure>>[];
-    final boot = AppBoot(
-      createStore: () async => store,
-      seedChanges: () => const [],
-      onPlanError: failures.add,
-    );
-    await boot.start();
-
-    final ready = boot.phase as Ready;
-    ready.ledger.onPlanError!(const []);
-
-    expect(failures, hasLength(1));
-  });
-
   test('saveFailuresFromTheStoreReachTheHandler', () async {
     final store = RecordingLedgerStore(hasSeeded: true);
     final states = <SaveBannerState>[];

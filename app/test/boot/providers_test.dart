@@ -1,4 +1,3 @@
-import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,24 +101,6 @@ void main() {
     expect(
       container.read(bannerStateProvider).message,
       "Couldn't save changes, retrying",
-    );
-  });
-
-  test('bannerStateReceivesAPlanErrorFromTheLedger', () async {
-    final container = _containerFor(InMemoryLedgerStore(hasSeeded: true));
-    final ready = await readyPhase(container);
-
-    ready.ledger.onPlanError!([
-      PlanFailure(
-        planID: 'plan-1',
-        occurrence: DateTime.utc(2026, 1, 1),
-        error: UnknownPlan('plan-1'),
-      ),
-    ]);
-
-    expect(
-      container.read(bannerStateProvider).message,
-      "A recurring plan couldn't add its entry",
     );
   });
 

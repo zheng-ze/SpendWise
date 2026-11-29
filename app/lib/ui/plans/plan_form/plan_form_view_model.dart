@@ -1,9 +1,11 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
+import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
@@ -26,6 +28,13 @@ sealed class PlanFormStep {}
 
 class PickRecurrenceRequested extends PlanFormStep {}
 
+class PickCategoryRequested extends PlanFormStep {
+  PickCategoryRequested({required this.kind, required this.categoryID});
+
+  final CategoryKind kind;
+  final String? categoryID;
+}
+
 class PickAnchorRequested extends PlanFormStep {}
 
 class PickEndDateRequested extends PlanFormStep {}
@@ -42,6 +51,9 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
     required this.hasEndDate,
     required this.endDate,
     required this.sourceName,
+    required this.categoryID,
+    required this.categoryLabel,
+    required this.hasCategory,
     this.error,
     this.step,
   });
@@ -53,6 +65,9 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
   final bool hasEndDate;
   final DateTime? endDate;
   final String sourceName;
+  final String? categoryID;
+  final String categoryLabel;
+  final bool hasCategory;
   final LedgerError? error;
   @override
   final PlanFormStep? step;
@@ -69,6 +84,8 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
     DateTime? anchor,
     bool? hasEndDate,
     DateTime? Function()? endDate,
+    String? Function()? categoryID,
+    String? categoryLabel,
     LedgerError? Function()? error,
     PlanFormStep? Function()? step,
   }) {
@@ -80,6 +97,9 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
       hasEndDate: hasEndDate ?? this.hasEndDate,
       endDate: endDate == null ? this.endDate : endDate(),
       sourceName: sourceName,
+      categoryID: categoryID == null ? this.categoryID : categoryID(),
+      categoryLabel: categoryLabel ?? this.categoryLabel,
+      hasCategory: hasCategory,
       error: error == null ? this.error : error(),
       step: step == null ? this.step : step(),
     );
@@ -96,6 +116,8 @@ abstract class PlanFormViewModel {
   void setAmount(String raw);
   void requestPickRecurrence();
   void applyPickedRecurrence(RecurrenceFrequency? picked);
+  void requestPickCategory();
+  void applyPickedCategory(String? id);
   void requestPickAnchor();
   void applyPickedAnchor(DateTime? picked);
   void setHasEndDate(bool value);
@@ -134,6 +156,39 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
       hasEndDate: plan.endDate != null,
       endDate: plan.endDate,
       sourceName: planAccountName(ledger.state, plan.template.sourceID),
+      categoryID: plan.template.categoryID,
+      categoryLabel: _categoryLabel(plan.template.categoryID),
+      hasCategory: plan.template.destinationID == null,
+    );
+  }
+
+  String _categoryLabel(String? categoryID) {
+    return ledger.state.categories[categoryID]?.name ?? uncategorizedName;
+  }
+
+  @override
+  void requestPickCategory() {
+    final current = state.value;
+    if (current == null || !current.hasCategory) return;
+    final amount = _plan().template.amount;
+    final kind = amount < Decimal.zero
+        ? CategoryKind.expense
+        : CategoryKind.income;
+    emitStep(PickCategoryRequested(kind: kind, categoryID: current.categoryID));
+  }
+
+  @override
+  void applyPickedCategory(String? id) {
+    if (id == null) {
+      updateState((s) => s.copyWith(step: () => null));
+      return;
+    }
+    updateState(
+      (s) => s.copyWith(
+        categoryID: () => id,
+        categoryLabel: _categoryLabel(id),
+        step: () => null,
+      ),
     );
   }
 
@@ -200,7 +255,9 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     final template = EntryTemplate(
       amount: amount,
       name: current.name.trim(),
-      categoryID: originalTemplate.categoryID,
+      categoryID: current.hasCategory
+          ? current.categoryID
+          : originalTemplate.categoryID,
       sourceID: originalTemplate.sourceID,
       destinationID: originalTemplate.destinationID,
       includeInAnalysis: originalTemplate.includeInAnalysis,
@@ -218,6 +275,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
 
     try {
       ledger.updatePlan(plan);
+      ledger.resolvePlans(ref.read(todayProvider));
       updateState(
         (s) => s.copyWith(error: () => null, step: () => PlanFormSaved()),
       );

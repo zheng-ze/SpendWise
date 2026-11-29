@@ -25,6 +25,7 @@ export 'src/ledger_change.dart';
 export 'src/ledger_error.dart';
 export 'src/ledger_state/ledger_state.dart';
 export 'src/lifecycle_state.dart';
+export 'src/plans/blocked_plan.dart';
 export 'src/plans/occurrence_id.dart';
 export 'src/plans/plan_failure.dart';
 export 'src/plans/plan_resolution.dart';

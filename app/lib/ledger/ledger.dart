@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:spendwise/ledger/event_bus.dart';
 
-typedef PlanErrorHandler = void Function(List<PlanFailure> failures);
-
 class Ledger extends ChangeNotifier {
   Ledger({LedgerState? state, EventBus? bus})
     : _state = state ?? LedgerState(),
@@ -13,8 +11,6 @@ class Ledger extends ChangeNotifier {
   final LedgerState _state;
 
   final EventBus bus;
-
-  PlanErrorHandler? onPlanError;
 
   LedgerState get state => _state;
 
@@ -134,15 +130,7 @@ class Ledger extends ChangeNotifier {
       _mutate((state) => state.deletePlan(rawID));
 
   void resolvePlans(DateTime now) {
-    late final PlanResolution resolution;
-    _mutate((state) {
-      resolution = state.resolvePlans(now);
-      return resolution.changes;
-    });
-
-    if (resolution.failures.isEmpty) return;
-
-    onPlanError?.call(resolution.failures);
+    _mutate((state) => state.resolvePlans(now).changes);
   }
 
   // MARK: - Budgets

@@ -245,7 +245,7 @@ void main() {
     ]);
   });
 
-  test('resolvePlansCommitsSuccessesAndReportsFailuresAfterwards', () {
+  test('resolvePlansCommitsSuccessesAndDropsFailures', () {
     final ledger = Ledger();
     final account = testAccount();
     ledger.addAccount(account);
@@ -278,45 +278,12 @@ void main() {
     ledger.deleteCategory(category.id);
 
     final batches = _batchesOf(ledger);
-    final reported = <List<PlanFailure>>[];
-    ledger.onPlanError = (failures) {
-      reported.add([...failures]);
-      expect(batches, hasLength(1));
-    };
 
     ledger.resolvePlans(DateTime.utc(2026, 2, 15));
-
-    expect(reported, hasLength(1));
-    expect(reported.single.map((f) => f.planID), [doomed.id]);
-    expect(reported.single.single.error, InactiveReference(category.id));
 
     final entries = ledger.state.entries.values.toList();
     expect(entries.map((e) => e.name), ['healthy']);
     expect(batches.single, contains(UpsertEntry(entries.single)));
-  });
-
-  test('resolvePlansWithNoFailuresDoesNotCallOnPlanError', () {
-    final ledger = Ledger();
-    final account = testAccount();
-    ledger.addAccount(account);
-    ledger.addPlan(
-      _plan(
-        template: EntryTemplate(
-          amount: Decimal.fromInt(-100),
-          name: 'rent',
-          sourceID: account.id,
-        ),
-        anchor: DateTime.utc(2026, 1, 10),
-        lastResolvedDate: DateTime.utc(2026, 1, 10),
-      ),
-    );
-    var called = 0;
-    ledger.onPlanError = (_) => called++;
-
-    ledger.resolvePlans(DateTime.utc(2026, 2, 15));
-
-    expect(called, 0);
-    expect(ledger.state.entries, hasLength(1));
   });
 
   test('entryLifecycleMutatorsPublishAndNotify', () {

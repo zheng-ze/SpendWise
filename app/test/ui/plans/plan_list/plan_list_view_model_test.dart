@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
@@ -310,6 +311,285 @@ void main() {
       await container.pump();
 
       expect(ledger.isListened, isFalse);
+    });
+  });
+
+  group('needs attention', () {
+    final pocket = SubPocket(
+      id: 'b0000000-0000-0000-0000-000000000001',
+      name: 'Bills',
+    );
+    final category = TransactionCategory(
+      id: 'c0000000-0000-0000-0000-000000000001',
+      name: 'Rent',
+      kind: CategoryKind.expense,
+      colorHex: '#888888',
+      includeInAnalysis: true,
+      parentID: null,
+      symbol: 'tag',
+    );
+    final feb20 = DateTime.utc(2026, 2, 20);
+
+    RecurringPlan categorized(
+      String name, {
+      String? sourceID,
+      String? categoryID,
+    }) {
+      return RecurringPlan(
+        template: EntryTemplate(
+          amount: dec('-10'),
+          name: name,
+          sourceID: sourceID ?? source.id,
+          categoryID: categoryID ?? category.id,
+        ),
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026, 2, 15),
+        lastResolvedDate: DateTime.utc(2026, 2, 14),
+      );
+    }
+
+    Ledger seededLedger(List<RecurringPlan> plans) {
+      final ledger = Ledger(state: LedgerState());
+      ledger.addAccount(source);
+      ledger.addPocket(pocket, source.id);
+      ledger.addCategory(category);
+      for (final p in plans) {
+        ledger.addPlan(p);
+      }
+      return ledger;
+    }
+
+    PlanListViewState read(ProviderContainer container) =>
+        container.read(planListViewModelProvider).requireValue;
+
+    PlanListViewModel viewModel(ProviderContainer container) =>
+        container.read(planListViewModelProvider.notifier);
+
+    test('notices and the meta appear on blocked rows only', () {
+      final blocked = categorized('Rent plan');
+      final healthy = plan(
+        name: 'Gym',
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026, 3, 1),
+      );
+      final ledger = seededLedger([blocked, healthy]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      final view = read(container);
+
+      final rows = {for (final r in view.rows) r.id: r};
+      expect(rows[blocked.id]!.caption, 'Every month / Needs attention');
+      expect(rows[healthy.id]!.caption, 'Every month / Wallet');
+      expect(view.notices.map((n) => n.planID), [blocked.id]);
+    });
+
+    test('restoring a binned category adds the missed entries', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.restore);
+
+      expect(
+        ledger.state.categories[category.id]!.lifecycle,
+        LifecycleState.active,
+      );
+      expect(ledger.state.entries, hasLength(1));
+      expect(read(container).notices, isEmpty);
+      expect(read(container).rows.single.caption, 'Every month / Wallet');
+    });
+
+    test('restoring a binned pocket adds the missed entries', () {
+      final bills = categorized('Bills plan', sourceID: pocket.id);
+      final ledger = seededLedger([bills]);
+      ledger.deletePocket(pocket.id);
+      final container = buildContainer(ledger, now: () => feb20);
+      expect(read(container).notices, hasLength(1));
+
+      viewModel(container)
+          .runAttentionAction(bills.id, PlanAttentionAction.restore);
+
+      expect(
+        ledger.state.moneySources[pocket.id]!.lifecycle,
+        LifecycleState.active,
+      );
+      expect(ledger.state.entries, hasLength(1));
+      expect(read(container).notices, isEmpty);
+    });
+
+    test('restoring a child under a binned parent restores the parent', () {
+      final parent = TransactionCategory(
+        id: 'c0000000-0000-0000-0000-000000000002',
+        name: 'Housing',
+        kind: CategoryKind.expense,
+        colorHex: '#888888',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      );
+      final child = TransactionCategory(
+        id: 'c0000000-0000-0000-0000-000000000003',
+        name: 'Utilities',
+        kind: CategoryKind.expense,
+        colorHex: '#888888',
+        includeInAnalysis: true,
+        parentID: parent.id,
+        symbol: 'tag',
+      );
+      final rent = categorized('Rent plan', categoryID: child.id);
+      final ledger = seededLedger([]);
+      ledger.addCategory(parent);
+      ledger.addCategory(child);
+      ledger.addPlan(rent);
+      ledger.deleteCategory(child.id);
+      ledger.deleteCategory(parent.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.restore);
+
+      final categories = ledger.state.categories;
+      expect(categories[parent.id]!.lifecycle, LifecycleState.active);
+      expect(categories[child.id]!.lifecycle, LifecycleState.active);
+      expect(ledger.state.entries, hasLength(1));
+      expect(read(container).notices, isEmpty);
+    });
+
+    test('changeCategory emits an edit step with the plan ID', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.changeCategory);
+
+      final step = read(container).step;
+      expect(step, isA<PlanAttentionEditRequested>());
+      expect((step! as PlanAttentionEditRequested).planID, rent.id);
+    });
+
+    test('deletePlan emits a delete step that a ledger change keeps', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
+      ledger.addAccount(Account(name: 'Extra', type: AccountType.cash));
+
+      final step = read(container).step;
+      expect(step, isA<PlanAttentionDeleteRequested>());
+      expect((step! as PlanAttentionDeleteRequested).planID, rent.id);
+    });
+
+    test('clearStep removes the pending step', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
+
+      viewModel(container).clearStep();
+
+      expect(read(container).step, isNull);
+    });
+
+    test('an action on a plan that is no longer blocked does nothing', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
+      viewModel(container)
+          .runAttentionAction(rent.id, PlanAttentionAction.restore);
+
+      expect(read(container).step, isNull);
+      expect(ledger.state.entries, isEmpty);
+    });
+
+    test('advancing today recomputes the missed count', () {
+      var now = feb20;
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => now);
+      final before = read(container).notices.single.title;
+
+      now = DateTime.utc(2026, 3, 20);
+      container.invalidate(todayProvider);
+
+      final after = read(container).notices.single.title;
+      expect(before, 'Rent plan missed 15 February');
+      expect(after, 'Rent plan missed 15 February and 1 more date');
+    });
+
+    test('deletePlan removes the plan from the ledger', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container).deletePlan(rent.id);
+
+      expect(ledger.state.plans, isEmpty);
+      expect(read(container).rows, isEmpty);
+    });
+
+    test('deletePlan keeps another plan selected and removes only its own', () {
+      final rent = categorized('Rent plan');
+      final gym = categorized('Gym plan');
+      final ledger = seededLedger([rent, gym]);
+      final container = buildContainer(ledger, now: () => feb20);
+      viewModel(container).selectPlan(gym.id);
+
+      viewModel(container).deletePlan(rent.id);
+
+      expect(container.read(selectedPlanProvider), gym.id);
+      expect(ledger.state.plans.keys, [gym.id]);
+    });
+
+    test(
+      'deletePlan clears the selection when the deleted plan is selected',
+      () {
+        final rent = categorized('Rent plan');
+        final ledger = seededLedger([rent]);
+        final container = buildContainer(ledger, now: () => feb20);
+        viewModel(container).selectPlan(rent.id);
+
+        viewModel(container).deletePlan(rent.id);
+
+        expect(container.read(selectedPlanProvider), isNull);
+      },
+    );
+
+    test('deletePlan emits no step', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container).deletePlan(rent.id);
+
+      expect(read(container).step, isNull);
+    });
+
+    test('changeCategory on the second blocked plan targets that plan', () {
+      final rent = categorized('Rent plan');
+      final gym = categorized('Gym plan');
+      final ledger = seededLedger([rent, gym]);
+      ledger.deleteCategory(category.id);
+      final container = buildContainer(ledger, now: () => feb20);
+
+      viewModel(container)
+          .runAttentionAction(gym.id, PlanAttentionAction.changeCategory);
+
+      final step = read(container).step! as PlanAttentionEditRequested;
+      expect(step.planID, gym.id);
     });
   });
 }

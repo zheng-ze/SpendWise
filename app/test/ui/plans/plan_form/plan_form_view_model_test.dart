@@ -18,6 +18,7 @@ void main() {
   RecurringPlan buildPlan({
     required Decimal amount,
     String? note,
+    String? categoryID,
     String? destinationID,
     DateTime? endDate,
     DateTime? lastResolvedDate,
@@ -28,6 +29,7 @@ void main() {
         amount: amount,
         name: 'Rent',
         sourceID: source.id,
+        categoryID: categoryID,
         note: note,
         destinationID: destinationID,
       ),
@@ -54,6 +56,38 @@ void main() {
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
       overrides: [ledgerProvider.overrideWithValue(ledger)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  final groceries = TransactionCategory(
+    id: 'c0000000-0000-0000-0000-00000000000c',
+    name: 'Groceries',
+    kind: CategoryKind.expense,
+    colorHex: '#00FF00',
+    includeInAnalysis: true,
+    parentID: null,
+    symbol: 'cart',
+  );
+
+  Ledger buildCategoryLedger(
+    RecurringPlan plan, {
+    List<TransactionCategory> categories = const [],
+  }) => Ledger(
+    state: LedgerState(
+      moneySources: {source.id: MoneySource.account(source)},
+      categories: {for (final category in categories) category.id: category},
+      plans: {plan.id: plan},
+    ),
+  );
+
+  ProviderContainer buildDatedContainer(Ledger ledger, DateTime today) {
+    final container = ProviderContainer(
+      overrides: [
+        ledgerProvider.overrideWithValue(ledger),
+        todayProvider.overrideWithValue(today),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -393,10 +427,10 @@ void main() {
     },
   );
 
-  test('saving does not change lastResolvedDate', () async {
+  test('saving with nothing due does not change lastResolvedDate', () async {
     final plan = buildPlan(amount: dec('-10'));
     final ledger = buildLedger(plan);
-    final container = buildContainer(ledger);
+    final container = buildDatedContainer(ledger, DateTime.utc(2025, 12, 31));
     await container.read(planFormViewModelProvider(plan.id).future);
     final viewModel = container.read(
       planFormViewModelProvider(plan.id).notifier,
@@ -599,5 +633,189 @@ void main() {
     expect(formState.name, 'Edited');
     expect(formState.amountText, '77');
     expect(formState.step, isNull);
+  });
+
+  group('category', () {
+    test('the form starts on the template category with its name', () async {
+      final plan = buildPlan(amount: dec('-10'), categoryID: groceries.id);
+      final container = buildContainer(
+        buildCategoryLedger(plan, categories: [groceries]),
+      );
+      await openForm(container, plan.id);
+
+      final formState = readForm(container, plan.id);
+      expect(formState.categoryID, groceries.id);
+      expect(formState.categoryLabel, 'Groceries');
+      expect(formState.hasCategory, isTrue);
+    });
+
+    test('an uncategorized plan is labelled Uncategorized', () async {
+      final plan = buildPlan(amount: dec('-10'));
+      final container = buildContainer(buildCategoryLedger(plan));
+      await openForm(container, plan.id);
+
+      final formState = readForm(container, plan.id);
+      expect(formState.categoryID, isNull);
+      expect(formState.categoryLabel, 'Uncategorized');
+    });
+
+    test('a transfer plan has no category row', () async {
+      final target = Account(
+        id: 'a0000000-0000-0000-0000-000000000002',
+        name: 'Savings',
+        type: AccountType.savings,
+      );
+      final plan = buildPlan(amount: dec('-10'), destinationID: target.id);
+      final ledger = Ledger(
+        state: LedgerState(
+          moneySources: {
+            source.id: MoneySource.account(source),
+            target.id: MoneySource.account(target),
+          },
+          plans: {plan.id: plan},
+        ),
+      );
+      final container = buildContainer(ledger);
+      final viewModel = await openForm(container, plan.id);
+
+      viewModel.requestPickCategory();
+
+      final formState = readForm(container, plan.id);
+      expect(formState.hasCategory, isFalse);
+      expect(formState.step, isNull);
+    });
+
+    test(
+      'requesting the picker carries the expense kind and category',
+      () async {
+        final plan = buildPlan(amount: dec('-10'), categoryID: groceries.id);
+        final container = buildContainer(
+          buildCategoryLedger(plan, categories: [groceries]),
+        );
+        final viewModel = await openForm(container, plan.id);
+
+        viewModel.requestPickCategory();
+
+        final step = readForm(container, plan.id).step as PickCategoryRequested;
+        expect(step.kind, CategoryKind.expense);
+        expect(step.categoryID, groceries.id);
+      },
+    );
+
+    test(
+      'requesting the picker for an income plan carries the income kind',
+      () async {
+        final plan = buildPlan(amount: dec('10'));
+        final container = buildContainer(buildCategoryLedger(plan));
+        final viewModel = await openForm(container, plan.id);
+
+        viewModel.requestPickCategory();
+
+        final step = readForm(container, plan.id).step as PickCategoryRequested;
+        expect(step.kind, CategoryKind.income);
+        expect(step.categoryID, isNull);
+      },
+    );
+
+    test('picking a category sets it and clears the step', () async {
+      final plan = buildPlan(amount: dec('-10'));
+      final container = buildContainer(
+        buildCategoryLedger(plan, categories: [groceries]),
+      );
+      final viewModel = await openForm(container, plan.id);
+
+      viewModel.requestPickCategory();
+      viewModel.applyPickedCategory(groceries.id);
+
+      final formState = readForm(container, plan.id);
+      expect(formState.categoryID, groceries.id);
+      expect(formState.categoryLabel, 'Groceries');
+      expect(formState.step, isNull);
+    });
+
+    test('dismissing the picker keeps the category', () async {
+      final plan = buildPlan(amount: dec('-10'), categoryID: groceries.id);
+      final container = buildContainer(
+        buildCategoryLedger(plan, categories: [groceries]),
+      );
+      final viewModel = await openForm(container, plan.id);
+
+      viewModel.requestPickCategory();
+      viewModel.applyPickedCategory(null);
+
+      final formState = readForm(container, plan.id);
+      expect(formState.categoryID, groceries.id);
+      expect(formState.step, isNull);
+    });
+
+    test(
+      'saving with a new category sweeps the missed occurrences into it',
+      () async {
+        final plan = buildPlan(
+          amount: dec('-10'),
+          lastResolvedDate: DateTime.utc(2026, 1, 1),
+        );
+        final ledger = buildCategoryLedger(plan, categories: [groceries]);
+        final container = buildDatedContainer(
+          ledger,
+          DateTime.utc(2026, 3, 15),
+        );
+        final viewModel = await openForm(container, plan.id);
+
+        viewModel.applyPickedCategory(groceries.id);
+        await viewModel.save();
+
+        final entries = ledger.state.entries.values.toList();
+        expect(readForm(container, plan.id).step, isA<PlanFormSaved>());
+        expect(entries, isNotEmpty);
+        expect(entries.map((e) => e.categoryID).toSet(), {groceries.id});
+        expect(
+          ledger.state.plans[plan.id]!.lastResolvedDate,
+          isNot(DateTime.utc(2026, 1, 1)),
+        );
+      },
+    );
+
+    test('the sweep uses today, so a past today adds no entries', () async {
+      final plan = buildPlan(
+        amount: dec('-10'),
+        lastResolvedDate: DateTime.utc(2026, 1, 1),
+      );
+      final ledger = buildCategoryLedger(plan, categories: [groceries]);
+      final container = buildDatedContainer(ledger, DateTime.utc(2026, 1, 15));
+      final viewModel = await openForm(container, plan.id);
+
+      viewModel.applyPickedCategory(groceries.id);
+      await viewModel.save();
+
+      expect(ledger.state.entries, isEmpty);
+      expect(
+        ledger.state.plans[plan.id]!.lastResolvedDate,
+        DateTime.utc(2026, 1, 1),
+      );
+    });
+
+    test(
+      'saving with an unchanged binned category is an inactive reference',
+      () async {
+        final plan = buildPlan(
+          amount: dec('-10'),
+          categoryID: groceries.id,
+          lastResolvedDate: DateTime.utc(2026, 1, 1),
+        );
+        final ledger = buildCategoryLedger(plan, categories: [groceries]);
+        final container = buildDatedContainer(
+          ledger,
+          DateTime.utc(2026, 3, 15),
+        );
+        final viewModel = await openForm(container, plan.id);
+        ledger.deleteCategory(groceries.id);
+
+        await viewModel.save();
+
+        expect(readForm(container, plan.id).error, isA<InactiveReference>());
+        expect(ledger.state.entries, isEmpty);
+      },
+    );
   });
 }
