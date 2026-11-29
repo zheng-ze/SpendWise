@@ -19,13 +19,11 @@ width that selects the desktop threshold is `MediaQuery.sizeOf(context).width`, 
 the whole window, not the width of the content pane. `overviewColumnCount` in
 `overview_grid_placement.dart` is the pure rule that combines these inputs.
 
-Each kind has a column span from `overviewColumnSpan`. Today, Recent entries and Spending over time
-span two columns and every other kind spans one. Cards keep their natural height and are
-taken in stored order. `placeOverviewCard` puts each card at the top of the shortest column. A
-two-column card takes the adjacent column pair that wastes the least space under the shorter column,
-then the lower top, then the leftmost pair. With one column every card stacks in stored order. With
-two columns each spanning card takes both columns. Only kinds whose builder returns a widget take
-part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Budget watch,
+Every card spans one column. `overviewColumnSpan` returns `overviewCardSpan` for every kind, so no card
+spans two columns in any layout, including Today, Recent entries and Spending over time. Cards keep
+their natural height and are taken in stored order. `placeOverviewCard` puts each card at the top of
+the shortest column, leftmost on a tie, so no empty space is left above a card. With one column every
+card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Budget watch,
 Insights, Spending over time and Week so far. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
 mapping, an exhaustive switch with no default. Each `OverviewCard` carries a `title`, a `subtitle`
 and the `build` function that creates the widget; `OverviewSlotBuilder` returns a nullable `Widget`.
@@ -78,15 +76,16 @@ totals.
 - `app/lib/ui/overview/overview_slot_grid.dart` - `OverviewSlotGrid`, a `ConsumerWidget` that watches
   `overviewWidgets`, collects the present slots and reads the window width from `MediaQuery`. It
   returns a `LayoutBuilder` whose private `_OverviewSlotWaterfall` renders one `OverviewWaterfall` on
-  every layout. Each slot is an `OverviewWaterfallSlot` keyed `ValueKey(kind)` with its column span.
+  every layout. Each slot is an `OverviewWaterfallSlot` keyed `ValueKey(kind)` with span
+  `overviewColumnSpan(kind)`, which is 1 for every kind.
 - `app/lib/ui/overview/overview_waterfall_layout.dart` - `OverviewWaterfall`, `OverviewWaterfallSlot`
-  and `RenderOverviewWaterfall`. The render box lays each child out at its column-span width with an
+  and `RenderOverviewWaterfall`. The render box lays each child out at the width of one column with an
   unbounded height, asks `OverviewWaterfallColumns` for the column and top from the real heights, and
   relayouts when a card height changes.
 - `app/lib/ui/overview/overview_grid_placement.dart` - the pure rules: `overviewColumnCount`,
   `overviewColumnSpan`, `placeOverviewCard` and `OverviewWaterfallColumns`, which owns the column-bottom
   bookkeeping. Their named constants
-  (column counts, spans, the 1250 dp desktop threshold and the 220 dp column floor) are in the Layout
+  (column counts, the card span, the 1250 dp desktop threshold and the 220 dp column floor) are in the Layout
   section of `overview_constants.dart`.
 - `app/lib/ui/overview/overview_slots.dart` - `OverviewCard`, `overviewCardFor` (the single
   kind-to-card switch carrying title, subtitle and builder), `overviewSlotFor` (a thin wrapper
@@ -427,9 +426,8 @@ Overview tab and does not change the shell selection.
 - Placement depends on rendered heights, so a card whose height changes (a skeleton becoming
   content) moves every later card. Tests prove the pure rule and the column count wiring, never the
   geometry.
-- Placement never reorders cards, so some space cannot be removed. With column bottoms of 100, 400
-  and 100, a two-column card goes at the top of 400 and leaves a 300 gap above it. The bottom edges
-  of the last cards are also ragged.
+- Placement never reorders cards, so the bottom edges of the columns stay ragged. Each card goes at the
+  top of the shortest column, so a column can end lower than its neighbours.
 - Placement runs only over slots whose builder returns a widget, so the two unmapped kinds
   (`accountBalances` and `savingsPocket`) never take a cell.
 - An empty Insights card takes no slot. `OverviewSlotBuilder` is nullable, and the `insights` builder
@@ -540,7 +538,9 @@ Overview tab and does not change the shell selection.
   (`app/test/ui/overview/overview_view_model_test.dart`).
 - The column count follows the layout mode, the shell presentation, the window width and the 220 dp
   column floor. Waterfall placement picks the shortest column or the least wasteful column pair
-  for each card (`app/test/ui/overview/overview_grid_placement_test.dart`).
+  for each card. Every kind has a span of one (`overviewColumnSpan`), and the rule for an explicit span of two
+  is tested on the pure placement function and `OverviewWaterfallColumns`
+  (`app/test/ui/overview/overview_grid_placement_test.dart`).
 - Overview renders its slots in stored order and uses three columns on open and on desktop at 1250 dp
   or wider, two columns on narrower desktop windows and one column on phone or while a sheet covers
   the shell. The column rule is covered by `app/test/ui/overview/overview_grid_placement_test.dart`;
