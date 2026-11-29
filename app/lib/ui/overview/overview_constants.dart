@@ -135,6 +135,18 @@ const overviewTopCategoriesTrendsLink = 'Open Trends';
 
 const overviewTopCategoriesErrorTitle = "Couldn't load your top categories";
 
+const overviewSpendingOverTimeTitle = 'Spending over time';
+
+const overviewSpendingOverTimeSubtitle =
+    'Your monthly totals for the past year';
+
+const overviewSpendingOverTimeEmpty =
+    'Your monthly totals appear here once you record spending.';
+
+const overviewSpendingOverTimeTrendsLink = 'Open Trends';
+
+const overviewSpendingOverTimeErrorTitle = "Couldn't load your monthly totals";
+
 const overviewWeekSoFarTitle = 'Week so far';
 
 const overviewWeekSoFarSubtitle = 'This week compared with usual';
