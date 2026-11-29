@@ -14,9 +14,7 @@ const overviewDesktopColumnCount = 2;
 
 const overviewWideColumnCount = 3;
 
-const overviewWideSpan = 2;
-
-const overviewNarrowSpan = 1;
+const overviewCardSpan = 1;
 
 const overviewDesktopWideWindowWidth = 1250.0;
 

@@ -13,11 +13,6 @@ const _openJustBelowMinimumGrid = 679.0;
 const _desktopTwoColumnMinimumGrid = 450.0;
 const _desktopJustBelowMinimumGrid = 449.0;
 const _gap = 10.0;
-const _expectedSpanTwoKinds = {
-  OverviewWidgetKind.today,
-  OverviewWidgetKind.recentEntries,
-  OverviewWidgetKind.spendingOverTime,
-};
 
 int _columns({
   ShellLayoutMode mode = ShellLayoutMode.open,
@@ -98,16 +93,10 @@ void main() {
   });
 
   group('overviewColumnSpan', () {
-    test('only today, recent entries and spending over time span two', () {
-      final wide = OverviewWidgetKind.values
-          .where((kind) => overviewColumnSpan(kind) == 2)
-          .toSet();
-      final narrow = OverviewWidgetKind.values
-          .where((kind) => overviewColumnSpan(kind) == 1)
-          .toSet();
+    test('every kind spans one column', () {
+      final spans = OverviewWidgetKind.values.map(overviewColumnSpan).toSet();
 
-      expect(wide, _expectedSpanTwoKinds);
-      expect(narrow, OverviewWidgetKind.values.toSet()..removeAll(wide));
+      expect(spans, {1});
     });
   });
 

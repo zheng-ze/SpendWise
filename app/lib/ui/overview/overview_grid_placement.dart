@@ -33,20 +33,7 @@ int overviewColumnCount({
   return desired;
 }
 
-int overviewColumnSpan(OverviewWidgetKind kind) => switch (kind) {
-  OverviewWidgetKind.today ||
-  OverviewWidgetKind.recentEntries ||
-  OverviewWidgetKind.spendingOverTime => overviewWideSpan,
-  OverviewWidgetKind.thisMonth ||
-  OverviewWidgetKind.topCategories ||
-  OverviewWidgetKind.cardStatement ||
-  OverviewWidgetKind.comingUp ||
-  OverviewWidgetKind.accountBalances ||
-  OverviewWidgetKind.savingsPocket ||
-  OverviewWidgetKind.budgetWatch ||
-  OverviewWidgetKind.insights ||
-  OverviewWidgetKind.weekSoFar => overviewNarrowSpan,
-};
+int overviewColumnSpan(OverviewWidgetKind kind) => overviewCardSpan;
 
 ({int column, double top}) placeOverviewCard({
   required List<double> columnBottoms,
