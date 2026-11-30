@@ -98,8 +98,11 @@ empty value decodes to none chosen while the other preferences still load.
 and duplicates. `ChosenSourceIDs` has value equality that ignores order, wraps
 an unmodifiable set and defaults to empty. The store keeps IDs that no longer
 match a ledger source, so an ID for a binned account stays stored. The Overview
-account picker (`app/lib/ui/overview/overview_account_picker_sheet.dart`) is the
-writer of the key, through `displayPreferencesProvider.replace`.
+account picker (`app/lib/ui/overview/overview_account_picker_sheet.dart`) feeds
+`OverviewNotifier.setChosenAccounts`, which changes the set through
+`displayPreferencesProvider.replace`. Every preference save writes the key from
+the in-memory value, because `DisplayPreferencesStore.save` writes all keys, so
+Edit Overview Done and the other settings writers also rewrite or remove it.
 `displayPreferencesProvider` updates state first and writes through, keeping
 the in-memory value when a write fails. The Edit Overview sheet, opened from the
 Overview header (`app/lib/ui/overview/overview_edit_sheet.dart`), is the writer

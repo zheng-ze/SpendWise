@@ -504,9 +504,9 @@ notices and is not affected by that dismissal.
   emits `OverviewAccountPickerRequested` with the choices and the stored chosen set. `OverviewFlow`
   consumes the step once, clears it and calls `openAccountPicker`, a `showAppSheet` presentation like
   Edit Overview, with the title 'Choose accounts' and a header Done button. The body is a checkbox
-  list of every active account in Money list order with its name and signed total, and each active
-  account's active pockets as indented rows with their balances. Binned accounts and pockets are not
-  offered. Cards are offered like any other account. With no active account the list is empty and has
+  list of every active account of the types the Accounts screen lists (`accountsInMoneyListOrder`), in the same order, with its name and signed total, and each active
+  account's active pockets as indented rows with their balances. Loan and overdraft accounts are not listed anywhere today, the same pre-existing gap as the
+  Accounts screen. Binned accounts and pockets are not offered. Cards are offered like any other account. With no active account the list is empty and has
   no extra copy. The sheet holds a draft that starts from the stored set. Done returns the whole draft,
   and the flow passes a non-null result to `OverviewViewModel.setChosenAccounts`, which reads the live
   preferences and calls `replace(current.copyWith(accountBalanceIDs: ...))`, so other preferences are
