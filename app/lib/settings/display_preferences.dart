@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart' show normalizedID;
 import 'package:flutter/foundation.dart';
 
 // MARK: - Appearance
@@ -97,7 +98,8 @@ enum ChartColours {
 
 @immutable
 class ChosenSourceIDs {
-  ChosenSourceIDs([Set<String> ids = const {}]) : ids = Set.unmodifiable(ids);
+  ChosenSourceIDs([Set<String> ids = const {}])
+    : ids = Set.unmodifiable(ids.map(normalizedID));
 
   final Set<String> ids;
 

@@ -1,4 +1,3 @@
-import 'package:domain/domain.dart' show normalizedID;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
@@ -66,11 +65,7 @@ class DisplayPreferencesStore {
   // get() instead of getString(): a wrong-typed value must not throw.
   static ChosenSourceIDs _decodeChosenIDs(Object? raw) {
     if (raw is! String || raw.isEmpty) return ChosenSourceIDs();
-    final ids = raw
-        .split(',')
-        .where((segment) => segment.isNotEmpty)
-        .map(normalizedID)
-        .toSet();
+    final ids = raw.split(',').where((segment) => segment.isNotEmpty).toSet();
     return ChosenSourceIDs(ids);
   }
 

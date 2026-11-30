@@ -67,6 +67,14 @@ void main() {
       expect(DisplayPreferences.defaults.accountBalanceIDs.ids, isEmpty);
     });
 
+    test('holds lowercase IDs and equals the lowercase-built instance', () {
+      final upper = ChosenSourceIDs({'ABCDEF01-2345-4789-ABCD-EF0123456789'});
+      final lower = ChosenSourceIDs({'abcdef01-2345-4789-abcd-ef0123456789'});
+
+      expect(upper.ids, {'abcdef01-2345-4789-abcd-ef0123456789'});
+      expect(upper, lower);
+    });
+
     test('equality ignores order and instance', () {
       final first = ChosenSourceIDs({'a', 'b'});
       final second = ChosenSourceIDs({'b', 'a'});
