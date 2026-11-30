@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-11-30
 
 ## Feature overview
 
@@ -70,19 +70,36 @@ The recycle bin lists binned items in four titled cards (Entries, Accounts, Pock
 ## Display preferences
 
 Appearance, the Overview widget order, the Trends breakdown choices, chart
-colours and the savings pocket id
+colours, the savings pocket id and the accounts chosen for the Overview Account
+balances card
 persist in SharedPreferences under the `display.v1.*` keys and stay device-local.
-`DisplayPreferences` is immutable with stable string codes, and
-decoding is total: an unknown code falls back to its default, and unknown or
-duplicate widget codes are dropped. An absent widget key loads the nine-kind
+`DisplayPreferences` is immutable with stable string codes. Decoding of the
+older keys falls back for unknown values: an unknown code falls back to its
+default, and unknown or duplicate widget codes are dropped. It is not total,
+because the store reads those keys with `getString`, which throws on a value of
+the wrong type. The throw fails the preload, and the app then boots with all
+defaults, which loses every other stored preference. An absent widget key loads
+the ten-kind
 default (`DisplayPreferences.defaults.overviewWidgets`: Today, This month,
-Recent entries, Card statement, Coming up, Budget watch, Insights, Spending over time and Week so far), while an empty value loads an empty list. The
+Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time and Week so far), while an empty value loads an empty list. The
 store does not replace that empty list at load. Overview and the Edit Overview
 sheet treat any stored list with no card kind (an empty list, or one holding
 only kinds without a card) as the defaults, through `overviewWidgetsOrDefault`
 in `app/lib/ui/overview/overview_slots.dart`. The snapshot loads before the
 first frame through
 `initialDisplayPreferencesProvider`; a failed read boots with defaults.
+The key `display.v1.accountBalances` holds the chosen account and pocket IDs
+(`DisplayPreferences.accountBalanceIDs`, a `ChosenSourceIDs` value) as a
+comma-joined string of lowercase IDs in sorted order. It stays on the device and
+is never synced. Saving an empty set removes the key. The key decodes
+tolerantly: the store reads it with `prefs.get`, and a missing, non-string or
+empty value decodes to none chosen while the other preferences still load.
+`ChosenSourceIDs` lowercases each segment, and the decoder drops empty segments
+and duplicates. `ChosenSourceIDs` has value equality that ignores order, wraps
+an unmodifiable set and defaults to empty. The store keeps IDs that no longer
+match a ledger source, so an ID for a binned account stays stored. The Overview
+account picker (`app/lib/ui/overview/overview_account_picker_sheet.dart`) is the
+writer of the key, through `displayPreferencesProvider.replace`.
 `displayPreferencesProvider` updates state first and writes through, keeping
 the in-memory value when a write fails. The Edit Overview sheet, opened from the
 Overview header (`app/lib/ui/overview/overview_edit_sheet.dart`), is the writer
@@ -207,9 +224,12 @@ platform. The receipt scan-strip switch stays in `AppSettings`. Source:
 
 ## Requirements
 
-- Display preferences persist under `display.v1.*` with stable codes and total
-  decoding; a failed preload boots with defaults and a failed write keeps the
-  in-memory value.
+- Display preferences persist under `display.v1.*` with stable codes. Decoding
+  of the older keys falls back for unknown values, but a wrong-typed value under
+  one of them still throws in load, which fails the preload and boots with
+  defaults. The `display.v1.accountBalances` key decodes tolerantly and a
+  wrong-typed value there leaves the other preferences intact. A failed write
+  keeps the in-memory value.
 - Category list ordering is roots-then-children A–Z per kind, with Expense before Income.
 - Category forms are AppSheets with no Cancel, keep unsaved parent edits under a stacked subcategory
   form, and lock the kind on edit.

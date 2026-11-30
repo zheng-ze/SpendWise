@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-11-30
 
 ## Feature overview
 
@@ -23,13 +23,13 @@ Every card spans one column. `overviewColumnSpan` returns `overviewCardSpan` for
 spans two columns in any layout, including Today, Recent entries and Spending over time. Cards keep
 their natural height and are taken in stored order. `placeOverviewCard` puts each card at the top of
 the shortest column, leftmost on a tie, so no empty space is left above a card. With one column every
-card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Budget watch,
+card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
 Insights, Spending over time and Week so far. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
 mapping, an exhaustive switch with no default. Each `OverviewCard` carries a `title`, a `subtitle`
 and the `build` function that creates the widget; `OverviewSlotBuilder` returns a nullable `Widget`.
-Ten kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
-`comingUp`, `budgetWatch`, `insights`, `spendingOverTime` and `weekSoFar`. The other two
-(`accountBalances` and `savingsPocket`) map to null and render nothing, with no placeholder. A card
+Eleven kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
+`comingUp`, `accountBalances`, `budgetWatch`, `insights`, `spendingOverTime` and `weekSoFar`. The
+other kind, `savingsPocket`, maps to null and renders nothing, with no placeholder. A card
 ticket adds a kind by replacing its null arm. `overviewSlotFor` is a thin wrapper over
 `overviewCardFor` that returns the built widget or null, and `overviewCardKinds` lists the kinds that
 have a card in enum declaration order as the Edit Overview catalogue.
@@ -40,13 +40,14 @@ kind, either because it is empty or because it holds only kinds without a card,
 that list. A stored list with at least one card kind passes through unchanged, kinds without a card
 included, and is never replaced even if its cards render nothing. The stored value is not rewritten
 when the screen renders; it changes only when the user taps Done in Edit Overview. A user who has
-ever saved a display setting keeps the stored list, so the Card statement, Budget watch, Insights, Spending over time and Week so far
+ever saved a display setting keeps the stored list, so the Card statement, Account balances, Budget watch, Insights, Spending over time and Week so far
 defaults reach only installs that have never saved one.
 
 The header carries an 'Edit Overview' action that opens the Edit Overview sheet, described in its own
 section below. With the default list every section renders its own copy for an empty ledger, except
 an available Insights card with no rows, which renders nothing. A section whose read has not settled
-renders a `LoadingSkeleton`. The screen reads only through `AnalysisQueries`; widgets compute no
+renders a `LoadingSkeleton`. The screen reads through `AnalysisQueries`, except that the Account balances rows are mapped from the
+ledger state inside `OverviewNotifier`; widgets compute no
 totals.
 
 Notices sit in their own slot between the header and the widget grid. `OverviewNoticeSlot`
@@ -74,9 +75,11 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `budgetWatchFailed` flags a failed read. It also carries `insights` (`OverviewInsights?`),
   `insightsFailed`, `insightsSettledEmpty`, `weekSoFar` (`OverviewWeekSoFar?`) and `weekSoFarFailed`. It
   also carries `topCategories` (`OverviewTopCategories?`) and `topCategoriesFailed`. It also carries `spendingOverTime` (`OverviewSpendingOverTime?`) and `spendingOverTimeFailed`. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
-  and null renders the skeleton. The view state carries an
+  and null renders the skeleton. `accountBalances` (`List<OverviewBalanceRow>`, never null) holds the
+  Account balances rows. The view state carries an
   `OverviewStep` (`HasStep`/`StepEmitting`); `requestHistory` emits `OverviewHistoryRequested`,
   `requestBudgets` emits `OverviewBudgetsRequested`, `requestTrends` emits `OverviewTrendsRequested`,
+  `requestAccountPicker` emits `OverviewAccountPickerRequested`, `setChosenAccounts` saves the chosen set,
   `requestEditOverview` emits
   `OverviewEditOverviewRequested`, `openEntry` emits `OverviewEntryRequested`, `openBudget` emits
   `OverviewBudgetRequested` and `clearStep` clears it. `OverviewEntryRow.entryId`
@@ -129,6 +132,18 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `cycleAmount`). It formats money, days and the cut date, and keeps the read's order.
 - `app/lib/ui/overview/overview_card_statement_section.dart` - `CardStatementTray` (the card, with the
   skeleton, empty-line and rows states) and `CardStatementRow`, which has no tap target.
+- `app/lib/ui/overview/overview_account_balances_mapping.dart` - the pure app-side mapping behind the
+  Account balances card. It builds `OverviewBalanceRow` values (`id`, `name`, `total` and an optional
+  `OverviewBalanceBreakdown` holding a `note` and `OverviewBalanceLine` values with a `label` and an
+  `amount`) from `LedgerState` and the chosen IDs, builds the picker choices with
+  `overviewAccountChoices`, and holds the pure toggle that adds or removes one ID from a draft set.
+  It calls `Accounting.accountTotal` and `Accounting.balance` and adds no money logic to
+  `packages/domain`.
+- `app/lib/ui/overview/overview_account_balances_section.dart` - the Account balances card, a `Tray`
+  that follows `CardStatementTray`. It shows the empty state or the rows, each in an `OverviewRowFrame`
+  with no tap target, and ends in an `OverviewLinkAction`. It has no skeleton and no failed state.
+- `app/lib/ui/overview/overview_account_picker_sheet.dart` - the multi-select 'Choose accounts' sheet,
+  which `OverviewFlow` opens through `openAccountPicker`. It is described under Account balances.
 - `app/lib/ui/overview/overview_insights_mapping.dart` - the pure mapping from the reads to view
   types: `OverviewInsights` (`OverviewInsightsHistoryNeeded`, `OverviewInsightsAvailable`),
   `OverviewInsightRow` (`lead`, `amount`, `tail`, `amountKind`), `OverviewWeekSoFar`
@@ -191,12 +206,13 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `OverviewHistoryNeeded` takes a `body` and renders the 'More daily history needed.' title line
   above `OverviewEmptyCopy(body)`; the Insights and Week so far trays share it.
   `OverviewLinkAction` is the shared link button (action colour, top padding) that the 'View History'
-  link and both Budget watch links use.
+  link, both Budget watch links and the Account balances links use.
 - `app/lib/ui/overview/overview_flow.dart` - `OverviewFlow` (`FlowBase`) subscribing to
   `OverviewStep` once, calling its required `onHistorySelected` callback for history requests, its
   required `onBudgetsSelected` callback for budget-list requests, its required `onTrendsSelected`
   callback for `OverviewTrendsRequested`, its required `onBudgetSelected`
-  callback for a single-budget request, `openEditOverview` for Edit Overview requests and
+  callback for a single-budget request, `openEditOverview` for Edit Overview requests,
+  `openAccountPicker` for account picker requests and
   `openEditEntry` for entry requests.
   `BootChrome` supplies the budget, history, trends and plans callbacks (`app/lib/ui/shell/boot_chrome.dart`). It supplies its page
   through `ShellPaneHost`. Its page builder
@@ -252,7 +268,7 @@ The draft rules:
 - `canApply` is true while at least one kind is shown. A saved list without a card kind would
   render as the defaults, so Done is disabled instead of saving it. The last shown card may still be
   dragged into Hidden.
-- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the nine-kind
+- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the ten-kind
   default, with no confirmation. It replaces the whole list, so stored kinds without a card are
   dropped.
 
@@ -318,6 +334,14 @@ until its read is current for the Ledger revision. A failed `readMatchedDayInsig
 renders 'Couldn't load this week's spending' and a filled Retry in the Week so far tray; both flags
 (`insightsFailed`, `weekSoFarFailed`) clear through the same `OverviewNotifier.retryReads`. The one
 exception to the gate is `insightsSettledEmpty`, described under Gotchas and invariants. `readPayableCards()` is a ledger-only read, so it is ready at once and has no failed state and no Retry. Its memo key holds today and the Ledger revision, so a day rollover recomputes the days to the cut. `OverviewNotifier.build` maps its value into `cardStatements`, and a null value renders the Card statement skeleton, as Recent entries and Coming up do. Each row's figures equal `readCardStatement(accountID:)` for that card.
+`accountBalances` has no `AnalysisQueries` read. `OverviewNotifier.build` builds its rows
+synchronously from `ledger.state` and the chosen IDs through the mapping in
+`overview_account_balances_mapping.dart`, as it does for Recent entries, so the section is ready at once
+with no skeleton, no failed state and no Retry. `build` also watches
+`displayPreferencesProvider.select((preferences) => preferences.accountBalanceIDs)`. The projection is a
+`ChosenSourceIDs` value with value equality, so `OverviewNotifier` rebuilds when the chosen set changes,
+on every ledger change and on a day change, and does not rebuild when `replace` changes any other
+display preference, such as `overviewWidgets`, while the chosen IDs stay equal.
 `OverviewNotifier.build` also calls `AnalysisQueries.readCategoryBreakdown` with `period` the month
 start of today, `mode` `AnalysisPeriodMode.month`, `kind` `CategoryKind.expense` and `level`
 `BreakdownLevel.categories`. `topCategories` follows the same current-revision gate as `today`: it is
@@ -454,6 +478,41 @@ notices and is not affected by that dismissal.
   '<card> statement closes' with 'This cycle so far: <amount>' and a card icon in place of an
   amount. Plan occurrences read 'Plan / <account line>' and dated-ahead entries read
   'Dated ahead / <account line>'.
+- Account balances: the accounts and pockets the owner chose, from `LedgerState` through
+  `overview_account_balances_mapping.dart`, with no `AnalysisQueries` read. The chosen IDs are
+  `DisplayPreferences.accountBalanceIDs`, stored on the device only (`settings-ui.md`). The mapping
+  walks the active accounts in Money list order, the order of `accountsInMoneyListOrder` that the
+  Accounts sections share (`accounts-ui.md`), whatever order the IDs were chosen in. A chosen account
+  gets a row named after the account, with the signed `Accounting.accountTotal` formatted without a
+  currency symbol, so a card in debt shows a minus sign, for example `-1,234.00`. This differs from the
+  Accounts screen, which shows a card's clamped payable. An account with active pockets also carries a
+  breakdown: an 'Own balance' line with `Accounting.balance` of the account, one line for each active
+  pocket with its own balance in pocket order, and the note 'Own balance and <n> <pocket|pockets>,
+  counted once'. The count is written as a word from one to nine ('one pocket', 'two pockets') and in
+  digits from 10. An account without active pockets shows only its name and total. A chosen pocket gets
+  its own row after its parent's row, named by `LedgerState.sourceName` ('Parent/Pocket') with its own
+  `Accounting.balance` and no breakdown, even when the parent is also chosen. The parent's total still
+  includes its active pockets. Pockets are reached only through active accounts, so a binned account, a
+  binned pocket, a pocket whose parent is binned, a purged ID and an unknown ID are all dropped, and a
+  binned pocket is also absent from its parent's breakdown. Rows have no tap target.
+  With no rows, whether nothing is chosen or every chosen item is dropped, the card shows 'Choose the
+  accounts to show here.' and a 'Choose an account' link. With rows, the card ends in a 'Change
+  accounts' link. Both links call `OverviewViewModel.requestAccountPicker`.
+- The Account balances card has the title 'Account balances', and its Edit Overview subtitle reads
+  'Balances of the accounts you choose'.
+- Choose accounts picker: `requestAccountPicker` builds the choices with `overviewAccountChoices` and
+  emits `OverviewAccountPickerRequested` with the choices and the stored chosen set. `OverviewFlow`
+  consumes the step once, clears it and calls `openAccountPicker`, a `showAppSheet` presentation like
+  Edit Overview, with the title 'Choose accounts' and a header Done button. The body is a checkbox
+  list of every active account in Money list order with its name and signed total, and each active
+  account's active pockets as indented rows with their balances. Binned accounts and pockets are not
+  offered. Cards are offered like any other account. With no active account the list is empty and has
+  no extra copy. The sheet holds a draft that starts from the stored set. Done returns the whole draft,
+  and the flow passes a non-null result to `OverviewViewModel.setChosenAccounts`, which reads the live
+  preferences and calls `replace(current.copyWith(accountBalanceIDs: ...))`, so other preferences are
+  never overwritten with a stale snapshot. Dragging the sheet down and tapping outside it dismiss it
+  and save nothing, and it has no Cancel button. Because Done writes the whole draft, a stored ID for a
+  binned account survives the save, and the account returns to the card if it is restored.
 
 ## Gotchas and invariants
 
@@ -470,8 +529,8 @@ notices and is not affected by that dismissal.
   geometry.
 - Placement never reorders cards, so the bottom edges of the columns stay ragged. Each card goes at the
   top of the shortest column, so a column can end lower than its neighbours.
-- Placement runs only over slots whose builder returns a widget, so the two unmapped kinds
-  (`accountBalances` and `savingsPocket`) never take a cell.
+- Placement runs only over slots whose builder returns a widget, so the unmapped kind
+  `savingsPocket` never takes a cell.
 - An empty Insights card takes no slot. `OverviewSlotBuilder` is nullable, and the `insights` builder
   returns null while `insightsSettledEmpty` is true. `OverviewSlotGrid` leaves a null slot out of the
   slot map, so no cell and no 10 dp gap is added; a `SizedBox.shrink()` would still leave the gap.
@@ -519,6 +578,14 @@ notices and is not affected by that dismissal.
 - The This month card is in the default list. A stored `overviewWidgets` list without `thisMonth` hides it.
   The same holds for Budget watch: an install that saved a display setting before it joined the default
   list never shows it until the user adds it in Edit Overview.
+- A stored `overviewWidgets` list never gains `accountBalances`. Only the defaults carry it, right after
+  `comingUp`, so a saved list shows the card after the user adds it in Edit Overview. The ten-kind
+  default list also drives Restore default.
+- The Account balances card drops binned and unknown items at render time only. The stored chosen IDs
+  keep every ID, including one for a binned account, so restoring that account from the Recycle Bin
+  brings its row back. Saving an empty chosen set removes the stored key.
+- Account balances rows are built from the ledger by `OverviewNotifier` and never by a widget, and
+  `OverviewNotifier` does not read the accounts view model, which is scoped to the Accounts view.
 - Budget watch reads the month of today, so a month chosen on the Budgets screen does not affect it.
   Its figures match the Budgets list only while the list shows the current month.
 - Very large figures (7-8 digits) can overflow at the narrowest 220 dp column with 2x text. Recent
@@ -563,11 +630,11 @@ notices and is not affected by that dismissal.
   least one card kind is returned unchanged, kinds without a card included
   (`app/test/ui/overview/overview_slots_test.dart`). The grid's use of the function has no widget
   test.
-- `overviewCardKinds` lists the ten kinds with a card in declaration order, and the defaults are
-  the nine-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
+- `overviewCardKinds` lists the eleven kinds with a card in declaration order, and the defaults are
+  the ten-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
   card listed right after `recentEntries` (same file). `spendingOverTime` has a titled card and builds a
   widget while pending, after a failure, when empty and with months (same file, group 'overviewCardFor
-  spendingOverTime'), and it sits at index 7 of the defaults, before `weekSoFar` (same file). `overviewSlotFor` returns
+  spendingOverTime'), and it sits at index 8 of the defaults, before `weekSoFar` (same file). `overviewSlotFor` returns
   null for `insights` while `insightsSettledEmpty` is true and a widget for a history-needed or
   failed Insights state (same file, with a hand-written fake `OverviewViewModel`).
 - Insights lines, amount kinds, the 2-row cap, the 'Uncategorized is' and 'Savings transfers are'
@@ -632,19 +699,26 @@ notices and is not affected by that dismissal.
   moving it past the Hidden header, shows a card at its drop position, keeps kinds without a card at
   their exact index when shown cards are reordered (and in their relative order when a card is
   hidden or shown), reports `canApply` false when nothing is shown, restores the
-  nine-kind default and applies itself to the other display preferences unchanged
+  ten-kind default and applies itself to the other display preferences unchanged
   (`app/test/ui/overview/overview_edit_draft_test.dart`, groups 'shown and hidden', 'move within
   shown', 'move shown to hidden', 'move hidden to shown', 'moves that change nothing',
   'restoreDefault and applyTo'). An injected fifth card kind appears in `hidden` ('an injected fifth
   card kind appears in hidden'), which proves that a future card shows up in the editor with no
   other edit.
+- Account balances behavior is covered by tests that assert values and never layout:
+  `app/test/ui/overview/overview_account_balances_mapping_test.dart` (the rows, breakdown, note,
+  chosen pocket row, dropped binned and unknown items, the empty result, the choices and the toggle),
+  `app/test/ui/overview/overview_view_model_test.dart` (the rows follow the chosen preference, the
+  rebuild count, the picker step and `setChosenAccounts`) and
+  `app/test/ui/overview/overview_slots_test.dart` (the card, its place after `comingUp` in the defaults
+  and a saved list that does not gain it). The card and picker layout have no widget test.
 - `requestEditOverview` emits `OverviewEditOverviewRequested`, and `clearStep` clears it
   (`app/test/ui/overview/overview_view_model_test.dart`: 'requestEditOverview emits an edit-overview
   request that clearStep clears').
 - On phone, dragging a grip reorders the list without dismissing the sheet, and Done saves the new
   order to `overviewWidgets`. Dragging a card into Hidden and then tapping outside discards the draft
   and leaves `overviewWidgets` unchanged
-  (`app/test/ui/overview/overview_edit_sheet_test.dart`, seeded with all ten card kinds). Both
+  (`app/test/ui/overview/overview_edit_sheet_test.dart`, seeded with all eleven card kinds). Both
   cases assert preference values and the presence of the sheet only.
 - The sheet shows Shown and Hidden as two separate sections, each with a heading, a tray surface and
   an empty-state hint row that is a drop target (`overviewEditShownHint`, `overviewEditHiddenHint`).

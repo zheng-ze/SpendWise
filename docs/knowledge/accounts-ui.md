@@ -86,7 +86,8 @@ filtered to the plan kind; transfers hide the row), and saving runs `resolvePlan
 - `app/lib/ui/accounts/accounts_view_model.dart`, `accounts_flow.dart`, `accounts_screen.dart` -
   the screen view model, Flow, and screen.
 - `app/lib/ui/accounts/account_sections.dart`, `account_row.dart` - section grouping and row
-  rendering.
+  rendering. `account_sections.dart` also holds `accountsInMoneyListOrder`, the one function that
+  orders the active accounts in the Money list order.
 - `app/lib/ui/accounts/account_form/` - the New Account / New Subpocket sheet.
 - `app/lib/ui/accounts/source_edit/` - the Edit Account / Edit Subpocket sheet.
 - `app/lib/ui/accounts/account_fields.dart`, `account_fields_card.dart`, `account_form_frame.dart` - the
@@ -107,6 +108,14 @@ ledger itself (the listener is removed in `onDispose`) and recomputes on each ch
 expanded account and any pending step across recomputations through its previous `state.value`. Card math
 (payable, outstanding, statement cut) is pure with an injected `now`, so it is testable without the
 system clock. Delete = archive to the recycle bin; the dialog shows the referencing-entry count.
+
+`accountsInMoneyListOrder(LedgerState)` is the single source of the Money list order: accounts grouped
+by type in the fixed section order, and accounts within a type in `LedgerState.activeAccounts` order (by
+name). It returns accounts only; a caller reads each account's pockets in `activePockets` order (by
+name). `accountSections` calls it, and so
+does the Overview Account balances mapping (`overview-ui.md`), so the card rows and the Accounts
+sections never disagree. The Overview card calls the function directly and does not read
+`AccountsNotifier`, which is scoped to the Accounts view.
 
 `accountSections` still calls the app-side `statementCut`, `payable`, and `outstanding` functions
 in `app/lib/ui/accounts/helpers/card_math.dart` through `_row` in
@@ -201,7 +210,8 @@ Money, Budgets and Accounts Flow State mounted while a budget detail shifts unde
 ## Requirements
 
 - Sections group active accounts by type in a fixed order (Cash, Checking, Savings, Cards,
-  Prepaid, Investment, Insurance, Other), skipping empty types.
+  Prepaid, Investment, Insurance, Other), skipping empty types. The order comes from
+  `accountsInMoneyListOrder`, which Overview Account balances shares.
 - Card payable is clamped at 0; outstanding excludes transfers and out-of-window entries.
 - Balance editing posts a `balanceAdjustment` system entry (`includeInAnalysis: false`) for the
   delta; no delta produces no entry.
