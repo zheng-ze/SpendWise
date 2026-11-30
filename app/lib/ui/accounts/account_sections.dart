@@ -118,10 +118,7 @@ List<AccountSection> accountSections(
   final activePockets = state.activeSources;
   final entries = state.entries.values.toList();
 
-  final byType = <AccountType, List<Account>>{};
-  for (final account in state.activeAccounts) {
-    (byType[account.type] ??= []).add(account);
-  }
+  final byType = _activeAccountsByType(state);
 
   final sections = <AccountSection>[];
   for (final type in _sectionOrder) {
@@ -145,6 +142,19 @@ List<AccountSection> accountSections(
     );
   }
   return sections;
+}
+
+Map<AccountType, List<Account>> _activeAccountsByType(LedgerState state) {
+  final byType = <AccountType, List<Account>>{};
+  for (final account in state.activeAccounts) {
+    (byType[account.type] ??= []).add(account);
+  }
+  return byType;
+}
+
+List<Account> accountsInMoneyListOrder(LedgerState state) {
+  final byType = _activeAccountsByType(state);
+  return [for (final type in _sectionOrder) ...?byType[type]];
 }
 
 // MARK: - Row Builder

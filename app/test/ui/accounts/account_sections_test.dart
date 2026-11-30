@@ -229,4 +229,41 @@ void main() {
       expect(amount.outstanding, dec('40'));
     },
   );
+
+  test(
+    'accountsInMoneyListOrder groups by type order then name, active only',
+    () {
+      final card = Account(
+        id: 'a0000000-0000-0000-0000-000000000001',
+        name: 'Amex',
+        type: AccountType.card,
+      );
+      final savings = Account(
+        id: 'a0000000-0000-0000-0000-000000000002',
+        name: 'Zed',
+        type: AccountType.savings,
+      );
+      final cash = Account(
+        id: 'a0000000-0000-0000-0000-000000000003',
+        name: 'Wallet',
+        type: AccountType.cash,
+      );
+      final archived = Account(
+        id: 'a0000000-0000-0000-0000-000000000004',
+        name: 'Gone',
+        type: AccountType.cash,
+        lifecycle: LifecycleState.archived,
+      );
+      final state = LedgerState(
+        moneySources: {
+          for (final a in [card, savings, cash, archived])
+            a.id: MoneySource.account(a),
+        },
+      );
+
+      final ordered = accountsInMoneyListOrder(state);
+
+      expect(ordered.map((a) => a.name), ['Wallet', 'Zed', 'Amex']);
+    },
+  );
 }
