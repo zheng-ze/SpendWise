@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
+import 'package:spendwise/ui/overview/overview_account_picker_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_sheet.dart';
 import 'package:spendwise/ui/overview/overview_screen.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
@@ -60,8 +62,24 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
         unawaited(openEditEntry(context: context, ref: ref, entryId: entryId));
       case OverviewEditOverviewRequested():
         unawaited(openEditOverview(context));
+      case OverviewAccountPickerRequested(:final choices, :final chosen):
+        unawaited(_chooseAccounts(context, choices, chosen));
     }
     ref.read(overviewViewModelProvider.notifier).clearStep();
+  }
+
+  Future<void> _chooseAccounts(
+    BuildContext context,
+    List<OverviewAccountChoice> choices,
+    Set<String> chosen,
+  ) async {
+    final result = await openAccountPicker(
+      context,
+      choices: choices,
+      chosen: chosen,
+    );
+    if (result == null || !mounted) return;
+    ref.read(overviewViewModelProvider.notifier).setChosenAccounts(result);
   }
 
   @override
