@@ -16,8 +16,6 @@ const _minHeight = 48.0;
 
 const _padding = EdgeInsets.zero;
 
-const _labelOverflow = TextOverflow.ellipsis;
-
 // MARK: - AppLinkButton
 class AppLinkButton extends StatelessWidget {
   const AppLinkButton({
@@ -47,7 +45,7 @@ class AppLinkButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(child: Text(label, overflow: _labelOverflow)),
+          Flexible(child: Text(label)),
           const SizedBox(width: _chevronGap),
           const Icon(_chevron, size: _chevronSize),
         ],

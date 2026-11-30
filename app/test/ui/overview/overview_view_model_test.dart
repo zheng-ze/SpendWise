@@ -169,6 +169,23 @@ void main() {
       expect(requested.chosen, {savingsID});
     });
 
+    test('the chosen set keeps the stored ID of a binned account', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _chosenContainer(ledger, {savingsID, checkingID});
+      ledger.deleteAccount(savingsID);
+      await settleAnalysis(container, ledger);
+
+      container.read(overviewViewModelProvider.notifier).requestAccountPicker();
+
+      final step = _viewState(container).step;
+      final requested = step! as OverviewAccountPickerRequested;
+      expect(requested.chosen, {savingsID, checkingID});
+      expect(
+        requested.choices.map((choice) => choice.id),
+        isNot(contains(savingsID)),
+      );
+    });
+
     test('clearStep clears a pending picker request', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
       final notifier = container.read(overviewViewModelProvider.notifier);

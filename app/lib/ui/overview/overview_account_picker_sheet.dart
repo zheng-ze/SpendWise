@@ -17,6 +17,8 @@ const _rowVerticalPadding = 4.0;
 
 const _pocketIndent = 28.0;
 
+const _accountIndent = 0.0;
+
 const _amountGap = 12.0;
 
 // MARK: - Show
@@ -131,7 +133,7 @@ class _ChoiceRow extends StatelessWidget {
     final checkbox = Checkbox(value: isChosen, onChanged: (_) => onToggle());
     final name = Expanded(child: Text(choice.name, style: nameStyle));
     final total = Text(choice.total, style: totalStyle);
-    final indent = choice.isPocket ? _pocketIndent : 0.0;
+    final indent = choice.isPocket ? _pocketIndent : _accountIndent;
     return InkWell(
       onTap: onToggle,
       child: Padding(
