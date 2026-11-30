@@ -122,6 +122,7 @@ class DisplayPreferences {
       OverviewWidgetKind.recentEntries,
       OverviewWidgetKind.cardStatement,
       OverviewWidgetKind.comingUp,
+      OverviewWidgetKind.accountBalances,
       OverviewWidgetKind.budgetWatch,
       OverviewWidgetKind.insights,
       OverviewWidgetKind.spendingOverTime,

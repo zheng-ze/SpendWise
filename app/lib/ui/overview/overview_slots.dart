@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/overview/overview_account_balances_section.dart';
 import 'package:spendwise/ui/overview/overview_budget_watch_section.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_section.dart';
 import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
@@ -105,7 +106,14 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
       viewModel: viewModel,
     ),
   ),
-  OverviewWidgetKind.accountBalances ||
+  OverviewWidgetKind.accountBalances => OverviewCard(
+    title: overviewAccountBalancesTitle,
+    subtitle: overviewAccountBalancesSubtitle,
+    build: (viewState, viewModel) => AccountBalancesTray(
+      rows: viewState.accountBalances,
+      onChoose: viewModel.requestAccountPicker,
+    ),
+  ),
   OverviewWidgetKind.savingsPocket => null,
 };
 
