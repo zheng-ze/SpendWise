@@ -1,9 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/display_preferences_providers.dart';
+import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
@@ -18,8 +22,212 @@ Future<ProviderContainer> _keptContainer(Ledger ledger) async {
   return container;
 }
 
+Future<ProviderContainer> _chosenContainer(
+  Ledger ledger,
+  Set<String> chosen,
+) async {
+  final preferences = DisplayPreferences(
+    accountBalanceIDs: ChosenSourceIDs(chosen),
+  );
+  final container = overviewContainer(ledger, preferences: preferences);
+  container.listen(overviewViewModelProvider, (_, _) {});
+  await settleAnalysis(container, ledger);
+  return container;
+}
+
+OverviewViewState _viewState(ProviderContainer container) =>
+    container.read(overviewViewModelProvider).requireValue;
+
+DisplayPreferencesNotifier _preferences(ProviderContainer container) =>
+    container.read(displayPreferencesProvider.notifier);
+
+Future<int> _rebuildsAfter(
+  ProviderContainer container,
+  DisplayPreferences Function(DisplayPreferences current) change,
+) async {
+  var rebuilds = 0;
+  container.listen(overviewViewModelProvider, (_, _) => rebuilds++);
+  final current = container.read(displayPreferencesProvider);
+  await _preferences(container).replace(change(current));
+  await container.pump();
+  return rebuilds;
+}
+
 void main() {
-  setUp(silenceDebugPrint);
+  setUp(() {
+    silenceDebugPrint();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('account balances', () {
+    test('rows follow the chosen preferences', () async {
+      final container = await _chosenContainer(Ledger(state: defaultState()), {
+        savingsID,
+      });
+
+      final rows = _viewState(container).accountBalances;
+
+      expect(rows.map((row) => row.id), [savingsID]);
+      expect(rows.single.total, '500.00');
+    });
+
+    test('nothing chosen gives no rows', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+
+      expect(_viewState(container).accountBalances, isEmpty);
+    });
+
+    test('binning the chosen account empties the rows', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _chosenContainer(ledger, {savingsID});
+
+      ledger.deleteAccount(savingsID);
+      await settleAnalysis(container, ledger);
+
+      expect(_viewState(container).accountBalances, isEmpty);
+    });
+
+    test(
+      'choosing another account through preferences rebuilds rows',
+      () async {
+        final container = await _chosenContainer(
+          Ledger(state: defaultState()),
+          {savingsID},
+        );
+        final current = container.read(displayPreferencesProvider);
+
+        await _preferences(container).replace(
+          current.copyWith(accountBalanceIDs: ChosenSourceIDs({checkingID})),
+        );
+        await container.pump();
+
+        final rows = _viewState(container).accountBalances;
+        expect(rows.map((row) => row.id), [checkingID]);
+      },
+    );
+
+    test('a change to other preferences does not rebuild', () async {
+      final container = await _chosenContainer(Ledger(state: defaultState()), {
+        savingsID,
+      });
+
+      final rebuilds = await _rebuildsAfter(
+        container,
+        (current) =>
+            current.copyWith(overviewWidgets: [OverviewWidgetKind.today]),
+      );
+
+      expect(rebuilds, 0);
+    });
+
+    test('equal chosen IDs in a new instance do not rebuild', () async {
+      final container = await _chosenContainer(Ledger(state: defaultState()), {
+        savingsID,
+      });
+
+      final rebuilds = await _rebuildsAfter(
+        container,
+        (current) => current.copyWith(
+          accountBalanceIDs: ChosenSourceIDs({savingsID}),
+          overviewWidgets: [OverviewWidgetKind.today],
+        ),
+      );
+
+      expect(rebuilds, 0);
+    });
+
+    test('a change to the chosen IDs rebuilds once', () async {
+      final container = await _chosenContainer(Ledger(state: defaultState()), {
+        savingsID,
+      });
+
+      final rebuilds = await _rebuildsAfter(
+        container,
+        (current) => current.copyWith(
+          accountBalanceIDs: ChosenSourceIDs({savingsID, checkingID}),
+        ),
+      );
+
+      expect(rebuilds, 1);
+    });
+  });
+
+  group('Account picker step', () {
+    test('requestAccountPicker emits choices and the chosen set', () async {
+      final state = defaultState();
+      final container = await _chosenContainer(Ledger(state: state), {
+        savingsID,
+      });
+      final notifier = container.read(overviewViewModelProvider.notifier);
+
+      notifier.requestAccountPicker();
+
+      final step = _viewState(container).step;
+      expect(step, isA<OverviewAccountPickerRequested>());
+      final requested = step! as OverviewAccountPickerRequested;
+      expect(requested.choices, overviewAccountChoices(state));
+      expect(requested.chosen, {savingsID});
+    });
+
+    test('the chosen set keeps the stored ID of a binned account', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _chosenContainer(ledger, {savingsID, checkingID});
+      ledger.deleteAccount(savingsID);
+      await settleAnalysis(container, ledger);
+
+      container.read(overviewViewModelProvider.notifier).requestAccountPicker();
+
+      final step = _viewState(container).step;
+      final requested = step! as OverviewAccountPickerRequested;
+      expect(requested.chosen, {savingsID, checkingID});
+      expect(
+        requested.choices.map((choice) => choice.id),
+        isNot(contains(savingsID)),
+      );
+    });
+
+    test('clearStep clears a pending picker request', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+      notifier.requestAccountPicker();
+
+      notifier.clearStep();
+
+      expect(_viewState(container).step, isNull);
+    });
+
+    test(
+      'setChosenAccounts writes the set and keeps other preferences',
+      () async {
+        final container = await _keptContainer(Ledger(state: defaultState()));
+        final widgets = [OverviewWidgetKind.today, OverviewWidgetKind.insights];
+        final before = container
+            .read(displayPreferencesProvider)
+            .copyWith(
+              overviewWidgets: widgets,
+              chartColours: ChartColours.themeShades,
+            );
+        await _preferences(container).replace(before);
+
+        container.read(overviewViewModelProvider.notifier).setChosenAccounts({
+          savingsID,
+          cardID,
+        });
+        await container.pump();
+
+        final after = container.read(displayPreferencesProvider);
+        expect(after.accountBalanceIDs.ids, {savingsID, cardID});
+        expect(
+          after,
+          before.copyWith(accountBalanceIDs: after.accountBalanceIDs),
+        );
+        expect(_viewState(container).accountBalances.map((row) => row.id), [
+          savingsID,
+          cardID,
+        ]);
+      },
+    );
+  });
 
   test('failed mixed reads are flagged and Retry recomputes', () async {
     final ledger = Ledger(state: defaultState());

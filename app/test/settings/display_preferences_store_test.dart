@@ -3,6 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 
+const _idA = 'abcdef01-2345-6789-abcd-ef0123456789';
+const _idB = 'bbcdef01-2345-6789-abcd-ef0123456789';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -70,6 +73,79 @@ void main() {
         OverviewWidgetKind.today,
         OverviewWidgetKind.comingUp,
       ]);
+    });
+
+    test('a missing account balances key loads an empty set', () async {
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.accountBalanceIDs.ids, isEmpty);
+    });
+
+    test('chosen account balance IDs round-trip', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        accountBalanceIDs: ChosenSourceIDs({_idB, _idA}),
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+
+      expect(DisplayPreferencesStore(prefs).load(), saved);
+      expect(
+        prefs.getString(DisplayPreferencesStore.accountBalancesKey),
+        '$_idA,$_idB',
+      );
+    });
+
+    test('a non-string account balances value loads an empty set', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.accountBalancesKey: 7,
+        'display.v1.appearance': 'dark',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.accountBalanceIDs.ids, isEmpty);
+      expect(loaded.appearance, Appearance.dark);
+    });
+
+    test('an empty account balances string loads an empty set', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.accountBalancesKey: '',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.accountBalanceIDs.ids, isEmpty);
+    });
+
+    test('account balance IDs are lowercased and cleaned', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.accountBalancesKey:
+            '${_idA.toUpperCase()},,$_idA,$_idB,',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.accountBalanceIDs.ids, {_idA, _idB});
+    });
+
+    test('saving an empty account balance set removes the key', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.accountBalancesKey: _idA,
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      await DisplayPreferencesStore(prefs).save(DisplayPreferences());
+
+      expect(
+        prefs.containsKey(DisplayPreferencesStore.accountBalancesKey),
+        isFalse,
+      );
     });
 
     test('unknown enum codes fall back to their defaults', () async {

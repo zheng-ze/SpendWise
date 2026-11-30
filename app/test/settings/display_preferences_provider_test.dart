@@ -16,6 +16,9 @@ final _darkCustom = DisplayPreferences(
   ],
 );
 
+const _accountIdA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const _accountIdB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
 ProviderContainer _containerWith(DisplayPreferences initial) {
   final container = ProviderContainer(
     overrides: [initialDisplayPreferencesProvider.overrideWithValue(initial)],
@@ -59,6 +62,23 @@ void main() {
       OverviewWidgetKind.recentEntries,
       OverviewWidgetKind.topCategories,
     ]);
+  });
+
+  test('a restart keeps the chosen account balance IDs', () async {
+    final chosen = ChosenSourceIDs({_accountIdA, _accountIdB});
+    final first = _containerWith(DisplayPreferences.defaults);
+    await first
+        .read(displayPreferencesProvider.notifier)
+        .replace(DisplayPreferences(accountBalanceIDs: chosen));
+    first.dispose();
+
+    final prefs = await SharedPreferences.getInstance();
+    final restarted = _containerWith(DisplayPreferencesStore(prefs).load());
+
+    expect(
+      restarted.read(displayPreferencesProvider).accountBalanceIDs,
+      chosen,
+    );
   });
 
   test('a read that throws still boots with defaults', () async {

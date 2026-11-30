@@ -49,5 +49,70 @@ void main() {
         throwsUnsupportedError,
       );
     });
+
+    test('the chosen account IDs reject mutation', () {
+      final source = {'a'};
+      final chosen = ChosenSourceIDs(source);
+
+      source.add('b');
+
+      expect(() => chosen.ids.add('c'), throwsUnsupportedError);
+      expect(chosen.ids, {'a'});
+    });
+  });
+
+  group('ChosenSourceIDs', () {
+    test('is empty by default', () {
+      expect(ChosenSourceIDs().ids, isEmpty);
+      expect(DisplayPreferences.defaults.accountBalanceIDs.ids, isEmpty);
+    });
+
+    test('holds lowercase IDs and equals the lowercase-built instance', () {
+      final upper = ChosenSourceIDs({'ABCDEF01-2345-4789-ABCD-EF0123456789'});
+      final lower = ChosenSourceIDs({'abcdef01-2345-4789-abcd-ef0123456789'});
+
+      expect(upper.ids, {'abcdef01-2345-4789-abcd-ef0123456789'});
+      expect(upper, lower);
+    });
+
+    test('equality ignores order and instance', () {
+      final first = ChosenSourceIDs({'a', 'b'});
+      final second = ChosenSourceIDs({'b', 'a'});
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first, isNot(ChosenSourceIDs({'a'})));
+    });
+  });
+
+  group('DisplayPreferences accountBalanceIDs', () {
+    test('equality and hashCode include the chosen IDs', () {
+      final first = DisplayPreferences(
+        accountBalanceIDs: ChosenSourceIDs({'a', 'b'}),
+      );
+      final same = DisplayPreferences(
+        accountBalanceIDs: ChosenSourceIDs({'b', 'a'}),
+      );
+      final other = DisplayPreferences(
+        accountBalanceIDs: ChosenSourceIDs({'a'}),
+      );
+
+      expect(first, same);
+      expect(first.hashCode, same.hashCode);
+      expect(first, isNot(other));
+    });
+
+    test('copyWith replaces the chosen IDs and keeps them when omitted', () {
+      final chosen = ChosenSourceIDs({'a'});
+      final copied = DisplayPreferences.defaults.copyWith(
+        accountBalanceIDs: chosen,
+      );
+
+      expect(copied.accountBalanceIDs, chosen);
+      expect(
+        copied.copyWith(appearance: Appearance.dark).accountBalanceIDs,
+        chosen,
+      );
+    });
   });
 }

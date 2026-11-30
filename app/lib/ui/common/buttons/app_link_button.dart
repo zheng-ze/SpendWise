@@ -45,7 +45,7 @@ class AppLinkButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label),
+          Flexible(child: Text(label)),
           const SizedBox(width: _chevronGap),
           const Icon(_chevron, size: _chevronSize),
         ],

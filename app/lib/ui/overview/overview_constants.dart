@@ -161,6 +161,16 @@ const overviewCardStatementPayableLabel = 'Payable';
 
 const overviewCardStatementCyclePrefix = 'This cycle ';
 
+const overviewAccountBalancesTitle = 'Account balances';
+
+const overviewAccountBalancesSubtitle = 'Balances of the accounts you choose';
+
+const overviewAccountBalancesEmpty = 'Choose the accounts to show here.';
+
+const overviewAccountBalancesChooseLink = 'Choose an account';
+
+const overviewAccountBalancesChangeLink = 'Change accounts';
+
 const overviewHistoryNeededTitle = 'More daily history needed.';
 
 const overviewInsightsHistoryNeededBody =
@@ -185,3 +195,5 @@ const overviewEditShownHint = 'Drag a widget here to show it.';
 const overviewEditHiddenHint = 'Drag a widget here to hide it.';
 
 const overviewEditRestore = 'Restore default';
+
+const overviewAccountPickerTitle = 'Choose accounts';

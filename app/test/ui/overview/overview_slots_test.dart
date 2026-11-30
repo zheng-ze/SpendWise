@@ -33,6 +33,12 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   void requestHistory() {}
 
   @override
+  void requestAccountPicker() {}
+
+  @override
+  void setChosenAccounts(Set<String> ids) {}
+
+  @override
   void retryReads() {}
 
   @override
@@ -64,6 +70,7 @@ OverviewViewState _viewState({
   topCategories: topCategories,
   spendingOverTime: spendingOverTime,
   spendingOverTimeFailed: spendingOverTimeFailed,
+  accountBalances: const [],
 );
 
 void main() {
@@ -73,6 +80,7 @@ void main() {
     OverviewWidgetKind.recentEntries,
     OverviewWidgetKind.cardStatement,
     OverviewWidgetKind.comingUp,
+    OverviewWidgetKind.accountBalances,
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.spendingOverTime,
@@ -85,6 +93,7 @@ void main() {
     OverviewWidgetKind.topCategories,
     OverviewWidgetKind.cardStatement,
     OverviewWidgetKind.comingUp,
+    OverviewWidgetKind.accountBalances,
     OverviewWidgetKind.spendingOverTime,
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
@@ -93,6 +102,22 @@ void main() {
 
   test('overviewCardKinds lists the card kinds in declaration order', () {
     expect(overviewCardKinds, cardKinds);
+  });
+
+  test('accountBalances comes right after comingUp', () {
+    final comingUpIndex = overviewCardKinds.indexOf(
+      OverviewWidgetKind.comingUp,
+    );
+    expect(
+      overviewCardKinds[comingUpIndex + 1],
+      OverviewWidgetKind.accountBalances,
+    );
+  });
+
+  test('overviewCardFor accountBalances carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.accountBalances)!;
+    expect(card.title, 'Account balances');
+    expect(card.subtitle, 'Balances of the accounts you choose');
   });
 
   test('topCategories comes right after recentEntries', () {
@@ -202,25 +227,22 @@ void main() {
       );
     });
 
-    test('the defaults are the nine card kinds', () {
+    test('the defaults are the ten card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
     test(
-      'spendingOverTime is at index 7 of the defaults, before weekSoFar',
+      'spendingOverTime is at index 8 of the defaults, before weekSoFar',
       () {
         final kinds = DisplayPreferences.defaults.overviewWidgets;
-        expect(kinds[7], OverviewWidgetKind.spendingOverTime);
-        expect(kinds[8], OverviewWidgetKind.weekSoFar);
+        expect(kinds[8], OverviewWidgetKind.spendingOverTime);
+        expect(kinds[9], OverviewWidgetKind.weekSoFar);
       },
     );
 
     test('a list with only cardless kinds becomes the defaults', () {
       expect(
-        overviewWidgetsOrDefault(const [
-          OverviewWidgetKind.accountBalances,
-          OverviewWidgetKind.savingsPocket,
-        ]),
+        overviewWidgetsOrDefault(const [OverviewWidgetKind.savingsPocket]),
         DisplayPreferences.defaults.overviewWidgets,
       );
     });
@@ -230,6 +252,11 @@ void main() {
         OverviewWidgetKind.topCategories,
         OverviewWidgetKind.comingUp,
       ];
+      expect(overviewWidgetsOrDefault(stored), stored);
+    });
+
+    test('a stored list without accountBalances does not gain it', () {
+      const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
       expect(overviewWidgetsOrDefault(stored), stored);
     });
 

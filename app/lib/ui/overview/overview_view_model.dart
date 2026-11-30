@@ -11,11 +11,15 @@ import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
+import 'package:spendwise/settings/display_preferences.dart'
+    show ChosenSourceIDs;
+import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
@@ -104,6 +108,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     required this.recent,
     required this.upcoming,
     required this.thisMonth,
+    required this.accountBalances,
     this.budgetWatch,
     this.insights,
     this.weekSoFar,
@@ -127,6 +132,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final List<OverviewEntryRow>? recent;
   final List<OverviewUpcomingRow>? upcoming;
   final OverviewThisMonth? thisMonth;
+  final List<OverviewBalanceRow> accountBalances;
   final List<BudgetListCard>? budgetWatch;
   final OverviewInsights? insights;
   final OverviewWeekSoFar? weekSoFar;
@@ -154,6 +160,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         recent: recent,
         upcoming: upcoming,
         thisMonth: thisMonth,
+        accountBalances: accountBalances,
         budgetWatch: budgetWatch,
         insights: insights,
         weekSoFar: weekSoFar,
@@ -174,7 +181,9 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
 }
 
 // MARK: - Steps
-sealed class OverviewStep {}
+sealed class OverviewStep {
+  const OverviewStep();
+}
 
 class OverviewHistoryRequested extends OverviewStep {}
 
@@ -189,6 +198,16 @@ class OverviewBudgetRequested extends OverviewStep {
 }
 
 class OverviewEditOverviewRequested extends OverviewStep {}
+
+class OverviewAccountPickerRequested extends OverviewStep {
+  const OverviewAccountPickerRequested({
+    required this.choices,
+    required this.chosen,
+  });
+
+  final List<OverviewAccountChoice> choices;
+  final Set<String> chosen;
+}
 
 class OverviewPlansRequested extends OverviewStep {}
 
@@ -205,6 +224,8 @@ abstract class OverviewViewModel {
   void requestBudgets();
   void requestTrends();
   void requestEditOverview();
+  void requestAccountPicker();
+  void setChosenAccounts(Set<String> ids);
   void openEntry(String id);
   void openBudget(String budgetID);
   void runNoticeAction(OverviewNoticeAction action);
@@ -220,6 +241,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   @override
   OverviewViewState build() {
     final day = ref.watch(todayProvider);
+    final chosenIDs = ref.watch(
+      displayPreferencesProvider.select((value) => value.accountBalanceIDs),
+    );
     final currentLedger = ledger;
     final queries = analysisQueries;
     final ledgerState = currentLedger.state;
@@ -278,6 +302,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       today: todayIsCurrent ? today.value : null,
       todayFailed: today.state == AnalysisQueryState.failed,
       thisMonth: thisMonth,
+      accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs.ids),
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
       budgetWatchFailed: budgets.state == AnalysisQueryState.failed,
@@ -329,6 +354,20 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
 
   @override
   void requestEditOverview() => emitStep(OverviewEditOverviewRequested());
+
+  @override
+  void requestAccountPicker() {
+    final choices = overviewAccountChoices(ledger.state);
+    final chosen = ref.read(displayPreferencesProvider).accountBalanceIDs.ids;
+    emitStep(OverviewAccountPickerRequested(choices: choices, chosen: chosen));
+  }
+
+  @override
+  void setChosenAccounts(Set<String> ids) {
+    final current = ref.read(displayPreferencesProvider);
+    final next = current.copyWith(accountBalanceIDs: ChosenSourceIDs(ids));
+    ref.read(displayPreferencesProvider.notifier).replace(next);
+  }
 
   @override
   void openEntry(String id) {

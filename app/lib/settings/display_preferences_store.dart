@@ -15,6 +15,7 @@ class DisplayPreferencesStore {
   static const breakdownLevelKey = 'display.v1.breakdownLevel';
   static const chartColoursKey = 'display.v1.chartColours';
   static const savingsPocketKey = 'display.v1.savingsPocket';
+  static const accountBalancesKey = 'display.v1.accountBalances';
 
   // MARK: - Loading
 
@@ -29,6 +30,7 @@ class DisplayPreferencesStore {
       breakdownLevel: BreakdownLevel.decode(prefs.getString(breakdownLevelKey)),
       chartColours: ChartColours.decode(prefs.getString(chartColoursKey)),
       savingsPocketID: prefs.getString(savingsPocketKey),
+      accountBalanceIDs: _decodeChosenIDs(prefs.get(accountBalancesKey)),
     );
   }
 
@@ -49,9 +51,23 @@ class DisplayPreferencesStore {
     } else {
       await prefs.setString(savingsPocketKey, pocketID);
     }
+    final chosenIDs = preferences.accountBalanceIDs.ids;
+    if (chosenIDs.isEmpty) {
+      await prefs.remove(accountBalancesKey);
+    } else {
+      final sortedIDs = chosenIDs.toList()..sort();
+      await prefs.setString(accountBalancesKey, sortedIDs.join(','));
+    }
   }
 
   // MARK: - Helpers
+
+  // get() instead of getString(): a wrong-typed value must not throw.
+  static ChosenSourceIDs _decodeChosenIDs(Object? raw) {
+    if (raw is! String || raw.isEmpty) return ChosenSourceIDs();
+    final ids = raw.split(',').where((segment) => segment.isNotEmpty).toSet();
+    return ChosenSourceIDs(ids);
+  }
 
   static List<OverviewWidgetKind> _decodeWidgets(String raw) {
     if (raw.isEmpty) return const [];
