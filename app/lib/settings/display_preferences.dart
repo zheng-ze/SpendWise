@@ -93,6 +93,22 @@ enum ChartColours {
   );
 }
 
+// MARK: - Chosen Source IDs
+
+@immutable
+class ChosenSourceIDs {
+  ChosenSourceIDs([Set<String> ids = const {}]) : ids = Set.unmodifiable(ids);
+
+  final Set<String> ids;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChosenSourceIDs && setEquals(other.ids, ids);
+
+  @override
+  int get hashCode => Object.hashAllUnordered(ids);
+}
+
 // MARK: - Preferences
 
 class DisplayPreferences {
@@ -113,7 +129,9 @@ class DisplayPreferences {
     this.breakdownLevel = BreakdownLevel.categories,
     this.chartColours = ChartColours.categoryColours,
     this.savingsPocketID,
-  }) : overviewWidgets = List.unmodifiable(overviewWidgets);
+    ChosenSourceIDs? accountBalanceIDs,
+  }) : overviewWidgets = List.unmodifiable(overviewWidgets),
+       accountBalanceIDs = accountBalanceIDs ?? ChosenSourceIDs();
 
   static final defaults = DisplayPreferences();
 
@@ -123,6 +141,7 @@ class DisplayPreferences {
   final BreakdownLevel breakdownLevel;
   final ChartColours chartColours;
   final String? savingsPocketID;
+  final ChosenSourceIDs accountBalanceIDs;
 
   DisplayPreferences copyWith({
     Appearance? appearance,
@@ -131,6 +150,7 @@ class DisplayPreferences {
     BreakdownLevel? breakdownLevel,
     ChartColours? chartColours,
     String? Function()? savingsPocketID,
+    ChosenSourceIDs? accountBalanceIDs,
   }) {
     return DisplayPreferences(
       appearance: appearance ?? this.appearance,
@@ -141,6 +161,7 @@ class DisplayPreferences {
       savingsPocketID: savingsPocketID == null
           ? this.savingsPocketID
           : savingsPocketID(),
+      accountBalanceIDs: accountBalanceIDs ?? this.accountBalanceIDs,
     );
   }
 
@@ -152,7 +173,8 @@ class DisplayPreferences {
       other.breakdownChart == breakdownChart &&
       other.breakdownLevel == breakdownLevel &&
       other.chartColours == chartColours &&
-      other.savingsPocketID == savingsPocketID;
+      other.savingsPocketID == savingsPocketID &&
+      other.accountBalanceIDs == accountBalanceIDs;
 
   @override
   int get hashCode => Object.hash(
@@ -162,5 +184,6 @@ class DisplayPreferences {
     breakdownLevel,
     chartColours,
     savingsPocketID,
+    accountBalanceIDs,
   );
 }
