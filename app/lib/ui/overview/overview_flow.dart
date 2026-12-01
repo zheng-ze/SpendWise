@@ -7,6 +7,8 @@ import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_account_picker_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_sheet.dart';
+import 'package:spendwise/ui/overview/overview_pocket_picker_sheet.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_screen.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
@@ -64,6 +66,8 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
         unawaited(openEditOverview(context));
       case OverviewAccountPickerRequested(:final choices, :final chosen):
         unawaited(_chooseAccounts(context, choices, chosen));
+      case OverviewPocketPickerRequested(:final groups):
+        unawaited(_choosePocket(context, groups));
     }
     ref.read(overviewViewModelProvider.notifier).clearStep();
   }
@@ -80,6 +84,15 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
     );
     if (result == null || !mounted) return;
     ref.read(overviewViewModelProvider.notifier).setChosenAccounts(result);
+  }
+
+  Future<void> _choosePocket(
+    BuildContext context,
+    List<OverviewPocketGroup> groups,
+  ) async {
+    final id = await openPocketPicker(context, groups: groups);
+    if (id == null || !mounted) return;
+    ref.read(overviewViewModelProvider.notifier).setSavingsPocket(id);
   }
 
   @override

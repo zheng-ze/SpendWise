@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-11-30
+Last reconciled: 2026-12-01
 
 ## Feature overview
 
@@ -79,13 +79,15 @@ default, and unknown or duplicate widget codes are dropped. It is not total,
 because the store reads those keys with `getString`, which throws on a value of
 the wrong type. The throw fails the preload, and the app then boots with all
 defaults, which loses every other stored preference. An absent widget key loads
-the ten-kind
+the eleven-kind
 default (`DisplayPreferences.defaults.overviewWidgets`: Today, This month,
-Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time and Week so far), while an empty value loads an empty list. The
+Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time, Savings pocket and Week so far), while an empty value loads an empty list. The
 store does not replace that empty list at load. Overview and the Edit Overview
-sheet treat any stored list with no card kind (an empty list, or one holding
-only kinds without a card) as the defaults, through `overviewWidgetsOrDefault`
-in `app/lib/ui/overview/overview_slots.dart`. The snapshot loads before the
+sheet treat any stored list with no card kind (with the current catalogue, an
+empty list) as the defaults, through `overviewWidgetsOrDefault`
+in `app/lib/ui/overview/overview_slots.dart`. The saved pocket id
+(`display.v1.savingsPocket`) is written only by `OverviewViewModel.setSavingsPocket`, from
+the Overview pocket picker, and nothing clears it. The snapshot loads before the
 first frame through
 `initialDisplayPreferencesProvider`; a failed read boots with defaults.
 The key `display.v1.accountBalances` holds the chosen account and pocket IDs
