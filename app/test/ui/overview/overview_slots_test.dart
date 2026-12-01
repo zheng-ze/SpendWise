@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -36,6 +38,12 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   void requestAccountPicker() {}
 
   @override
+  void requestPocketPicker() {}
+
+  @override
+  void setSavingsPocket(String id) {}
+
+  @override
   void setChosenAccounts(Set<String> ids) {}
 
   @override
@@ -56,6 +64,7 @@ OverviewViewState _viewState({
   OverviewTopCategories? topCategories,
   OverviewSpendingOverTime? spendingOverTime,
   bool spendingOverTimeFailed = false,
+  OverviewSavingsPocket? savingsPocket,
 }) => OverviewViewState(
   day: _day,
   today: null,
@@ -71,6 +80,7 @@ OverviewViewState _viewState({
   spendingOverTime: spendingOverTime,
   spendingOverTimeFailed: spendingOverTimeFailed,
   accountBalances: const [],
+  savingsPocket: savingsPocket,
 );
 
 void main() {
@@ -84,6 +94,7 @@ void main() {
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.spendingOverTime,
+    OverviewWidgetKind.savingsPocket,
     OverviewWidgetKind.weekSoFar,
   ];
   const cardKinds = [
@@ -95,6 +106,7 @@ void main() {
     OverviewWidgetKind.comingUp,
     OverviewWidgetKind.accountBalances,
     OverviewWidgetKind.spendingOverTime,
+    OverviewWidgetKind.savingsPocket,
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.weekSoFar,
@@ -166,6 +178,36 @@ void main() {
     });
   });
 
+  test('savingsPocket comes right after spendingOverTime', () {
+    final spendingIndex = overviewCardKinds.indexOf(
+      OverviewWidgetKind.spendingOverTime,
+    );
+    expect(
+      overviewCardKinds[spendingIndex + 1],
+      OverviewWidgetKind.savingsPocket,
+    );
+  });
+
+  group('overviewCardFor savingsPocket', () {
+    final viewModel = _FakeOverviewViewModel();
+    final card = overviewCardFor(OverviewWidgetKind.savingsPocket)!;
+
+    test('carries its title and subtitle', () {
+      expect(card.title, overviewSavingsPocketTitle);
+      expect(card.subtitle, overviewSavingsPocketSubtitle);
+    });
+
+    test('builds a widget while no pocket is chosen', () {
+      expect(card.build(_viewState(), viewModel), isA<Widget>());
+    });
+
+    test('builds a widget with a chosen pocket', () {
+      const chosen = OverviewSavingsPocket(name: 'Holiday', balance: '10.00');
+      final built = card.build(_viewState(savingsPocket: chosen), viewModel);
+      expect(built, isA<Widget>());
+    });
+  });
+
   group('overviewCardFor spendingOverTime', () {
     final viewModel = _FakeOverviewViewModel();
     final card = overviewCardFor(OverviewWidgetKind.spendingOverTime)!;
@@ -227,25 +269,20 @@ void main() {
       );
     });
 
-    test('the defaults are the ten card kinds', () {
+    test('the defaults are the eleven card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
     test(
-      'spendingOverTime is at index 8 of the defaults, before weekSoFar',
+      'savingsPocket is at index 9 of the defaults, between spendingOverTime '
+      'and weekSoFar',
       () {
         final kinds = DisplayPreferences.defaults.overviewWidgets;
         expect(kinds[8], OverviewWidgetKind.spendingOverTime);
-        expect(kinds[9], OverviewWidgetKind.weekSoFar);
+        expect(kinds[9], OverviewWidgetKind.savingsPocket);
+        expect(kinds[10], OverviewWidgetKind.weekSoFar);
       },
     );
-
-    test('a list with only cardless kinds becomes the defaults', () {
-      expect(
-        overviewWidgetsOrDefault(const [OverviewWidgetKind.savingsPocket]),
-        DisplayPreferences.defaults.overviewWidgets,
-      );
-    });
 
     test('a list with a card kind is returned unchanged', () {
       const stored = [
@@ -256,6 +293,11 @@ void main() {
     });
 
     test('a stored list without accountBalances does not gain it', () {
+      const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
+      expect(overviewWidgetsOrDefault(stored), stored);
+    });
+
+    test('a stored list without savingsPocket does not gain it', () {
       const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
       expect(overviewWidgetsOrDefault(stored), stored);
     });

@@ -36,6 +36,7 @@ const _seededKinds = [
   OverviewWidgetKind.budgetWatch,
   OverviewWidgetKind.insights,
   OverviewWidgetKind.spendingOverTime,
+  OverviewWidgetKind.savingsPocket,
   OverviewWidgetKind.weekSoFar,
 ];
 
@@ -54,6 +55,7 @@ const _swappedKinds = [
   OverviewWidgetKind.budgetWatch,
   OverviewWidgetKind.insights,
   OverviewWidgetKind.spendingOverTime,
+  OverviewWidgetKind.savingsPocket,
   OverviewWidgetKind.weekSoFar,
 ];
 

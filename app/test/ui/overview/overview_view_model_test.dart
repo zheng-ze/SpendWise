@@ -9,6 +9,7 @@ import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import 'overview_fixture.dart';
@@ -52,6 +53,43 @@ Future<int> _rebuildsAfter(
   await container.pump();
   return rebuilds;
 }
+
+const _pocketID = 'abcdef12-3456-4abc-8def-abcdef123456';
+const _pocketName = 'Holiday fund';
+const _otherPocketID = 'fedcba98-7654-4fed-8cba-fedcba987654';
+
+Ledger _pocketLedger() {
+  final ledger = Ledger(state: defaultState());
+  ledger.addPocket(SubPocket(id: _pocketID, name: _pocketName), savingsID);
+  ledger.addPocket(
+    SubPocket(id: _otherPocketID, name: 'Rainy day'),
+    checkingID,
+  );
+  ledger.addEntry(
+    entry(
+      90,
+      '120.00',
+      DateTime.utc(2026, 10, 4),
+      name: 'To pocket',
+      destinationID: _pocketID,
+    ),
+  );
+  return ledger;
+}
+
+Future<ProviderContainer> _pocketContainer(
+  Ledger ledger, {
+  String? chosen,
+}) async {
+  final preferences = DisplayPreferences(savingsPocketID: chosen);
+  final container = overviewContainer(ledger, preferences: preferences);
+  container.listen(overviewViewModelProvider, (_, _) {});
+  await settleAnalysis(container, ledger);
+  return container;
+}
+
+OverviewSavingsPocket? _savingsPocket(ProviderContainer container) =>
+    _viewState(container).savingsPocket;
 
 void main() {
   setUp(() {
@@ -225,6 +263,114 @@ void main() {
           savingsID,
           cardID,
         ]);
+      },
+    );
+  });
+
+  group('Savings pocket', () {
+    test('no chosen pocket gives no card', () async {
+      final container = await _pocketContainer(_pocketLedger());
+
+      expect(_savingsPocket(container), isNull);
+    });
+
+    test('a stored active pocket ID gives its name and balance', () async {
+      final container = await _pocketContainer(
+        _pocketLedger(),
+        chosen: _pocketID,
+      );
+
+      expect(
+        _savingsPocket(container),
+        const OverviewSavingsPocket(name: _pocketName, balance: '120.00'),
+      );
+    });
+
+    test(
+      'binning the pocket hides the card and restoring brings it back',
+      () async {
+        final ledger = _pocketLedger();
+        final container = await _pocketContainer(ledger, chosen: _pocketID);
+
+        ledger.deletePocket(_pocketID);
+        await settleAnalysis(container, ledger);
+        expect(_savingsPocket(container), isNull);
+        expect(
+          container.read(displayPreferencesProvider).savingsPocketID,
+          _pocketID,
+        );
+
+        ledger.restorePocket(_pocketID);
+        await settleAnalysis(container, ledger);
+        expect(_savingsPocket(container)?.name, _pocketName);
+      },
+    );
+
+    test('binning the parent account hides the card', () async {
+      final ledger = _pocketLedger();
+      final container = await _pocketContainer(ledger, chosen: _pocketID);
+
+      ledger.deleteAccount(savingsID);
+      await settleAnalysis(container, ledger);
+
+      expect(_savingsPocket(container), isNull);
+    });
+
+    test('purging a binned pocket keeps the stored ID and no card', () async {
+      final ledger = _pocketLedger();
+      final container = await _pocketContainer(ledger, chosen: _pocketID);
+
+      ledger.deletePocket(_pocketID);
+      ledger.purgePocket(_pocketID);
+      await settleAnalysis(container, ledger);
+
+      expect(_savingsPocket(container), isNull);
+      expect(
+        container.read(displayPreferencesProvider).savingsPocketID,
+        _pocketID,
+      );
+    });
+
+    test('requestPocketPicker emits the grouped active pockets', () async {
+      final ledger = _pocketLedger();
+      final container = await _pocketContainer(ledger);
+      final notifier = container.read(overviewViewModelProvider.notifier);
+
+      notifier.requestPocketPicker();
+
+      final step = _viewState(container).step;
+      expect(step, isA<OverviewPocketPickerRequested>());
+      final requested = step! as OverviewPocketPickerRequested;
+      expect(requested.groups, overviewPocketGroups(ledger.state));
+      expect(requested.groups, isNotEmpty);
+
+      notifier.clearStep();
+
+      expect(_viewState(container).step, isNull);
+    });
+
+    test(
+      'setSavingsPocket writes the ID and keeps other preferences',
+      () async {
+        final container = await _pocketContainer(_pocketLedger());
+        final widgets = [OverviewWidgetKind.today, OverviewWidgetKind.insights];
+        final before = container
+            .read(displayPreferencesProvider)
+            .copyWith(
+              overviewWidgets: widgets,
+              chartColours: ChartColours.themeShades,
+            );
+        await _preferences(container).replace(before);
+
+        container
+            .read(overviewViewModelProvider.notifier)
+            .setSavingsPocket(_pocketID);
+        await container.pump();
+
+        final after = container.read(displayPreferencesProvider);
+        expect(after.savingsPocketID, _pocketID);
+        expect(after, before.copyWith(savingsPocketID: () => _pocketID));
+        expect(_savingsPocket(container)?.name, _pocketName);
       },
     );
   });

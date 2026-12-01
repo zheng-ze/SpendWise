@@ -24,6 +24,7 @@ import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
@@ -115,6 +116,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.cardStatements,
     this.topCategories,
     this.spendingOverTime,
+    this.savingsPocket,
     this.todayFailed = false,
     this.thisMonthFailed = false,
     this.budgetWatchFailed = false,
@@ -139,6 +141,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final List<OverviewCardStatementRow>? cardStatements;
   final OverviewTopCategories? topCategories;
   final OverviewSpendingOverTime? spendingOverTime;
+  final OverviewSavingsPocket? savingsPocket;
 
   final bool todayFailed;
   final bool thisMonthFailed;
@@ -167,6 +170,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         cardStatements: cardStatements,
         topCategories: topCategories,
         spendingOverTime: spendingOverTime,
+        savingsPocket: savingsPocket,
         todayFailed: todayFailed,
         thisMonthFailed: thisMonthFailed,
         budgetWatchFailed: budgetWatchFailed,
@@ -209,6 +213,12 @@ class OverviewAccountPickerRequested extends OverviewStep {
   final Set<String> chosen;
 }
 
+class OverviewPocketPickerRequested extends OverviewStep {
+  const OverviewPocketPickerRequested({required this.groups});
+
+  final List<OverviewPocketGroup> groups;
+}
+
 class OverviewPlansRequested extends OverviewStep {}
 
 class OverviewEntryRequested extends OverviewStep {
@@ -226,6 +236,8 @@ abstract class OverviewViewModel {
   void requestEditOverview();
   void requestAccountPicker();
   void setChosenAccounts(Set<String> ids);
+  void requestPocketPicker();
+  void setSavingsPocket(String id);
   void openEntry(String id);
   void openBudget(String budgetID);
   void runNoticeAction(OverviewNoticeAction action);
@@ -243,6 +255,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final day = ref.watch(todayProvider);
     final chosenIDs = ref.watch(
       displayPreferencesProvider.select((value) => value.accountBalanceIDs),
+    );
+    final pocketID = ref.watch(
+      displayPreferencesProvider.select((value) => value.savingsPocketID),
     );
     final currentLedger = ledger;
     final queries = analysisQueries;
@@ -303,6 +318,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       todayFailed: today.state == AnalysisQueryState.failed,
       thisMonth: thisMonth,
       accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs.ids),
+      savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
       budgetWatchFailed: budgets.state == AnalysisQueryState.failed,
@@ -366,6 +382,20 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   void setChosenAccounts(Set<String> ids) {
     final current = ref.read(displayPreferencesProvider);
     final next = current.copyWith(accountBalanceIDs: ChosenSourceIDs(ids));
+    ref.read(displayPreferencesProvider.notifier).replace(next);
+  }
+
+  @override
+  void requestPocketPicker() {
+    emitStep(
+      OverviewPocketPickerRequested(groups: overviewPocketGroups(ledger.state)),
+    );
+  }
+
+  @override
+  void setSavingsPocket(String id) {
+    final current = ref.read(displayPreferencesProvider);
+    final next = current.copyWith(savingsPocketID: () => id);
     ref.read(displayPreferencesProvider.notifier).replace(next);
   }
 

@@ -171,6 +171,16 @@ const overviewAccountBalancesChooseLink = 'Choose an account';
 
 const overviewAccountBalancesChangeLink = 'Change accounts';
 
+const overviewSavingsPocketTitle = 'Savings pocket';
+
+const overviewSavingsPocketSubtitle = 'The balance of a pocket you choose';
+
+const overviewSavingsPocketChooseLink = 'Choose a pocket';
+
+const overviewSavingsPocketChangeLink = 'Change pocket';
+
+const overviewSavingsPocketTargetHint = 'Set a target to see your progress.';
+
 const overviewHistoryNeededTitle = 'More daily history needed.';
 
 const overviewInsightsHistoryNeededBody =
@@ -197,3 +207,5 @@ const overviewEditHiddenHint = 'Drag a widget here to hide it.';
 const overviewEditRestore = 'Restore default';
 
 const overviewAccountPickerTitle = 'Choose accounts';
+
+const overviewPocketPickerTitle = 'Choose a pocket';

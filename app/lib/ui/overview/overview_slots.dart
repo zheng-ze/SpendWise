@@ -8,6 +8,7 @@ import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_section.dart';
 import 'package:spendwise/ui/overview/overview_recent_section.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_section.dart';
 import 'package:spendwise/ui/overview/overview_this_month_section.dart';
 import 'package:spendwise/ui/overview/overview_today_section.dart';
@@ -114,7 +115,14 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
       onChoose: viewModel.requestAccountPicker,
     ),
   ),
-  OverviewWidgetKind.savingsPocket => null,
+  OverviewWidgetKind.savingsPocket => OverviewCard(
+    title: overviewSavingsPocketTitle,
+    subtitle: overviewSavingsPocketSubtitle,
+    build: (viewState, viewModel) => SavingsPocketTray(
+      pocket: viewState.savingsPocket,
+      onChoose: viewModel.requestPocketPicker,
+    ),
+  ),
 };
 
 Widget? _insightsSlot(
