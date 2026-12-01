@@ -158,6 +158,56 @@ void main() {
       ]);
     });
 
+    test('groups follow account type order, not name order, with sorted '
+        'pockets', () {
+      const alphaSavingsID = 'a0000000-0000-4000-8000-0000000000ac';
+      const zetaCheckingID = 'a0000000-0000-4000-8000-0000000000bd';
+      const zuluID = 'b0000000-0000-4000-8000-0000000000ca';
+      const alphaID = 'b0000000-0000-4000-8000-0000000000db';
+      const mikeID = 'b0000000-0000-4000-8000-0000000000ec';
+      const yankeeID = 'b0000000-0000-4000-8000-0000000000fd';
+      const bravoID = 'b0000000-0000-4000-8000-0000000000ae';
+      final state = _ledger(
+        accounts: [
+          _account(
+            alphaSavingsID,
+            'Alpha Savings',
+            AccountType.savings,
+            pockets: {zuluID, alphaID, mikeID},
+          ),
+          _account(
+            zetaCheckingID,
+            'Zeta Checking',
+            AccountType.checking,
+            pockets: {yankeeID, bravoID},
+          ),
+        ],
+        pockets: [
+          _pocket(zuluID, 'Zulu'),
+          _pocket(alphaID, 'Alpha'),
+          _pocket(mikeID, 'Mike'),
+          _pocket(yankeeID, 'Yankee'),
+          _pocket(bravoID, 'Bravo'),
+        ],
+      );
+
+      final groups = overviewPocketGroups(state);
+
+      expect(groups.map((group) => group.accountName), [
+        'Zeta Checking',
+        'Alpha Savings',
+      ]);
+      expect(groups[0].pockets.map((pocket) => pocket.name), [
+        'Bravo',
+        'Yankee',
+      ]);
+      expect(groups[1].pockets.map((pocket) => pocket.name), [
+        'Alpha',
+        'Mike',
+        'Zulu',
+      ]);
+    });
+
     test('an account without active pockets is omitted', () {
       final groups = overviewPocketGroups(_seedLike());
 

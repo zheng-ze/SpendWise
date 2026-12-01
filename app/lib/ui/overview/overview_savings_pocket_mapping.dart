@@ -80,18 +80,18 @@ OverviewSavingsPocket? overviewSavingsPocket(
 List<OverviewPocketGroup> overviewPocketGroups(LedgerState state) {
   final groups = <OverviewPocketGroup>[];
   for (final account in accountsInMoneyListOrder(state)) {
-    final pockets = state.activePockets(account);
-    if (pockets.isEmpty) continue;
-    groups.add(
-      OverviewPocketGroup(
-        accountID: account.id,
-        accountName: account.name,
-        pockets: [
-          for (final pocket in pockets)
-            OverviewPocketChoice(id: pocket.id, name: pocket.name),
-        ],
-      ),
+    final activePockets = state.activePockets(account);
+    if (activePockets.isEmpty) continue;
+    final choices = [
+      for (final pocket in activePockets)
+        OverviewPocketChoice(id: pocket.id, name: pocket.name),
+    ];
+    final group = OverviewPocketGroup(
+      accountID: account.id,
+      accountName: account.name,
+      pockets: choices,
     );
+    groups.add(group);
   }
   return groups;
 }

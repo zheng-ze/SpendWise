@@ -7,6 +7,7 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -34,11 +35,14 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   @override
   void requestHistory() {}
 
-  @override
-  void requestAccountPicker() {}
+  int accountPickerRequests = 0;
+  int pocketPickerRequests = 0;
 
   @override
-  void requestPocketPicker() {}
+  void requestAccountPicker() => accountPickerRequests++;
+
+  @override
+  void requestPocketPicker() => pocketPickerRequests++;
 
   @override
   void setSavingsPocket(String id) {}
@@ -189,7 +193,6 @@ void main() {
   });
 
   group('overviewCardFor savingsPocket', () {
-    final viewModel = _FakeOverviewViewModel();
     final card = overviewCardFor(OverviewWidgetKind.savingsPocket)!;
 
     test('carries its title and subtitle', () {
@@ -197,14 +200,28 @@ void main() {
       expect(card.subtitle, overviewSavingsPocketSubtitle);
     });
 
-    test('builds a widget while no pocket is chosen', () {
-      expect(card.build(_viewState(), viewModel), isA<Widget>());
+    test('passes a null pocket to the tray while none is chosen', () {
+      final built = card.build(_viewState(), _FakeOverviewViewModel());
+      expect((built as SavingsPocketTray).pocket, isNull);
     });
 
-    test('builds a widget with a chosen pocket', () {
+    test('passes the chosen pocket to the tray', () {
       const chosen = OverviewSavingsPocket(name: 'Holiday', balance: '10.00');
-      final built = card.build(_viewState(savingsPocket: chosen), viewModel);
-      expect(built, isA<Widget>());
+      final built = card.build(
+        _viewState(savingsPocket: chosen),
+        _FakeOverviewViewModel(),
+      );
+      expect((built as SavingsPocketTray).pocket, chosen);
+    });
+
+    test('choosing requests the pocket picker, not the account picker', () {
+      final viewModel = _FakeOverviewViewModel();
+      final built = card.build(_viewState(), viewModel) as SavingsPocketTray;
+
+      built.onChoose();
+
+      expect(viewModel.pocketPickerRequests, 1);
+      expect(viewModel.accountPickerRequests, 0);
     });
   });
 
