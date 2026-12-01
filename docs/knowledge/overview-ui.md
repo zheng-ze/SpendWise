@@ -672,7 +672,7 @@ notices and is not affected by that dismissal.
 
 ## Requirements
 
-- Section order is the stored `overviewWidgets` order. A stored list with no card kind, either empty
+- Section order is the stored `overviewWidgets` order. A stored list with no card kind (with the current catalogue, only an empty list)
   renders as `DisplayPreferences.defaults.overviewWidgets`
   through `overviewWidgetsOrDefault`. With the current catalogue every kind has a card, so only an
   empty list triggers the fallback. That fallback judges card kinds, not rendered output, so a
