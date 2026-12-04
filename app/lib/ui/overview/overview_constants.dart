@@ -209,3 +209,32 @@ const overviewEditRestore = 'Restore default';
 const overviewAccountPickerTitle = 'Choose accounts';
 
 const overviewPocketPickerTitle = 'Choose a pocket';
+
+// MARK: - Safe to spend
+
+const overviewSafeToSpendTitle = 'Safe to spend';
+
+const overviewSafeToSpendSubtitle = 'How much can I spend safely?';
+
+const overviewSafeToSpendChooseBody =
+    'Choose the accounts to count as spendable.';
+
+const overviewSafeToSpendSpendableLabel = 'Spendable balance';
+
+const overviewSafeToSpendCardsOwedLabel = 'Cards owed';
+
+const overviewSafeToSpendPlannedOutflowsLabel = 'Planned outflows';
+
+const overviewSafeToSpendComingUpLink = 'View Coming up';
+
+const overviewSafeToSpendChangeLink = 'Change accounts';
+
+const overviewSafeToSpendChooseLink = 'Choose accounts';
+
+const overviewSafeToSpendNoteCards = 'Card balances count as committed';
+
+const overviewSafeToSpendNoteUntil = '. Until the ';
+
+const overviewSafeToSpendNoteSalary = ' salary; savings pockets stay out.';
+
+const overviewSafeToSpendNoteNoSalary = '; savings pockets stay out.';
