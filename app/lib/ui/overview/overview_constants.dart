@@ -263,3 +263,19 @@ const overviewPaceErrorTitle = "Couldn't load this month's pace";
 const overviewPaceUsualLegend = 'Usual month';
 
 const overviewPaceSoFarLegendSuffix = ' so far';
+
+// MARK: - Subscriptions
+
+const overviewSubscriptionsTitle = 'Subscriptions';
+
+const overviewSubscriptionsSubtitle = 'What recurring charges are coming?';
+
+const overviewSubscriptionsEmptyTitle = 'No recurring plans yet.';
+
+const overviewSubscriptionsAddPlanLabel = 'Add a plan';
+
+const overviewSubscriptionsErrorTitle = "Couldn't load your subscriptions";
+
+const overviewSubscriptionsTotalLabel = 'Monthly total';
+
+const overviewSubscriptionsNextLabel = 'Next two charges';
