@@ -5,6 +5,7 @@ import 'package:domain/src/entries/entry.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/ledger_state/ledger_state.dart';
 import 'package:domain/src/plans/occurrence_id.dart';
+import 'package:domain/src/plans/recurring_plan.dart';
 
 typedef ProjectedOccurrence = ({DateTime date, Entry entry});
 
@@ -55,19 +56,52 @@ List<ProjectedOccurrence> projectedOccurrences(
         ? plan.lastResolvedDate
         : floor;
     for (final date in plan.occurrences(after: after, upTo: upTo)) {
-      final id = OccurrenceID.make(plan.id, date);
-      if (ledger.entries.containsKey(id) ||
-          ledger.binnedEntries.containsKey(id)) {
-        continue;
-      }
-      final resolved = ledger.resolvedEntryOrNull(
-        plan.template.makeEntry(plan.id, date),
-      );
+      if (_isMinted(ledger, plan, date)) continue;
+      final resolved = _resolvedOn(ledger, plan, date);
       if (resolved == null) continue;
-      projected.add((date: date, entry: resolved));
+      projected.add(resolved);
     }
   }
   return projected;
+}
+
+List<ProjectedOccurrence> nextProjectedOccurrences(
+  LedgerState ledger,
+  RecurringPlan plan, {
+  required DateTime today,
+  required int count,
+}) {
+  final dayAfterResolved = plan.lastResolvedDate.add(_oneDay);
+  var from = dayAfterResolved.isAfter(today) ? dayAfterResolved : today;
+  final found = <ProjectedOccurrence>[];
+  while (found.length < count) {
+    final date = plan.nextOccurrence(onOrAfter: from);
+    if (date == null) break;
+    from = date.add(_oneDay);
+    if (_isMinted(ledger, plan, date)) continue;
+    final resolved = _resolvedOn(ledger, plan, date);
+    // Validity does not depend on the date, so a rejected candidate means no later one passes.
+    if (resolved == null) break;
+    found.add(resolved);
+  }
+  return found;
+}
+
+bool _isMinted(LedgerState ledger, RecurringPlan plan, DateTime date) {
+  final id = OccurrenceID.make(plan.id, date);
+  return ledger.entries.containsKey(id) || ledger.binnedEntries.containsKey(id);
+}
+
+ProjectedOccurrence? _resolvedOn(
+  LedgerState ledger,
+  RecurringPlan plan,
+  DateTime date,
+) {
+  final resolved = ledger.resolvedEntryOrNull(
+    plan.template.makeEntry(plan.id, date),
+  );
+  if (resolved == null) return null;
+  return (date: date, entry: resolved);
 }
 
 Decimal spendableEffect(Entry entry, Set<String> spendable) {
