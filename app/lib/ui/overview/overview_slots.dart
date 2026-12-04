@@ -11,6 +11,7 @@ import 'package:spendwise/ui/overview/overview_pace_section.dart';
 import 'package:spendwise/ui/overview/overview_recent_section.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_section.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_section.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_section.dart';
 import 'package:spendwise/ui/overview/overview_this_month_section.dart';
 import 'package:spendwise/ui/overview/overview_today_section.dart';
@@ -141,6 +142,15 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     build: (viewState, viewModel) => PaceVsUsualTray(
       pace: viewState.paceVsUsual,
       failed: viewState.paceVsUsualFailed,
+      viewModel: viewModel,
+    ),
+  ),
+  OverviewWidgetKind.subscriptions => OverviewCard(
+    title: overviewSubscriptionsTitle,
+    subtitle: overviewSubscriptionsSubtitle,
+    build: (viewState, viewModel) => SubscriptionsTray(
+      subscriptions: viewState.subscriptions,
+      failed: viewState.subscriptionsFailed,
       viewModel: viewModel,
     ),
   ),

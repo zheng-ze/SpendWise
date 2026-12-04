@@ -28,6 +28,9 @@ import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
+import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
@@ -347,6 +350,25 @@ void main() {
     expect(container.read(moneySegmentProvider), MoneySegment.plans);
     expect(find.byType(PlansFlow), findsOneWidget);
   }, timeout: uiTestTimeout);
+
+  testWidgets(
+    'Subscriptions Add a plan opens Add entry with the Repeat picker',
+    (tester) async {
+      final container = await _pumpOverviewWithKinds(
+        tester,
+        shownKinds: const [OverviewWidgetKind.subscriptions],
+      );
+
+      await tester.tap(find.text(overviewSubscriptionsAddPlanLabel));
+      await tester.pumpAndSettle();
+
+      final form = container.read(entryFormViewModelProvider(null)).value!;
+      expect(find.text(addEntryTitle), findsOneWidget);
+      expect(find.byType(AppPickerSheet), findsOneWidget);
+      expect(form.recurrence, isNull);
+    },
+    timeout: uiTestTimeout,
+  );
 }
 
 Ledger _noCapLedgerWithEntryToday() {

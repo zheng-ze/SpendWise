@@ -167,6 +167,7 @@ void main() {
       expect(draft.kinds, DisplayPreferences.defaults.overviewWidgets);
       expect(draft.kinds, contains(OverviewWidgetKind.safeToSpend));
       expect(draft.kinds, contains(OverviewWidgetKind.paceVsUsual));
+      expect(draft.kinds, contains(OverviewWidgetKind.subscriptions));
       expect(draft.canApply, isTrue);
     });
 

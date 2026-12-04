@@ -34,7 +34,8 @@ enum OverviewWidgetKind {
   insights('insights'),
   weekSoFar('weekSoFar'),
   safeToSpend('safeToSpend'),
-  paceVsUsual('paceVsUsual');
+  paceVsUsual('paceVsUsual'),
+  subscriptions('subscriptions');
 
   const OverviewWidgetKind(this.code);
 
@@ -132,6 +133,7 @@ class DisplayPreferences {
       OverviewWidgetKind.weekSoFar,
       OverviewWidgetKind.safeToSpend,
       OverviewWidgetKind.paceVsUsual,
+      OverviewWidgetKind.subscriptions,
     ],
     this.breakdownChart = BreakdownChart.donut,
     this.breakdownLevel = BreakdownLevel.categories,
