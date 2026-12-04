@@ -22,6 +22,8 @@ classification from the entry log as pure static functions.
   types, and the helpers it uses.
 - `packages/domain/lib/src/analysis/subscriptions.dart`,
   `subscriptions_computation.dart` - the Subscriptions query and its value types.
+- `packages/domain/lib/src/analysis/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
+  spend query and its value type.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_plans.dart` - the plan mutators on `LedgerState`.
 - `packages/domain/lib/src/time/calendar_day.dart`, `date_range.dart`, `year_month.dart` - date
   helpers, including the month-clamp function.
@@ -194,8 +196,7 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
 `PlansCashFlow` with `days`, `end` and `lowest`
 (`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
-`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`). The safe-to-spend query is not shipped
-yet.
+`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`).
 
 - `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
   `today` goes through `startOfDayUtc`. `end` is the last point. `lowest` is the point with the
@@ -247,6 +248,33 @@ yet.
   `LedgerState.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
   the minted check and resolution with `projectedOccurrences`. Contract examples live in
   `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
+  `app/test/ledger/plans_outlook_seed_test.dart`.
+- `safeToSpend({ledger, spendableAccountIDs, today})` returns `SafeToSpend` with `spendableBalance`,
+  `cardsOwed`, `plannedOutflows`, `window`, `incomeAnchor` and `amount`
+  (`safe_to_spend_computation.dart`: `safeToSpend`; `safe_to_spend.dart`: `SafeToSpend`). It uses the
+  same normalized spendable set and booked balance as the cash flow. `amount` is
+  `spendableBalance - cardsOwed - plannedOutflows` and is not clamped, so it can be negative.
+- Cards owed sums, over every active card account, `max(0, -Accounting.accountTotal)` computed from all
+  active entries and active pockets (`safe_to_spend_computation.dart`: `_cardsOwed`). There is no date
+  cutoff, so dated-ahead charges and card pockets count, a card in credit contributes 0 without
+  offsetting another card, and a binned card is ignored. A card counts whether or not its ID is in the
+  spendable set. It is the same figure as the payable on the Accounts surface.
+- The income anchor is the earliest next occurrence, from `nextProjectedOccurrences` with a count of
+  one, across plans whose template is not a transfer, has an amount above zero and has its source in
+  the spendable set. No name or category is matched. The window is `[today, anchor)` and is empty when
+  the anchor is today. Without an anchor the window is `[today, today + 31 days)`, the same span as the
+  cash flow (`safe_to_spend_computation.dart`: `_incomeAnchor`, `_isSpendableIncome`).
+- Planned outflows sum `plannedOutflow` over the occurrences of `projectedOccurrences` inside the
+  window, using the window's last day as `upTo` and never asking for a negative range
+  (`safe_to_spend_computation.dart`: `_plannedOutflows`; `plan_outlook.dart`: `plannedOutflow`). A
+  non-transfer expense whose source is in the spendable set or is an active card counts its absolute
+  amount, so card-sourced plans count here although they do not move the cash flow. An inflow adds
+  nothing. A transfer with one endpoint in the spendable set and the other an active card counts 0,
+  because cards owed already covers it, whereas the cash flow keeps the literal net effect. Any other
+  transfer counts the outflow part of `spendableEffect`: a transfer to a pocket or a non-spendable
+  account is an outflow, an incoming transfer adds nothing, and a transfer within the set counts 0.
+  Contract examples live in `packages/domain/test/analysis/safe_to_spend_test.dart`, and the seed
+  figures and parity with Coming up and the cash flow step day in
   `app/test/ledger/plans_outlook_seed_test.dart`.
 
 ## Card statements
