@@ -32,7 +32,8 @@ enum OverviewWidgetKind {
   savingsPocket('savingsPocket'),
   budgetWatch('budgetWatch'),
   insights('insights'),
-  weekSoFar('weekSoFar');
+  weekSoFar('weekSoFar'),
+  safeToSpend('safeToSpend');
 
   const OverviewWidgetKind(this.code);
 
@@ -128,6 +129,7 @@ class DisplayPreferences {
       OverviewWidgetKind.spendingOverTime,
       OverviewWidgetKind.savingsPocket,
       OverviewWidgetKind.weekSoFar,
+      OverviewWidgetKind.safeToSpend,
     ],
     this.breakdownChart = BreakdownChart.donut,
     this.breakdownLevel = BreakdownLevel.categories,

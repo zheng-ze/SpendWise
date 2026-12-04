@@ -109,6 +109,7 @@ void main() {
     OverviewWidgetKind.spendingOverTime,
     OverviewWidgetKind.savingsPocket,
     OverviewWidgetKind.weekSoFar,
+    OverviewWidgetKind.safeToSpend,
   ];
   const cardKinds = [
     OverviewWidgetKind.today,
@@ -123,10 +124,17 @@ void main() {
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.weekSoFar,
+    OverviewWidgetKind.safeToSpend,
   ];
 
   test('overviewCardKinds lists the card kinds in declaration order', () {
     expect(overviewCardKinds, cardKinds);
+  });
+
+  test('overviewCardFor safeToSpend carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.safeToSpend)!;
+    expect(card.title, overviewSafeToSpendTitle);
+    expect(card.subtitle, overviewSafeToSpendSubtitle);
   });
 
   test('accountBalances comes right after comingUp', () {
@@ -295,7 +303,7 @@ void main() {
       );
     });
 
-    test('the defaults are the eleven card kinds', () {
+    test('the defaults are the twelve card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
@@ -309,6 +317,18 @@ void main() {
         expect(kinds[10], OverviewWidgetKind.weekSoFar);
       },
     );
+
+    test('safeToSpend is last in the defaults', () {
+      expect(
+        DisplayPreferences.defaults.overviewWidgets.last,
+        OverviewWidgetKind.safeToSpend,
+      );
+    });
+
+    test('a stored list without safeToSpend does not gain it', () {
+      const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
+      expect(overviewWidgetsOrDefault(stored), stored);
+    });
 
     test('a list with a card kind is returned unchanged', () {
       const stored = [

@@ -63,6 +63,24 @@ void main() {
       expect(DisplayPreferencesStore(prefs).load().overviewWidgets, isEmpty);
     });
 
+    test('the safeToSpend kind code round-trips in overviewWidgets', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        overviewWidgets: [
+          OverviewWidgetKind.safeToSpend,
+          OverviewWidgetKind.today,
+        ],
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+
+      expect(
+        prefs.getString('display.v1.overviewWidgets'),
+        'safeToSpend,today',
+      );
+      expect(DisplayPreferencesStore(prefs).load(), saved);
+    });
+
     test('unknown and duplicate widget codes are dropped', () async {
       SharedPreferences.setMockInitialValues({
         'display.v1.overviewWidgets': 'today,nope,today,comingUp,also-nope',
