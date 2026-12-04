@@ -115,4 +115,40 @@ void main() {
       );
     });
   });
+
+  group('DisplayPreferences safeToSpendAccountIDs', () {
+    test('is empty by default', () {
+      expect(DisplayPreferences.defaults.safeToSpendAccountIDs.ids, isEmpty);
+    });
+
+    test('equality and hashCode include the chosen IDs', () {
+      final first = DisplayPreferences(
+        safeToSpendAccountIDs: ChosenSourceIDs({'a', 'b'}),
+      );
+      final same = DisplayPreferences(
+        safeToSpendAccountIDs: ChosenSourceIDs({'b', 'a'}),
+      );
+      final other = DisplayPreferences(
+        safeToSpendAccountIDs: ChosenSourceIDs({'a'}),
+      );
+
+      expect(first, same);
+      expect(first.hashCode, same.hashCode);
+      expect(first, isNot(other));
+    });
+
+    test('copyWith replaces the chosen IDs and keeps them when omitted', () {
+      final chosen = ChosenSourceIDs({'a'});
+      final copied = DisplayPreferences.defaults.copyWith(
+        safeToSpendAccountIDs: chosen,
+      );
+
+      expect(copied.safeToSpendAccountIDs, chosen);
+      expect(
+        copied.copyWith(appearance: Appearance.dark).safeToSpendAccountIDs,
+        chosen,
+      );
+      expect(copied.accountBalanceIDs.ids, isEmpty);
+    });
+  });
 }

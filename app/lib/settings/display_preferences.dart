@@ -134,8 +134,10 @@ class DisplayPreferences {
     this.chartColours = ChartColours.categoryColours,
     this.savingsPocketID,
     ChosenSourceIDs? accountBalanceIDs,
+    ChosenSourceIDs? safeToSpendAccountIDs,
   }) : overviewWidgets = List.unmodifiable(overviewWidgets),
-       accountBalanceIDs = accountBalanceIDs ?? ChosenSourceIDs();
+       accountBalanceIDs = accountBalanceIDs ?? ChosenSourceIDs(),
+       safeToSpendAccountIDs = safeToSpendAccountIDs ?? ChosenSourceIDs();
 
   static final defaults = DisplayPreferences();
 
@@ -146,6 +148,7 @@ class DisplayPreferences {
   final ChartColours chartColours;
   final String? savingsPocketID;
   final ChosenSourceIDs accountBalanceIDs;
+  final ChosenSourceIDs safeToSpendAccountIDs;
 
   DisplayPreferences copyWith({
     Appearance? appearance,
@@ -155,6 +158,7 @@ class DisplayPreferences {
     ChartColours? chartColours,
     String? Function()? savingsPocketID,
     ChosenSourceIDs? accountBalanceIDs,
+    ChosenSourceIDs? safeToSpendAccountIDs,
   }) {
     return DisplayPreferences(
       appearance: appearance ?? this.appearance,
@@ -166,6 +170,8 @@ class DisplayPreferences {
           ? this.savingsPocketID
           : savingsPocketID(),
       accountBalanceIDs: accountBalanceIDs ?? this.accountBalanceIDs,
+      safeToSpendAccountIDs:
+          safeToSpendAccountIDs ?? this.safeToSpendAccountIDs,
     );
   }
 
@@ -178,7 +184,8 @@ class DisplayPreferences {
       other.breakdownLevel == breakdownLevel &&
       other.chartColours == chartColours &&
       other.savingsPocketID == savingsPocketID &&
-      other.accountBalanceIDs == accountBalanceIDs;
+      other.accountBalanceIDs == accountBalanceIDs &&
+      other.safeToSpendAccountIDs == safeToSpendAccountIDs;
 
   @override
   int get hashCode => Object.hash(
@@ -189,5 +196,6 @@ class DisplayPreferences {
     chartColours,
     savingsPocketID,
     accountBalanceIDs,
+    safeToSpendAccountIDs,
   );
 }
