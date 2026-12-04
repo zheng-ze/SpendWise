@@ -181,6 +181,9 @@ class _SeedBuilder {
     String sourceID,
     DateTime anchor,
   ) {
+    final cursor = anchor.isAfter(today)
+        ? anchor.subtract(const Duration(days: 1))
+        : anchor;
     state.addPlan(
       RecurringPlan(
         id: newID(),
@@ -192,7 +195,7 @@ class _SeedBuilder {
         ),
         frequency: RecurrenceFrequency.monthly,
         anchor: anchor,
-        lastResolvedDate: anchor,
+        lastResolvedDate: cursor,
       ),
     );
   }

@@ -11,6 +11,18 @@ int _firstIndexOf<T extends LedgerChange>(List<LedgerChange> changes) =>
 int _lastIndexOf<T extends LedgerChange>(List<LedgerChange> changes) =>
     changes.lastIndexWhere((change) => change is T);
 
+Map<String, RecurringPlan> _planNamed(DateTime today) => {
+  for (final change in _rowsOf<UpsertPlan>(seedChanges(today: today)))
+    change.plan.template.name: change.plan,
+};
+
+DateTime _firstOccurrence(RecurringPlan plan) => plan
+    .occurrences(
+      after: plan.lastResolvedDate,
+      upTo: plan.lastResolvedDate.add(const Duration(days: 40)),
+    )
+    .first;
+
 void main() {
   test('seedChangesProducesTheWholeSampleDataset', () {
     final changes = seedChanges();
@@ -234,6 +246,42 @@ void main() {
     expect(netflix.template.amount, Decimal.parse('-19.98'));
     expect(salary.anchor, DateTime.utc(2026, 3, 25));
     expect(salary.template.amount, Decimal.fromInt(3200));
+  });
+
+  test('plansProjectTheirFutureAnchor', () {
+    final today = DateTime.utc(2026, 10, 3);
+    final plans = _planNamed(today);
+
+    expect(plans['Netflix']!.lastResolvedDate, DateTime.utc(2026, 10, 19));
+    expect(
+      plans['Monthly salary']!.lastResolvedDate,
+      DateTime.utc(2026, 10, 24),
+    );
+    for (final plan in plans.values) {
+      final due = plan.occurrences(after: plan.lastResolvedDate, upTo: today);
+      expect(due, isEmpty);
+    }
+    expect(_firstOccurrence(plans['Netflix']!), DateTime.utc(2026, 10, 20));
+    expect(
+      _firstOccurrence(plans['Monthly salary']!),
+      DateTime.utc(2026, 10, 25),
+    );
+  });
+
+  test('anchorOnTodayKeepsTheCursor', () {
+    final today = DateTime.utc(2026, 10, 20);
+    final plans = _planNamed(today);
+    final netflix = plans['Netflix']!;
+    final salary = plans['Monthly salary']!;
+
+    expect(netflix.anchor, today);
+    expect(netflix.lastResolvedDate, netflix.anchor);
+    expect(salary.anchor, DateTime.utc(2026, 10, 25));
+    expect(salary.lastResolvedDate, DateTime.utc(2026, 10, 24));
+    for (final plan in plans.values) {
+      final due = plan.occurrences(after: plan.lastResolvedDate, upTo: today);
+      expect(due, isEmpty);
+    }
   });
 
   for (final (label, mintIndex) in const <(String, int)>[

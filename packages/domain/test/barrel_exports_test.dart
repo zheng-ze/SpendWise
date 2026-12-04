@@ -32,6 +32,18 @@ void main() {
     expect(Accounting.netWorth(LedgerState()), worth);
   });
 
+  test('the plans cash flow is nameable through the barrel alone', () {
+    final PlansCashFlow flow = plansCashFlow(
+      ledger: LedgerState(),
+      spendableAccountIDs: const {},
+      today: DateTime.utc(2026, 10, 3),
+    );
+    final CashFlowPoint first = flow.days.first;
+
+    expect(first.balance, Decimal.zero);
+    expect(flow.days, hasLength(31));
+  });
+
   test('replay is nameable through the barrel alone', () {
     final LedgerState state = LedgerState.replaying([
       UpsertAccount(
