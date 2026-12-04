@@ -147,6 +147,9 @@ class AnalysisQueries extends ChangeNotifier {
     required Set<String> spendableAccountIDs,
   }) => _readSafeToSpend(spendableAccountIDs: spendableAccountIDs);
 
+  AnalysisQueryResult<Subscriptions> readSubscriptions() =>
+      _readSubscriptions();
+
   AnalysisQueryResult<DateTime?> readFirstRecordMonth() =>
       _readFirstRecordMonth();
 

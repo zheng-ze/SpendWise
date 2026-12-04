@@ -155,6 +155,15 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<Subscriptions> _readSubscriptions() {
+    const identity = 'subscriptions';
+    return _readLedgerOnly<Subscriptions>(
+      identity,
+      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      () => subscriptions(ledger: _ledger.state, today: _today),
+    );
+  }
+
   AnalysisQueryResult<DateTime?> _readFirstRecordMonth() {
     const identity = 'first-record-month';
     return _readLedgerOnly<DateTime?>(
