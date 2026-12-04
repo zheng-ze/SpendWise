@@ -11,6 +11,7 @@ import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/settings/display_preferences.dart'
     show ChosenSourceIDs;
 import 'package:spendwise/settings/display_preferences_providers.dart';
@@ -24,6 +25,7 @@ import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -117,6 +119,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.topCategories,
     this.spendingOverTime,
     this.savingsPocket,
+    this.safeToSpend,
     this.todayFailed = false,
     this.thisMonthFailed = false,
     this.budgetWatchFailed = false,
@@ -142,6 +145,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final OverviewTopCategories? topCategories;
   final OverviewSpendingOverTime? spendingOverTime;
   final OverviewSavingsPocket? savingsPocket;
+  final OverviewSafeToSpend? safeToSpend;
 
   final bool todayFailed;
   final bool thisMonthFailed;
@@ -171,6 +175,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         topCategories: topCategories,
         spendingOverTime: spendingOverTime,
         savingsPocket: savingsPocket,
+        safeToSpend: safeToSpend,
         todayFailed: todayFailed,
         thisMonthFailed: thisMonthFailed,
         budgetWatchFailed: budgetWatchFailed,
@@ -213,6 +218,16 @@ class OverviewAccountPickerRequested extends OverviewStep {
   final Set<String> chosen;
 }
 
+class OverviewSafeToSpendPickerRequested extends OverviewStep {
+  const OverviewSafeToSpendPickerRequested({
+    required this.choices,
+    required this.chosen,
+  });
+
+  final List<OverviewAccountChoice> choices;
+  final Set<String> chosen;
+}
+
 class OverviewPocketPickerRequested extends OverviewStep {
   const OverviewPocketPickerRequested({required this.groups});
 
@@ -236,6 +251,9 @@ abstract class OverviewViewModel {
   void requestEditOverview();
   void requestAccountPicker();
   void setChosenAccounts(Set<String> ids);
+  void requestPlans();
+  void requestSafeToSpendPicker();
+  void setSafeToSpendAccounts(Set<String> ids);
   void requestPocketPicker();
   void setSavingsPocket(String id);
   void openEntry(String id);
@@ -258,6 +276,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final pocketID = ref.watch(
       displayPreferencesProvider.select((value) => value.savingsPocketID),
+    );
+    final safeToSpendIDs = ref.watch(
+      displayPreferencesProvider.select((value) => value.safeToSpendAccountIDs),
     );
     final currentLedger = ledger;
     final queries = analysisQueries;
@@ -312,6 +333,11 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final spread = spreadRead.value;
     final spreadIsCurrent = spreadRead.sourceRevision == currentLedger.revision;
+    final safeToSpend = _safeToSpendState(
+      queries,
+      ledgerState,
+      safeToSpendIDs.ids,
+    );
     return OverviewViewState(
       day: day,
       today: todayIsCurrent ? today.value : null,
@@ -319,6 +345,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       thisMonth: thisMonth,
       accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs.ids),
       savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
+      safeToSpend: safeToSpend,
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
       budgetWatchFailed: budgets.state == AnalysisQueryState.failed,
@@ -386,6 +413,25 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   }
 
   @override
+  void requestPlans() => emitStep(OverviewPlansRequested());
+
+  @override
+  void requestSafeToSpendPicker() {
+    final choices = overviewSpendableChoices(ledger.state);
+    final chosen = ref.read(displayPreferencesProvider).safeToSpendAccountIDs;
+    emitStep(
+      OverviewSafeToSpendPickerRequested(choices: choices, chosen: chosen.ids),
+    );
+  }
+
+  @override
+  void setSafeToSpendAccounts(Set<String> ids) {
+    final current = ref.read(displayPreferencesProvider);
+    final next = current.copyWith(safeToSpendAccountIDs: ChosenSourceIDs(ids));
+    ref.read(displayPreferencesProvider.notifier).replace(next);
+  }
+
+  @override
   void requestPocketPicker() {
     emitStep(
       OverviewPocketPickerRequested(groups: overviewPocketGroups(ledger.state)),
@@ -426,7 +472,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   void runNoticeAction(OverviewNoticeAction action) {
     switch (action) {
       case OverviewNoticeAction.reviewPlans:
-        emitStep(OverviewPlansRequested());
+        requestPlans();
       case OverviewNoticeAction.dismissPlans:
         _dismissBlockedPlans();
     }
@@ -453,6 +499,18 @@ OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
     amount: row.amount,
     amountKind: row.amountKind,
   );
+}
+
+OverviewSafeToSpend? _safeToSpendState(
+  AnalysisQueries queries,
+  LedgerState ledgerState,
+  Set<String> chosenIDs,
+) {
+  final spendableIDs = spendableAccountIDsIn(ledgerState, chosenIDs);
+  if (spendableIDs.isEmpty) return const OverviewSafeToSpendChoose();
+  final read = queries.readSafeToSpend(spendableAccountIDs: spendableIDs);
+  final value = read.value;
+  return value == null ? null : overviewSafeToSpend(value);
 }
 
 bool _isSettledEmpty(MatchedDayInsights? settled, bool failed) =>

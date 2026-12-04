@@ -48,6 +48,15 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   void setSavingsPocket(String id) {}
 
   @override
+  void requestPlans() {}
+
+  @override
+  void requestSafeToSpendPicker() {}
+
+  @override
+  void setSafeToSpendAccounts(Set<String> ids) {}
+
+  @override
   void setChosenAccounts(Set<String> ids) {}
 
   @override
