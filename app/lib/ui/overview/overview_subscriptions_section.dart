@@ -16,24 +16,17 @@ class SubscriptionsTray extends StatelessWidget {
   const SubscriptionsTray({
     super.key,
     required this.subscriptions,
-    required this.failed,
     required this.viewModel,
   });
 
   final OverviewSubscriptions? subscriptions;
-  final bool failed;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final current = subscriptions;
     final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
-        message: overviewSubscriptionsErrorTitle,
-        onRetry: viewModel.retryReads,
-      );
-    } else if (current == null) {
+    if (current == null) {
       content = const LoadingSkeleton();
     } else {
       content = switch (current) {

@@ -133,7 +133,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.paceVsUsualFailed = false,
     this.topCategoriesFailed = false,
     this.spendingOverTimeFailed = false,
-    this.subscriptionsFailed = false,
     this.recordedToday = false,
     this.step,
   });
@@ -164,7 +163,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final bool paceVsUsualFailed;
   final bool topCategoriesFailed;
   final bool spendingOverTimeFailed;
-  final bool subscriptionsFailed;
   final bool recordedToday;
   @override
   final OverviewStep? step;
@@ -197,7 +195,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         paceVsUsualFailed: paceVsUsualFailed,
         topCategoriesFailed: topCategoriesFailed,
         spendingOverTimeFailed: spendingOverTimeFailed,
-        subscriptionsFailed: subscriptionsFailed,
         recordedToday: recordedToday,
         step: step(),
       );
@@ -397,7 +394,6 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       subscriptions: subscriptionsAreCurrent && subscriptionsValue != null
           ? overviewSubscriptions(subscriptionsValue, ledgerState)
           : null,
-      subscriptionsFailed: subscriptionsRead.state == AnalysisQueryState.failed,
       cardStatements: payableCards == null
           ? null
           : overviewCardStatements(payableCards),

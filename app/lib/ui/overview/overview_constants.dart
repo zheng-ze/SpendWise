@@ -216,9 +216,6 @@ const overviewSafeToSpendTitle = 'Safe to spend';
 
 const overviewSafeToSpendSubtitle = 'How much can I spend safely?';
 
-const overviewSafeToSpendChooseBody =
-    'Choose the accounts to count as spendable.';
-
 const overviewSafeToSpendSpendableLabel = 'Spendable balance';
 
 const overviewSafeToSpendCardsOwedLabel = 'Cards owed';
@@ -273,8 +270,6 @@ const overviewSubscriptionsSubtitle = 'What recurring charges are coming?';
 const overviewSubscriptionsEmptyTitle = 'No recurring plans yet.';
 
 const overviewSubscriptionsAddPlanLabel = 'Add a plan';
-
-const overviewSubscriptionsErrorTitle = "Couldn't load your subscriptions";
 
 const overviewSubscriptionsTotalLabel = 'Monthly total';
 

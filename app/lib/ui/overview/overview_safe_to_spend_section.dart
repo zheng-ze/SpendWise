@@ -67,7 +67,7 @@ class OverviewSafeToSpendChooseContent extends StatelessWidget {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [const OverviewEmptyCopy(overviewSafeToSpendChooseBody), link],
+      children: [link],
     );
   }
 }

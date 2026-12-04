@@ -847,7 +847,6 @@ void main() {
         _viewState(container).subscriptions,
         isA<OverviewSubscriptionsEmpty>(),
       );
-      expect(_viewState(container).subscriptionsFailed, isFalse);
     });
 
     test('a ledger with plans gives the mapped subscriptions', () async {
@@ -897,7 +896,6 @@ void main() {
       expect(after.step, isNotNull);
       expect(before.subscriptions, isNotNull);
       expect(after.subscriptions, before.subscriptions);
-      expect(after.subscriptionsFailed, before.subscriptionsFailed);
     });
   });
 

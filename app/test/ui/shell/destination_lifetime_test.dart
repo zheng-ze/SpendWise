@@ -366,6 +366,11 @@ void main() {
       expect(find.text(addEntryTitle), findsOneWidget);
       expect(find.byType(AppPickerSheet), findsOneWidget);
       expect(form.recurrence, isNull);
+      expect(container.read(newPlanEntryRequestProvider), isNull);
+      expect(
+        container.read(selectedDestinationProvider),
+        ShellDestination.overview,
+      );
     },
     timeout: uiTestTimeout,
   );

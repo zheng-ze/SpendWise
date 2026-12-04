@@ -150,7 +150,6 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     subtitle: overviewSubscriptionsSubtitle,
     build: (viewState, viewModel) => SubscriptionsTray(
       subscriptions: viewState.subscriptions,
-      failed: viewState.subscriptionsFailed,
       viewModel: viewModel,
     ),
   ),
