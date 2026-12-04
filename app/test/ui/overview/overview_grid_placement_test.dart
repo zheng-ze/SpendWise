@@ -93,10 +93,24 @@ void main() {
   });
 
   group('overviewColumnSpan', () {
-    test('every kind spans one column', () {
-      final spans = OverviewWidgetKind.values.map(overviewColumnSpan).toSet();
+    test('paceVsUsual spans two columns', () {
+      expect(overviewColumnSpan(OverviewWidgetKind.paceVsUsual), 2);
+    });
+
+    test('every other kind spans one column', () {
+      final spans = OverviewWidgetKind.values
+          .where((kind) => kind != OverviewWidgetKind.paceVsUsual)
+          .map(overviewColumnSpan)
+          .toSet();
 
       expect(spans, {1});
+    });
+
+    test('a paceVsUsual span clamps to one column on a single column', () {
+      final columns = OverviewWaterfallColumns(columnCount: 1, gap: _gap);
+      final span = overviewColumnSpan(OverviewWidgetKind.paceVsUsual);
+
+      expect(columns.place(span: span, height: 100).column, 0);
     });
   });
 

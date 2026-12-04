@@ -110,6 +110,7 @@ void main() {
     OverviewWidgetKind.savingsPocket,
     OverviewWidgetKind.weekSoFar,
     OverviewWidgetKind.safeToSpend,
+    OverviewWidgetKind.paceVsUsual,
   ];
   const cardKinds = [
     OverviewWidgetKind.today,
@@ -125,10 +126,17 @@ void main() {
     OverviewWidgetKind.insights,
     OverviewWidgetKind.weekSoFar,
     OverviewWidgetKind.safeToSpend,
+    OverviewWidgetKind.paceVsUsual,
   ];
 
   test('overviewCardKinds lists the card kinds in declaration order', () {
     expect(overviewCardKinds, cardKinds);
+  });
+
+  test('overviewCardFor paceVsUsual carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.paceVsUsual)!;
+    expect(card.title, overviewPaceTitle);
+    expect(card.subtitle, overviewPaceSubtitle);
   });
 
   test('overviewCardFor safeToSpend carries its title and subtitle', () {
@@ -303,7 +311,7 @@ void main() {
       );
     });
 
-    test('the defaults are the twelve card kinds', () {
+    test('the defaults are the thirteen card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
@@ -318,14 +326,13 @@ void main() {
       },
     );
 
-    test('safeToSpend is last in the defaults', () {
-      expect(
-        DisplayPreferences.defaults.overviewWidgets.last,
-        OverviewWidgetKind.safeToSpend,
-      );
+    test('paceVsUsual is last in the defaults, after safeToSpend', () {
+      final defaults = DisplayPreferences.defaults.overviewWidgets;
+      expect(defaults.last, OverviewWidgetKind.paceVsUsual);
+      expect(defaults[defaults.length - 2], OverviewWidgetKind.safeToSpend);
     });
 
-    test('a stored list without safeToSpend does not gain it', () {
+    test('a stored list without the newer kinds does not gain them', () {
       const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
       expect(overviewWidgetsOrDefault(stored), stored);
     });

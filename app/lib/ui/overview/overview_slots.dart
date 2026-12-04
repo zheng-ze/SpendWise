@@ -7,6 +7,7 @@ import 'package:spendwise/ui/overview/overview_card_statement_section.dart';
 import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_section.dart';
+import 'package:spendwise/ui/overview/overview_pace_section.dart';
 import 'package:spendwise/ui/overview/overview_recent_section.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_section.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
@@ -132,6 +133,15 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
       onChooseAccounts: viewModel.requestSafeToSpendPicker,
       onChangeAccounts: viewModel.requestSafeToSpendPicker,
       onViewComingUp: viewModel.requestPlans,
+    ),
+  ),
+  OverviewWidgetKind.paceVsUsual => OverviewCard(
+    title: overviewPaceTitle,
+    subtitle: overviewPaceSubtitle,
+    build: (viewState, viewModel) => PaceVsUsualTray(
+      pace: viewState.paceVsUsual,
+      failed: viewState.paceVsUsualFailed,
+      viewModel: viewModel,
     ),
   ),
 };
