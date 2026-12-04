@@ -46,6 +46,18 @@ class _PresenterHost extends ConsumerWidget {
   );
 }
 
+class _RecurrenceCountingForm extends EntryFormNotifier {
+  _RecurrenceCountingForm() : super(null);
+
+  int recurrenceRequests = 0;
+
+  @override
+  void requestPickRecurrence() {
+    recurrenceRequests++;
+    super.requestPickRecurrence();
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -297,6 +309,67 @@ void main() {
 
     await closeAdd(tester);
     await reopened;
+  }, timeout: uiTestTimeout);
+
+  Future<_RecurrenceCountingForm> openWithPickRecurrence(
+    WidgetTester tester, {
+    required bool pickRecurrence,
+  }) async {
+    registerSheetTearDown(tester);
+    late WidgetRef stashedRef;
+    late BuildContext stashedContext;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ledgerProvider.overrideWithValue(buildLedger()),
+          scanStripEnabledProvider.overrideWith((ref) async => false),
+          entryFormViewModelProvider(null)
+              .overrideWith(_RecurrenceCountingForm.new),
+        ],
+        child: MaterialApp(
+          home: phoneShell(
+            Consumer(
+              builder: (context, ref, _) {
+                stashedContext = context;
+                stashedRef = ref;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    unawaited(
+      openNewEntry(
+        context: stashedContext,
+        ref: stashedRef,
+        pickRecurrence: pickRecurrence,
+      ),
+    );
+    await tester.pumpAndSettle();
+    return containerOf(tester).read(entryFormViewModelProvider(null).notifier)
+        as _RecurrenceCountingForm;
+  }
+
+  testWidgets('pickRecurrence requests the Repeat picker once with no '
+      'frequency chosen', (tester) async {
+    final form = await openWithPickRecurrence(tester, pickRecurrence: true);
+
+    final state = containerOf(tester)
+        .read(entryFormViewModelProvider(null))
+        .value!;
+    expect(form.recurrenceRequests, 1);
+    expect(state.recurrence, isNull);
+    expect(find.byType(AppSheet, skipOffstage: false), findsNWidgets(2));
+  }, timeout: uiTestTimeout);
+
+  testWidgets('opening without pickRecurrence never requests the picker', (
+    tester,
+  ) async {
+    final form = await openWithPickRecurrence(tester, pickRecurrence: false);
+
+    expect(form.recurrenceRequests, 0);
+    expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
   }, timeout: uiTestTimeout);
 
   testWidgets('a step emitted after close pushes nothing', (tester) async {

@@ -8,6 +8,7 @@ import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:spendwise/ui/shell/desktop_sidebar.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/phone_bar.dart';
+import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
@@ -34,6 +35,16 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   DayTicker? _ticker;
   NewEntryPresentationController? _addController;
+  bool _planEntryPickupScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(newPlanEntryRequestProvider, (_, request) {
+      if (request != null) _schedulePlanEntryPickup();
+    });
+    _schedulePlanEntryPickup();
+  }
 
   @override
   void dispose() {
@@ -56,10 +67,32 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.read(selectedDestinationProvider.notifier).state = destination;
   }
 
-  void _openNewEntry(BuildContext context) {
+  void _openNewEntry(BuildContext context, {bool pickRecurrence = false}) {
     final sourceId = widget.moneySourceId?.call();
     _addController = ref.read(newEntryPresentationControllerProvider);
-    openNewEntry(context: context, ref: ref, sourceId: sourceId);
+    openNewEntry(
+      context: context,
+      ref: ref,
+      sourceId: sourceId,
+      pickRecurrence: pickRecurrence,
+    );
+  }
+
+  void _schedulePlanEntryPickup() {
+    if (_planEntryPickupScheduled) return;
+    _planEntryPickupScheduled = true;
+    WidgetsBinding.instance.ensureVisualUpdate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _planEntryPickupScheduled = false;
+      if (mounted) _pickUpPlanEntryRequest();
+    });
+  }
+
+  void _pickUpPlanEntryRequest() {
+    final request = ref.read(newPlanEntryRequestProvider);
+    if (request == null) return;
+    ref.read(newPlanEntryRequestProvider.notifier).consume(request);
+    _openNewEntry(context, pickRecurrence: true);
   }
 
   @override

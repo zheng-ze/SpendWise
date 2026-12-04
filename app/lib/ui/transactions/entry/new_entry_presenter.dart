@@ -27,9 +27,15 @@ Future<void> openNewEntry({
   required BuildContext context,
   required WidgetRef ref,
   String? sourceId,
+  bool pickRecurrence = false,
 }) {
   final controller = ref.read(newEntryPresentationControllerProvider);
-  return controller.open(context: context, ref: ref, sourceId: sourceId);
+  return controller.open(
+    context: context,
+    ref: ref,
+    sourceId: sourceId,
+    pickRecurrence: pickRecurrence,
+  );
 }
 
 // MARK: - Controller
@@ -44,11 +50,12 @@ class NewEntryPresentationController {
     required BuildContext context,
     required WidgetRef ref,
     String? sourceId,
+    bool pickRecurrence = false,
   }) {
     if (_disposed || _session != null) return Future<void>.value();
     final session = _AddSession(_container, this, context, ref);
     _session = session;
-    unawaited(_start(context, session, sourceId));
+    unawaited(_start(context, session, sourceId, pickRecurrence));
     return session.completion.future;
   }
 
@@ -73,9 +80,15 @@ class NewEntryPresentationController {
     BuildContext context,
     _AddSession session,
     String? sourceId,
+    bool pickRecurrence,
   ) async {
     try {
-      final presented = await _present(context, session, sourceId);
+      final presented = await _present(
+        context,
+        session,
+        sourceId,
+        pickRecurrence,
+      );
       if (!presented) _release(session);
     } catch (error, stack) {
       if (!session.retired) _report(error, stack);
@@ -94,8 +107,9 @@ class NewEntryPresentationController {
     BuildContext context,
     _AddSession session,
     String? sourceId,
+    bool pickRecurrence,
   ) async {
-    session.beginOpening(sourceId);
+    session.beginOpening(sourceId, pickRecurrence);
     final attempt = session.beginAttempt(resetReceipt: true);
     final initial = sheetPresentationForMode(
       session.ref.read(shellLayoutModeProvider),
@@ -190,6 +204,7 @@ class _AddSession {
   bool retired = false;
   bool _mounted = false;
   String? _sourceId;
+  bool _pickRecurrence = false;
   int _attempt = 0;
   bool _prefillApplied = false;
   bool _initializing = false;
@@ -200,7 +215,10 @@ class _AddSession {
       context.mounted &&
       (route?.isActive ?? true);
 
-  void beginOpening(String? sourceId) => _sourceId = sourceId;
+  void beginOpening(String? sourceId, bool pickRecurrence) {
+    _sourceId = sourceId;
+    _pickRecurrence = pickRecurrence;
+  }
 
   _AddAttempt beginAttempt({required bool resetReceipt}) {
     final attempt = ++_attempt;
@@ -240,6 +258,7 @@ class _AddSession {
       _prefillApplied = true;
       final sourceId = _sourceId;
       if (sourceId != null) start.notifier.prefillSource(sourceId);
+      if (_pickRecurrence) start.notifier.requestPickRecurrence();
     } finally {
       _initializing = false;
     }
