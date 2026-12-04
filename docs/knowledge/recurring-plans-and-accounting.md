@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-04
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -17,6 +17,13 @@ classification from the entry log as pure static functions.
   `classify`, `rollUp`, and the filtering helpers.
 - `packages/domain/lib/src/analysis/analysis_item.dart`, `net_worth.dart`, `synthetic_buckets.dart`,
   `card_statement.dart` - domain analysis value types and the pure card-statement query.
+- `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers),
+  `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans cash flow query, its value
+  types, and the helpers it uses.
+- `packages/domain/lib/src/analysis/subscriptions.dart`,
+  `subscriptions_computation.dart` - the Subscriptions query and its value types.
+- `packages/domain/lib/src/analysis/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
+  spend query and its value type.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_plans.dart` - the plan mutators on `LedgerState`.
 - `packages/domain/lib/src/time/calendar_day.dart`, `date_range.dart`, `year_month.dart` - date
   helpers, including the month-clamp function.
@@ -183,6 +190,93 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 `packages/domain/lib/src/accounting.dart`; `analysis_service_test.dart`:
 `registerPreservesDaySectionsAccounting`).
 
+### Plans outlook
+
+`plansCashFlow({ledger, spendableAccountIDs, today})` is a pure domain query exported by
+`packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
+`PlansCashFlow` with `days`, `end` and `lowest`
+(`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
+`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`).
+
+- `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
+  `today` goes through `startOfDayUtc`. `end` is the last point. `lowest` is the point with the
+  smallest balance; a strict `<` scan in date order makes the earliest day win ties
+  (`plansCashFlow`).
+- The spendable set keeps only IDs of active accounts whose type is not card. Each candidate goes
+  through `normalizedID`; pockets, unknown IDs, inactive accounts and card accounts are dropped
+  silently (`plan_outlook.dart`: `spendableAccountIDsIn`).
+- The start balance is booked: the sum of `Accounting.balance` over the spendable set, using entries
+  dated before `today + 1 day`, with every `moneySources` key as the existence set. Dated-ahead
+  entries do not move it, and pockets do not count because `Accounting.balance` excludes them
+  (`plan_outlook.dart`: `bookedSpendableBalance`).
+- Occurrences mirror `upcomingPlanOccurrences`. Each plan projects
+  `occurrences(after: max(lastResolvedDate, today - 1 day), upTo: today + 30 days)`. An occurrence is
+  skipped when its `OccurrenceID` is in `entries` or `binnedEntries`, or when
+  `LedgerState.resolvedEntryOrNull` rejects the made entry. The resolved entry is used, so a
+  negative-amount transfer projects with swapped endpoints (`plan_outlook.dart`:
+  `projectedOccurrences`).
+- The net effect of an occurrence on the spendable set: a non-transfer contributes its signed
+  `amount` when its source is in the set, else 0. A transfer contributes the amount in when only
+  the destination is in the set, minus the amount when only the source is in the set, and 0 when both
+  are in the set or neither is. A card-sourced plan therefore contributes 0, and a repayment from a
+  spendable account to a card moves the line down (`plan_outlook.dart`: `spendableEffect`).
+- Effects accumulate per date and add to the running balance from the booked start, so each point is
+  the start balance plus every effect dated on or before that day (`plansCashFlow`). Contract
+  examples live in `packages/domain/test/analysis/plans_cash_flow_test.dart`, and the seed parity
+  checks in `app/test/ledger/plans_outlook_seed_test.dart`.
+- `subscriptions({ledger, today})` returns `Subscriptions` with `plans`, `monthlyTotal`,
+  `nextCharges` and the `planCount` getter (`subscriptions_computation.dart`: `subscriptions`;
+  `subscriptions.dart`: `Subscriptions`, `SubscriptionPlan`, `UpcomingCharge`). It takes no spendable
+  set, so card-sourced plans are listed.
+- A plan is listed when its template is not a transfer, its amount is negative, and it has a next
+  occurrence. Income, transfer, ended and blocked plans are excluded. Listed plans are ordered by
+  next charge date, then name, then plan ID (`subscriptions_computation.dart`: `_listedOrNull`,
+  `_byNextDateNameID`).
+- The monthly amount per plan scales the charge magnitude by frequency: weekly 52/12, biweekly
+  26/12, monthly 1, quarterly 1/3, yearly 1/12. The value is an exact rational rounded once, to
+  cents, half away from zero, which is half-up because magnitudes are positive. It uses `Decimal`
+  arithmetic without a `package:rational` import (`subscriptions_computation.dart`:
+  `_monthlyAmount`). `monthlyTotal` is the sum of the rounded per-plan values, not a rounding of the
+  exact sum.
+- `nextCharges` holds the two earliest charges across listed plans, ordered by date, then name,
+  then plan ID. Each listed plan supplies up to two charges, so one plan can supply both. The amount
+  is the charge magnitude, the negated template amount (`subscriptions_computation.dart`:
+  `_chargeOrder`).
+- The next-occurrence helper `nextProjectedOccurrences` in `plan_outlook.dart` starts at
+  `max(today, lastResolvedDate + 1 day)` and steps with `nextOccurrence(onOrAfter:)`. It skips IDs
+  already in `entries` or `binnedEntries`, and stops at the first candidate that
+  `LedgerState.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
+  the minted check and resolution with `projectedOccurrences`. Contract examples live in
+  `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
+  `app/test/ledger/plans_outlook_seed_test.dart`.
+- `safeToSpend({ledger, spendableAccountIDs, today})` returns `SafeToSpend` with `spendableBalance`,
+  `cardsOwed`, `plannedOutflows`, `window`, `incomeAnchor` and `amount`
+  (`safe_to_spend_computation.dart`: `safeToSpend`; `safe_to_spend.dart`: `SafeToSpend`). It uses the
+  same normalized spendable set and booked balance as the cash flow. `amount` is
+  `spendableBalance - cardsOwed - plannedOutflows` and is not clamped, so it can be negative.
+- Cards owed sums, over every active card account, `max(0, -Accounting.accountTotal)` computed from all
+  active entries and active pockets (`safe_to_spend_computation.dart`: `_cardsOwed`). There is no date
+  cutoff, so dated-ahead charges and card pockets count, a card in credit contributes 0 without
+  offsetting another card, and a binned card is ignored. A card counts whether or not its ID is in the
+  spendable set. It is the same figure as the payable on the Accounts surface.
+- The income anchor is the earliest next occurrence, from `nextProjectedOccurrences` with a count of
+  one, across plans whose template is not a transfer, has an amount above zero and has its source in
+  the spendable set. No name or category is matched. The window is `[today, anchor)` and is empty when
+  the anchor is today. Without an anchor the window is `[today, today + 31 days)`, the same span as the
+  cash flow (`safe_to_spend_computation.dart`: `_incomeAnchor`, `_isSpendableIncome`).
+- Planned outflows sum `plannedOutflow` over the occurrences of `projectedOccurrences` inside the
+  window, using the window's last day as `upTo` and never asking for a negative range
+  (`safe_to_spend_computation.dart`: `_plannedOutflows`; `plan_outlook.dart`: `plannedOutflow`). A
+  non-transfer expense whose source is in the spendable set or is an active card counts its absolute
+  amount, so card-sourced plans count here although they do not move the cash flow. An inflow adds
+  nothing. A transfer with one endpoint in the spendable set and the other an active card counts 0,
+  because cards owed already covers it, whereas the cash flow keeps the literal net effect. Any other
+  transfer counts the outflow part of `spendableEffect`: a transfer to a pocket or a non-spendable
+  account is an outflow, an incoming transfer adds nothing, and a transfer within the set counts 0.
+  Contract examples live in `packages/domain/test/analysis/safe_to_spend_test.dart`, and the seed
+  figures and parity with Coming up and the cash flow step day in
+  `app/test/ledger/plans_outlook_seed_test.dart`.
+
 ## Card statements
 
 `cardStatement(ledger:, accountID:, today:)` is a pure domain query exported with `CardStatement`
@@ -241,8 +335,11 @@ The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/pl
 
 ## Gotchas and invariants
 
-- `lastResolvedDate` is seeded to the anchor so the anchor occurrence itself is never emitted
-  (strictly-after); seed the cursor before the anchor to emit the anchor.
+- The seed plan cursor is guarded (`app/lib/boot/seed_data.dart`, `_plan`): `lastResolvedDate` is the
+  anchor minus one day only when the anchor is after today, and the anchor itself otherwise. A fresh
+  seed therefore projects its future anchors (the cursor is strictly-before them) and nothing is
+  backfilled for past anchors, since `occurrences` is strictly-after on the cursor. Pinned by
+  `app/test/boot/seed_data_test.dart` and `app/test/ledger/plans_outlook_seed_test.dart`.
 - A resolve with nothing due returns `changes == []` and does not re-persist the plan.
 - Blocked plans surface as Money > Plans notices and as the Overview plan notice. Nothing else reports
   them.
