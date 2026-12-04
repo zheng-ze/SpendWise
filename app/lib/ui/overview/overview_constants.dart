@@ -238,3 +238,28 @@ const overviewSafeToSpendNoteUntil = '. Until the ';
 const overviewSafeToSpendNoteSalary = ' salary; savings pockets stay out.';
 
 const overviewSafeToSpendNoteNoSalary = '; savings pockets stay out.';
+
+// MARK: - Pace vs usual
+
+const overviewWideCardSpan = 2;
+
+const overviewPaceMinimumTop = 1.0;
+
+const overviewPaceTitle = 'Pace vs usual';
+
+const overviewPaceSubtitle = 'Am I ahead of or behind a usual month?';
+
+const overviewPaceHistoryNeededTitle = 'More complete months needed.';
+
+const overviewPaceHistoryNeededBody =
+    'Record spending across complete months to compare this month with a usual one.';
+
+const overviewPaceAheadSuffix = ' ahead of usual';
+
+const overviewPaceBehindSuffix = ' behind usual';
+
+const overviewPaceFailureCopy = "Couldn't load this month's pace";
+
+const overviewPaceUsualLegend = 'Usual month';
+
+const overviewPaceSoFarLegendSuffix = ' so far';
