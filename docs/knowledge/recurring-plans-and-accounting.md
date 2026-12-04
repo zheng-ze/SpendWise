@@ -20,6 +20,8 @@ classification from the entry log as pure static functions.
 - `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers),
   `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans cash flow query, its value
   types, and the helpers it uses.
+- `packages/domain/lib/src/analysis/subscriptions.dart`,
+  `subscriptions_computation.dart` - the Subscriptions query and its value types.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_plans.dart` - the plan mutators on `LedgerState`.
 - `packages/domain/lib/src/time/calendar_day.dart`, `date_range.dart`, `year_month.dart` - date
   helpers, including the month-clamp function.
@@ -192,8 +194,8 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
 `PlansCashFlow` with `days`, `end` and `lowest`
 (`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
-`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`). The subscriptions and safe-to-spend
-queries are not shipped yet.
+`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`). The safe-to-spend query is not shipped
+yet.
 
 - `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
   `today` goes through `startOfDayUtc`. `end` is the last point. `lowest` is the point with the
@@ -221,6 +223,31 @@ queries are not shipped yet.
   the start balance plus every effect dated on or before that day (`plansCashFlow`). Contract
   examples live in `packages/domain/test/analysis/plans_cash_flow_test.dart`, and the seed parity
   checks in `app/test/ledger/plans_outlook_seed_test.dart`.
+- `subscriptions({ledger, today})` returns `Subscriptions` with `plans`, `monthlyTotal`,
+  `nextCharges` and the `planCount` getter (`subscriptions_computation.dart`: `subscriptions`;
+  `subscriptions.dart`: `Subscriptions`, `SubscriptionPlan`, `UpcomingCharge`). It takes no spendable
+  set, so card-sourced plans are listed.
+- A plan is listed when its template is not a transfer, its amount is negative, and it has a next
+  occurrence. Income, transfer, ended and blocked plans are excluded. Listed plans are ordered by
+  next charge date, then name, then plan ID (`subscriptions_computation.dart`: `_listedOrNull`,
+  `_byNextDateNameID`).
+- The monthly amount per plan scales the charge magnitude by frequency: weekly 52/12, biweekly
+  26/12, monthly 1, quarterly 1/3, yearly 1/12. The value is an exact rational rounded once, to
+  cents, half away from zero, which is half-up because magnitudes are positive. It uses `Decimal`
+  arithmetic without a `package:rational` import (`subscriptions_computation.dart`:
+  `_monthlyAmount`). `monthlyTotal` is the sum of the rounded per-plan values, not a rounding of the
+  exact sum.
+- `nextCharges` holds the two earliest charges across listed plans, ordered by date, then name,
+  then plan ID. Each listed plan supplies up to two charges, so one plan can supply both. The amount
+  is the charge magnitude, the negated template amount (`subscriptions_computation.dart`:
+  `_chargeOrder`).
+- The next-occurrence helper `nextProjectedOccurrences` in `plan_outlook.dart` starts at
+  `max(today, lastResolvedDate + 1 day)` and steps with `nextOccurrence(onOrAfter:)`. It skips IDs
+  already in `entries` or `binnedEntries`, and stops at the first candidate that
+  `LedgerState.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
+  the minted check and resolution with `projectedOccurrences`. Contract examples live in
+  `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
+  `app/test/ledger/plans_outlook_seed_test.dart`.
 
 ## Card statements
 
