@@ -196,17 +196,14 @@ void main() {
       ('a repayment to a card', _dbs, _card, {_dbs}, '-100'),
     ]) {
       test('a transfer $label moves the line by $expected', () {
-        final ledger = _world(
-          plans: [
-            _plan(
-              1,
-              amount: '100',
-              source: source,
-              destination: destination,
-              anchor: _day(3),
-            ),
-          ],
+        final plan = _plan(
+          1,
+          amount: '100',
+          source: source,
+          destination: destination,
+          anchor: _day(3),
         );
+        final ledger = _world(plans: [plan]);
 
         final flow = _flow(ledger, spendable: set);
 
@@ -263,11 +260,13 @@ void main() {
       ('yearly', RecurrenceFrequency.yearly, DateTime.utc(2025, 10, 15), 1),
     ]) {
       test('a $label plan projects $charges charges', () {
-        final ledger = _world(
-          plans: [
-            _plan(1, amount: '-10', frequency: frequency, anchor: anchor),
-          ],
+        final plan = _plan(
+          1,
+          amount: '-10',
+          frequency: frequency,
+          anchor: anchor,
         );
+        final ledger = _world(plans: [plan]);
 
         expect(_flow(ledger).end.balance, _d('${-10 * charges}'));
       });
