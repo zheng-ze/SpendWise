@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-04
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -17,6 +17,9 @@ classification from the entry log as pure static functions.
   `classify`, `rollUp`, and the filtering helpers.
 - `packages/domain/lib/src/analysis/analysis_item.dart`, `net_worth.dart`, `synthetic_buckets.dart`,
   `card_statement.dart` - domain analysis value types and the pure card-statement query.
+- `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers),
+  `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans cash flow query, its value
+  types, and the helpers it uses.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_plans.dart` - the plan mutators on `LedgerState`.
 - `packages/domain/lib/src/time/calendar_day.dart`, `date_range.dart`, `year_month.dart` - date
   helpers, including the month-clamp function.
@@ -183,6 +186,42 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 `packages/domain/lib/src/accounting.dart`; `analysis_service_test.dart`:
 `registerPreservesDaySectionsAccounting`).
 
+### Plans outlook
+
+`plansCashFlow({ledger, spendableAccountIDs, today})` is a pure domain query exported by
+`packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
+`PlansCashFlow` with `days`, `end` and `lowest`
+(`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
+`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`). The subscriptions and safe-to-spend
+queries are not shipped yet.
+
+- `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
+  `today` goes through `startOfDayUtc`. `end` is the last point. `lowest` is the point with the
+  smallest balance; a strict `<` scan in date order makes the earliest day win ties
+  (`plansCashFlow`).
+- The spendable set keeps only IDs of active accounts whose type is not card. Each candidate goes
+  through `normalizedID`; pockets, unknown IDs, inactive accounts and card accounts are dropped
+  silently (`plan_outlook.dart`: `spendableAccountIDsIn`).
+- The start balance is booked: the sum of `Accounting.balance` over the spendable set, using entries
+  dated before `today + 1 day`, with every `moneySources` key as the existence set. Dated-ahead
+  entries do not move it, and pockets do not count because `Accounting.balance` excludes them
+  (`plan_outlook.dart`: `bookedSpendableBalance`).
+- Occurrences mirror `upcomingPlanOccurrences`. Each plan projects
+  `occurrences(after: max(lastResolvedDate, today - 1 day), upTo: today + 30 days)`. An occurrence is
+  skipped when its `OccurrenceID` is in `entries` or `binnedEntries`, or when
+  `LedgerState.resolvedEntryOrNull` rejects the made entry. The resolved entry is used, so a
+  negative-amount transfer projects with swapped endpoints (`plan_outlook.dart`:
+  `projectedOccurrences`).
+- The net effect of an occurrence on the spendable set: a non-transfer contributes its signed
+  `amount` when its source is in the set, else 0. A transfer contributes the amount in when only
+  the destination is in the set, minus the amount when only the source is in the set, and 0 when both
+  are in the set or neither is. A card-sourced plan therefore contributes 0, and a repayment from a
+  spendable account to a card moves the line down (`plan_outlook.dart`: `spendableEffect`).
+- Effects accumulate per date and add to the running balance from the booked start, so each point is
+  the start balance plus every effect dated on or before that day (`plansCashFlow`). Contract
+  examples live in `packages/domain/test/analysis/plans_cash_flow_test.dart`, and the seed parity
+  checks in `app/test/ledger/plans_outlook_seed_test.dart`.
+
 ## Card statements
 
 `cardStatement(ledger:, accountID:, today:)` is a pure domain query exported with `CardStatement`
@@ -241,8 +280,11 @@ The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/pl
 
 ## Gotchas and invariants
 
-- `lastResolvedDate` is seeded to the anchor so the anchor occurrence itself is never emitted
-  (strictly-after); seed the cursor before the anchor to emit the anchor.
+- The seed plan cursor is guarded (`app/lib/boot/seed_data.dart`, `_plan`): `lastResolvedDate` is the
+  anchor minus one day only when the anchor is after today, and the anchor itself otherwise. A fresh
+  seed therefore projects its future anchors (the cursor is strictly-before them) and nothing is
+  backfilled for past anchors, since `occurrences` is strictly-after on the cursor. Pinned by
+  `app/test/boot/seed_data_test.dart` and `app/test/ledger/plans_outlook_seed_test.dart`.
 - A resolve with nothing due returns `changes == []` and does not re-persist the plan.
 - Blocked plans surface as Money > Plans notices and as the Overview plan notice. Nothing else reports
   them.
