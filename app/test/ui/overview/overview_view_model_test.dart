@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
+import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
@@ -11,6 +15,7 @@ import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
+import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
@@ -116,6 +121,27 @@ OverviewSafeToSpendFigures _expectedFigures(
   safeToSpend(
     ledger: state,
     spendableAccountIDs: spendableAccountIDsIn(state, chosen),
+    today: fixtureToday,
+  ),
+);
+
+Ledger _paceHistoryLedger() {
+  final ledger = Ledger(state: defaultState());
+  final months = [DateTime.utc(2026, 6, 10), DateTime.utc(2026, 7, 10)];
+  final more = [DateTime.utc(2026, 8, 10), DateTime.utc(2026, 9, 10)];
+  var id = 100;
+  for (final date in [...months, ...more]) {
+    ledger.addEntry(
+      entry(id++, '-60.00', date, name: 'History', categoryID: groceriesID),
+    );
+  }
+  return ledger;
+}
+
+OverviewPaceVsUsual _expectedPace(LedgerState state) => overviewPaceVsUsual(
+  monthPace(
+    items: Accounting.analysisItems(state),
+    firstRecordMonth: firstRecordMonth(state),
     today: fixtureToday,
   ),
 );
@@ -568,6 +594,78 @@ void main() {
         expect(_savingsPocket(container)?.name, _pocketName);
       },
     );
+  });
+
+  group('Pace vs usual', () {
+    test('too little history gives the history-needed state', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+
+      expect(
+        _viewState(container).paceVsUsual,
+        isA<OverviewPaceHistoryNeeded>(),
+      );
+      expect(_viewState(container).paceVsUsualFailed, isFalse);
+    });
+
+    test('enough complete months give the mapped pace', () async {
+      final ledger = _paceHistoryLedger();
+      final container = await _keptContainer(ledger);
+
+      final pace = _viewState(container).paceVsUsual;
+
+      expect(pace, isA<OverviewPaceAvailable>());
+      expect(pace, _expectedPace(ledger.state));
+    });
+
+    test('the state is null while the read computes', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = overviewContainer(
+        ledger,
+        runner: (state) => Completer<List<AnalysisItem>>().future,
+      );
+      container.listen(overviewViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+
+      final viewState = _viewState(container);
+      expect(viewState.paceVsUsual, isNull);
+      expect(viewState.paceVsUsualFailed, isFalse);
+    });
+
+    test('a failed read is flagged and Retry recomputes', () async {
+      final ledger = Ledger(state: defaultState());
+      var failing = true;
+      final container = overviewContainer(
+        ledger,
+        runner: (state) => failing
+            ? Future.error(StateError('boom'))
+            : syncComputeRunner(state),
+      );
+      container.listen(overviewViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(_viewState(container).paceVsUsualFailed, isTrue);
+      expect(_viewState(container).paceVsUsual, isNull);
+
+      failing = false;
+      container.read(overviewViewModelProvider.notifier).retryReads();
+      await settleAnalysis(container, ledger);
+
+      expect(_viewState(container).paceVsUsualFailed, isFalse);
+      expect(_viewState(container).paceVsUsual, isNotNull);
+    });
+
+    test('a pending step leaves the state unchanged', () async {
+      final container = await _keptContainer(_paceHistoryLedger());
+      final before = _viewState(container);
+
+      container
+          .read(overviewViewModelProvider.notifier)
+          .requestSafeToSpendPicker();
+
+      final after = _viewState(container);
+      expect(after.step, isNotNull);
+      expect(after.paceVsUsual, before.paceVsUsual);
+      expect(after.paceVsUsualFailed, before.paceVsUsualFailed);
+    });
   });
 
   test('failed mixed reads are flagged and Retry recomputes', () async {

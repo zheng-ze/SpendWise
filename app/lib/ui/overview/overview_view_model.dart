@@ -26,6 +26,7 @@ import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
+import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -115,6 +116,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.budgetWatch,
     this.insights,
     this.weekSoFar,
+    this.paceVsUsual,
     this.cardStatements,
     this.topCategories,
     this.spendingOverTime,
@@ -126,6 +128,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.insightsFailed = false,
     this.insightsSettledEmpty = false,
     this.weekSoFarFailed = false,
+    this.paceVsUsualFailed = false,
     this.topCategoriesFailed = false,
     this.spendingOverTimeFailed = false,
     this.recordedToday = false,
@@ -141,6 +144,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final List<BudgetListCard>? budgetWatch;
   final OverviewInsights? insights;
   final OverviewWeekSoFar? weekSoFar;
+  final OverviewPaceVsUsual? paceVsUsual;
   final List<OverviewCardStatementRow>? cardStatements;
   final OverviewTopCategories? topCategories;
   final OverviewSpendingOverTime? spendingOverTime;
@@ -153,6 +157,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final bool insightsFailed;
   final bool insightsSettledEmpty;
   final bool weekSoFarFailed;
+  final bool paceVsUsualFailed;
   final bool topCategoriesFailed;
   final bool spendingOverTimeFailed;
   final bool recordedToday;
@@ -171,6 +176,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         budgetWatch: budgetWatch,
         insights: insights,
         weekSoFar: weekSoFar,
+        paceVsUsual: paceVsUsual,
         cardStatements: cardStatements,
         topCategories: topCategories,
         spendingOverTime: spendingOverTime,
@@ -182,6 +188,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         insightsFailed: insightsFailed,
         insightsSettledEmpty: insightsSettledEmpty,
         weekSoFarFailed: weekSoFarFailed,
+        paceVsUsualFailed: paceVsUsualFailed,
         topCategoriesFailed: topCategoriesFailed,
         spendingOverTimeFailed: spendingOverTimeFailed,
         recordedToday: recordedToday,
@@ -317,6 +324,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final weekRead = queries.readWeekSoFar();
     final weekValue = weekRead.value;
     final weekIsCurrent = weekRead.sourceRevision == currentLedger.revision;
+    final paceRead = queries.readMonthPace();
+    final paceValue = paceRead.value;
+    final paceIsCurrent = paceRead.sourceRevision == currentLedger.revision;
     final payableCards = queries.readPayableCards().value;
     final breakdownRead = queries.readCategoryBreakdown(
       period: month.start,
@@ -358,6 +368,10 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
           ? overviewWeekSoFar(weekValue)
           : null,
       weekSoFarFailed: weekRead.state == AnalysisQueryState.failed,
+      paceVsUsual: paceIsCurrent && paceValue != null
+          ? overviewPaceVsUsual(paceValue)
+          : null,
+      paceVsUsualFailed: paceRead.state == AnalysisQueryState.failed,
       topCategories: breakdownIsCurrent && breakdown != null
           ? overviewTopCategories(breakdown, ledgerState, month.start)
           : null,
