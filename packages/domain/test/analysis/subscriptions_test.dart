@@ -325,5 +325,16 @@ void main() {
         result.nextCharges.first.hashCode,
       );
     });
+
+    test('a local non-midnight charge date normalizes to its UTC day', () {
+      final charge = UpcomingCharge(
+        planID: uuid(1),
+        name: 'n',
+        amount: _d('1'),
+        date: DateTime(2026, 10, 3, 15, 30),
+      );
+
+      expect(charge.date, DateTime.utc(2026, 10, 3));
+    });
   });
 }

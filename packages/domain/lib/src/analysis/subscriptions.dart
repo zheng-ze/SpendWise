@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/plans/plan_scheduling.dart';
+import 'package:domain/src/time/calendar_day.dart';
 import 'package:meta/meta.dart';
 
 // MARK: - Model
@@ -47,8 +48,9 @@ class UpcomingCharge {
     required String planID,
     required this.name,
     required this.amount,
-    required this.date,
-  }) : planID = normalizedID(planID);
+    required DateTime date,
+  }) : planID = normalizedID(planID),
+       date = startOfDayUtc(date);
 
   final String planID;
   final String name;

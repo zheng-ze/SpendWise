@@ -1,11 +1,13 @@
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/time/calendar_day.dart';
 import 'package:meta/meta.dart';
 
 // MARK: - Model
 
 @immutable
 class CashFlowPoint {
-  CashFlowPoint({required this.date, required this.balance});
+  CashFlowPoint({required DateTime date, required this.balance})
+    : date = startOfDayUtc(date);
 
   final DateTime date;
   final Decimal balance;

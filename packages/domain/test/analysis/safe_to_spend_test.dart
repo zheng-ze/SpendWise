@@ -449,5 +449,32 @@ void main() {
       expect(build().toString(), contains('amount: -4'));
       expect(build(), isNot(_safe(_world())));
     });
+
+    test('local non-midnight dates normalize to their UTC days', () {
+      final safe = SafeToSpend(
+        spendableBalance: _d('1'),
+        cardsOwed: _d('2'),
+        plannedOutflows: _d('3'),
+        window: DateRange(DateTime(2026, 10, 3, 9), DateTime(2026, 10, 10, 18)),
+        incomeAnchor: DateTime(2026, 10, 10, 18),
+        amount: _d('-4'),
+      );
+
+      expect(safe.window, DateRange(_today, _oct(10)));
+      expect(safe.incomeAnchor, _oct(10));
+    });
+
+    test('a null income anchor stays null', () {
+      final safe = SafeToSpend(
+        spendableBalance: _d('1'),
+        cardsOwed: _d('2'),
+        plannedOutflows: _d('3'),
+        window: DateRange(_today, _oct(10)),
+        incomeAnchor: null,
+        amount: _d('-4'),
+      );
+
+      expect(safe.incomeAnchor, isNull);
+    });
   });
 }

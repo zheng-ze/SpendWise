@@ -409,5 +409,14 @@ void main() {
       expect(flow.end.toString(), startsWith('CashFlowPoint(date: '));
       expect(flow.end.hashCode, flow.end.hashCode);
     });
+
+    test('a local non-midnight date normalizes to its UTC day', () {
+      final point = CashFlowPoint(
+        date: DateTime(2026, 10, 3, 15, 30),
+        balance: _d('1'),
+      );
+
+      expect(point.date, DateTime.utc(2026, 10, 3));
+    });
   });
 }

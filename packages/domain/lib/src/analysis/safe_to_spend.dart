@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/time/calendar_day.dart';
 import 'package:domain/src/time/date_range.dart';
 import 'package:meta/meta.dart';
 
@@ -6,14 +7,18 @@ import 'package:meta/meta.dart';
 
 @immutable
 class SafeToSpend {
-  const SafeToSpend({
+  SafeToSpend({
     required this.spendableBalance,
     required this.cardsOwed,
     required this.plannedOutflows,
-    required this.window,
-    required this.incomeAnchor,
+    required DateRange window,
+    required DateTime? incomeAnchor,
     required this.amount,
-  });
+  }) : window = DateRange(
+         startOfDayUtc(window.start),
+         startOfDayUtc(window.end),
+       ),
+       incomeAnchor = incomeAnchor == null ? null : startOfDayUtc(incomeAnchor);
 
   final Decimal spendableBalance;
   final Decimal cardsOwed;
