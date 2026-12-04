@@ -80,6 +80,7 @@ Future<ProviderContainer> _pumpNoCapOverview(
         onBudgetsSelected: onBudgetsSelected,
         onTrendsSelected: _ignoreTrends,
         onPlansSelected: () {},
+        onAddPlanSelected: () {},
         onBudgetSelected: _ignoreBudget,
       ),
     },

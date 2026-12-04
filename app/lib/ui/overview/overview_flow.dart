@@ -22,6 +22,7 @@ class OverviewFlow extends FlowBase<OverviewStep> {
     required this.onBudgetsSelected,
     required this.onTrendsSelected,
     required this.onPlansSelected,
+    required this.onAddPlanSelected,
     required this.onBudgetSelected,
   });
 
@@ -29,6 +30,7 @@ class OverviewFlow extends FlowBase<OverviewStep> {
   final VoidCallback onBudgetsSelected;
   final VoidCallback onTrendsSelected;
   final VoidCallback onPlansSelected;
+  final VoidCallback onAddPlanSelected;
   final ValueChanged<String> onBudgetSelected;
 
   @override
@@ -58,6 +60,8 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
         widget.onTrendsSelected();
       case OverviewPlansRequested():
         widget.onPlansSelected();
+      case OverviewAddPlanRequested():
+        widget.onAddPlanSelected();
       case OverviewBudgetRequested(:final budgetID):
         widget.onBudgetSelected(budgetID);
       case OverviewEntryRequested(:final entryId):

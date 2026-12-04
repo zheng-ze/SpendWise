@@ -29,6 +29,7 @@ import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -122,6 +123,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.spendingOverTime,
     this.savingsPocket,
     this.safeToSpend,
+    this.subscriptions,
     this.todayFailed = false,
     this.thisMonthFailed = false,
     this.budgetWatchFailed = false,
@@ -131,6 +133,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.paceVsUsualFailed = false,
     this.topCategoriesFailed = false,
     this.spendingOverTimeFailed = false,
+    this.subscriptionsFailed = false,
     this.recordedToday = false,
     this.step,
   });
@@ -150,6 +153,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final OverviewSpendingOverTime? spendingOverTime;
   final OverviewSavingsPocket? savingsPocket;
   final OverviewSafeToSpend? safeToSpend;
+  final OverviewSubscriptions? subscriptions;
 
   final bool todayFailed;
   final bool thisMonthFailed;
@@ -160,6 +164,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final bool paceVsUsualFailed;
   final bool topCategoriesFailed;
   final bool spendingOverTimeFailed;
+  final bool subscriptionsFailed;
   final bool recordedToday;
   @override
   final OverviewStep? step;
@@ -182,6 +187,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         spendingOverTime: spendingOverTime,
         savingsPocket: savingsPocket,
         safeToSpend: safeToSpend,
+        subscriptions: subscriptions,
         todayFailed: todayFailed,
         thisMonthFailed: thisMonthFailed,
         budgetWatchFailed: budgetWatchFailed,
@@ -191,6 +197,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         paceVsUsualFailed: paceVsUsualFailed,
         topCategoriesFailed: topCategoriesFailed,
         spendingOverTimeFailed: spendingOverTimeFailed,
+        subscriptionsFailed: subscriptionsFailed,
         recordedToday: recordedToday,
         step: step(),
       );
@@ -243,6 +250,8 @@ class OverviewPocketPickerRequested extends OverviewStep {
 
 class OverviewPlansRequested extends OverviewStep {}
 
+class OverviewAddPlanRequested extends OverviewStep {}
+
 class OverviewEntryRequested extends OverviewStep {
   OverviewEntryRequested(this.entryId);
 
@@ -259,6 +268,7 @@ abstract class OverviewViewModel {
   void requestAccountPicker();
   void setChosenAccounts(Set<String> ids);
   void requestPlans();
+  void requestAddPlan();
   void requestSafeToSpendPicker();
   void setSafeToSpendAccounts(Set<String> ids);
   void requestPocketPicker();
@@ -327,6 +337,10 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final paceRead = queries.readMonthPace();
     final paceValue = paceRead.value;
     final paceIsCurrent = paceRead.sourceRevision == currentLedger.revision;
+    final subscriptionsRead = queries.readSubscriptions();
+    final subscriptionsValue = subscriptionsRead.value;
+    final subscriptionsAreCurrent =
+        subscriptionsRead.sourceRevision == currentLedger.revision;
     final payableCards = queries.readPayableCards().value;
     final breakdownRead = queries.readCategoryBreakdown(
       period: month.start,
@@ -380,6 +394,10 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
           ? overviewSpendingOverTime(spread)
           : null,
       spendingOverTimeFailed: spreadRead.state == AnalysisQueryState.failed,
+      subscriptions: subscriptionsAreCurrent && subscriptionsValue != null
+          ? overviewSubscriptions(subscriptionsValue, ledgerState)
+          : null,
+      subscriptionsFailed: subscriptionsRead.state == AnalysisQueryState.failed,
       cardStatements: payableCards == null
           ? null
           : overviewCardStatements(payableCards),
@@ -428,6 +446,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
 
   @override
   void requestPlans() => emitStep(OverviewPlansRequested());
+
+  @override
+  void requestAddPlan() => emitStep(OverviewAddPlanRequested());
 
   @override
   void requestSafeToSpendPicker() {

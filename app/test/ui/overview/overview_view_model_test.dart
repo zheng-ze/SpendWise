@@ -17,6 +17,7 @@ import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import 'overview_fixture.dart';
@@ -835,6 +836,68 @@ void main() {
       await container.pump();
 
       expect(container.read(overviewViewModelProvider).value?.step, isNull);
+    });
+  });
+
+  group('Subscriptions', () {
+    test('a ledger with no plans gives the empty state', () async {
+      final container = await _keptContainer(Ledger(state: emptyState()));
+
+      expect(
+        _viewState(container).subscriptions,
+        isA<OverviewSubscriptionsEmpty>(),
+      );
+      expect(_viewState(container).subscriptionsFailed, isFalse);
+    });
+
+    test('a ledger with plans gives the mapped subscriptions', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _keptContainer(ledger);
+
+      final value = _viewState(container).subscriptions;
+      final expected = overviewSubscriptions(
+        subscriptions(ledger: ledger.state, today: fixtureToday),
+        ledger.state,
+      );
+
+      expect(value, isA<OverviewSubscriptionsAvailable>());
+      final actual = value! as OverviewSubscriptionsAvailable;
+      final wanted = expected as OverviewSubscriptionsAvailable;
+      expect(actual.monthlyTotal, wanted.monthlyTotal);
+      expect(actual.planCountLabel, wanted.planCountLabel);
+      expect(
+        [for (final row in actual.rows) (row.title, row.caption, row.amount)],
+        [for (final row in wanted.rows) (row.title, row.caption, row.amount)],
+      );
+    });
+
+    test(
+      'requestAddPlan emits an Add a plan request that clearStep clears',
+      () async {
+        final container = await _keptContainer(Ledger(state: defaultState()));
+        final notifier = container.read(overviewViewModelProvider.notifier);
+
+        notifier.requestAddPlan();
+
+        expect(_viewState(container).step, isA<OverviewAddPlanRequested>());
+        notifier.clearStep();
+        expect(_viewState(container).step, isNull);
+      },
+    );
+
+    test('a pending step keeps the subscriptions state', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final before = _viewState(container);
+
+      container
+          .read(overviewViewModelProvider.notifier)
+          .requestSafeToSpendPicker();
+
+      final after = _viewState(container);
+      expect(after.step, isNotNull);
+      expect(before.subscriptions, isNotNull);
+      expect(after.subscriptions, before.subscriptions);
+      expect(after.subscriptionsFailed, before.subscriptionsFailed);
     });
   });
 
