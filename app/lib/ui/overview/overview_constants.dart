@@ -258,7 +258,7 @@ const overviewPaceAheadSuffix = ' ahead of usual';
 
 const overviewPaceBehindSuffix = ' behind usual';
 
-const overviewPaceFailureCopy = "Couldn't load this month's pace";
+const overviewPaceErrorTitle = "Couldn't load this month's pace";
 
 const overviewPaceUsualLegend = 'Usual month';
 
