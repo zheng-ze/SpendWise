@@ -135,4 +135,60 @@ void main() {
     expect(comingUpDates, {DateTime.utc(2026, 10, 20)});
     expect(chargesInWindow, comingUpDates);
   });
+
+  test('seededSafeToSpendMatchesTheTicketFrame', () {
+    final state = _seeded();
+    final spendable = {
+      _idNamed(state, 'DBS Checking'),
+      _idNamed(state, 'OCBC Savings'),
+    };
+
+    final result = safeToSpend(
+      ledger: state,
+      spendableAccountIDs: spendable,
+      today: _today,
+    );
+
+    expect(result.spendableBalance, _d('12569.00'));
+    expect(result.cardsOwed, _d('358.50'));
+    expect(result.plannedOutflows, _d('19.98'));
+    expect(result.amount, _d('12190.52'));
+    expect(result.incomeAnchor, DateTime.utc(2026, 10, 25));
+    expect(result.window, DateRange(_today, DateTime.utc(2026, 10, 25)));
+  });
+
+  test('seededIncomeAnchorAgreesWithComingUpAndTheCashFlowStep', () {
+    final state = _seeded();
+    final spendable = {
+      _idNamed(state, 'DBS Checking'),
+      _idNamed(state, 'OCBC Savings'),
+    };
+    final window = DateRange(_today, DateTime.utc(2026, 11, 3));
+
+    final result = safeToSpend(
+      ledger: state,
+      spendableAccountIDs: spendable,
+      today: _today,
+    );
+    final flow = plansCashFlow(
+      ledger: state,
+      spendableAccountIDs: spendable,
+      today: _today,
+    );
+    final upcoming = upcomingPlanOccurrences(
+      ledger: state,
+      today: _today,
+      window: window,
+    );
+    final salaryDates = {
+      for (final occurrence in upcoming)
+        if (occurrence.projected.entry.amount > Decimal.zero) occurrence.date,
+    };
+    final stepDay = flow.days
+        .firstWhere((point) => point.balance == _d('15769.00'))
+        .date;
+
+    expect(salaryDates, {result.incomeAnchor});
+    expect(stepDay, result.incomeAnchor);
+  });
 }

@@ -113,3 +113,40 @@ Decimal spendableEffect(Entry entry, Set<String> spendable) {
   final outflow = sourceIn ? entry.amount : Decimal.zero;
   return inflow - outflow;
 }
+
+Decimal plannedOutflow(
+  Entry entry,
+  Set<String> spendable,
+  Set<String> cardIDs,
+) {
+  if (!entry.isTransfer) return _expenseOutflow(entry, spendable, cardIDs);
+  if (_linksSpendableAndCard(entry, spendable, cardIDs)) return Decimal.zero;
+
+  final effect = spendableEffect(entry, spendable);
+  return effect < Decimal.zero ? -effect : Decimal.zero;
+}
+
+Decimal _expenseOutflow(
+  Entry entry,
+  Set<String> spendable,
+  Set<String> cardIDs,
+) {
+  final covered =
+      spendable.contains(entry.sourceID) || cardIDs.contains(entry.sourceID);
+  if (!covered || entry.amount >= Decimal.zero) return Decimal.zero;
+  return -entry.amount;
+}
+
+bool _linksSpendableAndCard(
+  Entry entry,
+  Set<String> spendable,
+  Set<String> cardIDs,
+) {
+  final sourceID = entry.sourceID;
+  final destinationID = entry.destinationID;
+  final toCard =
+      spendable.contains(sourceID) && cardIDs.contains(destinationID);
+  final fromCard =
+      cardIDs.contains(sourceID) && spendable.contains(destinationID);
+  return toCard || fromCard;
+}

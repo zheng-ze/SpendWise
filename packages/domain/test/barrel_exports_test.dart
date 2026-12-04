@@ -57,6 +57,19 @@ void main() {
     expect(result.planCount, 0);
   });
 
+  test('the safe to spend types are nameable through the barrel alone', () {
+    final SafeToSpend result = safeToSpend(
+      ledger: LedgerState(),
+      spendableAccountIDs: {},
+      today: DateTime.utc(2026, 10, 3),
+    );
+    final DateRange window = result.window;
+
+    expect(result.amount, Decimal.zero);
+    expect(result.incomeAnchor, isNull);
+    expect(window.start, DateTime.utc(2026, 10, 3));
+  });
+
   test('replay is nameable through the barrel alone', () {
     final LedgerState state = LedgerState.replaying([
       UpsertAccount(
