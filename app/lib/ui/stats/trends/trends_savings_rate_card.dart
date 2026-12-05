@@ -117,12 +117,17 @@ class _SavingsHeadline extends StatelessWidget {
         color: AmountStyle.of(context, kind: savings.averageKind).color,
       ),
     );
+    final fittedValue = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: value,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Flexible(child: label),
-        value,
+        Flexible(child: fittedValue),
       ],
     );
   }
