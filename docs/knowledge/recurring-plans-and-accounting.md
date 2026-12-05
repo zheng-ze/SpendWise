@@ -344,13 +344,16 @@ entries from their IDs. It returns the IDs of active entries dated inside the ha
 that pass either check:
 
 - The schedule check: the entry ID equals `OccurrenceID.make(plan.id, date)` for a date in the
-  plan's current schedule walk, which runs from one day before the anchor up to `today`.
+  plan's current schedule walk, which starts at the anchor, runs up to `today`, and stops at the plan's
+  `endDate`.
 - The date check: the entry ID equals `OccurrenceID.make(plan.id, entry.date)` for some plan in the
   ledger, applied only to IDs whose version digit is 5, which filters out random IDs cheaply.
 
 Limits: entries of plans that are no longer in the ledger (ended, deleted, or removed by cascade) are
-not recognised, and neither is an entry whose date and plan schedule were both edited, or whose plan
-`endDate` was shortened past it. Fixed vs flexible spending
+not recognised. An entry with an unedited date is still recognised after its plan's `endDate` is
+shortened before that date, because the date check has no `endDate` bound. An entry whose own date was
+edited is not recognised once its plan's schedule no longer produces that date, either because the
+schedule was edited or because the `endDate` was shortened before the original occurrence day. Fixed vs flexible spending
 (`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`) is the consumer; its figures inherit these
 limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 
