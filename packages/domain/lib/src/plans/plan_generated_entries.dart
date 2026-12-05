@@ -20,32 +20,47 @@ Set<String> planGeneratedEntryIDs({
   if (candidates.isEmpty) return {};
 
   final plans = ledger.plans.values.toList();
-  final scheduled = _scheduledIDs(plans, startOfDayUtc(today));
   final recognised = <String>{};
+  final unresolved = <String>{};
   for (final entry in candidates) {
-    if (scheduled.contains(entry.id) || _matchesPlanDate(entry, plans)) {
+    if (_matchesPlanDate(entry, plans)) {
       recognised.add(entry.id);
+    } else if (_isOccurrenceID(entry.id)) {
+      unresolved.add(entry.id);
     }
   }
-  return recognised;
+  if (unresolved.isEmpty) return recognised;
+
+  return recognised
+    ..addAll(_resolveBySchedule(plans, unresolved, startOfDayUtc(today)));
 }
 
-Set<String> _scheduledIDs(List<RecurringPlan> plans, DateTime today) {
-  final ids = <String>{};
+Set<String> _resolveBySchedule(
+  List<RecurringPlan> plans,
+  Set<String> unresolved,
+  DateTime today,
+) {
+  final resolved = <String>{};
   for (final plan in plans) {
     final dates = plan.occurrences(
       after: plan.anchor.subtract(_includeAnchorOffset),
       upTo: today,
     );
-    ids.addAll(dates.map((date) => OccurrenceID.make(plan.id, date)));
+    for (final date in dates) {
+      final id = OccurrenceID.make(plan.id, date);
+      if (!unresolved.remove(id)) continue;
+      resolved.add(id);
+      if (unresolved.isEmpty) return resolved;
+    }
   }
-  return ids;
+  return resolved;
 }
 
+bool _isOccurrenceID(String id) =>
+    id[_occurrenceIDVersionIndex] == _occurrenceIDVersionDigit;
+
 bool _matchesPlanDate(Entry entry, List<RecurringPlan> plans) {
-  if (entry.id[_occurrenceIDVersionIndex] != _occurrenceIDVersionDigit) {
-    return false;
-  }
+  if (!_isOccurrenceID(entry.id)) return false;
   return plans.any(
     (plan) => OccurrenceID.make(plan.id, entry.date) == entry.id,
   );
