@@ -5,6 +5,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -44,6 +45,52 @@ class _PresenterHost extends ConsumerWidget {
       ],
     ),
   );
+}
+
+class _RecurrenceCountingForm extends EntryFormNotifier {
+  _RecurrenceCountingForm() : super(null);
+
+  int recurrenceRequests = 0;
+
+  @override
+  void requestPickRecurrence() {
+    recurrenceRequests++;
+    super.requestPickRecurrence();
+  }
+}
+
+List<Override> _recurrenceOverrides(Ledger ledger) => [
+  ledgerProvider.overrideWithValue(ledger),
+  scanStripEnabledProvider.overrideWith((ref) async => false),
+  entryFormViewModelProvider(null).overrideWith(_RecurrenceCountingForm.new),
+];
+
+class _StashedHost {
+  late WidgetRef ref;
+  late BuildContext context;
+}
+
+Future<_StashedHost> _pumpStashedHost(
+  WidgetTester tester, {
+  required List<Override> overrides,
+  required Widget child,
+}) async {
+  final host = _StashedHost();
+  final consumer = Consumer(
+    builder: (context, ref, _) {
+      host.context = context;
+      host.ref = ref;
+      return child;
+    },
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(home: phoneShell(consumer)),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return host;
 }
 
 void main() {
@@ -244,28 +291,16 @@ void main() {
 
   testWidgets('duplicate requests open a single sheet', (tester) async {
     registerSheetTearDown(tester);
-    late WidgetRef stashedRef;
-    late BuildContext stashedContext;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
-          scanStripEnabledProvider.overrideWith((ref) async => true),
-        ],
-        child: MaterialApp(
-          home: phoneShell(
-            Consumer(
-              builder: (context, ref, _) {
-                stashedContext = context;
-                stashedRef = ref;
-                return TransactionsFlow();
-              },
-            ),
-          ),
-        ),
-      ),
+    final host = await _pumpStashedHost(
+      tester,
+      overrides: [
+        ledgerProvider.overrideWithValue(buildLedger()),
+        scanStripEnabledProvider.overrideWith((ref) async => true),
+      ],
+      child: const TransactionsFlow(),
     );
-    await tester.pumpAndSettle();
+    final stashedContext = host.context;
+    final stashedRef = host.ref;
 
     final firstOpen = openNewEntry(context: stashedContext, ref: stashedRef);
     final duplicateOpen = openNewEntry(
@@ -297,6 +332,73 @@ void main() {
 
     await closeAdd(tester);
     await reopened;
+  }, timeout: uiTestTimeout);
+
+  Future<_RecurrenceCountingForm> openWithPickRecurrence(
+    WidgetTester tester, {
+    required bool pickRecurrence,
+  }) async {
+    registerSheetTearDown(tester);
+    final host = await _pumpStashedHost(
+      tester,
+      overrides: _recurrenceOverrides(buildLedger()),
+      child: const SizedBox.shrink(),
+    );
+    unawaited(
+      openNewEntry(
+        context: host.context,
+        ref: host.ref,
+        pickRecurrence: pickRecurrence,
+      ),
+    );
+    await tester.pumpAndSettle();
+    return containerOf(tester).read(entryFormViewModelProvider(null).notifier)
+        as _RecurrenceCountingForm;
+  }
+
+  testWidgets('pickRecurrence requests the Repeat picker once with no '
+      'frequency chosen', (tester) async {
+    final form = await openWithPickRecurrence(tester, pickRecurrence: true);
+
+    final state = containerOf(tester)
+        .read(entryFormViewModelProvider(null))
+        .value!;
+    expect(form.recurrenceRequests, 1);
+    expect(state.recurrence, isNull);
+    expect(find.byType(AppSheet, skipOffstage: false), findsNWidgets(2));
+  }, timeout: uiTestTimeout);
+
+  testWidgets('opening without pickRecurrence never requests the picker', (
+    tester,
+  ) async {
+    final form = await openWithPickRecurrence(tester, pickRecurrence: false);
+
+    expect(form.recurrenceRequests, 0);
+    expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('pickRecurrence while Add is open requests nothing', (
+    tester,
+  ) async {
+    registerSheetTearDown(tester);
+    final host = await _pumpStashedHost(
+      tester,
+      overrides: _recurrenceOverrides(buildLedger()),
+      child: const SizedBox.shrink(),
+    );
+    unawaited(openNewEntry(context: host.context, ref: host.ref));
+    await tester.pumpAndSettle();
+
+    unawaited(
+      openNewEntry(context: host.context, ref: host.ref, pickRecurrence: true),
+    );
+    await tester.pumpAndSettle();
+
+    final form = containerOf(tester).read(
+      entryFormViewModelProvider(null).notifier,
+    ) as _RecurrenceCountingForm;
+    expect(form.recurrenceRequests, 0);
+    expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
   }, timeout: uiTestTimeout);
 
   testWidgets('a step emitted after close pushes nothing', (tester) async {

@@ -72,6 +72,8 @@ class _OverviewTabEntry extends ConsumerWidget {
           ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets),
       onPlansSelected: () =>
           ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.plans),
+      onAddPlanSelected: () =>
+          ref.read(newPlanEntryRequestProvider.notifier).openNewPlanEntry(),
       onTrendsSelected: () =>
           ref.read(shellNavigationProvider.notifier).openHistoryTrends(),
       onBudgetSelected: selectBudget,

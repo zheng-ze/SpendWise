@@ -63,6 +63,63 @@ void main() {
       expect(DisplayPreferencesStore(prefs).load().overviewWidgets, isEmpty);
     });
 
+    test('the safeToSpend kind code round-trips in overviewWidgets', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        overviewWidgets: [
+          OverviewWidgetKind.safeToSpend,
+          OverviewWidgetKind.today,
+        ],
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+
+      expect(
+        prefs.getString('display.v1.overviewWidgets'),
+        'safeToSpend,today',
+      );
+      expect(DisplayPreferencesStore(prefs).load(), saved);
+    });
+
+    test('the paceVsUsual kind code round-trips in overviewWidgets', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        overviewWidgets: [
+          OverviewWidgetKind.paceVsUsual,
+          OverviewWidgetKind.today,
+        ],
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+
+      expect(
+        prefs.getString('display.v1.overviewWidgets'),
+        'paceVsUsual,today',
+      );
+      expect(DisplayPreferencesStore(prefs).load(), saved);
+    });
+
+    test(
+      'the subscriptions kind code round-trips in overviewWidgets',
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        final saved = DisplayPreferences(
+          overviewWidgets: [
+            OverviewWidgetKind.subscriptions,
+            OverviewWidgetKind.today,
+          ],
+        );
+
+        await DisplayPreferencesStore(prefs).save(saved);
+
+        expect(
+          prefs.getString('display.v1.overviewWidgets'),
+          'subscriptions,today',
+        );
+        expect(DisplayPreferencesStore(prefs).load(), saved);
+      },
+    );
+
     test('unknown and duplicate widget codes are dropped', () async {
       SharedPreferences.setMockInitialValues({
         'display.v1.overviewWidgets': 'today,nope,today,comingUp,also-nope',
@@ -146,6 +203,94 @@ void main() {
         prefs.containsKey(DisplayPreferencesStore.accountBalancesKey),
         isFalse,
       );
+    });
+
+    test('a missing safe to spend key loads an empty set', () async {
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
+    });
+
+    test('a non-string safe to spend value loads an empty set', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.safeToSpendAccountsKey: 7,
+        'display.v1.appearance': 'dark',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
+      expect(loaded.appearance, Appearance.dark);
+    });
+
+    test('an empty safe to spend string loads an empty set', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.safeToSpendAccountsKey: '',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
+    });
+
+    test('safe to spend IDs are lowercased and cleaned', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.safeToSpendAccountsKey:
+            '${_idA.toUpperCase()},,$_idA,$_idB,',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.safeToSpendAccountIDs.ids, {_idA, _idB});
+    });
+
+    test('safe to spend IDs save sorted and round-trip', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        safeToSpendAccountIDs: ChosenSourceIDs({_idB, _idA}),
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+
+      expect(DisplayPreferencesStore(prefs).load(), saved);
+      expect(
+        prefs.getString(DisplayPreferencesStore.safeToSpendAccountsKey),
+        '$_idA,$_idB',
+      );
+    });
+
+    test('saving an empty safe to spend set removes the key', () async {
+      SharedPreferences.setMockInitialValues({
+        DisplayPreferencesStore.safeToSpendAccountsKey: _idA,
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      await DisplayPreferencesStore(prefs).save(DisplayPreferences());
+
+      expect(
+        prefs.containsKey(DisplayPreferencesStore.safeToSpendAccountsKey),
+        isFalse,
+      );
+    });
+
+    test('the two chosen sets save and load independently', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = DisplayPreferences(
+        accountBalanceIDs: ChosenSourceIDs({_idA}),
+        safeToSpendAccountIDs: ChosenSourceIDs({_idB}),
+      );
+
+      await DisplayPreferencesStore(prefs).save(saved);
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.accountBalanceIDs.ids, {_idA});
+      expect(loaded.safeToSpendAccountIDs.ids, {_idB});
+      expect(prefs.getString(DisplayPreferencesStore.accountBalancesKey), _idA);
     });
 
     test('unknown enum codes fall back to their defaults', () async {

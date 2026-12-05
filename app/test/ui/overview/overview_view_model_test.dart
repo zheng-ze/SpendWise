@@ -1,15 +1,23 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
+import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
+import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import 'overview_fixture.dart';
@@ -90,6 +98,56 @@ Future<ProviderContainer> _pocketContainer(
 
 OverviewSavingsPocket? _savingsPocket(ProviderContainer container) =>
     _viewState(container).savingsPocket;
+
+Future<ProviderContainer> _safeToSpendContainer(
+  Ledger ledger,
+  Set<String> chosen,
+) async {
+  final preferences = DisplayPreferences(
+    safeToSpendAccountIDs: ChosenSourceIDs(chosen),
+  );
+  final container = overviewContainer(ledger, preferences: preferences);
+  container.listen(overviewViewModelProvider, (_, _) {});
+  await settleAnalysis(container, ledger);
+  return container;
+}
+
+OverviewSafeToSpend? _safeToSpendCard(ProviderContainer container) =>
+    _viewState(container).safeToSpend;
+
+OverviewSafeToSpendFigures _expectedFigures(
+  LedgerState state,
+  Set<String> chosen,
+) => overviewSafeToSpend(
+  safeToSpend(
+    ledger: state,
+    spendableAccountIDs: spendableAccountIDsIn(state, chosen),
+    today: fixtureToday,
+  ),
+);
+
+Ledger _paceHistoryLedger() {
+  final ledger = Ledger(state: defaultState());
+  final months = [DateTime.utc(2026, 6, 10), DateTime.utc(2026, 7, 10)];
+  final more = [DateTime.utc(2026, 8, 10), DateTime.utc(2026, 9, 10)];
+  var id = 100;
+  for (final date in [...months, ...more]) {
+    ledger.addEntry(
+      entry(id++, '-60.00', date, name: 'History', categoryID: groceriesID),
+    );
+  }
+  return ledger;
+}
+
+OverviewPaceVsUsual _expectedPace(LedgerState state) => overviewPaceVsUsual(
+  monthPace(
+    items: Accounting.analysisItems(state),
+    firstRecordMonth: firstRecordMonth(state),
+    today: fixtureToday,
+  ),
+);
+
+const _unknownID = '99999999-9999-4999-8999-999999999999';
 
 void main() {
   setUp(() {
@@ -267,6 +325,170 @@ void main() {
     );
   });
 
+  group('Safe to spend', () {
+    test('no stored set gives the choose state', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+
+      expect(_safeToSpendCard(container), const OverviewSafeToSpendChoose());
+    });
+
+    test(
+      'a set of card, pocket, binned and unknown IDs gives choose',
+      () async {
+        final ledger = _pocketLedger();
+        ledger.deleteAccount(savingsID);
+        final container = await _safeToSpendContainer(ledger, {
+          cardID,
+          _pocketID,
+          savingsID,
+          _unknownID,
+        });
+
+        expect(_safeToSpendCard(container), const OverviewSafeToSpendChoose());
+      },
+    );
+
+    test('chosen accounts give the figures of the domain query', () async {
+      final ledger = Ledger(state: defaultState());
+      final chosen = {checkingID, savingsID};
+      final container = await _safeToSpendContainer(ledger, chosen);
+
+      final card = _safeToSpendCard(container);
+
+      expect(card, _expectedFigures(ledger.state, chosen));
+      final note = (card! as OverviewSafeToSpendFigures).note;
+      expect(note, contains(overviewSafeToSpendNoteUntil));
+    });
+
+    test('savings alone gives the note without an income anchor', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _safeToSpendContainer(ledger, {savingsID});
+
+      final card = _safeToSpendCard(container)! as OverviewSafeToSpendFigures;
+
+      expect(card, _expectedFigures(ledger.state, {savingsID}));
+      expect(card.note, endsWith(overviewSafeToSpendNoteNoSalary));
+    });
+
+    test('a change to the chosen set rebuilds the card', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _safeToSpendContainer(ledger, {savingsID});
+      final current = container.read(displayPreferencesProvider);
+
+      await _preferences(container).replace(
+        current.copyWith(
+          safeToSpendAccountIDs: ChosenSourceIDs({checkingID, savingsID}),
+        ),
+      );
+      await container.pump();
+
+      expect(
+        _safeToSpendCard(container),
+        _expectedFigures(ledger.state, {checkingID, savingsID}),
+      );
+    });
+
+    test('a change to other preferences does not rebuild', () async {
+      final container = await _safeToSpendContainer(
+        Ledger(state: defaultState()),
+        {savingsID},
+      );
+
+      final rebuilds = await _rebuildsAfter(
+        container,
+        (current) =>
+            current.copyWith(overviewWidgets: [OverviewWidgetKind.today]),
+      );
+
+      expect(rebuilds, 0);
+    });
+  });
+
+  group('Safe to spend steps', () {
+    test(
+      'requestSafeToSpendPicker emits filtered choices and the set',
+      () async {
+        final ledger = Ledger(state: defaultState());
+        final container = await _safeToSpendContainer(ledger, {
+          savingsID,
+          cardID,
+        });
+
+        container
+            .read(overviewViewModelProvider.notifier)
+            .requestSafeToSpendPicker();
+
+        final step = _viewState(container).step;
+        final requested = step! as OverviewSafeToSpendPickerRequested;
+        expect(requested.choices, overviewSpendableChoices(ledger.state));
+        expect(
+          requested.choices.map((choice) => choice.id),
+          isNot(contains(cardID)),
+        );
+        expect(requested.chosen, {savingsID, cardID});
+      },
+    );
+
+    test('a pending step leaves every card state unchanged', () async {
+      final container = await _safeToSpendContainer(
+        Ledger(state: defaultState()),
+        {savingsID},
+      );
+      final before = _viewState(container);
+
+      container
+          .read(overviewViewModelProvider.notifier)
+          .requestSafeToSpendPicker();
+
+      final after = _viewState(container);
+      expect(after.safeToSpend, before.safeToSpend);
+      expect(after.savingsPocket, before.savingsPocket);
+      expect(after.cardStatements, before.cardStatements);
+      expect(
+        after.accountBalances.map((row) => row.id),
+        before.accountBalances.map((row) => row.id),
+      );
+      expect(after.thisMonth?.caption, before.thisMonth?.caption);
+    });
+
+    test(
+      'setSafeToSpendAccounts writes the set and keeps other preferences',
+      () async {
+        final container = await _keptContainer(Ledger(state: defaultState()));
+        final before = container
+            .read(displayPreferencesProvider)
+            .copyWith(
+              overviewWidgets: [OverviewWidgetKind.today],
+              chartColours: ChartColours.themeShades,
+            );
+        await _preferences(container).replace(before);
+
+        container
+            .read(overviewViewModelProvider.notifier)
+            .setSafeToSpendAccounts({savingsID});
+        await container.pump();
+
+        final after = container.read(displayPreferencesProvider);
+        expect(after.safeToSpendAccountIDs.ids, {savingsID});
+        expect(
+          after,
+          before.copyWith(safeToSpendAccountIDs: after.safeToSpendAccountIDs),
+        );
+      },
+    );
+
+    test('requestPlans emits a plans request that clearStep clears', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+
+      notifier.requestPlans();
+
+      expect(_viewState(container).step, isA<OverviewPlansRequested>());
+      notifier.clearStep();
+      expect(_viewState(container).step, isNull);
+    });
+  });
+
   group('Savings pocket', () {
     test('no chosen pocket gives no card', () async {
       final container = await _pocketContainer(_pocketLedger());
@@ -373,6 +595,78 @@ void main() {
         expect(_savingsPocket(container)?.name, _pocketName);
       },
     );
+  });
+
+  group('Pace vs usual', () {
+    test('too little history gives the history-needed state', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+
+      expect(
+        _viewState(container).paceVsUsual,
+        isA<OverviewPaceHistoryNeeded>(),
+      );
+      expect(_viewState(container).paceVsUsualFailed, isFalse);
+    });
+
+    test('enough complete months give the mapped pace', () async {
+      final ledger = _paceHistoryLedger();
+      final container = await _keptContainer(ledger);
+
+      final pace = _viewState(container).paceVsUsual;
+
+      expect(pace, isA<OverviewPaceAvailable>());
+      expect(pace, _expectedPace(ledger.state));
+    });
+
+    test('the state is null while the read computes', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = overviewContainer(
+        ledger,
+        runner: (state) => Completer<List<AnalysisItem>>().future,
+      );
+      container.listen(overviewViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+
+      final viewState = _viewState(container);
+      expect(viewState.paceVsUsual, isNull);
+      expect(viewState.paceVsUsualFailed, isFalse);
+    });
+
+    test('a failed read is flagged and Retry recomputes', () async {
+      final ledger = Ledger(state: defaultState());
+      var failing = true;
+      final container = overviewContainer(
+        ledger,
+        runner: (state) => failing
+            ? Future.error(StateError('boom'))
+            : syncComputeRunner(state),
+      );
+      container.listen(overviewViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(_viewState(container).paceVsUsualFailed, isTrue);
+      expect(_viewState(container).paceVsUsual, isNull);
+
+      failing = false;
+      container.read(overviewViewModelProvider.notifier).retryReads();
+      await settleAnalysis(container, ledger);
+
+      expect(_viewState(container).paceVsUsualFailed, isFalse);
+      expect(_viewState(container).paceVsUsual, isNotNull);
+    });
+
+    test('a pending step leaves the state unchanged', () async {
+      final container = await _keptContainer(_paceHistoryLedger());
+      final before = _viewState(container);
+
+      container
+          .read(overviewViewModelProvider.notifier)
+          .requestSafeToSpendPicker();
+
+      final after = _viewState(container);
+      expect(after.step, isNotNull);
+      expect(after.paceVsUsual, before.paceVsUsual);
+      expect(after.paceVsUsualFailed, before.paceVsUsualFailed);
+    });
   });
 
   test('failed mixed reads are flagged and Retry recomputes', () async {
@@ -542,6 +836,66 @@ void main() {
       await container.pump();
 
       expect(container.read(overviewViewModelProvider).value?.step, isNull);
+    });
+  });
+
+  group('Subscriptions', () {
+    test('a ledger with no plans gives the empty state', () async {
+      final container = await _keptContainer(Ledger(state: emptyState()));
+
+      expect(
+        _viewState(container).subscriptions,
+        isA<OverviewSubscriptionsEmpty>(),
+      );
+    });
+
+    test('a ledger with plans gives the mapped subscriptions', () async {
+      final ledger = Ledger(state: defaultState());
+      final container = await _keptContainer(ledger);
+
+      final value = _viewState(container).subscriptions;
+      final expected = overviewSubscriptions(
+        subscriptions(ledger: ledger.state, today: fixtureToday),
+        ledger.state,
+      );
+
+      expect(value, isA<OverviewSubscriptionsAvailable>());
+      final actual = value! as OverviewSubscriptionsAvailable;
+      final wanted = expected as OverviewSubscriptionsAvailable;
+      expect(actual.monthlyTotal, wanted.monthlyTotal);
+      expect(actual.planCountLabel, wanted.planCountLabel);
+      expect(
+        [for (final row in actual.rows) (row.title, row.caption, row.amount)],
+        [for (final row in wanted.rows) (row.title, row.caption, row.amount)],
+      );
+    });
+
+    test(
+      'requestAddPlan emits an Add a plan request that clearStep clears',
+      () async {
+        final container = await _keptContainer(Ledger(state: defaultState()));
+        final notifier = container.read(overviewViewModelProvider.notifier);
+
+        notifier.requestAddPlan();
+
+        expect(_viewState(container).step, isA<OverviewAddPlanRequested>());
+        notifier.clearStep();
+        expect(_viewState(container).step, isNull);
+      },
+    );
+
+    test('a pending step keeps the subscriptions state', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final before = _viewState(container);
+
+      container
+          .read(overviewViewModelProvider.notifier)
+          .requestSafeToSpendPicker();
+
+      final after = _viewState(container);
+      expect(after.step, isNotNull);
+      expect(before.subscriptions, isNotNull);
+      expect(after.subscriptions, before.subscriptions);
     });
   });
 

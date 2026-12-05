@@ -209,3 +209,66 @@ const overviewEditRestore = 'Restore default';
 const overviewAccountPickerTitle = 'Choose accounts';
 
 const overviewPocketPickerTitle = 'Choose a pocket';
+
+// MARK: - Safe to spend
+
+const overviewSafeToSpendTitle = 'Safe to spend';
+
+const overviewSafeToSpendSubtitle = 'How much can I spend safely?';
+
+const overviewSafeToSpendSpendableLabel = 'Spendable balance';
+
+const overviewSafeToSpendCardsOwedLabel = 'Cards owed';
+
+const overviewSafeToSpendPlannedOutflowsLabel = 'Planned outflows';
+
+const overviewSafeToSpendComingUpLink = 'View Coming up';
+
+const overviewSafeToSpendChangeLink = 'Change accounts';
+
+const overviewSafeToSpendChooseLink = 'Choose accounts';
+
+const overviewSafeToSpendNoteCards = 'Card balances count as committed';
+
+const overviewSafeToSpendNoteUntil = '. Until the ';
+
+const overviewSafeToSpendNoteSalary = ' salary; savings pockets stay out.';
+
+const overviewSafeToSpendNoteNoSalary = '; savings pockets stay out.';
+
+// MARK: - Pace vs usual
+
+const overviewPaceMinimumTop = 1.0;
+
+const overviewPaceTitle = 'Pace vs usual';
+
+const overviewPaceSubtitle = 'Am I ahead of or behind a usual month?';
+
+const overviewPaceHistoryNeededTitle = 'More complete months needed.';
+
+const overviewPaceHistoryNeededBody =
+    'Record spending across complete months to compare this month with a usual one.';
+
+const overviewPaceAheadSuffix = ' ahead of usual';
+
+const overviewPaceBehindSuffix = ' behind usual';
+
+const overviewPaceErrorTitle = "Couldn't load this month's pace";
+
+const overviewPaceUsualLegend = 'Usual month';
+
+const overviewPaceSoFarLegendSuffix = ' so far';
+
+// MARK: - Subscriptions
+
+const overviewSubscriptionsTitle = 'Subscriptions';
+
+const overviewSubscriptionsSubtitle = 'What recurring charges are coming?';
+
+const overviewSubscriptionsEmptyTitle = 'No recurring plans yet.';
+
+const overviewSubscriptionsAddPlanLabel = 'Add a plan';
+
+const overviewSubscriptionsTotalLabel = 'Monthly total';
+
+const overviewSubscriptionsNextLabel = 'Next two charges';

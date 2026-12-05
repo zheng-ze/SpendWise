@@ -85,4 +85,45 @@ void main() {
     expect(second.read(shellNavigationProvider), isNull);
     expect(second.read(selectedDestinationProvider), ShellDestination.overview);
   });
+
+  test('openNewPlanEntry stores a request and leaves the destination', () {
+    final container = _newContainer();
+
+    container.read(newPlanEntryRequestProvider.notifier).openNewPlanEntry();
+
+    expect(container.read(newPlanEntryRequestProvider), isNotNull);
+    expect(container.read(shellNavigationProvider), isNull);
+    expect(
+      container.read(selectedDestinationProvider),
+      ShellDestination.overview,
+    );
+  });
+
+  test('repeated openNewPlanEntry calls are distinct requests', () {
+    final container = _newContainer();
+    final controller = container.read(newPlanEntryRequestProvider.notifier);
+
+    controller.openNewPlanEntry();
+    final first = container.read(newPlanEntryRequestProvider)!;
+    controller.openNewPlanEntry();
+    final second = container.read(newPlanEntryRequestProvider)!;
+
+    expect(second.occurrence, greaterThan(first.occurrence));
+    expect(second, isNot(equals(first)));
+  });
+
+  test('new plan entry consume clears a match and ignores a stale request', () {
+    final container = _newContainer();
+    final controller = container.read(newPlanEntryRequestProvider.notifier);
+    controller.openNewPlanEntry();
+    final stale = container.read(newPlanEntryRequestProvider)!;
+    controller.openNewPlanEntry();
+    final current = container.read(newPlanEntryRequestProvider)!;
+
+    controller.consume(stale);
+    expect(container.read(newPlanEntryRequestProvider), current);
+    controller.consume(current);
+
+    expect(container.read(newPlanEntryRequestProvider), isNull);
+  });
 }

@@ -18,6 +18,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
+import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
@@ -27,6 +28,9 @@ import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
+import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
@@ -91,6 +95,7 @@ void main() {
             onBudgetsSelected: ignoreBudgets,
             onTrendsSelected: ignoreTrends,
             onPlansSelected: () {},
+            onAddPlanSelected: () {},
             onBudgetSelected: ignoreBudget,
           ),
           ShellDestination.history: (_) => const TransactionsFlow(),
@@ -217,6 +222,7 @@ void main() {
           onBudgetsSelected: openBudgets,
           onTrendsSelected: ignoreTrends,
           onPlansSelected: () {},
+          onAddPlanSelected: () {},
           onBudgetSelected: ignoreBudget,
         ),
         ShellDestination.money: (_) => const MoneyFlow(),
@@ -327,6 +333,47 @@ void main() {
     },
     timeout: uiTestTimeout,
   );
+
+  testWidgets('Safe to spend View Coming up opens Money on Plans', (
+    tester,
+  ) async {
+    final container = await _pumpOverviewWithKinds(
+      tester,
+      shownKinds: const [OverviewWidgetKind.safeToSpend],
+      safeToSpendAccountIDs: ChosenSourceIDs({budgetShellAccount.id}),
+    );
+
+    await tester.tap(find.text(overviewSafeToSpendComingUpLink));
+    await tester.pumpAndSettle();
+
+    expect(container.read(selectedDestinationProvider), ShellDestination.money);
+    expect(container.read(moneySegmentProvider), MoneySegment.plans);
+    expect(find.byType(PlansFlow), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets(
+    'Subscriptions Add a plan opens Add entry with the Repeat picker',
+    (tester) async {
+      final container = await _pumpOverviewWithKinds(
+        tester,
+        shownKinds: const [OverviewWidgetKind.subscriptions],
+      );
+
+      await tester.tap(find.text(overviewSubscriptionsAddPlanLabel));
+      await tester.pumpAndSettle();
+
+      final form = container.read(entryFormViewModelProvider(null)).value!;
+      expect(find.text(addEntryTitle), findsOneWidget);
+      expect(find.byType(AppPickerSheet), findsOneWidget);
+      expect(form.recurrence, isNull);
+      expect(container.read(newPlanEntryRequestProvider), isNull);
+      expect(
+        container.read(selectedDestinationProvider),
+        ShellDestination.overview,
+      );
+    },
+    timeout: uiTestTimeout,
+  );
 }
 
 Ledger _noCapLedgerWithEntryToday() {
@@ -388,6 +435,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   WidgetTester tester, {
   ShellLayoutMode mode = ShellLayoutMode.phone,
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
+  ChosenSourceIDs? safeToSpendAccountIDs,
 }) async {
   final ledger = buildShellLedger();
   final persistence = PersistenceProcessor(
@@ -401,7 +449,10 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
         Ready(ledger: ledger, persistence: persistence),
       ),
       initialDisplayPreferencesProvider.overrideWithValue(
-        DisplayPreferences(overviewWidgets: shownKinds),
+        DisplayPreferences(
+          overviewWidgets: shownKinds,
+          safeToSpendAccountIDs: safeToSpendAccountIDs,
+        ),
       ),
     ],
   );

@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-12-01
+Last reconciled: 2026-12-05
 
 ## Feature overview
 
@@ -70,8 +70,8 @@ The recycle bin lists binned items in four titled cards (Entries, Accounts, Pock
 ## Display preferences
 
 Appearance, the Overview widget order, the Trends breakdown choices, chart
-colours, the savings pocket id and the accounts chosen for the Overview Account
-balances card
+colours, the savings pocket id, the accounts chosen for the Overview Account
+balances card and the accounts chosen for the Overview Safe to spend card
 persist in SharedPreferences under the `display.v1.*` keys and stay device-local.
 `DisplayPreferences` is immutable with stable string codes. Decoding of the
 older keys falls back for unknown values: an unknown code falls back to its
@@ -79,9 +79,9 @@ default, and unknown or duplicate widget codes are dropped. It is not total,
 because the store reads those keys with `getString`, which throws on a value of
 the wrong type. The throw fails the preload, and the app then boots with all
 defaults, which loses every other stored preference. An absent widget key loads
-the eleven-kind
+the fourteen-kind
 default (`DisplayPreferences.defaults.overviewWidgets`: Today, This month,
-Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time, Savings pocket and Week so far), while an empty value loads an empty list. The
+Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time, Savings pocket, Week so far, Safe to spend, Pace vs usual and Subscriptions), while an empty value loads an empty list. The
 store does not replace that empty list at load. Overview and the Edit Overview
 sheet treat any stored list with no card kind (with the current catalogue, an
 empty list) as the defaults, through `overviewWidgetsOrDefault`
@@ -99,12 +99,17 @@ empty value decodes to none chosen while the other preferences still load.
 `ChosenSourceIDs` lowercases each segment, and the decoder drops empty segments
 and duplicates. `ChosenSourceIDs` has value equality that ignores order, wraps
 an unmodifiable set and defaults to empty. The store keeps IDs that no longer
-match a ledger source, so an ID for a binned account stays stored. The Overview
+match a ledger source, so an ID for a binned account stays stored. The key
+`display.v1.safeToSpendAccounts` holds the Safe to spend set
+(`DisplayPreferences.safeToSpendAccountIDs`) in the same format, with the same tolerant decode,
+device-local storage and key removal for an empty set; the store writes both keys through one
+shared helper, `_saveChosenIDs`. `OverviewNotifier.setSafeToSpendAccounts` writes it through
+`replace`. The Overview
 account picker (`app/lib/ui/overview/overview_account_picker_sheet.dart`) feeds
 `OverviewNotifier.setChosenAccounts`, which changes the set through
-`displayPreferencesProvider.replace`. Every preference save writes the key from
+`displayPreferencesProvider.replace`. Every preference save writes both keys from
 the in-memory value, because `DisplayPreferencesStore.save` writes all keys, so
-Edit Overview Done and the other settings writers also rewrite or remove it.
+Edit Overview Done and the other settings writers also rewrite or remove them.
 `displayPreferencesProvider` updates state first and writes through, keeping
 the in-memory value when a write fails. The Edit Overview sheet, opened from the
 Overview header (`app/lib/ui/overview/overview_edit_sheet.dart`), is the writer
@@ -232,7 +237,7 @@ platform. The receipt scan-strip switch stays in `AppSettings`. Source:
 - Display preferences persist under `display.v1.*` with stable codes. Decoding
   of the older keys falls back for unknown values, but a wrong-typed value under
   one of them still throws in load, which fails the preload and boots with
-  defaults. The `display.v1.accountBalances` key decodes tolerantly and a
+  defaults. The `display.v1.accountBalances` and `display.v1.safeToSpendAccounts` keys decode tolerantly and a
   wrong-typed value there leaves the other preferences intact. A failed write
   keeps the in-memory value.
 - Category list ordering is roots-then-children A–Z per kind, with Expense before Income.

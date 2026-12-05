@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-05
 
 ## Feature overview
 
@@ -39,7 +39,11 @@ and edits existing ones (Edit entry); Add is the only place recurring plans are 
 - `app/lib/ui/transactions/entry/new_entry_presenter.dart` - the shared Add presenter
   (`openNewEntry`): reads `shellLayoutModeProvider` from the caller-side ref, opens the null-key
   entry form in `AppSheet` on the root navigator, and delegates to the container-local
-  `NewEntryPresentationController`. Its private Add session owns the duplicate guard, the exact
+  `NewEntryPresentationController`. `openNewEntry` and `open` take `pickRecurrence` (default false); the
+  Overview Subscriptions 'Add a plan' link sets it through `AppShell`. The private Add session
+  stores it in `beginOpening` and, after the prefill applies, calls `requestPickRecurrence` once, so the
+  Repeat picker opens with no frequency preset. `open` returns early while a session exists, so a
+  request made while Add entry is open is dropped. Its private Add session owns the duplicate guard, the exact
   `AppSheetRoute`, the only null-form Step subscription, a mount-gated pending Step pickup and one
   completion that settles at `route.completed`. `EntryForm.onDismiss` is supplied only by Add and
   closes exactly that route even under a picker; Edit dismisses through `EditEntryHost.onDismiss`.

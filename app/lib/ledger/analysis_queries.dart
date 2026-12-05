@@ -143,6 +143,13 @@ class AnalysisQueries extends ChangeNotifier {
   AnalysisQueryResult<List<PayableCard>> readPayableCards() =>
       _readPayableCards();
 
+  AnalysisQueryResult<SafeToSpend> readSafeToSpend({
+    required Set<String> spendableAccountIDs,
+  }) => _readSafeToSpend(spendableAccountIDs: spendableAccountIDs);
+
+  AnalysisQueryResult<Subscriptions> readSubscriptions() =>
+      _readSubscriptions();
+
   AnalysisQueryResult<DateTime?> readFirstRecordMonth() =>
       _readFirstRecordMonth();
 

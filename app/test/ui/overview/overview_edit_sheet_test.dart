@@ -9,6 +9,7 @@ import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
+import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../support/shell_sheet_harness.dart';
@@ -25,38 +26,16 @@ const _hideDragSteps = 10;
 
 const _dragStepDistance = 12.0;
 
-const _seededKinds = [
-  OverviewWidgetKind.today,
-  OverviewWidgetKind.thisMonth,
-  OverviewWidgetKind.recentEntries,
-  OverviewWidgetKind.topCategories,
-  OverviewWidgetKind.cardStatement,
-  OverviewWidgetKind.comingUp,
-  OverviewWidgetKind.accountBalances,
-  OverviewWidgetKind.budgetWatch,
-  OverviewWidgetKind.insights,
-  OverviewWidgetKind.spendingOverTime,
-  OverviewWidgetKind.savingsPocket,
-  OverviewWidgetKind.weekSoFar,
-];
+final _seededKinds = overviewCardKinds;
 
 final _hiddenHint = find.byType(OverviewEditHiddenHint);
 
-const _hiddenKind = OverviewWidgetKind.weekSoFar;
+final _hiddenKind = overviewCardKinds.last;
 
-const _swappedKinds = [
-  OverviewWidgetKind.thisMonth,
-  OverviewWidgetKind.today,
-  OverviewWidgetKind.recentEntries,
-  OverviewWidgetKind.topCategories,
-  OverviewWidgetKind.cardStatement,
-  OverviewWidgetKind.comingUp,
-  OverviewWidgetKind.accountBalances,
-  OverviewWidgetKind.budgetWatch,
-  OverviewWidgetKind.insights,
-  OverviewWidgetKind.spendingOverTime,
-  OverviewWidgetKind.savingsPocket,
-  OverviewWidgetKind.weekSoFar,
+final _swappedKinds = [
+  overviewCardKinds[1],
+  overviewCardKinds[0],
+  ...overviewCardKinds.skip(2),
 ];
 
 void main() {
@@ -121,6 +100,7 @@ Future<ProviderContainer> _pumpOverview(WidgetTester tester) async {
         onBudgetsSelected: _ignore,
         onTrendsSelected: _ignore,
         onPlansSelected: () {},
+        onAddPlanSelected: () {},
         onBudgetSelected: _ignoreBudget,
       ),
     },

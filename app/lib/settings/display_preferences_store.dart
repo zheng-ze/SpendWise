@@ -16,6 +16,7 @@ class DisplayPreferencesStore {
   static const chartColoursKey = 'display.v1.chartColours';
   static const savingsPocketKey = 'display.v1.savingsPocket';
   static const accountBalancesKey = 'display.v1.accountBalances';
+  static const safeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
 
   // MARK: - Loading
 
@@ -31,6 +32,9 @@ class DisplayPreferencesStore {
       chartColours: ChartColours.decode(prefs.getString(chartColoursKey)),
       savingsPocketID: prefs.getString(savingsPocketKey),
       accountBalanceIDs: _decodeChosenIDs(prefs.get(accountBalancesKey)),
+      safeToSpendAccountIDs: _decodeChosenIDs(
+        prefs.get(safeToSpendAccountsKey),
+      ),
     );
   }
 
@@ -51,16 +55,23 @@ class DisplayPreferencesStore {
     } else {
       await prefs.setString(savingsPocketKey, pocketID);
     }
-    final chosenIDs = preferences.accountBalanceIDs.ids;
-    if (chosenIDs.isEmpty) {
-      await prefs.remove(accountBalancesKey);
-    } else {
-      final sortedIDs = chosenIDs.toList()..sort();
-      await prefs.setString(accountBalancesKey, sortedIDs.join(','));
-    }
+    await _saveChosenIDs(accountBalancesKey, preferences.accountBalanceIDs);
+    await _saveChosenIDs(
+      safeToSpendAccountsKey,
+      preferences.safeToSpendAccountIDs,
+    );
   }
 
   // MARK: - Helpers
+
+  Future<void> _saveChosenIDs(String key, ChosenSourceIDs chosen) async {
+    if (chosen.ids.isEmpty) {
+      await prefs.remove(key);
+      return;
+    }
+    final sortedIDs = chosen.ids.toList()..sort();
+    await prefs.setString(key, sortedIDs.join(','));
+  }
 
   // get() instead of getString(): a wrong-typed value must not throw.
   static ChosenSourceIDs _decodeChosenIDs(Object? raw) {

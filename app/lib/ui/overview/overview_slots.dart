@@ -7,8 +7,11 @@ import 'package:spendwise/ui/overview/overview_card_statement_section.dart';
 import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_section.dart';
+import 'package:spendwise/ui/overview/overview_pace_section.dart';
 import 'package:spendwise/ui/overview/overview_recent_section.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_section.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_section.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_section.dart';
 import 'package:spendwise/ui/overview/overview_this_month_section.dart';
 import 'package:spendwise/ui/overview/overview_today_section.dart';
@@ -121,6 +124,33 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     build: (viewState, viewModel) => SavingsPocketTray(
       pocket: viewState.savingsPocket,
       onChoose: viewModel.requestPocketPicker,
+    ),
+  ),
+  OverviewWidgetKind.safeToSpend => OverviewCard(
+    title: overviewSafeToSpendTitle,
+    subtitle: overviewSafeToSpendSubtitle,
+    build: (viewState, viewModel) => OverviewSafeToSpendTray(
+      state: viewState.safeToSpend,
+      onChooseAccounts: viewModel.requestSafeToSpendPicker,
+      onChangeAccounts: viewModel.requestSafeToSpendPicker,
+      onViewComingUp: viewModel.requestPlans,
+    ),
+  ),
+  OverviewWidgetKind.paceVsUsual => OverviewCard(
+    title: overviewPaceTitle,
+    subtitle: overviewPaceSubtitle,
+    build: (viewState, viewModel) => PaceVsUsualTray(
+      pace: viewState.paceVsUsual,
+      failed: viewState.paceVsUsualFailed,
+      viewModel: viewModel,
+    ),
+  ),
+  OverviewWidgetKind.subscriptions => OverviewCard(
+    title: overviewSubscriptionsTitle,
+    subtitle: overviewSubscriptionsSubtitle,
+    build: (viewState, viewModel) => SubscriptionsTray(
+      subscriptions: viewState.subscriptions,
+      viewModel: viewModel,
     ),
   ),
 };

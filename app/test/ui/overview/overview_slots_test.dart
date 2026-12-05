@@ -48,6 +48,18 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   void setSavingsPocket(String id) {}
 
   @override
+  void requestPlans() {}
+
+  @override
+  void requestAddPlan() {}
+
+  @override
+  void requestSafeToSpendPicker() {}
+
+  @override
+  void setSafeToSpendAccounts(Set<String> ids) {}
+
+  @override
   void setChosenAccounts(Set<String> ids) {}
 
   @override
@@ -100,6 +112,9 @@ void main() {
     OverviewWidgetKind.spendingOverTime,
     OverviewWidgetKind.savingsPocket,
     OverviewWidgetKind.weekSoFar,
+    OverviewWidgetKind.safeToSpend,
+    OverviewWidgetKind.paceVsUsual,
+    OverviewWidgetKind.subscriptions,
   ];
   const cardKinds = [
     OverviewWidgetKind.today,
@@ -114,10 +129,31 @@ void main() {
     OverviewWidgetKind.budgetWatch,
     OverviewWidgetKind.insights,
     OverviewWidgetKind.weekSoFar,
+    OverviewWidgetKind.safeToSpend,
+    OverviewWidgetKind.paceVsUsual,
+    OverviewWidgetKind.subscriptions,
   ];
 
   test('overviewCardKinds lists the card kinds in declaration order', () {
     expect(overviewCardKinds, cardKinds);
+  });
+
+  test('overviewCardFor subscriptions carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.subscriptions)!;
+    expect(card.title, overviewSubscriptionsTitle);
+    expect(card.subtitle, overviewSubscriptionsSubtitle);
+  });
+
+  test('overviewCardFor paceVsUsual carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.paceVsUsual)!;
+    expect(card.title, overviewPaceTitle);
+    expect(card.subtitle, overviewPaceSubtitle);
+  });
+
+  test('overviewCardFor safeToSpend carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.safeToSpend)!;
+    expect(card.title, overviewSafeToSpendTitle);
+    expect(card.subtitle, overviewSafeToSpendSubtitle);
   });
 
   test('accountBalances comes right after comingUp', () {
@@ -286,7 +322,7 @@ void main() {
       );
     });
 
-    test('the defaults are the eleven card kinds', () {
+    test('the defaults are the fourteen card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
@@ -300,6 +336,17 @@ void main() {
         expect(kinds[10], OverviewWidgetKind.weekSoFar);
       },
     );
+
+    test('subscriptions is last in the defaults, after paceVsUsual', () {
+      final defaults = DisplayPreferences.defaults.overviewWidgets;
+      expect(defaults.last, OverviewWidgetKind.subscriptions);
+      expect(defaults[defaults.length - 2], OverviewWidgetKind.paceVsUsual);
+    });
+
+    test('a stored list without the newer kinds does not gain them', () {
+      const stored = [OverviewWidgetKind.today, OverviewWidgetKind.comingUp];
+      expect(overviewWidgetsOrDefault(stored), stored);
+    });
 
     test('a list with a card kind is returned unchanged', () {
       const stored = [

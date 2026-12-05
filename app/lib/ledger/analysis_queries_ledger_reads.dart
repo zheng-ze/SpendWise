@@ -140,6 +140,30 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<SafeToSpend> _readSafeToSpend({
+    required Set<String> spendableAccountIDs,
+  }) {
+    final identity = 'safe-to-spend|${_scopeIdentity(spendableAccountIDs)}';
+    return _readLedgerOnly<SafeToSpend>(
+      identity,
+      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      () => safeToSpend(
+        ledger: _ledger.state,
+        spendableAccountIDs: spendableAccountIDs,
+        today: _today,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<Subscriptions> _readSubscriptions() {
+    const identity = 'subscriptions';
+    return _readLedgerOnly<Subscriptions>(
+      identity,
+      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      () => subscriptions(ledger: _ledger.state, today: _today),
+    );
+  }
+
   AnalysisQueryResult<DateTime?> _readFirstRecordMonth() {
     const identity = 'first-record-month';
     return _readLedgerOnly<DateTime?>(

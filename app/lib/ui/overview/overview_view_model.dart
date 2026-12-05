@@ -11,6 +11,7 @@ import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/settings/display_preferences.dart'
     show ChosenSourceIDs;
 import 'package:spendwise/settings/display_preferences_providers.dart';
@@ -24,8 +25,11 @@ import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
+import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -113,16 +117,20 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.budgetWatch,
     this.insights,
     this.weekSoFar,
+    this.paceVsUsual,
     this.cardStatements,
     this.topCategories,
     this.spendingOverTime,
     this.savingsPocket,
+    this.safeToSpend,
+    this.subscriptions,
     this.todayFailed = false,
     this.thisMonthFailed = false,
     this.budgetWatchFailed = false,
     this.insightsFailed = false,
     this.insightsSettledEmpty = false,
     this.weekSoFarFailed = false,
+    this.paceVsUsualFailed = false,
     this.topCategoriesFailed = false,
     this.spendingOverTimeFailed = false,
     this.recordedToday = false,
@@ -138,10 +146,13 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final List<BudgetListCard>? budgetWatch;
   final OverviewInsights? insights;
   final OverviewWeekSoFar? weekSoFar;
+  final OverviewPaceVsUsual? paceVsUsual;
   final List<OverviewCardStatementRow>? cardStatements;
   final OverviewTopCategories? topCategories;
   final OverviewSpendingOverTime? spendingOverTime;
   final OverviewSavingsPocket? savingsPocket;
+  final OverviewSafeToSpend? safeToSpend;
+  final OverviewSubscriptions? subscriptions;
 
   final bool todayFailed;
   final bool thisMonthFailed;
@@ -149,6 +160,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final bool insightsFailed;
   final bool insightsSettledEmpty;
   final bool weekSoFarFailed;
+  final bool paceVsUsualFailed;
   final bool topCategoriesFailed;
   final bool spendingOverTimeFailed;
   final bool recordedToday;
@@ -167,16 +179,20 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         budgetWatch: budgetWatch,
         insights: insights,
         weekSoFar: weekSoFar,
+        paceVsUsual: paceVsUsual,
         cardStatements: cardStatements,
         topCategories: topCategories,
         spendingOverTime: spendingOverTime,
         savingsPocket: savingsPocket,
+        safeToSpend: safeToSpend,
+        subscriptions: subscriptions,
         todayFailed: todayFailed,
         thisMonthFailed: thisMonthFailed,
         budgetWatchFailed: budgetWatchFailed,
         insightsFailed: insightsFailed,
         insightsSettledEmpty: insightsSettledEmpty,
         weekSoFarFailed: weekSoFarFailed,
+        paceVsUsualFailed: paceVsUsualFailed,
         topCategoriesFailed: topCategoriesFailed,
         spendingOverTimeFailed: spendingOverTimeFailed,
         recordedToday: recordedToday,
@@ -213,6 +229,16 @@ class OverviewAccountPickerRequested extends OverviewStep {
   final Set<String> chosen;
 }
 
+class OverviewSafeToSpendPickerRequested extends OverviewStep {
+  const OverviewSafeToSpendPickerRequested({
+    required this.choices,
+    required this.chosen,
+  });
+
+  final List<OverviewAccountChoice> choices;
+  final Set<String> chosen;
+}
+
 class OverviewPocketPickerRequested extends OverviewStep {
   const OverviewPocketPickerRequested({required this.groups});
 
@@ -220,6 +246,8 @@ class OverviewPocketPickerRequested extends OverviewStep {
 }
 
 class OverviewPlansRequested extends OverviewStep {}
+
+class OverviewAddPlanRequested extends OverviewStep {}
 
 class OverviewEntryRequested extends OverviewStep {
   OverviewEntryRequested(this.entryId);
@@ -236,6 +264,10 @@ abstract class OverviewViewModel {
   void requestEditOverview();
   void requestAccountPicker();
   void setChosenAccounts(Set<String> ids);
+  void requestPlans();
+  void requestAddPlan();
+  void requestSafeToSpendPicker();
+  void setSafeToSpendAccounts(Set<String> ids);
   void requestPocketPicker();
   void setSavingsPocket(String id);
   void openEntry(String id);
@@ -258,6 +290,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final pocketID = ref.watch(
       displayPreferencesProvider.select((value) => value.savingsPocketID),
+    );
+    final safeToSpendIDs = ref.watch(
+      displayPreferencesProvider.select((value) => value.safeToSpendAccountIDs),
     );
     final currentLedger = ledger;
     final queries = analysisQueries;
@@ -296,6 +331,13 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final weekRead = queries.readWeekSoFar();
     final weekValue = weekRead.value;
     final weekIsCurrent = weekRead.sourceRevision == currentLedger.revision;
+    final paceRead = queries.readMonthPace();
+    final paceValue = paceRead.value;
+    final paceIsCurrent = paceRead.sourceRevision == currentLedger.revision;
+    final subscriptionsRead = queries.readSubscriptions();
+    final subscriptionsValue = subscriptionsRead.value;
+    final subscriptionsAreCurrent =
+        subscriptionsRead.sourceRevision == currentLedger.revision;
     final payableCards = queries.readPayableCards().value;
     final breakdownRead = queries.readCategoryBreakdown(
       period: month.start,
@@ -312,6 +354,11 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final spread = spreadRead.value;
     final spreadIsCurrent = spreadRead.sourceRevision == currentLedger.revision;
+    final safeToSpend = _safeToSpendState(
+      queries,
+      ledgerState,
+      safeToSpendIDs.ids,
+    );
     return OverviewViewState(
       day: day,
       today: todayIsCurrent ? today.value : null,
@@ -319,6 +366,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       thisMonth: thisMonth,
       accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs.ids),
       savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
+      safeToSpend: safeToSpend,
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
       budgetWatchFailed: budgets.state == AnalysisQueryState.failed,
@@ -331,6 +379,10 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
           ? overviewWeekSoFar(weekValue)
           : null,
       weekSoFarFailed: weekRead.state == AnalysisQueryState.failed,
+      paceVsUsual: paceIsCurrent && paceValue != null
+          ? overviewPaceVsUsual(paceValue)
+          : null,
+      paceVsUsualFailed: paceRead.state == AnalysisQueryState.failed,
       topCategories: breakdownIsCurrent && breakdown != null
           ? overviewTopCategories(breakdown, ledgerState, month.start)
           : null,
@@ -339,6 +391,9 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
           ? overviewSpendingOverTime(spread)
           : null,
       spendingOverTimeFailed: spreadRead.state == AnalysisQueryState.failed,
+      subscriptions: subscriptionsAreCurrent && subscriptionsValue != null
+          ? overviewSubscriptions(subscriptionsValue, ledgerState)
+          : null,
       cardStatements: payableCards == null
           ? null
           : overviewCardStatements(payableCards),
@@ -386,6 +441,28 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   }
 
   @override
+  void requestPlans() => emitStep(OverviewPlansRequested());
+
+  @override
+  void requestAddPlan() => emitStep(OverviewAddPlanRequested());
+
+  @override
+  void requestSafeToSpendPicker() {
+    final choices = overviewSpendableChoices(ledger.state);
+    final chosen = ref.read(displayPreferencesProvider).safeToSpendAccountIDs;
+    emitStep(
+      OverviewSafeToSpendPickerRequested(choices: choices, chosen: chosen.ids),
+    );
+  }
+
+  @override
+  void setSafeToSpendAccounts(Set<String> ids) {
+    final current = ref.read(displayPreferencesProvider);
+    final next = current.copyWith(safeToSpendAccountIDs: ChosenSourceIDs(ids));
+    ref.read(displayPreferencesProvider.notifier).replace(next);
+  }
+
+  @override
   void requestPocketPicker() {
     emitStep(
       OverviewPocketPickerRequested(groups: overviewPocketGroups(ledger.state)),
@@ -426,7 +503,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   void runNoticeAction(OverviewNoticeAction action) {
     switch (action) {
       case OverviewNoticeAction.reviewPlans:
-        emitStep(OverviewPlansRequested());
+        requestPlans();
       case OverviewNoticeAction.dismissPlans:
         _dismissBlockedPlans();
     }
@@ -453,6 +530,18 @@ OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
     amount: row.amount,
     amountKind: row.amountKind,
   );
+}
+
+OverviewSafeToSpend? _safeToSpendState(
+  AnalysisQueries queries,
+  LedgerState ledgerState,
+  Set<String> chosenIDs,
+) {
+  final spendableIDs = spendableAccountIDsIn(ledgerState, chosenIDs);
+  if (spendableIDs.isEmpty) return const OverviewSafeToSpendChoose();
+  final read = queries.readSafeToSpend(spendableAccountIDs: spendableIDs);
+  final value = read.value;
+  return value == null ? null : overviewSafeToSpend(value);
 }
 
 bool _isSettledEmpty(MatchedDayInsights? settled, bool failed) =>
