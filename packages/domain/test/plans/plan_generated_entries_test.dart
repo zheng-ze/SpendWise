@@ -69,6 +69,13 @@ Set<String> _found(LedgerState ledger, {DateRange? window, DateTime? today}) =>
 String _idOn(DateTime date, {String planID = _planID}) =>
     OccurrenceID.make(planID, date);
 
+Entry _postedOn(LedgerState ledger, DateTime date) {
+  final id = _idOn(date);
+  final posted = ledger.entries[id];
+  if (posted == null) fail('no posted entry with id $id');
+  return posted;
+}
+
 void main() {
   test('resolved plan entries are found and a manual look-alike is not', () {
     final ledger = _ledger();
@@ -105,7 +112,7 @@ void main() {
     final ledger = _ledger();
     ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
     ledger.resolvePlans(_today);
-    final posted = ledger.entries[_idOn(DateTime.utc(2026, 2, 15))]!;
+    final posted = _postedOn(ledger, DateTime.utc(2026, 2, 15));
     ledger.updateEntry(
       Entry(
         id: posted.id,
@@ -171,7 +178,7 @@ void main() {
     ledger.updatePlan(
       _plan(anchor: DateTime.utc(2026, 3, 27), lastResolvedDate: _today),
     );
-    final posted = ledger.entries[_idOn(_today)]!;
+    final posted = _postedOn(ledger, _today);
     ledger.updateEntry(
       Entry(
         id: posted.id,
