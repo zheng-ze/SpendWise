@@ -234,7 +234,7 @@ BudgetAllowance? _allowance(
 ) {
   final day = startOfDayUtc(today);
   if (day.year != month.year || day.month != month.month) return null;
-  if (spent >= limit) return const OverBudget();
+  if (spent > limit) return const OverBudget();
   final daysAfterToday = daysInMonth(day) - day.day;
   if (daysAfterToday <= 0) return null;
   final perDay = ((limit - spent) / Decimal.fromInt(daysAfterToday)).toDecimal(

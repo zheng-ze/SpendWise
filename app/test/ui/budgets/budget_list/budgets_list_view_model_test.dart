@@ -286,10 +286,10 @@ void main() {
     },
   );
 
-  test('summary allowance is Over budget when spend reaches the cap', () async {
+  test('summary allowance is Over budget when spend passes the cap', () async {
     final parent = budget(categoryID: food.id, id: 'b1');
     final entry = Entry(
-      amount: dec('-100'),
+      amount: dec('-101'),
       name: 'Feast',
       sourceID: account.id,
       categoryID: food.id,

@@ -384,11 +384,11 @@ synchronous turn.
   is null, a `DailyAllowance` or `OverBudget`. The basis is the row's whole-month spend through its
   own limit (the cap for All spending), including entries dated after today. The allowance is null
   when All spending has no cap, when today is not in the selected month, and on the final day of the
-  month when spend is below the limit. Otherwise, once spend reaches the limit the allowance is
-  `OverBudget`, which includes the final day. Below the limit, `DailyAllowance.perDay` is the limit
-  minus spend divided by the number of calendar days after today, at a scale of 12 digits. No amount
-  is floored at zero, because a spend at or above the limit yields `OverBudget` and never a zero
-  amount.
+  month when spend is at or below the limit. Otherwise, once spend passes the limit the allowance is
+  `OverBudget`, which includes the final day. Spend exactly at the limit is still within budget:
+  `DailyAllowance.perDay` is the limit minus spend divided by the number of calendar days after
+  today, at a scale of 12 digits, so it is zero. No amount is floored at zero, because a spend past
+  the limit yields `OverBudget` and never a negative amount.
 - **Ranking.** Category budgets sort by exact spend/limit descending, compared by cross
   multiplication rather than a rounded ratio. Ties break by trimmed, lowercased category name, then by
   normalized budget id.

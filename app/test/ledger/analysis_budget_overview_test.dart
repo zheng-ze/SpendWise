@@ -347,13 +347,20 @@ void main() {
       expect(value.round(scale: 2), dec('10.00'));
     });
 
-    test('spend at or past the cap is Over budget', () {
-      final atCap = allowance(today: _october3, spent: '1200');
+    test('spend past the cap is Over budget', () {
       final pastCap = allowance(today: _october3, spent: '1300');
 
-      expect(atCap, const OverBudget());
       expect(pastCap, const OverBudget());
     });
+
+    test(
+      'spend exactly at the cap is within budget with nothing left a day',
+      () {
+        final atCap = allowance(today: _october3, spent: '1200');
+
+        expect(atCap, DailyAllowance(dec('0')));
+      },
+    );
 
     test('a December date counts the days to year end', () {
       final value = perDay(
@@ -412,8 +419,8 @@ void main() {
       expect(byName['Transport'], DailyAllowance(dec('20')));
     });
 
-    test('spend equal to the limit is Over budget', () {
-      expect(foodAllowance('100', '100'), const OverBudget());
+    test('spend equal to the limit is within budget', () {
+      expect(foodAllowance('100', '100'), DailyAllowance(dec('0')));
     });
 
     test('spend above the limit is Over budget', () {
@@ -421,7 +428,11 @@ void main() {
     });
 
     test('Over budget holds on the final day', () {
-      expect(foodAllowance('100', '100', today: october31), const OverBudget());
+      expect(foodAllowance('100', '101', today: october31), const OverBudget());
+    });
+
+    test('spend equal to the limit on the final day has no allowance', () {
+      expect(foodAllowance('100', '100', today: october31), isNull);
     });
 
     test('the final day under the limit has no allowance', () {
@@ -463,7 +474,7 @@ void main() {
         [budget(null, '1200')],
         items: [spend(null, '167.40')],
       );
-      final over = overview([budget(null, '100')], items: [spend(null, '100')]);
+      final over = overview([budget(null, '100')], items: [spend(null, '101')]);
       final uncapped = overview([]);
 
       expect(capped.allSpending.allowance, isA<DailyAllowance>());
