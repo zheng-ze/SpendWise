@@ -97,6 +97,21 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<FixedVsFlexible> _readFixedVsFlexible({
+    required DateTime endMonth,
+  }) {
+    final anchor = monthWindow(endMonth).start;
+    return _readMixed<FixedVsFlexible>(
+      'fixed-vs-flexible|${anchor.toIso8601String()}',
+      () => fixedVsFlexible(
+        items: _cache.items,
+        state: _ledger.state,
+        endMonth: anchor,
+        today: _today,
+      ),
+    );
+  }
+
   AnalysisQueryResult<YearSpread> _readYearSpread({
     required int endYear,
     required CategoryKind kind,

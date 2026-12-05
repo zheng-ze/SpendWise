@@ -13,6 +13,7 @@ import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
@@ -182,6 +183,10 @@ class AnalysisQueries extends ChangeNotifier {
   AnalysisQueryResult<SavingsRate> readSavingsRate({
     required DateTime endMonth,
   }) => _readSavingsRate(endMonth: endMonth);
+
+  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
+    required DateTime endMonth,
+  }) => _readFixedVsFlexible(endMonth: endMonth);
 
   AnalysisQueryResult<YearSpread> readYearSpread({
     required int endYear,
