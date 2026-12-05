@@ -70,6 +70,16 @@ void main() {
     expect(window.start, DateTime.utc(2026, 10, 3));
   });
 
+  test('planGeneratedEntryIDs is nameable through the barrel alone', () {
+    final Set<String> ids = planGeneratedEntryIDs(
+      ledger: LedgerState(),
+      window: DateRange(DateTime.utc(2026, 4), DateTime.utc(2026, 5)),
+      today: DateTime.utc(2026, 4, 15),
+    );
+
+    expect(ids, isEmpty);
+  });
+
   test('replay is nameable through the barrel alone', () {
     final LedgerState state = LedgerState.replaying([
       UpsertAccount(

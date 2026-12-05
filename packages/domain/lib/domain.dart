@@ -35,6 +35,7 @@ export 'src/lifecycle_state.dart';
 export 'src/plans/blocked_plan.dart';
 export 'src/plans/occurrence_id.dart';
 export 'src/plans/plan_failure.dart';
+export 'src/plans/plan_generated_entries.dart';
 export 'src/plans/plan_resolution.dart';
 export 'src/plans/plan_scheduling.dart';
 export 'src/plans/recurring_plan.dart';
