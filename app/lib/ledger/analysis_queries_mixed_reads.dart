@@ -82,6 +82,21 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<SavingsRate> _readSavingsRate({
+    required DateTime endMonth,
+  }) {
+    final anchor = monthWindow(endMonth).start;
+    return _readMixed<SavingsRate>(
+      'savings-rate|${anchor.toIso8601String()}',
+      () => savingsRate(
+        items: _cache.items,
+        endMonth: anchor,
+        firstRecordMonth: firstRecordMonth(_ledger.state),
+        today: _today,
+      ),
+    );
+  }
+
   AnalysisQueryResult<YearSpread> _readYearSpread({
     required int endYear,
     required CategoryKind kind,

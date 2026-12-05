@@ -20,6 +20,7 @@ import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
+import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
@@ -177,6 +178,10 @@ class AnalysisQueries extends ChangeNotifier {
     required DateTime endMonth,
     required CategoryKind kind,
   }) => _readMonthSpread(endMonth: endMonth, kind: kind);
+
+  AnalysisQueryResult<SavingsRate> readSavingsRate({
+    required DateTime endMonth,
+  }) => _readSavingsRate(endMonth: endMonth);
 
   AnalysisQueryResult<YearSpread> readYearSpread({
     required int endYear,
