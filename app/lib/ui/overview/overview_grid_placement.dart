@@ -33,10 +33,7 @@ int overviewColumnCount({
   return desired;
 }
 
-int overviewColumnSpan(OverviewWidgetKind kind) => switch (kind) {
-  OverviewWidgetKind.paceVsUsual => overviewWideCardSpan,
-  _ => overviewCardSpan,
-};
+int overviewColumnSpan(OverviewWidgetKind kind) => overviewCardSpan;
 
 ({int column, double top}) placeOverviewCard({
   required List<double> columnBottoms,

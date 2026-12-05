@@ -238,8 +238,6 @@ const overviewSafeToSpendNoteNoSalary = '; savings pockets stay out.';
 
 // MARK: - Pace vs usual
 
-const overviewWideCardSpan = 2;
-
 const overviewPaceMinimumTop = 1.0;
 
 const overviewPaceTitle = 'Pace vs usual';

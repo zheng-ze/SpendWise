@@ -19,9 +19,8 @@ width that selects the desktop threshold is `MediaQuery.sizeOf(context).width`, 
 the whole window, not the width of the content pane. `overviewColumnCount` in
 `overview_grid_placement.dart` is the pure rule that combines these inputs.
 
-Every card spans one column except Pace vs usual. `overviewColumnSpan` returns `overviewWideCardSpan`
-(2) for `paceVsUsual` and `overviewCardSpan` (1) for every other kind. Placement clamps a span to the
-column count, so Pace vs usual takes one column on phone and while a sheet covers the shell. Cards keep
+Every card spans one column. `overviewColumnSpan` returns `overviewCardSpan` (1) for every kind.
+Placement clamps a span to the column count. Cards keep
 their natural height and are taken in stored order. `placeOverviewCard` puts each card at the top of
 the shortest column, leftmost on a tie, so no empty space is left above a card. With one column every
 card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
@@ -120,7 +119,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `overviewWidgets`, collects the present slots and reads the window width from `MediaQuery`. It
   returns a `LayoutBuilder` whose private `_OverviewSlotWaterfall` renders one `OverviewWaterfall` on
   every layout. Each slot is an `OverviewWaterfallSlot` keyed `ValueKey(kind)` with span
-  `overviewColumnSpan(kind)`, which is 2 for `paceVsUsual` and 1 for every other kind.
+  `overviewColumnSpan(kind)`, which is 1 for every kind.
 - `app/lib/ui/overview/overview_waterfall_layout.dart` - `OverviewWaterfall`, `OverviewWaterfallSlot`
   and `RenderOverviewWaterfall`. The render box lays each child out at the width of one column with an
   unbounded height, asks `OverviewWaterfallColumns` for the column and top from the real heights, and
@@ -638,8 +637,6 @@ an existing session (`new_entry_presenter.dart`).
   same holds for `safeToSpend`, `paceVsUsual` and `subscriptions`.
 - The Safe to spend chosen set is separate from the Account balances set and from every other synced
   data. Saving an empty set removes its key, and a stored ID for a binned account survives a save.
-- Pace vs usual spans two columns only where the grid has at least two. Tests prove the span rule, not
-  the geometry.
 - `insightsSettledEmpty` is the one exception to the current-revision gate. `OverviewNotifier.build`
   computes it from the raw `readMatchedDayInsights()` value, current or stale: it is true when that
   value is available with no changes, and `_readMixed` keeps the previous value while a refresh is
@@ -770,7 +767,7 @@ an existing session (`new_entry_presenter.dart`).
   (`app/test/ui/overview/overview_view_model_test.dart`).
 - The column count follows the layout mode, the shell presentation, the window width and the 220 dp
   column floor. Waterfall placement picks the shortest column or the least wasteful column pair
-  for each card. Every kind except `paceVsUsual` has a span of one and `paceVsUsual` has two (`overviewColumnSpan`), and the rule for a span of two
+  for each card. Every kind has a span of one (`overviewColumnSpan`), and the rule for a span of two
   is tested on the pure placement function and `OverviewWaterfallColumns`
   (`app/test/ui/overview/overview_grid_placement_test.dart`).
 - Overview renders its slots in stored order and uses three columns on open and on desktop at 1250 dp
