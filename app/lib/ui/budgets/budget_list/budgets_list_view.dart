@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/budgets/budget_list/budget_card.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_forecast_legend.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_status_line.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
@@ -202,29 +205,49 @@ class _AllSpendingSection extends StatelessWidget {
       color: summary.overLimit ? colors.expense : colors.text,
     );
     final captionStyle = Theme.of(context).textTheme.bodySmall;
+    final fillColor = summary.overLimit ? colors.expense : colors.action;
+    final progress = summary.progress;
+    final bar = progress == null
+        ? LinearProgressIndicator(
+            minHeight: _summaryBarHeight,
+            borderRadius: BorderRadius.circular(_summaryBarRadius),
+            color: fillColor,
+            backgroundColor: colors.tint,
+          )
+        : BudgetForecastTrack(
+            progress: progress,
+            fillColor: fillColor,
+            backgroundColor: colors.tint,
+            height: _summaryBarHeight,
+            radius: _summaryBarRadius,
+            line: summary.forecast?.line,
+          );
+    final spentRow = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text('Spent so far', style: captionStyle),
+        Text(summary.spent, style: context.text.small),
+      ],
+    );
+    final hasStatusLine = summary.forecast != null || summary.allowance != null;
+    final statusLine = BudgetStatusLine(
+      forecast: summary.forecast,
+      allowance: summary.allowance,
+    );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(summary.remaining, style: amountStyle),
         Text(summary.caption, style: captionStyle),
         const SizedBox(height: _summaryGap),
-        LinearProgressIndicator(
-          value: summary.progress,
-          minHeight: _summaryBarHeight,
-          borderRadius: BorderRadius.circular(_summaryBarRadius),
-          color: summary.overLimit ? colors.expense : colors.action,
-          backgroundColor: colors.tint,
-        ),
+        bar,
         const SizedBox(height: _summaryGap),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Spent so far', style: captionStyle),
-            Text(summary.spent, style: context.text.small),
-          ],
-        ),
-        if (summary.allowance != null)
-          Text(summary.allowance!, style: captionStyle),
+        spentRow,
+        if (summary.showsForecastLegend) ...[
+          const SizedBox(height: _summaryGap),
+          const BudgetForecastLegend(),
+        ],
+        if (hasStatusLine) ...[const SizedBox(height: _summaryGap), statusLine],
       ],
     );
     final id = summary.budgetID;
@@ -273,6 +296,8 @@ class _CategoryBudgetsSection extends StatelessWidget {
         status: row.status,
         progress: row.progress,
         overLimit: row.overLimit,
+        allowance: row.allowance,
+        forecast: row.forecast,
         onTap: () => viewModel.requestBudgetDetail(row.id),
       );
       final tray = Tray(

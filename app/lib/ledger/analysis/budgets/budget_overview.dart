@@ -11,6 +11,34 @@ const _divisionScale = 12;
 // MARK: - Results
 
 @immutable
+sealed class BudgetAllowance {
+  const BudgetAllowance();
+}
+
+final class DailyAllowance extends BudgetAllowance {
+  const DailyAllowance(this.perDay);
+
+  final Decimal perDay;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DailyAllowance && other.perDay == perDay;
+
+  @override
+  int get hashCode => perDay.hashCode;
+}
+
+final class OverBudget extends BudgetAllowance {
+  const OverBudget();
+
+  @override
+  bool operator ==(Object other) => other is OverBudget;
+
+  @override
+  int get hashCode => (OverBudget).hashCode;
+}
+
+@immutable
 class CategoryBudgetRow {
   const CategoryBudgetRow({
     required this.budgetID,
@@ -19,6 +47,7 @@ class CategoryBudgetRow {
     required this.parentName,
     required this.limit,
     required this.spend,
+    required this.allowance,
   });
 
   final String budgetID;
@@ -33,6 +62,8 @@ class CategoryBudgetRow {
 
   final Decimal spend;
 
+  final BudgetAllowance? allowance;
+
   Decimal get remaining => limit - spend;
 
   Decimal get utilizationRatio =>
@@ -46,12 +77,20 @@ class CategoryBudgetRow {
         other.name == name &&
         other.parentName == parentName &&
         other.limit == limit &&
-        other.spend == spend;
+        other.spend == spend &&
+        other.allowance == allowance;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(budgetID, categoryID, name, parentName, limit, spend);
+  int get hashCode => Object.hash(
+    budgetID,
+    categoryID,
+    name,
+    parentName,
+    limit,
+    spend,
+    allowance,
+  );
 }
 
 @immutable
@@ -60,7 +99,7 @@ class AllSpending {
     required this.cap,
     required this.capBudgetID,
     required this.spent,
-    required this.dailyAllowance,
+    required this.allowance,
   });
 
   final Decimal? cap;
@@ -69,7 +108,7 @@ class AllSpending {
 
   final Decimal spent;
 
-  final Decimal? dailyAllowance;
+  final BudgetAllowance? allowance;
 
   Decimal? get remaining {
     final limit = cap;
@@ -82,11 +121,11 @@ class AllSpending {
         other.cap == cap &&
         other.capBudgetID == capBudgetID &&
         other.spent == spent &&
-        other.dailyAllowance == dailyAllowance;
+        other.allowance == allowance;
   }
 
   @override
-  int get hashCode => Object.hash(cap, capBudgetID, spent, dailyAllowance);
+  int get hashCode => Object.hash(cap, capBudgetID, spent, allowance);
 }
 
 @immutable
@@ -131,7 +170,8 @@ BudgetsOverview budgetsOverview({
   final unscoped = budgets.where((b) => b.categoryID == null).firstOrNull;
   final scoped = budgets.where((b) => b.categoryID != null).toList();
   final rows = [
-    for (final b in scoped) _row(b, b.categoryID ?? '', month, items, state),
+    for (final b in scoped)
+      _row(b, b.categoryID ?? '', month, items, state, today),
   ]..sort(_compareUtilization);
   final cap = unscoped == null
       ? derivedAllSpendingCap(scoped, state)
@@ -141,7 +181,7 @@ BudgetsOverview budgetsOverview({
     cap: cap,
     capBudgetID: unscoped?.id,
     spent: spent,
-    dailyAllowance: _dailyAllowance(cap, spent, month, today),
+    allowance: cap == null ? null : _allowance(cap, spent, month, today),
   );
 
   return BudgetsOverview(
@@ -157,19 +197,22 @@ CategoryBudgetRow _row(
   YearMonth month,
   List<AnalysisItem> items,
   LedgerState state,
+  DateTime today,
 ) {
   final category = state.categories[categoryID];
   if (category == null) {
     throw StateError('Budget ${budget.id} names a missing category.');
   }
   final parentID = category.parentID;
+  final spend = budgetSpend(budget, month, items, state);
   return CategoryBudgetRow(
     budgetID: budget.id,
     categoryID: categoryID,
     name: category.name,
     parentName: parentID == null ? null : state.categories[parentID]?.name,
     limit: budget.limit,
-    spend: budgetSpend(budget, month, items, state),
+    spend: spend,
+    allowance: _allowance(budget.limit, spend, month, today),
   );
 }
 
@@ -183,20 +226,19 @@ int _compareUtilization(CategoryBudgetRow a, CategoryBudgetRow b) {
   return normalizedID(a.budgetID).compareTo(normalizedID(b.budgetID));
 }
 
-Decimal? _dailyAllowance(
-  Decimal? cap,
+BudgetAllowance? _allowance(
+  Decimal limit,
   Decimal spent,
   YearMonth month,
   DateTime today,
 ) {
-  if (cap == null) return null;
   final day = startOfDayUtc(today);
   if (day.year != month.year || day.month != month.month) return null;
+  if (spent >= limit) return const OverBudget();
   final daysAfterToday = daysInMonth(day) - day.day;
   if (daysAfterToday <= 0) return null;
-  final remaining = cap - spent;
-  final allowance = remaining > Decimal.zero ? remaining : Decimal.zero;
-  return (allowance / Decimal.fromInt(daysAfterToday)).toDecimal(
+  final perDay = ((limit - spent) / Decimal.fromInt(daysAfterToday)).toDecimal(
     scaleOnInfinitePrecision: _divisionScale,
   );
+  return DailyAllowance(perDay);
 }

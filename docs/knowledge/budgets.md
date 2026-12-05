@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-11-25
+Last reconciled: 2026-12-05
 
 ## Feature overview
 
@@ -19,7 +19,17 @@ indirectly, via the spend math the app layer runs against analysis.
   `budget_category_picker.dart`, `budget_scope_options.dart`, card, and `budgets_flow.dart`.
 - `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`:
   the one formatter from category budget rows to row strings (name, amounts, status, progress, over
-  limit), used by the list view model and by Overview's Budget watch.
+  limit), the allowance note (`budgetAllowanceNote`) and the forecast chip and line
+  (`budgetRowForecast`), used by the list view model and by Overview's Budget watch. A
+  `BudgetForecastCopy` argument selects one of two wordings, `budgets` for the list and `budgetWatch`
+  for Budget watch.
+- `app/lib/ui/budgets/budget_list/budget_allowance_text.dart` - `BudgetAllowanceText`, the allowance
+  or Over budget text, drawn in the expense colour when the row is over budget.
+- `app/lib/ui/budgets/budget_list/budget_forecast_track.dart` - `BudgetForecastTrack`, the progress
+  fill with the forecast line overlaid at the projected position, and `BudgetForecastChip`, the chip
+  holding On pace or the Over by text.
+- `app/lib/ui/budgets/budget_list/budget_forecast_legend.dart` - `BudgetForecastLegend`, the legend
+  that explains the fill and the forecast line.
 - `app/lib/ui/budgets/budget_list/budget_selection.dart` - `selectedBudgetProvider`,
   `pendingBudgetSelectionProvider` and `requestBudgetSelection`, the handoff that opens a budget from
   outside Budgets.
@@ -46,7 +56,8 @@ indirectly, via the spend math the app layer runs against analysis.
 - `app/lib/ui/budgets/budget_detail/budget_counted_entry_list.dart` - the day-grouped list of
   counted entries and its expense day totals.
 - `app/lib/ledger/analysis/budgets/budget_overview.dart` - pure `budgetsOverview` projection (All
-  spending cap, daily pace, ranked category budgets).
+  spending cap, ranked category budgets, and a per-row `BudgetAllowance`: `DailyAllowance` or
+  `OverBudget`).
 - `app/lib/ledger/analysis/budgets/budget_forecast.dart` - pure `budgetForecasts` projection (month-end
   forecast per budget, the All spending representation and the over-pace count).
 - `app/lib/ledger/analysis/budgets/budget_detail.dart` - pure `budgetDetail` projection with twelve
@@ -65,7 +76,7 @@ and `AnalysisItem`s.
 `readBudgetDetail(budgetID:, displayedYear:, selectedMonth:)` supplies the detail projection. Both are
 memoised mixed reads (see [ledger-runtime.md](ledger-runtime.md)). `readBudgetForecasts()` supplies the
 forecast at today, also as a memoised mixed read (see Forecast below). The list view model consumes
-`readBudgets`. `BudgetDetailNotifier` (`budget_detail_view_model.dart`) consumes `readBudgetDetail`
+`readBudgets` and `readBudgetForecasts`. `BudgetDetailNotifier` (`budget_detail_view_model.dart`) consumes `readBudgetDetail`
 and computes the counted entries itself from the live ledger.
 
 `MoneyFlow` hosts `BudgetsFlow` in the Money Budgets segment (`app/lib/ui/money/money_flow.dart`).
@@ -369,9 +380,15 @@ synchronous turn.
   the sum of the limits of configured category budgets whose parent category has no configured
   budget. With neither, the cap is null.
 - **Spent so far.** All expense items in the month, regardless of any budget scope.
-- **Daily pace.** Remaining allowance (cap minus spent, floored at zero) divided by the number of
-  calendar days after today, at a scale of 12 digits. It is null when there is no cap, when today is
-  not in the selected month, or when no days remain after today.
+- **Allowance.** Each category budget row and the All spending cap carry a `BudgetAllowance`, which
+  is null, a `DailyAllowance` or `OverBudget`. The basis is the row's whole-month spend through its
+  own limit (the cap for All spending), including entries dated after today. The allowance is null
+  when All spending has no cap, when today is not in the selected month, and on the final day of the
+  month when spend is below the limit. Otherwise, once spend reaches the limit the allowance is
+  `OverBudget`, which includes the final day. Below the limit, `DailyAllowance.perDay` is the limit
+  minus spend divided by the number of calendar days after today, at a scale of 12 digits. No amount
+  is floored at zero, because a spend at or above the limit yields `OverBudget` and never a zero
+  amount.
 - **Ranking.** Category budgets sort by exact spend/limit descending, compared by cross
   multiplication rather than a rounded ratio. Ties break by trimmed, lowercased category name, then by
   normalized budget id.
@@ -393,12 +410,16 @@ synchronous turn.
   A complete month with no expense counts as zero. A forecast is produced only when at least 3 months
   are complete (`usualMinimumCompleteMonths`). Below that threshold `allSpending` is null,
   `categoryBudgets` is empty and the over-pace count is 0, while `completeMonthCount` and `hasBaseline`
-  report how many months were complete.
+  report how many months were complete. Rows then show no forecast line or chip, and they keep the
+  allowance, which does not depend on the baseline.
 - **Spent through today.** Spent through today counts expense items dated from the first of the month
   through today. Entries dated after today are excluded, because the projection adds the average for
   the remaining days. The Budgets screen's spend (`budgetsOverview`) counts the whole month, so the two
-  figures differ when the current month holds entries dated after today. Consumers must not show one
-  beside a projection built from the other.
+  figures differ when the current month holds entries dated after today. Budgets rows show whole-month
+  spend in the fill, amounts, status, allowance and Over budget. Only the forecast line and chip come
+  from the projection, which counts spend through today. An entry dated later in the month can
+  therefore put the fill past the line or show Over budget beside On pace. No consumer shows
+  `spentSoFar` as a figure.
 - **Cents.** Each money figure is rounded once, half away from zero, to cents. A projection equal to the
   limit at cents is On pace. A projection that exceeds the limit by less than half a cent is therefore
   On pace, even though its exact value is above the limit. Over by is `projected` minus the limit when
@@ -419,9 +440,19 @@ synchronous turn.
 the `BudgetsOverview` and category card data; the list view model maps category names, spend, limits,
 remaining amounts, and utilization into presentation rows through `budgetListCards`
 (`budget_list_cards.dart`), the same function Overview's Budget watch uses. The summary and category cards therefore
-reflect the same overview projection. A failed query surfaces `AnalysisQueryResult.failure`. `BudgetListError` owns the visible
+reflect the same overview projection. A failed query surfaces `AnalysisQueryResult.failure`, and so does a
+failed forecast read, but only while the displayed month is the current month. `BudgetListError` owns the visible
 retry action, which calls `AnalysisQueries.retry`. (`budgets_list_view.dart`,
 `budgets_list_view_model.dart`, `analysis_queries.dart`)
+
+The list view model also reads `readBudgetForecasts()`, which evaluates at today, and keeps the result
+only when its month equals the displayed month. Any other chosen month therefore has no forecast
+parts. Each category row shows the forecast chip (On pace or Over by, with the wording of the
+`budgets` copy) and the forecast line over its fill, together with its allowance note. The All
+spending tray shows the same line, chip and allowance, and shows the legend ("Fill: spent",
+"Line: month-end forecast") only when its forecast exists. The allowance note replaces the earlier
+"From <date>" text. Overview's Budget watch formats its rows through the same function with the
+`budgetWatch` copy.
 
 The list has an **All spending** tray followed by **Category budgets**, whose category trays are
 ranked by the overview's utilization order. Tapping the All spending tray (when an unscoped budget

@@ -1,4 +1,6 @@
+import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
@@ -10,15 +12,79 @@ typedef BudgetListCard = ({
   String status,
   double progress,
   bool overLimit,
+  BudgetAllowanceNote? allowance,
+  BudgetRowForecast? forecast,
 });
+
+typedef BudgetAllowanceNote = ({String text, bool over});
+
+const _allowanceSuffix = ' a day to stay within budget';
+const _overBudgetText = 'Over budget';
+
+BudgetAllowanceNote? budgetAllowanceNote(BudgetAllowance? allowance) =>
+    switch (allowance) {
+      DailyAllowance(:final perDay) => (
+        text: '${formatMoney(perDay)}$_allowanceSuffix',
+        over: false,
+      ),
+      OverBudget() => (text: _overBudgetText, over: true),
+      null => null,
+    };
+
+enum BudgetForecastCopy { budgets, budgetWatch }
+
+typedef BudgetForecastLine = ({double position, bool over});
+
+typedef BudgetRowForecast = ({
+  String chip,
+  bool chipOver,
+  BudgetForecastLine line,
+});
+
+const _onPaceText = 'On pace';
+const _overByPrefix = 'Over by ';
+const _atThisPaceSuffix = ' at this pace';
+const _forecastDivisionScale = 12;
+const _lineTrackEnd = 1.0;
+
+BudgetRowForecast? budgetRowForecast(
+  BudgetForecast? forecast,
+  BudgetForecastCopy copy,
+) {
+  if (forecast == null) return null;
+  final overBy = forecast.overBy;
+  if (overBy == null) {
+    return (
+      chip: _onPaceText,
+      chipOver: false,
+      line: (position: _linePosition(forecast), over: false),
+    );
+  }
+  final suffix = switch (copy) {
+    BudgetForecastCopy.budgets => _atThisPaceSuffix,
+    BudgetForecastCopy.budgetWatch => '',
+  };
+  return (
+    chip: '$_overByPrefix${formatMoney(overBy)}$suffix',
+    chipOver: true,
+    line: (position: _lineTrackEnd, over: true),
+  );
+}
+
+double _linePosition(BudgetForecast forecast) =>
+    (forecast.projected / forecast.limit)
+        .toDecimal(scaleOnInfinitePrecision: _forecastDivisionScale)
+        .toDouble();
 
 const _percentScale = 100;
 const _percentDigits = 1;
 
 List<BudgetListCard> budgetListCards(
   Iterable<CategoryBudgetRow> rows,
-  LedgerState state,
-) => [
+  LedgerState state, {
+  required BudgetForecasts? forecasts,
+  required BudgetForecastCopy copy,
+}) => [
   for (final row in rows)
     (
       id: row.budgetID,
@@ -32,5 +98,12 @@ List<BudgetListCard> budgetListCards(
           '${(row.utilizationRatio.toDouble() * _percentScale).toStringAsFixed(_percentDigits)}% used',
       progress: row.utilizationRatio.toDouble(),
       overLimit: row.remaining < Decimal.zero,
+      allowance: budgetAllowanceNote(row.allowance),
+      forecast: budgetRowForecast(_forecastFor(forecasts, row.budgetID), copy),
     ),
 ];
+
+BudgetForecast? _forecastFor(BudgetForecasts? forecasts, String budgetID) =>
+    forecasts?.categoryBudgets
+        .where((forecast) => forecast.budgetID == budgetID)
+        .firstOrNull;

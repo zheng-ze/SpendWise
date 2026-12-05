@@ -9,9 +9,12 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 
+import '../../../ledger/analysis_pace_fixture.dart';
+import '../../../support/ledger_fixtures.dart';
 import '../../../ledger/analysis_test_support.dart';
 
 void main() {
@@ -264,10 +267,14 @@ void main() {
         'b2',
         'b1',
       ]);
-      expect(result.overview!.allSpending.dailyAllowance, isNotNull);
+      expect(result.overview!.allSpending.allowance, isNotNull);
       expect(result.cards.first.overLimit, isTrue);
       expect(result.cards.first.progress, 1.6);
-      expect(result.summary.allowance, 'From 4 March: about S\$0.71 a day.');
+      expect(
+        result.summary.allowance,
+        budgetAllowanceNote(result.overview!.allSpending.allowance),
+      );
+      expect(result.summary.allowance?.over, isFalse);
       container.read(budgetsMonthChoiceProvider.notifier).state = DateTime.utc(
         2026,
         4,
@@ -278,6 +285,31 @@ void main() {
       expect(april.summary.allowance, isNull);
     },
   );
+
+  test('summary allowance is Over budget when spend reaches the cap', () async {
+    final parent = budget(categoryID: food.id, id: 'b1');
+    final entry = Entry(
+      amount: dec('-100'),
+      name: 'Feast',
+      sourceID: account.id,
+      categoryID: food.id,
+      date: DateTime.utc(2026, 3, 1),
+    );
+    final state = LedgerState(
+      moneySources: {account.id: MoneySource.account(account)},
+      categories: {food.id: food, hawker.id: hawker},
+      budgets: {parent.id: parent},
+      entries: {entry.id: entry},
+    );
+    final ledger = Ledger(state: state);
+    final container = buildContainer(ledger);
+    await container
+        .read(ledgerSessionProvider)!
+        .analysisCache
+        .refresh(ledger.state, sourceRevision: ledger.revision);
+    final result = await container.read(budgetsListViewModelProvider.future);
+    expect(result.summary.allowance, (text: 'Over budget', over: true));
+  });
 
   test('initial query stays loading until computation completes', () async {
     final pending = Completer<List<AnalysisItem>>();
@@ -349,5 +381,116 @@ void main() {
     final recovered = container.read(budgetsListViewModelProvider).requireValue;
     expect(recovered.error, isNull);
     expect(recovered.overview!.allSpending.cap, dec('200'));
+  });
+
+  Ledger paceLedger({bool withHistory = true}) {
+    final ledger = Ledger();
+    if (withHistory) addPaceHistory(ledger);
+    if (!withHistory) {
+      ledger.addAccount(
+        Account(
+          id: paceAccountID,
+          name: 'Checking',
+          type: AccountType.checking,
+        ),
+      );
+      ledger.addCategory(
+        testCategory(
+          id: paceCategoryIDs[paceDining]!,
+          name: paceDining,
+          kind: CategoryKind.expense,
+        ),
+      );
+    }
+    ledger.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
+    if (!withHistory) return ledger;
+    ledger.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
+    ledger.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
+    return ledger;
+  }
+
+  Future<BudgetsListViewState> paceState(
+    Ledger ledger, {
+    DateTime? month,
+  }) async {
+    final container = ProviderContainer(
+      overrides: [
+        ledgerProvider.overrideWithValue(ledger),
+        analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
+        todayProvider.overrideWithValue(paceToday),
+        budgetsMonthChoiceProvider.overrideWith((ref) => month),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(budgetsListViewModelProvider, (_, _) {});
+    await container
+        .read(ledgerSessionProvider)!
+        .analysisCache
+        .refresh(ledger.state, sourceRevision: ledger.revision);
+    await container.pump();
+    return container.read(budgetsListViewModelProvider).requireValue;
+  }
+
+  BudgetListCard cardNamed(BudgetsListViewState state, String name) =>
+      state.cards.firstWhere((card) => card.name == name);
+
+  test('rows get forecasts matched by budget id', () async {
+    final state = await paceState(paceLedger());
+
+    expect(
+      cardNamed(state, paceDining).forecast?.chip,
+      'Over by S\$98.15 at this pace',
+    );
+    expect(cardNamed(state, paceGroceries).forecast?.chip, 'On pace');
+    expect(
+      cardNamed(state, paceTransport).forecast?.chip,
+      'Over by S\$11.07 at this pace',
+    );
+  });
+
+  test('the summary carries the All spending forecast and legend', () async {
+    final state = await paceState(paceLedger());
+
+    expect(state.summary.forecast?.chip, 'Over by S\$7.30 at this pace');
+    expect(state.summary.showsForecastLegend, isTrue);
+  });
+
+  test('a month other than the current one has no forecast parts', () async {
+    final state = await paceState(paceLedger(), month: DateTime.utc(2026, 9));
+
+    expect(state.forecasts, isNull);
+    expect(state.cards.every((card) => card.forecast == null), isTrue);
+    expect(state.summary.forecast, isNull);
+    expect(state.summary.showsForecastLegend, isFalse);
+  });
+
+  test('without a baseline rows keep the allowance but no forecast', () async {
+    final state = await paceState(paceLedger(withHistory: false));
+
+    final dining = cardNamed(state, paceDining);
+    expect(dining.forecast, isNull);
+    expect(dining.allowance?.over, isFalse);
+    expect(dining.allowance, isNotNull);
+    expect(state.summary.forecast, isNull);
+    expect(state.summary.showsForecastLegend, isFalse);
+  });
+
+  test('Over budget comes from whole-month spend, the chip from the '
+      'projection', () async {
+    final ledger = paceLedger();
+    ledger.addEntry(
+      testEntry(
+        sourceID: paceAccountID,
+        amount: dec('-200'),
+        categoryID: paceCategoryIDs[paceTransport],
+        date: DateTime.utc(2026, 10, 20),
+      ),
+    );
+
+    final state = await paceState(ledger);
+
+    final transport = cardNamed(state, paceTransport);
+    expect(transport.allowance, (text: 'Over budget', over: true));
+    expect(transport.forecast?.chip, 'Over by S\$11.07 at this pace');
   });
 }

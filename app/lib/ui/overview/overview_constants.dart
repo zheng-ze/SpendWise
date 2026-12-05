@@ -40,6 +40,8 @@ const overviewTopCategoryBarTopGap = 6.0;
 
 const overviewTopCategoryCaptionGap = 4.0;
 
+const overviewBudgetWatchHeadlineGap = 4.0;
+
 // MARK: - Links
 
 const overviewLinkTopPadding = 8.0;
@@ -116,6 +118,15 @@ const overviewBudgetWatchEmpty = 'No budgets yet.';
 const overviewBudgetWatchAddLink = 'Add a budget';
 
 const overviewBudgetWatchErrorTitle = "Couldn't load your budgets";
+
+const overviewBudgetWatchHeadlineNone =
+    'No budgets on course to go over this month.';
+
+const overviewBudgetWatchHeadlineOne =
+    '1 budget on course to go over this month.';
+
+const overviewBudgetWatchHeadlineManySuffix =
+    ' budgets on course to go over this month.';
 
 const overviewInsightsTitle = 'Insights';
 

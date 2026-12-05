@@ -143,7 +143,7 @@ void main() {
       expect(result.hasBudgets, isFalse);
       expect(result.allSpending.cap, isNull);
       expect(result.allSpending.remaining, isNull);
-      expect(result.allSpending.dailyAllowance, isNull);
+      expect(result.allSpending.allowance, isNull);
       expect(result.allSpending.spent, dec('12'));
     });
   });
@@ -288,7 +288,7 @@ void main() {
   });
 
   group('Daily pace', () {
-    Decimal? allowance({
+    BudgetAllowance? allowance({
       required DateTime today,
       YearMonth month = _month,
       String cap = '1200',
@@ -307,20 +307,27 @@ void main() {
         today: today,
         month: month,
       );
-      return result.allSpending.dailyAllowance;
+      return result.allSpending.allowance;
+    }
+
+    Decimal perDay(BudgetAllowance? value) {
+      expect(value, isA<DailyAllowance>());
+      return (value as DailyAllowance).perDay;
     }
 
     test('divides the remaining allowance over the days after today', () {
-      final value = allowance(today: _october3);
+      final value = perDay(allowance(today: _october3));
 
-      expect(value?.round(scale: 2), dec('36.88'));
+      expect(value.round(scale: 2), dec('36.88'));
       expect(value, isNot(dec('36.88')));
     });
 
     test('the first day divides over the rest of the month', () {
-      final value = allowance(today: DateTime.utc(2026, 10, 1), spent: '0');
+      final value = perDay(
+        allowance(today: DateTime.utc(2026, 10, 1), spent: '0'),
+      );
 
-      expect(value?.round(scale: 2), dec('40.00'));
+      expect(value.round(scale: 2), dec('40.00'));
     });
 
     test('the final day has no forward allowance', () {
@@ -328,26 +335,34 @@ void main() {
     });
 
     test('a leap February counts its 29 days', () {
-      final value = allowance(
-        today: DateTime.utc(2028, 2, 10),
-        month: const YearMonth(2028, 2),
-        cap: '190',
-        spent: '0',
+      final value = perDay(
+        allowance(
+          today: DateTime.utc(2028, 2, 10),
+          month: const YearMonth(2028, 2),
+          cap: '190',
+          spent: '0',
+        ),
       );
 
-      expect(value?.round(scale: 2), dec('10.00'));
+      expect(value.round(scale: 2), dec('10.00'));
     });
 
-    test('an over cap month allows nothing more', () {
-      expect(allowance(today: _october3, spent: '1300'), Decimal.zero);
+    test('spend at or past the cap is Over budget', () {
+      final atCap = allowance(today: _october3, spent: '1200');
+      final pastCap = allowance(today: _october3, spent: '1300');
+
+      expect(atCap, const OverBudget());
+      expect(pastCap, const OverBudget());
     });
 
     test('a December date counts the days to year end', () {
-      final value = allowance(
-        today: DateTime.utc(2026, 12, 30),
-        month: const YearMonth(2026, 12),
-        cap: '1200',
-        spent: '0',
+      final value = perDay(
+        allowance(
+          today: DateTime.utc(2026, 12, 30),
+          month: const YearMonth(2026, 12),
+          cap: '1200',
+          spent: '0',
+        ),
       );
 
       expect(value, dec('1200'));
@@ -362,6 +377,98 @@ void main() {
 
       expect(past, isNull);
       expect(future, isNull);
+    });
+  });
+
+  group('Row allowance', () {
+    final october31 = DateTime.utc(2026, 10, 31);
+
+    BudgetAllowance? foodAllowance(
+      String limit,
+      String spent, {
+      DateTime? today,
+      YearMonth month = _month,
+      int day = 2,
+    }) {
+      final result = overview(
+        [budget(_foodID, limit)],
+        items: [spend(_foodID, spent, day: day)],
+        today: today,
+        month: month,
+      );
+      return result.categoryBudgets.single.allowance;
+    }
+
+    test('a category row allowance uses its own whole-month spend', () {
+      final result = overview(
+        [budget(_foodID, '380'), budget(_transportID, '560')],
+        items: [spend(_foodID, '100')],
+      );
+      final byName = {
+        for (final row in result.categoryBudgets) row.name: row.allowance,
+      };
+
+      expect(byName['Food'], DailyAllowance(dec('10')));
+      expect(byName['Transport'], DailyAllowance(dec('20')));
+    });
+
+    test('spend equal to the limit is Over budget', () {
+      expect(foodAllowance('100', '100'), const OverBudget());
+    });
+
+    test('spend above the limit is Over budget', () {
+      expect(foodAllowance('100', '130'), const OverBudget());
+    });
+
+    test('Over budget holds on the final day', () {
+      expect(foodAllowance('100', '100', today: october31), const OverBudget());
+    });
+
+    test('the final day under the limit has no allowance', () {
+      expect(foodAllowance('100', '40', today: october31), isNull);
+    });
+
+    test('an entry dated later this month makes the row Over budget', () {
+      final value = foodAllowance('100', '120', day: 20);
+
+      expect(value, const OverBudget());
+    });
+
+    test('a past or future selected month has no row allowance', () {
+      final past = foodAllowance('100', '10', month: const YearMonth(2026, 9));
+      final future = foodAllowance(
+        '100',
+        '10',
+        month: const YearMonth(2026, 11),
+      );
+
+      expect(past, isNull);
+      expect(future, isNull);
+    });
+
+    test('allowances compare by value', () {
+      expect(DailyAllowance(dec('5')), DailyAllowance(dec('5')));
+      expect(
+        DailyAllowance(dec('5')).hashCode,
+        DailyAllowance(dec('5')).hashCode,
+      );
+      expect(DailyAllowance(dec('5')), isNot(DailyAllowance(dec('6'))));
+      expect(const OverBudget(), const OverBudget());
+      expect(const OverBudget().hashCode, const OverBudget().hashCode);
+      expect(const OverBudget(), isNot(DailyAllowance(dec('5'))));
+    });
+
+    test('All spending carries the allowance from spent and cap', () {
+      final capped = overview(
+        [budget(null, '1200')],
+        items: [spend(null, '167.40')],
+      );
+      final over = overview([budget(null, '100')], items: [spend(null, '100')]);
+      final uncapped = overview([]);
+
+      expect(capped.allSpending.allowance, isA<DailyAllowance>());
+      expect(over.allSpending.allowance, const OverBudget());
+      expect(uncapped.allSpending.allowance, isNull);
     });
   });
 
