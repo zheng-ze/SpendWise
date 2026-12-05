@@ -10,9 +10,11 @@ import 'analysis_test_support.dart';
 final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
 final _endMonth = DateTime.utc(2027, 5, 1);
+final _planAnchor = DateTime.utc(2027, 4, 16);
 final _futureMonth = DateTime.utc(2027, 9, 1);
 final _checkingID = testId(100);
 final _foodID = testId(102);
+final _planID = testId(103);
 
 int _entryCounter = 0;
 
@@ -46,6 +48,27 @@ void _populate(Ledger ledger) {
   );
   _addExpense(ledger, '-40.00', DateTime.utc(2027, 4, 9));
   _addExpense(ledger, '-25.00', DateTime.utc(2027, 5, 3));
+  _addMonthlyPlan(ledger);
+}
+
+void _addMonthlyPlan(Ledger ledger) {
+  final template = EntryTemplate(
+    amount: Decimal.parse('-20'),
+    name: 'plan',
+    categoryID: _foodID,
+    sourceID: _checkingID,
+    includeInAnalysis: true,
+  );
+  ledger.addPlan(
+    RecurringPlan(
+      id: _planID,
+      template: template,
+      frequency: RecurrenceFrequency.monthly,
+      anchor: _planAnchor,
+      lastResolvedDate: _planAnchor.subtract(const Duration(days: 1)),
+    ),
+  );
+  ledger.resolvePlans(_nextDay);
 }
 
 FixedVsFlexible _expected(Ledger ledger, DateTime endMonth, DateTime today) {
@@ -96,6 +119,7 @@ void main() {
 
     expect(result.value, _expected(setup.ledger, _endMonth, _today));
     expect(result.value?.total, greaterThan(Decimal.zero));
+    expect(result.value?.plannedRecurring, greaterThan(Decimal.zero));
   });
 
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
