@@ -872,8 +872,9 @@ an existing session (`new_entry_presenter.dart`).
   watch'). Its forecast chips without 'at this pace', the headline counts (two with the unscoped
   budget and three without it) and the allowance-only rows without a baseline are covered by
   `app/test/ui/overview/overview_budget_watch_view_model_test.dart`. The same file covers the pending
-  state and the failed flag when both analysis reads are blocked or fail; no test isolates the
-  forecast read alone. The headline wording (singular, plural, none and no baseline) is covered by
+  state and the failed flag when both analysis reads are blocked or fail, and isolates the forecast
+  read alone (pending, from an older revision, failed) through `forecastReadOverride`
+  (`app/test/support/forecast_read_queries.dart`). The headline wording (singular, plural, none and no baseline) is covered by
   `app/test/ui/overview/overview_budget_watch_headline_test.dart`. The track, chip and headline
   layout have no widget test. `openBudget` emits `OverviewBudgetRequested` for an existing budget and `clearStep` clears it
   (`app/test/ui/overview/overview_view_model_test.dart`, group 'Budget step').

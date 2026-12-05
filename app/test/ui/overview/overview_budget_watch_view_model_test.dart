@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import '../../ledger/analysis_pace_fixture.dart';
+import '../../support/forecast_read_queries.dart';
 import 'overview_fixture.dart';
 
 final _unscopedLimit = Decimal.fromInt(1200);
@@ -38,6 +39,22 @@ Future<OverviewViewState> _settled(Ledger ledger) async {
   container.listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return container.read(overviewViewModelProvider).requireValue;
+}
+
+Future<OverviewViewState> _settledWithForecastRead(
+  ForecastReadTransform transform,
+) {
+  final ledger = _paceLedger();
+  final container = overviewContainer(
+    ledger,
+    clock: () => paceToday,
+    extraOverrides: [forecastReadOverride(transform)],
+  );
+  container.listen(overviewViewModelProvider, (_, _) {});
+  return settleAnalysis(
+    container,
+    ledger,
+  ).then((_) => container.read(overviewViewModelProvider).requireValue);
 }
 
 void main() {
@@ -105,6 +122,39 @@ void main() {
         final viewState = container
             .read(overviewViewModelProvider)
             .requireValue;
+
+        expect(viewState.budgetWatchFailed, isTrue);
+        expect(viewState.budgetWatch, isNull);
+        expect(viewState.budgetWatchHeadline, isNull);
+      },
+    );
+
+    test('stays pending while only the forecast read is pending', () async {
+      final viewState = await _settledWithForecastRead(
+        (_) => forecastReadPending,
+      );
+
+      expect(viewState.budgetWatch, isNull);
+      expect(viewState.budgetWatchHeadline, isNull);
+      expect(viewState.budgetWatchFailed, isFalse);
+    });
+
+    test('ignores a forecast read from an older ledger revision', () async {
+      final viewState = await _settledWithForecastRead(
+        (real) => forecastReadStamped(real, real.sourceRevision! - 1),
+      );
+
+      expect(viewState.budgetWatch, isNull);
+      expect(viewState.budgetWatchHeadline, isNull);
+      expect(viewState.budgetWatchFailed, isFalse);
+    });
+
+    test(
+      'flags Budget watch as failed when only the forecast read fails',
+      () async {
+        final viewState = await _settledWithForecastRead(
+          (_) => forecastReadFailed(StateError('boom')),
+        );
 
         expect(viewState.budgetWatchFailed, isTrue);
         expect(viewState.budgetWatch, isNull);

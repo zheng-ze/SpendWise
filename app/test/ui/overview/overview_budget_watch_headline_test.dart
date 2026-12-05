@@ -51,14 +51,7 @@ void main() {
     );
   });
 
-  test('reads plural for two budgets', () {
-    expect(
-      budgetWatchHeadline(_forecasts(overCount: 2)),
-      '2 budgets on course to go over this month.',
-    );
-  });
-
-  test('reads plural for three budgets', () {
+  test('reads plural for several budgets', () {
     expect(
       budgetWatchHeadline(_forecasts(overCount: 3)),
       '3 budgets on course to go over this month.',

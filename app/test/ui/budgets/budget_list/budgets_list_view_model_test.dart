@@ -16,6 +16,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import '../../../ledger/analysis_pace_fixture.dart';
 import '../../../support/ledger_fixtures.dart';
 import '../../../ledger/analysis_test_support.dart';
+import '../../../support/forecast_read_queries.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -385,35 +386,37 @@ void main() {
     expect(recovered.overview!.allSpending.cap, dec('200'));
   });
 
-  Ledger paceLedger({bool withHistory = true}) {
+  Ledger paceLedger() {
     final ledger = Ledger();
-    if (withHistory) addPaceHistory(ledger);
-    if (!withHistory) {
-      ledger.addAccount(
-        Account(
-          id: paceAccountID,
-          name: 'Checking',
-          type: AccountType.checking,
-        ),
-      );
-      ledger.addCategory(
-        testCategory(
-          id: paceCategoryIDs[paceDining]!,
-          name: paceDining,
-          kind: CategoryKind.expense,
-        ),
-      );
-    }
+    addPaceHistory(ledger);
     ledger.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
-    if (!withHistory) return ledger;
     ledger.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
     ledger.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
+    return ledger;
+  }
+
+  Ledger paceLedgerWithoutHistory() {
+    final ledger = Ledger();
+    final account = Account(
+      id: paceAccountID,
+      name: 'Checking',
+      type: AccountType.checking,
+    );
+    final dining = testCategory(
+      id: paceCategoryIDs[paceDining]!,
+      name: paceDining,
+      kind: CategoryKind.expense,
+    );
+    ledger.addAccount(account);
+    ledger.addCategory(dining);
+    ledger.addBudget(dining.id, paceDiningLimit);
     return ledger;
   }
 
   Future<BudgetsListViewState> paceState(
     Ledger ledger, {
     DateTime? month,
+    ForecastReadTransform? forecastRead,
   }) async {
     final container = ProviderContainer(
       overrides: [
@@ -421,6 +424,7 @@ void main() {
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(paceToday),
         budgetsMonthChoiceProvider.overrideWith((ref) => month),
+        if (forecastRead != null) forecastReadOverride(forecastRead),
       ],
     );
     addTearDown(container.dispose);
@@ -472,7 +476,7 @@ void main() {
   });
 
   test('without a baseline rows keep the allowance but no forecast', () async {
-    final state = await paceState(paceLedger(withHistory: false));
+    final state = await paceState(paceLedgerWithoutHistory());
 
     final dining = cardNamed(state, paceDining);
     expect(dining.forecast, isNull);
@@ -499,5 +503,42 @@ void main() {
     final transport = cardNamed(state, paceTransport);
     expect(transport.allowance, (text: 'Over budget', over: true));
     expect(transport.forecast?.chip, 'Over by S\$11.07 at this pace');
+  });
+
+  test('a forecast-only failure in the current month surfaces', () async {
+    final reason = StateError('forecast unavailable');
+
+    final state = await paceState(
+      paceLedger(),
+      forecastRead: (_) => forecastReadFailed(reason),
+    );
+
+    expect(state.error, same(reason));
+    expect(state.overview, isNotNull);
+  });
+
+  test('a forecast-only failure in a past month stays hidden', () async {
+    final state = await paceState(
+      paceLedger(),
+      month: DateTime.utc(2026, 9),
+      forecastRead: (_) =>
+          forecastReadFailed(StateError('forecast unavailable')),
+    );
+
+    expect(state.error, isNull);
+    expect(state.overview, isNotNull);
+  });
+
+  test('a forecast older than the budgets read is not shown', () async {
+    final state = await paceState(
+      paceLedger(),
+      forecastRead: (real) =>
+          forecastReadStamped(real, real.sourceRevision! - 1),
+    );
+
+    expect(state.overview, isNotNull);
+    expect(state.forecasts, isNull);
+    expect(state.cards.every((card) => card.forecast == null), isTrue);
+    expect(state.summary.forecast, isNull);
   });
 }

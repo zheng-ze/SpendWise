@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -169,9 +170,11 @@ ProviderContainer overviewContainer(
   ComputeRunner runner = syncComputeRunner,
   DisplayPreferences? preferences,
   DateTime Function()? clock,
+  List<Override> extraOverrides = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
+      ...extraOverrides,
       ledgerProvider.overrideWithValue(ledger),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),

@@ -18,12 +18,14 @@ indirectly, via the spend math the app layer runs against analysis.
 - `app/lib/ui/budgets/budget_list/` - budget list view model, `budget_form.dart` and its view model,
   `budget_category_picker.dart`, `budget_scope_options.dart`, card, and `budgets_flow.dart`.
 - `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`:
-  the one formatter from category budget rows to row strings (name, amounts, status, progress, over
-  limit), the allowance note (`budgetAllowanceNote`) and the forecast chip and line
-  (`budgetRowForecast`), and `budgetTrackMarks`, the one pure function that turns spend, limit and
-  the optional projection into the fill, forecast line and limit line positions, used by the list view model and by Overview's Budget watch. A
-  `BudgetForecastCopy` argument selects one of two wordings, `budgets` for the list and `budgetWatch`
-  for Budget watch.
+  the one formatter from category budget rows to row strings (name, amounts, status, over limit,
+  allowance and forecast chip), used by the list view model and by Overview's Budget watch. Each
+  card carries the track `marks` from `budgetTrackMarks`, the one pure function that turns spend,
+  limit and the optional projection into the fill, forecast line and limit line positions.
+  `budgetAllowanceNote` builds the allowance note, and `budgetRowForecast` returns the forecast
+  `chip` and `chipOver`. The forecast line and limit line come from `budgetTrackMarks`, not from
+  `budgetRowForecast`. A `BudgetForecastCopy` argument selects one of two wordings, `budgets` for
+  the list and `budgetWatch` for Budget watch.
 - `app/lib/ui/budgets/budget_list/budget_allowance_text.dart` - `BudgetAllowanceText`, the allowance
   or Over budget text, drawn in the expense colour when the row is over budget.
 - `app/lib/ui/budgets/budget_list/budget_forecast_track.dart` - `BudgetForecastTrack`, the progress
@@ -461,8 +463,9 @@ retry action, which calls `AnalysisQueries.retry`. (`budgets_list_view.dart`,
 `budgets_list_view_model.dart`, `analysis_queries.dart`)
 
 The list view model also reads `readBudgetForecasts()`, which evaluates at today, and keeps the result
-only when its month equals the displayed month. Any other chosen month therefore has no forecast
-parts. Each category row shows the forecast chip (On pace or Over by, with the wording of the
+only when its month equals the displayed month and its source revision equals the budgets read's, so
+a forecast from an older ledger revision never renders over a newer budgets read. Any other chosen
+month therefore has no forecast parts. Each category row shows the forecast chip (On pace or Over by, with the wording of the
 `budgets` copy) and the forecast line over its fill, together with its allowance note. The All
 spending tray shows the same line, chip and allowance, and shows the legend ("Fill: spent",
 "Line: month-end forecast", "Line: budget limit") only when its forecast or its limit line exists. The allowance note replaces the earlier

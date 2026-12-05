@@ -23,6 +23,7 @@ class BudgetForecastTrack extends StatelessWidget {
   static const _forecastLineWidth = 2.0;
   static const _limitLineWidth = 2.0;
   static const _limitLineOverhang = 3.0;
+  static const _limitLineOverhangSides = 2;
   static const _alignmentScale = 2.0;
   static const _alignmentOrigin = 1.0;
   static const _lineCentre = 0.0;
@@ -51,7 +52,7 @@ class BudgetForecastTrack extends StatelessWidget {
         _TrackLine(
           position: limitLine,
           width: _limitLineWidth,
-          height: height + _limitLineOverhang * 2,
+          height: height + _limitLineOverhang * _limitLineOverhangSides,
           color: colors.text,
         ),
     ];
@@ -85,8 +86,9 @@ class _TrackLine extends StatelessWidget {
       height: height,
       child: ColoredBox(color: color),
     );
+    final positioned = Align(alignment: alignment, child: marker);
     return Positioned.fill(
-      child: Align(alignment: alignment, child: marker),
+      child: OverflowBox(maxHeight: height, child: positioned),
     );
   }
 }

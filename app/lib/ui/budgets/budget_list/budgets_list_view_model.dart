@@ -128,7 +128,11 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     final result = queries.readBudgets(month: month);
     final forecastResult = queries.readBudgetForecasts();
     final forecastValue = forecastResult.value;
-    final forecasts = forecastValue?.month == month ? forecastValue : null;
+    final forecastIsCurrent =
+        forecastResult.sourceRevision == result.sourceRevision;
+    final forecasts = forecastIsCurrent && forecastValue?.month == month
+        ? forecastValue
+        : null;
     final chartColours = ref.watch(
       displayPreferencesProvider.select((value) => value.chartColours),
     );
