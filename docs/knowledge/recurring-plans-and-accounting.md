@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-04
+Last reconciled: 2026-12-05
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -204,7 +204,9 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
   (`plansCashFlow`).
 - The spendable set keeps only IDs of active accounts whose type is not card. Each candidate goes
   through `normalizedID`; pockets, unknown IDs, inactive accounts and card accounts are dropped
-  silently (`plan_outlook.dart`: `spendableAccountIDsIn`).
+  silently (`plan_outlook.dart`: `spendableAccountIDsIn`, exported from `domain.dart`). The Overview
+  Safe to spend card calls it to resolve its chosen IDs and shows its Choose state when the result is
+  empty (`overview-ui.md`).
 - The start balance is booked: the sum of `Accounting.balance` over the spendable set, using entries
   dated before `today + 1 day`, with every `moneySources` key as the existence set. Dated-ahead
   entries do not move it, and pockets do not count because `Accounting.balance` excludes them
