@@ -137,6 +137,32 @@ MatchedDayInsights matchedDayInsights({
   required DateTime today,
   required InsightRules rules,
 }) {
+  final movers = categoryMovers(
+    items: items,
+    state: state,
+    firstRecordMonth: firstRecordMonth,
+    today: today,
+    rules: rules,
+  );
+  return MatchedDayInsights(
+    today: movers.today,
+    selectedMonth: movers.selectedMonth,
+    firstRecordMonth: movers.firstRecordMonth,
+    observedWindow: movers.observedWindow,
+    elapsedDayCount: movers.elapsedDayCount,
+    state: movers.state,
+    baselineWindows: movers.baselineWindows,
+    changes: movers.changes.take(rules.maximumCategoryChanges).toList(),
+  );
+}
+
+MatchedDayInsights categoryMovers({
+  required Iterable<AnalysisItem> items,
+  required LedgerState state,
+  required DateTime? firstRecordMonth,
+  required DateTime today,
+  required InsightRules rules,
+}) {
   final day = startOfDayUtc(today);
   final month = monthWindow(day).start;
   final observedWindow = DateRange(month, day.add(const Duration(days: 1)));
@@ -231,11 +257,7 @@ MatchedDayInsights matchedDayInsights({
     if (aID == null || bID == null) return aID == null ? 1 : -1;
     return aID.compareTo(bID);
   });
-  return result(
-    InsightState.available,
-    baselines,
-    changes.take(rules.maximumCategoryChanges).toList(),
-  );
+  return result(InsightState.available, baselines, changes);
 }
 
 // MARK: - Helpers
