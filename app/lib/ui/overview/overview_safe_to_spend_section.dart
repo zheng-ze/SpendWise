@@ -11,6 +11,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 const _headlineVerticalPadding = 10.0;
 const _headlineLabelGap = 10.0;
 const _noteTopGap = 4.0;
+const _linkGap = 20.0;
 
 // MARK: - Tray
 
@@ -112,6 +113,7 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
       label: overviewSafeToSpendChangeLink,
       onPressed: onChangeAccounts,
     );
+    final links = Wrap(spacing: _linkGap, children: [comingUp, change]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -121,8 +123,7 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
         OverviewSafeToSpendHeadline(amount: figures.amount),
         const SizedBox(height: _noteTopGap),
         OverviewEmptyCopy(figures.note),
-        comingUp,
-        change,
+        links,
       ],
     );
   }
