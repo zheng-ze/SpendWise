@@ -10,7 +10,7 @@ typedef BudgetListCard = ({
   String name,
   String amounts,
   String status,
-  double progress,
+  BudgetTrackMarks marks,
   bool overLimit,
   BudgetAllowanceNote? allowance,
   BudgetRowForecast? forecast,
@@ -33,19 +33,12 @@ BudgetAllowanceNote? budgetAllowanceNote(BudgetAllowance? allowance) =>
 
 enum BudgetForecastCopy { budgets, budgetWatch }
 
-typedef BudgetForecastLine = ({double position, bool over});
-
-typedef BudgetRowForecast = ({
-  String chip,
-  bool chipOver,
-  BudgetForecastLine line,
-});
+typedef BudgetRowForecast = ({String chip, bool chipOver});
 
 const _onPaceText = 'On pace';
 const _overByPrefix = 'Over by ';
 const _atThisPaceSuffix = ' at this pace';
 const _forecastDivisionScale = 12;
-const _lineTrackEnd = 1.0;
 
 BudgetRowForecast? budgetRowForecast(
   BudgetForecast? forecast,
@@ -54,27 +47,43 @@ BudgetRowForecast? budgetRowForecast(
   if (forecast == null) return null;
   final overBy = forecast.overBy;
   if (overBy == null) {
-    return (
-      chip: _onPaceText,
-      chipOver: false,
-      line: (position: _linePosition(forecast), over: false),
-    );
+    return (chip: _onPaceText, chipOver: false);
   }
   final suffix = switch (copy) {
     BudgetForecastCopy.budgets => _atThisPaceSuffix,
     BudgetForecastCopy.budgetWatch => '',
   };
+  return (chip: '$_overByPrefix${formatMoney(overBy)}$suffix', chipOver: true);
+}
+
+typedef BudgetTrackMarks = ({
+  double fill,
+  double? limitLine,
+  double? forecastLine,
+});
+
+BudgetTrackMarks budgetTrackMarks({
+  required Decimal spend,
+  required Decimal limit,
+  required Decimal? projected,
+}) {
+  final projectedAmount = projected ?? Decimal.zero;
+  final trackEnd = [
+    limit,
+    spend,
+    projectedAmount,
+  ].reduce((largest, value) => value > largest ? value : largest);
+  final overLimit = trackEnd > limit;
   return (
-    chip: '$_overByPrefix${formatMoney(overBy)}$suffix',
-    chipOver: true,
-    line: (position: _lineTrackEnd, over: true),
+    fill: _ratio(spend, trackEnd),
+    limitLine: overLimit ? _ratio(limit, trackEnd) : null,
+    forecastLine: projected == null ? null : _ratio(projected, trackEnd),
   );
 }
 
-double _linePosition(BudgetForecast forecast) =>
-    (forecast.projected / forecast.limit)
-        .toDecimal(scaleOnInfinitePrecision: _forecastDivisionScale)
-        .toDouble();
+double _ratio(Decimal part, Decimal whole) => (part / whole)
+    .toDecimal(scaleOnInfinitePrecision: _forecastDivisionScale)
+    .toDouble();
 
 const _percentScale = 100;
 const _percentDigits = 1;
@@ -86,22 +95,34 @@ List<BudgetListCard> budgetListCards(
   required BudgetForecastCopy copy,
 }) => [
   for (final row in rows)
-    (
-      id: row.budgetID,
-      savedHex: state.categories[row.categoryID]?.colorHex,
-      name: row.parentName == null
-          ? row.name
-          : '${row.parentName} / ${row.name}',
-      amounts: '${formatMoney(row.spend)} of ${formatMoney(row.limit)}',
-      status:
-          '${formatMoney(row.remaining)} left / '
-          '${(row.utilizationRatio.toDouble() * _percentScale).toStringAsFixed(_percentDigits)}% used',
-      progress: row.utilizationRatio.toDouble(),
-      overLimit: row.remaining < Decimal.zero,
-      allowance: budgetAllowanceNote(row.allowance),
-      forecast: budgetRowForecast(_forecastFor(forecasts, row.budgetID), copy),
-    ),
+    _card(row, state, _forecastFor(forecasts, row.budgetID), copy),
 ];
+
+BudgetListCard _card(
+  CategoryBudgetRow row,
+  LedgerState state,
+  BudgetForecast? forecast,
+  BudgetForecastCopy copy,
+) {
+  final percentUsed = row.utilizationRatio.toDouble() * _percentScale;
+  return (
+    id: row.budgetID,
+    savedHex: state.categories[row.categoryID]?.colorHex,
+    name: row.parentName == null ? row.name : '${row.parentName} / ${row.name}',
+    amounts: '${formatMoney(row.spend)} of ${formatMoney(row.limit)}',
+    status:
+        '${formatMoney(row.remaining)} left / '
+        '${percentUsed.toStringAsFixed(_percentDigits)}% used',
+    overLimit: row.remaining < Decimal.zero,
+    allowance: budgetAllowanceNote(row.allowance),
+    marks: budgetTrackMarks(
+      spend: row.spend,
+      limit: row.limit,
+      projected: forecast?.projected,
+    ),
+    forecast: budgetRowForecast(forecast, copy),
+  );
+}
 
 BudgetForecast? _forecastFor(BudgetForecasts? forecasts, String budgetID) =>
     forecasts?.categoryBudgets

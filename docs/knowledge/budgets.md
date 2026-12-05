@@ -20,16 +20,18 @@ indirectly, via the spend math the app layer runs against analysis.
 - `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`:
   the one formatter from category budget rows to row strings (name, amounts, status, progress, over
   limit), the allowance note (`budgetAllowanceNote`) and the forecast chip and line
-  (`budgetRowForecast`), used by the list view model and by Overview's Budget watch. A
+  (`budgetRowForecast`), and `budgetTrackMarks`, the one pure function that turns spend, limit and
+  the optional projection into the fill, forecast line and limit line positions, used by the list view model and by Overview's Budget watch. A
   `BudgetForecastCopy` argument selects one of two wordings, `budgets` for the list and `budgetWatch`
   for Budget watch.
 - `app/lib/ui/budgets/budget_list/budget_allowance_text.dart` - `BudgetAllowanceText`, the allowance
   or Over budget text, drawn in the expense colour when the row is over budget.
 - `app/lib/ui/budgets/budget_list/budget_forecast_track.dart` - `BudgetForecastTrack`, the progress
-  fill with the forecast line overlaid at the projected position, and `BudgetForecastChip`, the chip
+  fill with the forecast line and the taller limit line overlaid at the positions `budgetTrackMarks`
+  gives, and `BudgetForecastChip`, the chip
   holding On pace or the Over by text.
 - `app/lib/ui/budgets/budget_list/budget_forecast_legend.dart` - `BudgetForecastLegend`, the legend
-  that explains the fill and the forecast line.
+  that explains the fill, the forecast line and the limit line.
 - `app/lib/ui/budgets/budget_list/budget_selection.dart` - `selectedBudgetProvider`,
   `pendingBudgetSelectionProvider` and `requestBudgetSelection`, the handoff that opens a budget from
   outside Budgets.
@@ -395,6 +397,19 @@ synchronous turn.
 - **Failure.** A budget with a missing category makes the read fail rather than returning a partial
   overview. A nonpositive limit cannot occur because invariant clause 17 rejects it at load.
 
+## Track scale and limit line
+
+`budgetTrackMarks({spend, limit, projected})` gives each track its marks. The track end is
+`max(limit, spend, projected)`, so the scale is `max(1, spend/limit, projected/limit)`. The fill sits at
+spend over the track end and the forecast line (when a forecast exists) at the projection over the
+track end, in the expense colour when the forecast is over. The limit line sits at limit over the track
+end, in the neutral text colour, taller than the track so it never reads as the forecast line, and
+appears only when the track end passes the limit. Spend exactly at the limit and a forecast at or
+below it keep the limit as the track end with no limit line. A row over its limit with no forecast
+still gets the rescaled fill and the limit line. The legend lists "Fill: spent" always, "Line:
+month-end forecast" when a forecast exists and "Line: budget limit" when the limit line is drawn.
+Budgets list rows, All spending and Budget watch rows share this through `budgetListCards`.
+
 ## Forecast
 
 `budgetForecasts` (`budget_forecast.dart`) projects each budget's month-end spend for the current month.
@@ -450,7 +465,7 @@ only when its month equals the displayed month. Any other chosen month therefore
 parts. Each category row shows the forecast chip (On pace or Over by, with the wording of the
 `budgets` copy) and the forecast line over its fill, together with its allowance note. The All
 spending tray shows the same line, chip and allowance, and shows the legend ("Fill: spent",
-"Line: month-end forecast") only when its forecast exists. The allowance note replaces the earlier
+"Line: month-end forecast", "Line: budget limit") only when its forecast or its limit line exists. The allowance note replaces the earlier
 "From <date>" text. Overview's Budget watch formats its rows through the same function with the
 `budgetWatch` copy.
 

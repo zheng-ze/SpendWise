@@ -151,7 +151,7 @@ class BudgetWatchRow extends StatelessWidget {
         name: row.name,
         amounts: row.amounts,
         status: row.status,
-        progress: row.progress,
+        marks: row.marks,
         overLimit: row.overLimit,
         allowance: row.allowance,
         forecast: row.forecast,

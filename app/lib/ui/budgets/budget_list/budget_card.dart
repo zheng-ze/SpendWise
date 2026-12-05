@@ -15,7 +15,7 @@ class BudgetCard extends StatelessWidget {
     required this.name,
     required this.amounts,
     required this.status,
-    required this.progress,
+    required this.marks,
     required this.overLimit,
     required this.onTap,
     required this.savedHex,
@@ -37,7 +37,7 @@ class BudgetCard extends StatelessWidget {
   final String name;
   final String amounts;
   final String status;
-  final double progress;
+  final BudgetTrackMarks marks;
   final bool overLimit;
   final VoidCallback onTap;
 
@@ -75,12 +75,12 @@ class BudgetCard extends StatelessWidget {
             colors: colors,
           );
     final bar = BudgetForecastTrack(
-      progress: progress,
+      marks: marks,
       fillColor: fill,
       backgroundColor: colors.tint,
       height: compact ? _compactBarHeight : _barHeight,
       radius: _barRadius,
-      line: forecast?.line,
+      forecastOver: forecast?.chipOver ?? false,
     );
     final caption = Text(
       status,

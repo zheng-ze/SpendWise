@@ -210,7 +210,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   which turns `BudgetForecasts` into the headline text or null.
 - `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`,
   the row formatter shared by the Budgets list and Budget watch. Each card carries the allowance note
-  (`budgetAllowanceNote`) and the optional forecast (`budgetRowForecast`, with its chip text and line).
+  (`budgetAllowanceNote`) and the optional forecast (`budgetRowForecast`, with its chip text, and `budgetTrackMarks`, with the fill, forecast line and limit line).
   The `BudgetForecastCopy` argument selects the chip wording: Budget watch passes
   `BudgetForecastCopy.budgetWatch`.
 - `app/lib/ui/overview/overview_edit_draft.dart` - `OverviewEditDraft`, the pure value class behind
@@ -489,8 +489,11 @@ an existing session (`new_entry_presenter.dart`).
   Each row carries an allowance note: '<amount> a day to stay within budget', or 'Over budget' in the
   expense colour. The note needs no baseline. When `readBudgetForecasts` holds a forecast for the
   budget, the row also shows a chip, 'On pace' or 'Over by <amount>' (the Budgets list adds 'at this
-  pace', Budget watch does not), and a forecast line on the track. An over forecast puts the line at the
-  end of the track in the expense colour. Without a baseline, which means fewer than 3 complete months
+  pace', Budget watch does not), and a forecast line on the track. When spend or the forecast passes the limit, the track rescales
+  to the larger of the two (`budgetTrackMarks`), the forecast line sits at the projection on that
+  scale in the expense colour when over, and a neutral limit line, taller than the track, marks the
+  limit. Spend exactly at the limit draws no limit line. A row over its limit without a forecast still
+  gets the rescaled fill and the limit line. Without a baseline, which means fewer than 3 complete months
   of history, the forecasts hold no entries, so rows keep the allowance and have no chip or line.
   The headline above the rows reads 'N budgets on course to go over this month.', '1 budget on course
   to go over this month.' or 'No budgets on course to go over this month.' for zero. `N` is the

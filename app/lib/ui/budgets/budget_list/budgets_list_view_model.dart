@@ -20,14 +20,13 @@ typedef BudgetListSummary = ({
   String caption,
   String spent,
   BudgetAllowanceNote? allowance,
-  double? progress,
+  BudgetTrackMarks? marks,
   bool overLimit,
   BudgetRowForecast? forecast,
   bool showsForecastLegend,
+  bool legendForecast,
+  bool legendLimit,
 });
-
-const _emptyProgress = 0.0;
-const _fullProgress = 1.0;
 
 // MARK: - BudgetsListViewState
 class BudgetsListViewState
@@ -59,6 +58,15 @@ class BudgetsListViewState
       forecasts?.allSpending,
       BudgetForecastCopy.budgets,
     );
+    final marks = cap == null
+        ? null
+        : budgetTrackMarks(
+            spend: all.spent,
+            limit: cap,
+            projected: forecasts?.allSpending?.projected,
+          );
+    final legendForecast = forecast != null;
+    final legendLimit = marks?.limitLine != null;
     return (
       budgetID: all.capBudgetID,
       remaining: remaining == null
@@ -70,12 +78,12 @@ class BudgetsListViewState
                 '${all.capBudgetID == null ? ' (category limits)' : ''}',
       spent: formatMoney(all.spent),
       allowance: budgetAllowanceNote(all.allowance),
-      progress: cap == null
-          ? null
-          : (all.spent / cap).toDouble().clamp(_emptyProgress, _fullProgress),
+      marks: marks,
       overLimit: remaining != null && remaining < Decimal.zero,
       forecast: forecast,
-      showsForecastLegend: forecast != null,
+      showsForecastLegend: legendForecast || legendLimit,
+      legendForecast: legendForecast,
+      legendLimit: legendLimit,
     );
   }
 

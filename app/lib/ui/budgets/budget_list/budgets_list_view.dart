@@ -206,8 +206,8 @@ class _AllSpendingSection extends StatelessWidget {
     );
     final captionStyle = Theme.of(context).textTheme.bodySmall;
     final fillColor = summary.overLimit ? colors.expense : colors.action;
-    final progress = summary.progress;
-    final bar = progress == null
+    final marks = summary.marks;
+    final bar = marks == null
         ? LinearProgressIndicator(
             minHeight: _summaryBarHeight,
             borderRadius: BorderRadius.circular(_summaryBarRadius),
@@ -215,12 +215,12 @@ class _AllSpendingSection extends StatelessWidget {
             backgroundColor: colors.tint,
           )
         : BudgetForecastTrack(
-            progress: progress,
+            marks: marks,
             fillColor: fillColor,
             backgroundColor: colors.tint,
             height: _summaryBarHeight,
             radius: _summaryBarRadius,
-            line: summary.forecast?.line,
+            forecastOver: summary.forecast?.chipOver ?? false,
           );
     final spentRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -245,7 +245,10 @@ class _AllSpendingSection extends StatelessWidget {
         spentRow,
         if (summary.showsForecastLegend) ...[
           const SizedBox(height: _summaryGap),
-          const BudgetForecastLegend(),
+          BudgetForecastLegend(
+            showsForecast: summary.legendForecast,
+            showsLimit: summary.legendLimit,
+          ),
         ],
         if (hasStatusLine) ...[const SizedBox(height: _summaryGap), statusLine],
       ],
@@ -294,7 +297,7 @@ class _CategoryBudgetsSection extends StatelessWidget {
         name: row.name,
         amounts: row.amounts,
         status: row.status,
-        progress: row.progress,
+        marks: row.marks,
         overLimit: row.overLimit,
         allowance: row.allowance,
         forecast: row.forecast,

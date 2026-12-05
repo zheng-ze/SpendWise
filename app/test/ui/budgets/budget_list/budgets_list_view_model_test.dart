@@ -269,7 +269,9 @@ void main() {
       ]);
       expect(result.overview!.allSpending.allowance, isNotNull);
       expect(result.cards.first.overLimit, isTrue);
-      expect(result.cards.first.progress, 1.6);
+      expect(result.cards.first.marks.fill, 1.0);
+      expect(result.cards.first.marks.limitLine, 0.625);
+      expect(result.cards.first.marks.forecastLine, isNull);
       expect(
         result.summary.allowance,
         budgetAllowanceNote(result.overview!.allSpending.allowance),
@@ -453,6 +455,9 @@ void main() {
 
     expect(state.summary.forecast?.chip, 'Over by S\$7.30 at this pace');
     expect(state.summary.showsForecastLegend, isTrue);
+    expect(state.summary.legendForecast, isTrue);
+    expect(state.summary.legendLimit, isTrue);
+    expect(state.summary.marks?.forecastLine, isNotNull);
   });
 
   test('a month other than the current one has no forecast parts', () async {
@@ -462,6 +467,8 @@ void main() {
     expect(state.cards.every((card) => card.forecast == null), isTrue);
     expect(state.summary.forecast, isNull);
     expect(state.summary.showsForecastLegend, isFalse);
+    expect(state.summary.legendForecast, isFalse);
+    expect(state.summary.legendLimit, isFalse);
   });
 
   test('without a baseline rows keep the allowance but no forecast', () async {

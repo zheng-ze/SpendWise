@@ -38,7 +38,56 @@ BudgetForecasts _forecasts(List<BudgetForecast> list) => BudgetForecasts(
   categoryBudgets: list,
 );
 
+BudgetTrackMarks _marks(String spend, String limit, [String? projected]) =>
+    budgetTrackMarks(
+      spend: Decimal.parse(spend),
+      limit: Decimal.parse(limit),
+      projected: projected == null ? null : Decimal.parse(projected),
+    );
+
 void main() {
+  group('budgetTrackMarks', () {
+    test('within the limit the fill and forecast line use the limit scale', () {
+      final marks = _marks('40', '100', '60');
+
+      expect(marks.fill, 0.4);
+      expect(marks.forecastLine, 0.6);
+      expect(marks.limitLine, isNull);
+    });
+
+    test('a projection over the limit rescales and draws the limit line', () {
+      final marks = _marks('40', '100', '160');
+
+      expect(marks.fill, 0.25);
+      expect(marks.forecastLine, 1.0);
+      expect(marks.limitLine, 0.625);
+    });
+
+    test('spend over the limit without a forecast still rescales', () {
+      final marks = _marks('160', '100');
+
+      expect(marks.fill, 1.0);
+      expect(marks.forecastLine, isNull);
+      expect(marks.limitLine, 0.625);
+    });
+
+    test('spend exactly at the limit draws no limit line', () {
+      final marks = _marks('100', '100', '100');
+
+      expect(marks.fill, 1.0);
+      expect(marks.forecastLine, 1.0);
+      expect(marks.limitLine, isNull);
+    });
+
+    test('spend over the limit with a lower forecast keeps both lines', () {
+      final marks = _marks('150', '100', '120');
+
+      expect(marks.fill, 1.0);
+      expect(marks.forecastLine, 0.8);
+      expect(marks.limitLine, closeTo(2 / 3, 1e-9));
+    });
+  });
+
   group('budgetAllowanceNote', () {
     test('a daily allowance reads with two decimals and is not over', () {
       final perDay = Decimal.parse('32.4');
@@ -112,24 +161,6 @@ void main() {
       expect(row?.chip, isNot(contains('at this pace')));
     });
 
-    test('a non-over line sits at projected over limit', () {
-      final row = budgetRowForecast(
-        _forecast('a', projected: '60'),
-        BudgetForecastCopy.budgets,
-      );
-
-      expect(row?.line, (position: 0.6, over: false));
-    });
-
-    test('an over line sits at the track end and is over', () {
-      final row = budgetRowForecast(
-        _forecast('a', projected: '130', overBy: '30'),
-        BudgetForecastCopy.budgets,
-      );
-
-      expect(row?.line, (position: 1.0, over: true));
-    });
-
     test('no forecast gives no row forecast', () {
       expect(budgetRowForecast(null, BudgetForecastCopy.budgets), isNull);
     });
@@ -149,6 +180,19 @@ void main() {
 
     expect(cards[0].forecast, isNull);
     expect(cards[1].forecast?.chipOver, isTrue);
+  });
+
+  test('budgetListCards carries the track marks of each row', () {
+    final cards = budgetListCards(
+      [_row('a', null)],
+      LedgerState(),
+      forecasts: _forecasts([_forecast('a', projected: '160', overBy: '60')]),
+      copy: BudgetForecastCopy.budgets,
+    );
+
+    expect(cards.single.marks.fill, 0.25);
+    expect(cards.single.marks.limitLine, 0.625);
+    expect(cards.single.marks.forecastLine, 1.0);
   });
 
   test('budgetListCards without forecasts leaves every forecast null', () {

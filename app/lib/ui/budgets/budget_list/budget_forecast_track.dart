@@ -5,24 +5,24 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 class BudgetForecastTrack extends StatelessWidget {
   const BudgetForecastTrack({
     super.key,
-    required this.progress,
+    required this.marks,
     required this.fillColor,
     required this.backgroundColor,
     required this.height,
     required this.radius,
-    this.line,
+    this.forecastOver = false,
   });
 
-  final double progress;
+  final BudgetTrackMarks marks;
   final Color fillColor;
   final Color backgroundColor;
   final double height;
   final double radius;
-  final BudgetForecastLine? line;
+  final bool forecastOver;
 
-  static const _lineWidth = 2.0;
-  static const _minimum = 0.0;
-  static const _maximum = 1.0;
+  static const _forecastLineWidth = 2.0;
+  static const _limitLineWidth = 2.0;
+  static const _limitLineOverhang = 3.0;
   static const _alignmentScale = 2.0;
   static const _alignmentOrigin = 1.0;
   static const _lineCentre = 0.0;
@@ -31,30 +31,63 @@ class BudgetForecastTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final bar = LinearProgressIndicator(
-      value: progress.clamp(_minimum, _maximum),
+      value: marks.fill,
       minHeight: height,
       borderRadius: BorderRadius.circular(radius),
       color: fillColor,
       backgroundColor: backgroundColor,
     );
-    final forecastLine = line;
-    if (forecastLine == null) return bar;
-    final position = forecastLine.position.clamp(_minimum, _maximum);
-    final lineAlignment = Alignment(
-      position * _alignmentScale - _alignmentOrigin,
-      _lineCentre,
+    final forecastLine = marks.forecastLine;
+    final limitLine = marks.limitLine;
+    final overlays = [
+      if (forecastLine != null)
+        _TrackLine(
+          position: forecastLine,
+          width: _forecastLineWidth,
+          height: height,
+          color: forecastOver ? colors.expense : colors.text,
+        ),
+      if (limitLine != null)
+        _TrackLine(
+          position: limitLine,
+          width: _limitLineWidth,
+          height: height + _limitLineOverhang * 2,
+          color: colors.text,
+        ),
+    ];
+    if (overlays.isEmpty) return bar;
+    return Stack(clipBehavior: Clip.none, children: [bar, ...overlays]);
+  }
+}
+
+class _TrackLine extends StatelessWidget {
+  const _TrackLine({
+    required this.position,
+    required this.width,
+    required this.height,
+    required this.color,
+  });
+
+  final double position;
+  final double width;
+  final double height;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final alignment = Alignment(
+      position * BudgetForecastTrack._alignmentScale -
+          BudgetForecastTrack._alignmentOrigin,
+      BudgetForecastTrack._lineCentre,
     );
     final marker = SizedBox(
-      width: _lineWidth,
+      width: width,
       height: height,
-      child: ColoredBox(
-        color: forecastLine.over ? colors.expense : colors.text,
-      ),
+      child: ColoredBox(color: color),
     );
-    final overlay = Positioned.fill(
-      child: Align(alignment: lineAlignment, child: marker),
+    return Positioned.fill(
+      child: Align(alignment: alignment, child: marker),
     );
-    return Stack(children: [bar, overlay]);
   }
 }
 
