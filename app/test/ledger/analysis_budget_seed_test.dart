@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/format/money_format.dart';
 
 final _pinnedDay = DateTime.utc(2026, 10, 3);
 
@@ -99,10 +100,6 @@ void main() {
       expect(overview?.allSpending.spent, dec('167.40'));
       expect(overview?.allSpending.cap, dec('1200'));
       expect(overview?.allSpending.remaining, dec('1032.60'));
-      expect(
-        overview?.allSpending.dailyAllowance?.round(scale: 2),
-        dec('36.88'),
-      );
       final rows = overview?.categoryBudgets ?? <CategoryBudgetRow>[];
       expect(
         [for (final r in rows) r.name],
@@ -116,6 +113,22 @@ void main() {
         for (final r in rows) (r.utilizationRatio * dec('100')).round(scale: 1),
       ];
       expect(percents, [dec('24.0'), dec('16.3'), dec('8.3')]);
+    });
+
+    test('All spending allowance at the fixture day is 36.88 a day', () async {
+      final ledger = seededLedger();
+      addSampleBudgets(ledger);
+      final queries = await queriesFor(ledger);
+
+      final allowance = queries
+          .readBudgets(month: _pinnedDay)
+          .value
+          ?.allSpending
+          .allowance;
+
+      expect(allowance, isA<DailyAllowance>());
+      final perDay = (allowance as DailyAllowance).perDay;
+      expect(formatMoney(perDay), formatMoney(dec('36.88')));
     });
 
     test('a Dining budget reads one limit with 12 month slots', () async {

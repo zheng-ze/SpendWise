@@ -74,6 +74,7 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     subtitle: overviewBudgetWatchSubtitle,
     build: (viewState, viewModel) => BudgetWatchTray(
       rows: viewState.budgetWatch,
+      headline: viewState.budgetWatchHeadline,
       failed: viewState.budgetWatchFailed,
       viewModel: viewModel,
     ),

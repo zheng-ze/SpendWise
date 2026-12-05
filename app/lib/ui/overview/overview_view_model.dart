@@ -22,6 +22,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
+import 'package:spendwise/ui/overview/overview_budget_watch_headline.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
@@ -115,6 +116,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     required this.thisMonth,
     required this.accountBalances,
     this.budgetWatch,
+    this.budgetWatchHeadline,
     this.insights,
     this.weekSoFar,
     this.paceVsUsual,
@@ -144,6 +146,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final OverviewThisMonth? thisMonth;
   final List<OverviewBalanceRow> accountBalances;
   final List<BudgetListCard>? budgetWatch;
+  final String? budgetWatchHeadline;
   final OverviewInsights? insights;
   final OverviewWeekSoFar? weekSoFar;
   final OverviewPaceVsUsual? paceVsUsual;
@@ -177,6 +180,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         thisMonth: thisMonth,
         accountBalances: accountBalances,
         budgetWatch: budgetWatch,
+        budgetWatchHeadline: budgetWatchHeadline,
         insights: insights,
         weekSoFar: weekSoFar,
         paceVsUsual: paceVsUsual,
@@ -317,12 +321,26 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final budgets = queries.readBudgets(month: month.start);
     final overview = budgets.value;
     final budgetsAreCurrent = budgets.sourceRevision == currentLedger.revision;
-    final budgetWatch = budgetsAreCurrent && overview != null
+    final forecastRead = queries.readBudgetForecasts();
+    final forecasts = forecastRead.value;
+    final forecastsAreCurrent =
+        forecastRead.sourceRevision == currentLedger.revision;
+    final budgetWatchIsReady =
+        budgetsAreCurrent &&
+        forecastsAreCurrent &&
+        overview != null &&
+        forecasts != null;
+    final budgetWatch = budgetWatchIsReady
         ? budgetListCards(
             overview.categoryBudgets.take(_budgetWatchRowLimit),
             ledgerState,
+            forecasts: forecasts,
+            copy: BudgetForecastCopy.budgetWatch,
           )
         : null;
+    final budgetWatchFailed =
+        budgets.state == AnalysisQueryState.failed ||
+        forecastRead.state == AnalysisQueryState.failed;
     final insightsRead = queries.readMatchedDayInsights();
     final insightsValue = insightsRead.value;
     final insightsAreCurrent =
@@ -369,7 +387,10 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       safeToSpend: safeToSpend,
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
-      budgetWatchFailed: budgets.state == AnalysisQueryState.failed,
+      budgetWatchHeadline: budgetWatchIsReady
+          ? budgetWatchHeadline(forecasts)
+          : null,
+      budgetWatchFailed: budgetWatchFailed,
       insights: insightsAreCurrent && insightsValue != null
           ? overviewInsights(insightsValue, ledgerState)
           : null,

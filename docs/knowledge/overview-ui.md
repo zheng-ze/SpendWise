@@ -75,8 +75,9 @@ changes, the save state changes, the day changes or the plan dismissals change.
   (`AsyncNotifier` with `LedgerBackedNotifier`, `overviewViewModelProvider`), `OverviewViewState`,
   and the row types `OverviewEntryRow` and `OverviewUpcomingRow`, and the This month types
   `OverviewThisMonth` (caption and optional figures) and `OverviewMonthFigures` (signed value strings
-  and `netKind`). `OverviewViewState.budgetWatch` holds the Budget watch rows (`BudgetListCard`) and
-  `budgetWatchFailed` flags a failed read. It also carries `insights` (`OverviewInsights?`),
+  and `netKind`). `OverviewViewState.budgetWatch` holds the Budget watch rows (`BudgetListCard`),
+  `budgetWatchHeadline` holds the optional headline above them and `budgetWatchFailed` flags a failed
+  read of either the budgets or their forecasts. It also carries `insights` (`OverviewInsights?`),
   `insightsFailed`, `insightsSettledEmpty`, `weekSoFar` (`OverviewWeekSoFar?`) and `weekSoFarFailed`. It
   also carries `topCategories` (`OverviewTopCategories?`) and `topCategoriesFailed`. It also carries `spendingOverTime` (`OverviewSpendingOverTime?`) and `spendingOverTimeFailed`. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
   and null renders the skeleton. `accountBalances` (`List<OverviewBalanceRow>`, never null) holds the
@@ -202,10 +203,16 @@ changes, the save state changes, the day changes or the plan dismissals change.
   'Open Trends' link) and `SpendingOverTimeChart`, a `MonthBarChart` built without `onSelect`, so its bars
   take no tap and no selection.
 - `app/lib/ui/overview/overview_budget_watch_section.dart` - `BudgetWatchTray` (the card, with the
-  failed, skeleton, empty and rows states), `BudgetWatchEmpty` and `BudgetWatchRows`, which renders each
-  row with `BudgetCard`.
+  failed, skeleton, empty and rows states), `BudgetWatchEmpty` and `BudgetWatchRows`, which renders the
+  optional headline above the rows and each row with `BudgetCard` in the compact density
+  (`BudgetCardDensity.compact`), passing the row's allowance note and forecast.
+- `app/lib/ui/overview/overview_budget_watch_headline.dart` - the pure function `budgetWatchHeadline`,
+  which turns `BudgetForecasts` into the headline text or null.
 - `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`,
-  the row formatter shared by the Budgets list and Budget watch.
+  the row formatter shared by the Budgets list and Budget watch. Each card carries the allowance note
+  (`budgetAllowanceNote`) and the optional forecast (`budgetRowForecast`, with its chip text, and `budgetTrackMarks`, with the fill, forecast line and limit line).
+  The `BudgetForecastCopy` argument selects the chip wording: Budget watch passes
+  `BudgetForecastCopy.budgetWatch`.
 - `app/lib/ui/overview/overview_edit_draft.dart` - `OverviewEditDraft`, the pure value class behind
   Edit Overview, with no Flutter imports: `kinds`, `cardKinds`, `shown`, `hidden`, `canApply`,
   `move(from, to)`, `restoreDefault` and `applyTo`.
@@ -255,6 +262,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
   (320x760), `overview_grid_placement_test.dart`, `overview_slots_test.dart` (card kinds, the
   seeding rule and the nullable slot builder), `overview_content_test.dart` (the This month, Budget watch, Top categories, Card statement and Spending over time
   reads), `overview_top_categories_mapping_test.dart` (the pure Top categories mapping), `overview_spending_over_time_mapping_test.dart` (the pure Spending over time mapping), `overview_insights_mapping_test.dart` (the pure mapping),
+  `overview_budget_watch_headline_test.dart` (the headline text),
+  `overview_budget_watch_view_model_test.dart` (the Budget watch forecast rows, headline, gate and failure),
   `overview_insights_content_test.dart` (the Insights and Week so far reads),
   `overview_edit_draft_test.dart` (the draft), `overview_edit_sheet_test.dart` (the
   sheet's two widget cases), `overview_notices_test.dart` (the pure composers and copy) and
@@ -339,15 +348,17 @@ appear. `build` watches `todayProvider`, `analysisQueriesProvider` and `ledgerSe
 change. A failed build ends in `AsyncError` and shows an error state, never a spinner.
 It calls `readToday()`, `readRecent()` and `readUpcoming()` and maps the results. It also calls
 `readPeriod(window: monthWindow(today))` and `readRegisterDays(window:)` for that same month, and
-`AnalysisQueries.readBudgets(month:)` for the month start of today. It never reads
+`AnalysisQueries.readBudgets(month:)` and `AnalysisQueries.readBudgetForecasts()` for the month of
+today. It never reads
 `budgetsMonthProvider`, so changing the month on the Budgets screen does not change Budget watch.
 `readToday()` is a mixed read, so the view state carries `today` only while the read is current for
 the Ledger revision and otherwise null, which renders the Today skeleton instead of a stale summary; `readRecent()`
 and `readUpcoming()` depend on the Ledger only and are available at once. A null section value
 renders a skeleton for that section alone. A failed `readToday()` renders 'Couldn't load today's
 spending' and a filled Retry in the Today tray. A failed `readPeriod()` renders 'Couldn't load this
-month's totals' and a filled Retry in the This month tray. A failed `readBudgets()` renders 'Couldn't
-load your budgets' and a filled Retry in the Budget watch tray. All three Retry buttons call
+month's totals' and a filled Retry in the This month tray. A failed `readBudgets()` or a failed
+`readBudgetForecasts()` renders 'Couldn't load your budgets' and a filled Retry in the Budget watch
+tray. All three Retry buttons call
 `OverviewNotifier.retryReads`, which calls `AnalysisQueries.retry()` to clear the failed evaluations and
 request a cache refresh.
 Recent entries and Coming up keep rendering. `recordedToday` is
@@ -355,8 +366,9 @@ read only beside a current Today summary, so the empty headline never appears ov
 `thisMonth` is carried only while the `readPeriod()` result for the current month is current for the
 Ledger revision, the same gate as `today`; otherwise the This month tray shows a skeleton. The month
 comes from `todayProvider`, so a day rollover into a new month reads the new month at once.
-`budgetWatch` follows the same gate: it is null, which renders a skeleton, until the `readBudgets()`
-result is current for the Ledger revision.
+`budgetWatch` follows the same gate, with two reads: it is null, which renders a skeleton, until the
+`readBudgets()` result and the `readBudgetForecasts()` result are both current for the Ledger revision.
+`budgetWatchHeadline` is computed only when the rows are ready.
 `OverviewNotifier.build` also calls `AnalysisQueries.readMatchedDayInsights()` and
 `AnalysisQueries.readWeekSoFar()`, both parameterless mixed reads at today. `insights` and
 `weekSoFar` follow the same current-revision gate as `today`: each is null, which renders a skeleton,
@@ -471,10 +483,23 @@ an existing session (`new_entry_presenter.dart`).
   row separates them.
 - Budget watch: the top 3 category budgets of the month of today from `readBudgets`, highest
   utilization first, formatted by `budgetListCards` (the function the Budgets list uses) and rendered
-  with `BudgetCard`. The unscoped All spending budget never gets a row. The tray is empty, with 'No
-  budgets yet.' and an 'Add a budget' link, when no category budget exists, including when only an
-  All spending budget exists. With rows it ends in a 'View budgets' link. It has no forecast line,
-  chip, headline or legend.
+  with `BudgetCard` in the compact density. The unscoped All spending budget never gets a row. The tray
+  is empty, with 'No budgets yet.' and an 'Add a budget' link, when no category budget exists, including
+  when only an All spending budget exists. With rows it ends in a 'View budgets' link.
+  Each row carries an allowance note: '<amount> a day to stay within budget', or 'Over budget' in the
+  expense colour. The note needs no baseline. When `readBudgetForecasts` holds a forecast for the
+  budget, the row also shows a chip, 'On pace' or 'Over by <amount>' (the Budgets list adds 'at this
+  pace', Budget watch does not), and a forecast line on the track. When spend or the forecast passes the limit, the track rescales
+  to the larger of the two (`budgetTrackMarks`), the forecast line sits at the projection on that
+  scale in the expense colour when over, and a neutral limit line, taller than the track, marks the
+  limit. Spend exactly at the limit draws no limit line. A row over its limit without a forecast still
+  gets the rescaled fill and the limit line. Without a baseline, which means fewer than 3 complete months
+  of history, the forecasts hold no entries, so rows keep the allowance and have no chip or line.
+  The headline above the rows reads 'N budgets on course to go over this month.', '1 budget on course
+  to go over this month.' or 'No budgets on course to go over this month.' for zero. `N` is the
+  forecasts' over count, which includes the All spending budget and the derived cap. The headline shows
+  only with a baseline and is null otherwise. Budget watch never shows the forecast legend, which
+  belongs to the All spending section of the Budgets list.
 - Top categories: the first three rows of `readCategoryBreakdown` for the month of today, in the
   read's own order, mapped by `overviewTopCategories`. The bucket rules are the ones History's Top
   categories uses, so the Uncategorized bucket and the synthetic transfer-expense buckets
@@ -844,7 +869,14 @@ an existing session (`new_entry_presenter.dart`).
 - Budget watch lists the top three category budgets with the Budgets list strings, excludes an
   unscoped budget, stays pending until current for the Ledger revision and reads the month of today
   when the Budgets month is changed (`app/test/ui/overview/overview_content_test.dart`, group 'Budget
-  watch'). `openBudget` emits `OverviewBudgetRequested` for an existing budget and `clearStep` clears it
+  watch'). Its forecast chips without 'at this pace', the headline counts (two with the unscoped
+  budget and three without it) and the allowance-only rows without a baseline are covered by
+  `app/test/ui/overview/overview_budget_watch_view_model_test.dart`. The same file covers the pending
+  state and the failed flag when both analysis reads are blocked or fail, and isolates the forecast
+  read alone (pending, from an older revision, failed) through `forecastReadOverride`
+  (`app/test/support/forecast_read_queries.dart`). The headline wording (singular, plural, none and no baseline) is covered by
+  `app/test/ui/overview/overview_budget_watch_headline_test.dart`. The track, chip and headline
+  layout have no widget test. `openBudget` emits `OverviewBudgetRequested` for an existing budget and `clearStep` clears it
   (`app/test/ui/overview/overview_view_model_test.dart`, group 'Budget step').
 - A Budget watch row opens that budget in Money on a phone, 'View budgets' opens the Budgets list
   without a selection, and a row tap selects the budget in the open layout pane

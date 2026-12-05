@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_status_line.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+enum BudgetCardDensity { regular, compact }
 
 class BudgetCard extends StatelessWidget {
   const BudgetCard({
@@ -10,13 +15,21 @@ class BudgetCard extends StatelessWidget {
     required this.name,
     required this.amounts,
     required this.status,
-    required this.progress,
+    required this.marks,
     required this.overLimit,
     required this.onTap,
     required this.savedHex,
     required this.rank,
     required this.chartColours,
+    this.allowance,
+    this.forecast,
+    this.density = BudgetCardDensity.regular,
   });
+
+  final BudgetRowForecast? forecast;
+  final BudgetCardDensity density;
+
+  final BudgetAllowanceNote? allowance;
 
   final String? savedHex;
   final int rank;
@@ -24,18 +37,19 @@ class BudgetCard extends StatelessWidget {
   final String name;
   final String amounts;
   final String status;
-  final double progress;
+  final BudgetTrackMarks marks;
   final bool overLimit;
   final VoidCallback onTap;
 
-  static const _padding = EdgeInsets.symmetric(vertical: 7);
+  static const _regularPadding = EdgeInsets.symmetric(vertical: 7);
+  static const _compactPadding = EdgeInsets.symmetric(vertical: 3);
+  static const _compactBarHeight = 5.0;
   static const _gap = 5.0;
   static const _headerGap = 8.0;
+  static const _allowanceGap = 2.0;
   static const _barHeight = 7.0;
   static const _barRadius = 4.0;
   static const _fullWidth = double.infinity;
-  static const _minimum = 0.0;
-  static const _maximum = 1.0;
 
   @override
   Widget build(BuildContext context) {
@@ -51,24 +65,32 @@ class BudgetCard extends StatelessWidget {
       children: [label, amount],
     );
     final header = SizedBox(width: _fullWidth, child: labels);
-    final bar = LinearProgressIndicator(
-      value: progress.clamp(_minimum, _maximum),
-      minHeight: _barHeight,
-      borderRadius: BorderRadius.circular(_barRadius),
-      color: overLimit
-          ? colors.expense
-          : CategoryPalette.resolve(
-              savedHex: savedHex,
-              rank: rank,
-              mode: chartColours,
-              colors: colors,
-            ),
+    final compact = density == BudgetCardDensity.compact;
+    final fill = overLimit
+        ? colors.expense
+        : CategoryPalette.resolve(
+            savedHex: savedHex,
+            rank: rank,
+            mode: chartColours,
+            colors: colors,
+          );
+    final bar = BudgetForecastTrack(
+      marks: marks,
+      fillColor: fill,
       backgroundColor: colors.tint,
+      height: compact ? _compactBarHeight : _barHeight,
+      radius: _barRadius,
+      forecastOver: forecast?.chipOver ?? false,
     );
     final caption = Text(
       status,
       style: Theme.of(context).textTheme.bodySmall
           ?.copyWith(color: overLimit ? colors.expense : colors.subtext),
+    );
+    final hasStatusLine = forecast != null || allowance != null;
+    final statusLine = BudgetStatusLine(
+      forecast: forecast,
+      allowance: allowance,
     );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,11 +100,16 @@ class BudgetCard extends StatelessWidget {
         bar,
         const SizedBox(height: _gap),
         caption,
+        if (hasStatusLine) ...[
+          const SizedBox(height: _allowanceGap),
+          statusLine,
+        ],
       ],
     );
+    final padding = compact ? _compactPadding : _regularPadding;
     return InkWell(
       onTap: onTap,
-      child: Padding(padding: _padding, child: content),
+      child: Padding(padding: padding, child: content),
     );
   }
 }

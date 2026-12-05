@@ -2,10 +2,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
-import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
@@ -19,13 +19,14 @@ typedef BudgetListSummary = ({
   String remaining,
   String caption,
   String spent,
-  String? allowance,
-  double? progress,
+  BudgetAllowanceNote? allowance,
+  BudgetTrackMarks? marks,
   bool overLimit,
+  BudgetRowForecast? forecast,
+  bool showsForecastLegend,
+  bool legendForecast,
+  bool legendLimit,
 });
-
-const _emptyProgress = 0.0;
-const _fullProgress = 1.0;
 
 // MARK: - BudgetsListViewState
 class BudgetsListViewState
@@ -33,8 +34,8 @@ class BudgetsListViewState
   const BudgetsListViewState({
     this.overview,
     this.cards = const [],
+    this.forecasts,
     this.error,
-    required this.today,
     this.chartColours = ChartColours.categoryColours,
     this.selectedBudgetID,
     this.step,
@@ -42,8 +43,8 @@ class BudgetsListViewState
 
   final BudgetsOverview? overview;
   final List<BudgetListCard> cards;
+  final BudgetForecasts? forecasts;
   final Object? error;
-  final DateTime today;
   final ChartColours chartColours;
   final String? selectedBudgetID;
   @override
@@ -53,8 +54,19 @@ class BudgetsListViewState
     final all = overview!.allSpending;
     final cap = all.cap;
     final remaining = all.remaining;
-    final allowance = all.dailyAllowance;
-    final tomorrow = today.add(const Duration(days: 1));
+    final forecast = budgetRowForecast(
+      forecasts?.allSpending,
+      BudgetForecastCopy.budgets,
+    );
+    final marks = cap == null
+        ? null
+        : budgetTrackMarks(
+            spend: all.spent,
+            limit: cap,
+            projected: forecasts?.allSpending?.projected,
+          );
+    final legendForecast = forecast != null;
+    final legendLimit = marks?.limitLine != null;
     return (
       budgetID: all.capBudgetID,
       remaining: remaining == null
@@ -65,13 +77,13 @@ class BudgetsListViewState
           : 'left of ${formatMoney(cap)} this month'
                 '${all.capBudgetID == null ? ' (category limits)' : ''}',
       spent: formatMoney(all.spent),
-      allowance: allowance == null
-          ? null
-          : 'From ${formatDayMonthLong(tomorrow)}: about ${formatMoney(allowance)} a day.',
-      progress: cap == null
-          ? null
-          : (all.spent / cap).toDouble().clamp(_emptyProgress, _fullProgress),
+      allowance: budgetAllowanceNote(all.allowance),
+      marks: marks,
       overLimit: remaining != null && remaining < Decimal.zero,
+      forecast: forecast,
+      showsForecastLegend: legendForecast || legendLimit,
+      legendForecast: legendForecast,
+      legendLimit: legendLimit,
     );
   }
 
@@ -79,8 +91,8 @@ class BudgetsListViewState
     return BudgetsListViewState(
       overview: overview,
       cards: cards,
+      forecasts: forecasts,
       error: error,
-      today: today,
       chartColours: chartColours,
       selectedBudgetID: selectedBudgetID,
       step: step == null ? this.step : step(),
@@ -114,18 +126,33 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     final month = ref.watch(budgetsMonthProvider);
     final today = ref.watch(todayProvider);
     final result = queries.readBudgets(month: month);
+    final forecastResult = queries.readBudgetForecasts();
+    final forecastValue = forecastResult.value;
+    final forecastIsCurrent =
+        forecastResult.sourceRevision == result.sourceRevision;
+    final forecasts = forecastIsCurrent && forecastValue?.month == month
+        ? forecastValue
+        : null;
     final chartColours = ref.watch(
       displayPreferencesProvider.select((value) => value.chartColours),
     );
     final selection = ref.watch(selectedBudgetProvider);
-    final error = result.failure;
+    final showsForecastFailure = month == startOfMonthUtc(today);
+    final error =
+        result.failure ??
+        (showsForecastFailure ? forecastResult.failure : null);
     return BudgetsListViewState(
       overview: result.value,
+      forecasts: forecasts,
       cards: result.value == null
           ? const []
-          : budgetListCards(result.value!.categoryBudgets, currentLedger.state),
+          : budgetListCards(
+              result.value!.categoryBudgets,
+              currentLedger.state,
+              forecasts: forecasts,
+              copy: BudgetForecastCopy.budgets,
+            ),
       error: error,
-      today: today,
       chartColours: chartColours,
       selectedBudgetID: selection,
       step: state.value?.step,

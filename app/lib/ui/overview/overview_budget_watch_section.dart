@@ -17,11 +17,13 @@ class BudgetWatchTray extends ConsumerWidget {
   const BudgetWatchTray({
     super.key,
     required this.rows,
+    required this.headline,
     required this.failed,
     required this.viewModel,
   });
 
   final List<BudgetListCard>? rows;
+  final String? headline;
   final bool failed;
   final OverviewViewModel viewModel;
 
@@ -44,6 +46,7 @@ class BudgetWatchTray extends ConsumerWidget {
     } else {
       content = BudgetWatchRows(
         rows: rows,
+        headline: headline,
         chartColours: chartColours,
         viewModel: viewModel,
       );
@@ -80,11 +83,13 @@ class BudgetWatchRows extends StatelessWidget {
   const BudgetWatchRows({
     super.key,
     required this.rows,
+    required this.headline,
     required this.chartColours,
     required this.viewModel,
   });
 
   final List<BudgetListCard> rows;
+  final String? headline;
   final ChartColours chartColours;
   final OverviewViewModel viewModel;
 
@@ -104,9 +109,16 @@ class BudgetWatchRows extends StatelessWidget {
       label: overviewBudgetWatchViewLink,
       onPressed: viewModel.requestBudgets,
     );
+    final headline = this.headline;
+    final headlineLine = [
+      if (headline != null) ...[
+        OverviewEmptyCopy(headline),
+        const SizedBox(height: overviewBudgetWatchHeadlineGap),
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [...cards, link],
+      children: [...headlineLine, ...cards, link],
     );
   }
 }
@@ -139,8 +151,11 @@ class BudgetWatchRow extends StatelessWidget {
         name: row.name,
         amounts: row.amounts,
         status: row.status,
-        progress: row.progress,
+        marks: row.marks,
         overLimit: row.overLimit,
+        allowance: row.allowance,
+        forecast: row.forecast,
+        density: BudgetCardDensity.compact,
         onTap: onTap,
       ),
     );
