@@ -82,6 +82,36 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<SavingsRate> _readSavingsRate({
+    required DateTime endMonth,
+  }) {
+    final anchor = monthWindow(endMonth).start;
+    return _readMixed<SavingsRate>(
+      'savings-rate|${anchor.toIso8601String()}',
+      () => savingsRate(
+        items: _cache.items,
+        endMonth: anchor,
+        firstRecordMonth: firstRecordMonth(_ledger.state),
+        today: _today,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<FixedVsFlexible> _readFixedVsFlexible({
+    required DateTime endMonth,
+  }) {
+    final anchor = monthWindow(endMonth).start;
+    return _readMixed<FixedVsFlexible>(
+      'fixed-vs-flexible|${anchor.toIso8601String()}',
+      () => fixedVsFlexible(
+        items: _cache.items,
+        state: _ledger.state,
+        endMonth: anchor,
+        today: _today,
+      ),
+    );
+  }
+
   AnalysisQueryResult<YearSpread> _readYearSpread({
     required int endYear,
     required CategoryKind kind,
@@ -237,6 +267,19 @@ extension _AnalysisMixedReads on AnalysisQueries {
     return _readMixed<MatchedDayInsights>(
       'matched-day-insights',
       () => matchedDayInsights(
+        items: _cache.items,
+        state: _ledger.state,
+        firstRecordMonth: firstRecordMonth(_ledger.state),
+        today: _today,
+        rules: _rules,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<MatchedDayInsights> _readCategoryMovers() {
+    return _readMixed<MatchedDayInsights>(
+      'category-movers',
+      () => categoryMovers(
         items: _cache.items,
         state: _ledger.state,
         firstRecordMonth: firstRecordMonth(_ledger.state),

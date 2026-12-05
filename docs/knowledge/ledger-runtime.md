@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-05
 
 ## Feature overview
 
@@ -375,6 +375,28 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   thirds at scale 12 and `relativeChangePercent` is null for a zero baseline
   (`app/lib/ledger/analysis/insights/insight_rules.dart`, `matched_day_insights.dart`, `week_so_far.dart`;
   `analysis_insights_test.dart`, `analysis_insights_queries_test.dart`).
+- `readCategoryMovers()` is a parameterless mixed read (identity `category-movers`) that returns the
+  same `MatchedDayInsights` shape as `readMatchedDayInsights()` with the same `InsightRules` gates,
+  but its `changes` hold every qualifying category, rises and falls, sorted by absolute scaled
+  change. `readMatchedDayInsights()` is the prefix of that list capped at
+  `rules.maximumCategoryChanges`; both come from the public `categoryMovers` function
+  (`app/lib/ledger/analysis/insights/matched_day_insights.dart`).
+- `readSavingsRate({endMonth})` is a mixed read (identity `savings-rate|<iso>`) that returns a
+  `SavingsRate`: 12 months ending at `endMonth` built from the income and expense `monthSpread`
+  slots. Each month's rate is `100 * (income - spending) / income` at scale 12; a month with zero
+  income has no rate and counts as a gap. `averageRatePercent` is the mean of the monthly rates over
+  complete, non-gap months, and `averagedMonthCount` reports how many months it covers
+  (`app/lib/ledger/analysis/summaries/savings_rate.dart`).
+- `readFixedVsFlexible({endMonth})` is a mixed read (identity `fixed-vs-flexible|<iso>`) that returns
+  a `FixedVsFlexible` for the 12-month window ending at `endMonth`. `total` is the expense total,
+  `plannedRecurring` is the part made by plans (the expense entries recognised by
+  `planGeneratedEntryIDs`, classified the same way as the total), and `everyday` is the total minus
+  `plannedRecurring`. The two shares are rounded to one decimal and sum to 100.0; both are null when
+  the total is zero (`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`;
+  [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md)).
+- `readSavingsRate` and `readFixedVsFlexible` normalise `endMonth` to the first of its month, accept
+  future endpoints, and are gated by the cache revision like every other mixed read
+  (`app/lib/ledger/analysis_queries_mixed_reads.dart`).
 - `readMonthPace()` is a parameterless mixed read at today that returns a `MonthPace`. Its
   `cumulativeSpend` holds one entry per day from the first of the month through today, with zero
   days included, and its last entry equals `spentSoFar`. `spentSoFar` covers `[first of the month,

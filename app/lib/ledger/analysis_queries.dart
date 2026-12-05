@@ -13,6 +13,7 @@ import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
@@ -20,6 +21,7 @@ import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
+import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
@@ -178,6 +180,14 @@ class AnalysisQueries extends ChangeNotifier {
     required CategoryKind kind,
   }) => _readMonthSpread(endMonth: endMonth, kind: kind);
 
+  AnalysisQueryResult<SavingsRate> readSavingsRate({
+    required DateTime endMonth,
+  }) => _readSavingsRate(endMonth: endMonth);
+
+  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
+    required DateTime endMonth,
+  }) => _readFixedVsFlexible(endMonth: endMonth);
+
   AnalysisQueryResult<YearSpread> readYearSpread({
     required int endYear,
     required CategoryKind kind,
@@ -294,6 +304,9 @@ class AnalysisQueries extends ChangeNotifier {
 
   AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() =>
       _readMatchedDayInsights();
+
+  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() =>
+      _readCategoryMovers();
 
   AnalysisQueryResult<WeekSoFar> readWeekSoFar() => _readWeekSoFar();
 
