@@ -287,6 +287,18 @@ void main() {
     expect(sum, _d('100'));
   });
 
+  test('a share exactly halfway between tenths rounds away from zero', () {
+    final book = _Book()..plan(amount: '-1');
+    book.manual('-75', DateTime.utc(2027, 3, 3));
+
+    final result = book.read();
+
+    expect(result.plannedRecurring, _d('5'));
+    expect(result.total, _d('80'));
+    expect(result.plannedSharePercent, _d('6.3'));
+    expect(result.everydaySharePercent, _d('93.7'));
+  });
+
   test('shares are null when the total is zero', () {
     final result = _Book().read();
 
