@@ -27,6 +27,7 @@ class MonthBarChart extends StatelessWidget {
     this.limit,
     this.maxValue,
     this.barsHeight = _defaultBarsHeight,
+    this.marksIncomplete = false,
   });
 
   final List<MonthBarColumn> columns;
@@ -35,6 +36,7 @@ class MonthBarChart extends StatelessWidget {
   final double? limit;
   final double? maxValue;
   final double barsHeight;
+  final bool marksIncomplete;
 
   static const _defaultBarsHeight = 92.0;
   static const _topMargin = 10.0;
@@ -51,6 +53,7 @@ class MonthBarChart extends StatelessWidget {
       limit: limit,
       maxValue: maxValue,
       height: barsHeight,
+      marksIncomplete: marksIncomplete,
     );
     final baseline = DecoratedBox(
       decoration: BoxDecoration(

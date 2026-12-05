@@ -10,6 +10,7 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_open_layout.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_state_views.dart';
+import 'package:spendwise/ui/stats/trends/trends_tiles_section.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 const _trendsTitle = 'Trends';
@@ -242,6 +243,7 @@ class _ReadyView extends StatelessWidget {
         onSelectPeriod: viewModel.selectSlot,
         onOpenCategory: (index, source) =>
             viewModel.requestCategoryDetail(index, source: source),
+        onRetry: viewModel.retry,
       );
     }
 
@@ -267,9 +269,13 @@ class _ReadyView extends StatelessWidget {
       amountKind: body.headline.amountKind,
       onOpenCategory: viewModel.requestCategoryDetail,
     );
+    final tiles = TrendsTilesColumn(
+      tiles: body.tiles,
+      onRetry: viewModel.retry,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [periodCard, breakdown],
+      children: [periodCard, breakdown, tiles],
     );
   }
 }

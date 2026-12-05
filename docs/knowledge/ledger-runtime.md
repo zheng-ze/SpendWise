@@ -380,7 +380,9 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   but its `changes` hold every qualifying category, rises and falls, sorted by absolute scaled
   change. `readMatchedDayInsights()` is the prefix of that list capped at
   `rules.maximumCategoryChanges`; both come from the public `categoryMovers` function
-  (`app/lib/ledger/analysis/insights/matched_day_insights.dart`).
+  (`app/lib/ledger/analysis/insights/matched_day_insights.dart`). Trends is a consumer: the Category
+  movers tile reads it with no period, through `projectTrendsTiles`
+  (`app/lib/ui/stats/trends/trends_tiles_projection.dart`).
 - `readSavingsRate({endMonth})` is a mixed read (identity `savings-rate|<iso>`) that returns a
   `SavingsRate`: 12 months ending at `endMonth` built from the income and expense `monthSpread`
   slots. Each month's rate is `100 * (income - spending) / income` at scale 12; a month with zero
@@ -394,6 +396,13 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `plannedRecurring`. The two shares are rounded to one decimal and sum to 100.0; both are null when
   the total is zero (`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`;
   [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md)).
+- Trends consumes `readSavingsRate` and `readFixedVsFlexible` for its Savings rate and Fixed vs
+  flexible tiles. The end month comes from `trendsTilesEndMonth`
+  (`app/lib/ui/stats/trends/trends_tiles_projection.dart`): the selected month in Month by month, and
+  December of the selected year clamped to the current month in Year by year. `_tiles` in
+  `app/lib/ui/stats/trends/trends_projection.dart` requests all three tile reads only while building a
+  ready body, and `projectTrendsTiles` maps each result to its own pending, failed or ready tile, so one
+  tile failing leaves the other two unaffected.
 - `readSavingsRate` and `readFixedVsFlexible` normalise `endMonth` to the first of its month, accept
   future endpoints, and are gated by the cache revision like every other mixed read
   (`app/lib/ledger/analysis_queries_mixed_reads.dart`).
