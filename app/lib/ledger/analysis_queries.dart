@@ -295,6 +295,9 @@ class AnalysisQueries extends ChangeNotifier {
   AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() =>
       _readMatchedDayInsights();
 
+  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() =>
+      _readCategoryMovers();
+
   AnalysisQueryResult<WeekSoFar> readWeekSoFar() => _readWeekSoFar();
 
   AnalysisQueryResult<MonthPace> readMonthPace() => _readMonthPace();

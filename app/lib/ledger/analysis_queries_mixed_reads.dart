@@ -246,6 +246,19 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<MatchedDayInsights> _readCategoryMovers() {
+    return _readMixed<MatchedDayInsights>(
+      'category-movers',
+      () => categoryMovers(
+        items: _cache.items,
+        state: _ledger.state,
+        firstRecordMonth: firstRecordMonth(_ledger.state),
+        today: _today,
+        rules: _rules,
+      ),
+    );
+  }
+
   AnalysisQueryResult<WeekSoFar> _readWeekSoFar() {
     return _readMixed<WeekSoFar>(
       'week-so-far',
