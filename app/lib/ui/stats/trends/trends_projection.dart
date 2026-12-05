@@ -13,6 +13,8 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
+import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
+import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_usual.dart';
 import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
 
@@ -196,6 +198,7 @@ class _Projection {
         usual: usualBody,
       );
     }
+    final tiles = _tiles();
     return TrendsReadyBody(
       period: period,
       bars: bars,
@@ -207,6 +210,22 @@ class _Projection {
       periodSummary: value,
       wholePeriod: _wholePeriod(value, period.rangeLabel),
       averageComparison: averageComparison,
+      tiles: tiles,
+    );
+  }
+
+  TrendsTiles _tiles() {
+    final endMonth = trendsTilesEndMonth(
+      mode: intent.mode,
+      selected: basis.selected,
+      currentMonth: context.currentMonth,
+    );
+    return projectTrendsTiles(
+      queries: queries,
+      endMonth: endMonth,
+      revision: revision,
+      categories: categories,
+      today: today,
     );
   }
 
@@ -314,6 +333,7 @@ class _Projection {
           value: slot.total.toDouble(),
         ),
     ];
+    final tiles = _tiles();
     return TrendsReadyBody(
       period: period,
       bars: bars,
@@ -329,6 +349,7 @@ class _Projection {
       periodSummary: value,
       wholePeriod: _wholePeriod(value, period.rangeLabel),
       averageComparison: averageComparison,
+      tiles: tiles,
     );
   }
 

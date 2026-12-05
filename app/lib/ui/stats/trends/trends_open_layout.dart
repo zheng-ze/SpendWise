@@ -8,6 +8,7 @@ import 'package:spendwise/ui/stats/trends/trends_insights_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_shared_breakdown_card.dart';
+import 'package:spendwise/ui/stats/trends/trends_tiles_section.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 const trendsOpenMinimumTwoColumnContentWidth = 640.0;
@@ -28,6 +29,7 @@ class TrendsOpenLayout extends StatelessWidget {
     required this.onNext,
     required this.onSelectPeriod,
     required this.onOpenCategory,
+    required this.onRetry,
   });
 
   final TrendsReadyBody body;
@@ -40,6 +42,7 @@ class TrendsOpenLayout extends StatelessWidget {
   final VoidCallback onNext;
   final ValueChanged<int> onSelectPeriod;
   final void Function(int, TrendsCategoryDetailSource) onOpenCategory;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -59,6 +62,7 @@ class TrendsOpenLayout extends StatelessWidget {
         onNext: onNext,
         onSelectPeriod: onSelectPeriod,
         onOpenCategory: onOpenCategory,
+        onRetry: onRetry,
       );
     },
   );
@@ -77,6 +81,7 @@ class _TrendsOpenContent extends StatelessWidget {
     required this.onNext,
     required this.onSelectPeriod,
     required this.onOpenCategory,
+    required this.onRetry,
   });
 
   final TrendsReadyBody body;
@@ -90,6 +95,7 @@ class _TrendsOpenContent extends StatelessWidget {
   final VoidCallback onNext;
   final ValueChanged<int> onSelectPeriod;
   final void Function(int, TrendsCategoryDetailSource) onOpenCategory;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +116,15 @@ class _TrendsOpenContent extends StatelessWidget {
       onScopeChanged: onScopeChanged,
       onOpenCategory: onOpenCategory,
     );
+    final tiles = TrendsTilesGrid(
+      tiles: body.tiles,
+      twoColumns: twoColumns,
+      columnGap: trendsOpenColumnGap,
+      onRetry: onRetry,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [topCard, lowerGroups, const SizedBox.shrink()],
+      children: [topCard, lowerGroups, tiles],
     );
   }
 }

@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 6a34f454
+Last reconciled: 2026-12-05
 
 ## Feature overview
 
@@ -25,6 +25,14 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   `trends_open_layout.dart` (shared open/desktop composition), `trends_shared_breakdown_card.dart`,
   `trends_category_averages.dart`, and the `trends_controls`, `trends_period_card`,
   `trends_state_views` widgets.
+- `app/lib/ui/stats/trends/trends_tiles.dart` (the `TrendsTile` pending, failed and ready states,
+  `TrendsTiles` and the three tile content types), `trends_tiles_projection.dart`
+  (`trendsTilesEndMonth` and `projectTrendsTiles`), the mappers `trends_movers_mapping.dart`
+  (`mapCategoryMovers`), `trends_fixed_mapping.dart` (`mapFixedVsFlexible`) and
+  `trends_savings_mapping.dart` (`mapSavingsRate`), the cards `trends_category_movers_card.dart`,
+  `trends_fixed_vs_flexible_card.dart` and `trends_savings_rate_card.dart`, and
+  `trends_tiles_section.dart` (`TrendsTilesColumn` and `TrendsTilesGrid`) - the Category movers,
+  Fixed vs flexible and Savings rate tiles below the breakdown.
 - `app/lib/ui/stats/category_detail/` - immutable route arguments, route-local scope and trend intent,
   synchronous query projection, scope/breakdown presentation, and the drill-down screen.
 - `app/lib/ledger/analysis_queries.dart` - shared mixed-read entry points and revision-aware
@@ -147,10 +155,14 @@ period chart in a full-width top card. Below it, the shared breakdown and Insigh
 the selected-period headline and chart-free Category averages. The latter shows selected-period
 amounts against monthly or yearly averages and includes Compared with usual only in month mode. A
 640 dp content-width threshold stacks or pairs the lower groups and controls/chart inside this layout;
-it does not change shell mode. The reserved composition boundary remains zero-content. One page
-`SingleChildScrollView` contains the entire composition. Phone keeps its own controls, period card,
-headline, month-only usual row and selected-period breakdown (`trends_open_layout.dart`,
-`trends_screen.dart`, `trends_flow.dart`, `trends_layout_test.dart`).
+it does not change shell mode. The composition boundary that was previously zero-content now holds
+the tile grid, `TrendsTilesGrid`, below the lower groups: two columns at or above the same 640 dp
+threshold (Category movers beside Fixed vs flexible, then Savings rate in the first column of a
+second row) and one column below it. One page `SingleChildScrollView` contains the entire
+composition. Phone keeps its own controls and renders, in order, the period card, the
+selected-period breakdown and `TrendsTilesColumn` with the three tiles
+(`trends_open_layout.dart:_TrendsOpenContent`, `trends_tiles_section.dart`,
+`trends_screen.dart:_ReadyView`, `trends_flow.dart`).
 
 The shared breakdown card switches between whole-period and selected-period rows. Its separate
 auto-dispose `trendsBreakdownScopeProvider` defaults to `wholePeriod`; the typed ViewModel action
@@ -206,6 +218,62 @@ requires a header and places its range and total above the rows. Category averag
 (`app/lib/ui/stats/trends/trends_breakdown_section.dart`,
 `app/lib/ui/stats/trends/trends_category_averages.dart`). Loading, error with Retry and empty bodies
 replace financial totals rather than displaying stale values (`trends_screen.dart`).
+
+## Trends tiles
+
+`TrendsReadyBody.tiles` is a required `TrendsTiles` holding `categoryMovers`, `fixedVsFlexible` and
+`savingsRate`, each a `TrendsTile` that is `TrendsTilePending`, `TrendsTileFailed` or
+`TrendsTileReady` with its mapped content. Both the month and the year projection call
+`_tiles()`, which runs `projectTrendsTiles` only when the body is ready; empty, loading and error
+bodies make no tile reads (`app/lib/ui/stats/trends/trends_body.dart:TrendsReadyBody`,
+`trends_projection.dart:_tiles`, `trends_tiles_projection.dart:projectTrendsTiles`,
+`app/test/ui/stats/trends_tiles_projection_test.dart`: `bodies without tiles make no tile reads`).
+
+The end month for the two period-bound reads comes from `trendsTilesEndMonth`. In Month by month it
+is the selected month, including a future one. In Year by year it is December of the selected year,
+clamped to the current month when that December is later. Category movers calls
+`AnalysisQueries.readCategoryMovers()` with no period and therefore never follows the selected
+period; Fixed vs flexible and Savings rate call `readFixedVsFlexible` and `readSavingsRate` with the
+end month, so they change when the slot or page changes and are identical under both kinds
+(`trends_tiles_projection.dart:trendsTilesEndMonth`,
+`app/lib/ledger/analysis_queries.dart:readCategoryMovers`, `readFixedVsFlexible`,
+`readSavingsRate`).
+
+Each tile resolves independently in `_tile`. A failed read gives `TrendsTileFailed`. A result that is
+not ready, or whose source revision differs from the Ledger revision, gives `TrendsTilePending`. A
+ready read whose `endMonth` differs from the requested month, or a Savings rate read without twelve
+months, also gives `TrendsTileFailed`. A failed tile therefore never replaces the rest of the
+ready body. Each card shows a `LoadingSkeleton` while pending, a `LoadErrorView.box` with Retry while
+failed, and its content when ready. Retry from any failed tile calls `TrendsViewModel.retry`, which
+calls `AnalysisQueries.retry()` (`trends_view_model.dart:TrendsNotifier.retry`,
+`trends_category_movers_card.dart`, `trends_fixed_vs_flexible_card.dart`,
+`trends_savings_rate_card.dart`, `trends_tiles_projection_test.dart`: `read failure stays inside the tile`,
+`tile guards`).
+
+The tiles are display-only: the cards have no tap handler, selection or navigation, and only Retry
+on a failed tile is interactive. The mappers format everything before the cards draw it:
+
+- Category movers (`mapCategoryMovers`) shows the matched-day changes in read order without a cap.
+  Each row has the category name, an up or down direction (expense tone for higher, income tone for
+  lower), a caption with the observed total against the usual mean and the observed range, the signed
+  difference and an optional signed percent. A `historyNeeded` read gives the history message with no
+  rows; an available read with no changes keeps the range and gives the no-change message. The
+  qualifier names the baseline months (`trends_movers_mapping.dart`).
+- Fixed vs flexible (`mapFixedVsFlexible`) splits spending into Planned recurring and Everyday
+  spending with one-decimal shares and amounts, and flex values in tenths of a percent that sum to
+  1000. A zero total or missing planned share gives the empty message. The aside joins the window
+  start month and the end month (`trends_fixed_mapping.dart`).
+- Savings rate (`mapSavingsRate`) shows the period average as a one-decimal percent with the
+  complete-month count (Unavailable without an average) and twelve monthly bars, with the last
+  month selected. Bar values clamp to 0 through 100. A bar is blank for a pre-record or future
+  month, or an incomplete month without a rate; a gap for a complete month without a rate; incomplete
+  for an incomplete month with a rate; and a value otherwise. When no month has a rate the empty
+  message shows. The qualifier lists incomplete, no-records and no-income
+  months (`trends_savings_mapping.dart`). The card passes `marksIncomplete: true` to `MonthBarChart`,
+  so `MonthBars` draws an incomplete bar in `colors.incomplete` instead of `colors.action`; every
+  other `MonthBarChart` keeps the default `false` and draws no such mark
+  (`trends_savings_rate_card.dart:_SavingsChart`,
+  `app/lib/ui/common/charts/month_bar_chart.dart`, `month_bars.dart`).
 
 ## Navigation
 
@@ -307,6 +375,11 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   content appears (`CategoryDetailNotifier.build`, `projectCategoryDetailWithTrend`).
 - Slices roll categories up to main buckets, preserve synthetic transfer buckets, and sort by
   amount descending (`Accounting.rollUp`, `app/lib/ui/stats/helpers/slices.dart:slices`).
+- The Trends tiles are covered by logic tests of the mappers and the projection:
+  `app/test/ui/stats/trends_movers_mapping_test.dart`, `trends_fixed_mapping_test.dart`,
+  `trends_savings_mapping_test.dart` and `trends_tiles_projection_test.dart` (end month by mode,
+  independent per-tile failure, revision and end-month guards, period following). No widget test
+  covers the tile cards.
 - Category Detail's scope, breakdown ordering/shares, mode-relative incoming mark, selected empty
   period projection, lifecycle, and replacement-cache behavior have focused tests
   (`app/test/ui/stats/category_detail/`,

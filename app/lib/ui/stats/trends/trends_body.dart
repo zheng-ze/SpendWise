@@ -4,6 +4,7 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
+import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 
@@ -115,6 +116,7 @@ final class TrendsReadyBody extends TrendsBody {
     required this.periodSummary,
     required this.wholePeriod,
     required this.averageComparison,
+    required this.tiles,
   });
 
   final TrendsPeriodRow period;
@@ -126,6 +128,7 @@ final class TrendsReadyBody extends TrendsBody {
   final TrendsPeriod periodSummary;
   final TrendsWholePeriod wholePeriod;
   final TrendsAverageComparison averageComparison;
+  final TrendsTiles tiles;
 
   @override
   final TrendsBounds bounds;

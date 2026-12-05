@@ -34,6 +34,7 @@ class MonthBars extends StatelessWidget {
     this.maxValue,
     this.height = _defaultHeight,
     this.limit,
+    this.marksIncomplete = false,
   });
 
   static const _defaultHeight = 92.0;
@@ -73,6 +74,8 @@ class MonthBars extends StatelessWidget {
   final double height;
 
   final double? limit;
+
+  final bool marksIncomplete;
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +175,12 @@ class MonthBars extends StatelessWidget {
         backDrawRodData: touchArea,
       );
     }
+    final incomplete =
+        marksIncomplete && slot.status == MonthBarStatus.incomplete;
     return BarChartRodData(
       toY: slot.value,
       width: barWidth,
-      color: colors.action,
+      color: incomplete ? colors.incomplete : colors.action,
       borderRadius: radius,
       backDrawRodData: touchArea,
     );
