@@ -13,6 +13,8 @@ classification from the entry log as pure static functions.
   `packages/domain/lib/src/entries/entry_template.dart`,
   `plan_scheduling.dart`, `occurrence_id.dart`, `plan_resolution.dart`, `plan_failure.dart` - plan
   types, occurrence math, deterministic IDs, and resolution.
+- `packages/domain/lib/src/plans/plan_generated_entries.dart` - `planGeneratedEntryIDs`, exported from
+  `domain.dart`, which recognises the entries that plans made.
 - `packages/domain/lib/src/accounting.dart` - `balance`, `accountTotal`, `netWorth`, `analysisItems`,
   `classify`, `rollUp`, and the filtering helpers.
 - `packages/domain/lib/src/analysis/analysis_item.dart`, `net_worth.dart`, `synthetic_buckets.dart`,
@@ -334,6 +336,23 @@ The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/pl
   anchor or frequency does not retro-generate or delete existing entries.
 - **Delete** asks through `showDestructiveConfirmation` and then runs `deletePlan`, which hard-deletes
   only the plan. Entries it already added stay in History. Plans have no recycle bin.
+
+## Plan-generated entries
+
+Entries carry no plan field, so `planGeneratedEntryIDs({ledger, window, today})` recognises plan-made
+entries from their IDs. It returns the IDs of active entries dated inside the half-open `window`
+that pass either check:
+
+- The schedule check: the entry ID equals `OccurrenceID.make(plan.id, date)` for a date in the
+  plan's current schedule walk, which runs from one day before the anchor up to `today`.
+- The date check: the entry ID equals `OccurrenceID.make(plan.id, entry.date)` for some plan in the
+  ledger, applied only to IDs whose version digit is 5, which filters out random IDs cheaply.
+
+Limits: entries of plans that are no longer in the ledger (ended, deleted, or removed by cascade) are
+not recognised, and neither is an entry whose date and plan schedule were both edited, or whose plan
+`endDate` was shortened past it. Fixed vs flexible spending
+(`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`) is the consumer; its figures inherit these
+limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 
 ## Gotchas and invariants
 
