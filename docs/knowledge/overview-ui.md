@@ -577,8 +577,8 @@ an existing session (`new_entry_presenter.dart`).
 - Pace vs usual: `readMonthPace` mapped by `overviewPaceVsUsual`. With no usual pace the card is
   sparse (`OverviewPaceHistoryNeeded`). Otherwise it shows the gap to the usual pace with its direction
   (ahead or behind), a summary line, a legend and an `fl_chart` line chart of cumulative spend against
-  the usual line. A failed read shows a failed state with Retry. The card is the one wide card
-  (span 2).
+  the usual line. A failed read shows a failed state with Retry. Like every other card, it spans
+  one column.
 - Subscriptions: ledger-only `readSubscriptions` mapped by `overviewSubscriptions`. With no plans it
   shows the sparse empty line and an 'Add a plan' link. Otherwise it shows the monthly total, the plan
   count and one row per next charge in `OverviewUpcomingRow` form, skipping a charge whose plan is
