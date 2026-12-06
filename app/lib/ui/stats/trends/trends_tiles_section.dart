@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 import 'package:spendwise/ui/stats/trends/trends_category_movers_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_vs_flexible_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_savings_rate_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
+
+const int _twoColumnCount = 2;
 
 class TrendsTilesColumn extends StatelessWidget {
   const TrendsTilesColumn({
@@ -76,36 +79,10 @@ class TrendsTilesGrid extends StatelessWidget {
       tile: tiles.dayOfWeek,
       onRetry: onRetry,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _TilePairRow(columnGap: columnGap, first: movers, second: fixed),
-        _TilePairRow(columnGap: columnGap, first: savings, second: dayOfWeek),
-      ],
-    );
-  }
-}
-
-class _TilePairRow extends StatelessWidget {
-  const _TilePairRow({
-    required this.columnGap,
-    required this.first,
-    required this.second,
-  });
-
-  final double columnGap;
-  final Widget first;
-  final Widget second;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: first),
-        SizedBox(width: columnGap),
-        Expanded(child: second),
-      ],
+    return OverviewWaterfall(
+      columnCount: _twoColumnCount,
+      gap: columnGap,
+      children: [movers, fixed, savings, dayOfWeek],
     );
   }
 }

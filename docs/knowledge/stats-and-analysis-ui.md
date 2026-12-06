@@ -33,7 +33,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   (`mapDayOfWeekPattern`), the cards `trends_category_movers_card.dart`,
   `trends_fixed_vs_flexible_card.dart`, `trends_savings_rate_card.dart` and
   `trends_day_of_week_card.dart`, and `trends_tiles_section.dart` (`TrendsTilesColumn` and
-  `TrendsTilesGrid`) - the Category movers, Fixed vs flexible, Savings rate and Day-of-week pattern
+  `TrendsTilesGrid`, whose two-column branch uses the Overview waterfall) - the Category movers, Fixed vs flexible, Savings rate and Day-of-week pattern
   tiles below the breakdown.
 - `app/lib/ui/stats/category_detail/` - immutable route arguments, route-local scope and trend intent,
   synchronous query projection, scope/breakdown presentation, and the drill-down screen.
@@ -159,8 +159,9 @@ amounts against monthly or yearly averages and includes Compared with usual only
 640 dp content-width threshold stacks or pairs the lower groups and controls/chart inside this layout;
 it does not change shell mode. The composition boundary that was previously zero-content now holds
 the tile grid, `TrendsTilesGrid`, below the lower groups: two columns at or above the same 640 dp
-threshold (Category movers beside Fixed vs flexible, then Savings rate beside Day-of-week pattern) and
-one column below it. One page `SingleChildScrollView` contains the entire
+threshold, laid out with the Overview waterfall (`OverviewWaterfall`, two columns, tiles in the order
+Category movers, Fixed vs flexible, Savings rate, Day-of-week pattern) and one column below it, in the
+same order. One page `SingleChildScrollView` contains the entire
 composition. Phone keeps its own controls and renders, in order, the period card, the
 selected-period breakdown and `TrendsTilesColumn` with the four tiles
 (`trends_open_layout.dart:_TrendsOpenContent`, `trends_tiles_section.dart`,
