@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/stats/trends/trends_category_movers_card.dart';
+import 'package:spendwise/ui/stats/trends/trends_day_of_week_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_vs_flexible_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_savings_rate_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
@@ -29,9 +30,13 @@ class TrendsTilesColumn extends StatelessWidget {
       tile: tiles.savingsRate,
       onRetry: onRetry,
     );
+    final dayOfWeek = TrendsDayOfWeekCard(
+      tile: tiles.dayOfWeek,
+      onRetry: onRetry,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [movers, fixed, savings],
+      children: [movers, fixed, savings, dayOfWeek],
     );
   }
 }
@@ -67,15 +72,15 @@ class TrendsTilesGrid extends StatelessWidget {
       tile: tiles.savingsRate,
       onRetry: onRetry,
     );
+    final dayOfWeek = TrendsDayOfWeekCard(
+      tile: tiles.dayOfWeek,
+      onRetry: onRetry,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _TilePairRow(columnGap: columnGap, first: movers, second: fixed),
-        _TilePairRow(
-          columnGap: columnGap,
-          first: savings,
-          second: const SizedBox.shrink(),
-        ),
+        _TilePairRow(columnGap: columnGap, first: savings, second: dayOfWeek),
       ],
     );
   }
