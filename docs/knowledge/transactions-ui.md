@@ -20,8 +20,9 @@ and edits existing ones (Edit entry); Add is the only place recurring plans are 
   Top categories card. It watches the ViewModel for the selected month and renders one of four
   bodies: a ready card with up to three rows (medallion, name, amount and a `ShareBar`), a loading
   card with a skeleton, an error card with Retry, or a compact body that is only the Trends action.
-  The first three bodies sit in a `Tray` titled 'Top categories' with 'See more detail' at the
-  bottom. The pure helpers are `topCategoryShareFraction` (share percent to a bar ratio clamped to 0
+  The first three bodies sit in a `Tray`-styled container (`Tray.decoration` and `TrayHeader`, with
+  no bottom padding so the action's 48 dp hit box supplies it) titled 'Top categories' with 'See more
+  detail' at the bottom. The pure helpers are `topCategoryShareFraction` (share percent to a bar ratio clamped to 0
   through 1) and `historyTopCategoriesBodyOf` (maps the `AsyncValue` to a body: the value's body,
   else error, else loading).
 - `app/lib/ui/transactions/daily_list/daily_transactions_screen.dart` - History-local `PageHeader`,

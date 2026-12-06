@@ -21,6 +21,12 @@ const historyTopCategoriesErrorMessage = "Couldn't load your top categories";
 
 const _pageHorizontalInset = 14.0;
 const _compactHorizontalInset = Tray.contentPadding + edgeThickness;
+const _cardPadding = EdgeInsets.fromLTRB(
+  Tray.contentPadding,
+  Tray.contentPadding,
+  Tray.contentPadding,
+  0,
+);
 const _fullWidth = double.infinity;
 const _rowGap = 10.0;
 const _actionTopGap = 4.0;
@@ -101,17 +107,23 @@ class _TrayWithAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = TrendsDetailAction(onPressed: onOpenTrends);
     final column = Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const TrayHeader(title: historyTopCategoriesTitle),
         content,
         const SizedBox(height: _actionTopGap),
         action,
       ],
     );
-    return SizedBox(
-      width: _fullWidth,
-      child: Tray(title: historyTopCategoriesTitle, child: column),
+    // No bottom padding: the action's 48 px hit box must stay inside this
+    // container, so its own blank space serves as the bottom padding.
+    final card = Container(
+      decoration: Tray.decoration(context),
+      padding: _cardPadding,
+      child: column,
     );
+    return SizedBox(width: _fullWidth, child: card);
   }
 }
 

@@ -6,6 +6,10 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 // MARK: - Constants
 const trendsDetailActionLabel = 'See more detail';
 
+// The chevron glyph carries blank space on its right; shifting by it puts the
+// visible chevron edge on the rows' right inset.
+const _chevronGlyphRightInset = 5.0;
+
 // MARK: - TrendsDetailAction
 class TrendsDetailAction extends StatelessWidget {
   const TrendsDetailAction({super.key, required this.onPressed});
@@ -20,6 +24,11 @@ class TrendsDetailAction extends StatelessWidget {
       color: context.colors.subtext,
     );
 
-    return Align(alignment: Alignment.centerRight, child: button);
+    final flush = Transform.translate(
+      offset: const Offset(_chevronGlyphRightInset, 0),
+      child: button,
+    );
+
+    return Align(alignment: Alignment.centerRight, child: flush);
   }
 }
