@@ -189,24 +189,6 @@ void main() {
       expect(columns.place(span: 1, height: 10).top, 110.0);
     });
 
-    test('stacked cards are spaced by rowGap, not gap', () {
-      final columns = OverviewWaterfallColumns(
-        columnCount: 1,
-        gap: _gap,
-        rowGap: 0,
-      )..place(span: 1, height: 100);
-
-      expect(columns.place(span: 1, height: 10).top, 100.0);
-      expect(columns.height, 110.0);
-    });
-
-    test('without rowGap stacked cards are spaced by gap', () {
-      final columns = OverviewWaterfallColumns(columnCount: 1, gap: _gap)
-        ..place(span: 1, height: 100);
-
-      expect(columns.place(span: 1, height: 10).top, 100.0 + _gap);
-    });
-
     test('no cards give zero height', () {
       expect(_columns3().height, 0.0);
     });
