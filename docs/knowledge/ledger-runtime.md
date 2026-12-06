@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-06
 
 ## Feature overview
 
@@ -31,6 +31,15 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   helper behind `readPayableCards`: the active card accounts with a statement day and a Payable above
   zero, each paired with its domain `CardStatement` and days to the cut, ordered by next cut, then
   account name, then account ID.
+- `app/lib/ledger/analysis/percent_shares.dart` - `largestRemainderSharePercents`, the exact-Decimal
+  largest-remainder allocation of 1000 tenths. `categoryBreakdown` and `byAccount` both call it, so a
+  change to it changes both reads together.
+- `app/lib/ledger/analysis/summaries/biggest_entries.dart` - `biggestEntries`, the largest expense
+  entries of a window.
+- `app/lib/ledger/analysis/summaries/by_account.dart` - `byAccount`, spending and income per account
+  with each account's share of spending.
+- `app/lib/ledger/analysis/summaries/day_of_week_pattern.dart` - `dayOfWeekPattern`, the average
+  expense per weekday over a window.
 - `app/lib/ledger/analysis/insights/usual_baseline.dart` - the usual baseline shared by month pace
   and budget forecasts: the complete months before the current month, the three-month minimum, and cents
   rounding.
@@ -427,6 +436,40 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   no forecasts, with `completeMonthCount` reporting how many months were complete. The formula is in
   [budgets.md](budgets.md) (`app/lib/ledger/analysis/budgets/budget_forecast.dart:budgetForecasts`,
   `app/lib/ledger/analysis_queries_mixed_reads.dart:_readBudgetForecasts`).
+- `biggestEntries(ledger:, window:)` returns the three largest expense entries of the window as
+  `BiggestEntry` values holding the `EntryRecord` and a positive amount. Amounts are committed, so an
+  in-window entry dated after today counts, and a treat-as-expense transfer counts as an expense.
+  Income and plain transfers never appear. Order is amount descending, then date newest first, then
+  entry ID descending; the list holds at most 3 entries
+  (`app/lib/ledger/analysis/summaries/biggest_entries.dart:biggestEntries`;
+  `app/test/ledger/analysis_biggest_entries_test.dart`).
+- `byAccount(ledger:, window:)` returns a `ByAccount` with one `AccountActivity` row per account. An
+  expense is charged to the paying source account. Income is charged to the source account for an
+  income entry and to the destination account for a transfer out of a flagged holder. A pocket rolls
+  into its owning account, and a plain transfer appears in neither column. Rows are every active
+  account plus every non-active account with activity in the window. Each row's
+  `spendingSharePercent` is its share of `totalSpent` to 1 decimal place by
+  `largestRemainderSharePercents`, with equal remainders going to the lower account ID, and it is
+  null for every row when spending is zero. Rows are ordered by account type code, then name, then
+  ID. Row figures sum to the unscoped `periodSummary` totals, so they can differ from an
+  account-scoped `readPeriod` read, which counts every entry that touches the account
+  (`app/lib/ledger/analysis/summaries/by_account.dart:byAccount`;
+  `app/test/ledger/analysis_by_account_test.dart`,
+  `app/test/ledger/analysis_percent_shares_test.dart`).
+- `dayOfWeekPattern(items:, ledger:, window:, today:)` returns a `DayOfWeekPattern` with seven
+  `WeekdayAverage` entries from Monday to Sunday and the `highestWeekday`. The counted range is
+  `[window.start, min(window.end, today + 1 day))`, so today is included and later days are not. A
+  month contributes its days to that range when it holds at least one active entry of any kind, which
+  is the same meaning as `firstRecordMonth`. The average for a weekday is the expense total on that
+  weekday over the counted days, divided by the number of that weekday's counted days, rounded to
+  cents half away from zero. A weekday with no counted days has a null average. `highestWeekday` is
+  the weekday with the largest average, ties go to the earliest weekday, and it is null when no
+  average is above zero
+  (`app/lib/ledger/analysis/summaries/day_of_week_pattern.dart:dayOfWeekPattern`;
+  `app/test/ledger/analysis_day_of_week_pattern_test.dart`).
+- `biggestEntries`, `byAccount` and `dayOfWeekPattern` are not yet served by `AnalysisQueries`.
+  `biggestEntries` and `byAccount` need only the Ledger, so they are candidates for ledger-only reads.
+  `dayOfWeekPattern` combines analysis items with the Ledger, so it is a candidate for a mixed read.
 - `readCardStatement(accountID:)` wraps the domain query at today. An ineligible account returns
   a ready result with null value and the current Ledger revision (`analysis_queries.dart`;
   `analysis_service_test.dart`: `ineligibleCardIsReadyNullWithRevision`).
@@ -543,9 +586,13 @@ Swift's `try?`, so a validation tightening thins the seed loudly. The sample dat
 transfer without category, an uncategorized expense, subcategory entries, a prev/current/next-month
 spread, card-vs-checking sourcing, and two live plans (`app/lib/boot/seed_data.dart`).
 
-Seed data is unchanged by these reads and remains independent of query presentation. Query contracts use controlled test
-fixtures; mockup and sample-seed figures are not calculation targets
-(`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.dart`,
+Seed data is unchanged by these reads and remains independent of query presentation. Query contracts
+use controlled test fixtures. A pure analysis read may also have a seed-figure test that builds the
+sample dataset and pins its figures, so a later change to the seed fails that test by design.
+`app/test/ledger/plans_outlook_seed_test.dart`,
+`app/test/ledger/analysis_biggest_entries_test.dart` and
+`app/test/ledger/analysis_by_account_test.dart` are examples. Mockup figures are never calculation
+targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.dart`,
 `app/test/ledger/analysis_today_period_test.dart`).
 
 ## Gotchas and invariants
