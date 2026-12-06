@@ -55,21 +55,25 @@ class TrendsTiles {
     required this.categoryMovers,
     required this.fixedVsFlexible,
     required this.savingsRate,
+    required this.dayOfWeek,
   });
 
   final TrendsTile<TrendsCategoryMovers> categoryMovers;
   final TrendsTile<TrendsFixedVsFlexible> fixedVsFlexible;
   final TrendsTile<TrendsSavingsRate> savingsRate;
+  final TrendsTile<TrendsDayOfWeek> dayOfWeek;
 
   @override
   bool operator ==(Object other) =>
       other is TrendsTiles &&
       other.categoryMovers == categoryMovers &&
       other.fixedVsFlexible == fixedVsFlexible &&
-      other.savingsRate == savingsRate;
+      other.savingsRate == savingsRate &&
+      other.dayOfWeek == dayOfWeek;
 
   @override
-  int get hashCode => Object.hash(categoryMovers, fixedVsFlexible, savingsRate);
+  int get hashCode =>
+      Object.hash(categoryMovers, fixedVsFlexible, savingsRate, dayOfWeek);
 }
 
 // MARK: - Category movers
@@ -261,6 +265,98 @@ class TrendsSavingsBar {
   @override
   bool operator ==(Object other) =>
       other is TrendsSavingsBar &&
+      other.label == label &&
+      other.semanticLabel == semanticLabel &&
+      other.value == value &&
+      other.status == status;
+
+  @override
+  int get hashCode => Object.hash(label, semanticLabel, value, status);
+}
+
+// MARK: - Day of week
+@immutable
+class TrendsDayOfWeek {
+  TrendsDayOfWeek({
+    required this.aside,
+    required this.peak,
+    required List<TrendsWeekdayBar> bars,
+    required this.selectedIndex,
+    required this.qualifier,
+    this.emptyMessage,
+  }) : bars = List.unmodifiable(bars);
+
+  final String aside;
+  final TrendsDayOfWeekPeak? peak;
+  final List<TrendsWeekdayBar> bars;
+  final int? selectedIndex;
+  final String qualifier;
+  final String? emptyMessage;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrendsDayOfWeek &&
+      other.aside == aside &&
+      other.peak == peak &&
+      listEquals(other.bars, bars) &&
+      other.selectedIndex == selectedIndex &&
+      other.qualifier == qualifier &&
+      other.emptyMessage == emptyMessage;
+
+  @override
+  int get hashCode => Object.hash(
+    aside,
+    peak,
+    Object.hashAll(bars),
+    selectedIndex,
+    qualifier,
+    emptyMessage,
+  );
+}
+
+@immutable
+class TrendsDayOfWeekPeak {
+  const TrendsDayOfWeekPeak({
+    required this.title,
+    required this.sublabel,
+    required this.amount,
+    required this.amountKind,
+  });
+
+  final String title;
+  final String sublabel;
+  final String amount;
+  final AmountKind amountKind;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrendsDayOfWeekPeak &&
+      other.title == title &&
+      other.sublabel == sublabel &&
+      other.amount == amount &&
+      other.amountKind == amountKind;
+
+  @override
+  int get hashCode => Object.hash(title, sublabel, amount, amountKind);
+}
+
+@immutable
+class TrendsWeekdayBar {
+  const TrendsWeekdayBar({
+    required this.label,
+    required this.semanticLabel,
+    required this.value,
+    required this.status,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final double value;
+  final MonthBarStatus status;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrendsWeekdayBar &&
       other.label == label &&
       other.semanticLabel == semanticLabel &&
       other.value == value &&

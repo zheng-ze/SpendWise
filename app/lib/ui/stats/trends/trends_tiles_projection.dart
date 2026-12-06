@@ -1,8 +1,11 @@
+import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
+import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_movers_mapping.dart';
@@ -11,6 +14,7 @@ import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
 const _monthsPerYear = 12;
 const _lastMonthOfYearOffset = 11;
+const _windowMonthsBack = _monthsPerYear - 1;
 
 // MARK: - End month
 DateTime trendsTilesEndMonth({
@@ -57,6 +61,20 @@ TrendsTiles projectTrendsTiles({
       isValid: (read) =>
           read.endMonth == requested && read.months.length == _monthsPerYear,
     ),
+    dayOfWeek: _tile<DayOfWeekPattern, TrendsDayOfWeek>(
+      queries.readDayOfWeekPattern(endMonth: requested),
+      revision,
+      mapDayOfWeekPattern,
+      isValid: (read) => read.window == _twelveMonthWindow(requested),
+    ),
+  );
+}
+
+DateRange _twelveMonthWindow(DateTime requested) {
+  final serial = monthSerial(requested);
+  return DateRange(
+    monthStartOf(serial - _windowMonthsBack),
+    monthStartOf(serial + 1),
   );
 }
 

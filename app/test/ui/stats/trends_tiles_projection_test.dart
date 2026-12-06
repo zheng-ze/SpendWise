@@ -6,6 +6,7 @@ import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
+import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
@@ -48,6 +49,7 @@ class _ScriptedQueries extends AnalysisQueries {
   _Rewrite<MatchedDayInsights>? movers;
   _Rewrite<FixedVsFlexible>? fixed;
   _Rewrite<SavingsRate>? savings;
+  _Rewrite<DayOfWeekPattern>? dayOfWeek;
   _Rewrite<TrendsPeriod>? trendsPeriod;
 
   @override
@@ -73,6 +75,15 @@ class _ScriptedQueries extends AnalysisQueries {
     reads.add('savings');
     final real = super.readSavingsRate(endMonth: endMonth);
     return savings?.call(real) ?? real;
+  }
+
+  @override
+  AnalysisQueryResult<DayOfWeekPattern> readDayOfWeekPattern({
+    required DateTime endMonth,
+  }) {
+    reads.add('dayOfWeek');
+    final real = super.readDayOfWeekPattern(endMonth: endMonth);
+    return dayOfWeek?.call(real) ?? real;
   }
 
   @override
@@ -203,6 +214,22 @@ AnalysisQueryResult<FixedVsFlexible> _fixedForOtherMonth(
   return _withValue(real, other);
 }
 
+AnalysisQueryResult<DayOfWeekPattern> _dayOfWeekForOtherWindow(
+  AnalysisQueryResult<DayOfWeekPattern> real,
+) {
+  final value = real.value!;
+  final shifted = DateRange(
+    DateTime.utc(value.window.start.year - 1, value.window.start.month),
+    DateTime.utc(value.window.end.year - 1, value.window.end.month),
+  );
+  final other = DayOfWeekPattern(
+    window: shifted,
+    weekdays: value.weekdays,
+    highestWeekday: value.highestWeekday,
+  );
+  return _withValue(real, other);
+}
+
 Ledger _twoYears() {
   final ledger = _populated();
   addTrendsEntry(ledger, '-90', DateTime.utc(2025, 3, 9));
@@ -218,12 +245,14 @@ void _expectReady(TrendsTiles tiles) {
   expect(tiles.categoryMovers, isA<TrendsTileReady<TrendsCategoryMovers>>());
   expect(tiles.fixedVsFlexible, isA<TrendsTileReady<TrendsFixedVsFlexible>>());
   expect(tiles.savingsRate, isA<TrendsTileReady<TrendsSavingsRate>>());
+  expect(tiles.dayOfWeek, isA<TrendsTileReady<TrendsDayOfWeek>>());
 }
 
 void _expectNoTileReads(_Scripted scripted) {
   expect(scripted.queries.reads, isNot(contains(_firstReadName)));
   expect(scripted.queries.reads, isNot(contains('fixed')));
   expect(scripted.queries.reads, isNot(contains('savings')));
+  expect(scripted.queries.reads, isNot(contains('dayOfWeek')));
 }
 
 void main() {
@@ -287,6 +316,7 @@ void main() {
       _expectReady(income);
       expect(income.fixedVsFlexible, expense.fixedVsFlexible);
       expect(income.savingsRate, expense.savingsRate);
+      expect(income.dayOfWeek, expense.dayOfWeek);
       expect(income.categoryMovers, expense.categoryMovers);
     });
 
@@ -299,6 +329,7 @@ void main() {
       _expectReady(income);
       expect(income.fixedVsFlexible, expense.fixedVsFlexible);
       expect(income.savingsRate, expense.savingsRate);
+      expect(income.dayOfWeek, expense.dayOfWeek);
       expect(income.categoryMovers, expense.categoryMovers);
     });
   });
@@ -314,6 +345,7 @@ void main() {
 
       expect(after.fixedVsFlexible, isNot(before.fixedVsFlexible));
       expect(after.savingsRate, isNot(before.savingsRate));
+      expect(after.dayOfWeek, isNot(before.dayOfWeek));
       expect(after.categoryMovers, before.categoryMovers);
     });
 
@@ -326,6 +358,7 @@ void main() {
 
       expect(after.fixedVsFlexible, isNot(before.fixedVsFlexible));
       expect(after.savingsRate, isNot(before.savingsRate));
+      expect(after.dayOfWeek, isNot(before.dayOfWeek));
       expect(after.categoryMovers, before.categoryMovers);
     });
 
@@ -350,6 +383,7 @@ void main() {
 
       expect(after.fixedVsFlexible, isNot(before.fixedVsFlexible));
       expect(after.savingsRate, isNot(before.savingsRate));
+      expect(after.dayOfWeek, isNot(before.dayOfWeek));
       expect(after.categoryMovers, before.categoryMovers);
     });
   });
@@ -400,9 +434,34 @@ void main() {
         isA<TrendsTileReady<TrendsCategoryMovers>>(),
       );
     });
+
+    test('a failed Day-of-week pattern read fails only that tile', () async {
+      final scripted = await _scripted();
+      scripted.queries.dayOfWeek = _failed;
+
+      final tiles = scripted.tiles(scripted.initial);
+
+      expect(tiles.dayOfWeek, isA<TrendsTileFailed<TrendsDayOfWeek>>());
+      expect(
+        tiles.categoryMovers,
+        isA<TrendsTileReady<TrendsCategoryMovers>>(),
+      );
+    });
   });
 
   group('tile guards', () {
+    test(
+      'a Day-of-week pattern read for another window fails the tile',
+      () async {
+        final scripted = await _scripted();
+        scripted.queries.dayOfWeek = _dayOfWeekForOtherWindow;
+
+        final tiles = scripted.tiles(scripted.initial);
+
+        expect(tiles.dayOfWeek, isA<TrendsTileFailed<TrendsDayOfWeek>>());
+      },
+    );
+
     test('a ready result from another revision is pending', () async {
       final scripted = await _scripted();
       scripted.queries.movers = _stale;

@@ -405,16 +405,24 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `plannedRecurring`. The two shares are rounded to one decimal and sum to 100.0; both are null when
   the total is zero (`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`;
   [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md)).
-- Trends consumes `readSavingsRate` and `readFixedVsFlexible` for its Savings rate and Fixed vs
-  flexible tiles. The end month comes from `trendsTilesEndMonth`
+- Trends consumes `readSavingsRate`, `readFixedVsFlexible` and `readDayOfWeekPattern` for its Savings
+  rate, Fixed vs flexible and Day-of-week pattern tiles. The end month comes from `trendsTilesEndMonth`
   (`app/lib/ui/stats/trends/trends_tiles_projection.dart`): the selected month in Month by month, and
   December of the selected year clamped to the current month in Year by year. `_tiles` in
-  `app/lib/ui/stats/trends/trends_projection.dart` requests all three tile reads only while building a
+  `app/lib/ui/stats/trends/trends_projection.dart` requests all four tile reads only while building a
   ready body, and `projectTrendsTiles` maps each result to its own pending, failed or ready tile, so one
-  tile failing leaves the other two unaffected.
-- `readSavingsRate` and `readFixedVsFlexible` normalise `endMonth` to the first of its month, accept
-  future endpoints, and are gated by the cache revision like every other mixed read
+  tile failing leaves the other three unaffected.
+- `readSavingsRate`, `readFixedVsFlexible` and `readDayOfWeekPattern` normalise `endMonth` to the first of
+  its month, accept future endpoints, and are gated by the cache revision like every other mixed read
   (`app/lib/ledger/analysis_queries_mixed_reads.dart`).
+- `readDayOfWeekPattern({endMonth})` is a mixed read (identity `day-of-week-pattern|<iso>`) that returns a
+  `DayOfWeekPattern` for the 12 months ending at `endMonth`. The window starts on the first day of the month
+  eleven months before the end month and ends at the end of the end month. Future endpoints are accepted:
+  the window extends past today, the pure helper counts days only through today, and a window that starts
+  after today has all-null averages. The read goes through `_readMixed`, so its memo key holds today, the
+  Ledger revision and the cache stamp, and a failed evaluation is recovered by `retry()` like the other
+  mixed reads (`app/lib/ledger/analysis_queries.dart:readDayOfWeekPattern`,
+  `app/lib/ledger/analysis_queries_mixed_reads.dart:_readDayOfWeekPattern`).
 - `readMonthPace()` is a parameterless mixed read at today that returns a `MonthPace`. Its
   `cumulativeSpend` holds one entry per day from the first of the month through today, with zero
   days included, and its last entry equals `spentSoFar`. `spentSoFar` covers `[first of the month,
@@ -467,9 +475,8 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   average is above zero
   (`app/lib/ledger/analysis/summaries/day_of_week_pattern.dart:dayOfWeekPattern`;
   `app/test/ledger/analysis_day_of_week_pattern_test.dart`).
-- `biggestEntries`, `byAccount` and `dayOfWeekPattern` are not yet served by `AnalysisQueries`.
-  `biggestEntries` and `byAccount` need only the Ledger, so they are candidates for ledger-only reads.
-  `dayOfWeekPattern` combines analysis items with the Ledger, so it is a candidate for a mixed read.
+- `biggestEntries` and `byAccount` are not yet served by `AnalysisQueries`. Both need only the Ledger,
+  so they are candidates for ledger-only reads.
 - `readCardStatement(accountID:)` wraps the domain query at today. An ineligible account returns
   a ready result with null value and the current Ledger revision (`analysis_queries.dart`;
   `analysis_service_test.dart`: `ineligibleCardIsReadyNullWithRevision`).

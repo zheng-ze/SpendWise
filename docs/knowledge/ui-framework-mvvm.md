@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-06
 
 ## Feature overview
 
@@ -538,13 +538,14 @@ under the confirmation helper.
   use it.
 - **Selection** - `SegmentedControl` and the selectable charts report choices through
   callbacks; the caller supplies the selected value/index on rebuild. `MonthBarChart` (baseline, `MonthBars` and the month axis cells, used by `TrendsChart`,
-  `BudgetDetailChart` and the Overview Spending over time card) and `DonutChart` use `selectedMark` fill with no selection stroke. Gap and blank
+  `BudgetDetailChart`, the Overview Spending over time card and the Trends Savings rate and Day-of-week
+  pattern tiles) and `DonutChart` use `selectedMark` fill with no selection stroke. Gap and blank
   months draw no bar, selected or not. `MonthBarChart` and `MonthBars` take a named parameter
   `marksIncomplete` (default false). When it is true, an incomplete month draws with the incomplete
   colour, while a selected bar still uses the `selectedMark` fill; when it is false, incomplete
   months draw like any value month. Only the Trends Savings rate tile (`TrendsSavingsRateCard` in
   `app/lib/ui/stats/trends/trends_savings_rate_card.dart`) opts in. Tapping an axis
-  cell selects its month even when it has no bar. Omitting `onSelect` (and `selectedIndex`) makes `MonthBarChart` static: its axis cells take no tap, draw no selection and carry plain label semantics, as the Overview Spending over time card uses it (`app/lib/ui/common/charts/month_bar_chart.dart`). `MonthBarChart` optionally draws a dashed limit line,
+  cell selects its month even when it has no bar. Omitting `onSelect` makes `MonthBarChart` static: its axis cells take no tap and carry plain label semantics. A static chart still draws a `selectedIndex` bar in the `selectedMark` fill, as the Savings rate and Day-of-week pattern tiles do, while the Overview Spending over time card draws no selection (`app/lib/ui/common/charts/month_bar_chart.dart`). `MonthBarChart` optionally draws a dashed limit line,
   the only difference between the budget chart and the Trends chart. (`app/lib/ui/common/inputs/segmented_control.dart`,
   `app/lib/ui/common/charts/month_bar_chart.dart`, `app/lib/ui/common/charts/month_bars.dart`, `app/lib/ui/common/charts/donut_chart.dart`)
 - **CategoryMap** (`app/lib/ui/common/charts/category_map.dart`) uses pure squarified
