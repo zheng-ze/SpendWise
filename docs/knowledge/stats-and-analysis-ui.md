@@ -33,7 +33,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   (`mapDayOfWeekPattern`), the cards `trends_category_movers_card.dart`,
   `trends_fixed_vs_flexible_card.dart`, `trends_savings_rate_card.dart` and
   `trends_day_of_week_card.dart`, and `trends_tiles_section.dart` (`TrendsTilesColumn` and
-  `TrendsTilesGrid`, whose two-column branch uses the Overview waterfall) - the Category movers, Fixed vs flexible, Savings rate and Day-of-week pattern
+  `trendsTileCards`) - the Category movers, Fixed vs flexible, Savings rate and Day-of-week pattern
   tiles below the breakdown.
 - `app/lib/ui/stats/category_detail/` - immutable route arguments, route-local scope and trend intent,
   synchronous query projection, scope/breakdown presentation, and the drill-down screen.
@@ -153,18 +153,17 @@ Insights in the shared open/desktop composition; phone renders the selected-peri
 
 The open and desktop shell modes share `TrendsOpenLayout`; the Flow root maps `ShellPaneScope.mode`
 to phone or shared composition once. The shared layout puts kind, mode and period controls beside the
-period chart in a full-width top card. Below it, the shared breakdown and Insights group sits beside
-the selected-period headline and chart-free Category averages. The latter shows selected-period
-amounts against monthly or yearly averages and includes Compared with usual only in month mode. A
-640 dp content-width threshold stacks or pairs the lower groups and controls/chart inside this layout;
-it does not change shell mode. The composition boundary that was previously zero-content now holds
-the tile grid, `TrendsTilesGrid`, below the lower groups: two columns at or above the same 640 dp
-threshold, laid out with the Overview waterfall (`OverviewWaterfall`, two columns, tiles in the order
-Category movers, Fixed vs flexible, Savings rate, Day-of-week pattern) and one column below it, in the
-same order. One page `SingleChildScrollView` contains the entire
+period chart in a full-width top card. Below it, at or above a 640 dp content width, the whole page
+is one Overview waterfall (`OverviewWaterfall`, two columns, `rowGap` 0 because the cards carry their own top padding) whose cards flow into the shortest column
+in the order shared breakdown, selected-period headline, chart-free Category averages, Insights,
+Category movers, Fixed vs flexible, Savings rate, Day-of-week pattern. Category averages show
+selected-period amounts against monthly or yearly averages and include Compared with usual only in
+month mode. Below 640 dp the page is one column in the order shared breakdown, Insights, headline,
+Category averages, then `TrendsTilesColumn` with the four tiles. The threshold also switches the top
+card between controls beside the chart and stacked; it does not change shell mode. One page `SingleChildScrollView` contains the entire
 composition. Phone keeps its own controls and renders, in order, the period card, the
 selected-period breakdown and `TrendsTilesColumn` with the four tiles
-(`trends_open_layout.dart:_TrendsOpenContent`, `trends_tiles_section.dart`,
+(`trends_open_layout.dart:_TrendsOpenCards`, `trends_tiles_section.dart`,
 `trends_screen.dart:_ReadyView`, `trends_flow.dart`).
 
 The shared breakdown card switches between whole-period and selected-period rows. Its separate

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_category_averages.dart';
@@ -14,7 +15,9 @@ import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 const trendsOpenMinimumTwoColumnContentWidth = 640.0;
 const trendsOpenControlsColumnWidth = 240.0;
 const trendsOpenColumnGap = 16.0;
-const _selectedPeriodGroupTopGap = 12.0;
+const _headlineCardTopGap = 12.0;
+const int _twoColumnCount = 2;
+const _stackedCardRowGap = 0.0;
 
 class TrendsOpenLayout extends StatelessWidget {
   const TrendsOpenLayout({
@@ -109,22 +112,17 @@ class _TrendsOpenContent extends StatelessWidget {
       onNext: onNext,
       onSelectPeriod: onSelectPeriod,
     );
-    final lowerGroups = _TrendsOpenLowerGroups(
+    final cards = _TrendsOpenCards(
       body: body,
       scope: scope,
       twoColumns: twoColumns,
       onScopeChanged: onScopeChanged,
       onOpenCategory: onOpenCategory,
-    );
-    final tiles = TrendsTilesGrid(
-      tiles: body.tiles,
-      twoColumns: twoColumns,
-      columnGap: trendsOpenColumnGap,
       onRetry: onRetry,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [topCard, lowerGroups, tiles],
+      children: [topCard, cards],
     );
   }
 }
@@ -186,13 +184,14 @@ class _TrendsOpenTopCard extends StatelessWidget {
   }
 }
 
-class _TrendsOpenLowerGroups extends StatelessWidget {
-  const _TrendsOpenLowerGroups({
+class _TrendsOpenCards extends StatelessWidget {
+  const _TrendsOpenCards({
     required this.body,
     required this.scope,
     required this.twoColumns,
     required this.onScopeChanged,
     required this.onOpenCategory,
+    required this.onRetry,
   });
 
   final TrendsReadyBody body;
@@ -200,97 +199,69 @@ class _TrendsOpenLowerGroups extends StatelessWidget {
   final bool twoColumns;
   final ValueChanged<TrendsBreakdownScope> onScopeChanged;
   final void Function(int, TrendsCategoryDetailSource) onOpenCategory;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final sharedGroup = _SharedBreakdownGroup(
+    final breakdown = TrendsSharedBreakdownCard(
       body: body,
       scope: scope,
       onScopeChanged: onScopeChanged,
       onOpenCategory: onOpenCategory,
     );
-    final selectedGroup = _SelectedPeriodGroup(
-      body: body,
+    final insights = TrendsInsightsCard(insights: body.wholePeriod.insights);
+    final headline = _TrendsHeadlineCard(body: body);
+    final averages = TrendsCategoryAverages(
+      breakdown: body.breakdown,
+      averageComparison: body.averageComparison,
+      amountKind: body.headline.amountKind,
       onOpenCategory: (index) =>
           onOpenCategory(index, TrendsCategoryDetailSource.selectedPeriod),
     );
     if (!twoColumns) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [sharedGroup, selectedGroup],
+        children: [
+          breakdown,
+          insights,
+          headline,
+          averages,
+          TrendsTilesColumn(tiles: body.tiles, onRetry: onRetry),
+        ],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return OverviewWaterfall(
+      columnCount: _twoColumnCount,
+      gap: trendsOpenColumnGap,
+      rowGap: _stackedCardRowGap,
       children: [
-        Expanded(child: sharedGroup),
-        const SizedBox(width: trendsOpenColumnGap),
-        Expanded(child: selectedGroup),
+        breakdown,
+        headline,
+        averages,
+        insights,
+        ...trendsTileCards(body.tiles, onRetry),
       ],
     );
   }
 }
 
-class _SharedBreakdownGroup extends StatelessWidget {
-  const _SharedBreakdownGroup({
-    required this.body,
-    required this.scope,
-    required this.onScopeChanged,
-    required this.onOpenCategory,
-  });
+class _TrendsHeadlineCard extends StatelessWidget {
+  const _TrendsHeadlineCard({required this.body});
 
   final TrendsReadyBody body;
-  final TrendsBreakdownScope scope;
-  final ValueChanged<TrendsBreakdownScope> onScopeChanged;
-  final void Function(int, TrendsCategoryDetailSource) onOpenCategory;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TrendsSharedBreakdownCard(
-        body: body,
-        scope: scope,
-        onScopeChanged: onScopeChanged,
-        onOpenCategory: onOpenCategory,
-      ),
-      TrendsInsightsCard(insights: body.wholePeriod.insights),
-    ],
-  );
-}
-
-class _SelectedPeriodGroup extends StatelessWidget {
-  const _SelectedPeriodGroup({
-    required this.body,
-    required this.onOpenCategory,
-  });
-
-  final TrendsReadyBody body;
-  final ValueChanged<int> onOpenCategory;
 
   @override
   Widget build(BuildContext context) {
     final usual = body.usual;
-    final headline = TrendsCard(
+    final card = TrendsCard(
       children: [
         TrendsHeadlineView(headline: body.headline),
         if (usual != null) TrendsUsualView(usual: usual),
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: _selectedPeriodGroupTopGap),
-          child: headline,
-        ),
-        TrendsCategoryAverages(
-          breakdown: body.breakdown,
-          averageComparison: body.averageComparison,
-          amountKind: body.headline.amountKind,
-          onOpenCategory: onOpenCategory,
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(top: _headlineCardTopGap),
+      child: card,
     );
   }
 }

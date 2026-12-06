@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
-import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 import 'package:spendwise/ui/stats/trends/trends_category_movers_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_vs_flexible_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_savings_rate_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-const int _twoColumnCount = 2;
+List<Widget> trendsTileCards(TrendsTiles tiles, VoidCallback onRetry) => [
+  TrendsCategoryMoversCard(tile: tiles.categoryMovers, onRetry: onRetry),
+  TrendsFixedVsFlexibleCard(tile: tiles.fixedVsFlexible, onRetry: onRetry),
+  TrendsSavingsRateCard(tile: tiles.savingsRate, onRetry: onRetry),
+  TrendsDayOfWeekCard(tile: tiles.dayOfWeek, onRetry: onRetry),
+];
 
 class TrendsTilesColumn extends StatelessWidget {
   const TrendsTilesColumn({
@@ -20,69 +24,8 @@ class TrendsTilesColumn extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final movers = TrendsCategoryMoversCard(
-      tile: tiles.categoryMovers,
-      onRetry: onRetry,
-    );
-    final fixed = TrendsFixedVsFlexibleCard(
-      tile: tiles.fixedVsFlexible,
-      onRetry: onRetry,
-    );
-    final savings = TrendsSavingsRateCard(
-      tile: tiles.savingsRate,
-      onRetry: onRetry,
-    );
-    final dayOfWeek = TrendsDayOfWeekCard(
-      tile: tiles.dayOfWeek,
-      onRetry: onRetry,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [movers, fixed, savings, dayOfWeek],
-    );
-  }
-}
-
-class TrendsTilesGrid extends StatelessWidget {
-  const TrendsTilesGrid({
-    super.key,
-    required this.tiles,
-    required this.twoColumns,
-    required this.columnGap,
-    required this.onRetry,
-  });
-
-  final TrendsTiles tiles;
-  final bool twoColumns;
-  final double columnGap;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!twoColumns) {
-      return TrendsTilesColumn(tiles: tiles, onRetry: onRetry);
-    }
-    final movers = TrendsCategoryMoversCard(
-      tile: tiles.categoryMovers,
-      onRetry: onRetry,
-    );
-    final fixed = TrendsFixedVsFlexibleCard(
-      tile: tiles.fixedVsFlexible,
-      onRetry: onRetry,
-    );
-    final savings = TrendsSavingsRateCard(
-      tile: tiles.savingsRate,
-      onRetry: onRetry,
-    );
-    final dayOfWeek = TrendsDayOfWeekCard(
-      tile: tiles.dayOfWeek,
-      onRetry: onRetry,
-    );
-    return OverviewWaterfall(
-      columnCount: _twoColumnCount,
-      gap: columnGap,
-      children: [movers, fixed, savings, dayOfWeek],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: trendsTileCards(tiles, onRetry),
+  );
 }
