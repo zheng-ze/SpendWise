@@ -1,11 +1,11 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
+import '../percent_shares.dart';
+
 // MARK: - Level
 
 enum BreakdownLevel { categories, subcategories }
-
-const _shareTenths = 1000;
 
 typedef _SizedBucket = ({
   String? bucketID,
@@ -105,7 +105,7 @@ PeriodBreakdown categoryBreakdown({
           BreakdownLevel.subcategories => _subcategoryAmounts(selected, state),
         }.where((bucket) => bucket.amount > Decimal.zero).toList()
         ..sort(_compareSized);
-  final shares = _largestRemainderShares(sized, total);
+  final shares = _bucketShares(sized, total);
   return PeriodBreakdown(
     window: window,
     kind: kind,
@@ -164,35 +164,17 @@ List<_SizedBucket> _subcategoryAmounts(
 
 // MARK: - Shares
 
-List<Decimal> _largestRemainderShares(
-  List<_SizedBucket> buckets,
-  Decimal total,
-) {
-  if (buckets.isEmpty) return [];
-  final bases = <BigInt>[];
-  final remainders = <Decimal>[];
-  for (final bucket in buckets) {
-    final scaled = bucket.amount * Decimal.fromInt(_shareTenths);
-    bases.add(scaled ~/ total);
-    remainders.add(scaled % total);
-  }
-  final missing =
-      _shareTenths - bases.fold(BigInt.zero, (sum, base) => sum + base).toInt();
-  final order = List<int>.generate(buckets.length, (index) => index)
-    ..sort((a, b) {
-      final byRemainder = remainders[b].compareTo(remainders[a]);
-      if (byRemainder != 0) return byRemainder;
-      return _compareBucketIdentity(
-        buckets[a].bucketID,
-        buckets[a].isDirect,
-        buckets[b].bucketID,
-        buckets[b].isDirect,
-      );
-    });
-  for (var rank = 0; rank < missing; rank++) {
-    bases[order[rank]] += BigInt.one;
-  }
-  return [for (final base in bases) Decimal.fromBigInt(base).shift(-1)];
+List<Decimal> _bucketShares(List<_SizedBucket> buckets, Decimal total) {
+  return largestRemainderSharePercents(
+    amounts: [for (final bucket in buckets) bucket.amount],
+    total: total,
+    tieOrder: (a, b) => _compareBucketIdentity(
+      buckets[a].bucketID,
+      buckets[a].isDirect,
+      buckets[b].bucketID,
+      buckets[b].isDirect,
+    ),
+  );
 }
 
 int _compareSized(_SizedBucket a, _SizedBucket b) {
