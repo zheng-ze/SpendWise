@@ -1,5 +1,9 @@
 part of 'analysis_queries.dart';
 
+// MARK: - Constants
+
+const int _dayOfWeekMonthsBeforeEnd = 11;
+
 // MARK: - Summaries
 
 extension _AnalysisMixedReads on AnalysisQueries {
@@ -107,6 +111,25 @@ extension _AnalysisMixedReads on AnalysisQueries {
         items: _cache.items,
         state: _ledger.state,
         endMonth: anchor,
+        today: _today,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<DayOfWeekPattern> _readDayOfWeekPattern({
+    required DateTime endMonth,
+  }) {
+    final anchor = monthWindow(endMonth).start;
+    final window = DateRange(
+      DateTime.utc(anchor.year, anchor.month - _dayOfWeekMonthsBeforeEnd),
+      monthWindow(anchor).end,
+    );
+    return _readMixed<DayOfWeekPattern>(
+      'day-of-week-pattern|${anchor.toIso8601String()}',
+      () => dayOfWeekPattern(
+        items: _cache.items,
+        ledger: _ledger.state,
+        window: window,
         today: _today,
       ),
     );

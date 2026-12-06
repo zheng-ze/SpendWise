@@ -1,0 +1,156 @@
+import 'package:domain/domain.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
+import 'package:spendwise/ledger/ledger.dart';
+
+import 'analysis_test_support.dart';
+
+final _today = DateTime.utc(2027, 5, 15);
+final _nextDay = DateTime.utc(2027, 5, 16);
+final _endMonth = DateTime.utc(2027, 5, 1);
+final _futureMonth = DateTime.utc(2027, 9, 1);
+final _checkingID = testId(100);
+final _foodID = testId(102);
+
+const int _monthsBeforeEnd = 11;
+
+int _entryCounter = 0;
+
+void _addExpense(Ledger ledger, String amount, DateTime date) {
+  ledger.addEntry(
+    Entry(
+      id: testId(1000 + _entryCounter++),
+      amount: Decimal.parse(amount),
+      name: 'entry',
+      sourceID: _checkingID,
+      categoryID: _foodID,
+      date: date,
+    ),
+  );
+}
+
+void _populate(Ledger ledger) {
+  ledger.addAccount(
+    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+  );
+  ledger.addCategory(
+    TransactionCategory(
+      id: _foodID,
+      name: 'Food',
+      kind: CategoryKind.expense,
+      colorHex: '#000000',
+      includeInAnalysis: true,
+      parentID: null,
+      symbol: 'tag',
+    ),
+  );
+  _addExpense(ledger, '-40.00', DateTime.utc(2027, 4, 9));
+  _addExpense(ledger, '-25.00', DateTime.utc(2027, 5, 3));
+}
+
+DateRange _twelveMonths(DateTime endMonth) {
+  final anchor = monthWindow(endMonth).start;
+  return DateRange(
+    DateTime.utc(anchor.year, anchor.month - _monthsBeforeEnd),
+    monthWindow(anchor).end,
+  );
+}
+
+DayOfWeekPattern _expected(Ledger ledger, DateTime endMonth, DateTime today) {
+  return dayOfWeekPattern(
+    items: Accounting.analysisItems(ledger.state),
+    ledger: ledger.state,
+    window: _twelveMonths(endMonth),
+    today: today,
+  );
+}
+
+Future<({Ledger ledger, AnalysisQueries queries, ManualRunner runner})>
+_settled() async {
+  final setup = setupAnalysis(today: _today);
+  _populate(setup.ledger);
+  await settle(setup.runner, setup.ledger);
+  return (ledger: setup.ledger, queries: setup.queries, runner: setup.runner);
+}
+
+void main() {
+  test('twoDatesInTheSameMonthShareTheMemoisedResult', () async {
+    final setup = await _settled();
+
+    final first = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final second = setup.queries.readDayOfWeekPattern(
+      endMonth: DateTime.utc(2027, 5, 23),
+    );
+
+    expect(first.state, AnalysisQueryState.ready);
+    expect(identical(second, first), isTrue);
+    expect(first.value?.window, _twelveMonths(_endMonth));
+  });
+
+  test('theValueEqualsThePureCalculationOverTheTwelveMonthWindow', () async {
+    final setup = await _settled();
+
+    final result = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+
+    expect(result.value, _expected(setup.ledger, _endMonth, _today));
+    expect(result.value?.highestWeekday, isNotNull);
+  });
+
+  test('aFutureEndpointIsAccepted', () async {
+    final setup = await _settled();
+
+    final result = setup.queries.readDayOfWeekPattern(endMonth: _futureMonth);
+
+    expect(result.state, AnalysisQueryState.ready);
+    expect(result.value?.window.end, DateTime.utc(2027, 10, 1));
+    expect(result.value, _expected(setup.ledger, _futureMonth, _today));
+  });
+
+  test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
+    final setup = setupAnalysis(today: _today);
+    _populate(setup.ledger);
+
+    final pending = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    expect(pending.state, AnalysisQueryState.loading);
+    expect(pending.value, isNull);
+
+    await settle(setup.runner, setup.ledger);
+    final settled = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    expect(settled.state, AnalysisQueryState.ready);
+    expect(settled.value, isNotNull);
+  });
+
+  test('aFailedRefreshFailsTheReadAndRetryRecovers', () async {
+    final setup = setupAnalysis(today: _today);
+    final error = StateError('refresh failed');
+    _populate(setup.ledger);
+    setup.runner.pending.last.completeError(error);
+    await pumpEventQueue();
+
+    final failed = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    expect(failed.state, AnalysisQueryState.failed);
+    expect(failed.value, isNull);
+    expect(failed.failure, same(error));
+
+    final retrying = setup.queries.retry();
+    await settle(setup.runner, setup.ledger);
+    await retrying;
+    final recovered = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    expect(recovered.state, AnalysisQueryState.ready);
+    expect(recovered.value, isNotNull);
+  });
+
+  test('aDayChangeReEvaluatesTheRead', () async {
+    final setup = await _settled();
+    final before = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+
+    setup.queries.setToday(_nextDay);
+    final after = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+
+    expect(identical(after, before), isFalse);
+    expect(after.state, AnalysisQueryState.ready);
+    expect(after.value, _expected(setup.ledger, _endMonth, _nextDay));
+  });
+}
