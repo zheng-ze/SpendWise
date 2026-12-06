@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-06
 
 ## Feature overview
 
@@ -192,7 +192,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
   projection also uses for the name, symbol and saved colour of a bucket.
 - `app/lib/ui/overview/overview_top_categories_section.dart` - `TopCategoriesTray` (the card, with the
   failed, skeleton and content states), `TopCategoriesContent` (caption, rows or the empty copy, and
-  the 'Open Trends' link), `TopCategoriesRows`, `OverviewTopCategoryRowView` and `TopCategoryBar`.
+  the 'Open Trends' link), `TopCategoriesRows`, `OverviewTopCategoryRowView`, whose bar is the shared `ShareBar`
+  (`app/lib/ui/common/charts/share_bar.dart`), also used by the History Top categories card.
   The bar colour comes from `CategoryPalette.resolve` with the stored `chartColours`.
 - `app/lib/ui/overview/overview_spending_over_time_mapping.dart` - the pure mapping
   `overviewSpendingOverTime` from a `MonthSpread` to `OverviewSpendingOverTime` (`rangeTitle`, `months`
