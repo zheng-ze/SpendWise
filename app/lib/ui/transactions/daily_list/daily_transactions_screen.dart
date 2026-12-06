@@ -14,7 +14,7 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
-import 'package:spendwise/ui/transactions/trends_detail_action.dart';
+import 'package:spendwise/ui/transactions/top_categories_section.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 const _headerHeightFactor = 2.0;
@@ -55,7 +55,7 @@ class TransactionsScreen extends ConsumerWidget {
         state: state,
         viewModel: viewModel,
         onBackPressed: onBackPressed,
-        showsTrendsAction: scope == null,
+        showsTopCategories: scope == null,
         wideComposition: wideComposition,
       ),
     );
@@ -67,7 +67,7 @@ class _TransactionsScreenBody extends StatelessWidget {
   const _TransactionsScreenBody({
     required this.state,
     required this.viewModel,
-    required this.showsTrendsAction,
+    required this.showsTopCategories,
     required this.wideComposition,
     this.onBackPressed,
   });
@@ -75,27 +75,34 @@ class _TransactionsScreenBody extends StatelessWidget {
   final TransactionsViewState state;
   final TransactionsViewModel viewModel;
   final VoidCallback? onBackPressed;
-  final bool showsTrendsAction;
+  final bool showsTopCategories;
   final bool wideComposition;
 
   @override
   Widget build(BuildContext context) {
-    final content = _DailyContent(state: state, viewModel: viewModel);
+    final leading = showsTopCategories
+        ? HistoryTopCategoriesSection(
+            selectedDate: state.selectedDate,
+            onOpenTrends: viewModel.requestTrends,
+          )
+        : null;
+    final content = _DailyContent(
+      state: state,
+      viewModel: viewModel,
+      leading: leading,
+    );
     final header = _TransactionsHeader(
       title: state.title,
       selectedDate: state.selectedDate,
       viewModel: viewModel,
       onBackPressed: onBackPressed,
     );
-    final trendsAction = showsTrendsAction
-        ? TrendsDetailAction(onPressed: viewModel.requestTrends)
-        : null;
     final summary = TransactionsSummary(
       net: state.total,
       expenses: state.expenses,
       income: state.income,
       wideComposition: wideComposition,
-      bottomSpacing: trendsAction == null ? _summaryRegisterGap : 0,
+      bottomSpacing: _summaryRegisterGap,
     );
 
     return Scaffold(
@@ -104,7 +111,6 @@ class _TransactionsScreenBody extends StatelessWidget {
         child: _TransactionsReadyLayout(
           header: header,
           summary: summary,
-          trendsAction: trendsAction,
           content: content,
         ),
       ),
@@ -117,22 +123,17 @@ class _TransactionsReadyLayout extends StatelessWidget {
     required this.header,
     required this.summary,
     required this.content,
-    this.trendsAction,
   });
 
   final Widget header;
   final Widget summary;
   final Widget content;
-  final Widget? trendsAction;
 
   @override
   Widget build(BuildContext context) {
-    final headerChildren = [header, summary];
-    final action = trendsAction;
-    if (action != null) headerChildren.add(action);
     final headerContent = Column(
       mainAxisSize: MainAxisSize.min,
-      children: headerChildren,
+      children: [header, summary],
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -219,26 +220,51 @@ class _PeriodRow extends StatelessWidget {
 
 // MARK: - DailyContent
 class _DailyContent extends StatelessWidget {
-  const _DailyContent({required this.state, required this.viewModel});
+  const _DailyContent({
+    required this.state,
+    required this.viewModel,
+    this.leading,
+  });
 
   final TransactionsViewState state;
   final TransactionsViewModel viewModel;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
     final sections = state.daySections;
-    if (sections.isEmpty) return const _NoTransactions();
+    final leadingItem = leading;
+    if (sections.isEmpty && leadingItem == null) return const _NoTransactions();
 
-    final sectionSlivers = <Widget>[];
+    final slivers = <Widget>[];
+    if (leadingItem != null) {
+      final gap = Padding(
+        padding: const EdgeInsets.only(bottom: _registerDayGap),
+        child: leadingItem,
+      );
+      slivers.add(SliverToBoxAdapter(child: gap));
+    }
+    if (sections.isEmpty) {
+      const empty = SliverFillRemaining(
+        hasScrollBody: false,
+        child: _NoTransactions(),
+      );
+      slivers.add(empty);
+    }
+    slivers.addAll(_daySlivers(context, sections));
+
+    return CustomScrollView(slivers: slivers);
+  }
+
+  List<Widget> _daySlivers(BuildContext context, List<DaySection> sections) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final slivers = <Widget>[];
     for (var index = 0; index < sections.length; index++) {
       if (index > 0) {
-        sectionSlivers.add(
-          const SliverToBoxAdapter(child: SizedBox(height: _registerDayGap)),
-        );
+        const gap = SizedBox(height: _registerDayGap);
+        slivers.add(const SliverToBoxAdapter(child: gap));
       }
-
       final section = sections[index];
-      final textScaler = MediaQuery.textScalerOf(context);
       final dayHeader = SliverPersistentHeader(
         pinned: true,
         delegate: DayHeaderDelegate(
@@ -249,10 +275,9 @@ class _DailyContent extends StatelessWidget {
         ),
       );
       final entries = _DaySliverList(section: section, viewModel: viewModel);
-      sectionSlivers.add(SliverMainAxisGroup(slivers: [dayHeader, entries]));
+      slivers.add(SliverMainAxisGroup(slivers: [dayHeader, entries]));
     }
-
-    return CustomScrollView(slivers: sectionSlivers);
+    return slivers;
   }
 }
 

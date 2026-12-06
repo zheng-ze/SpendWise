@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-06
 
 ## Feature overview
 
@@ -188,8 +188,8 @@ sum to the total; nonempty rows' shares must sum to 100 percent. The projection 
 `app/test/ui/stats/trends_breakdown_projection_test.dart`).
 
 History's top-categories projection consumes `readCategoryBreakdown` at expense/categories level.
-Daily uses the selected month and Monthly uses the selected calendar year; the History ViewModel
-preserves query order and each share of the complete period total when it takes at most three rows.
+History uses the selected month only; the ViewModel's calendar-year key is not reached by any UI.
+The History ViewModel preserves query order and each share of the complete period total when it takes at most three rows.
 It uses the same-window register read only to distinguish confirmed emptiness, never for analysis
 amounts. Its loading, failure-before-stale-revision, compact and Retry behavior belongs to the
 Transactions UI ViewModel (`transactions-ui.md`,

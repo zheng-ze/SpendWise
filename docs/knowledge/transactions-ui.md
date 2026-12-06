@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-06
 
 ## Feature overview
 
@@ -15,7 +15,15 @@ and edits existing ones (Edit entry); Add is the only place recurring plans are 
   source scope); the visible register is derived from `(LedgerState, params)`.
 - `app/lib/ui/transactions/top_categories_view_model.dart` and
   `top_categories_view_state.dart` - the History top-categories period key, immutable projection,
-  state variants and Retry interface; the card widget and History placement are separate.
+  state variants and Retry interface. The card widget lives in `top_categories_section.dart`.
+- `app/lib/ui/transactions/top_categories_section.dart` - `HistoryTopCategoriesSection`, the History
+  Top categories card. It watches the ViewModel for the selected month and renders one of four
+  bodies: a ready card with up to three rows (medallion, name, amount and a `ShareBar`), a loading
+  card with a skeleton, an error card with Retry, or a compact body that is only the Trends action.
+  The first three bodies sit in a `Tray` titled 'Top categories' with 'See more detail' at the
+  bottom. The pure helpers are `topCategoryShareFraction` (share percent to a bar ratio clamped to 0
+  through 1) and `historyTopCategoriesBodyOf` (maps the `AsyncValue` to a body: the value's body,
+  else error, else loading).
 - `app/lib/ui/transactions/daily_list/daily_transactions_screen.dart` - History-local `PageHeader`,
   month controls and day-sectioned register host.
 - `app/lib/ui/transactions/daily_list/transactions_summary.dart` - `TransactionsSummary`, the
@@ -72,8 +80,10 @@ and edits existing ones (Edit entry); Add is the only place recurring plans are 
   the shell's History request channel: `openHistoryTrends()` (a fresh `ShellRequest`, selecting
   History synchronously) and `consume(request)`, which clears only the matching request.
 - `app/lib/ui/transactions/trends_detail_action.dart` - 'See more detail', the shared `AppLinkButton`
-  (muted subtext colour, trailing chevron, 48 dp minimum hit size) aligned to the trailing edge, rendered
-  below the totals band in unscoped History only, including empty months.
+  (muted subtext colour, trailing chevron, 48 dp minimum hit size) aligned to the trailing edge. It
+  has no inset of its own. `HistoryTopCategoriesSection` places it inside the card, or as the compact
+  first list item (with the card's content padding) when the month has no spending. It appears in
+  unscoped History only.
 - `app/lib/ui/common/lists/day_sectioned_entry_list.dart`, `form_scaffold.dart`,
   `swipe_row.dart`, `pickers/` - shared components and picker sheets.
 - `app/lib/ui/symbol_map.dart` - symbol-to-IconData mapping.
@@ -94,7 +104,8 @@ contribute equally to both expense totals, as covered by
 `app/test/ui/transactions_stats_totals_parity_test.dart`.
 
 The History top-categories ViewModel keys by the named UTC calendar month in Daily mode or calendar
-year in Monthly mode, including mode in family identity. It reads the expense/category
+year in Monthly mode, including mode in family identity. History always builds the key with Daily
+mode (`HistoryTopCategoriesSection`), so the Monthly key branch is unused by any UI. It reads the expense/category
 `AnalysisQueries.readCategoryBreakdown` and `readRegisterDays` over the same half-open window. Query
 failure takes precedence over retained values and stale revisions; pending, missing or mismatched
 revisions expose loading. A confirmed empty register or coherent zero-spend empty breakdown exposes
@@ -166,6 +177,12 @@ Back control. The screen passes the existing register totals and shell compositi
 a row when the measured, text-scaled values fit. Narrow widths stack supporting values, and each
 amount can scroll horizontally. The header can scroll within half the available height to preserve
 register space. The screen applies top and side `SafeArea` insets with `bottom: false`.
+The fixed header holds only the title, the month row and the summary band. In unscoped History,
+`HistoryTopCategoriesSection` is the first scrolling item of the day list, above the first day
+group, so the Top categories card and its 'See more detail' action scroll with the register. Scoped
+Money lists show neither the card nor the action. An empty month keeps a scrollable empty state
+('No transactions') under the compact action, and the unscoped list never shows the empty state
+alone. (`app/lib/ui/transactions/top_categories_section.dart`)
 (`app/lib/ui/transactions/daily_list/daily_transactions_screen.dart`,
 `app/lib/ui/transactions/daily_list/transactions_summary.dart`)
 

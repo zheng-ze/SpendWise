@@ -5,7 +5,6 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 // MARK: - Constants
 const trendsDetailActionLabel = 'See more detail';
-const _horizontalInset = 13.0;
 
 // MARK: - TrendsDetailAction
 class TrendsDetailAction extends StatelessWidget {
@@ -21,9 +20,6 @@ class TrendsDetailAction extends StatelessWidget {
       color: context.colors.subtext,
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _horizontalInset),
-      child: Align(alignment: Alignment.centerRight, child: button),
-    );
+    return Align(alignment: Alignment.centerRight, child: button);
   }
 }

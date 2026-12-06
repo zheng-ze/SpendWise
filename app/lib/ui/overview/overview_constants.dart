@@ -34,8 +34,6 @@ const overviewTopCategoryIconGap = 8.0;
 
 const overviewTopCategoryBarHeight = 6.0;
 
-const overviewTopCategoryBarRadius = 3.0;
-
 const overviewTopCategoryBarTopGap = 6.0;
 
 const overviewTopCategoryCaptionGap = 4.0;

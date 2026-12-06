@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
+import 'package:spendwise/ui/common/charts/share_bar.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -166,7 +167,11 @@ class OverviewTopCategoryRowView extends StatelessWidget {
         amount,
       ],
     );
-    final bar = TopCategoryBar(ratio: row.barRatio, color: barColor);
+    final bar = ShareBar(
+      ratio: row.barRatio,
+      color: barColor,
+      thickness: overviewTopCategoryBarHeight,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -174,37 +179,6 @@ class OverviewTopCategoryRowView extends StatelessWidget {
         const SizedBox(height: overviewTopCategoryBarTopGap),
         bar,
       ],
-    );
-  }
-}
-
-class TopCategoryBar extends StatelessWidget {
-  const TopCategoryBar({super.key, required this.ratio, required this.color});
-
-  final double ratio;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(overviewTopCategoryBarRadius);
-    final fill = DecoratedBox(
-      decoration: BoxDecoration(color: color, borderRadius: radius),
-    );
-    final track = DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.colors.tint,
-        borderRadius: radius,
-      ),
-    );
-    final filled = FractionallySizedBox(
-      alignment: Alignment.centerLeft,
-      widthFactor: ratio,
-      child: fill,
-    );
-    return SizedBox(
-      height: overviewTopCategoryBarHeight,
-      width: overviewFullWidth,
-      child: Stack(fit: StackFit.expand, children: [track, filled]),
     );
   }
 }
