@@ -124,7 +124,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
 - `app/lib/ui/overview/overview_waterfall_layout.dart` - `OverviewWaterfall`, `OverviewWaterfallSlot`
   and `RenderOverviewWaterfall`. The render box lays each child out at the width of one column with an
   unbounded height, asks `OverviewWaterfallColumns` for the column and top from the real heights, and
-  relayouts when a card height changes.
+  relayouts when a card height changes. An optional `rowGap` (default `gap`) sets only the vertical
+  spacing between stacked cards.
 - `app/lib/ui/overview/overview_grid_placement.dart` - the pure rules: `overviewColumnCount`,
   `overviewColumnSpan`, `placeOverviewCard` and `OverviewWaterfallColumns`, which owns the column-bottom
   bookkeeping. Their named constants

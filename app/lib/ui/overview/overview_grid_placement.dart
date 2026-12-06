@@ -63,10 +63,15 @@ int overviewColumnSpan(OverviewWidgetKind kind) => overviewCardSpan;
 }
 
 class OverviewWaterfallColumns {
-  OverviewWaterfallColumns({required int columnCount, required this.gap})
-    : _bottoms = List<double>.filled(columnCount, _emptyColumnBottom);
+  OverviewWaterfallColumns({
+    required int columnCount,
+    required this.gap,
+    double? rowGap,
+  }) : rowGap = rowGap ?? gap,
+       _bottoms = List<double>.filled(columnCount, _emptyColumnBottom);
 
   final double gap;
+  final double rowGap;
   final List<double> _bottoms;
   var _isEmpty = true;
 
@@ -79,7 +84,7 @@ class OverviewWaterfallColumns {
       columnBottoms: _bottoms,
       span: clampedSpan,
     );
-    final bottom = placement.top + height + gap;
+    final bottom = placement.top + height + rowGap;
     _bottoms.fillRange(
       placement.column,
       placement.column + clampedSpan,
@@ -90,5 +95,5 @@ class OverviewWaterfallColumns {
   }
 
   double get height =>
-      _isEmpty ? _emptyGridHeight : _bottoms.reduce(math.max) - gap;
+      _isEmpty ? _emptyGridHeight : _bottoms.reduce(math.max) - rowGap;
 }

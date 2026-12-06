@@ -38,15 +38,21 @@ class OverviewWaterfall extends MultiChildRenderObjectWidget {
     super.key,
     required this.columnCount,
     required this.gap,
+    this.rowGap,
     required super.children,
   });
 
   final int columnCount;
   final double gap;
+  final double? rowGap;
 
   @override
   RenderOverviewWaterfall createRenderObject(BuildContext context) =>
-      RenderOverviewWaterfall(columnCount: columnCount, gap: gap);
+      RenderOverviewWaterfall(
+        columnCount: columnCount,
+        gap: gap,
+        rowGap: rowGap,
+      );
 
   @override
   void updateRenderObject(
@@ -55,7 +61,8 @@ class OverviewWaterfall extends MultiChildRenderObjectWidget {
   ) {
     renderObject
       ..columnCount = columnCount
-      ..gap = gap;
+      ..gap = gap
+      ..rowGap = rowGap;
   }
 }
 
@@ -66,7 +73,11 @@ class RenderOverviewWaterfall extends RenderBox
           RenderBox,
           OverviewWaterfallParentData
         > {
-  RenderOverviewWaterfall({required this._columnCount, required this._gap});
+  RenderOverviewWaterfall({
+    required this._columnCount,
+    required this._gap,
+    this._rowGap,
+  });
 
   int _columnCount;
   int get columnCount => _columnCount;
@@ -85,6 +96,16 @@ class RenderOverviewWaterfall extends RenderBox
       return;
     }
     _gap = value;
+    markNeedsLayout();
+  }
+
+  double? _rowGap;
+  double? get rowGap => _rowGap;
+  set rowGap(double? value) {
+    if (value == _rowGap) {
+      return;
+    }
+    _rowGap = value;
     markNeedsLayout();
   }
 
@@ -114,6 +135,7 @@ class RenderOverviewWaterfall extends RenderBox
     final columns = OverviewWaterfallColumns(
       columnCount: _columnCount,
       gap: _gap,
+      rowGap: _rowGap,
     );
     var child = firstChild;
     while (child != null) {
