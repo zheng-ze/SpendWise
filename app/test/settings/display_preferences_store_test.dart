@@ -205,93 +205,31 @@ void main() {
       );
     });
 
-    test('a missing safe to spend key loads an empty set', () async {
-      final prefs = await SharedPreferences.getInstance();
+    test(
+      'a stale safe to spend value is ignored on load and removed on save',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          DisplayPreferencesStore.retiredSafeToSpendAccountsKey: 7,
+          DisplayPreferencesStore.accountBalancesKey: _idA,
+          'display.v1.appearance': 'dark',
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final store = DisplayPreferencesStore(prefs);
 
-      final loaded = DisplayPreferencesStore(prefs).load();
+        final loaded = store.load();
+        await store.save(loaded);
 
-      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
-    });
-
-    test('a non-string safe to spend value loads an empty set', () async {
-      SharedPreferences.setMockInitialValues({
-        DisplayPreferencesStore.safeToSpendAccountsKey: 7,
-        'display.v1.appearance': 'dark',
-      });
-      final prefs = await SharedPreferences.getInstance();
-
-      final loaded = DisplayPreferencesStore(prefs).load();
-
-      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
-      expect(loaded.appearance, Appearance.dark);
-    });
-
-    test('an empty safe to spend string loads an empty set', () async {
-      SharedPreferences.setMockInitialValues({
-        DisplayPreferencesStore.safeToSpendAccountsKey: '',
-      });
-      final prefs = await SharedPreferences.getInstance();
-
-      final loaded = DisplayPreferencesStore(prefs).load();
-
-      expect(loaded.safeToSpendAccountIDs.ids, isEmpty);
-    });
-
-    test('safe to spend IDs are lowercased and cleaned', () async {
-      SharedPreferences.setMockInitialValues({
-        DisplayPreferencesStore.safeToSpendAccountsKey:
-            '${_idA.toUpperCase()},,$_idA,$_idB,',
-      });
-      final prefs = await SharedPreferences.getInstance();
-
-      final loaded = DisplayPreferencesStore(prefs).load();
-
-      expect(loaded.safeToSpendAccountIDs.ids, {_idA, _idB});
-    });
-
-    test('safe to spend IDs save sorted and round-trip', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final saved = DisplayPreferences(
-        safeToSpendAccountIDs: ChosenSourceIDs({_idB, _idA}),
-      );
-
-      await DisplayPreferencesStore(prefs).save(saved);
-
-      expect(DisplayPreferencesStore(prefs).load(), saved);
-      expect(
-        prefs.getString(DisplayPreferencesStore.safeToSpendAccountsKey),
-        '$_idA,$_idB',
-      );
-    });
-
-    test('saving an empty safe to spend set removes the key', () async {
-      SharedPreferences.setMockInitialValues({
-        DisplayPreferencesStore.safeToSpendAccountsKey: _idA,
-      });
-      final prefs = await SharedPreferences.getInstance();
-
-      await DisplayPreferencesStore(prefs).save(DisplayPreferences());
-
-      expect(
-        prefs.containsKey(DisplayPreferencesStore.safeToSpendAccountsKey),
-        isFalse,
-      );
-    });
-
-    test('the two chosen sets save and load independently', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final saved = DisplayPreferences(
-        accountBalanceIDs: ChosenSourceIDs({_idA}),
-        safeToSpendAccountIDs: ChosenSourceIDs({_idB}),
-      );
-
-      await DisplayPreferencesStore(prefs).save(saved);
-      final loaded = DisplayPreferencesStore(prefs).load();
-
-      expect(loaded.accountBalanceIDs.ids, {_idA});
-      expect(loaded.safeToSpendAccountIDs.ids, {_idB});
-      expect(prefs.getString(DisplayPreferencesStore.accountBalancesKey), _idA);
-    });
+        expect(loaded.appearance, Appearance.dark);
+        expect(loaded.accountBalanceIDs.ids, {_idA});
+        expect(
+          prefs.containsKey(
+            DisplayPreferencesStore.retiredSafeToSpendAccountsKey,
+          ),
+          isFalse,
+        );
+        expect(store.load(), loaded);
+      },
+    );
 
     test('unknown enum codes fall back to their defaults', () async {
       SharedPreferences.setMockInitialValues({

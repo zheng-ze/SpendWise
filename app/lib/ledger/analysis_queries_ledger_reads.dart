@@ -140,18 +140,21 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<SafeToSpend> _readSafeToSpend({
-    required Set<String> spendableAccountIDs,
-  }) {
-    final identity = 'safe-to-spend|${_scopeIdentity(spendableAccountIDs)}';
+  AnalysisQueryResult<SafeToSpend> _readSafeToSpend() {
+    const identity = 'safe-to-spend';
     return _readLedgerOnly<SafeToSpend>(
       identity,
       '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => safeToSpend(
-        ledger: _ledger.state,
-        spendableAccountIDs: spendableAccountIDs,
-        today: _today,
-      ),
+      () => safeToSpend(ledger: _ledger.state, today: _today),
+    );
+  }
+
+  AnalysisQueryResult<PlansCashFlow> _readPlansCashFlow() {
+    const identity = 'plans-cash-flow';
+    return _readLedgerOnly<PlansCashFlow>(
+      identity,
+      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      () => plansCashFlow(ledger: _ledger.state, today: _today),
     );
   }
 

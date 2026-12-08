@@ -43,16 +43,8 @@ List<DateTime> _chargeDates(Subscriptions result) => [
 void main() {
   test('seededPlansCashFlowMatchesTheTicketFrame', () {
     final state = _seededWithGym();
-    final spendable = {
-      _idNamed(state, 'DBS Checking'),
-      _idNamed(state, 'OCBC Savings'),
-    };
 
-    final flow = plansCashFlow(
-      ledger: state,
-      spendableAccountIDs: spendable,
-      today: _today,
-    );
+    final flow = plansCashFlow(ledger: state, today: _today);
 
     expect(flow.days.first.balance, _d('12569.00'));
     expect(_balanceOn(flow, DateTime.utc(2026, 10, 24)), _d('12569.00'));
@@ -67,16 +59,8 @@ void main() {
 
   test('aCardSourcedSeedPlanDoesNotMoveTheLine', () {
     final state = _seededWithGym();
-    final spendable = {
-      _idNamed(state, 'DBS Checking'),
-      _idNamed(state, 'OCBC Savings'),
-    };
 
-    final flow = plansCashFlow(
-      ledger: state,
-      spendableAccountIDs: spendable,
-      today: _today,
-    );
+    final flow = plansCashFlow(ledger: state, today: _today);
 
     expect(
       _balanceOn(flow, DateTime.utc(2026, 10, 20)),
@@ -138,16 +122,8 @@ void main() {
 
   test('seededSafeToSpendMatchesTheTicketFrame', () {
     final state = _seeded();
-    final spendable = {
-      _idNamed(state, 'DBS Checking'),
-      _idNamed(state, 'OCBC Savings'),
-    };
 
-    final result = safeToSpend(
-      ledger: state,
-      spendableAccountIDs: spendable,
-      today: _today,
-    );
+    final result = safeToSpend(ledger: state, today: _today);
 
     expect(result.spendableBalance, _d('12569.00'));
     expect(result.cardsOwed, _d('358.50'));
@@ -159,22 +135,10 @@ void main() {
 
   test('seededIncomeAnchorAgreesWithComingUpAndTheCashFlowStep', () {
     final state = _seeded();
-    final spendable = {
-      _idNamed(state, 'DBS Checking'),
-      _idNamed(state, 'OCBC Savings'),
-    };
     final window = DateRange(_today, DateTime.utc(2026, 11, 3));
 
-    final result = safeToSpend(
-      ledger: state,
-      spendableAccountIDs: spendable,
-      today: _today,
-    );
-    final flow = plansCashFlow(
-      ledger: state,
-      spendableAccountIDs: spendable,
-      today: _today,
-    );
+    final result = safeToSpend(ledger: state, today: _today);
+    final flow = plansCashFlow(ledger: state, today: _today);
     final upcoming = upcomingPlanOccurrences(
       ledger: state,
       today: _today,

@@ -54,12 +54,6 @@ class _FakeOverviewViewModel implements OverviewViewModel {
   void requestAddPlan() {}
 
   @override
-  void requestSafeToSpendPicker() {}
-
-  @override
-  void setSafeToSpendAccounts(Set<String> ids) {}
-
-  @override
   void setChosenAccounts(Set<String> ids) {}
 
   @override

@@ -340,7 +340,6 @@ void main() {
     final container = await _pumpOverviewWithKinds(
       tester,
       shownKinds: const [OverviewWidgetKind.safeToSpend],
-      safeToSpendAccountIDs: ChosenSourceIDs({budgetShellAccount.id}),
     );
 
     await tester.tap(find.text(overviewSafeToSpendComingUpLink));
@@ -435,7 +434,6 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   WidgetTester tester, {
   ShellLayoutMode mode = ShellLayoutMode.phone,
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
-  ChosenSourceIDs? safeToSpendAccountIDs,
 }) async {
   final ledger = buildShellLedger();
   final persistence = PersistenceProcessor(
@@ -449,10 +447,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
         Ready(ledger: ledger, persistence: persistence),
       ),
       initialDisplayPreferencesProvider.overrideWithValue(
-        DisplayPreferences(
-          overviewWidgets: shownKinds,
-          safeToSpendAccountIDs: safeToSpendAccountIDs,
-        ),
+        DisplayPreferences(overviewWidgets: shownKinds),
       ),
     ],
   );

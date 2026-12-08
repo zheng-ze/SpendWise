@@ -233,16 +233,6 @@ class OverviewAccountPickerRequested extends OverviewStep {
   final Set<String> chosen;
 }
 
-class OverviewSafeToSpendPickerRequested extends OverviewStep {
-  const OverviewSafeToSpendPickerRequested({
-    required this.choices,
-    required this.chosen,
-  });
-
-  final List<OverviewAccountChoice> choices;
-  final Set<String> chosen;
-}
-
 class OverviewPocketPickerRequested extends OverviewStep {
   const OverviewPocketPickerRequested({required this.groups});
 
@@ -270,8 +260,6 @@ abstract class OverviewViewModel {
   void setChosenAccounts(Set<String> ids);
   void requestPlans();
   void requestAddPlan();
-  void requestSafeToSpendPicker();
-  void setSafeToSpendAccounts(Set<String> ids);
   void requestPocketPicker();
   void setSavingsPocket(String id);
   void openEntry(String id);
@@ -294,9 +282,6 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final pocketID = ref.watch(
       displayPreferencesProvider.select((value) => value.savingsPocketID),
-    );
-    final safeToSpendIDs = ref.watch(
-      displayPreferencesProvider.select((value) => value.safeToSpendAccountIDs),
     );
     final currentLedger = ledger;
     final queries = analysisQueries;
@@ -372,11 +357,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final spread = spreadRead.value;
     final spreadIsCurrent = spreadRead.sourceRevision == currentLedger.revision;
-    final safeToSpend = _safeToSpendState(
-      queries,
-      ledgerState,
-      safeToSpendIDs.ids,
-    );
+    final safeToSpend = _safeToSpendState(queries, ledgerState);
     return OverviewViewState(
       day: day,
       today: todayIsCurrent ? today.value : null,
@@ -468,22 +449,6 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   void requestAddPlan() => emitStep(OverviewAddPlanRequested());
 
   @override
-  void requestSafeToSpendPicker() {
-    final choices = overviewSpendableChoices(ledger.state);
-    final chosen = ref.read(displayPreferencesProvider).safeToSpendAccountIDs;
-    emitStep(
-      OverviewSafeToSpendPickerRequested(choices: choices, chosen: chosen.ids),
-    );
-  }
-
-  @override
-  void setSafeToSpendAccounts(Set<String> ids) {
-    final current = ref.read(displayPreferencesProvider);
-    final next = current.copyWith(safeToSpendAccountIDs: ChosenSourceIDs(ids));
-    ref.read(displayPreferencesProvider.notifier).replace(next);
-  }
-
-  @override
   void requestPocketPicker() {
     emitStep(
       OverviewPocketPickerRequested(groups: overviewPocketGroups(ledger.state)),
@@ -556,12 +521,11 @@ OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
 OverviewSafeToSpend? _safeToSpendState(
   AnalysisQueries queries,
   LedgerState ledgerState,
-  Set<String> chosenIDs,
 ) {
-  final spendableIDs = spendableAccountIDsIn(ledgerState, chosenIDs);
-  if (spendableIDs.isEmpty) return const OverviewSafeToSpendChoose();
-  final read = queries.readSafeToSpend(spendableAccountIDs: spendableIDs);
-  final value = read.value;
+  if (spendableAccountIDs(ledgerState).isEmpty) {
+    return const OverviewSafeToSpendNoAccount();
+  }
+  final value = queries.readSafeToSpend().value;
   return value == null ? null : overviewSafeToSpend(value);
 }
 

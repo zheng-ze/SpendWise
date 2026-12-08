@@ -9,6 +9,10 @@ import 'package:spendwise/ui/common/layout/open_split_layout.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_column.dart';
+import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
+import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_tile.dart';
+import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
@@ -22,6 +26,7 @@ const _rowPadding = EdgeInsets.symmetric(vertical: 7);
 const _amountGap = 9.0;
 const _helperTopGap = 10.0;
 const _noticeGap = 8.0;
+const _trayToCashFlowGap = 14.0;
 const _noticesToTrayGap = 10.0;
 const _endedWidth = 30.0;
 const _trayTitle = 'Next up';
@@ -48,6 +53,7 @@ class PlansRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(planListViewModelProvider);
     final viewModel = ref.watch(planListViewModelProvider.notifier);
+    final cashFlow = ref.watch(plansCashFlowViewModelProvider).value;
     final wideComposition = plansWideComposition(
       wideLayout: ref.watch(shellLayoutModeProvider) != ShellLayoutMode.phone,
       sheetPresented: ref.watch(shellSheetOccupancyProvider).hasSheets,
@@ -58,9 +64,16 @@ class PlansRoot extends ConsumerWidget {
       onRetry: () => ref.invalidate(planListViewModelProvider),
       errorTitle: _loadErrorTitle,
       data: (viewState) {
+        if (!wideComposition) {
+          return PlansListView(
+            viewState: viewState,
+            viewModel: viewModel,
+            cashFlow: cashFlow,
+          );
+        }
         final list = PlansListView(viewState: viewState, viewModel: viewModel);
-        if (!wideComposition) return list;
-        return OpenSplitLayout(primary: list, secondary: const SizedBox());
+        final column = PlansCashFlowColumn(view: cashFlow);
+        return OpenSplitLayout(primary: list, secondary: column);
       },
     );
   }
@@ -72,10 +85,12 @@ class PlansListView extends StatelessWidget {
     super.key,
     required this.viewState,
     required this.viewModel,
+    this.cashFlow,
   });
 
   final PlanListViewState viewState;
   final PlanListViewModel viewModel;
+  final PlansCashFlowTileView? cashFlow;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +111,7 @@ class PlansListView extends StatelessWidget {
         _PlanNotice(notice: notice, viewModel: viewModel),
     ];
     final helper = Text(_helperCopy, style: helperStyle);
+    final cashFlowView = cashFlow;
     const emptyState = EmptyState(
       icon: _emptyIcon,
       title: _emptyTitle,
@@ -115,6 +131,10 @@ class PlansListView extends StatelessWidget {
           tray,
           const SizedBox(height: _helperTopGap),
           helper,
+          if (cashFlowView != null) ...[
+            const SizedBox(height: _trayToCashFlowGap),
+            PlansCashFlowTile(view: cashFlowView),
+          ],
         ],
       ],
     );

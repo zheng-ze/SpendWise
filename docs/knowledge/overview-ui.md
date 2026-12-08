@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-07
 
 ## Feature overview
 
@@ -93,8 +93,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
   identifies the entry a Recent row opens. Rebuilds preserve a pending step. `runNoticeAction` routes a
   notice button: `reviewPlans` emits `OverviewPlansRequested`, and `dismissPlans` records the dismissal
   of the plans blocked at that moment. `requestPlans` emits `OverviewPlansRequested` (shared with the
-  notice), `requestAddPlan` emits `OverviewAddPlanRequested`, `requestSafeToSpendPicker` emits
-  `OverviewSafeToSpendPickerRequested` and `setSafeToSpendAccounts` saves the chosen set. The view
+  notice), `requestAddPlan` emits `OverviewAddPlanRequested`. Safe to spend has no picker request and no
+  setter, because the spendable set is derived. The view
   state also carries `safeToSpend` (`OverviewSafeToSpend?`), `paceVsUsual` (`OverviewPaceVsUsual?`),
   `paceVsUsualFailed` and `subscriptions` (`OverviewSubscriptions?`).
 - `app/lib/ui/overview/overview_notice_slot.dart` - `OverviewNoticeSlot`, a `ConsumerWidget` that watches
@@ -166,8 +166,9 @@ changes, the save state changes, the day changes or the plan dismissals change.
 - `app/lib/ui/overview/overview_pocket_picker_sheet.dart` - the single-select 'Choose a pocket' sheet,
   which `OverviewFlow` opens through `openPocketPicker`. It is described under Savings pocket.
 - `app/lib/ui/overview/overview_safe_to_spend_mapping.dart` and `overview_safe_to_spend_section.dart` -
-  the pure mapping (`OverviewSafeToSpendChoose`, `OverviewSafeToSpendFigures`, `overviewSafeToSpend`,
-  `overviewSpendableChoices` for the picker) and `OverviewSafeToSpendTray`.
+  the pure mapping (`OverviewSafeToSpendNoAccount`, `OverviewSafeToSpendFigures`, `overviewSafeToSpend`)
+  and `OverviewSafeToSpendTray`, with its `OverviewSafeToSpendNoAccountContent` and
+  `OverviewSafeToSpendFiguresContent` bodies.
 - `app/lib/ui/overview/overview_pace_mapping.dart` and `overview_pace_section.dart` - the pure mapping
   (`OverviewPaceHistoryNeeded`, `OverviewPaceAvailable`, `OverviewPaceChart`) and `PaceVsUsualTray`,
   whose `PaceLineChart` is an `fl_chart` line chart.
@@ -249,7 +250,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   required `onBudgetsSelected` callback for budget-list requests, its required `onTrendsSelected`
   callback for `OverviewTrendsRequested`, its required `onPlansSelected` callback for
   `OverviewPlansRequested`, its required `onAddPlanSelected` callback for `OverviewAddPlanRequested`,
-  `openAccountPicker` also for `OverviewSafeToSpendPickerRequested`, its required `onBudgetSelected`
+  its required `onBudgetSelected`
   callback for a single-budget request, `openEditOverview` for Edit Overview requests,
   `openAccountPicker` for account picker requests, `openPocketPicker` for pocket picker requests and
   `openEditEntry` for entry requests.
@@ -447,11 +448,11 @@ no step. It writes the keys of every plan that `blockedPlans` reports at that mo
 notices and is not affected by that dismissal.
 
 `OverviewNotifier.build` also builds the three newer cards. Safe to spend is built in the notifier
-(`_safeToSpendState`): it intersects the stored `safeToSpendAccountIDs` with the ledger through the
-domain `spendableAccountIDsIn` (exported from `domain.dart`) and returns `OverviewSafeToSpendChoose`
-when nothing survives, otherwise it calls the ledger-only `AnalysisQueries.readSafeToSpend`; a null
-value renders a skeleton and there is no failed state. `build` watches a `select` projection of
-`safeToSpendAccountIDs`. Pace vs usual calls `readMonthPace()` and follows the current-revision gate
+(`_safeToSpendState`): it asks the domain `spendableAccountIDs(ledger)` (exported from `domain.dart`)
+for the automatic spendable set and returns `OverviewSafeToSpendNoAccount` when the set is empty,
+otherwise it calls the parameterless, ledger-only `AnalysisQueries.readSafeToSpend()`; a null
+value renders a skeleton and there is no failed state. The card reads no display preference, so no
+preference change rebuilds it. Pace vs usual calls `readMonthPace()` and follows the current-revision gate
 of `today`: null renders a skeleton, and a failed read sets `paceVsUsualFailed` with a Retry that
 calls `retryReads`. Subscriptions calls the ledger-only `readSubscriptions()`, which has no failed
 state; null renders a skeleton.
@@ -592,15 +593,15 @@ an existing session (`new_entry_presenter.dart`).
   and save nothing, and it has no Cancel button. Because Done writes the whole draft, a stored ID for a
   binned account survives the save, and the account returns to the card if it is restored.
 
-- Safe to spend: `AnalysisQueries.readSafeToSpend` over the device-local chosen set
-  `DisplayPreferences.safeToSpendAccountIDs`, stored under `display.v1.safeToSpendAccounts` and never
-  synced (`settings-ui.md`). The domain computation is in `recurring-plans-and-accounting.md`. The
-  Choose state shows when the set is empty or every stored ID drops (binned, purged, unknown, card or
-  pocket IDs); it has a choose-accounts link. The figures state shows the spendable balance, cards
-  owed, planned outflows, the amount and a note, with a 'Change accounts' link and a 'View Coming up'
-  link. The picker (`overviewSpendableChoices`) offers only active non-card accounts without pockets,
-  through the shared `openAccountPicker`, and Done writes the whole draft through
-  `setSafeToSpendAccounts` like the Account balances picker.
+- Safe to spend: the parameterless `AnalysisQueries.readSafeToSpend()` (identity 'safe-to-spend'). The
+  owner chooses nothing. The domain derives the spendable set through `spendableAccountIDs(ledger)`:
+  the active cash, checking, savings and prepaid accounts, with pockets never counted. The domain
+  computation is in `recurring-plans-and-accounting.md`. The stored key `display.v1.safeToSpendAccounts`
+  is retired (`settings-ui.md` describes the storage). When no account is eligible the card shows the
+  sparse line 'Add a checking or savings account to see Safe to spend.' (`OverviewSafeToSpendNoAccount`,
+  rendered by `OverviewSafeToSpendNoAccountContent`) with no link. Otherwise the figures state shows the
+  spendable balance, cards owed, planned outflows, the amount and a note, with a 'View Coming up' link
+  as its only link. The card has no picker, no 'Choose accounts' link and no 'Change accounts' link.
 - Pace vs usual: `readMonthPace` mapped by `overviewPaceVsUsual`. With no usual pace the card is
   sparse (`OverviewPaceHistoryNeeded`). Otherwise it shows the gap to the usual pace with its direction
   (ahead or behind), a summary line, a legend and an `fl_chart` line chart of cumulative spend against
@@ -662,8 +663,9 @@ an existing session (`new_entry_presenter.dart`).
 - Old saved lists do not get the new cards. A stored `overviewWidgets` list without `insights` or
   `weekSoFar` hides them until the user adds them in Edit Overview; only the defaults carry them. The
   same holds for `safeToSpend`, `paceVsUsual` and `subscriptions`.
-- The Safe to spend chosen set is separate from the Account balances set and from every other synced
-  data. Saving an empty set removes its key, and a stored ID for a binned account survives a save.
+- The Safe to spend set is derived from the ledger, not chosen, so it is independent of the Account
+  balances set. Binning the only eligible account switches the card to the sparse no-account line, and
+  restoring it brings the figures back.
 - `insightsSettledEmpty` is the one exception to the current-revision gate. `OverviewNotifier.build`
   computes it from the raw `readMatchedDayInsights()` value, current or stale: it is true when that
   value is available with no changes, and `_readMixed` keeps the previous value while a refresh is

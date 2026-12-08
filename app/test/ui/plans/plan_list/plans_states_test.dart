@@ -52,7 +52,8 @@ void main() {
 
       expect(find.text(_loadErrorTitle), findsNothing);
       expect(find.text(_populatedTrayTitle), findsOneWidget);
-      expect(find.text('Rent'), findsOneWidget);
+      final rentRow = find.byKey(ValueKey('plan-${plansShellExpensePlan.id}'));
+      expect(rentRow, findsOneWidget);
     },
     timeout: uiTestTimeout,
   );

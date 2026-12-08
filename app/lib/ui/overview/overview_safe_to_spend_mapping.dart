@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show immutable;
 
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
 // MARK: - Types
@@ -12,14 +11,14 @@ sealed class OverviewSafeToSpend {
 }
 
 @immutable
-class OverviewSafeToSpendChoose extends OverviewSafeToSpend {
-  const OverviewSafeToSpendChoose();
+class OverviewSafeToSpendNoAccount extends OverviewSafeToSpend {
+  const OverviewSafeToSpendNoAccount();
 
   @override
-  bool operator ==(Object other) => other is OverviewSafeToSpendChoose;
+  bool operator ==(Object other) => other is OverviewSafeToSpendNoAccount;
 
   @override
-  int get hashCode => (OverviewSafeToSpendChoose).hashCode;
+  int get hashCode => (OverviewSafeToSpendNoAccount).hashCode;
 }
 
 @immutable
@@ -62,17 +61,6 @@ OverviewSafeToSpendFigures overviewSafeToSpend(SafeToSpend safeToSpend) {
     amount: formatMoney(safeToSpend.amount),
     note: _note(safeToSpend.incomeAnchor),
   );
-}
-
-List<OverviewAccountChoice> overviewSpendableChoices(LedgerState state) {
-  final spendable = <OverviewAccountChoice>[];
-  for (final choice in overviewAccountChoices(state)) {
-    if (choice.isPocket) continue;
-    final account = state.moneySources[choice.id]?.asAccount;
-    if (account == null || account.type == AccountType.card) continue;
-    spendable.add(choice);
-  }
-  return spendable;
 }
 
 // MARK: - Helpers

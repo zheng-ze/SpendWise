@@ -16,7 +16,7 @@ class DisplayPreferencesStore {
   static const chartColoursKey = 'display.v1.chartColours';
   static const savingsPocketKey = 'display.v1.savingsPocket';
   static const accountBalancesKey = 'display.v1.accountBalances';
-  static const safeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
+  static const retiredSafeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
 
   // MARK: - Loading
 
@@ -32,9 +32,6 @@ class DisplayPreferencesStore {
       chartColours: ChartColours.decode(prefs.getString(chartColoursKey)),
       savingsPocketID: prefs.getString(savingsPocketKey),
       accountBalanceIDs: _decodeChosenIDs(prefs.get(accountBalancesKey)),
-      safeToSpendAccountIDs: _decodeChosenIDs(
-        prefs.get(safeToSpendAccountsKey),
-      ),
     );
   }
 
@@ -56,10 +53,7 @@ class DisplayPreferencesStore {
       await prefs.setString(savingsPocketKey, pocketID);
     }
     await _saveChosenIDs(accountBalancesKey, preferences.accountBalanceIDs);
-    await _saveChosenIDs(
-      safeToSpendAccountsKey,
-      preferences.safeToSpendAccountIDs,
-    );
+    await prefs.remove(retiredSafeToSpendAccountsKey);
   }
 
   // MARK: - Helpers

@@ -1,6 +1,6 @@
 # Accounts UI
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-09
 
 ## Feature overview
 
@@ -61,7 +61,39 @@ Edit plan opens the AppSheet form in `app/lib/ui/plans/plan_form/plan_form.dart`
 `showDestructiveConfirmation` with the title "Delete the <name> plan?" and the body "Entries it already
 added stay in History.", then deletes only the plan. On open and desktop, the list uses
 `OpenSplitLayout` (3:2) only when `plansWideComposition` is true, which means no sheet and no selection.
-The secondary column is empty and reserved for #323, and no floating action is shown.
+The secondary column then holds the Plans cash flow tile, and no floating action is shown.
+
+Plans cash flow tile: `PlansCashFlowTile` (`app/lib/ui/plans/plan_cash_flow/`) is a `Tray` titled
+"Spendable after plans" with the aside "Next 30 days". `plansCashFlowViewModelProvider` is an autoDispose
+provider of `PlansCashFlowNotifier`, which watches `todayProvider`, reads
+`AnalysisQueries.readPlansCashFlow()` and maps the result through the pure `plansCashFlowTile` function
+into a `PlansCashFlowTileView?`. The mapping returns null, and the tile is hidden, when the ledger has no
+plans, when no active account is eligible as spendable, or when the read has no value yet (loading or
+error). The tile shows:
+
+- a headline with the end balance of the 30-day window and a sub-line "On <day month>, from <amount> today",
+  which gives the date of the end balance and the balance today;
+- a static fl_chart step line (`PlansCashFlowLineChart`, touch disabled) with a dashed horizontal line
+  at today's balance, a dot at the lowest point in the `selectedMark` colour, and three date labels
+  under the plot (today, the middle day, the last day, formatted like "3 Oct");
+- a caption "Lowest balance: <amount> on <day month>", with " (today)" appended when the lowest point is
+  today;
+- one `MedallionRow` per plan occurrence in the next 30 days, with a `DateBadge`, the plan name, the
+  signed amount and an effect line: "Charged to <card>" for a non-transfer plan sourced from a card,
+  otherwise "Moves <account>".
+
+The tile ends after the per-plan rows; it has no footnote and no per-plan card notes.
+
+The value axis comes from `plansCashFlowAxis`, which picks a nice step and returns whole-number bounds
+that enclose the data without forcing zero. The two axis labels are formatted by `formatWholeAmount`
+(`app/lib/ui/format/money_format.dart`). The spendable account set and the occurrence rules are domain
+behaviour; see `recurring-plans-and-accounting.md`.
+
+Placement: `PlansRoot` watches `plansCashFlowViewModelProvider`. When `plansWideComposition` is true, it
+passes `PlansCashFlowColumn` as the `OpenSplitLayout` secondary and gives the list no tile. In every
+other composition, including phone and any open or desktop layout with a sheet or a selection, it
+passes the view to `PlansListView`, which places the tile inline after the "Next up" tray and its helper
+line. The empty state never shows the tile.
 
 Needs-attention notices: above the "Next up" tray the list shows one `NoticeCard` per blocked plan
 (`LedgerState.blockedPlans`, see `recurring-plans-and-accounting.md`). `planAttentionNotices`
@@ -95,6 +127,12 @@ filtered to the plan kind; transfers hide the row), and saving runs `resolvePlan
   both forms.
 - `app/lib/ui/common/pickers/` - the account type and day pickers.
 - `app/lib/ui/plans/` - the Plans segment (see "Plans segment").
+- `app/lib/ui/plans/plan_cash_flow/plans_cash_flow_view_model.dart`, `plans_cash_flow_mapping.dart`,
+  `plans_cash_flow_axis.dart` - the autoDispose notifier and provider, the pure tile mapping, and the
+  pure axis computation.
+- `app/lib/ui/plans/plan_cash_flow/plans_cash_flow_tile.dart`, `plans_cash_flow_column.dart`,
+  `plans_cash_flow_constants.dart` - the tile widgets, the open-layout right column, and the named copy
+  and visual constants.
 - `packages/domain/lib/src/accounting.dart` - `accountTotal`, `netWorth`, `balance` (see
   `recurring-plans-and-accounting.md`).
 

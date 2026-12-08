@@ -8,17 +8,25 @@ const int _windowDays = 31;
 
 PlansCashFlow plansCashFlow({
   required LedgerState ledger,
-  required Set<String> spendableAccountIDs,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);
-  final spendable = spendableAccountIDsIn(ledger, spendableAccountIDs);
+  final spendable = spendableAccountIDs(ledger);
   final lastDay = day.add(const Duration(days: _windowDays - 1));
-  final occurrences = projectedOccurrences(ledger, today: day, upTo: lastDay);
+  final projected = projectedOccurrences(ledger, today: day, upTo: lastDay);
 
   final effectByDate = <DateTime, Decimal>{};
-  for (final occurrence in occurrences) {
+  final occurrences = <CashFlowOccurrence>[];
+  for (final occurrence in projected) {
     final effect = spendableEffect(occurrence.entry, spendable);
+    occurrences.add(
+      CashFlowOccurrence(
+        planID: occurrence.planID,
+        date: occurrence.date,
+        entry: occurrence.entry,
+        effect: effect,
+      ),
+    );
     effectByDate.update(
       occurrence.date,
       (total) => total + effect,
@@ -38,5 +46,19 @@ PlansCashFlow plansCashFlow({
   for (final point in points) {
     if (point.balance < lowest.balance) lowest = point;
   }
-  return PlansCashFlow(days: points, end: points.last, lowest: lowest);
+  occurrences.sort(_byDateNamePlan);
+  return PlansCashFlow(
+    days: points,
+    end: points.last,
+    lowest: lowest,
+    occurrences: occurrences,
+  );
+}
+
+int _byDateNamePlan(CashFlowOccurrence a, CashFlowOccurrence b) {
+  final byDate = a.date.compareTo(b.date);
+  if (byDate != 0) return byDate;
+  final byName = a.entry.name.compareTo(b.entry.name);
+  if (byName != 0) return byName;
+  return a.planID.compareTo(b.planID);
 }

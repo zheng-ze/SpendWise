@@ -233,9 +233,8 @@ const overviewSafeToSpendPlannedOutflowsLabel = 'Planned outflows';
 
 const overviewSafeToSpendComingUpLink = 'View Coming up';
 
-const overviewSafeToSpendChangeLink = 'Change accounts';
-
-const overviewSafeToSpendChooseLink = 'Choose accounts';
+const overviewSafeToSpendNoAccountLine =
+    'Add a checking or savings account to see Safe to spend.';
 
 const overviewSafeToSpendNoteCards = 'Card balances count as committed';
 

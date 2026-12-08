@@ -11,7 +11,6 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 const _headlineVerticalPadding = 10.0;
 const _headlineLabelGap = 10.0;
 const _noteTopGap = 4.0;
-const _linkGap = 20.0;
 
 // MARK: - Tray
 
@@ -19,27 +18,21 @@ class OverviewSafeToSpendTray extends StatelessWidget {
   const OverviewSafeToSpendTray({
     super.key,
     required this.state,
-    required this.onChooseAccounts,
-    required this.onChangeAccounts,
     required this.onViewComingUp,
   });
 
   final OverviewSafeToSpend? state;
-  final VoidCallback onChooseAccounts;
-  final VoidCallback onChangeAccounts;
   final VoidCallback onViewComingUp;
 
   @override
   Widget build(BuildContext context) {
     final Widget content = switch (state) {
       null => const LoadingSkeleton(),
-      OverviewSafeToSpendChoose() => OverviewSafeToSpendChooseContent(
-        onChooseAccounts: onChooseAccounts,
-      ),
+      OverviewSafeToSpendNoAccount() =>
+        const OverviewSafeToSpendNoAccountContent(),
       final OverviewSafeToSpendFigures figures =>
         OverviewSafeToSpendFiguresContent(
           figures: figures,
-          onChangeAccounts: onChangeAccounts,
           onViewComingUp: onViewComingUp,
         ),
     };
@@ -50,27 +43,14 @@ class OverviewSafeToSpendTray extends StatelessWidget {
   }
 }
 
-// MARK: - Choose
+// MARK: - No account
 
-class OverviewSafeToSpendChooseContent extends StatelessWidget {
-  const OverviewSafeToSpendChooseContent({
-    super.key,
-    required this.onChooseAccounts,
-  });
-
-  final VoidCallback onChooseAccounts;
+class OverviewSafeToSpendNoAccountContent extends StatelessWidget {
+  const OverviewSafeToSpendNoAccountContent({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final link = OverviewLinkAction(
-      label: overviewSafeToSpendChooseLink,
-      onPressed: onChooseAccounts,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [link],
-    );
-  }
+  Widget build(BuildContext context) =>
+      const OverviewEmptyCopy(overviewSafeToSpendNoAccountLine);
 }
 
 // MARK: - Figures
@@ -79,12 +59,10 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
   const OverviewSafeToSpendFiguresContent({
     super.key,
     required this.figures,
-    required this.onChangeAccounts,
     required this.onViewComingUp,
   });
 
   final OverviewSafeToSpendFigures figures;
-  final VoidCallback onChangeAccounts;
   final VoidCallback onViewComingUp;
 
   @override
@@ -109,11 +87,6 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
       label: overviewSafeToSpendComingUpLink,
       onPressed: onViewComingUp,
     );
-    final change = OverviewLinkAction(
-      label: overviewSafeToSpendChangeLink,
-      onPressed: onChangeAccounts,
-    );
-    final links = Wrap(spacing: _linkGap, children: [comingUp, change]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -123,7 +96,7 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
         OverviewSafeToSpendHeadline(amount: figures.amount),
         const SizedBox(height: _noteTopGap),
         OverviewEmptyCopy(figures.note),
-        links,
+        comingUp,
       ],
     );
   }

@@ -53,6 +53,20 @@ String _roundedTwoPlaces(Decimal magnitude, {required bool grouped}) {
   return '$body.${kept.toString().padLeft(_keptFractionDigits, '0')}';
 }
 
+BigInt _roundedWhole(Decimal magnitude) {
+  final parts = magnitude.toString().split('.');
+  var integer = BigInt.parse(parts[0].isEmpty ? '0' : parts[0]);
+  final fraction = parts.length > 1 ? parts[1] : '';
+  if (fraction.isEmpty) return integer;
+  final first = fraction[0];
+  final tail = fraction.substring(1);
+  final roundUp =
+      first.compareTo('5') > 0 ||
+      (first == '5' && (tail.contains(RegExp('[1-9]')) || integer.isOdd));
+  if (roundUp) integer += BigInt.one;
+  return integer;
+}
+
 // MARK: - Helpers
 String formatMoney(Decimal amount, {bool symbol = true}) {
   final negative = amount < Decimal.zero;
@@ -84,6 +98,12 @@ String formatPlainAmount(Decimal amount) {
   final negative = amount < Decimal.zero;
   final body = _roundedTwoPlaces(amount.abs(), grouped: false);
   return '${negative ? '-' : ''}$body';
+}
+
+String formatWholeAmount(Decimal amount) {
+  final negative = amount < Decimal.zero;
+  final digits = _roundedWhole(amount.abs()).toString();
+  return '${negative ? '-' : ''}${_groupedInteger(digits)}';
 }
 
 String formatPercent(double fraction) => _percent.format(fraction);
