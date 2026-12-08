@@ -79,7 +79,8 @@ error). The tile shows:
 - a caption "Lowest balance: <amount> on <day month>", with " (today)" appended when the lowest point is
   today;
 - one `MedallionRow` per plan occurrence in the next 30 days, with a `DateBadge`, the plan name, the
-  signed amount and an effect line: "Charged to <card>" for a non-transfer plan sourced from a card,
+  signed amount and an effect line: "Charged to <card>" for a non-transfer expense plan sourced from a card, "Credited to <card>" for a
+  non-transfer income plan into a card,
   otherwise "Moves <account>".
 
 The tile ends after the per-plan rows; it has no footnote and no per-plan card notes.

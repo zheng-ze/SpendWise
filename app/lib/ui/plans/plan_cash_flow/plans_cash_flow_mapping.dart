@@ -14,6 +14,7 @@ const _cashFlowLowestPrefix = 'Lowest balance: ';
 const _cashFlowLowestOn = ' on ';
 const _cashFlowLowestToday = ' (today)';
 const _cashFlowChargedPrefix = 'Charged to ';
+const _cashFlowCreditedPrefix = 'Credited to ';
 const _cashFlowMovesPrefix = 'Moves ';
 const _cashFlowKeySeparator = '|';
 
@@ -165,10 +166,7 @@ PlansCashFlowTileView? plansCashFlowTile({
 
   final rows = <PlansCashFlowRow>[];
   for (final occurrence in flow.occurrences) {
-    final cardName = _chargedCardName(ledger, occurrence.entry);
-    final effect = cardName == null
-        ? '$_cashFlowMovesPrefix${_movedName(ledger, occurrence.entry, spendable)}'
-        : '$_cashFlowChargedPrefix$cardName';
+    final effect = _effect(ledger, occurrence.entry, spendable);
     rows.add(_row(occurrence, effect));
   }
 
@@ -226,7 +224,18 @@ AmountKind _amountKind(Entry entry) {
   return entry.amount < Decimal.zero ? AmountKind.expense : AmountKind.income;
 }
 
-String? _chargedCardName(LedgerState ledger, Entry entry) {
+String _effect(LedgerState ledger, Entry entry, Set<String> spendable) {
+  final cardName = _activeCardName(ledger, entry);
+  if (cardName == null) {
+    return '$_cashFlowMovesPrefix${_movedName(ledger, entry, spendable)}';
+  }
+  final prefix = entry.amount > Decimal.zero
+      ? _cashFlowCreditedPrefix
+      : _cashFlowChargedPrefix;
+  return '$prefix$cardName';
+}
+
+String? _activeCardName(LedgerState ledger, Entry entry) {
   if (entry.destinationID != null) return null;
   final account = ledger.moneySources[entry.sourceID]?.asAccount;
   if (account == null) return null;

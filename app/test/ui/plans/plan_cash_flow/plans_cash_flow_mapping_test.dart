@@ -193,6 +193,14 @@ void main() {
       expect(_row(tile, 'Netflix').effect, 'Charged to $_cardName');
     });
 
+    test('an income into a card is credited to the card', () {
+      final tile = _tile([
+        _plan('Refund', '15', DateTime.utc(2026, 10, 6), source: _cardID),
+      ]);
+
+      expect(_row(tile, 'Refund').effect, 'Credited to $_cardName');
+    });
+
     test('a checking to card repayment moves the checking account', () {
       final tile = _tile([
         _plan('Repay', '100', DateTime.utc(2026, 10, 20), destination: _cardID),
