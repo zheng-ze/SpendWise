@@ -132,8 +132,6 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     subtitle: overviewSafeToSpendSubtitle,
     build: (viewState, viewModel) => OverviewSafeToSpendTray(
       state: viewState.safeToSpend,
-      onChooseAccounts: viewModel.requestSafeToSpendPicker,
-      onChangeAccounts: viewModel.requestSafeToSpendPicker,
       onViewComingUp: viewModel.requestPlans,
     ),
   ),

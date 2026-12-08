@@ -35,7 +35,6 @@ void main() {
   test('the plans cash flow is nameable through the barrel alone', () {
     final PlansCashFlow flow = plansCashFlow(
       ledger: LedgerState(),
-      spendableAccountIDs: const {},
       today: DateTime.utc(2026, 10, 3),
     );
     final CashFlowPoint first = flow.days.first;
@@ -60,7 +59,6 @@ void main() {
   test('the safe to spend types are nameable through the barrel alone', () {
     final SafeToSpend result = safeToSpend(
       ledger: LedgerState(),
-      spendableAccountIDs: {},
       today: DateTime.utc(2026, 10, 3),
     );
     final DateRange window = result.window;

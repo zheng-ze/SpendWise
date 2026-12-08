@@ -9,16 +9,23 @@ final _card = uuid(2);
 final _savings = uuid(3);
 final _pocket = uuid(4);
 final _archived = uuid(5);
-const _lettered = 'abcdef00-0000-4000-8000-00000000000a';
 const _oneDay = Duration(days: 1);
 
 Decimal _d(String value) => Decimal.parse(value);
 
-List<MoneySource> _sources() => [
-  MoneySource.account(account(_dbs, type: AccountType.checking, name: 'dbs')),
+List<MoneySource> _sources({
+  AccountType dbsType = AccountType.checking,
+  AccountType savingsType = AccountType.other,
+}) => [
+  MoneySource.account(account(_dbs, type: dbsType, name: 'dbs')),
   MoneySource.account(account(_card, type: AccountType.card, name: 'card')),
   MoneySource.account(
-    account(_savings, subPocketIDs: {_pocket}, name: 'savings'),
+    account(
+      _savings,
+      type: savingsType,
+      subPocketIDs: {_pocket},
+      name: 'savings',
+    ),
   ),
   MoneySource.pocket(pocket(_pocket)),
   MoneySource.account(
@@ -51,6 +58,16 @@ RecurringPlan _plan(
   );
 }
 
+RecurringPlan _planNamed(int n, String name, {required DateTime anchor}) {
+  return RecurringPlan(
+    id: uuid(100 + n),
+    template: EntryTemplate(amount: _d('-1'), name: name, sourceID: _dbs),
+    frequency: RecurrenceFrequency.monthly,
+    anchor: anchor,
+    lastResolvedDate: anchor.subtract(_oneDay),
+  );
+}
+
 Entry _booked(String amount, DateTime date, {String? source, String? id}) {
   return entry(
     id: id,
@@ -77,16 +94,8 @@ LedgerState _world({
 Entry _opening([String amount = '1000']) =>
     _booked(amount, DateTime.utc(2026, 9));
 
-PlansCashFlow _flow(
-  LedgerState ledger, {
-  Set<String>? spendable,
-  DateTime? today,
-}) {
-  return plansCashFlow(
-    ledger: ledger,
-    spendableAccountIDs: spendable ?? {_dbs},
-    today: today ?? _today,
-  );
+PlansCashFlow _flow(LedgerState ledger, {DateTime? today}) {
+  return plansCashFlow(ledger: ledger, today: today ?? _today);
 }
 
 Decimal _on(PlansCashFlow flow, DateTime date) =>
@@ -113,21 +122,6 @@ void main() {
       expect(flow.end.balance, _d('900'));
     });
 
-    test('uppercase IDs normalize', () {
-      final sources = [
-        MoneySource.account(account(_lettered, type: AccountType.checking)),
-      ];
-      final ledger = _world(
-        sources: sources,
-        entries: [_booked('250', DateTime.utc(2026, 9), source: _lettered)],
-      );
-
-      final flow = _flow(ledger, spendable: {_lettered.toUpperCase()});
-
-      expect(_lettered.toUpperCase(), isNot(_lettered));
-      expect(flow.days.first.balance, _d('250'));
-    });
-
     test('a local time today normalizes to its calendar day', () {
       final flow = _flow(_world(), today: DateTime(2026, 10, 3, 23, 30));
 
@@ -135,20 +129,21 @@ void main() {
       expect(flow.end.date, _day(30));
     });
 
-    test('pocket, unknown, archived and card IDs are dropped', () {
-      final ledger = _world(
-        entries: [
-          _opening(),
-          _booked('200', DateTime.utc(2026, 9), source: _pocket),
-          _booked('300', DateTime.utc(2026, 9), source: _archived),
-          _booked('400', DateTime.utc(2026, 9), source: _card),
-        ],
-      );
-      final ids = {_dbs, _pocket, _archived, _card, uuid(99)};
+    test('only cash, checking, savings and prepaid count toward the start', () {
+      const types = AccountType.values;
+      final sources = [
+        for (final (i, type) in types.indexed)
+          MoneySource.account(account(uuid(20 + i), type: type)),
+      ];
+      final entries = [
+        for (final (i, _) in types.indexed)
+          _booked('${1 << i}', DateTime.utc(2026, 9), source: uuid(20 + i)),
+      ];
+      final ledger = _world(sources: sources, entries: entries);
 
-      final flow = _flow(ledger, spendable: ids);
+      final flow = _flow(ledger);
 
-      expect(flow.days.first.balance, _d('1000'));
+      expect(flow.days.first.balance, _d('${1 + 2 + 4 + 16}'));
     });
 
     test('an empty ledger gives 31 flat zero points', () {
@@ -189,11 +184,11 @@ void main() {
       expect(_flow(ledger).end.balance, _d('1000'));
     });
 
-    for (final (label, source, destination, set, expected) in [
-      ('out of the set', _dbs, _savings, {_dbs}, '-100'),
-      ('into the set', _savings, _dbs, {_dbs}, '100'),
-      ('within the set', _dbs, _savings, {_dbs, _savings}, '0'),
-      ('a repayment to a card', _dbs, _card, {_dbs}, '-100'),
+    for (final (label, source, destination, savingsType, expected) in [
+      ('out of the set', _dbs, _savings, AccountType.other, '-100'),
+      ('into the set', _savings, _dbs, AccountType.other, '100'),
+      ('within the set', _dbs, _savings, AccountType.savings, '0'),
+      ('a repayment to a card', _dbs, _card, AccountType.other, '-100'),
     ]) {
       test('a transfer $label moves the line by $expected', () {
         final plan = _plan(
@@ -203,9 +198,12 @@ void main() {
           destination: destination,
           anchor: _day(3),
         );
-        final ledger = _world(plans: [plan]);
+        final ledger = _world(
+          plans: [plan],
+          sources: _sources(savingsType: savingsType),
+        );
 
-        final flow = _flow(ledger, spendable: set);
+        final flow = _flow(ledger);
 
         expect(flow.end.balance, _d(expected));
       });
@@ -213,6 +211,10 @@ void main() {
 
     test('a negative-amount transfer is projected as its swapped form', () {
       final ledger = _world(
+        sources: _sources(
+          dbsType: AccountType.other,
+          savingsType: AccountType.savings,
+        ),
         plans: [
           _plan(
             1,
@@ -224,7 +226,7 @@ void main() {
         ],
       );
 
-      final flow = _flow(ledger, spendable: {_savings});
+      final flow = _flow(ledger);
 
       expect(flow.end.balance, _d('-100'));
     });
@@ -390,15 +392,47 @@ void main() {
         days: a.days.take(2).toList(),
         end: a.end,
         lowest: a.lowest,
+        occurrences: a.occurrences,
+      );
+      final fewer = PlansCashFlow(
+        days: a.days,
+        end: a.end,
+        lowest: a.lowest,
+        occurrences: const [],
       );
 
       expect(a, b);
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(other));
       expect(a, isNot(shorter));
+      expect(a, isNot(fewer));
       expect(a, isNot('flow'));
       expect(a.days.first, isNot(a.days.last));
       expect(a.days.first, isNot(1));
+    });
+
+    test('flows whose same-length occurrences differ are not equal', () {
+      final base = _flow(
+        _world(
+          entries: [_opening()],
+          plans: [_plan(1, amount: '-10', anchor: _day(2))],
+        ),
+      );
+      final changed = _flow(
+        _world(
+          entries: [_opening()],
+          plans: [_plan(1, amount: '-20', anchor: _day(2))],
+        ),
+      );
+      final swapped = PlansCashFlow(
+        days: base.days,
+        end: base.end,
+        lowest: base.lowest,
+        occurrences: changed.occurrences,
+      );
+
+      expect(swapped.occurrences, hasLength(base.occurrences.length));
+      expect(base, isNot(swapped));
     });
 
     test('days are unmodifiable and toString names the parts', () {
@@ -417,6 +451,164 @@ void main() {
       );
 
       expect(point.date, DateTime.utc(2026, 10, 3));
+    });
+  });
+
+  group('occurrences', () {
+    test('each carries plan, date, resolved entry and the line effect', () {
+      final ledger = _world(
+        entries: [_opening()],
+        plans: [
+          _plan(1, amount: '-98', anchor: _day(7)),
+          _plan(2, amount: '3200', anchor: _day(22)),
+        ],
+      );
+
+      final flow = _flow(ledger);
+
+      final expense = flow.occurrences.first;
+      expect(flow.occurrences, hasLength(2));
+      expect(expense.planID, uuid(101));
+      expect(expense.date, _day(7));
+      expect(expense.entry.name, 'plan 1');
+      expect(expense.entry.sourceID, _dbs);
+      expect(expense.effect, _d('-98'));
+      expect(flow.occurrences.last.effect, _d('3200'));
+    });
+
+    test('effects sum to the end balance minus the start balance', () {
+      final ledger = _world(
+        entries: [_opening()],
+        plans: [
+          _plan(1, amount: '-98', anchor: _day(7)),
+          _plan(2, amount: '3200', anchor: _day(22)),
+          _plan(
+            3,
+            amount: '-5',
+            anchor: _day(1),
+            frequency: RecurrenceFrequency.weekly,
+          ),
+        ],
+      );
+
+      final flow = _flow(ledger);
+      final total = flow.occurrences.fold(
+        Decimal.zero,
+        (sum, o) => sum + o.effect,
+      );
+
+      expect(total, flow.end.balance - _d('1000'));
+    });
+
+    test('order is date, then name, then plan id', () {
+      final ledger = _world(
+        plans: [
+          _plan(3, amount: '-1', anchor: _day(5)),
+          _plan(1, amount: '-1', anchor: _day(5)),
+          _plan(2, amount: '-1', anchor: _day(2)),
+          _planNamed(9, 'same', anchor: _day(8)),
+          _planNamed(8, 'same', anchor: _day(8)),
+        ],
+      );
+
+      final order = [for (final o in _flow(ledger).occurrences) o.planID];
+
+      expect(order, [uuid(102), uuid(101), uuid(103), uuid(108), uuid(109)]);
+    });
+
+    test('a card-sourced charge has effect zero', () {
+      final ledger = _world(
+        plans: [_plan(1, amount: '-19.98', source: _card, anchor: _day(5))],
+      );
+
+      expect(_flow(ledger).occurrences.single.effect, Decimal.zero);
+    });
+
+    test('minted, binned and blocked occurrences are absent', () {
+      final resolvedID = OccurrenceID.make(uuid(101), _day(0));
+      final binnedID = OccurrenceID.make(uuid(102), _day(5));
+      final ledger = _world(
+        entries: [_booked('-50', _today, id: resolvedID)],
+        binned: [_booked('-70', _day(5), id: binnedID)],
+        plans: [
+          _plan(1, amount: '-50', anchor: _day(0)),
+          _plan(2, amount: '-70', anchor: _day(5)),
+          _plan(3, amount: '100', destination: _archived, anchor: _day(3)),
+        ],
+      );
+
+      expect(_flow(ledger).occurrences, isEmpty);
+    });
+
+    test('a negative-amount transfer appears with swapped endpoints', () {
+      final ledger = _world(
+        sources: _sources(
+          dbsType: AccountType.other,
+          savingsType: AccountType.savings,
+        ),
+        plans: [
+          _plan(
+            1,
+            amount: '-100',
+            source: _dbs,
+            destination: _savings,
+            anchor: _day(3),
+          ),
+        ],
+      );
+
+      final occurrence = _flow(ledger).occurrences.single;
+
+      expect(occurrence.entry.sourceID, _savings);
+      expect(occurrence.entry.destinationID, _dbs);
+      expect(occurrence.effect, _d('-100'));
+    });
+
+    test('an empty ledger gives no occurrences', () {
+      expect(_flow(LedgerState()).occurrences, isEmpty);
+    });
+
+    test('equality, hash code and unmodifiability', () {
+      final ledger = _world(
+        plans: [_plan(1, amount: '-10', anchor: _day(2))],
+      );
+      final a = _flow(ledger).occurrences.single;
+      final b = _flow(ledger).occurrences.single;
+      CashFlowOccurrence copy({
+        String? planID,
+        Decimal? effect,
+        DateTime? date,
+      }) {
+        return CashFlowOccurrence(
+          planID: planID ?? a.planID,
+          date: date ?? a.date,
+          entry: a.entry,
+          effect: effect ?? a.effect,
+        );
+      }
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(copy(planID: uuid(150))));
+      expect(a, isNot(copy(date: _day(9))));
+      expect(a, isNot(copy(effect: _d('1'))));
+      expect(a, isNot('occurrence'));
+      expect(a.toString(), startsWith('CashFlowOccurrence(planID: '));
+      expect(() => _flow(ledger).occurrences.add(a), throwsUnsupportedError);
+    });
+
+    test('an uppercase plan id equals the lowercase one', () {
+      const lower = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+      final entry = _booked('-1', _today);
+      CashFlowOccurrence build(String id) => CashFlowOccurrence(
+        planID: id,
+        date: _today,
+        entry: entry,
+        effect: _d('-1'),
+      );
+
+      expect(build(lower.toUpperCase()), build(lower));
+      expect(build(lower.toUpperCase()).planID, lower);
     });
   });
 }

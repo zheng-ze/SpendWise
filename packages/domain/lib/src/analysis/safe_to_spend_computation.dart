@@ -14,11 +14,10 @@ const Duration _oneDay = Duration(days: 1);
 
 SafeToSpend safeToSpend({
   required LedgerState ledger,
-  required Set<String> spendableAccountIDs,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);
-  final spendable = spendableAccountIDsIn(ledger, spendableAccountIDs);
+  final spendable = spendableAccountIDs(ledger);
   final cards = _activeCards(ledger);
   final anchor = _incomeAnchor(ledger, spendable, day);
   final window = DateRange(

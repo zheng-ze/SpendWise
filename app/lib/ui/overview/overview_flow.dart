@@ -70,8 +70,6 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
         unawaited(openEditOverview(context));
       case OverviewAccountPickerRequested(:final choices, :final chosen):
         unawaited(_chooseAccounts(context, choices, chosen));
-      case OverviewSafeToSpendPickerRequested(:final choices, :final chosen):
-        unawaited(_chooseSafeToSpendAccounts(context, choices, chosen));
       case OverviewPocketPickerRequested(:final groups):
         unawaited(_choosePocket(context, groups));
     }
@@ -90,21 +88,6 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
     );
     if (result == null || !mounted) return;
     ref.read(overviewViewModelProvider.notifier).setChosenAccounts(result);
-  }
-
-  Future<void> _chooseSafeToSpendAccounts(
-    BuildContext context,
-    List<OverviewAccountChoice> choices,
-    Set<String> chosen,
-  ) async {
-    final result = await openAccountPicker(
-      context,
-      choices: choices,
-      chosen: chosen,
-    );
-    if (result == null || !mounted) return;
-    final notifier = ref.read(overviewViewModelProvider.notifier);
-    notifier.setSafeToSpendAccounts(result);
   }
 
   Future<void> _choosePocket(

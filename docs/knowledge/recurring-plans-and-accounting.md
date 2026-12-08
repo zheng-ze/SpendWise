@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-07
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -19,9 +19,12 @@ classification from the entry log as pure static functions.
   `classify`, `rollUp`, and the filtering helpers.
 - `packages/domain/lib/src/analysis/analysis_item.dart`, `net_worth.dart`, `synthetic_buckets.dart`,
   `card_statement.dart` - domain analysis value types and the pure card-statement query.
-- `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers),
-  `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans cash flow query, its value
-  types, and the helpers it uses.
+- `packages/domain/lib/src/accounts/account_type.dart` - `AccountType.countsAsSpendable`, the type rule
+  behind the spendable set.
+- `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers, plus `spendableAccountIDs`,
+  exported from `domain.dart`), `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans
+  cash flow query, its value types (`PlansCashFlow`, `CashFlowPoint`, `CashFlowOccurrence`), and the
+  helpers it uses.
 - `packages/domain/lib/src/analysis/subscriptions.dart`,
   `subscriptions_computation.dart` - the Subscriptions query and its value types.
 - `packages/domain/lib/src/analysis/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
@@ -194,21 +197,23 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 
 ### Plans outlook
 
-`plansCashFlow({ledger, spendableAccountIDs, today})` is a pure domain query exported by
+`plansCashFlow({ledger, today})` is a pure domain query exported by
 `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
-`PlansCashFlow` with `days`, `end` and `lowest`
+`PlansCashFlow` with `days`, `end`, `lowest` and `occurrences`
 (`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
-`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`).
+`plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`, `CashFlowOccurrence`).
 
 - `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
   `today` goes through `startOfDayUtc`. `end` is the last point. `lowest` is the point with the
   smallest balance; a strict `<` scan in date order makes the earliest day win ties
   (`plansCashFlow`).
-- The spendable set keeps only IDs of active accounts whose type is not card. Each candidate goes
-  through `normalizedID`; pockets, unknown IDs, inactive accounts and card accounts are dropped
-  silently (`plan_outlook.dart`: `spendableAccountIDsIn`, exported from `domain.dart`). The Overview
-  Safe to spend card calls it to resolve its chosen IDs and shows its Choose state when the result is
-  empty (`overview-ui.md`).
+- The spendable set is derived from the ledger alone, so the query takes no account parameter. It
+  holds the IDs of active accounts whose type has `AccountType.countsAsSpendable` (`plan_outlook.dart`:
+  `spendableAccountIDs`, exported from `domain.dart`). Cash, checking, savings and prepaid count. Card,
+  investment, insurance, other, loan and overdraft do not. Pockets are not accounts, so they never
+  count, and inactive accounts are excluded. `plansCashFlow` and `safeToSpend` each call it, so they
+  cannot disagree about the set. The Overview Safe to spend card shows its no-account state when the
+  set is empty (`overview-ui.md`).
 - The start balance is booked: the sum of `Accounting.balance` over the spendable set, using entries
   dated before `today + 1 day`, with every `moneySources` key as the existence set. Dated-ahead
   entries do not move it, and pockets do not count because `Accounting.balance` excludes them
@@ -228,6 +233,12 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
   the start balance plus every effect dated on or before that day (`plansCashFlow`). Contract
   examples live in `packages/domain/test/analysis/plans_cash_flow_test.dart`, and the seed parity
   checks in `app/test/ledger/plans_outlook_seed_test.dart`.
+- `occurrences` lists one `CashFlowOccurrence` per projected occurrence, built from the same
+  `projectedOccurrences` call as the line. Each carries `planID` (through `normalizedID`), `date`
+  (through `startOfDayUtc`), the resolved `entry`, and `effect`, the same `spendableEffect` value that
+  moves the line, so the list and the chart cannot disagree. The list is unmodifiable and ordered by
+  date, then entry name, then plan ID. `ProjectedOccurrence` carries the `planID` that feeds it
+  (`plans_cash_flow_computation.dart`: `_byDateNamePlan`; `plan_outlook.dart`: `ProjectedOccurrence`).
 - `subscriptions({ledger, today})` returns `Subscriptions` with `plans`, `monthlyTotal`,
   `nextCharges` and the `planCount` getter (`subscriptions_computation.dart`: `subscriptions`;
   `subscriptions.dart`: `Subscriptions`, `SubscriptionPlan`, `UpcomingCharge`). It takes no spendable
@@ -253,10 +264,10 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
   the minted check and resolution with `projectedOccurrences`. Contract examples live in
   `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
   `app/test/ledger/plans_outlook_seed_test.dart`.
-- `safeToSpend({ledger, spendableAccountIDs, today})` returns `SafeToSpend` with `spendableBalance`,
+- `safeToSpend({ledger, today})` returns `SafeToSpend` with `spendableBalance`,
   `cardsOwed`, `plannedOutflows`, `window`, `incomeAnchor` and `amount`
   (`safe_to_spend_computation.dart`: `safeToSpend`; `safe_to_spend.dart`: `SafeToSpend`). It uses the
-  same normalized spendable set and booked balance as the cash flow. `amount` is
+  same spendable set (`spendableAccountIDs`) and booked balance as the cash flow. `amount` is
   `spendableBalance - cardsOwed - plannedOutflows` and is not clamped, so it can be negative.
 - Cards owed sums, over every active card account, `max(0, -Accounting.accountTotal)` computed from all
   active entries and active pockets (`safe_to_spend_computation.dart`: `_cardsOwed`). There is no date
@@ -314,7 +325,8 @@ query's cut cutoff; its outstanding uses direct-card negative non-transfer entri
 ## Plan UI
 
 The Money Plans UI lives in `app/lib/ui/plans/` and its tests in `app/test/ui/plans/` (see
-`accounts-ui.md`, Plans segment). The domain has no change for it.
+`accounts-ui.md`, Plans segment). The Plans tile reads its chart and per-plan rows from `plansCashFlow` (see Plans outlook), so the
+domain carries the occurrence data and the UI adds no money math.
 
 - **Detail rows** (`plan_detail_view_model.dart`). Next is the next occurrence on or after today, or
   "Ended" when none remains. Account is the source name. Category is the category name, falling back to

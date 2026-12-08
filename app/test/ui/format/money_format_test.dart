@@ -77,6 +77,31 @@ void main() {
     });
   });
 
+  group('formatWholeAmount', () {
+    test('groups thousands with no symbol and no decimals', () {
+      expect(formatWholeAmount(dec('12500')), '12,500');
+      expect(formatWholeAmount(dec('1234567')), '1,234,567');
+    });
+
+    test('zero has no grouping or decimals', () {
+      expect(formatWholeAmount(dec('0')), '0');
+    });
+
+    test('a value already whole keeps its digits and drops the decimals', () {
+      expect(formatWholeAmount(dec('3200.00')), '3,200');
+    });
+
+    test('a negative amount keeps a leading minus', () {
+      expect(formatWholeAmount(dec('-12500')), '-12,500');
+    });
+
+    test('rounds half even to a whole number', () {
+      expect(formatWholeAmount(dec('1234.5')), '1,234');
+      expect(formatWholeAmount(dec('1235.5')), '1,236');
+      expect(formatWholeAmount(dec('999.6')), '1,000');
+    });
+  });
+
   test('formatPercent has no fraction digits', () {
     expect(formatPercent(0.6449), '64%');
     expect(formatPercent(0), '0%');

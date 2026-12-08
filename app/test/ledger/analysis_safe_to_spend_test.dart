@@ -46,49 +46,30 @@ void _deposit(Ledger ledger, int n, String sourceID, String amount) {
 }
 
 void main() {
-  final ids = {testId(1), testId(2)};
-
   test('valueEqualsDomainSafeToSpendForTheSameLedger', () {
     final setup = _setup();
 
-    final result = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final result = setup.queries.readSafeToSpend();
 
-    final expected = safeToSpend(
-      ledger: setup.ledger.state,
-      spendableAccountIDs: ids,
-      today: _may15,
-    );
+    final expected = safeToSpend(ledger: setup.ledger.state, today: _may15);
     expect(result.value, expected);
   });
 
-  test('sameIdsAndRevisionReturnTheMemoizedValue', () {
+  test('sameRevisionAndDayReturnTheMemoizedValue', () {
     final setup = _setup();
-    final first = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final first = setup.queries.readSafeToSpend();
 
-    final second = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
-
-    expect(identical(second, first), isTrue);
-  });
-
-  test('identityIgnoresIdOrder', () {
-    final setup = _setup();
-    final first = setup.queries.readSafeToSpend(
-      spendableAccountIDs: {testId(1), testId(2)},
-    );
-
-    final second = setup.queries.readSafeToSpend(
-      spendableAccountIDs: {testId(2), testId(1)},
-    );
+    final second = setup.queries.readSafeToSpend();
 
     expect(identical(second, first), isTrue);
   });
 
   test('newLedgerRevisionRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final before = setup.queries.readSafeToSpend();
 
     _deposit(setup.ledger, 2, testId(2), '25.00');
-    final after = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final after = setup.queries.readSafeToSpend();
 
     expect(identical(after, before), isFalse);
     expect(
@@ -99,10 +80,10 @@ void main() {
 
   test('newTodayRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final before = setup.queries.readSafeToSpend();
 
     setup.queries.setToday(_may16);
-    final after = setup.queries.readSafeToSpend(spendableAccountIDs: ids);
+    final after = setup.queries.readSafeToSpend();
 
     expect(identical(after, before), isFalse);
     expect(after.value!.window.start, _may16);

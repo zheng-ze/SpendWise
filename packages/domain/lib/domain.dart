@@ -11,7 +11,7 @@ export 'src/analysis/analysis_item.dart';
 export 'src/analysis/card_statement.dart';
 export 'src/analysis/card_statement_computation.dart';
 export 'src/analysis/net_worth.dart';
-export 'src/analysis/plan_outlook.dart' show spendableAccountIDsIn;
+export 'src/analysis/plan_outlook.dart' show spendableAccountIDs;
 export 'src/analysis/plans_cash_flow.dart';
 export 'src/analysis/plans_cash_flow_computation.dart';
 export 'src/analysis/safe_to_spend.dart';

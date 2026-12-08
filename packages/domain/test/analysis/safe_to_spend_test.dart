@@ -12,7 +12,6 @@ final _binnedCard = uuid(5);
 final _cardPocket = uuid(6);
 final _other = uuid(7);
 final _secondCard = uuid(8);
-const _lettered = 'abcdef00-0000-4000-8000-00000000000a';
 const _oneDay = Duration(days: 1);
 
 Decimal _d(String value) => Decimal.parse(value);
@@ -33,7 +32,7 @@ List<MoneySource> _sources() => [
   ),
   MoneySource.pocket(pocket(_pocket)),
   MoneySource.pocket(pocket(_cardPocket)),
-  MoneySource.account(account(_other, type: AccountType.checking)),
+  MoneySource.account(account(_other, type: AccountType.other)),
   MoneySource.account(
     account(
       _binnedCard,
@@ -96,16 +95,20 @@ RecurringPlan _salary({int n = 1, DateTime? anchor, DateTime? cursor}) {
   );
 }
 
-SafeToSpend _safe(
-  LedgerState ledger, {
-  Set<String>? spendable,
-  DateTime? today,
-}) {
-  return safeToSpend(
-    ledger: ledger,
-    spendableAccountIDs: spendable ?? {_dbs},
-    today: today ?? _today,
-  );
+SafeToSpend _safe(LedgerState ledger, {DateTime? today}) {
+  return safeToSpend(ledger: ledger, today: today ?? _today);
+}
+
+LedgerState _allTypesLedger() {
+  final sources = <MoneySource>[];
+  final entries = <Entry>[];
+  for (final type in AccountType.values) {
+    final id = uuid(20 + type.code);
+    sources.add(MoneySource.account(account(id, type: type)));
+    final amount = (1 << type.code).toString();
+    entries.add(_booked(amount, DateTime.utc(2026, 9), source: id));
+  }
+  return _world(sources: sources, entries: entries);
 }
 
 Decimal _outflows(List<RecurringPlan> plans) {
@@ -128,24 +131,23 @@ void main() {
         ],
       );
 
-      final result = _safe(ledger, spendable: {_dbs, _savings});
+      final result = _safe(ledger);
 
       expect(result.spendableBalance, _d('1400'));
     });
 
-    test('uppercase IDs normalize', () {
-      final sources = [
-        MoneySource.account(account(_lettered, type: AccountType.checking)),
-      ];
-      final ledger = _world(
-        sources: sources,
-        entries: [_booked('250', DateTime.utc(2026, 9), source: _lettered)],
-      );
+    test('only cash, checking, savings and prepaid accounts count', () {
+      final result = _safe(_allTypesLedger());
 
-      final result = _safe(ledger, spendable: {_lettered.toUpperCase()});
+      expect(result.spendableBalance, _d('23'));
+    });
 
-      expect(_lettered.toUpperCase(), isNot(_lettered));
-      expect(result.spendableBalance, _d('250'));
+    test('matches the first day of the plans cash flow', () {
+      final ledger = _allTypesLedger();
+
+      final flow = plansCashFlow(ledger: ledger, today: _today);
+
+      expect(_safe(ledger).spendableBalance, flow.days.first.balance);
     });
 
     test('a local time today normalizes to its calendar day', () {
@@ -196,17 +198,6 @@ void main() {
       );
 
       expect(_safe(ledger).cardsOwed, _d('35'));
-    });
-
-    test('a card counts whether or not it is in the set', () {
-      final ledger = _world(entries: [_booked('-10', _today, source: _card)]);
-
-      final outside = _safe(ledger);
-      final inside = _safe(ledger, spendable: {_dbs, _card});
-
-      expect(outside.cardsOwed, _d('10'));
-      expect(inside.cardsOwed, _d('10'));
-      expect(inside.spendableBalance, outside.spendableBalance);
     });
   });
 
@@ -385,7 +376,7 @@ void main() {
         ],
       );
 
-      final result = _safe(ledger, spendable: {_dbs, _savings});
+      final result = _safe(ledger);
 
       expect(result.plannedOutflows, Decimal.zero);
     });

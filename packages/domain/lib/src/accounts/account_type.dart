@@ -19,6 +19,11 @@ enum AccountType {
     savings || investment || insurance || other || loan || overdraft => true,
   };
 
+  bool get countsAsSpendable => switch (this) {
+    cash || checking || savings || prepaid => true,
+    card || investment || insurance || other || loan || overdraft => false,
+  };
+
   static AccountType fromCode(int code) {
     return switch (code) {
       0 => cash,

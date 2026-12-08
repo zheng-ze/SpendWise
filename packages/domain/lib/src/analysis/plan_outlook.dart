@@ -1,28 +1,21 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/accounting.dart';
-import 'package:domain/src/accounts/account_type.dart';
 import 'package:domain/src/entries/entry.dart';
-import 'package:domain/src/ids.dart';
 import 'package:domain/src/ledger_state/ledger_state.dart';
 import 'package:domain/src/plans/occurrence_id.dart';
 import 'package:domain/src/plans/recurring_plan.dart';
 
-typedef ProjectedOccurrence = ({DateTime date, Entry entry});
+typedef ProjectedOccurrence = ({String planID, DateTime date, Entry entry});
 
 const Duration _oneDay = Duration(days: 1);
 
-Set<String> spendableAccountIDsIn(LedgerState ledger, Set<String> candidates) {
-  final spendable = <String>{};
-  for (final candidate in candidates) {
-    final id = normalizedID(candidate);
-    final account = ledger.moneySources[id]?.asAccount;
-    if (account == null) continue;
-    if (!account.lifecycle.isActive || account.type == AccountType.card) {
-      continue;
-    }
-    spendable.add(id);
-  }
-  return spendable;
+Set<String> spendableAccountIDs(LedgerState ledger) {
+  return {
+    for (final source in ledger.moneySources.values)
+      if (source.asAccount case final account?)
+        if (account.lifecycle.isActive && account.type.countsAsSpendable)
+          account.id,
+  };
 }
 
 Decimal bookedSpendableBalance(
@@ -101,7 +94,7 @@ ProjectedOccurrence? _resolvedOn(
     plan.template.makeEntry(plan.id, date),
   );
   if (resolved == null) return null;
-  return (date: date, entry: resolved);
+  return (planID: plan.id, date: date, entry: resolved);
 }
 
 Decimal spendableEffect(Entry entry, Set<String> spendable) {
