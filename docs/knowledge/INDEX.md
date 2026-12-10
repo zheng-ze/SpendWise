@@ -18,7 +18,7 @@ themselves. Feature entries fold in still-current legacy material when a feature
 | Recurring plans, occurrences, plan-generated entry recognition, accounting, analysis, Plans outlook (Safe to spend, Subscriptions, Plans cash flow) | [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md) |
 | Budgets, retained open/desktop detail panes and phone route reconciliation | [budgets.md](budgets.md) |
 | Categories and the on-device category classifier | [categories-and-classification.md](categories-and-classification.md) |
-| Transactions list (shell History destination; scoped lists in Money) and entry form | [transactions-ui.md](transactions-ui.md) |
+| Transactions list (shell History destination; scoped lists in Money) and entry form, with the History month tiles (Biggest entries, By account) | [transactions-ui.md](transactions-ui.md) |
 | Trends page hosted by History and category drill-down | [stats-and-analysis-ui.md](stats-and-analysis-ui.md) |
 | Overview screen: Today, This month, Recent entries, Top categories, Card statement, Coming up, Budget watch, Insights, Spending over time, Account balances, Savings pocket, Week so far, Safe to spend, Pace vs usual, Subscriptions, and Edit Overview | [overview-ui.md](overview-ui.md) |
 | Money host with Budgets, Accounts, and Plans segments, and account/pocket forms | [accounts-ui.md](accounts-ui.md) |

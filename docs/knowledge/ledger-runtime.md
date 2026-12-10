@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-10
 
 ## Feature overview
 
@@ -475,8 +475,14 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   average is above zero
   (`app/lib/ledger/analysis/summaries/day_of_week_pattern.dart:dayOfWeekPattern`;
   `app/test/ledger/analysis_day_of_week_pattern_test.dart`).
-- `biggestEntries` and `byAccount` are not yet served by `AnalysisQueries`. Both need only the Ledger,
-  so they are candidates for ledger-only reads.
+- `readBiggestEntries({window})` and `readByAccount({window})` are ledger-only reads that wrap
+  `biggestEntries` and `byAccount` over the Ledger state with no today. Both normalize the window
+  endpoints with `startOfDayUtc`. Their identities are `biggest-entries|<start>|<end>` and
+  `by-account|<start>|<end>` (ISO-8601 endpoints), and each memo key is the identity plus
+  `Ledger.revision`. They return `AnalysisQueryResult<List<BiggestEntry>>` and
+  `AnalysisQueryResult<ByAccount>`
+  (`app/lib/ledger/analysis_queries_ledger_reads.dart:_readBiggestEntries`, `_readByAccount`;
+  `app/test/ledger/analysis_history_tiles_query_test.dart`).
 - `readCardStatement(accountID:)` wraps the domain query at today. An ineligible account returns
   a ready result with null value and the current Ledger revision (`analysis_queries.dart`;
   `analysis_service_test.dart`: `ineligibleCardIsReadyNullWithRevision`).

@@ -13,6 +13,7 @@ import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
+import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -55,7 +56,7 @@ class TransactionsScreen extends ConsumerWidget {
         state: state,
         viewModel: viewModel,
         onBackPressed: onBackPressed,
-        showsTopCategories: scope == null,
+        showsHistoryCards: scope == null,
         wideComposition: wideComposition,
       ),
     );
@@ -67,7 +68,7 @@ class _TransactionsScreenBody extends StatelessWidget {
   const _TransactionsScreenBody({
     required this.state,
     required this.viewModel,
-    required this.showsTopCategories,
+    required this.showsHistoryCards,
     required this.wideComposition,
     this.onBackPressed,
   });
@@ -75,16 +76,13 @@ class _TransactionsScreenBody extends StatelessWidget {
   final TransactionsViewState state;
   final TransactionsViewModel viewModel;
   final VoidCallback? onBackPressed;
-  final bool showsTopCategories;
+  final bool showsHistoryCards;
   final bool wideComposition;
 
   @override
   Widget build(BuildContext context) {
-    final leading = showsTopCategories
-        ? HistoryTopCategoriesSection(
-            selectedDate: state.selectedDate,
-            onOpenTrends: viewModel.requestTrends,
-          )
+    final leading = showsHistoryCards
+        ? _HistoryLeading(state: state, viewModel: viewModel)
         : null;
     final content = _DailyContent(
       state: state,
@@ -214,6 +212,31 @@ class _PeriodRow extends StatelessWidget {
       nextLabel: _nextMonthLabel,
       onPrevious: onPrevious,
       onNext: onNext,
+    );
+  }
+}
+
+// MARK: - HistoryLeading
+class _HistoryLeading extends StatelessWidget {
+  const _HistoryLeading({required this.state, required this.viewModel});
+
+  final TransactionsViewState state;
+  final TransactionsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HistoryTopCategoriesSection(
+          selectedDate: state.selectedDate,
+          onOpenTrends: viewModel.requestTrends,
+        ),
+        HistoryMonthTilesSection(
+          selectedDate: state.selectedDate,
+          onOpenEntry: viewModel.openEntry,
+        ),
+      ],
     );
   }
 }

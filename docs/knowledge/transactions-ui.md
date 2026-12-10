@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-10
 
 ## Feature overview
 
@@ -25,6 +25,19 @@ and edits existing ones (Edit entry); Add is the only place recurring plans are 
   detail' at the bottom. The pure helpers are `topCategoryShareFraction` (share percent to a bar ratio clamped to 0
   through 1) and `historyTopCategoriesBodyOf` (maps the `AsyncValue` to a body: the value's body,
   else error, else loading).
+- `app/lib/ui/transactions/history_month_tiles_view_state.dart` and
+  `history_month_tiles_view_model.dart` - the History month tiles key (`HistoryMonthTilesKey`, the
+  UTC month), the body variants (`HistoryMonthTilesHidden`, `HistoryMonthTilesShown`), the per-tile
+  `HistoryTilePending`, `HistoryTileFailed` and `HistoryTileReady` states, the autoDispose family
+  provider and the mapping functions `biggestEntryRows` and `accountActivityRows`.
+- `app/lib/ui/transactions/history_month_tiles_section.dart` - `HistoryMonthTilesSection`, which
+  renders the Biggest entries and By account `Tray`s, and `historyMonthTilesBodyOf` (maps the
+  `AsyncValue` to a body). Each tray header shows the month name as an aside, which stacks under the
+  title when title and aside do not fit on one line.
+- `app/lib/ui/transactions/history_biggest_entries_tile.dart` - up to three tappable entry rows.
+- `app/lib/ui/transactions/history_by_account_tile.dart` - one row per account with a share bar. It
+  measures text (via `app/lib/ui/format/text_measure.dart`, which holds `historyTextWidth`) to pick
+  Spent and Income columns beside the name or stacked lines under it.
 - `app/lib/ui/transactions/daily_list/daily_transactions_screen.dart` - History-local `PageHeader`,
   month controls and day-sectioned register host.
 - `app/lib/ui/transactions/daily_list/transactions_summary.dart` - `TransactionsSummary`, the
@@ -117,6 +130,18 @@ resolve synthetic, uncategorized, unresolved and malformed metadata fallbacks. R
 `AnalysisQueries.retry()` while the family is mounted
 (`top_categories_view_model.dart`, `top_categories_view_state.dart`).
 
+The History month tiles ViewModel is an autoDispose family keyed by `HistoryMonthTilesKey` (the
+named UTC month). It reads `AnalysisQueries.readBiggestEntries` and `readByAccount` over the month
+window and exposes `HistoryMonthTilesHidden` or `HistoryMonthTilesShown`, whose two tiles are each
+pending, failed or ready. The body is hidden when either read proves, at the current Ledger revision,
+that the month has no spending (no biggest entries, or a zero `totalSpent`). A failed read gives a
+failed tile, a pending, missing or stale-revision read gives a pending tile, and a By account value
+whose window differs from the key's gives a failed tile. Biggest entry rows take the entry name as
+the title, else the resolved row title, with the category and account line as caption. Account rows
+carry spent, income and the share percent, zero when the share is null. Retry delegates to
+`AnalysisQueries.retry()` while the family is mounted
+(`history_month_tiles_view_model.dart`, `history_month_tiles_view_state.dart`).
+
 ## Navigation
 
 The Transactions Flow owns a nested `Navigator` scoped with a `GlobalKey<NavigatorState>` local to
@@ -179,9 +204,11 @@ a row when the measured, text-scaled values fit. Narrow widths stack supporting 
 amount can scroll horizontally. The header can scroll within half the available height to preserve
 register space. The screen applies top and side `SafeArea` insets with `bottom: false`.
 The fixed header holds only the title, the month row and the summary band. In unscoped History,
-`HistoryTopCategoriesSection` is the first scrolling item of the day list, above the first day
-group, so the Top categories card and its 'See more detail' action scroll with the register. Scoped
-Money lists show neither the card nor the action. An empty month keeps a scrollable empty state
+`_HistoryLeading` is the first scrolling item of the day list, above the first day group. It is a
+column of `HistoryTopCategoriesSection` then `HistoryMonthTilesSection`, so the Top categories card,
+its 'See more detail' action, and the Biggest entries and By account tiles scroll with the register.
+Scoped Money lists show none of them. The tiles take no part in the empty month state: they render
+nothing when the month has no spending. An empty month keeps a scrollable empty state
 ('No transactions') under the compact action, and the unscoped list never shows the empty state
 alone. (`app/lib/ui/transactions/top_categories_section.dart`)
 (`app/lib/ui/transactions/daily_list/daily_transactions_screen.dart`,
@@ -295,7 +322,9 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   `EditEntryHost` with `EntryFormFrame.pane` (`EntryPaneLayout`, which never builds an `AppSheet`).
   `historyEntrySelectionProvider` owns the selection on the shared `IdSelectionNotifier`; it is scoped
   through `shellLayoutModeProvider` and resets when the layout becomes phone. Re-tapping the selected row keeps the draft, selecting
-  another row swaps the keyed pane, and `openEditEntry` clears a matching selection. Overview Recent
+  another row swaps the keyed pane, and `openEditEntry` clears a matching selection. Biggest entries rows call
+  `TransactionsViewModel.openEntry`, the same register path, so the entry opens in a sheet on phone
+  and in the detail pane on open and desktop. Overview Recent
   entries also call `openEditEntry` (see `overview-ui.md`). Swipe-to-delete on list rows still
   hard-deletes through `Ledger.deleteEntry`.
 - **Drafts** - existing-entry drafts live in the keep-alive `entryFormViewModelProvider` family and
