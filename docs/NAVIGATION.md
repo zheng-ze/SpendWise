@@ -14,12 +14,11 @@ Planning lives in `CONTEXT.md` and `docs/knowledge/`. Read in this order.
    and implementation rules, and the roadmap. Read this for the wide-angle view that ties together
    the narrower knowledge entries.
 
-## Current planning system
+## Vocabulary and decisions
 
-This repo used to plan work through OpenSpec (`openspec/`), which has been retired. `CONTEXT.md`
-plus `docs/knowledge/` replace it entirely: `CONTEXT.md` is the glossary and index, knowledge
-entries hold both the behavior contracts and the decisions behind them. Open work items — the
-equivalent of what used to be an OpenSpec change's `tasks.md` — are tracked as GitHub issues.
+Use the terms `CONTEXT.md` defines; a term missing from the glossary is either invented language or
+a real gap to note. Knowledge entries hold the decisions, so surface any contradiction with one
+instead of overriding it silently. Open work items are GitHub issues.
 
 An earlier native prototype defined the app's behavior through parity, reached at the end of the
 port (everything through `add-drift-store`). **Work past that point (starting with the budgets

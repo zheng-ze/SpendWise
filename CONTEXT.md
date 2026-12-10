@@ -224,5 +224,3 @@ today, and any future networking.
   feature. Each entry holds both the behavior contract ("what must the code do") and the decisions
   behind it, including the alternative that was rejected and the consequence — the "why" and the
   "what" together, not split across separate ADR and spec files.
-- **`docs/agents/domain.md`** — how an agent should consume this file and `docs/knowledge/` before
-  exploring the codebase.
