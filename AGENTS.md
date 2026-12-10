@@ -19,7 +19,6 @@ SpendWise is a personal finance app built in Flutter.
 - Read `docs/NAVIGATION.md` for the required reading order and the greenfield-design boundary.
 - Work is tracked as GitHub issues. The assignee is the claim. Record decisions on
   the issue; the PR body closes it with `Closes #<n>`.
-- See `docs/agents/domain.md` for the `CONTEXT.md` and ADR layout.
 - Read `docs/DOMAIN.md` before changing `LedgerState` or its invariants.
 - See `docs/HANDOVER.md` when continuing the repository's recorded working state.
 
@@ -48,49 +47,26 @@ SpendWise is a personal finance app built in Flutter.
 
 ## Nesting
 
-- Keep all code flat, in every package and every language: production code, tests, and test setup.
-  Nesting depth is 2 to 3 levels ideally and 5 at the absolute maximum. Never exceed 5.
-- Depth counts every nested construct: widget constructors, callbacks and closures, control flow
-  (`if`, `for`, `switch`, `try`), collection literals, and chained call arguments.
-- Fix depth by naming pieces as locals before the final `return`, using early returns and guard
-  clauses, and extracting a piece into its own function, class, or widget. The final expression
-  reads as an outline.
-- Test setup follows the same limit: extract a shared helper instead of repeating a provider-scope,
-  app and shell pyramid in each test.
-- Full rule: `.agents/rules/code-quality.md`, "Flat methods".
+Keep all code flat, in production code, tests, and test setup: 2 to 3 levels of nesting ideally, 5
+at the absolute maximum. Depth counts widget constructors, callbacks, control flow, collection
+literals, and chained call arguments. Fix it with named locals, guard clauses, and extraction; share
+test setup through a helper. Full rule: `.agents/rules/code-quality.md`, "Flat methods".
 
 ## Comments
 
-- Write self-documenting code: name variables, functions, and types so the code explains itself
-  without narration.
-- Comments and docstrings are maintenance debt. The default is none. Add one only when it is
-  strictly necessary: a maintainer would make a wrong change without it (a non-obvious constraint,
-  invariant, or the reason behind a workaround). Never restate the code, reference other files,
-  tickets, or sibling work, or duplicate a nearby comment. Full rule:
-  `/Users/macbook/dev-tooling/claude/COMMENTS.md`.
+The default is no comment. Add one only when a maintainer would otherwise make a wrong change: a
+non-obvious constraint, invariant, or workaround reason. Full rule:
+`/Users/macbook/dev-tooling/claude/COMMENTS.md`.
 
 ## Tests
 
-- Unit test every component's reachable behavior: domain, controllers, view models, flows,
-  services, stores, and mappers. Cover each distinct happy path, each error path production can
-  trigger, boundaries, and invariants.
-- A hypothetical flow (an input, state, or path production cannot currently produce) may be tested
-  as a defensive guard, but do not overdo it: one case per guarded edge, never a matrix of
-  variants. Merge exact duplicates.
-- Weigh test depth by importance, blast radius, and the consequence of a fault. Code whose failure
-  corrupts or loses money data, or cannot be undone (domain accounting and `LedgerState`
-  invariants, ID and date normalization, persistence and mappers) is tested to 100 percent line and
-  branch coverage with every error path. Wider-impact code gets thorough coverage; contained, easily reversed code gets
-  proportionate coverage.
-- Test behavior, never visuals. Do not assert geometry, layout, spacing, insets, placement,
-  scrolling extents, or colors. Do not test UI declarations (screens, sheets, rows, cards, pickers,
-  charts, bars, theme).
-- Write a widget test only for behavior logic tests cannot prove, such as navigation, route
-  lifetime, or a past behavior defect.
-- Coverage is advisory at 80 to 90 percent of the filtered figure from
-  `app/tool/coverage_summary.dart`, which excludes generated code and UI declarations. It never
-  blocks a change.
-- Full rule: `.agents/rules/testing-and-mocking.md`, "Test proportion and selection".
+- Unit test every component's reachable behavior, including each error path production can trigger.
+  Money-losing or irreversible code (domain accounting, `LedgerState` invariants, ID and date
+  normalization, persistence and mappers) gets 100 percent line and branch coverage.
+- Test behavior, never visuals. Write a widget test only for behavior logic tests cannot prove
+  (navigation, route lifetime, a past defect). Routing logic is tested as plain unit tests.
+- Coverage is advisory at 80 to 90 percent of the filtered figure from `app/tool/coverage_summary.dart`.
+- Full rule: `.agents/rules/testing-and-mocking.md`.
 
 ## Checks
 
