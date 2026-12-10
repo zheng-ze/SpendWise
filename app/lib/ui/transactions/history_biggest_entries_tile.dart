@@ -10,6 +10,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 const historyBiggestEntryRowVerticalPadding = 7.0;
+const _amountMaxWidth = 120.0;
 
 // MARK: - Biggest entries rows
 
@@ -73,11 +74,16 @@ class _BiggestEntryRowContent extends StatelessWidget {
       day: '${row.date.day}',
       month: formatMonthShort(row.date),
     );
+    final figure = AmountText(amount: row.amount, kind: AmountKind.expense);
+    final guard = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _amountMaxWidth),
+      child: FittedBox(fit: BoxFit.scaleDown, child: figure),
+    );
     return MedallionRow(
       leading: badge,
       title: row.title,
       subtitle: row.caption,
-      trailing: AmountText(amount: row.amount, kind: AmountKind.expense),
+      trailing: guard,
     );
   }
 }

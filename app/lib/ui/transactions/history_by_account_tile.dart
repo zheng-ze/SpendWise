@@ -99,11 +99,19 @@ class _ColumnWidths {
 
 String _spentText(AccountActivityRow row) {
   final amount = -row.spent;
-  return formatSignedMoney(amount, kind: amountKindOfSign(amount));
+  return formatSignedMoney(
+    amount,
+    kind: amountKindOfSign(amount),
+    symbol: false,
+  );
 }
 
 String _incomeText(AccountActivityRow row) {
-  return formatSignedMoney(row.income, kind: amountKindOfSign(row.income));
+  return formatSignedMoney(
+    row.income,
+    kind: amountKindOfSign(row.income),
+    symbol: false,
+  );
 }
 
 // MARK: - Header
