@@ -25,6 +25,32 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<List<BiggestEntry>> _readBiggestEntries({
+    required DateRange window,
+  }) {
+    final start = startOfDayUtc(window.start);
+    final end = startOfDayUtc(window.end);
+    final identity =
+        'biggest-entries|${start.toIso8601String()}|${end.toIso8601String()}';
+    return _readLedgerOnly<List<BiggestEntry>>(
+      identity,
+      '$identity|${_ledger.revision}',
+      () => biggestEntries(ledger: _ledger.state, window: window),
+    );
+  }
+
+  AnalysisQueryResult<ByAccount> _readByAccount({required DateRange window}) {
+    final start = startOfDayUtc(window.start);
+    final end = startOfDayUtc(window.end);
+    final identity =
+        'by-account|${start.toIso8601String()}|${end.toIso8601String()}';
+    return _readLedgerOnly<ByAccount>(
+      identity,
+      '$identity|${_ledger.revision}',
+      () => byAccount(ledger: _ledger.state, window: window),
+    );
+  }
+
   AnalysisQueryResult<List<EntryRecord>> _readRecent({
     int limit = 4,
     Set<String>? sourceIDs,

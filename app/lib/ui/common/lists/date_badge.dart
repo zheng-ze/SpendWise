@@ -16,8 +16,9 @@ class DateBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final width = MediaQuery.textScalerOf(context).scale(_badgeWidth);
     return SizedBox(
-      width: _badgeWidth,
+      width: width,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

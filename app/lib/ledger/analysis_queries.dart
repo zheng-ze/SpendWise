@@ -8,6 +8,8 @@ import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
+import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
@@ -111,6 +113,13 @@ class AnalysisQueries extends ChangeNotifier {
     Set<String>? sourceIDs,
     EntryKind? kind,
   }) => _readRegisterDays(window: window, sourceIDs: sourceIDs, kind: kind);
+
+  AnalysisQueryResult<List<BiggestEntry>> readBiggestEntries({
+    required DateRange window,
+  }) => _readBiggestEntries(window: window);
+
+  AnalysisQueryResult<ByAccount> readByAccount({required DateRange window}) =>
+      _readByAccount(window: window);
 
   AnalysisQueryResult<List<EntryRecord>> readRecent({
     int limit = 4,

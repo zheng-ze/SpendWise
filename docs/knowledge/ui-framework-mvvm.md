@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-10
 
 ## Feature overview
 
@@ -387,8 +387,8 @@ under the confirmation helper.
   button. It returns false on Cancel, Back or an outside tap, and returns only after the dialog route
   completes. Budget delete, plan delete and recycle-bin purge use it. Purge previously returned before
   the dialog finished its exit animation; now it waits.
-- **`DateBadge`** (`app/lib/ui/common/lists/date_badge.dart`) renders a day over a month in a fixed-width
-  column, used by Overview's Coming up rows and by Plans rows.
+- **`DateBadge`** (`app/lib/ui/common/lists/date_badge.dart`) renders a day over a month in a column whose
+  width scales with the text scaler, used by Overview's Coming up rows and by Plans rows.
 - **`FormSheetLoading` and `FormSheetLoadError`** (`app/lib/ui/common/sheets/form_sheet_load_states.dart`)
   are the loading and load-error states of a form AppSheet. The caller supplies the title, message and
   footer. `FormSheetAsyncHost<T>` in the same file composes them from an `AsyncValue<T>`: it calls its

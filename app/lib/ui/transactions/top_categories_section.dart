@@ -19,7 +19,7 @@ import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 const historyTopCategoriesTitle = 'Top categories';
 const historyTopCategoriesErrorMessage = "Couldn't load your top categories";
 
-const _pageHorizontalInset = 14.0;
+const historyPageHorizontalInset = 14.0;
 const _compactHorizontalInset = Tray.contentPadding + edgeThickness;
 const _cardPadding = EdgeInsets.fromLTRB(
   Tray.contentPadding,
@@ -90,7 +90,9 @@ class HistoryTopCategoriesSection extends ConsumerWidget {
       TopCategoriesCompactBody() => _CompactAction(onOpenTrends: onOpenTrends),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _pageHorizontalInset),
+      padding: const EdgeInsets.symmetric(
+        horizontal: historyPageHorizontalInset,
+      ),
       child: content,
     );
   }
