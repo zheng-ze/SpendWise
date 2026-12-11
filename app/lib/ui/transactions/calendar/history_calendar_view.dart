@@ -30,7 +30,6 @@ final DateFormat _dayKeyFormat = DateFormat('yyyy-MM-dd');
 Key historyCalendarDayKey(DateTime day) =>
     Key('history-calendar-day-${_dayKeyFormat.format(day)}');
 
-const _weekdayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const _recordedLegendLabel = 'Recorded';
 const _planLegendLabel = 'Plan';
 const _planRowCaption = 'Plan';
@@ -38,10 +37,8 @@ const _nextPlanPrefix = 'Next plan: ';
 const _entryIcon = Icons.receipt_long_outlined;
 const _planIcon = Icons.event_repeat_outlined;
 const _trayTopGap = 10.0;
-const _headerBottomGap = 6.0;
 const _legendTopGap = 10.0;
 const _legendGap = 16.0;
-const _swatchLabelGap = 6.0;
 const _swatchSize = 12.0;
 const _swatchRadius = 4.0;
 const _cellRadius = 10.0;
@@ -216,30 +213,10 @@ class _CalendarGrid extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _WeekdayHeader(),
+        const MonthGridWeekdayHeader(),
         MonthGridLayout(month: month, cellBuilder: cellFor),
         const _Legend(),
       ],
-    );
-  }
-}
-
-class _WeekdayHeader extends StatelessWidget {
-  const _WeekdayHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.caption.copyWith(color: context.colors.subtext);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: _headerBottomGap),
-      child: Row(
-        children: [
-          for (final label in _weekdayLabels)
-            Expanded(
-              child: Center(child: Text(label, style: style)),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -345,37 +322,17 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final recorded = _LegendItem(
+    final recorded = MonthGridLegendItem(
       label: _recordedLegendLabel,
       swatch: _LegendSwatch(fill: colors.action, shape: BoxShape.rectangle),
     );
-    final plan = _LegendItem(
+    final plan = MonthGridLegendItem(
       label: _planLegendLabel,
       swatch: _LegendSwatch(fill: colors.notice, shape: BoxShape.circle),
     );
     return Padding(
       padding: const EdgeInsets.only(top: _legendTopGap),
       child: Wrap(spacing: _legendGap, children: [recorded, plan]),
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.label, required this.swatch});
-
-  final String label;
-  final Widget swatch;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.caption.copyWith(color: context.colors.subtext);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        swatch,
-        const SizedBox(width: _swatchLabelGap),
-        Text(label, style: style),
-      ],
     );
   }
 }
