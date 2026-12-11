@@ -1,6 +1,8 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
@@ -11,12 +13,15 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
+import 'package:spendwise/ui/transactions/calendar/history_money_calendar_card.dart';
+import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
+import 'package:spendwise/ui/transactions/money_calendar_visibility.dart';
 import 'package:spendwise/ui/transactions/search/history_search_field.dart';
 import 'package:spendwise/ui/transactions/search/history_search_results.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -34,6 +39,7 @@ const _calendarSegmentLabel = 'Calendar';
 const _segmentTopGap = 8.0;
 const _searchTopGap = 8.0;
 const _searchWideBottomGap = 8.0;
+const _moneyCalendarTopGap = 10.0;
 const _viewOptions = [
   SegmentedOption(value: HistoryView.list, label: _listSegmentLabel),
   SegmentedOption(value: HistoryView.calendar, label: _calendarSegmentLabel),
@@ -72,8 +78,8 @@ class TransactionsScreen extends ConsumerWidget {
         onBackPressed: onBackPressed,
         showsHistoryCards: scope == null,
         wideComposition: wideComposition,
-        searchBelowSummary:
-            mode == ShellLayoutMode.open || mode == ShellLayoutMode.desktop,
+        mode: mode,
+        presentation: presentation,
       ),
     );
   }
@@ -86,7 +92,8 @@ class _TransactionsScreenBody extends StatelessWidget {
     required this.viewModel,
     required this.showsHistoryCards,
     required this.wideComposition,
-    required this.searchBelowSummary,
+    required this.mode,
+    required this.presentation,
     this.onBackPressed,
   });
 
@@ -95,12 +102,23 @@ class _TransactionsScreenBody extends StatelessWidget {
   final VoidCallback? onBackPressed;
   final bool showsHistoryCards;
   final bool wideComposition;
-  final bool searchBelowSummary;
+  final ShellLayoutMode mode;
+  final ShellPagePresentation presentation;
 
   @override
   Widget build(BuildContext context) {
+    final showsMoneyCalendarCard = showsMoneyCalendar(
+      mode: mode,
+      presentation: presentation,
+      content: historyContentFor(state.view, state.query),
+      scoped: !showsHistoryCards,
+    );
     final leading = showsHistoryCards
-        ? _HistoryLeading(state: state, viewModel: viewModel)
+        ? _HistoryLeading(
+            state: state,
+            viewModel: viewModel,
+            showsMoneyCalendarCard: showsMoneyCalendarCard,
+          )
         : null;
     final content = _HistoryContentSwitch(
       state: state,
@@ -111,6 +129,8 @@ class _TransactionsScreenBody extends StatelessWidget {
     final searchField = showsHistoryCards
         ? HistorySearchField(query: state.query, onChanged: viewModel.setQuery)
         : null;
+    final searchBelowSummary =
+        mode == ShellLayoutMode.open || mode == ShellLayoutMode.desktop;
     final phoneSearch = searchBelowSummary ? null : searchField;
     final wideSearch = searchBelowSummary ? searchField : null;
     final header = _TransactionsHeader(
@@ -301,10 +321,15 @@ class _PeriodRow extends StatelessWidget {
 
 // MARK: - HistoryLeading
 class _HistoryLeading extends StatelessWidget {
-  const _HistoryLeading({required this.state, required this.viewModel});
+  const _HistoryLeading({
+    required this.state,
+    required this.viewModel,
+    required this.showsMoneyCalendarCard,
+  });
 
   final TransactionsViewState state;
   final TransactionsViewModel viewModel;
+  final bool showsMoneyCalendarCard;
 
   @override
   Widget build(BuildContext context) {
@@ -315,11 +340,44 @@ class _HistoryLeading extends StatelessWidget {
           selectedDate: state.selectedDate,
           onOpenTrends: viewModel.requestTrends,
         ),
+        if (showsMoneyCalendarCard) _MoneyCalendarSlot(state: state),
         HistoryMonthTilesSection(
           selectedDate: state.selectedDate,
           onOpenEntry: viewModel.openEntry,
         ),
       ],
+    );
+  }
+}
+
+// MARK: - MoneyCalendarSlot
+class _MoneyCalendarSlot extends ConsumerWidget {
+  const _MoneyCalendarSlot({required this.state});
+
+  final TransactionsViewState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final month = startOfMonthUtc(state.selectedDate);
+    final cells = moneyCalendarCells(
+      state.daySections,
+      month,
+      ref.watch(todayProvider),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        historyPageHorizontalInset,
+        _moneyCalendarTopGap,
+        historyPageHorizontalInset,
+        0,
+      ),
+      child: HistoryMoneyCalendarCard(
+        month: month,
+        cells: cells,
+        spent: state.expenses,
+        income: state.income,
+        net: state.total,
+      ),
     );
   }
 }
