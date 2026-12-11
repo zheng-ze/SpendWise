@@ -417,8 +417,8 @@ and focus node beside Name's; Note focus alone does not change the phone sheet h
   (`setDate`, so also `previousMonth` and `nextMonth`) resets `selectedDay` and the pending Step.
 - Plans are projected only from today forward (`calendarDays` uses `upcomingPlanOccurrences`), so
   past months show no plan outlines and no Next plan line.
-- The Money calendar card appears only for unscoped History on open and desktop with List content.
-  It is hidden in Calendar and Search content, on phone and for scoped lists
+- The Money calendar card appears only for unscoped History on open and desktop with List content,
+  whether or not an entry is selected. It is hidden in Calendar and Search content, on phone and for scoped lists
   (`showsMoneyCalendar`).
 - Transfers render neutral in search results (`AmountKind.transfer`, not coloured as income or expense).
 - History now has a search `TextField`. Widget tests that find `TextField` must scope to the Add

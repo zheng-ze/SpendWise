@@ -79,7 +79,6 @@ class TransactionsScreen extends ConsumerWidget {
         showsHistoryCards: scope == null,
         wideComposition: wideComposition,
         mode: mode,
-        presentation: presentation,
       ),
     );
   }
@@ -93,7 +92,6 @@ class _TransactionsScreenBody extends StatelessWidget {
     required this.showsHistoryCards,
     required this.wideComposition,
     required this.mode,
-    required this.presentation,
     this.onBackPressed,
   });
 
@@ -103,13 +101,11 @@ class _TransactionsScreenBody extends StatelessWidget {
   final bool showsHistoryCards;
   final bool wideComposition;
   final ShellLayoutMode mode;
-  final ShellPagePresentation presentation;
 
   @override
   Widget build(BuildContext context) {
     final showsMoneyCalendarCard = showsMoneyCalendar(
       mode: mode,
-      presentation: presentation,
       content: historyContentFor(state.view, state.query),
       scoped: !showsHistoryCards,
     );
