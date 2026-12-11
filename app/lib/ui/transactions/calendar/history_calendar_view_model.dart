@@ -6,9 +6,8 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
+import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
-
-const _captionSeparator = ' / ';
 
 abstract class HistoryCalendarViewModel {
   void retry();
@@ -85,13 +84,11 @@ HistoryCalendarMonth historyCalendarMonth(
 
 HistoryCalendarEntryRow _entryRow(Entry entry, LedgerState ledger) {
   final row = transactionRow(entry, ledger);
-  final hasName = entry.name.isNotEmpty;
+  final labels = entryRowLabels(entry, row);
   return HistoryCalendarEntryRow(
     entryId: entry.id,
-    title: hasName ? entry.name : row.title,
-    caption: hasName
-        ? '${row.title}$_captionSeparator${row.accountLine}'
-        : row.accountLine,
+    title: labels.title,
+    caption: labels.caption,
     amount: row.amount,
   );
 }
