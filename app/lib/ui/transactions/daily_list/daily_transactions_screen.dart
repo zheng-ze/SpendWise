@@ -17,6 +17,8 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
+import 'package:spendwise/ui/transactions/search/history_search_field.dart';
+import 'package:spendwise/ui/transactions/search/history_search_results.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -30,6 +32,8 @@ const _nextMonthLabel = 'Next month';
 const _listSegmentLabel = 'List';
 const _calendarSegmentLabel = 'Calendar';
 const _segmentTopGap = 8.0;
+const _searchTopGap = 8.0;
+const _searchWideBottomGap = 8.0;
 const _viewOptions = [
   SegmentedOption(value: HistoryView.list, label: _listSegmentLabel),
   SegmentedOption(value: HistoryView.calendar, label: _calendarSegmentLabel),
@@ -100,10 +104,17 @@ class _TransactionsScreenBody extends StatelessWidget {
       leading: leading,
       showsViewSwitch: showsHistoryCards,
     );
+    final searchField = showsHistoryCards
+        ? HistorySearchField(query: state.query, onChanged: viewModel.setQuery)
+        : null;
+    final phoneSearch = wideComposition ? null : searchField;
+    final wideSearch = wideComposition ? searchField : null;
     final header = _TransactionsHeader(
       title: state.title,
       selectedDate: state.selectedDate,
       view: showsHistoryCards ? state.view : null,
+      search: phoneSearch,
+      stepperEnabled: stepperEnabled(state.query),
       viewModel: viewModel,
       onBackPressed: onBackPressed,
     );
@@ -121,6 +132,7 @@ class _TransactionsScreenBody extends StatelessWidget {
         child: _TransactionsReadyLayout(
           header: header,
           summary: summary,
+          trailingSearch: wideSearch,
           content: content,
         ),
       ),
@@ -133,17 +145,31 @@ class _TransactionsReadyLayout extends StatelessWidget {
     required this.header,
     required this.summary,
     required this.content,
+    this.trailingSearch,
   });
 
   final Widget header;
   final Widget summary;
   final Widget content;
+  final Widget? trailingSearch;
 
   @override
   Widget build(BuildContext context) {
+    final search = trailingSearch;
+    final paddedSearch = search == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _pageHorizontalInset,
+              0,
+              _pageHorizontalInset,
+              _searchWideBottomGap,
+            ),
+            child: search,
+          );
     final headerContent = Column(
       mainAxisSize: MainAxisSize.min,
-      children: [header, summary],
+      children: [header, summary, ?paddedSearch],
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -172,13 +198,17 @@ class _TransactionsHeader extends StatelessWidget {
     required this.title,
     required this.selectedDate,
     required this.viewModel,
+    required this.stepperEnabled,
     this.view,
+    this.search,
     this.onBackPressed,
   });
 
   final String title;
   final DateTime selectedDate;
   final HistoryView? view;
+  final Widget? search;
+  final bool stepperEnabled;
   final TransactionsViewModel viewModel;
   final VoidCallback? onBackPressed;
 
@@ -189,6 +219,7 @@ class _TransactionsHeader extends StatelessWidget {
       selectedDate: selectedDate,
       onPrevious: viewModel.previousMonth,
       onNext: viewModel.nextMonth,
+      stepperEnabled: stepperEnabled,
     );
 
     final paddedPeriod = Padding(
@@ -211,6 +242,18 @@ class _TransactionsHeader extends StatelessWidget {
               onChanged: viewModel.showView,
             ),
           );
+    final currentSearch = search;
+    final paddedSearch = currentSearch == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _pageHorizontalInset,
+              _searchTopGap,
+              _pageHorizontalInset,
+              0,
+            ),
+            child: currentSearch,
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,6 +261,7 @@ class _TransactionsHeader extends StatelessWidget {
         heading,
         paddedPeriod,
         ?viewSegment,
+        ?paddedSearch,
         SizedBox(height: _periodSummaryGap),
       ],
     );
@@ -229,11 +273,13 @@ class _PeriodRow extends StatelessWidget {
     required this.selectedDate,
     required this.onPrevious,
     required this.onNext,
+    required this.stepperEnabled,
   });
 
   final DateTime selectedDate;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+  final bool stepperEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +289,8 @@ class _PeriodRow extends StatelessWidget {
       nextLabel: _nextMonthLabel,
       onPrevious: onPrevious,
       onNext: onNext,
+      previousEnabled: stepperEnabled,
+      nextEnabled: stepperEnabled,
     );
   }
 }
@@ -297,8 +345,12 @@ class _HistoryContentSwitch extends StatelessWidget {
     final content = historyContentFor(state.view, state.query);
     return switch (content) {
       HistoryContent.list => list,
-      // Search results render here once the search view exists.
-      HistoryContent.search => list,
+      HistoryContent.search => SingleChildScrollView(
+        child: HistorySearchResults(
+          query: state.query.trim(),
+          onOpenEntry: viewModel.openEntry,
+        ),
+      ),
       HistoryContent.calendar => SingleChildScrollView(
         child: HistoryCalendarView(
           month: state.selectedDate,
