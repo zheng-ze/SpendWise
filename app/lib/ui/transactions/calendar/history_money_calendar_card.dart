@@ -138,13 +138,14 @@ class _MoneyDayCell extends StatelessWidget {
       '${cell.date.day}',
       style: context.text.caption.copyWith(color: colors.text),
     );
-    final lines = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         dayLabel,
         if (net != null) _CellNet(net: net),
       ],
     );
+    final lines = FittedBox(fit: BoxFit.scaleDown, child: column);
     final dot = Positioned(
       top: _dotInset,
       right: _dotInset,
@@ -173,10 +174,7 @@ class _CellNet extends StatelessWidget {
     final text = formatWholeAmount(net);
     final color = AmountStyle.of(context, signedValue: net).color;
     final style = context.text.caption.copyWith(color: color);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, style: style),
-    );
+    return Text(text, style: style);
   }
 }
 
@@ -206,13 +204,7 @@ class _Legend extends StatelessWidget {
     final style = context.text.caption.copyWith(color: colors.subtext);
     final spend = _LegendItem(
       label: _spendLegendLabel,
-      swatch: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var level = 1; level <= spendIntensityLevels; level++)
-            _Swatch(fill: _spendTint(context, level)),
-        ],
-      ),
+      swatch: const _SpendSwatches(),
     );
     final income = _LegendItem(
       label: _incomeLegendLabel,
@@ -237,6 +229,19 @@ class _Legend extends StatelessWidget {
         children: [spend, income, today, amount],
       ),
     );
+  }
+}
+
+class _SpendSwatches extends StatelessWidget {
+  const _SpendSwatches();
+
+  @override
+  Widget build(BuildContext context) {
+    final swatches = [
+      for (var level = 1; level <= spendIntensityLevels; level++)
+        _Swatch(fill: _spendTint(context, level)),
+    ];
+    return Row(mainAxisSize: MainAxisSize.min, children: swatches);
   }
 }
 
