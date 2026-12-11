@@ -13,7 +13,6 @@ import 'package:spendwise/ui/transactions/calendar/month_grid_layout.dart';
 const historyMoneyCalendarKey = Key('history-money-calendar');
 
 const _title = 'Money calendar';
-const _weekdayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const _spendLegendLabel = 'Spend intensity';
 const _incomeLegendLabel = 'Income';
 const _todayLegendLabel = 'Today';
@@ -23,11 +22,9 @@ const _incomeLabel = 'Income';
 const _netLabel = 'Net';
 
 const _spendLevelOpacities = [0.0, 0.18, 0.34, 0.5, 0.68];
-const _headerBottomGap = 6.0;
 const _legendTopGap = 10.0;
 const _legendRunSpacing = 6.0;
 const _legendGap = 14.0;
-const _swatchLabelGap = 6.0;
 const _swatchSize = 12.0;
 const _swatchRadius = 4.0;
 const _cellRadius = 8.0;
@@ -78,7 +75,7 @@ class HistoryMoneyCalendarCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _WeekdayHeader(),
+          const MonthGridWeekdayHeader(),
           MonthGridLayout(month: month, cellBuilder: cellFor),
           const _Legend(),
           _Footer(spent: spent, income: income, net: net),
@@ -89,26 +86,6 @@ class HistoryMoneyCalendarCard extends StatelessWidget {
 }
 
 // MARK: - Grid
-class _WeekdayHeader extends StatelessWidget {
-  const _WeekdayHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.caption.copyWith(color: context.colors.subtext);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: _headerBottomGap),
-      child: Row(
-        children: [
-          for (final label in _weekdayLabels)
-            Expanded(
-              child: Center(child: Text(label, style: style)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 Color _spendTint(BuildContext context, int level) {
   if (level <= 0) return _transparent;
   final index = level.clamp(0, spendIntensityLevels);
@@ -202,22 +179,22 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final style = context.text.caption.copyWith(color: colors.subtext);
-    final spend = _LegendItem(
+    final spend = MonthGridLegendItem(
       label: _spendLegendLabel,
       swatch: const _SpendSwatches(),
     );
-    final income = _LegendItem(
+    final income = MonthGridLegendItem(
       label: _incomeLegendLabel,
       swatch: const _IncomeDot(),
     );
-    final today = _LegendItem(
+    final today = MonthGridLegendItem(
       label: _todayLegendLabel,
       swatch: _Swatch(
         fill: _transparent,
         border: BorderSide(color: colors.action, width: _todayOutlineWidth),
       ),
     );
-    final amount = _LegendItem(
+    final amount = MonthGridLegendItem(
       label: _amountLegendLabel,
       swatch: Text(_legendAmountSample, style: style),
     );
@@ -242,26 +219,6 @@ class _SpendSwatches extends StatelessWidget {
         _Swatch(fill: _spendTint(context, level)),
     ];
     return Row(mainAxisSize: MainAxisSize.min, children: swatches);
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.label, required this.swatch});
-
-  final String label;
-  final Widget swatch;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.caption.copyWith(color: context.colors.subtext);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        swatch,
-        const SizedBox(width: _swatchLabelGap),
-        Text(label, style: style),
-      ],
-    );
   }
 }
 
