@@ -1,18 +1,33 @@
 # Transactions UI
 
-Last reconciled: 2026-12-10
+Last reconciled: 2026-12-12
 
 ## Feature overview
 
 The transactions list and its entry form. The unscoped list is the shell History destination;
 scoped lists live inside Money. Both show a month-navigated, day-sectioned register and render
 account-scoped with a custom title and source filter. One amount-first form creates entries (Add)
-and edits existing ones (Edit entry); Add is the only place recurring plans are created.
+and edits existing ones (Edit entry); Add is the only place recurring plans are created. Unscoped
+History also has a List / Calendar segment and a search field; scoped lists have neither.
 
 ## Key files
 
 - `app/lib/ui/transactions/transactions_view_model.dart` - screen state (`selectedDate`, optional
-  source scope); the visible register is derived from `(LedgerState, params)`.
+  source scope, `view`, `selectedDay`, `query`); the visible register is derived from
+  `(LedgerState, params)`.
+- `app/lib/ui/transactions/history_content.dart` - `HistoryView` (list, calendar, the segment),
+  `HistoryContent` (list, calendar, search, what is shown), `historyContentFor(view, query)` (a
+  non-blank trimmed query always yields search) and `stepperEnabled(query)`.
+- `app/lib/ui/transactions/money_calendar_visibility.dart` - `showsMoneyCalendar`, the one rule for
+  the Money calendar card.
+- `app/lib/ui/transactions/calendar/` - `HistoryCalendarView` (month grid with a selected-day card
+  and next plan line), `historyCalendarViewModelProvider` (autoDispose family keyed by
+  `HistoryCalendarKey`, the UTC month; pending, failed or ready, from `readCalendarDays`),
+  `calendar_dates.dart` (`mondayStartWeeks`, `selectedCalendarDay`), `month_grid_layout.dart`,
+  `money_calendar_cells.dart` and `HistoryMoneyCalendarCard`.
+- `app/lib/ui/transactions/search/` - `HistorySearchField`, `historySearchViewModelProvider`
+  (autoDispose family keyed by the trimmed query string; from `readSearch`) and
+  `HistorySearchResults`, the month-grouped results with per-month totals.
 - `app/lib/ui/transactions/top_categories_view_model.dart` and
   `top_categories_view_state.dart` - the History top-categories period key, immutable projection,
   state variants and Retry interface. The card widget lives in `top_categories_section.dart`.
@@ -142,6 +157,15 @@ carry spent, income and the share percent, zero when the share is null. Retry de
 `AnalysisQueries.retry()` while the family is mounted
 (`history_month_tiles_view_model.dart`, `history_month_tiles_view_state.dart`).
 
+The History Calendar and Search view models follow the month tiles pattern. Calendar reads
+`AnalysisQueries.readCalendarDays` for the selected month's window; Search reads `readSearch` with
+the trimmed query and no window, so results span all months. Each exposes pending, failed or ready.
+A failed read gives failed, and a pending, missing or stale-revision read gives pending. Retry
+delegates to `AnalysisQueries.retry()`. Both providers set `retry: (_, _) => null`. Entry and plan
+rows resolve titles through `transactionRow`: the entry name is the title with the category and
+account line as caption, else the resolved row title with the account line as caption
+(`calendar/history_calendar_view_model.dart`, `search/history_search_view_model.dart`).
+
 ## Navigation
 
 The Transactions Flow owns a nested `Navigator` scoped with a `GlobalKey<NavigatorState>` local to
@@ -214,6 +238,18 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
 (`app/lib/ui/transactions/daily_list/daily_transactions_screen.dart`,
 `app/lib/ui/transactions/daily_list/transactions_summary.dart`)
 
+- **History views** - unscoped History only. Under the summary band sit the List / Calendar
+  `SegmentedControl` and the search field (phone: stacked under the segment; wide composition: the
+  field trails the summary band). `_HistoryContentSwitch` shows `historyContentFor(view, query)`:
+  the list, `HistoryCalendarView` or `HistorySearchResults`. A non-blank query replaces the active
+  view and clearing it restores that view; `view` is unchanged by searching. While a query is
+  active, `stepperEnabled` is false and both month stepper arrows are disabled. Calendar: a Monday
+  start month grid, recorded days filled, plan dates and today outlined, a selected-day card
+  (default today when in the month, else day 1; a selection outside the month falls back to that
+  default), and a Next plan line. Search groups matches by month, newest first, each with income,
+  expense and net totals. Tapping a calendar or search entry row calls `openEntry`. On open and
+  desktop layouts the List content shows `HistoryMoneyCalendarCard` in
+  `_HistoryLeading`; it is fed by the register's day sections, spent, income and net.
 - **Daily view** - day-sectioned list. `daySections` is a pure function: scope to touched entries,
   resolve each to a `TransactionRow`, filter to the half-open interval, group by `startOfDay(date)`,
   sort days descending and rows by timestamp descending. Section aggregates count income and
@@ -375,6 +411,22 @@ and focus node beside Name's; Note focus alone does not change the phone sheet h
 
 ## Gotchas and invariants
 
+- `TransactionsViewModel` `view`, `selectedDay` and `query` live in `TransactionsViewState`.
+  `showView`, `selectDay` and `setQuery` use `copyWith` and do not rerun `_buildState`; a ledger
+  change or `setDate` rebuilds and carries them forward via `previous`. A month change
+  (`setDate`, so also `previousMonth` and `nextMonth`) resets `selectedDay` and the pending Step.
+- Plans are projected only from today forward (`calendarDays` uses `upcomingPlanOccurrences`), so
+  past months show no plan outlines and no Next plan line.
+- The Money calendar card appears only for unscoped History on open and desktop with List content.
+  It is hidden in Calendar and Search content, on phone and for scoped lists
+  (`showsMoneyCalendar`).
+- Transfers render neutral in search results (`AmountKind.transfer`, not coloured as income or expense).
+- History now has a search `TextField`. Widget tests that find `TextField` must scope to the Add
+  form (for example `find.descendant(of: find.byType(AppSheet), ...)`), or they match the search
+  field too.
+- `history_pane_harness.dart`: `rowOf` finds `TransactionCell` rows only (register rows, not
+  calendar or search rows), and `tapHistoryRow` scrolls the row into view through
+  `revealHistoryRow` before tapping.
 - Only one host owns an entry's form at a time: `EditEntryHost` claims the entry id in
   `EditEntryPresentationController`, and a stale host stops consuming Steps once another claims it.
 - Delete entry archives without confirmation; swipe-delete on rows is a separate hard delete.
@@ -394,6 +446,7 @@ and focus node beside Name's; Note focus alone does not change the phone sheet h
   leave source scope and custom titles intact.
   (`app/lib/ui/transactions/transactions_view_model.dart`,
   `app/test/ui/transactions/transactions_view_model_test.dart`)
+- Searching never changes the selected month or `view`; the query is screen state, not widget state.
 - `daySections`, `TransactionRow.resolve`, and `monthSummaries` are pure functions.
 - Interval filters are half-open `[start, end)` everywhere.
 - Saving a new entry with recurrence creates a plan with `lastResolvedDate = date − 1 s` and resolves
