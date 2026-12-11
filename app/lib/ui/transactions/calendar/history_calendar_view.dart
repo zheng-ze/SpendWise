@@ -45,8 +45,11 @@ const _swatchLabelGap = 6.0;
 const _swatchSize = 12.0;
 const _swatchRadius = 4.0;
 const _cellRadius = 10.0;
-const _outlineWidth = 1.5;
 const _todayOutlineWidth = 2.0;
+const _selectedRingWidth = 2.0;
+const _selectedRingInset = 3.0;
+const _planDotSize = 5.0;
+const _planDotBottomGap = 4.0;
 const _rowVerticalPadding = 7.0;
 const _amountMaxWidth = 120.0;
 const _nextPlanTopGap = 10.0;
@@ -261,16 +264,10 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fill = isRecorded
-        ? colors.action
-        : isSelected
-        ? colors.tint
-        : _transparent;
+    final fill = isRecorded ? colors.action : _transparent;
     final textColor = isRecorded ? colors.onAction : colors.text;
     final outline = isToday
         ? BorderSide(color: colors.action, width: _todayOutlineWidth)
-        : isPlan
-        ? BorderSide(color: colors.notice, width: _outlineWidth)
         : BorderSide.none;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(_cellRadius),
@@ -280,6 +277,12 @@ class _DayCell extends StatelessWidget {
       '${day.day}',
       style: context.text.body.copyWith(color: textColor),
     );
+    final ringColor = isRecorded ? colors.onAction : colors.text;
+    final layers = [
+      Center(child: label),
+      if (isSelected) _SelectedRing(color: ringColor),
+      if (isPlan) _PlanDot(color: colors.notice),
+    ];
     return Material(
       key: historyCalendarDayKey(day),
       color: fill,
@@ -287,7 +290,50 @@ class _DayCell extends StatelessWidget {
       child: InkWell(
         customBorder: shape,
         onTap: onTap,
-        child: Center(child: label),
+        child: Stack(fit: StackFit.expand, children: layers),
+      ),
+    );
+  }
+}
+
+class _SelectedRing extends StatelessWidget {
+  const _SelectedRing({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: color, width: _selectedRingWidth),
+        borderRadius: BorderRadius.circular(_cellRadius - _selectedRingInset),
+      ),
+    );
+    return IgnorePointer(
+      child: Padding(
+        padding: const EdgeInsets.all(_selectedRingInset),
+        child: ring,
+      ),
+    );
+  }
+}
+
+class _PlanDot extends StatelessWidget {
+  const _PlanDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: const SizedBox.square(dimension: _planDotSize),
+    );
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: _planDotBottomGap),
+        child: dot,
       ),
     );
   }
@@ -301,13 +347,11 @@ class _Legend extends StatelessWidget {
     final colors = context.colors;
     final recorded = _LegendItem(
       label: _recordedLegendLabel,
-      fill: colors.action,
-      border: BorderSide.none,
+      swatch: _LegendSwatch(fill: colors.action, shape: BoxShape.rectangle),
     );
     final plan = _LegendItem(
       label: _planLegendLabel,
-      fill: _transparent,
-      border: BorderSide(color: colors.notice, width: _outlineWidth),
+      swatch: _LegendSwatch(fill: colors.notice, shape: BoxShape.circle),
     );
     return Padding(
       padding: const EdgeInsets.only(top: _legendTopGap),
@@ -317,30 +361,14 @@ class _Legend extends StatelessWidget {
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({
-    required this.label,
-    required this.fill,
-    required this.border,
-  });
+  const _LegendItem({required this.label, required this.swatch});
 
   final String label;
-  final Color fill;
-  final BorderSide border;
+  final Widget swatch;
 
   @override
   Widget build(BuildContext context) {
     final style = context.text.caption.copyWith(color: context.colors.subtext);
-    final swatch = Container(
-      width: _swatchSize,
-      height: _swatchSize,
-      decoration: BoxDecoration(
-        color: fill,
-        border: border == BorderSide.none
-            ? null
-            : Border.fromBorderSide(border),
-        borderRadius: BorderRadius.circular(_swatchRadius),
-      ),
-    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -348,6 +376,29 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: _swatchLabelGap),
         Text(label, style: style),
       ],
+    );
+  }
+}
+
+class _LegendSwatch extends StatelessWidget {
+  const _LegendSwatch({required this.fill, required this.shape});
+
+  final Color fill;
+  final BoxShape shape;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = shape == BoxShape.circle
+        ? null
+        : BorderRadius.circular(_swatchRadius);
+    return Container(
+      width: _swatchSize,
+      height: _swatchSize,
+      decoration: BoxDecoration(
+        color: fill,
+        shape: shape,
+        borderRadius: radius,
+      ),
     );
   }
 }
@@ -375,26 +426,48 @@ class _SelectedDayContent extends StatelessWidget {
         row.id: row.amountKind,
     };
     final rowCount = entries.length + plans.length;
+    final entryRows = [
+      for (final (index, entry) in entries.indexed)
+        _EntryRow(
+          row: entry,
+          kind: kinds[entry.entryId] ?? amountKindOfSign(entry.amount),
+          isLast: index == rowCount - 1,
+          onOpenEntry: onOpenEntry,
+        ),
+    ];
+    final planRows = [
+      for (final (index, plan) in plans.indexed)
+        _RowFrame(
+          isLast: entries.length + index == rowCount - 1,
+          child: _PlanRowContent(row: plan),
+        ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (index, entry) in entries.indexed)
-          _RowFrame(
-            isLast: index == rowCount - 1,
-            child: InkWell(
-              onTap: () => onOpenEntry(entry.entryId),
-              child: _EntryRowContent(
-                row: entry,
-                kind: kinds[entry.entryId] ?? amountKindOfSign(entry.amount),
-              ),
-            ),
-          ),
-        for (final (index, plan) in plans.indexed)
-          _RowFrame(
-            isLast: entries.length + index == rowCount - 1,
-            child: _PlanRowContent(row: plan),
-          ),
-      ],
+      children: [...entryRows, ...planRows],
+    );
+  }
+}
+
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({
+    required this.row,
+    required this.kind,
+    required this.isLast,
+    required this.onOpenEntry,
+  });
+
+  final HistoryCalendarEntryRow row;
+  final AmountKind kind;
+  final bool isLast;
+  final ValueChanged<String> onOpenEntry;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = _EntryRowContent(row: row, kind: kind);
+    return _RowFrame(
+      isLast: isLast,
+      child: InkWell(onTap: () => onOpenEntry(row.entryId), child: content),
     );
   }
 }
