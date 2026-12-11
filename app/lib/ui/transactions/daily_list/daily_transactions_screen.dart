@@ -72,6 +72,8 @@ class TransactionsScreen extends ConsumerWidget {
         onBackPressed: onBackPressed,
         showsHistoryCards: scope == null,
         wideComposition: wideComposition,
+        searchBelowSummary:
+            mode == ShellLayoutMode.open || mode == ShellLayoutMode.desktop,
       ),
     );
   }
@@ -84,6 +86,7 @@ class _TransactionsScreenBody extends StatelessWidget {
     required this.viewModel,
     required this.showsHistoryCards,
     required this.wideComposition,
+    required this.searchBelowSummary,
     this.onBackPressed,
   });
 
@@ -92,6 +95,7 @@ class _TransactionsScreenBody extends StatelessWidget {
   final VoidCallback? onBackPressed;
   final bool showsHistoryCards;
   final bool wideComposition;
+  final bool searchBelowSummary;
 
   @override
   Widget build(BuildContext context) {
@@ -107,8 +111,8 @@ class _TransactionsScreenBody extends StatelessWidget {
     final searchField = showsHistoryCards
         ? HistorySearchField(query: state.query, onChanged: viewModel.setQuery)
         : null;
-    final phoneSearch = wideComposition ? null : searchField;
-    final wideSearch = wideComposition ? searchField : null;
+    final phoneSearch = searchBelowSummary ? null : searchField;
+    final wideSearch = searchBelowSummary ? searchField : null;
     final header = _TransactionsHeader(
       title: state.title,
       selectedDate: state.selectedDate,
