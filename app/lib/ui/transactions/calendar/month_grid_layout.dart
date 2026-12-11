@@ -41,20 +41,30 @@ class _WeekRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final slots = [
+      for (final (index, day) in week.indexed)
+        _CellSlot(isFirst: index == 0, child: cellBuilder(day)),
+    ];
     return SizedBox(
       height: monthGridCellHeight,
-      child: Row(
-        children: [
-          for (final (index, day) in week.indexed)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: index == 0 ? 0 : monthGridCellGap,
-                ),
-                child: cellBuilder(day),
-              ),
-            ),
-        ],
+      child: Row(children: slots),
+    );
+  }
+}
+
+class _CellSlot extends StatelessWidget {
+  const _CellSlot({required this.isFirst, required this.child});
+
+  final bool isFirst;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = isFirst ? 0.0 : monthGridCellGap;
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.only(left: gap),
+        child: child,
       ),
     );
   }
