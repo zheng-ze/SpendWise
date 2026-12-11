@@ -5,10 +5,9 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ui/format/date_format.dart';
+import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
-
-const _captionSeparator = ' / ';
 
 abstract class HistorySearchViewModel {
   void retry();
@@ -76,13 +75,11 @@ List<HistorySearchMonthGroup> searchMonthGroups(
 
 HistorySearchRow _searchRow(Entry entry, LedgerState ledger) {
   final row = transactionRow(entry, ledger);
-  final hasName = entry.name.isNotEmpty;
+  final labels = entryRowLabels(entry, row);
   return HistorySearchRow(
     entryId: entry.id,
-    title: hasName ? entry.name : row.title,
-    caption: hasName
-        ? '${row.title}$_captionSeparator${row.accountLine}'
-        : row.accountLine,
+    title: labels.title,
+    caption: labels.caption,
     amount: row.amount,
     amountKind: row.amountKind,
   );
