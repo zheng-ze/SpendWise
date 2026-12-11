@@ -11,3 +11,7 @@ HistoryContent historyContentFor(HistoryView view, String query) {
     HistoryView.calendar => HistoryContent.calendar,
   };
 }
+
+bool stepperEnabled(String query) {
+  return query.trim().isEmpty;
+}

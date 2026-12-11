@@ -46,4 +46,18 @@ void main() {
       );
     });
   });
+
+  group('stepperEnabled', () {
+    test('an empty query enables the period stepper', () {
+      expect(stepperEnabled(''), isTrue);
+    });
+
+    test('a whitespace-only query enables the period stepper', () {
+      expect(stepperEnabled(' \t\n '), isTrue);
+    });
+
+    test('a non-blank query disables the period stepper', () {
+      expect(stepperEnabled(' lunch '), isFalse);
+    });
+  });
 }
