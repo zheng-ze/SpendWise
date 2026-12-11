@@ -24,6 +24,11 @@ const _rowIcon = Icons.receipt_long_outlined;
 const _incomeLabel = 'Income';
 const _expenseLabel = 'Expense';
 const _trayTopGap = 10.0;
+const _trayPadding = EdgeInsets.only(
+  left: historyPageHorizontalInset,
+  top: _trayTopGap,
+  right: historyPageHorizontalInset,
+);
 const _totalsBottomGap = 6.0;
 const _totalsGap = 12.0;
 const _rowVerticalPadding = 7.0;
@@ -31,8 +36,29 @@ const _amountMaxWidth = 120.0;
 const _skeletonLines = 4;
 
 // MARK: - HistorySearchResults
-class HistorySearchResults extends ConsumerWidget {
+class HistorySearchResults extends StatelessWidget {
   const HistorySearchResults({
+    super.key,
+    required this.query,
+    required this.onOpenEntry,
+  });
+
+  final String query;
+  final ValueChanged<String> onOpenEntry;
+
+  @override
+  Widget build(BuildContext context) {
+    final results = HistorySearchResultsSliver(
+      query: query,
+      onOpenEntry: onOpenEntry,
+    );
+    return CustomScrollView(slivers: [results]);
+  }
+}
+
+// MARK: - HistorySearchResultsSliver
+class HistorySearchResultsSliver extends ConsumerWidget {
+  const HistorySearchResultsSliver({
     super.key,
     required this.query,
     required this.onOpenEntry,
@@ -48,89 +74,52 @@ class HistorySearchResults extends ConsumerWidget {
     final retry = ref.read(provider.notifier).retry;
 
     return switch (state) {
-      null || HistorySearchPending() => const _SearchTray(
-        child: LoadingSkeleton(lines: _skeletonLines),
+      null || HistorySearchPending() => const SliverToBoxAdapter(
+        child: _SearchTray(child: LoadingSkeleton(lines: _skeletonLines)),
       ),
-      HistorySearchFailed() => _SearchTray(
-        child: LoadErrorView.box(
-          message: historySearchErrorMessage,
-          onRetry: retry,
+      HistorySearchFailed() => SliverToBoxAdapter(
+        child: _SearchTray(
+          child: LoadErrorView.box(
+            message: historySearchErrorMessage,
+            onRetry: retry,
+          ),
         ),
       ),
-      HistorySearchReady(:final groups) when groups.isEmpty => const EmptyState(
-        icon: _emptyIcon,
-        title: historySearchNoMatchesTitle,
-      ),
-      HistorySearchReady(:final groups) => _MonthTrays(
-        groups: groups,
-        onOpenEntry: onOpenEntry,
+      HistorySearchReady(:final groups) when groups.isEmpty =>
+        const SliverToBoxAdapter(
+          child: EmptyState(
+            icon: _emptyIcon,
+            title: historySearchNoMatchesTitle,
+          ),
+        ),
+      HistorySearchReady(:final groups) => SliverMainAxisGroup(
+        slivers: [
+          for (final group in groups)
+            _MonthSliver(group: group, onOpenEntry: onOpenEntry),
+        ],
       ),
     };
   }
 }
 
-// MARK: - Month trays
-class _MonthTrays extends StatelessWidget {
-  const _MonthTrays({required this.groups, required this.onOpenEntry});
-
-  final List<HistorySearchMonthGroup> groups;
-  final ValueChanged<String> onOpenEntry;
-
-  @override
-  Widget build(BuildContext context) {
-    final trays = [
-      for (final group in groups)
-        _MonthTray(group: group, onOpenEntry: onOpenEntry),
-    ];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: trays,
-    );
-  }
-}
-
-class _MonthTray extends StatelessWidget {
-  const _MonthTray({required this.group, required this.onOpenEntry});
-
-  final HistorySearchMonthGroup group;
-  final ValueChanged<String> onOpenEntry;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = _MonthGroup(group: group, onOpenEntry: onOpenEntry);
-    return _SearchTray(
-      title: group.monthLabel,
-      trailing: _SignedAmount(value: group.net),
-      child: body,
-    );
-  }
-}
-
 // MARK: - Tray
 class _SearchTray extends StatelessWidget {
-  const _SearchTray({required this.child, this.title, this.trailing});
+  const _SearchTray({required this.child});
 
   final Widget child;
-  final String? title;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: historyPageHorizontalInset,
-        top: _trayTopGap,
-        right: historyPageHorizontalInset,
-      ),
-      child: Tray(title: title, trailing: trailing, child: child),
+      padding: _trayPadding,
+      child: Tray(child: child),
     );
   }
 }
 
-// MARK: - Month group
-class _MonthGroup extends StatelessWidget {
-  const _MonthGroup({required this.group, required this.onOpenEntry});
+// MARK: - Month sliver
+class _MonthSliver extends StatelessWidget {
+  const _MonthSliver({required this.group, required this.onOpenEntry});
 
   final HistorySearchMonthGroup group;
   final ValueChanged<String> onOpenEntry;
@@ -138,19 +127,35 @@ class _MonthGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = group.rows;
-    final totals = _Totals(income: group.income, expense: group.expense);
-    final rowWidgets = [
-      for (final (index, row) in rows.indexed)
-        _SearchRow(
-          row: row,
-          isLast: index == rows.length - 1,
-          onOpenEntry: onOpenEntry,
-        ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [totals, ...rowWidgets],
+    final header = TrayHeader(
+      title: group.monthLabel,
+      trailing: _SignedAmount(value: group.net),
     );
+    final totals = _Totals(income: group.income, expense: group.expense);
+    final list = SliverList.builder(
+      itemCount: rows.length,
+      itemBuilder: (context, index) => _SearchRow(
+        row: rows[index],
+        isLast: index == rows.length - 1,
+        onOpenEntry: onOpenEntry,
+      ),
+    );
+    final body = SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: header),
+        SliverToBoxAdapter(child: totals),
+        list,
+      ],
+    );
+    final padded = SliverPadding(
+      padding: const EdgeInsets.all(Tray.contentPadding),
+      sliver: body,
+    );
+    final card = DecoratedSliver(
+      decoration: Tray.decoration(context),
+      sliver: padded,
+    );
+    return SliverPadding(padding: _trayPadding, sliver: card);
   }
 }
 

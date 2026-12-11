@@ -349,11 +349,9 @@ class _HistoryContentSwitch extends StatelessWidget {
     final content = historyContentFor(state.view, state.query);
     return switch (content) {
       HistoryContent.list => list,
-      HistoryContent.search => SingleChildScrollView(
-        child: HistorySearchResults(
-          query: state.query.trim(),
-          onOpenEntry: viewModel.openEntry,
-        ),
+      HistoryContent.search => HistorySearchResults(
+        query: state.query.trim(),
+        onOpenEntry: viewModel.openEntry,
       ),
       HistoryContent.calendar => SingleChildScrollView(
         child: HistoryCalendarView(
