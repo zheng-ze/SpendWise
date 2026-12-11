@@ -61,19 +61,49 @@ class HistorySearchResults extends ConsumerWidget {
         icon: _emptyIcon,
         title: historySearchNoMatchesTitle,
       ),
-      HistorySearchReady(:final groups) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final group in groups)
-            _SearchTray(
-              title: group.monthLabel,
-              trailing: _SignedAmount(value: group.net),
-              child: _MonthGroup(group: group, onOpenEntry: onOpenEntry),
-            ),
-        ],
+      HistorySearchReady(:final groups) => _MonthTrays(
+        groups: groups,
+        onOpenEntry: onOpenEntry,
       ),
     };
+  }
+}
+
+// MARK: - Month trays
+class _MonthTrays extends StatelessWidget {
+  const _MonthTrays({required this.groups, required this.onOpenEntry});
+
+  final List<HistorySearchMonthGroup> groups;
+  final ValueChanged<String> onOpenEntry;
+
+  @override
+  Widget build(BuildContext context) {
+    final trays = [
+      for (final group in groups)
+        _MonthTray(group: group, onOpenEntry: onOpenEntry),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: trays,
+    );
+  }
+}
+
+class _MonthTray extends StatelessWidget {
+  const _MonthTray({required this.group, required this.onOpenEntry});
+
+  final HistorySearchMonthGroup group;
+  final ValueChanged<String> onOpenEntry;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = _MonthGroup(group: group, onOpenEntry: onOpenEntry);
+    return _SearchTray(
+      title: group.monthLabel,
+      trailing: _SignedAmount(value: group.net),
+      child: body,
+    );
   }
 }
 
@@ -108,20 +138,41 @@ class _MonthGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = group.rows;
+    final totals = _Totals(income: group.income, expense: group.expense);
+    final rowWidgets = [
+      for (final (index, row) in rows.indexed)
+        _SearchRow(
+          row: row,
+          isLast: index == rows.length - 1,
+          onOpenEntry: onOpenEntry,
+        ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _Totals(income: group.income, expense: group.expense),
-        for (final (index, row) in rows.indexed)
-          _SearchRowFrame(
-            isLast: index == rows.length - 1,
-            child: InkWell(
-              onTap: () => onOpenEntry(row.entryId),
-              child: _SearchRowContent(row: row),
-            ),
-          ),
-      ],
+      children: [totals, ...rowWidgets],
     );
+  }
+}
+
+class _SearchRow extends StatelessWidget {
+  const _SearchRow({
+    required this.row,
+    required this.isLast,
+    required this.onOpenEntry,
+  });
+
+  final HistorySearchRow row;
+  final bool isLast;
+  final ValueChanged<String> onOpenEntry;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => onOpenEntry(row.entryId);
+    final content = InkWell(
+      onTap: open,
+      child: _SearchRowContent(row: row),
+    );
+    return _SearchRowFrame(isLast: isLast, child: content);
   }
 }
 
