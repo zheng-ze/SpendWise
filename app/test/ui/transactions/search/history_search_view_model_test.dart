@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_model.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
 
@@ -19,6 +20,7 @@ const _beansID = 'ABCDEF01-aaaa-4bbb-8ccc-0123456789ab';
 const _lunchID = 'bbbbbbbb-0000-4000-8000-000000000002';
 const _payID = 'bbbbbbbb-0000-4000-8000-000000000003';
 const _unnamedID = 'bbbbbbbb-0000-4000-8000-000000000004';
+const _transferID = 'bbbbbbbb-0000-4000-8000-000000000005';
 const _today = '2027-06-01';
 const _settleDelay = Duration(milliseconds: 1);
 const _marchLabel = 'Mar 2027';
@@ -262,6 +264,30 @@ void main() {
       expect(lunch.amount, Decimal.parse('-12.00'));
     });
 
+    test('rowsCarryTheAmountKindOfTheEntry', () {
+      final ledger = _ledger();
+      ledger.addEntry(
+        Entry(
+          id: _transferID,
+          amount: Decimal.parse('-50.00'),
+          name: 'Shuffle',
+          sourceID: _checkingID,
+          destinationID: _walletID,
+          date: DateTime.utc(2027, 4, 15),
+        ),
+      );
+      final container = _container(ledger);
+
+      final rows = {
+        for (final row in _groupsOf(container, '').first.rows) row.entryId: row,
+      };
+
+      expect(rows[_transferID]?.amountKind, AmountKind.transfer);
+      expect(rows[_transferID]?.amount, Decimal.parse('50.00'));
+      expect(rows[_lunchID]?.amountKind, AmountKind.expense);
+      expect(rows[_payID]?.amountKind, AmountKind.income);
+    });
+
     test('trimsTheQueryBeforeReading', () {
       final ledger = _ledger();
       final queries = _InjectedQueries(ledger: ledger);
@@ -373,6 +399,7 @@ void main() {
             title: 'Coffee beans',
             caption: 'Groceries / Checking',
             amount: Decimal.parse('-8.00'),
+            amountKind: AmountKind.expense,
           ),
         ],
         income: Decimal.zero,

@@ -197,7 +197,7 @@ class _SearchRowContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final figure = AmountText.formatted(
       text: formatMoney(row.amount, symbol: false),
-      kind: amountKindOfSign(row.amount),
+      kind: row.amountKind,
     );
     final guard = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _amountMaxWidth),

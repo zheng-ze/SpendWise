@@ -1,6 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:spendwise/ui/format/money_format.dart';
+
 sealed class HistorySearchViewState {
   const HistorySearchViewState();
 }
@@ -79,12 +81,14 @@ class HistorySearchRow {
     required this.title,
     required this.caption,
     required this.amount,
+    required this.amountKind,
   }) : entryId = normalizedID(entryId);
 
   final String entryId;
   final String title;
   final String caption;
   final Decimal amount;
+  final AmountKind amountKind;
 
   @override
   bool operator ==(Object other) =>
@@ -92,8 +96,9 @@ class HistorySearchRow {
       other.entryId == entryId &&
       other.title == title &&
       other.caption == caption &&
-      other.amount == amount;
+      other.amount == amount &&
+      other.amountKind == amountKind;
 
   @override
-  int get hashCode => Object.hash(entryId, title, caption, amount);
+  int get hashCode => Object.hash(entryId, title, caption, amount, amountKind);
 }

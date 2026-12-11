@@ -84,5 +84,6 @@ HistorySearchRow _searchRow(Entry entry, LedgerState ledger) {
         ? '${row.title}$_captionSeparator${row.accountLine}'
         : row.accountLine,
     amount: row.amount,
+    amountKind: row.amountKind,
   );
 }
