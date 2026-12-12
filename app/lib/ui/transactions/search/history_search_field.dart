@@ -53,6 +53,8 @@ class _HistorySearchFieldState extends State<HistorySearchField> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final textStyle = context.text.body.copyWith(color: colors.text);
+    final hintStyle = context.text.body.copyWith(color: colors.subtext);
     final searchIcon = Icon(
       HistorySearchField._searchIcon,
       size: HistorySearchField._iconSize,
@@ -71,12 +73,15 @@ class _HistorySearchFieldState extends State<HistorySearchField> {
         final isEmpty = _controller.text.isEmpty;
         final decoration = InputDecoration(
           hintText: HistorySearchField.hint,
+          hintStyle: hintStyle,
           prefixIcon: searchIcon,
           suffixIcon: isEmpty ? null : clearButton,
         );
         return TextField(
           controller: _controller,
           focusNode: _focusNode,
+          style: textStyle,
+          cursorColor: colors.focus,
           decoration: decoration,
           textInputAction: TextInputAction.search,
           onChanged: widget.onChanged,

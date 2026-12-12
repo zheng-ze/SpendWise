@@ -15,3 +15,7 @@ HistoryContent historyContentFor(HistoryView view, String query) {
 bool stepperEnabled(String query) {
   return query.trim().isEmpty;
 }
+
+bool summaryBandVisible(String query) {
+  return query.trim().isEmpty;
+}
