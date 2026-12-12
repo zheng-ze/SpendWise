@@ -39,14 +39,13 @@ const _planIcon = Icons.event_repeat_outlined;
 const _trayTopGap = 10.0;
 const _legendTopGap = 10.0;
 const _legendGap = 16.0;
-const _swatchSize = 12.0;
-const _swatchRadius = 4.0;
 const _cellRadius = 10.0;
 const _todayOutlineWidth = 2.0;
 const _selectedRingWidth = 2.0;
 const _selectedRingInset = 3.0;
-const _planDotSize = 5.0;
-const _planDotBottomGap = 4.0;
+const _dotSize = 5.0;
+const _dotGap = 3.0;
+const _dotBottomGap = 4.0;
 const _rowVerticalPadding = 7.0;
 const _amountMaxWidth = 120.0;
 const _nextPlanTopGap = 10.0;
@@ -241,8 +240,6 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fill = isRecorded ? colors.action : _transparent;
-    final textColor = isRecorded ? colors.onAction : colors.text;
     final outline = isToday
         ? BorderSide(color: colors.action, width: _todayOutlineWidth)
         : BorderSide.none;
@@ -253,7 +250,7 @@ class _DayCell extends StatelessWidget {
     final label = ExcludeSemantics(
       child: Text(
         '${day.day}',
-        style: context.text.body.copyWith(color: textColor),
+        style: context.text.body.copyWith(color: colors.text),
       ),
     );
     final description = calendarDaySemanticsLabel(
@@ -262,15 +259,15 @@ class _DayCell extends StatelessWidget {
       isRecorded: isRecorded,
       isPlan: isPlan,
     );
-    final ringColor = isRecorded ? colors.onAction : colors.text;
     final layers = [
       Center(child: label),
-      if (isSelected) _SelectedRing(color: ringColor),
-      if (isPlan) _PlanDot(color: colors.notice),
+      if (isSelected) _SelectedRing(color: colors.text),
+      if (isRecorded || isPlan)
+        _DayDots(isRecorded: isRecorded, isPlan: isPlan),
     ];
     final cell = Material(
       key: historyCalendarDayKey(day),
-      color: fill,
+      color: _transparent,
       shape: shape,
       child: InkWell(
         customBorder: shape,
@@ -309,22 +306,43 @@ class _SelectedRing extends StatelessWidget {
   }
 }
 
-class _PlanDot extends StatelessWidget {
-  const _PlanDot({required this.color});
+class _CalendarDot extends StatelessWidget {
+  const _CalendarDot({required this.color});
 
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final dot = DecoratedBox(
+    return DecoratedBox(
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: const SizedBox.square(dimension: _planDotSize),
+      child: const SizedBox.square(dimension: _dotSize),
+    );
+  }
+}
+
+class _DayDots extends StatelessWidget {
+  const _DayDots({required this.isRecorded, required this.isPlan});
+
+  final bool isRecorded;
+  final bool isPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dots = [
+      if (isRecorded) _CalendarDot(color: colors.action),
+      if (isPlan) _CalendarDot(color: colors.notice),
+    ];
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: _dotGap,
+      children: dots,
     );
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: _planDotBottomGap),
-        child: dot,
+        padding: const EdgeInsets.only(bottom: _dotBottomGap),
+        child: row,
       ),
     );
   }
@@ -338,38 +356,15 @@ class _Legend extends StatelessWidget {
     final colors = context.colors;
     final recorded = MonthGridLegendItem(
       label: _recordedLegendLabel,
-      swatch: _LegendSwatch(fill: colors.action, shape: BoxShape.rectangle),
+      swatch: _CalendarDot(color: colors.action),
     );
     final plan = MonthGridLegendItem(
       label: _planLegendLabel,
-      swatch: _LegendSwatch(fill: colors.notice, shape: BoxShape.circle),
+      swatch: _CalendarDot(color: colors.notice),
     );
     return Padding(
       padding: const EdgeInsets.only(top: _legendTopGap),
       child: Wrap(spacing: _legendGap, children: [recorded, plan]),
-    );
-  }
-}
-
-class _LegendSwatch extends StatelessWidget {
-  const _LegendSwatch({required this.fill, required this.shape});
-
-  final Color fill;
-  final BoxShape shape;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = shape == BoxShape.circle
-        ? null
-        : BorderRadius.circular(_swatchRadius);
-    return Container(
-      width: _swatchSize,
-      height: _swatchSize,
-      decoration: BoxDecoration(
-        color: fill,
-        shape: shape,
-        borderRadius: radius,
-      ),
     );
   }
 }
