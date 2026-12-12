@@ -1,6 +1,27 @@
 import 'package:domain/domain.dart';
 
+import 'package:spendwise/ui/format/date_format.dart';
+
 const _daysPerWeek = 7;
+const _todaySemantics = 'today';
+const _recordedSemantics = 'has recorded entries';
+const _planSemantics = 'has a plan due';
+const _semanticsSeparator = ', ';
+
+String calendarDaySemanticsLabel(
+  DateTime day, {
+  required bool isToday,
+  required bool isRecorded,
+  required bool isPlan,
+}) {
+  final parts = [
+    formatWeekdayFullDate(day),
+    if (isToday) _todaySemantics,
+    if (isRecorded) _recordedSemantics,
+    if (isPlan) _planSemantics,
+  ];
+  return parts.join(_semanticsSeparator);
+}
 
 List<List<DateTime?>> mondayStartWeeks(DateTime month) {
   final first = startOfMonthUtc(month);
