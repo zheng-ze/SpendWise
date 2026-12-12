@@ -122,13 +122,15 @@ class _TransactionsScreenBody extends StatelessWidget {
       viewModel: viewModel,
       onBackPressed: onBackPressed,
     );
-    final summary = TransactionsSummary(
-      net: state.total,
-      expenses: state.expenses,
-      income: state.income,
-      wideComposition: wideComposition,
-      bottomSpacing: _summaryRegisterGap,
-    );
+    final summary = summaryBandVisible(state.query)
+        ? TransactionsSummary(
+            net: state.total,
+            expenses: state.expenses,
+            income: state.income,
+            wideComposition: wideComposition,
+            bottomSpacing: _summaryRegisterGap,
+          )
+        : null;
 
     return Scaffold(
       body: SafeArea(
@@ -147,13 +149,13 @@ class _TransactionsScreenBody extends StatelessWidget {
 class _TransactionsReadyLayout extends StatelessWidget {
   const _TransactionsReadyLayout({
     required this.header,
-    required this.summary,
     required this.content,
+    this.summary,
     this.trailingSearch,
   });
 
   final Widget header;
-  final Widget summary;
+  final Widget? summary;
   final Widget content;
   final Widget? trailingSearch;
 
@@ -173,7 +175,7 @@ class _TransactionsReadyLayout extends StatelessWidget {
           );
     final headerContent = Column(
       mainAxisSize: MainAxisSize.min,
-      children: [header, summary, ?paddedSearch],
+      children: [header, ?summary, ?paddedSearch],
     );
     return LayoutBuilder(
       builder: (context, constraints) {

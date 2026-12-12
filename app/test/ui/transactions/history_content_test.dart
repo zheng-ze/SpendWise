@@ -60,4 +60,18 @@ void main() {
       expect(stepperEnabled(' lunch '), isFalse);
     });
   });
+
+  group('summaryBandVisible', () {
+    test('an empty query shows the summary band', () {
+      expect(summaryBandVisible(''), isTrue);
+    });
+
+    test('a whitespace-only query shows the summary band', () {
+      expect(summaryBandVisible(' \t\n '), isTrue);
+    });
+
+    test('a non-blank query hides the summary band', () {
+      expect(summaryBandVisible(' lunch '), isFalse);
+    });
+  });
 }
