@@ -153,6 +153,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  final addFormFields = find.descendant(
+    of: find.byType(AppSheet),
+    matching: find.byType(TextField),
+  );
+
   Future<void> openAdd(WidgetTester tester) async {
     await tester.tap(find.text('Open Add'));
     await tester.pumpAndSettle();
@@ -186,8 +191,8 @@ void main() {
 
   Future<void> saveOneEntry(WidgetTester tester, Ledger ledger) async {
     await openAdd(tester);
-    await tester.enterText(find.byType(TextField).at(0), '12.50');
-    await tester.enterText(find.byType(TextField).at(1), 'New expense');
+    await tester.enterText(addFormFields.at(0), '12.50');
+    await tester.enterText(addFormFields.at(1), 'New expense');
     await tester.pumpAndSettle();
     await revealRow(tester, 'Account');
     await tester.tap(find.text('Account'));
@@ -222,7 +227,7 @@ void main() {
   ) async {
     await pumpFlow(tester, ledger: buildLedger());
     await openAdd(tester);
-    await tester.enterText(find.byType(TextField).at(1), 'Draft name');
+    await tester.enterText(addFormFields.at(1), 'Draft name');
     await tester.pumpAndSettle();
     await closeAdd(tester);
 
@@ -246,10 +251,7 @@ void main() {
     final form = containerOf(tester)
         .read(entryFormViewModelProvider(null).notifier);
     form.setName('Draft entry');
-    tester
-        .widget<TextField>(find.byType(TextField).first)
-        .focusNode!
-        .requestFocus();
+    tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
     final state = containerOf(tester)
@@ -273,10 +275,7 @@ void main() {
     final form = containerOf(tester)
         .read(entryFormViewModelProvider(null).notifier);
     form.setName('Draft entry');
-    tester
-        .widget<TextField>(find.byType(TextField).first)
-        .focusNode!
-        .requestFocus();
+    tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
     final state = containerOf(tester)
