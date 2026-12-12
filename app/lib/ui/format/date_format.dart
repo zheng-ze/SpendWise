@@ -9,6 +9,7 @@ final DateFormat _yearLabel = DateFormat('yyyy');
 final DateFormat _fullDay = DateFormat('d MMM yyyy');
 final DateFormat _rangeDay = DateFormat('d MMM');
 final DateFormat _weekdayDate = DateFormat('EEEE, d MMMM');
+final DateFormat _weekdayFullDate = DateFormat('EEEE, d MMMM yyyy');
 final DateFormat _dayMonthLong = DateFormat('d MMMM');
 final DateFormat _monthShort = DateFormat('MMM');
 final DateFormat _monthFull = DateFormat('MMMM');
@@ -48,6 +49,8 @@ String formatWeekRange(DateRange window) {
 }
 
 String formatWeekdayDate(DateTime day) => _weekdayDate.format(day);
+
+String formatWeekdayFullDate(DateTime day) => _weekdayFullDate.format(day);
 
 String formatDayMonthLong(DateTime day) => _dayMonthLong.format(day);
 

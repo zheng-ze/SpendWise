@@ -250,9 +250,17 @@ class _DayCell extends StatelessWidget {
       borderRadius: BorderRadius.circular(_cellRadius),
       side: outline,
     );
-    final label = Text(
-      '${day.day}',
-      style: context.text.body.copyWith(color: textColor),
+    final label = ExcludeSemantics(
+      child: Text(
+        '${day.day}',
+        style: context.text.body.copyWith(color: textColor),
+      ),
+    );
+    final description = calendarDaySemanticsLabel(
+      day,
+      isToday: isToday,
+      isRecorded: isRecorded,
+      isPlan: isPlan,
     );
     final ringColor = isRecorded ? colors.onAction : colors.text;
     final layers = [
@@ -260,7 +268,7 @@ class _DayCell extends StatelessWidget {
       if (isSelected) _SelectedRing(color: ringColor),
       if (isPlan) _PlanDot(color: colors.notice),
     ];
-    return Material(
+    final cell = Material(
       key: historyCalendarDayKey(day),
       color: fill,
       shape: shape,
@@ -269,6 +277,12 @@ class _DayCell extends StatelessWidget {
         onTap: onTap,
         child: Stack(fit: StackFit.expand, children: layers),
       ),
+    );
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: description,
+      child: cell,
     );
   }
 }

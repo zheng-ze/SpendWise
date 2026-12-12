@@ -109,4 +109,39 @@ void main() {
       );
     });
   });
+
+  group('calendarDaySemanticsLabel', () {
+    final day = DateTime.utc(2026, 7, 7);
+
+    String label({
+      bool today = false,
+      bool recorded = false,
+      bool plan = false,
+    }) => calendarDaySemanticsLabel(
+      day,
+      isToday: today,
+      isRecorded: recorded,
+      isPlan: plan,
+    );
+
+    test('a plain day reads only its full date', () {
+      expect(label(), 'Tuesday, 7 July 2026');
+    });
+
+    test('each flag adds its own description', () {
+      expect(label(today: true), 'Tuesday, 7 July 2026, today');
+      expect(
+        label(recorded: true),
+        'Tuesday, 7 July 2026, has recorded entries',
+      );
+      expect(label(plan: true), 'Tuesday, 7 July 2026, has a plan due');
+    });
+
+    test('all flags combine in a fixed order', () {
+      expect(
+        label(today: true, recorded: true, plan: true),
+        'Tuesday, 7 July 2026, today, has recorded entries, has a plan due',
+      );
+    });
+  });
 }
