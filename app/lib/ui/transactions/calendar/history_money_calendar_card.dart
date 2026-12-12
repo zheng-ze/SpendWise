@@ -7,6 +7,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
+import 'package:spendwise/ui/transactions/calendar/money_calendar_tint.dart';
 import 'package:spendwise/ui/transactions/calendar/month_grid_layout.dart';
 
 // MARK: - Constants
@@ -21,7 +22,6 @@ const _spentLabel = 'Spent';
 const _incomeLabel = 'Income';
 const _netLabel = 'Net';
 
-const _spendLevelOpacities = [0.0, 0.18, 0.34, 0.5, 0.68];
 const _legendTopGap = 10.0;
 const _legendRunSpacing = 6.0;
 const _legendGap = 14.0;
@@ -86,12 +86,6 @@ class HistoryMoneyCalendarCard extends StatelessWidget {
 }
 
 // MARK: - Grid
-Color _spendTint(BuildContext context, int level) {
-  if (level <= 0) return _transparent;
-  final index = level.clamp(0, spendIntensityLevels);
-  return context.colors.action.withValues(alpha: _spendLevelOpacities[index]);
-}
-
 class _MoneyDayCell extends StatelessWidget {
   const _MoneyDayCell({required this.cell});
 
@@ -105,21 +99,26 @@ class _MoneyDayCell extends StatelessWidget {
         ? BorderSide(color: colors.action, width: _todayOutlineWidth)
         : BorderSide.none;
     final decoration = ShapeDecoration(
-      color: _spendTint(context, cell.spendLevel),
+      color: spendTint(colors, cell.spendLevel),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_cellRadius),
         side: outline,
       ),
     );
+    final textColor = moneyCalendarTextColor(
+      colors: colors,
+      spendLevel: cell.spendLevel,
+      semantic: colors.text,
+    );
     final dayLabel = Text(
       '${cell.date.day}',
-      style: context.text.caption.copyWith(color: colors.text),
+      style: context.text.caption.copyWith(color: textColor),
     );
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         dayLabel,
-        if (net != null) _CellNet(net: net),
+        if (net != null) _CellNet(net: net, spendLevel: cell.spendLevel),
       ],
     );
     final lines = FittedBox(fit: BoxFit.scaleDown, child: column);
@@ -142,14 +141,20 @@ class _MoneyDayCell extends StatelessWidget {
 }
 
 class _CellNet extends StatelessWidget {
-  const _CellNet({required this.net});
+  const _CellNet({required this.net, required this.spendLevel});
 
   final Decimal net;
+  final int spendLevel;
 
   @override
   Widget build(BuildContext context) {
     final text = formatWholeAmount(net);
-    final color = AmountStyle.of(context, signedValue: net).color;
+    final semantic = AmountStyle.of(context, signedValue: net).color;
+    final color = moneyCalendarTextColor(
+      colors: context.colors,
+      spendLevel: spendLevel,
+      semantic: semantic,
+    );
     final style = context.text.caption.copyWith(color: color);
     return Text(text, style: style);
   }
@@ -216,7 +221,7 @@ class _SpendSwatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final swatches = [
       for (var level = 1; level <= spendIntensityLevels; level++)
-        _Swatch(fill: _spendTint(context, level)),
+        _Swatch(fill: spendTint(context.colors, level)),
     ];
     return Row(mainAxisSize: MainAxisSize.min, children: swatches);
   }
