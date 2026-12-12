@@ -298,7 +298,11 @@ class _FooterStat extends StatelessWidget {
       children: [
         Text(label, style: style),
         const SizedBox(height: _footerLabelGap),
-        figure,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: figure,
+        ),
       ],
     );
   }
