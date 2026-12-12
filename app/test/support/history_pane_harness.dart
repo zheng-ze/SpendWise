@@ -7,11 +7,27 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import 'edit_entry_harness.dart';
 import 'shell_sheet_harness.dart';
+
+const _rowScrollStep = 300.0;
+
+bool _isRegisterScrollable(Element element) {
+  final widget = element.widget;
+  if (widget is! Scrollable || widget.axisDirection != AxisDirection.down) {
+    return false;
+  }
+  var inPane = false;
+  element.visitAncestorElements((ancestor) {
+    inPane = ancestor.widget.key == shellDetailPaneKey;
+    return !inPane;
+  });
+  return !inPane;
+}
 
 class HistoryPane {
   HistoryPane(this.container, this.entries);
@@ -25,11 +41,21 @@ class HistoryPane {
   Finder get pane => find.byKey(shellDetailPaneKey);
 
   Finder rowOf(Entry entry) => find.descendant(
-    of: find.byType(TransactionsFlow),
+    of: find.descendant(
+      of: find.byType(TransactionsFlow),
+      matching: find.byType(TransactionCell),
+    ),
     matching: find.byWidgetPredicate(
       (widget) => widget is Text && widget.data == entry.name,
     ),
   );
+
+  Finder get registerScrollable => find
+      .descendant(
+        of: find.byType(TransactionsFlow),
+        matching: find.byElementPredicate(_isRegisterScrollable),
+      )
+      .last;
 
   Finder get row => rowOf(first);
 
@@ -85,11 +111,25 @@ Future<HistoryPane> pumpHistoryPane(
   return HistoryPane(container, seeded);
 }
 
+Future<void> revealHistoryRow(
+  WidgetTester tester,
+  HistoryPane history,
+  Entry entry,
+) async {
+  await tester.scrollUntilVisible(
+    history.rowOf(entry),
+    _rowScrollStep,
+    scrollable: history.registerScrollable,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapHistoryRow(
   WidgetTester tester,
   HistoryPane history,
   Entry entry,
 ) async {
+  await revealHistoryRow(tester, history, entry);
   await tester.tap(history.rowOf(entry));
   await tester.pumpAndSettle();
 }

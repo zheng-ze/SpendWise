@@ -40,4 +40,8 @@ void main() {
       expect(formatWeekRange(window), '6 Jul - 6 Jul');
     });
   });
+
+  test('the full weekday date includes the year', () {
+    expect(formatWeekdayFullDate(day(2026, 7, 7)), 'Tuesday, 7 July 2026');
+  });
 }

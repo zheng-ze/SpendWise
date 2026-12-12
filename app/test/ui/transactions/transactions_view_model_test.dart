@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
@@ -320,6 +321,167 @@ void main() {
       expect(state.daySections, isEmpty);
       expect(state.income, Decimal.zero);
       expect(state.expenses, Decimal.zero);
+    });
+  });
+
+  group('history selection', () {
+    final provider = transactionsViewModelProvider(null);
+
+    TransactionsViewModel modelOf(ProviderContainer container) =>
+        container.read(provider.notifier);
+
+    TransactionsViewState current(ProviderContainer container) =>
+        container.read(provider).requireValue;
+
+    Entry coffee() => Entry(
+      amount: dec('-5'),
+      name: 'Coffee',
+      sourceID: account.id,
+      date: day(1),
+    );
+
+    test('defaults to the list view, no selected day and no query', () {
+      final container = containerFor(buildLedger());
+
+      final state = stateOf(container, null);
+
+      expect(state.view, HistoryView.list);
+      expect(state.selectedDay, isNull);
+      expect(state.query, isEmpty);
+    });
+
+    test('showView keeps the selected month', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      modelOf(container).setDate(DateTime.utc(2026, 3));
+
+      modelOf(container).showView(HistoryView.calendar);
+
+      final state = current(container);
+      expect(state.view, HistoryView.calendar);
+      expect(state.selectedDate, DateTime.utc(2026, 3));
+    });
+
+    test('selectDay normalizes a non-UTC day to UTC midnight', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+
+      modelOf(container).selectDay(DateTime(2026, 3, 17, 22, 30));
+
+      final selected = current(container).selectedDay!;
+      expect(selected.isUtc, isTrue);
+      expect(selected, DateTime.utc(2026, 3, 17));
+    });
+
+    test('a month change resets the selected day and keeps view and query', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).setQuery('cof');
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 17));
+
+      modelOf(container).nextMonth();
+
+      final state = current(container);
+      expect(state.selectedDay, isNull);
+      expect(state.view, HistoryView.calendar);
+      expect(state.query, 'cof');
+    });
+
+    test('setDate resets the selected day and keeps view and query', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).setQuery('cof');
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 17));
+
+      modelOf(container).setDate(DateTime.utc(2026, 8));
+
+      final state = current(container);
+      expect(state.selectedDay, isNull);
+      expect(state.view, HistoryView.calendar);
+      expect(state.query, 'cof');
+    });
+
+    test('showView, selectDay and setQuery leave the day sections alone', () {
+      final entry = coffee();
+      final container = containerFor(buildLedger(entries: {entry.id: entry}));
+      final before = stateOf(container, null);
+
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).selectDay(day(1));
+      modelOf(container).setQuery('cof');
+
+      final after = current(container);
+      expect(identical(after.daySections, before.daySections), isTrue);
+      expect(after.income, before.income);
+      expect(after.expenses, before.expenses);
+    });
+
+    test('setQuery keeps view, selected month and selected day', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      modelOf(container).setDate(DateTime.utc(2026, 3));
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 9));
+
+      modelOf(container).setQuery('rent');
+
+      final state = current(container);
+      expect(state.query, 'rent');
+      expect(state.view, HistoryView.calendar);
+      expect(state.selectedDate, DateTime.utc(2026, 3));
+      expect(state.selectedDay, DateTime.utc(2026, 3, 9));
+    });
+
+    test('a ledger change keeps view, selected day and query', () {
+      final ledger = buildLedger();
+      final container = containerFor(ledger);
+      stateOf(container, null);
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).selectDay(day(3));
+      modelOf(container).setQuery('cof');
+      final entry = coffee();
+
+      ledger.addEntry(entry);
+
+      final state = current(container);
+      expect(state.daySections.expand((s) => s.rows).map((r) => r.id), [
+        entry.id,
+      ]);
+      expect(state.view, HistoryView.calendar);
+      expect(state.selectedDay, day(3));
+      expect(state.query, 'cof');
+    });
+
+    test('a change of today keeps view, selected day and query', () {
+      var clock = DateTime.utc(2026, 3, 10);
+      final container = ProviderContainer(
+        overrides: [
+          ledgerProvider.overrideWithValue(buildLedger()),
+          clockProvider.overrideWith(
+            (ref) =>
+                () => clock,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      stateOf(container, null);
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 5));
+      modelOf(container).setQuery('cof');
+
+      final before = current(container);
+      clock = DateTime.utc(2026, 3, 11);
+      container.invalidate(clockProvider);
+      container.read(todayProvider);
+      container.pump();
+
+      final state = current(container);
+      expect(identical(state, before), isFalse);
+      expect(state.view, HistoryView.calendar);
+      expect(state.selectedDay, DateTime.utc(2026, 3, 5));
+      expect(state.query, 'cof');
     });
   });
 

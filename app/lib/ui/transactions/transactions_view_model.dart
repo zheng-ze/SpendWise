@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
+import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 // MARK: - TransactionsScreenMode
@@ -55,6 +56,9 @@ class TransactionsViewState
     required this.daySections,
     required this.income,
     required this.expenses,
+    this.view = HistoryView.list,
+    this.selectedDay,
+    this.query = '',
     this.step,
   });
 
@@ -63,6 +67,9 @@ class TransactionsViewState
   final List<DaySection> daySections;
   final Decimal income;
   final Decimal expenses;
+  final HistoryView view;
+  final DateTime? selectedDay;
+  final String query;
   @override
   final TransactionsStep? step;
 
@@ -73,6 +80,9 @@ class TransactionsViewState
     List<DaySection>? daySections,
     Decimal? income,
     Decimal? expenses,
+    HistoryView? view,
+    DateTime? Function()? selectedDay,
+    String? query,
     TransactionsStep? Function()? step,
   }) {
     return TransactionsViewState(
@@ -81,6 +91,9 @@ class TransactionsViewState
       daySections: daySections ?? this.daySections,
       income: income ?? this.income,
       expenses: expenses ?? this.expenses,
+      view: view ?? this.view,
+      selectedDay: selectedDay == null ? this.selectedDay : selectedDay(),
+      query: query ?? this.query,
       step: step == null ? this.step : step(),
     );
   }
@@ -95,6 +108,9 @@ abstract class TransactionsViewModel {
   void setDate(DateTime date);
   void previousMonth();
   void nextMonth();
+  void showView(HistoryView view);
+  void selectDay(DateTime day);
+  void setQuery(String query);
   Future<void> deleteEntry(String id);
   void openEntry(String id);
   void requestTrends();
@@ -119,10 +135,11 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
+    final previous = state.value;
     return _buildState(
       currentLedger,
-      selectedDate: state.value?.selectedDate ?? startOfMonthUtc(today),
-      step: state.value?.step,
+      selectedDate: previous?.selectedDate ?? startOfMonthUtc(today),
+      previous: previous,
     );
   }
 
@@ -133,7 +150,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
       _buildState(
         ledger,
         selectedDate: current.selectedDate,
-        step: current.step,
+        previous: current,
       ),
     );
   }
@@ -141,7 +158,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   TransactionsViewState _buildState(
     Ledger ledger, {
     required DateTime selectedDate,
-    TransactionsStep? step,
+    TransactionsViewState? previous,
   }) {
     final ledgerState = ledger.state;
     final sections = daySections(
@@ -164,7 +181,10 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
       daySections: sections,
       income: income,
       expenses: expenses,
-      step: step,
+      view: previous?.view ?? HistoryView.list,
+      selectedDay: previous?.selectedDay,
+      query: previous?.query ?? '',
+      step: previous?.step,
     );
   }
 
@@ -172,7 +192,29 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   void setDate(DateTime date) {
     final current = state.value;
     if (current == null) return;
-    updateState((_) => _buildState(ledger, selectedDate: date));
+    final previous = current.copyWith(
+      selectedDay: () => null,
+      step: () => null,
+    );
+    updateState(
+      (_) => _buildState(ledger, selectedDate: date, previous: previous),
+    );
+  }
+
+  @override
+  void showView(HistoryView view) {
+    updateState((current) => current.copyWith(view: view));
+  }
+
+  @override
+  void selectDay(DateTime day) {
+    final normalized = startOfDayUtc(day);
+    updateState((current) => current.copyWith(selectedDay: () => normalized));
+  }
+
+  @override
+  void setQuery(String query) {
+    updateState((current) => current.copyWith(query: query));
   }
 
   @override

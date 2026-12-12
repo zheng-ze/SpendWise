@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
+import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
+import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
@@ -24,6 +27,13 @@ const _periodSummaryGap = 4.0;
 const _summaryRegisterGap = 16.0;
 const _previousMonthLabel = 'Previous month';
 const _nextMonthLabel = 'Next month';
+const _listSegmentLabel = 'List';
+const _calendarSegmentLabel = 'Calendar';
+const _segmentTopGap = 8.0;
+const _viewOptions = [
+  SegmentedOption(value: HistoryView.list, label: _listSegmentLabel),
+  SegmentedOption(value: HistoryView.calendar, label: _calendarSegmentLabel),
+];
 
 // MARK: - TransactionsScreen
 class TransactionsScreen extends ConsumerWidget {
@@ -84,14 +94,16 @@ class _TransactionsScreenBody extends StatelessWidget {
     final leading = showsHistoryCards
         ? _HistoryLeading(state: state, viewModel: viewModel)
         : null;
-    final content = _DailyContent(
+    final content = _HistoryContentSwitch(
       state: state,
       viewModel: viewModel,
       leading: leading,
+      showsViewSwitch: showsHistoryCards,
     );
     final header = _TransactionsHeader(
       title: state.title,
       selectedDate: state.selectedDate,
+      view: showsHistoryCards ? state.view : null,
       viewModel: viewModel,
       onBackPressed: onBackPressed,
     );
@@ -160,11 +172,13 @@ class _TransactionsHeader extends StatelessWidget {
     required this.title,
     required this.selectedDate,
     required this.viewModel,
+    this.view,
     this.onBackPressed,
   });
 
   final String title;
   final DateTime selectedDate;
+  final HistoryView? view;
   final TransactionsViewModel viewModel;
   final VoidCallback? onBackPressed;
 
@@ -181,12 +195,29 @@ class _TransactionsHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: _pageHorizontalInset),
       child: period,
     );
+    final currentView = view;
+    final viewSegment = currentView == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              _pageHorizontalInset,
+              _segmentTopGap,
+              _pageHorizontalInset,
+              0,
+            ),
+            child: SegmentedControl<HistoryView>(
+              options: _viewOptions,
+              value: currentView,
+              onChanged: viewModel.showView,
+            ),
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         heading,
         paddedPeriod,
+        ?viewSegment,
         SizedBox(height: _periodSummaryGap),
       ],
     );
@@ -238,6 +269,46 @@ class _HistoryLeading extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+// MARK: - HistoryContentSwitch
+class _HistoryContentSwitch extends StatelessWidget {
+  const _HistoryContentSwitch({
+    required this.state,
+    required this.viewModel,
+    required this.showsViewSwitch,
+    this.leading,
+  });
+
+  final TransactionsViewState state;
+  final TransactionsViewModel viewModel;
+  final bool showsViewSwitch;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = _DailyContent(
+      state: state,
+      viewModel: viewModel,
+      leading: leading,
+    );
+    if (!showsViewSwitch) return list;
+    final content = historyContentFor(state.view, state.query);
+    return switch (content) {
+      HistoryContent.list => list,
+      // Search results render here once the search view exists.
+      HistoryContent.search => list,
+      HistoryContent.calendar => SingleChildScrollView(
+        child: HistoryCalendarView(
+          month: state.selectedDate,
+          selectedDay: state.selectedDay,
+          daySections: state.daySections,
+          onSelectDay: viewModel.selectDay,
+          onOpenEntry: viewModel.openEntry,
+        ),
+      ),
+    };
   }
 }
 
