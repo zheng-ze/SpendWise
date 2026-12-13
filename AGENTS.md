@@ -77,6 +77,6 @@ apply to every file you edit, including violations that were already there; fix 
 change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
 
 CI also requires line coverage on every edited source file: 100 percent in `packages/domain`, 80 percent
-in `app`. UI files and constants files are excluded (`tool/coverage_exclusions.dart`). To see the
+in `app`. UI files, constants files and the `lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
 whole-app figure, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.
