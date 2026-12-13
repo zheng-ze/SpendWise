@@ -1,34 +1,12 @@
 import 'dart:io';
 
+import '../../tool/coverage_exclusions.dart';
+
 const _sourcePrefix = 'SF:';
 const _lineRecordPrefix = 'DA:';
 const _recordSeparator = ',';
-const _libraryRoot = 'lib/';
 const _percentScale = 100;
 const _percentDigits = 2;
-
-const _generatedSuffix = '.g.dart';
-const _excludedUiDirectories = ['lib/ui/theme/', 'lib/ui/money/'];
-const _excludedUiSuffixes = [
-  '_screen.dart',
-  '_sheet.dart',
-  '_view.dart',
-  '_card.dart',
-  '_row.dart',
-  '_rows.dart',
-  '_section.dart',
-  '_sections.dart',
-  '_picker.dart',
-  '_chart.dart',
-  '_bar.dart',
-];
-
-bool _isExcluded(String path) {
-  if (path.endsWith(_generatedSuffix)) return true;
-  if (!path.startsWith('${_libraryRoot}ui/')) return false;
-  if (_excludedUiDirectories.any(path.startsWith)) return true;
-  return _excludedUiSuffixes.any(path.endsWith);
-}
 
 String _percent(int hit, int found) {
   if (found == 0) return '0';
@@ -75,7 +53,7 @@ void main(List<String> arguments) {
     final hit = entry.value.values.where((hits) => hits > 0).length;
     allFound += found;
     allHit += hit;
-    if (_isExcluded(entry.key)) continue;
+    if (isCoverageExcluded(entry.key)) continue;
     keptFound += found;
     keptHit += hit;
   }
