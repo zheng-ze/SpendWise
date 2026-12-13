@@ -148,21 +148,29 @@ jobs:
           - name: domain
             directory: packages/domain
             pub_get: dart pub get
-            test: dart test
+            test: dart run coverage:test_with_coverage
+            min_coverage: 100
+            lcov: packages/domain/coverage/lcov.info
 
           - name: ocr
             directory: packages/ocr
             pub_get: flutter pub get
             test: flutter test
+            min_coverage: 0
+            lcov: ''
 
           - name: app
             directory: app
             pub_get: flutter pub get
             test: flutter test --coverage
+            min_coverage: 80
+            lcov: app/coverage/lcov.info
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -179,6 +187,20 @@ jobs:
       - name: Run tests
         working-directory: ${{ matrix.directory }}
         run: ${{ matrix.test }}
+
+      - name: Require coverage on edited files
+        if: matrix.min_coverage != 0
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          dart run tool/coverage_changed.dart \
+            --package ${{ matrix.directory }} \
+            --lcov ${{ matrix.lcov }} \
+            --min ${{ matrix.min_coverage }} \
+            --base "$base"
 
       - name: Write filtered coverage summary
         if: matrix.name == 'app'
