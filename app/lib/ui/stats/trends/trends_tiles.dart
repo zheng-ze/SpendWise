@@ -14,14 +14,14 @@ class TrendsTilePending<T> extends TrendsTile<T> with Equatable {
   const TrendsTilePending();
 
   @override
-  List<Object?> get props => [runtimeType];
+  List<Object?> get props => [];
 }
 
 class TrendsTileFailed<T> extends TrendsTile<T> with Equatable {
   const TrendsTileFailed();
 
   @override
-  List<Object?> get props => [runtimeType];
+  List<Object?> get props => [];
 }
 
 class TrendsTileReady<T> extends TrendsTile<T> with Equatable {
@@ -30,7 +30,7 @@ class TrendsTileReady<T> extends TrendsTile<T> with Equatable {
   final T content;
 
   @override
-  List<Object?> get props => [runtimeType, content];
+  List<Object?> get props => [content];
 }
 
 class TrendsTiles extends Equatable {
