@@ -20,7 +20,42 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      native: ${{ steps.paths.outputs.native }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Dart errors are caught by analyze and the tests, so a build only adds value when native
+      # code, plugins or build configuration change. A skipped job counts as passing for required
+      # checks. Pushes and manual runs always build.
+      - name: Classify changed files
+        id: paths
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-$MERGE_GROUP_BASE}"
+          if [ -z "$base" ]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          native_paths='^app/(android|ios|macos|windows|linux)/|^app/pubspec\.(yaml|lock)$|^packages/[^/]+/pubspec\.yaml$|^packages/ocr/|^\.github/workflows/platform\.yml$'
+          if git diff --name-only "$base...HEAD" | grep -qE "$native_paths"; then native=true; else native=false; fi
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: Android build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -43,9 +78,11 @@ jobs:
 
       - name: Build Android debug APK
         working-directory: app
-        run: flutter build apk --debug
+        run: flutter build apk --debug --target-platform android-arm64
 
   windows:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: Windows build
     runs-on: windows-2022
     timeout-minutes: 30
@@ -71,6 +108,8 @@ jobs:
         run: flutter build windows --debug
 
   ios:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: iOS simulator build
     runs-on: macos-latest
     timeout-minutes: 40
@@ -96,6 +135,8 @@ jobs:
         run: flutter build ios --simulator --debug --no-codesign
 
   macos:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: macOS build
     runs-on: macos-latest
     timeout-minutes: 40

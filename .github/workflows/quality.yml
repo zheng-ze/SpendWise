@@ -22,6 +22,8 @@ permissions:
 jobs:
   format:
     name: Format
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -63,6 +65,8 @@ jobs:
 
   analyze:
     name: Analyze (strict rules on edited files)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -112,35 +116,54 @@ jobs:
           done
           echo "Legacy info-level lint violations: $count" >> "$GITHUB_STEP_SUMMARY"
 
-  tests:
-    name: Tests (${{ matrix.name }})
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+      schema: ${{ steps.paths.outputs.schema }}
+      domain: ${{ steps.paths.outputs.domain }}
+      ocr: ${{ steps.paths.outputs.ocr }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A skipped job counts as passing for required checks, unlike a workflow-level paths filter.
+      # Pushes and manual runs always run everything.
+      - name: Classify changed files
+        id: paths
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-$MERGE_GROUP_BASE}"
+          files=""
+          if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
+
+          changed() { [ -z "$base" ] || echo "$files" | grep -qE "$1"; }
+          not_docs() { [ -z "$base" ] || echo "$files" | grep -qvE '^docs/|\.md$'; }
+          flag() { if "$@"; then echo true; else echo false; fi; }
+
+          shared='^tool/|^\.github/workflows/quality\.yml$'
+          schema='^app/lib/persistence/database/(tables|ledger_database)\.dart$|^app/test/persistence/|^app/pubspec\.yaml$'
+
+          echo "code=$(flag not_docs)" >> "$GITHUB_OUTPUT"
+          echo "schema=$(flag changed "$schema")" >> "$GITHUB_OUTPUT"
+          echo "domain=$(flag changed "^packages/domain/|$shared")" >> "$GITHUB_OUTPUT"
+          echo "ocr=$(flag changed "^packages/ocr/|$shared")" >> "$GITHUB_OUTPUT"
+
+  domain-tests:
+    name: Tests (domain)
+    needs: changes
+    if: needs.changes.outputs.domain == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: domain
-            directory: packages/domain
-            pub_get: dart pub get
-            test: dart run coverage:test_with_coverage
-            min_coverage: 100
-            lcov: packages/domain/coverage/lcov.info
-
-          - name: ocr
-            directory: packages/ocr
-            pub_get: flutter pub get
-            test: flutter test
-            min_coverage: 0
-            lcov: ''
-
-          - name: app
-            directory: app
-            pub_get: flutter pub get
-            test: flutter test --coverage
-            min_coverage: 80
-            lcov: app/coverage/lcov.info
 
     steps:
       - name: Checkout
@@ -157,15 +180,14 @@ jobs:
           pub-cache: true
 
       - name: Get dependencies
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.pub_get }}
+        working-directory: packages/domain
+        run: dart pub get
 
       - name: Run tests
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.test }}
+        working-directory: packages/domain
+        run: dart run coverage:test_with_coverage
 
       - name: Require coverage on edited files
-        if: matrix.min_coverage != 0
         shell: bash
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -173,18 +195,127 @@ jobs:
         run: |
           base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           dart run tool/coverage_changed.dart \
-            --package ${{ matrix.directory }} \
-            --lcov ${{ matrix.lcov }} \
-            --min ${{ matrix.min_coverage }} \
+            --package packages/domain \
+            --lcov packages/domain/coverage/lcov.info \
+            --min 100 \
+            --base "$base"
+
+  ocr-tests:
+    name: Tests (ocr)
+    needs: changes
+    if: needs.changes.outputs.ocr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+          pub-cache: true
+
+      - name: Get dependencies
+        working-directory: packages/ocr
+        run: flutter pub get
+
+      - name: Run tests
+        working-directory: packages/ocr
+        run: flutter test
+
+  app-tests:
+    name: App tests (shard ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+          pub-cache: true
+
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Run tests
+        working-directory: app
+        run: flutter test --no-pub --coverage --total-shards=4 --shard-index=${{ matrix.shard }}
+
+      - name: Upload shard coverage
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: app-lcov-${{ matrix.shard }}
+          path: app/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  # Keeps the required check name "Tests (app)" while the tests run in shards. Both coverage tools
+  # take the maximum hit count per line, so concatenated shard reports merge correctly.
+  app-coverage:
+    name: Tests (app)
+    needs: app-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1.8.2
+
+      - name: Download shard coverage
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: app-lcov-*
+          path: shard-coverage
+
+      - name: Merge shard coverage
+        shell: bash
+        run: |
+          mkdir -p app/coverage
+          cat shard-coverage/*/lcov.info > app/coverage/lcov.info
+
+      - name: Require coverage on edited files
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          dart tool/coverage_changed.dart \
+            --package app \
+            --lcov app/coverage/lcov.info \
+            --min 80 \
             --base "$base"
 
       - name: Write filtered coverage summary
-        if: matrix.name == 'app'
         working-directory: app
-        run: dart run tool/coverage_summary.dart coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
+        run: dart tool/coverage_summary.dart coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
-        if: matrix.name == 'app'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: spendwise-coverage
@@ -194,6 +325,8 @@ jobs:
 
   migrations:
     name: Database migrations
+    needs: changes
+    if: needs.changes.outputs.schema == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -220,6 +353,8 @@ jobs:
 
   generated-code:
     name: Generated code drift
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
