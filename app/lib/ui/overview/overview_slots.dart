@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_section.dart';
+import 'package:spendwise/ui/overview/overview_attention_section.dart';
 import 'package:spendwise/ui/overview/overview_budget_watch_section.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_section.dart';
 import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_section.dart';
 import 'package:spendwise/ui/overview/overview_pace_section.dart';
+import 'package:spendwise/ui/overview/overview_preference_types.dart';
 import 'package:spendwise/ui/overview/overview_recent_section.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_section.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
-import 'package:spendwise/ui/overview/overview_subscriptions_section.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_section.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_section.dart';
 import 'package:spendwise/ui/overview/overview_this_month_section.dart';
 import 'package:spendwise/ui/overview/overview_today_section.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_section.dart';
@@ -152,6 +153,11 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
       viewModel: viewModel,
     ),
   ),
+  OverviewWidgetKind.needsAttention => OverviewCard(
+    title: overviewAttentionTitle,
+    subtitle: overviewAttentionSubtitle,
+    build: _attentionSlot,
+  ),
 };
 
 Widget? _insightsSlot(
@@ -164,6 +170,15 @@ Widget? _insightsSlot(
     failed: viewState.insightsFailed,
     viewModel: viewModel,
   );
+}
+
+Widget? _attentionSlot(
+  OverviewViewState viewState,
+  OverviewViewModel viewModel,
+) {
+  final attention = viewState.attention;
+  if (attention == null) return null;
+  return AttentionTray(attention: attention, viewModel: viewModel);
 }
 
 Widget? overviewSlotFor(

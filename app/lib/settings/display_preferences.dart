@@ -35,7 +35,8 @@ enum OverviewWidgetKind {
   weekSoFar('weekSoFar'),
   safeToSpend('safeToSpend'),
   paceVsUsual('paceVsUsual'),
-  subscriptions('subscriptions');
+  subscriptions('subscriptions'),
+  needsAttention('needsAttention');
 
   const OverviewWidgetKind(this.code);
 
@@ -115,6 +116,7 @@ class DisplayPreferences extends Equatable {
   DisplayPreferences({
     this.appearance = Appearance.system,
     List<OverviewWidgetKind> overviewWidgets = const [
+      OverviewWidgetKind.needsAttention,
       OverviewWidgetKind.today,
       OverviewWidgetKind.thisMonth,
       OverviewWidgetKind.recentEntries,

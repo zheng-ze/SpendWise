@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-12-07
+Last reconciled: 2026-12-13
 
 ## Feature overview
 
@@ -23,15 +23,17 @@ Every card spans one column. `overviewColumnSpan` returns `overviewCardSpan` (1)
 Placement clamps a span to the column count. Cards keep
 their natural height and are taken in stored order. `placeOverviewCard` puts each card at the top of
 the shortest column, leftmost on a tie, so no empty space is left above a card. With one column every
-card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
+card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Needs attention, Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
 Insights, Spending over time, Savings pocket, Week so far, Safe to spend, Pace vs usual and
 Subscriptions. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
 mapping, an exhaustive switch with no default. Each `OverviewCard` carries a `title`, a `subtitle`
 and the `build` function that creates the widget; `OverviewSlotBuilder` returns a nullable `Widget`.
-Fifteen kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
+Sixteen kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
 `comingUp`, `accountBalances`, `budgetWatch`, `insights`, `spendingOverTime`, `savingsPocket`,
-`weekSoFar`, `safeToSpend`, `paceVsUsual` and `subscriptions`. The last three are appended after the
-existing twelve, with stable string codes of the same name. Every kind has a card, so the switch has no null arm today and a future kind without a card
+`weekSoFar`, `safeToSpend`, `paceVsUsual`, `subscriptions` and `needsAttention`. The last four are
+appended after the existing twelve, with stable string codes of the same name. `needsAttention` is
+first in the default list. Its builder returns null while `OverviewViewState.attention` is null, so
+the card is hidden, with no empty state, when `LedgerState.attentionItems()` is empty. Every kind has a card, so the switch has no null arm today and a future kind without a card
 would map to null and render nothing. `overviewSlotFor` is a thin wrapper over
 `overviewCardFor` that returns the built widget or null, and `overviewCardKinds` lists the kinds that
 have a card in enum declaration order as the Edit Overview catalogue.
@@ -43,13 +45,13 @@ that list. A stored list with at least one card kind passes through unchanged an
 its cards render nothing. The stored value is not rewritten
 when the screen renders; it changes only when the user taps Done in Edit Overview. A user who has
 ever saved a display setting keeps the stored list, so the Card statement, Account balances, Budget watch, Insights, Spending over time, Savings pocket, Week so far,
-Safe to spend, Pace vs usual and Subscriptions
+Safe to spend, Pace vs usual, Subscriptions and Needs attention
 defaults reach only installs that have never saved one. A stored list is never rewritten to add them,
-so existing users add the three new cards through Edit Overview.
+so existing users add the new cards through Edit Overview.
 
 The header carries an 'Edit Overview' action that opens the Edit Overview sheet, described in its own
 section below. With the default list every section renders its own copy for an empty ledger, except
-an available Insights card with no rows, which renders nothing. A section whose read has not settled
+an available Insights card with no rows and a Needs attention card with no items, which render nothing. A section whose read has not settled
 renders a `LoadingSkeleton`. The screen reads through `AnalysisQueries`, except that the Account balances rows are mapped from the
 ledger state inside `OverviewNotifier`; widgets compute no
 totals.
@@ -172,6 +174,15 @@ changes, the save state changes, the day changes or the plan dismissals change.
 - `app/lib/ui/overview/overview_pace_mapping.dart` and `overview_pace_section.dart` - the pure mapping
   (`OverviewPaceHistoryNeeded`, `OverviewPaceAvailable`, `OverviewPaceChart`) and `PaceVsUsualTray`,
   whose `PaceLineChart` is an `fl_chart` line chart.
+- `app/lib/ui/overview/overview_attention_mapping.dart` and `overview_attention_section.dart` - the pure
+  mapping from `LedgerState.attentionItems()` to `OverviewAttention` (a count label and at most
+  `overviewAttentionRowLimit` rows of `OverviewEntryRow`, oldest first, each captioned with its day and
+  the fix label "Choose category"), null when nothing needs attention, and `AttentionTray`, whose rows
+  open Edit entry through `OverviewViewModel.openEntry`.
+- `app/lib/boot/overview_preferences.dart` and `app/lib/ui/overview/overview_preference_types.dart` -
+  the seams that keep the Overview UI from importing `settings/`: `chosenAccountIDsProvider`,
+  `savingsPocketIDProvider` and `OverviewPreferences` (the two writes) for the view model, and a
+  re-export of `DisplayPreferences` and `OverviewWidgetKind` for the slot mapping.
 - `app/lib/ui/overview/overview_subscriptions_mapping.dart` and `overview_subscriptions_section.dart` -
   the pure mapping (`OverviewSubscriptionsEmpty`, `OverviewSubscriptionsAvailable`, whose rows reuse
   `OverviewUpcomingRow`) and `SubscriptionsTray`.
@@ -311,7 +322,7 @@ The draft rules:
 - `canApply` is true while at least one kind is shown. A saved list without a card kind would
   render as the defaults, so Done is disabled instead of saving it. The last shown card may still be
   dragged into Hidden.
-- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the fourteen-kind
+- Restore default sets `kinds` to `DisplayPreferences.defaults.overviewWidgets`, the fifteen-kind
   default, with no confirmation. It replaces the whole list, so stored kinds without a card are
   dropped.
 
@@ -384,8 +395,8 @@ exception to the gate is `insightsSettledEmpty`, described under Gotchas and inv
 synchronously from `ledger.state` and the chosen IDs through the mapping in
 `overview_account_balances_mapping.dart`, as it does for Recent entries, so the section is ready at once
 with no skeleton, no failed state and no Retry. `build` also watches
-`displayPreferencesProvider.select((preferences) => preferences.accountBalanceIDs)`. The projection is a
-`ChosenSourceIDs` value with value equality, so `OverviewNotifier` rebuilds when the chosen set changes,
+`chosenAccountIDsProvider` (`boot/overview_preferences.dart`), which selects
+`accountBalanceIDs` from `displayPreferencesProvider`. The projection has value equality, so `OverviewNotifier` rebuilds when the chosen set changes,
 on every ledger change and on a day change, and does not rebuild when `replace` changes any other
 display preference, such as `overviewWidgets`, while the chosen IDs stay equal.
 `OverviewNotifier.build` also calls `AnalysisQueries.readCategoryBreakdown` with `period` the month
@@ -708,7 +719,7 @@ an existing session (`new_entry_presenter.dart`).
   The same holds for Budget watch: an install that saved a display setting before it joined the default
   list never shows it until the user adds it in Edit Overview.
 - A stored `overviewWidgets` list never gains `accountBalances`. Only the defaults carry it, right after
-  `comingUp`, so a saved list shows the card after the user adds it in Edit Overview. The fourteen-kind
+  `comingUp`, so a saved list shows the card after the user adds it in Edit Overview. The fifteen-kind
   default list also drives Restore default.
 - A stored `overviewWidgets` list never gains `savingsPocket` either. Only the defaults carry it, right
   after `spendingOverTime`, so a saved list shows the card after the user adds it in Edit Overview, where
@@ -769,8 +780,8 @@ an existing session (`new_entry_presenter.dart`).
   least one card kind is returned unchanged
   (`app/test/ui/overview/overview_slots_test.dart`). The grid's use of the function has no widget
   test.
-- `overviewCardKinds` lists the fifteen kinds with a card in declaration order, and the defaults are
-  the fourteen-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
+- `overviewCardKinds` lists the sixteen kinds with a card in declaration order, and the defaults are
+  the fifteen-kind list without `topCategories` (`app/test/ui/overview/overview_slots_test.dart`). `topCategories` has a titled
   card listed right after `recentEntries` (same file). `spendingOverTime` has a titled card and builds a
   widget while pending, after a failure, when empty and with months (same file, group 'overviewCardFor
   spendingOverTime'), and it sits at index 8 of the defaults, followed by `savingsPocket` at index 9 and `weekSoFar` at index 10 (same file). `savingsPocket` has a titled card that builds a widget for the Choose state and the chosen state, and comes right after `spendingOverTime` in `overviewCardKinds` (same file). `overviewSlotFor` returns
@@ -838,7 +849,7 @@ an existing session (`new_entry_presenter.dart`).
   moving it past the Hidden header, shows a card at its drop position, keeps kinds without a card at
   their exact index when shown cards are reordered (and in their relative order when a card is
   hidden or shown), reports `canApply` false when nothing is shown, restores the
-  fourteen-kind default and applies itself to the other display preferences unchanged
+  fifteen-kind default and applies itself to the other display preferences unchanged
   (`app/test/ui/overview/overview_edit_draft_test.dart`, groups 'shown and hidden', 'move within
   shown', 'move shown to hidden', 'move hidden to shown', 'moves that change nothing',
   'restoreDefault and applyTo'). An injected fifth card kind appears in `hidden` ('an injected fifth

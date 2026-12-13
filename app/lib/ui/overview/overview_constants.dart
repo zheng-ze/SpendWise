@@ -280,3 +280,17 @@ const overviewSubscriptionsAddPlanLabel = 'Add a plan';
 const overviewSubscriptionsTotalLabel = 'Monthly total';
 
 const overviewSubscriptionsNextLabel = 'Next two charges';
+
+// MARK: - Needs attention
+
+const overviewAttentionTitle = 'Needs attention';
+
+const overviewAttentionSubtitle = 'What needs your action?';
+
+const overviewAttentionOneItem = '1 item';
+
+const overviewAttentionItemsSuffix = ' items';
+
+const overviewAttentionChooseCategory = 'Choose category';
+
+const overviewAttentionRowLimit = 3;

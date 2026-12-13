@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
@@ -75,6 +76,7 @@ OverviewViewState _viewState({
   OverviewSpendingOverTime? spendingOverTime,
   bool spendingOverTimeFailed = false,
   OverviewSavingsPocket? savingsPocket,
+  OverviewAttention? attention,
 }) => OverviewViewState(
   day: _day,
   today: null,
@@ -91,10 +93,12 @@ OverviewViewState _viewState({
   spendingOverTimeFailed: spendingOverTimeFailed,
   accountBalances: const [],
   savingsPocket: savingsPocket,
+  attention: attention,
 );
 
 void main() {
   const defaultKinds = [
+    OverviewWidgetKind.needsAttention,
     OverviewWidgetKind.today,
     OverviewWidgetKind.thisMonth,
     OverviewWidgetKind.recentEntries,
@@ -126,6 +130,7 @@ void main() {
     OverviewWidgetKind.safeToSpend,
     OverviewWidgetKind.paceVsUsual,
     OverviewWidgetKind.subscriptions,
+    OverviewWidgetKind.needsAttention,
   ];
 
   test('overviewCardKinds lists the card kinds in declaration order', () {
@@ -316,20 +321,27 @@ void main() {
       );
     });
 
-    test('the defaults are the fourteen card kinds', () {
+    test('the defaults are the fifteen card kinds', () {
       expect(DisplayPreferences.defaults.overviewWidgets, defaultKinds);
     });
 
     test(
-      'savingsPocket is at index 9 of the defaults, between spendingOverTime '
+      'savingsPocket is at index 10 of the defaults, between spendingOverTime '
       'and weekSoFar',
       () {
         final kinds = DisplayPreferences.defaults.overviewWidgets;
-        expect(kinds[8], OverviewWidgetKind.spendingOverTime);
-        expect(kinds[9], OverviewWidgetKind.savingsPocket);
-        expect(kinds[10], OverviewWidgetKind.weekSoFar);
+        expect(kinds[9], OverviewWidgetKind.spendingOverTime);
+        expect(kinds[10], OverviewWidgetKind.savingsPocket);
+        expect(kinds[11], OverviewWidgetKind.weekSoFar);
       },
     );
+
+    test('needsAttention is first in the defaults', () {
+      expect(
+        DisplayPreferences.defaults.overviewWidgets.first,
+        OverviewWidgetKind.needsAttention,
+      );
+    });
 
     test('subscriptions is last in the defaults, after paceVsUsual', () {
       final defaults = DisplayPreferences.defaults.overviewWidgets;
@@ -480,6 +492,34 @@ void main() {
       final slot = overviewSlotFor(
         OverviewWidgetKind.weekSoFar,
         viewState: _viewState(),
+        viewModel: viewModel,
+      );
+      expect(slot, isNotNull);
+    });
+  });
+  group('needsAttention', () {
+    final viewModel = _FakeOverviewViewModel();
+
+    test('carries its title and subtitle', () {
+      final card = overviewCardFor(OverviewWidgetKind.needsAttention)!;
+      expect(card.title, overviewAttentionTitle);
+      expect(card.subtitle, overviewAttentionSubtitle);
+    });
+
+    test('is null when nothing needs attention', () {
+      final slot = overviewSlotFor(
+        OverviewWidgetKind.needsAttention,
+        viewState: _viewState(),
+        viewModel: viewModel,
+      );
+      expect(slot, isNull);
+    });
+
+    test('is present when an item needs attention', () {
+      final attention = OverviewAttention(countLabel: '1 item', rows: const []);
+      final slot = overviewSlotFor(
+        OverviewWidgetKind.needsAttention,
+        viewState: _viewState(attention: attention),
         viewModel: viewModel,
       );
       expect(slot, isNotNull);

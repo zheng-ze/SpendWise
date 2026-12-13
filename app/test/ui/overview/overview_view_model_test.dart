@@ -5,22 +5,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
+import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
-import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
-import 'overview_fixture.dart';
-
 import '../../ledger/analysis_test_support.dart';
+import 'overview_fixture.dart';
 
 Future<ProviderContainer> _keptContainer(Ledger ledger) async {
   final container = overviewContainer(ledger);
@@ -790,6 +790,47 @@ void main() {
       expect(after.step, isNotNull);
       expect(before.subscriptions, isNotNull);
       expect(after.subscriptions, before.subscriptions);
+    });
+  });
+
+  group('Needs attention', () {
+    test('a ledger with every entry categorized gives no attention', () async {
+      final state = emptyState();
+      state.addEntry(
+        entry(1, '-10.00', DateTime.utc(2026, 10, 2), categoryID: groceriesID),
+      );
+      final container = await _keptContainer(Ledger(state: state));
+
+      expect(_viewState(container).attention, isNull);
+    });
+
+    test('an uncategorized entry gives the mapped attention', () async {
+      final state = emptyState();
+      state.addEntry(
+        entry(1, '-10.00', DateTime.utc(2026, 10, 2), name: 'NTUC FP 0210'),
+      );
+      final ledger = Ledger(state: state);
+      final container = await _keptContainer(ledger);
+
+      final attention = _viewState(container).attention!;
+
+      expect(attention.countLabel, overviewAttentionOneItem);
+      expect(attention.rows.single.entryId, entryID(1));
+    });
+
+    test('categorizing the entry clears the attention', () async {
+      final state = emptyState();
+      final uncategorized = entry(1, '-10.00', DateTime.utc(2026, 10, 2));
+      state.addEntry(uncategorized);
+      final ledger = Ledger(state: state);
+      final container = await _keptContainer(ledger);
+
+      ledger.updateEntry(
+        entry(1, '-10.00', DateTime.utc(2026, 10, 2), categoryID: groceriesID),
+      );
+      await settleAnalysis(container, ledger);
+
+      expect(_viewState(container).attention, isNull);
     });
   });
 
