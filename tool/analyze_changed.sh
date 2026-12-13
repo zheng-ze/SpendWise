@@ -30,7 +30,18 @@ failed=0
 
 for package in "${packages[@]}"; do
   echo "analyze: $package"
-  output="$(cd "$package" && dart analyze --format=machine 2>&1 || true)"
+  if output="$(cd "$package" && dart analyze --format=machine 2>&1)"; then
+    analyze_status=0
+  else
+    analyze_status=$?
+  fi
+  # dart analyze exits 1 to 3 when it reports diagnostics; any other status means it did not run.
+  if [[ "$analyze_status" -gt 3 ]]; then
+    echo "dart analyze failed to run in $package (exit $analyze_status):" >&2
+    printf '%s\n' "$output" >&2
+    failed=1
+    continue
+  fi
   violations="$(printf '%s\n' "$output" | awk -F'|' -v list="$changed_list" '
     BEGIN { while ((getline line < list) > 0) changed[line] = 1 }
     NF >= 8 && ($1 != "INFO" || ($4 in changed)) { print $4 ":" $5 ": " $3 " - " $8 }
