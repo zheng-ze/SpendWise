@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
@@ -12,43 +13,47 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 // MARK: - Tray
 
 class ThisMonthTray extends StatelessWidget {
-  const ThisMonthTray({
-    super.key,
-    required this.month,
-    required this.failed,
-    required this.onRetry,
-  });
+  const ThisMonthTray({super.key, required this.month, required this.onRetry});
 
-  final OverviewThisMonth? month;
-  final bool failed;
+  final SectionState<OverviewThisMonth> month;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final month = this.month;
-    final figures = month?.figures;
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (month) {
+      SectionFailed() => OverviewLoadError(
         message: overviewThisMonthErrorTitle,
         onRetry: onRetry,
-      );
-    } else if (month == null) {
-      content = const LoadingSkeleton();
-    } else if (figures == null) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const OverviewEmptyCopy(overviewThisMonthEmpty),
-          ThisMonthCaption(month.caption),
-        ],
-      );
-    } else {
-      content = ThisMonthFigures(caption: month.caption, figures: figures);
-    }
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => ThisMonthBody(month: value),
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewThisMonthTitle, child: content),
+    );
+  }
+}
+
+// MARK: - Body
+
+class ThisMonthBody extends StatelessWidget {
+  const ThisMonthBody({super.key, required this.month});
+
+  final OverviewThisMonth month;
+
+  @override
+  Widget build(BuildContext context) {
+    final figures = month.figures;
+    if (figures != null) {
+      return ThisMonthFigures(caption: month.caption, figures: figures);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const OverviewEmptyCopy(overviewThisMonthEmpty),
+        ThisMonthCaption(month.caption),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
@@ -17,31 +18,25 @@ class PaceVsUsualTray extends StatelessWidget {
   const PaceVsUsualTray({
     super.key,
     required this.pace,
-    required this.failed,
     required this.viewModel,
   });
 
-  final OverviewPaceVsUsual? pace;
-  final bool failed;
+  final SectionState<OverviewPaceVsUsual> pace;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final current = pace;
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (pace) {
+      SectionFailed() => OverviewLoadError(
         message: overviewPaceErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (current == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = switch (current) {
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => switch (value) {
         OverviewPaceHistoryNeeded() => const _PaceHistoryNeeded(),
-        OverviewPaceAvailable() => PaceVsUsualContent(pace: current),
-      };
-    }
+        OverviewPaceAvailable() => PaceVsUsualContent(pace: value),
+      },
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewPaceTitle, child: content),

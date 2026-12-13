@@ -46,8 +46,7 @@ void addSampleBudgets(Ledger ledger) {
 }
 
 Future<AnalysisQueries> queriesFor(Ledger ledger) async {
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
@@ -55,9 +54,9 @@ Future<AnalysisQueries> queriesFor(Ledger ledger) async {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
-  await cache.refresh(ledger.state);
+  await cache.refresh(ledger.state, sourceRevision: ledger.revision);
   return queries;
 }
 

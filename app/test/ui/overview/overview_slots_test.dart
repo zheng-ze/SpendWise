@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -66,6 +67,11 @@ class _FakeOverviewViewModel implements OverviewViewModel {
 
 final _day = DateTime.utc(2026, 5, 20);
 
+SectionState<T> _section<T>(T? value, {bool failed = false}) {
+  if (failed) return const SectionFailed();
+  return value == null ? const SectionLoading() : SectionReady(value);
+}
+
 OverviewViewState _viewState({
   OverviewInsights? insights,
   OverviewWeekSoFar? weekSoFar,
@@ -79,18 +85,16 @@ OverviewViewState _viewState({
   OverviewAttention? attention,
 }) => OverviewViewState(
   day: _day,
-  today: null,
+  today: const SectionLoading(),
   recent: null,
   upcoming: null,
-  thisMonth: null,
-  insights: insights,
-  weekSoFar: weekSoFar,
-  insightsFailed: insightsFailed,
+  thisMonth: const SectionLoading(),
+  insights: _section(insights, failed: insightsFailed),
+  weekSoFar: _section(weekSoFar),
   insightsSettledEmpty: insightsSettledEmpty,
   cardStatements: cardStatements,
-  topCategories: topCategories,
-  spendingOverTime: spendingOverTime,
-  spendingOverTimeFailed: spendingOverTimeFailed,
+  topCategories: _section(topCategories),
+  spendingOverTime: _section(spendingOverTime, failed: spendingOverTimeFailed),
   accountBalances: const [],
   savingsPocket: savingsPocket,
   attention: attention,

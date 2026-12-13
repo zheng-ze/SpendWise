@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/settings/display_preferences_providers.dart';
 
 // MARK: - Reads
 final chosenAccountIDsProvider = Provider<Set<String>>(

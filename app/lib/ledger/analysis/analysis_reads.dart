@@ -30,7 +30,8 @@ import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 
-abstract interface class AnalysisReads {
+/// Entries and period totals behind History, Overview and Money lists.
+abstract interface class HistoryReads {
   AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
     required DateRange window,
     Set<String>? sourceIDs,
@@ -48,11 +49,6 @@ abstract interface class AnalysisReads {
     Set<String>? sourceIDs,
   });
 
-  AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
-    DateRange? window,
-    Set<String>? sourceIDs,
-  });
-
   AnalysisQueryResult<List<SearchMonth>> readSearch({
     required String query,
     DateRange? window,
@@ -62,6 +58,26 @@ abstract interface class AnalysisReads {
 
   AnalysisQueryResult<List<CalendarDay>> readCalendarDays({
     required DateRange window,
+    Set<String>? sourceIDs,
+  });
+
+  AnalysisQueryResult<TodaySummary> readToday();
+
+  AnalysisQueryResult<PeriodSummary> readPeriod({
+    required DateRange window,
+    Set<String>? sourceIDs,
+  });
+
+  AnalysisQueryResult<List<WeekTotal>> readWeeks({
+    required DateRange window,
+    Set<String>? sourceIDs,
+  });
+}
+
+/// Forward-looking money: upcoming items, cards, safe to spend, plans and net worth.
+abstract interface class OutlookReads {
+  AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
+    DateRange? window,
     Set<String>? sourceIDs,
   });
 
@@ -78,7 +94,10 @@ abstract interface class AnalysisReads {
   AnalysisQueryResult<NetWorthSeries> readNetWorthSeries();
 
   AnalysisQueryResult<Subscriptions> readSubscriptions();
+}
 
+/// Spreads, breakdowns and category detail behind Trends.
+abstract interface class TrendsReads {
   AnalysisQueryResult<DateTime?> readFirstRecordMonth();
 
   AnalysisQueryResult<PeriodCompletenessResult> readMonthCompleteness({
@@ -87,18 +106,6 @@ abstract interface class AnalysisReads {
 
   AnalysisQueryResult<PeriodCompletenessResult> readWeekCompleteness({
     required DateTime containingDay,
-  });
-
-  AnalysisQueryResult<TodaySummary> readToday();
-
-  AnalysisQueryResult<PeriodSummary> readPeriod({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  });
-
-  AnalysisQueryResult<List<WeekTotal>> readWeeks({
-    required DateRange window,
-    Set<String>? sourceIDs,
   });
 
   AnalysisQueryResult<MonthSpread> readMonthSpread({
@@ -167,14 +174,20 @@ abstract interface class AnalysisReads {
     required CategoryKind kind,
   });
 
-  AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights();
-
   AnalysisQueryResult<MatchedDayInsights> readCategoryMovers();
+}
+
+/// Short comparisons against the usual pattern.
+abstract interface class InsightReads {
+  AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights();
 
   AnalysisQueryResult<WeekSoFar> readWeekSoFar();
 
   AnalysisQueryResult<MonthPace> readMonthPace();
+}
 
+/// Budget overview, forecasts and detail.
+abstract interface class BudgetReads {
   AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month});
 
   AnalysisQueryResult<BudgetForecasts> readBudgetForecasts();
@@ -184,6 +197,14 @@ abstract interface class AnalysisReads {
     required DateTime displayedYear,
     required DateTime selectedMonth,
   });
+}
 
+abstract interface class AnalysisReads
+    implements
+        HistoryReads,
+        OutlookReads,
+        TrendsReads,
+        InsightReads,
+        BudgetReads {
   Future<void> retry();
 }

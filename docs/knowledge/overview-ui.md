@@ -77,11 +77,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   (`AsyncNotifier` with `LedgerBackedNotifier`, `overviewViewModelProvider`), `OverviewViewState`,
   and the row types `OverviewEntryRow` and `OverviewUpcomingRow`, and the This month types
   `OverviewThisMonth` (caption and optional figures) and `OverviewMonthFigures` (signed value strings
-  and `netKind`). `OverviewViewState.budgetWatch` holds the Budget watch rows (`BudgetListCard`),
-  `budgetWatchHeadline` holds the optional headline above them and `budgetWatchFailed` flags a failed
-  read of either the budgets or their forecasts. It also carries `insights` (`OverviewInsights?`),
-  `insightsFailed`, `insightsSettledEmpty`, `weekSoFar` (`OverviewWeekSoFar?`) and `weekSoFarFailed`. It
-  also carries `topCategories` (`OverviewTopCategories?`) and `topCategoriesFailed`. It also carries `spendingOverTime` (`OverviewSpendingOverTime?`) and `spendingOverTimeFailed`. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
+  and `netKind`). The read-backed sections `today`, `thisMonth`, `budgetWatch`, `insights`, `weekSoFar`, `paceVsUsual`, `topCategories` and `spendingOverTime` are each a `SectionState<T>` (`app/lib/ui/common/base/section_state.dart`): `SectionLoading` renders the skeleton, `SectionReady(value)` the content and `SectionFailed` the failed copy with Retry. `sectionStateOf` builds one from an `AnalysisQueryResult`: a failed read gives `SectionFailed`, a value current for the Ledger revision gives `SectionReady`, anything else gives `SectionLoading`. `budgetWatch` holds an `OverviewBudgetWatch` (the rows and the optional headline above them) and fails when either the budgets or their forecasts read fails. `insightsSettledEmpty` stays a separate flag. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
   and null renders the skeleton. `accountBalances` (`List<OverviewBalanceRow>`, never null) holds the
   Account balances rows. `savingsPocket` (`OverviewSavingsPocket?`, null means the Choose state) holds the
   Savings pocket card. The view state carries an
@@ -97,8 +93,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   of the plans blocked at that moment. `requestPlans` emits `OverviewPlansRequested` (shared with the
   notice), `requestAddPlan` emits `OverviewAddPlanRequested`. Safe to spend has no picker request and no
   setter, because the spendable set is derived. The view
-  state also carries `safeToSpend` (`OverviewSafeToSpend?`), `paceVsUsual` (`OverviewPaceVsUsual?`),
-  `paceVsUsualFailed` and `subscriptions` (`OverviewSubscriptions?`).
+  state also carries `safeToSpend` (`OverviewSafeToSpend?`), and `subscriptions` (`OverviewSubscriptions?`).
 - `app/lib/ui/overview/overview_notice_slot.dart` - `OverviewNoticeSlot`, a `ConsumerWidget` that watches
   `overviewNoticesProvider`, renders one `NoticeCard` per notice keyed by its `OverviewNoticeKind`, and
   sends each card's action to `OverviewViewModel.runNoticeAction`.
@@ -389,7 +384,7 @@ comes from `todayProvider`, so a day rollover into a new month reads the new mon
 until its read is current for the Ledger revision. A failed `readMatchedDayInsights()` renders
 'Couldn't load your insights' and a filled Retry in the Insights tray, and a failed `readWeekSoFar()`
 renders 'Couldn't load this week's spending' and a filled Retry in the Week so far tray; both flags
-(`insightsFailed`, `weekSoFarFailed`) clear through the same `OverviewNotifier.retryReads`. The one
+(a `SectionFailed` `insights`, a `SectionFailed` `weekSoFar`) clear through the same `OverviewNotifier.retryReads`. The one
 exception to the gate is `insightsSettledEmpty`, described under Gotchas and invariants. `readPayableCards()` is a ledger-only read, so it is ready at once and has no failed state and no Retry. Its memo key holds today and the Ledger revision, so a day rollover recomputes the days to the cut. `OverviewNotifier.build` maps its value into `cardStatements`, and a null value renders the Card statement skeleton, as Recent entries and Coming up do. Each row's figures equal `readCardStatement(accountID:)` for that card.
 `accountBalances` has no `AnalysisQueries` read. `OverviewNotifier.build` builds its rows
 synchronously from `ledger.state` and the chosen IDs through the mapping in
@@ -403,14 +398,14 @@ display preference, such as `overviewWidgets`, while the chosen IDs stay equal.
 start of today, `mode` `AnalysisPeriodMode.month`, `kind` `CategoryKind.expense` and `level`
 `BreakdownLevel.categories`. `topCategories` follows the same current-revision gate as `today`: it is
 null, which renders a skeleton, until the read is current for the Ledger revision. A failed read sets
-`topCategoriesFailed`, and the tray renders 'Couldn't load your top categories' and a filled Retry
+a `SectionFailed` `topCategories`, and the tray renders 'Couldn't load your top categories' and a filled Retry
 that calls `OverviewNotifier.retryReads`, the same path as the other Retry buttons. The month comes
 from `todayProvider`, so the card never follows the month chosen on another screen.
 `OverviewNotifier.build` also calls `AnalysisQueries.readMonthSpread` with `endMonth` the month start of
 today and `kind` `CategoryKind.expense`. The read always holds twelve months ending in that month
 (`app/lib/ledger/analysis/summaries/month_spread.dart`). `spendingOverTime` follows the same
 current-revision gate as `today`: it is null, which renders a skeleton, until the read is current for the
-Ledger revision. A failed read sets `spendingOverTimeFailed`, and the tray renders 'Couldn't load your
+Ledger revision. A failed read sets a `SectionFailed` `spendingOverTime`, and the tray renders 'Couldn't load your
 monthly totals' and a filled Retry that calls `OverviewNotifier.retryReads`. The 'Open Trends' link calls
 `OverviewViewModel.requestTrends`, the same path as the Top categories link.
 The 'Open Trends' link calls `OverviewViewModel.requestTrends`, which emits `OverviewTrendsRequested`.
@@ -464,7 +459,7 @@ for the automatic spendable set and returns `OverviewSafeToSpendNoAccount` when 
 otherwise it calls the parameterless, ledger-only `AnalysisQueries.readSafeToSpend()`; a null
 value renders a skeleton and there is no failed state. The card reads no display preference, so no
 preference change rebuilds it. Pace vs usual calls `readMonthPace()` and follows the current-revision gate
-of `today`: null renders a skeleton, and a failed read sets `paceVsUsualFailed` with a Retry that
+of `today`: null renders a skeleton, and a failed read sets a `SectionFailed` `paceVsUsual` with a Retry that
 calls `retryReads`. Subscriptions calls the ledger-only `readSubscriptions()`, which has no failed
 state; null renders a skeleton.
 'View Coming up' (Safe to spend) calls `requestPlans`, which emits `OverviewPlansRequested`, the same
@@ -921,7 +916,7 @@ an existing session (`new_entry_presenter.dart`).
   their amounts and bar ratios, keeps the caption with no rows for an income-only month and an empty
   month, stays null while the analysis computes, and reads the month of today when the Budgets month
   changes (`app/test/ui/overview/overview_content_test.dart`, group 'Top categories'). A failed
-  breakdown read sets `topCategoriesFailed`, and Retry recomputes it
+  breakdown read sets a `SectionFailed` `topCategories`, and Retry recomputes it
   (`app/test/ui/overview/overview_view_model_test.dart`: 'a failed breakdown read is flagged and Retry
   recomputes'). `requestTrends` emits `OverviewTrendsRequested`, and `clearStep` clears it (same file).
   The zero-net-month empty copy follows from the read's positive-amount filter and has no Overview

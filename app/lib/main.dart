@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 import 'package:spendwise/ui/shell/boot_chrome.dart';
 import 'package:spendwise/ui/shell/shell_binding.dart';
@@ -39,7 +38,7 @@ Future<DisplayPreferences> loadInitialDisplayPreferences([
   try {
     final prefs = await (read ?? SharedPreferences.getInstance)();
     return DisplayPreferencesStore(prefs).load();
-  } catch (error, stackTrace) {
+  } on Object catch (error, stackTrace) {
     debugPrint('Display preferences preload failed: $error\n$stackTrace');
     return DisplayPreferences.defaults;
   }

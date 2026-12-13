@@ -84,7 +84,7 @@ void main() {
     expect(container.read(ledgerSessionProvider), isNotNull);
   });
 
-  test('cacheSubscribesToItsLedgerBusBeforeConstructionReturns', () async {
+  test('sessionPairsTheReadyLedgerWithItsCache', () async {
     final container = _containerFor(
       InMemoryLedgerStore(hasSeeded: true),
       syncComputeRunner,
@@ -92,13 +92,8 @@ void main() {
     final ready = await readyPhase(container);
 
     final session = _readySession(container);
-    final cache = session.analysisCache;
 
     expect(session.ledger, same(ready.ledger));
-
-    ready.ledger.commands.addAccount(testAccount());
-
-    expect(cache.revision, 1);
   });
 
   test('sameLedgerIdentityKeepsTheSameCacheInstance', () async {
@@ -125,7 +120,12 @@ void main() {
     final oldCache = _readySession(container).analysisCache;
     var newNotifications = 0;
 
-    unawaited(oldCache.refresh(firstReady.ledger.state));
+    unawaited(
+      oldCache.refresh(
+        firstReady.ledger.state,
+        sourceRevision: firstReady.ledger.revision,
+      ),
+    );
     expect(runner.pending, hasLength(1));
 
     await boot.retry();

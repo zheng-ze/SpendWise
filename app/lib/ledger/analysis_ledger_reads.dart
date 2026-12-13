@@ -1,8 +1,20 @@
-part of 'analysis_queries.dart';
+import 'package:domain/domain.dart';
+import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/search.dart';
+import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
+import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
+import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
+import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
+import 'package:spendwise/ledger/analysis/summaries/register.dart';
+import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
+import 'package:spendwise/ledger/analysis_queries_base.dart';
+import 'package:spendwise/ledger/query_memo.dart';
 
 // MARK: - Register
 
-mixin _AnalysisLedgerReads on AnalysisQueriesBase {
+mixin AnalysisLedgerReads on AnalysisQueriesBase {
   AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
     required DateRange window,
     Set<String>? sourceIDs,
@@ -13,11 +25,11 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final identity =
         'register|${start.toIso8601String()}|${end.toIso8601String()}|'
         '${scopeIdentity(sourceIDs)}|${kind?.name ?? 'any'}';
-    return _readLedgerOnly<List<RegisterDay>>(
+    return readLedgerOnly<List<RegisterDay>>(
       identity,
-      '$identity|${_ledger.revision}',
+      '$identity|${ledger.revision}',
       () => registerDays(
-        ledger: _ledger.state,
+        ledger: ledger.state,
         window: window,
         sourceIDs: sourceIDs,
         kind: kind,
@@ -32,10 +44,10 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final end = startOfDayUtc(window.end);
     final identity =
         'biggest-entries|${start.toIso8601String()}|${end.toIso8601String()}';
-    return _readLedgerOnly<List<BiggestEntry>>(
+    return readLedgerOnly<List<BiggestEntry>>(
       identity,
-      '$identity|${_ledger.revision}',
-      () => biggestEntries(ledger: _ledger.state, window: window),
+      '$identity|${ledger.revision}',
+      () => biggestEntries(ledger: ledger.state, window: window),
     );
   }
 
@@ -44,10 +56,10 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final end = startOfDayUtc(window.end);
     final identity =
         'by-account|${start.toIso8601String()}|${end.toIso8601String()}';
-    return _readLedgerOnly<ByAccount>(
+    return readLedgerOnly<ByAccount>(
       identity,
-      '$identity|${_ledger.revision}',
-      () => byAccount(ledger: _ledger.state, window: window),
+      '$identity|${ledger.revision}',
+      () => byAccount(ledger: ledger.state, window: window),
     );
   }
 
@@ -56,12 +68,12 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     Set<String>? sourceIDs,
   }) {
     final identity = 'recent|$limit|${scopeIdentity(sourceIDs)}';
-    return _readLedgerOnly<List<EntryRecord>>(
+    return readLedgerOnly<List<EntryRecord>>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
       () => recentEntries(
-        ledger: _ledger.state,
-        today: _today,
+        ledger: ledger.state,
+        today: today,
         limit: limit,
         sourceIDs: sourceIDs,
       ),
@@ -73,18 +85,18 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     Set<String>? sourceIDs,
   }) {
     final resolved =
-        window ?? DateRange(_today, _today.add(const Duration(days: 42)));
+        window ?? DateRange(today, today.add(const Duration(days: 42)));
     final start = startOfDayUtc(resolved.start);
     final end = startOfDayUtc(resolved.end);
     final identity =
         'upcoming|${start.toIso8601String()}|${end.toIso8601String()}|'
         '${scopeIdentity(sourceIDs)}';
-    return _readLedgerOnly<List<UpcomingItem>>(
+    return readLedgerOnly<List<UpcomingItem>>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
       () => upcomingItems(
-        ledger: _ledger.state,
-        today: _today,
+        ledger: ledger.state,
+        today: today,
         window: resolved,
         sourceIDs: sourceIDs,
       ),
@@ -107,11 +119,11 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final identity =
         'search|$needle|$range|${scopeIdentity(sourceIDs)}|'
         '${kind?.name ?? 'any'}';
-    return _readLedgerOnly<List<SearchMonth>>(
+    return readLedgerOnly<List<SearchMonth>>(
       identity,
-      '$identity|${_ledger.revision}',
+      '$identity|${ledger.revision}',
       () => searchEntries(
-        ledger: _ledger.state,
+        ledger: ledger.state,
         query: query,
         window: window,
         sourceIDs: sourceIDs,
@@ -131,12 +143,12 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final identity =
         'calendar|${start.toIso8601String()}|${end.toIso8601String()}|'
         '${scopeIdentity(sourceIDs)}';
-    return _readLedgerOnly<List<CalendarDay>>(
+    return readLedgerOnly<List<CalendarDay>>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
       () => calendarDays(
-        ledger: _ledger.state,
-        today: _today,
+        ledger: ledger.state,
+        today: today,
         window: window,
         sourceIDs: sourceIDs,
       ),
@@ -150,64 +162,64 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
   }) {
     final id = normalizedID(accountID);
     final identity = 'card|$id';
-    return _readLedgerOnly<CardStatement?>(
+    return readLedgerOnly<CardStatement?>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => cardStatement(ledger: _ledger.state, accountID: id, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => cardStatement(ledger: ledger.state, accountID: id, today: today),
     );
   }
 
   AnalysisQueryResult<List<PayableCard>> readPayableCards() {
     const identity = 'payable-cards';
-    return _readLedgerOnly<List<PayableCard>>(
+    return readLedgerOnly<List<PayableCard>>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => payableCards(ledger: _ledger.state, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => payableCards(ledger: ledger.state, today: today),
     );
   }
 
   AnalysisQueryResult<SafeToSpend> readSafeToSpend() {
     const identity = 'safe-to-spend';
-    return _readLedgerOnly<SafeToSpend>(
+    return readLedgerOnly<SafeToSpend>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => safeToSpend(ledger: _ledger.state, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => safeToSpend(ledger: ledger.state, today: today),
     );
   }
 
   AnalysisQueryResult<PlansCashFlow> readPlansCashFlow() {
     const identity = 'plans-cash-flow';
-    return _readLedgerOnly<PlansCashFlow>(
+    return readLedgerOnly<PlansCashFlow>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => plansCashFlow(ledger: _ledger.state, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => plansCashFlow(ledger: ledger.state, today: today),
     );
   }
 
   AnalysisQueryResult<NetWorthSeries> readNetWorthSeries() {
     const identity = 'net-worth-series';
-    return _readLedgerOnly<NetWorthSeries>(
+    return readLedgerOnly<NetWorthSeries>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => netWorthSeries(ledger: _ledger.state, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => netWorthSeries(ledger: ledger.state, today: today),
     );
   }
 
   AnalysisQueryResult<Subscriptions> readSubscriptions() {
     const identity = 'subscriptions';
-    return _readLedgerOnly<Subscriptions>(
+    return readLedgerOnly<Subscriptions>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => subscriptions(ledger: _ledger.state, today: _today),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => subscriptions(ledger: ledger.state, today: today),
     );
   }
 
   AnalysisQueryResult<DateTime?> readFirstRecordMonth() {
     const identity = 'first-record-month';
-    return _readLedgerOnly<DateTime?>(
+    return readLedgerOnly<DateTime?>(
       identity,
-      '$identity|${_ledger.revision}',
-      () => firstRecordMonth(_ledger.state),
+      '$identity|${ledger.revision}',
+      () => firstRecordMonth(ledger.state),
     );
   }
 
@@ -218,10 +230,10 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
   }) {
     final window = monthWindow(month);
     final identity = 'month-completeness|${window.start.toIso8601String()}';
-    return _readLedgerOnly<PeriodCompletenessResult>(
+    return readLedgerOnly<PeriodCompletenessResult>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => _completeness(window),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => completeness(window),
     );
   }
 
@@ -230,10 +242,10 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
   }) {
     final window = weekWindow(containingDay);
     final identity = 'week-completeness|${window.start.toIso8601String()}';
-    return _readLedgerOnly<PeriodCompletenessResult>(
+    return readLedgerOnly<PeriodCompletenessResult>(
       identity,
-      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
-      () => _completeness(window),
+      '$identity|${today.toIso8601String()}|${ledger.revision}',
+      () => completeness(window),
     );
   }
 }

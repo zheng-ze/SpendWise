@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
@@ -15,33 +16,27 @@ class InsightsTray extends StatelessWidget {
   const InsightsTray({
     super.key,
     required this.insights,
-    required this.failed,
     required this.viewModel,
   });
 
-  final OverviewInsights? insights;
-  final bool failed;
+  final SectionState<OverviewInsights> insights;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final insights = this.insights;
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (insights) {
+      SectionFailed() => OverviewLoadError(
         message: overviewInsightsErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (insights == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = switch (insights) {
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => switch (value) {
         OverviewInsightsHistoryNeeded() => const OverviewHistoryNeeded(
           body: overviewInsightsHistoryNeededBody,
         ),
         OverviewInsightsAvailable(:final rows) => InsightRows(rows: rows),
-      };
-    }
+      },
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewInsightsTitle, child: content),

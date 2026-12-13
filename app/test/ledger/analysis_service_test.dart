@@ -175,8 +175,7 @@ void _addCard(LedgerState state, {int? statementDay = 10}) {
   DateTime? today,
 }) {
   final ledger = Ledger(state: state);
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
@@ -184,7 +183,7 @@ void _addCard(LedgerState state, {int? statementDay = 10}) {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, cache: cache, queries: queries);
 }
@@ -1264,8 +1263,7 @@ void main() {
       ),
     );
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)
-      ..start(ledger.bus, sourceRevision: () => ledger.revision);
+    final cache = AnalysisCache(runner: runner.call);
     final queries = AnalysisQueries(
       ledger: ledger,
       cache: cache,
@@ -1273,7 +1271,7 @@ void main() {
     );
     addTearDown(() async {
       queries.dispose();
-      await cache.dispose();
+      cache.dispose();
     });
 
     runner.pending.last.complete(const []);
@@ -1340,8 +1338,7 @@ void main() {
     );
     final ledger = Ledger(state: state);
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)
-      ..start(ledger.bus, sourceRevision: () => ledger.revision);
+    final cache = AnalysisCache(runner: runner.call);
     final queries = AnalysisQueries(
       ledger: ledger,
       cache: cache,
@@ -1349,7 +1346,7 @@ void main() {
     );
     addTearDown(() async {
       queries.dispose();
-      await cache.dispose();
+      cache.dispose();
     });
     var notifications = 0;
     queries.addListener(() => notifications++);

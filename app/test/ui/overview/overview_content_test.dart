@@ -38,7 +38,10 @@ LedgerState _seedWithBudgets(Map<String, String> limits) {
 }
 
 Future<List<String>> _watchNames(LedgerState state) async {
-  final watch = (await _settled(Ledger(state: state))).budgetWatch!;
+  final watch = (await _settled(Ledger(state: state)))
+      .budgetWatch
+      .valueOrNull!
+      .cards;
   return [for (final card in watch) card.name];
 }
 
@@ -61,7 +64,7 @@ void main() {
     test('maps spent and the daily guide from the unscoped budget', () async {
       final viewState = await _settled(Ledger(state: defaultState()));
 
-      final today = viewState.today!;
+      final today = viewState.today.valueOrNull!;
       expect(today.spent, Decimal.parse('45.70'));
       expect(today.monthlyCap, Decimal.parse('1200'));
       expect(today.dailyGuide, Decimal.parse('39'));
@@ -72,7 +75,7 @@ void main() {
       final state = emptyState();
       state.addEntry(entry(1, '-5.00', fixtureToday, categoryID: groceriesID));
 
-      final today = (await _settled(Ledger(state: state))).today!;
+      final today = (await _settled(Ledger(state: state))).today.valueOrNull!;
 
       expect(today.monthlyCap, isNull);
       expect(today.dailyGuide, isNull);
@@ -90,11 +93,11 @@ void main() {
 
       final viewState = container.read(overviewViewModelProvider).requireValue;
 
-      expect(viewState.today, isNull);
-      expect(viewState.thisMonth, isNull);
-      expect(viewState.budgetWatch, isNull);
-      expect(viewState.insights, isNull);
-      expect(viewState.weekSoFar, isNull);
+      expect(viewState.today, isSectionLoading);
+      expect(viewState.thisMonth, isSectionLoading);
+      expect(viewState.budgetWatch, isSectionLoading);
+      expect(viewState.insights, isSectionLoading);
+      expect(viewState.weekSoFar, isSectionLoading);
       expect(viewState.recent, isNotEmpty);
       expect(viewState.upcoming, isNotEmpty);
     });
@@ -105,7 +108,10 @@ void main() {
       final state = _seedWithBudgets(_seedLimits);
       state.addBudget(null, Decimal.parse(_unscopedLimit));
 
-      final watch = (await _settled(Ledger(state: state))).budgetWatch!;
+      final watch = (await _settled(Ledger(state: state)))
+          .budgetWatch
+          .valueOrNull!
+          .cards;
 
       expect(
         [for (final card in watch) card.name],
@@ -140,7 +146,9 @@ void main() {
       final watch = container
           .read(overviewViewModelProvider)
           .requireValue
-          .budgetWatch!;
+          .budgetWatch
+          .valueOrNull!
+          .cards;
 
       expect(watch.first.amounts, 'S\$83.90 of S\$350.00');
     });
@@ -195,7 +203,7 @@ void main() {
 
       final viewState = _viewState(container);
 
-      expect(viewState.today, isNull);
+      expect(viewState.today, isSectionLoading);
       expect(viewState.cardStatements!.single.cardName, _owingCardName);
     });
 
@@ -211,7 +219,9 @@ void main() {
       final state = LedgerState();
       buildSeed(state, today: fixtureToday);
 
-      final top = (await _settled(Ledger(state: state))).topCategories!;
+      final top = (await _settled(Ledger(state: state)))
+          .topCategories
+          .valueOrNull!;
 
       expect(top.caption, _octoberCaption);
       expect(
@@ -233,7 +243,9 @@ void main() {
         final state = emptyState();
         state.addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
 
-        final top = (await _settled(Ledger(state: state))).topCategories!;
+        final top = (await _settled(Ledger(state: state)))
+            .topCategories
+            .valueOrNull!;
 
         expect(top.rows, isEmpty);
         expect(top.caption, _octoberCaption);
@@ -241,7 +253,9 @@ void main() {
     );
 
     test('a month with no entries has no rows but keeps the caption', () async {
-      final top = (await _settled(Ledger(state: emptyState()))).topCategories!;
+      final top = (await _settled(Ledger(state: emptyState())))
+          .topCategories
+          .valueOrNull!;
 
       expect(top.rows, isEmpty);
       expect(top.caption, _octoberCaption);
@@ -256,7 +270,7 @@ void main() {
       container.listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
-      expect(_viewState(container).topCategories, isNull);
+      expect(_viewState(container).topCategories, isSectionLoading);
     });
 
     test(
@@ -270,7 +284,7 @@ void main() {
             DateTime.utc(2026, 3);
         await settleAnalysis(container, ledger);
 
-        final top = _viewState(container).topCategories!;
+        final top = _viewState(container).topCategories.valueOrNull!;
 
         expect(top.caption, _octoberCaption);
         expect(top.rows, isNotEmpty);
@@ -283,7 +297,9 @@ void main() {
       final state = LedgerState();
       buildSeed(state, today: fixtureToday);
 
-      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+      final spending = (await _settled(Ledger(state: state)))
+          .spendingOverTime
+          .valueOrNull!;
 
       expect(spending.rangeTitle, _octoberRange);
       expect(spending.months, hasLength(_spendingMonthCount));
@@ -298,7 +314,9 @@ void main() {
         entry(1, '-25.00', DateTime.utc(2026, 9, 30), categoryID: groceriesID),
       );
 
-      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+      final spending = (await _settled(Ledger(state: state)))
+          .spendingOverTime
+          .valueOrNull!;
 
       expect(spending.months[_septemberSlot].semanticLabel, 'September 2026');
       expect(spending.months[_septemberSlot].value, 25.0);
@@ -307,7 +325,8 @@ void main() {
 
     test('a ledger with no entries is empty but keeps the range', () async {
       final spending = (await _settled(Ledger(state: emptyState())))
-          .spendingOverTime!;
+          .spendingOverTime
+          .valueOrNull!;
 
       expect(spending.isEmpty, isTrue);
       expect(spending.rangeTitle, _octoberRange);
@@ -317,7 +336,9 @@ void main() {
       final state = emptyState();
       state.addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
 
-      final spending = (await _settled(Ledger(state: state))).spendingOverTime!;
+      final spending = (await _settled(Ledger(state: state)))
+          .spendingOverTime
+          .valueOrNull!;
 
       expect(spending.isEmpty, isTrue);
       expect(spending.rangeTitle, _octoberRange);
@@ -332,7 +353,7 @@ void main() {
       container.listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
-      expect(_viewState(container).spendingOverTime, isNull);
+      expect(_viewState(container).spendingOverTime, isSectionLoading);
     });
 
     test(
@@ -346,7 +367,7 @@ void main() {
             DateTime.utc(2026, 3);
         await settleAnalysis(container, ledger);
 
-        final spending = _viewState(container).spendingOverTime!;
+        final spending = _viewState(container).spendingOverTime.valueOrNull!;
 
         expect(spending.rangeTitle, _octoberRange);
       },
@@ -377,8 +398,8 @@ void main() {
             .read(overviewViewModelProvider)
             .requireValue;
         expect(viewState.recent, hasLength(1));
-        expect(viewState.today, isNull);
-        expect(viewState.thisMonth, isNull);
+        expect(viewState.today, isSectionLoading);
+        expect(viewState.thisMonth, isSectionLoading);
       },
     );
   });
@@ -388,7 +409,9 @@ void main() {
       final state = LedgerState();
       buildSeed(state, today: fixtureToday);
 
-      final month = (await _settled(Ledger(state: state))).thisMonth!;
+      final month = (await _settled(Ledger(state: state)))
+          .thisMonth
+          .valueOrNull!;
 
       expect(month.caption, 'October');
       expect(month.figures!.spent, '-167.40');
@@ -415,7 +438,8 @@ void main() {
       );
 
       final figures = (await _settled(Ledger(state: state)))
-          .thisMonth!
+          .thisMonth
+          .valueOrNull!
           .figures!;
 
       expect(figures.spent, '-25.00');
@@ -424,7 +448,9 @@ void main() {
     });
 
     test('an empty month has a caption and no figures', () async {
-      final month = (await _settled(Ledger(state: emptyState()))).thisMonth!;
+      final month = (await _settled(Ledger(state: emptyState())))
+          .thisMonth
+          .valueOrNull!;
 
       expect(month.caption, 'October');
       expect(month.figures, isNull);
@@ -442,7 +468,8 @@ void main() {
       );
 
       final figures = (await _settled(Ledger(state: state)))
-          .thisMonth!
+          .thisMonth
+          .valueOrNull!
           .figures!;
 
       expect(figures.spent, '0.00');
@@ -508,7 +535,7 @@ void main() {
 
       final viewState = container.read(overviewViewModelProvider).requireValue;
       expect(viewState.recent!.first.title, 'Newest');
-      expect(viewState.today!.spent, Decimal.parse('46.70'));
+      expect(viewState.today.valueOrNull!.spent, Decimal.parse('46.70'));
     });
   });
 
@@ -570,8 +597,8 @@ void main() {
 
       expect(viewState.recent, isEmpty);
       expect(viewState.upcoming, isEmpty);
-      expect(viewState.today, isNotNull);
-      expect(viewState.today!.spent, Decimal.zero);
+      expect(viewState.today, isSectionReady);
+      expect(viewState.today.valueOrNull!.spent, Decimal.zero);
       expect(viewState.recordedToday, isFalse);
     });
   });

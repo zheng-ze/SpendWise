@@ -27,7 +27,7 @@ class DisplayPreferencesNotifier extends Notifier<DisplayPreferences> {
     try {
       await DisplayPreferencesStore(await SharedPreferences.getInstance())
           .save(next);
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       debugPrint('Display preferences write failed: $error\n$stackTrace');
     }
   }

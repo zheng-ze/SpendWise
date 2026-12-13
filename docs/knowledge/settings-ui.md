@@ -31,7 +31,7 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
   - the domain mutators (see `ledger-and-money-model.md`, `recurring-plans-and-accounting.md`).
 - `app/lib/settings/display_preferences.dart`,
   `app/lib/settings/display_preferences_store.dart`,
-  `app/lib/settings/display_preferences_providers.dart` - the device-local
+  `app/lib/boot/display_preferences_providers.dart` - the device-local
   display preferences model, store and providers.
 - `app/lib/main.dart` - `main`, `loadInitialDisplayPreferences`, `SpendWiseApp`,
   `themeModeFor`.
@@ -120,7 +120,7 @@ stored appearance, so Dark overrides a light platform and System follows the
 platform. The receipt scan-strip switch stays in `AppSettings`. Source:
 `app/lib/settings/display_preferences.dart`,
 `app/lib/settings/display_preferences_store.dart`,
-`app/lib/settings/display_preferences_providers.dart`; `app/lib/main.dart` -
+`app/lib/boot/display_preferences_providers.dart`; `app/lib/main.dart` -
 `main`, `loadInitialDisplayPreferences`, `SpendWiseApp`, `themeModeFor`;
 `app/test/settings/display_preferences_store_test.dart`,
 `app/test/settings/display_preferences_provider_test.dart`.

@@ -55,7 +55,6 @@ final ledgerSessionProvider = Provider<LedgerSession?>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) return null;
   final cache = AnalysisCache(runner: ref.watch(analysisComputeRunnerProvider));
-  cache.start(ledger.bus, sourceRevision: () => ledger.revision);
   ref.onDispose(cache.dispose);
   return LedgerSession(ledger: ledger, analysisCache: cache);
 });

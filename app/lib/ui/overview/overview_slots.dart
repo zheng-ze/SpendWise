@@ -66,7 +66,6 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     subtitle: overviewThisMonthSubtitle,
     build: (viewState, viewModel) => ThisMonthTray(
       month: viewState.thisMonth,
-      failed: viewState.thisMonthFailed,
       onRetry: viewModel.retryReads,
     ),
   ),
@@ -74,9 +73,7 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     title: overviewBudgetWatchTitle,
     subtitle: overviewBudgetWatchSubtitle,
     build: (viewState, viewModel) => BudgetWatchTray(
-      rows: viewState.budgetWatch,
-      headline: viewState.budgetWatchHeadline,
-      failed: viewState.budgetWatchFailed,
+      budgetWatch: viewState.budgetWatch,
       viewModel: viewModel,
     ),
   ),
@@ -88,18 +85,14 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.weekSoFar => OverviewCard(
     title: overviewWeekSoFarTitle,
     subtitle: overviewWeekSoFarSubtitle,
-    build: (viewState, viewModel) => WeekSoFarTray(
-      weekSoFar: viewState.weekSoFar,
-      failed: viewState.weekSoFarFailed,
-      viewModel: viewModel,
-    ),
+    build: (viewState, viewModel) =>
+        WeekSoFarTray(weekSoFar: viewState.weekSoFar, viewModel: viewModel),
   ),
   OverviewWidgetKind.topCategories => OverviewCard(
     title: overviewTopCategoriesTitle,
     subtitle: overviewTopCategoriesSubtitle,
     build: (viewState, viewModel) => TopCategoriesTray(
       topCategories: viewState.topCategories,
-      failed: viewState.topCategoriesFailed,
       viewModel: viewModel,
     ),
   ),
@@ -108,7 +101,6 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     subtitle: overviewSpendingOverTimeSubtitle,
     build: (viewState, viewModel) => SpendingOverTimeTray(
       spendingOverTime: viewState.spendingOverTime,
-      failed: viewState.spendingOverTimeFailed,
       viewModel: viewModel,
     ),
   ),
@@ -139,11 +131,8 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.paceVsUsual => OverviewCard(
     title: overviewPaceTitle,
     subtitle: overviewPaceSubtitle,
-    build: (viewState, viewModel) => PaceVsUsualTray(
-      pace: viewState.paceVsUsual,
-      failed: viewState.paceVsUsualFailed,
-      viewModel: viewModel,
-    ),
+    build: (viewState, viewModel) =>
+        PaceVsUsualTray(pace: viewState.paceVsUsual, viewModel: viewModel),
   ),
   OverviewWidgetKind.subscriptions => OverviewCard(
     title: overviewSubscriptionsTitle,
@@ -165,11 +154,7 @@ Widget? _insightsSlot(
   OverviewViewModel viewModel,
 ) {
   if (viewState.insightsSettledEmpty) return null;
-  return InsightsTray(
-    insights: viewState.insights,
-    failed: viewState.insightsFailed,
-    viewModel: viewModel,
-  );
+  return InsightsTray(insights: viewState.insights, viewModel: viewModel);
 }
 
 Widget? _attentionSlot(

@@ -12,7 +12,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 
 ## Key files
 
-- `app/lib/ui/common/base/ledger_backed_notifier.dart` - the `LedgerBackedNotifier` mixin: a `ledger`
+- `app/lib/boot/ledger_backed_notifier.dart` - the `LedgerBackedNotifier` mixin: a `ledger`
   getter that throws if the ledger is not ready, and `updateState()` that applies a transform to the
   current `ViewState` and no-ops if the provider is disposed.
 - `app/lib/ui/common/base/step_emitting.dart` - the `Step` emission contract.

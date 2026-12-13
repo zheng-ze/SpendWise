@@ -87,7 +87,7 @@ void main() {
     final ledger = Ledger(state: state);
     final cache = AnalysisCache(
       runner: (s) async => Accounting.analysisItems(s),
-    )..start(ledger.bus, sourceRevision: () => ledger.revision);
+    );
     final queries = AnalysisQueries(
       ledger: ledger,
       cache: cache,
@@ -95,7 +95,7 @@ void main() {
     );
     addTearDown(() async {
       queries.dispose();
-      await cache.dispose();
+      cache.dispose();
     });
     await pumpEventQueue();
 
@@ -179,8 +179,7 @@ void main() {
     final rules = _ThrowingRules();
     final ledger = Ledger();
     final runner = ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)
-      ..start(ledger.bus, sourceRevision: () => ledger.revision);
+    final cache = AnalysisCache(runner: runner.call);
     final queries = AnalysisQueries(
       ledger: ledger,
       cache: cache,
@@ -189,7 +188,7 @@ void main() {
     );
     addTearDown(() async {
       queries.dispose();
-      await cache.dispose();
+      cache.dispose();
     });
     _populateHistory(ledger);
     await settle(runner, ledger);

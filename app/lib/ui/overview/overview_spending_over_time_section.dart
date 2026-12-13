@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/month_bar_chart.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
@@ -15,32 +16,28 @@ class SpendingOverTimeTray extends StatelessWidget {
   const SpendingOverTimeTray({
     super.key,
     required this.spendingOverTime,
-    required this.failed,
     required this.viewModel,
   });
 
-  final OverviewSpendingOverTime? spendingOverTime;
-  final bool failed;
+  final SectionState<OverviewSpendingOverTime> spendingOverTime;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final spendingOverTime = this.spendingOverTime;
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (spendingOverTime) {
+      SectionFailed() => OverviewLoadError(
         message: overviewSpendingOverTimeErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (spendingOverTime == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = SpendingOverTimeContent(
-        spendingOverTime: spendingOverTime,
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => SpendingOverTimeContent(
+        spendingOverTime: value,
         onOpenTrends: viewModel.requestTrends,
-      );
-    }
-    final title = spendingOverTime?.rangeTitle ?? overviewSpendingOverTimeTitle;
+      ),
+    };
+    final title =
+        spendingOverTime.valueOrNull?.rangeTitle ??
+        overviewSpendingOverTimeTitle;
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: title, child: content),

@@ -35,7 +35,7 @@ DateTime trendsTilesEndMonth({
 
 // MARK: - Projection
 TrendsTiles projectTrendsTiles({
-  required AnalysisReads queries,
+  required TrendsReads queries,
   required DateTime endMonth,
   required int revision,
   required Map<String, TrendsCategory> categories,

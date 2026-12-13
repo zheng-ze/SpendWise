@@ -4,12 +4,12 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
@@ -375,7 +375,10 @@ void main() {
         after.accountBalances.map((row) => row.id),
         before.accountBalances.map((row) => row.id),
       );
-      expect(after.thisMonth?.caption, before.thisMonth?.caption);
+      expect(
+        after.thisMonth.valueOrNull?.caption,
+        before.thisMonth.valueOrNull?.caption,
+      );
     });
 
     test('requestPlans emits a plans request that clearStep clears', () async {
@@ -503,17 +506,17 @@ void main() {
       final container = await _keptContainer(Ledger(state: defaultState()));
 
       expect(
-        _viewState(container).paceVsUsual,
+        _viewState(container).paceVsUsual.valueOrNull,
         isA<OverviewPaceHistoryNeeded>(),
       );
-      expect(_viewState(container).paceVsUsualFailed, isFalse);
+      expect(_viewState(container).paceVsUsual, isNot(isSectionFailed));
     });
 
     test('enough complete months give the mapped pace', () async {
       final ledger = _paceHistoryLedger();
       final container = await _keptContainer(ledger);
 
-      final pace = _viewState(container).paceVsUsual;
+      final pace = _viewState(container).paceVsUsual.valueOrNull;
 
       expect(pace, isA<OverviewPaceAvailable>());
       expect(pace, _expectedPace(ledger.state));
@@ -529,8 +532,8 @@ void main() {
       await pumpEventQueue();
 
       final viewState = _viewState(container);
-      expect(viewState.paceVsUsual, isNull);
-      expect(viewState.paceVsUsualFailed, isFalse);
+      expect(viewState.paceVsUsual, isSectionLoading);
+      expect(viewState.paceVsUsual, isNot(isSectionFailed));
     });
 
     test('a failed read is flagged and Retry recomputes', () async {
@@ -544,15 +547,14 @@ void main() {
       );
       container.listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
-      expect(_viewState(container).paceVsUsualFailed, isTrue);
-      expect(_viewState(container).paceVsUsual, isNull);
+      expect(_viewState(container).paceVsUsual, isSectionFailed);
 
       failing = false;
       container.read(overviewViewModelProvider.notifier).retryReads();
       await settleAnalysis(container, ledger);
 
-      expect(_viewState(container).paceVsUsualFailed, isFalse);
-      expect(_viewState(container).paceVsUsual, isNotNull);
+      expect(_viewState(container).paceVsUsual, isNot(isSectionFailed));
+      expect(_viewState(container).paceVsUsual, isSectionReady);
     });
 
     test('a pending step leaves the state unchanged', () async {
@@ -564,7 +566,7 @@ void main() {
       final after = _viewState(container);
       expect(after.step, isNotNull);
       expect(after.paceVsUsual, before.paceVsUsual);
-      expect(after.paceVsUsualFailed, before.paceVsUsualFailed);
+      expect(after.paceVsUsual, before.paceVsUsual);
     });
   });
 
@@ -579,28 +581,27 @@ void main() {
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = container.read(overviewViewModelProvider).requireValue;
-    expect(failed.todayFailed, isTrue);
-    expect(failed.thisMonthFailed, isTrue);
-    expect(failed.budgetWatchFailed, isTrue);
-    expect(failed.budgetWatch, isNull);
+    expect(failed.today, isSectionFailed);
+    expect(failed.thisMonth, isSectionFailed);
+    expect(failed.budgetWatch, isSectionFailed);
     expect(failed.recent, isNotEmpty);
-    expect(failed.insightsFailed, isTrue);
+    expect(failed.insights, isSectionFailed);
     expect(failed.insightsSettledEmpty, isFalse);
-    expect(failed.weekSoFarFailed, isTrue);
+    expect(failed.weekSoFar, isSectionFailed);
 
     failing = false;
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
     final viewState = container.read(overviewViewModelProvider).requireValue;
-    expect(viewState.todayFailed, isFalse);
-    expect(viewState.thisMonthFailed, isFalse);
-    expect(viewState.budgetWatchFailed, isFalse);
-    expect(viewState.budgetWatch, isEmpty);
-    expect(viewState.insightsFailed, isFalse);
-    expect(viewState.weekSoFarFailed, isFalse);
-    expect(viewState.today!.spent, Decimal.parse('45.70'));
-    final figures = viewState.thisMonth!.figures!;
+    expect(viewState.today, isNot(isSectionFailed));
+    expect(viewState.thisMonth, isNot(isSectionFailed));
+    expect(viewState.budgetWatch, isNot(isSectionFailed));
+    expect(viewState.budgetWatch.valueOrNull!.cards, isEmpty);
+    expect(viewState.insights, isNot(isSectionFailed));
+    expect(viewState.weekSoFar, isNot(isSectionFailed));
+    expect(viewState.today.valueOrNull!.spent, Decimal.parse('45.70'));
+    final figures = viewState.thisMonth.valueOrNull!.figures!;
     expect(figures.spent, '-53.70');
     expect(figures.income, '+3,200.00');
     expect(figures.net, '+3,146.30');
@@ -617,16 +618,15 @@ void main() {
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = container.read(overviewViewModelProvider).requireValue;
-    expect(failed.topCategoriesFailed, isTrue);
-    expect(failed.topCategories, isNull);
+    expect(failed.topCategories, isSectionFailed);
 
     failing = false;
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
     final viewState = container.read(overviewViewModelProvider).requireValue;
-    expect(viewState.topCategoriesFailed, isFalse);
-    expect(viewState.topCategories, isNotNull);
+    expect(viewState.topCategories, isNot(isSectionFailed));
+    expect(viewState.topCategories, isSectionReady);
   });
 
   test('a failed month spread read is flagged and Retry recomputes', () async {
@@ -640,16 +640,15 @@ void main() {
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = container.read(overviewViewModelProvider).requireValue;
-    expect(failed.spendingOverTimeFailed, isTrue);
-    expect(failed.spendingOverTime, isNull);
+    expect(failed.spendingOverTime, isSectionFailed);
 
     failing = false;
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
     final viewState = container.read(overviewViewModelProvider).requireValue;
-    expect(viewState.spendingOverTimeFailed, isFalse);
-    expect(viewState.spendingOverTime, isNotNull);
+    expect(viewState.spendingOverTime, isNot(isSectionFailed));
+    expect(viewState.spendingOverTime, isSectionReady);
   });
 
   test('Spending over time rolls over to the new month with the day', () async {
@@ -664,8 +663,11 @@ void main() {
     await settleAnalysis(container, ledger);
 
     final viewState = container.read(overviewViewModelProvider).requireValue;
-    expect(viewState.spendingOverTime!.rangeTitle, 'Dec 2025 - Nov 2026');
-    expect(viewState.spendingOverTimeFailed, isFalse);
+    expect(
+      viewState.spendingOverTime.valueOrNull!.rangeTitle,
+      'Dec 2025 - Nov 2026',
+    );
+    expect(viewState.spendingOverTime, isNot(isSectionFailed));
   });
 
   test('This month rolls over to the new month with the day', () async {
@@ -682,7 +684,8 @@ void main() {
     final month = container
         .read(overviewViewModelProvider)
         .requireValue
-        .thisMonth!;
+        .thisMonth
+        .valueOrNull!;
     expect(month.caption, 'November');
     expect(month.figures!.spent, '-1,200.00');
     expect(month.figures!.income, '0.00');

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/overview_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
@@ -17,7 +17,7 @@ import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
-import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -108,6 +108,14 @@ class OverviewThisMonth {
   final OverviewMonthFigures? figures;
 }
 
+// MARK: - OverviewBudgetWatch
+class OverviewBudgetWatch {
+  const OverviewBudgetWatch({required this.cards, required this.headline});
+
+  final List<BudgetListCard> cards;
+  final String? headline;
+}
+
 // MARK: - OverviewViewState
 class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   const OverviewViewState({
@@ -117,59 +125,41 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     required this.upcoming,
     required this.thisMonth,
     required this.accountBalances,
-    this.budgetWatch,
-    this.budgetWatchHeadline,
-    this.insights,
-    this.weekSoFar,
-    this.paceVsUsual,
+    this.budgetWatch = const SectionLoading(),
+    this.insights = const SectionLoading(),
+    this.weekSoFar = const SectionLoading(),
+    this.paceVsUsual = const SectionLoading(),
     this.cardStatements,
-    this.topCategories,
-    this.spendingOverTime,
+    this.topCategories = const SectionLoading(),
+    this.spendingOverTime = const SectionLoading(),
     this.savingsPocket,
     this.safeToSpend,
     this.subscriptions,
     this.attention,
-    this.todayFailed = false,
-    this.thisMonthFailed = false,
-    this.budgetWatchFailed = false,
-    this.insightsFailed = false,
     this.insightsSettledEmpty = false,
-    this.weekSoFarFailed = false,
-    this.paceVsUsualFailed = false,
-    this.topCategoriesFailed = false,
-    this.spendingOverTimeFailed = false,
     this.recordedToday = false,
     this.step,
   });
 
   final DateTime day;
-  final TodaySummary? today;
+  final SectionState<TodaySummary> today;
   final List<OverviewEntryRow>? recent;
   final List<OverviewUpcomingRow>? upcoming;
-  final OverviewThisMonth? thisMonth;
+  final SectionState<OverviewThisMonth> thisMonth;
   final List<OverviewBalanceRow> accountBalances;
-  final List<BudgetListCard>? budgetWatch;
-  final String? budgetWatchHeadline;
-  final OverviewInsights? insights;
-  final OverviewWeekSoFar? weekSoFar;
-  final OverviewPaceVsUsual? paceVsUsual;
+  final SectionState<OverviewBudgetWatch> budgetWatch;
+  final SectionState<OverviewInsights> insights;
+  final SectionState<OverviewWeekSoFar> weekSoFar;
+  final SectionState<OverviewPaceVsUsual> paceVsUsual;
   final List<OverviewCardStatementRow>? cardStatements;
-  final OverviewTopCategories? topCategories;
-  final OverviewSpendingOverTime? spendingOverTime;
+  final SectionState<OverviewTopCategories> topCategories;
+  final SectionState<OverviewSpendingOverTime> spendingOverTime;
   final OverviewSavingsPocket? savingsPocket;
   final OverviewSafeToSpend? safeToSpend;
   final OverviewSubscriptions? subscriptions;
   final OverviewAttention? attention;
 
-  final bool todayFailed;
-  final bool thisMonthFailed;
-  final bool budgetWatchFailed;
-  final bool insightsFailed;
   final bool insightsSettledEmpty;
-  final bool weekSoFarFailed;
-  final bool paceVsUsualFailed;
-  final bool topCategoriesFailed;
-  final bool spendingOverTimeFailed;
   final bool recordedToday;
   @override
   final OverviewStep? step;
@@ -184,7 +174,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         thisMonth: thisMonth,
         accountBalances: accountBalances,
         budgetWatch: budgetWatch,
-        budgetWatchHeadline: budgetWatchHeadline,
         insights: insights,
         weekSoFar: weekSoFar,
         paceVsUsual: paceVsUsual,
@@ -195,15 +184,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         safeToSpend: safeToSpend,
         subscriptions: subscriptions,
         attention: attention,
-        todayFailed: todayFailed,
-        thisMonthFailed: thisMonthFailed,
-        budgetWatchFailed: budgetWatchFailed,
-        insightsFailed: insightsFailed,
         insightsSettledEmpty: insightsSettledEmpty,
-        weekSoFarFailed: weekSoFarFailed,
-        paceVsUsualFailed: paceVsUsualFailed,
-        topCategoriesFailed: topCategoriesFailed,
-        spendingOverTimeFailed: spendingOverTimeFailed,
         recordedToday: recordedToday,
         step: step(),
       );
@@ -292,8 +273,12 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final recent = queries.readRecent().value;
     final upcoming = queries.readUpcoming().value;
     final monthEntries = queries.readRegisterDays(window: month).value;
-    final today = _section(queries.readToday(), revision, (value) => value);
-    final thisMonth = _section(
+    final today = sectionStateOf(
+      queries.readToday(),
+      revision,
+      (value) => value,
+    );
+    final thisMonth = sectionStateOf(
       queries.readPeriod(window: month),
       revision,
       (summary) =>
@@ -306,27 +291,27 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       ledgerState,
     );
     final insightsRead = queries.readMatchedDayInsights();
-    final insights = _section(
+    final insights = sectionStateOf(
       insightsRead,
       revision,
       (value) => overviewInsights(value, ledgerState),
     );
-    final weekSoFar = _section(
+    final weekSoFar = sectionStateOf(
       queries.readWeekSoFar(),
       revision,
       overviewWeekSoFar,
     );
-    final pace = _section(
+    final pace = sectionStateOf(
       queries.readMonthPace(),
       revision,
       overviewPaceVsUsual,
     );
-    final subscriptions = _section(
+    final subscriptions = sectionStateOf(
       queries.readSubscriptions(),
       revision,
       (value) => overviewSubscriptions(value, ledgerState),
     );
-    final topCategories = _section(
+    final topCategories = sectionStateOf(
       queries.readCategoryBreakdown(
         period: month.start,
         mode: AnalysisPeriodMode.month,
@@ -336,7 +321,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       revision,
       (value) => overviewTopCategories(value, ledgerState, month.start),
     );
-    final spendingOverTime = _section(
+    final spendingOverTime = sectionStateOf(
       queries.readMonthSpread(
         endMonth: month.start,
         kind: CategoryKind.expense,
@@ -352,32 +337,23 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final newest = recent?.firstOrNull;
     return OverviewViewState(
       day: day,
-      today: today.value,
-      todayFailed: today.failed,
-      thisMonth: thisMonth.value,
+      today: today,
+      thisMonth: thisMonth,
       accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs),
       savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
       safeToSpend: safeToSpend,
       attention: overviewAttention(ledgerState.attentionItems(), ledgerState),
-      thisMonthFailed: thisMonth.failed,
-      budgetWatch: budgetWatch.cards,
-      budgetWatchHeadline: budgetWatch.headline,
-      budgetWatchFailed: budgetWatch.failed,
-      insights: insights.value,
-      insightsFailed: insights.failed,
+      budgetWatch: budgetWatch,
+      insights: insights,
       insightsSettledEmpty: _isSettledEmpty(
         insightsRead.value,
-        insights.failed,
+        insights is SectionFailed,
       ),
-      weekSoFar: weekSoFar.value,
-      weekSoFarFailed: weekSoFar.failed,
-      paceVsUsual: pace.value,
-      paceVsUsualFailed: pace.failed,
-      topCategories: topCategories.value,
-      topCategoriesFailed: topCategories.failed,
-      spendingOverTime: spendingOverTime.value,
-      spendingOverTimeFailed: spendingOverTime.failed,
-      subscriptions: subscriptions.value,
+      weekSoFar: weekSoFar,
+      paceVsUsual: pace,
+      topCategories: topCategories,
+      spendingOverTime: spendingOverTime,
+      subscriptions: subscriptions.valueOrNull,
       cardStatements: payableCards == null
           ? null
           : overviewCardStatements(payableCards),
@@ -496,50 +472,27 @@ OverviewEntryRow _entryRow(Entry entry, LedgerView ledger, DateTime today) {
   );
 }
 
-typedef _Section<T> = ({T? value, bool failed});
-
-_Section<T> _section<V, T>(
-  AnalysisQueryResult<V> read,
-  int revision,
-  T Function(V value) map,
-) {
-  final value = read.valueIfCurrentAt(revision);
-  return (
-    value: value == null ? null : map(value),
-    failed: read.state == AnalysisQueryState.failed,
-  );
-}
-
-typedef _BudgetWatchSection = ({
-  List<BudgetListCard>? cards,
-  String? headline,
-  bool failed,
-});
-
-_BudgetWatchSection _budgetWatchSection(
+SectionState<OverviewBudgetWatch> _budgetWatchSection(
   AnalysisQueryResult<BudgetsOverview> budgets,
   AnalysisQueryResult<BudgetForecasts> forecastRead,
   int revision,
   LedgerView ledgerState,
 ) {
-  final overview = budgets.valueIfCurrentAt(revision);
-  final forecasts = forecastRead.valueIfCurrentAt(revision);
-  final failed =
+  final anyFailed =
       budgets.state == AnalysisQueryState.failed ||
       forecastRead.state == AnalysisQueryState.failed;
-  if (overview == null || forecasts == null) {
-    return (cards: null, headline: null, failed: failed);
-  }
+  if (anyFailed) return const SectionFailed();
+  final overview = budgets.valueIfCurrentAt(revision);
+  final forecasts = forecastRead.valueIfCurrentAt(revision);
+  if (overview == null || forecasts == null) return const SectionLoading();
   final cards = budgetListCards(
     overview.categoryBudgets.take(_budgetWatchRowLimit),
     ledgerState,
     forecasts: forecasts,
     copy: BudgetForecastCopy.budgetWatch,
   );
-  return (
-    cards: cards,
-    headline: budgetWatchHeadline(forecasts),
-    failed: failed,
+  return SectionReady(
+    OverviewBudgetWatch(cards: cards, headline: budgetWatchHeadline(forecasts)),
   );
 }
 

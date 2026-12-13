@@ -1,17 +1,16 @@
 import 'package:domain/domain.dart';
-
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
-import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
+import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
-import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
+import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
@@ -34,7 +33,7 @@ const _lastMonthOfYear = 12;
 
 // MARK: - Projection
 TrendsBody projectTrends({
-  required AnalysisQueries queries,
+  required TrendsReads queries,
   required TrendsIntent intent,
   required DateTime today,
   required int ledgerRevision,
@@ -103,7 +102,7 @@ class _Projection {
     required this.preferences,
   });
 
-  final AnalysisQueries queries;
+  final TrendsReads queries;
   final DateTime today;
   final TrendsIntent intent;
   final TrendsContext context;
