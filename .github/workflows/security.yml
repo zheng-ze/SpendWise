@@ -24,9 +24,41 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changed paths
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      pubspec: ${{ steps.paths.outputs.pubspec }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A skipped job counts as passing for required checks. Pushes and manual runs always verify.
+      - name: Classify changed files
+        id: paths
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-$MERGE_GROUP_BASE}"
+          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$'
+          if [ -z "$base" ] || git diff --name-only "$base...HEAD" | grep -qE "$pubspec_paths"; then
+            echo "pubspec=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pubspec=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lockfile-integrity:
     name: Lockfile integrity
-    if: github.event_name != 'schedule'
+    needs: changes
+    if: needs.changes.outputs.pubspec == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
