@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-10
+Last reconciled: 2026-12-12
 
 ## Feature overview
 
@@ -242,6 +242,10 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   scope before computing `cardStatement`, so out-of-scope cards cost no statement work; see
   [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md)
   (`app/lib/ledger/analysis/summaries/upcoming.dart`, `app/lib/ledger/analysis/summaries/calendar.dart`; `analysis_service_test.dart`).
+  History's Calendar view reads `readCalendarDays` for the selected month, and History search reads
+  `readSearch` with the trimmed query and no window (all months); see
+  [transactions-ui.md](transactions-ui.md). Plans appear in `readCalendarDays` only from today
+  forward, so past months hold recorded entries alone.
 - `readWeeks(window:, sourceIDs:)` returns Monday-based full weeks intersecting the requested
   window, including days outside its endpoints. Each effective window is the full week, and totals
   are committed: entries dated after today count, so future weeks can hold spending. A week that
