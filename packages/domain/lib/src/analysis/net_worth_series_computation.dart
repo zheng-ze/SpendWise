@@ -36,10 +36,15 @@ NetWorthSeries netWorthSeries({
       NetWorthPoint(month: month, value: _valueBefore(ledger, cutoff)),
     );
   }
-  return NetWorthSeries(points: points);
+  final lastValue = points.lastOrNull?.value;
+  return NetWorthSeries(
+    points: points,
+    excludesDatedAhead:
+        lastValue != null && _valueBefore(ledger, null) != lastValue,
+  );
 }
 
-Decimal _valueBefore(LedgerState ledger, DateTime cutoff) {
+Decimal _valueBefore(LedgerState ledger, DateTime? cutoff) {
   final worth = Accounting.netWorth(ledger, before: cutoff);
   return worth.asset - worth.liability;
 }

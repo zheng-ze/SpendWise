@@ -22,28 +22,6 @@ const plansCashFlowAmountGap = 9.0;
 
 const plansCashFlowLowestDotGap = 6.0;
 
-// MARK: - Chart
-
-const plansCashFlowChartHeight = 130.0;
-
-const plansCashFlowLineWidth = 2.0;
-
-const plansCashFlowTodayLineWidth = 1.0;
-
-const plansCashFlowTodayDashPattern = [4, 3];
-
-const plansCashFlowDotRadius = 4.0;
-
-const plansCashFlowDotStrokeWidth = 0.0;
+// MARK: - Lowest balance marker
 
 const plansCashFlowLowestDotSize = 8.0;
-
-const plansCashFlowFirstX = 0.0;
-
-const plansCashFlowAxisLabelReservedSize = 44.0;
-
-const plansCashFlowDateLabelCount = 3;
-
-const plansCashFlowDateLabelReservedSize = 22.0;
-
-const plansCashFlowDateLabelSpace = 6.0;

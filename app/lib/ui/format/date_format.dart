@@ -63,3 +63,6 @@ String formatMonthName(DateTime day) => _monthFull.format(day);
 String formatMonthNameYear(DateTime day) => _monthFullYear.format(day);
 
 String formatMonthInitial(DateTime day) => _monthInitial.format(day);
+
+String formatMonthCount(int months) =>
+    months == 1 ? '1 month' : '$months months';

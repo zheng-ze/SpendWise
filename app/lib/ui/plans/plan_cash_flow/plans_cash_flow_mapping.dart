@@ -1,9 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_axis.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
 // MARK: - Constants
@@ -181,7 +180,7 @@ PlansCashFlowTileView? plansCashFlowTile({
 
 PlansCashFlowChart _chart(PlansCashFlow flow) {
   final balances = [for (final day in flow.days) day.balance.toDouble()];
-  final axis = plansCashFlowAxis(balances);
+  final axis = lineChartAxis(balances);
   final lowestIndex = flow.days.indexWhere(
     (day) => day.date == flow.lowest.date,
   );

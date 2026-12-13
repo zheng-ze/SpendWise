@@ -209,7 +209,11 @@ void main() {
       expect(series.points.last.value, _money('20819.40'));
       expect(
         series.change,
-        NetWorthChange(amount: _money('12579.40'), percent: _money('152.7')),
+        NetWorthChange(
+          amount: _money('12579.40'),
+          percent: _money('152.7'),
+          months: 10,
+        ),
       );
     });
 
@@ -218,7 +222,7 @@ void main() {
 
       expect(
         series.change,
-        NetWorthChange(amount: _money('300'), percent: null),
+        NetWorthChange(amount: _money('300'), percent: null, months: 1),
       );
     });
 
@@ -227,7 +231,7 @@ void main() {
 
       expect(
         series.change,
-        NetWorthChange(amount: _money('500'), percent: null),
+        NetWorthChange(amount: _money('500'), percent: null, months: 1),
       );
     });
 
@@ -236,7 +240,11 @@ void main() {
 
       expect(
         series.change,
-        NetWorthChange(amount: _money('-100'), percent: _money('-25')),
+        NetWorthChange(
+          amount: _money('-100'),
+          percent: _money('-25'),
+          months: 1,
+        ),
       );
     });
 
@@ -250,6 +258,12 @@ void main() {
       final series = _pointsOf('2000', '1999');
 
       expect(series.change?.percent, _money('-0.1'));
+    });
+
+    test('the months count the calendar months across the window', () {
+      final state = _ledgerWith({DateTime.utc(2025, 8, 5): '100'});
+
+      expect(_series(state).change?.months, 11);
     });
 
     test('a series built from points alone exposes the derived change', () {
@@ -390,6 +404,53 @@ void main() {
     });
   });
 
+  group('dated-ahead entries', () {
+    test('an entry dated after today that counts is flagged', () {
+      final state = _ledgerWith({
+        DateTime.utc(2026, 9, 5): '100',
+        DateTime.utc(2026, 11, 1): '50',
+      });
+
+      expect(_series(state).excludesDatedAhead, isTrue);
+    });
+
+    test('an entry dated later this month is flagged', () {
+      final state = _ledgerWith({
+        DateTime.utc(2026, 9, 5): '100',
+        DateTime.utc(2026, 10, 16): '50',
+      });
+
+      expect(_series(state).excludesDatedAhead, isTrue);
+    });
+
+    test('an entry dated today is not flagged', () {
+      final state = _ledgerWith({
+        DateTime.utc(2026, 9, 5): '100',
+        DateTime.utc(2026, 10, 15): '50',
+      });
+
+      expect(_series(state).excludesDatedAhead, isFalse);
+    });
+
+    test('a dated-ahead entry outside net worth is not flagged', () {
+      final state = _ledgerWith({DateTime.utc(2026, 9, 5): '100'});
+      state.addAccount(account(_hidden, includeInNetWorth: false));
+      state.addEntry(
+        entry(
+          date: DateTime.utc(2026, 11, 1),
+          amount: _money('50'),
+          sourceID: _hidden,
+        ),
+      );
+
+      expect(_series(state).excludesDatedAhead, isFalse);
+    });
+
+    test('an empty ledger is not flagged', () {
+      expect(_series(_ledger()).excludesDatedAhead, isFalse);
+    });
+  });
+
   test('the last value equals the current net worth', () {
     final state = _ledgerWith({
       DateTime.utc(2026, 5, 3): '500',
@@ -439,25 +500,38 @@ void main() {
       expect(point.toString(), contains('value: 1'));
     });
 
-    test('changes compare by amount and percent', () {
+    test('changes compare by amount, percent and months', () {
       final change = NetWorthChange(
         amount: Decimal.one,
         percent: Decimal.fromInt(2),
+        months: 3,
       );
       final same = NetWorthChange(
         amount: Decimal.one,
         percent: Decimal.fromInt(2),
+        months: 3,
       );
       final otherAmount = NetWorthChange(
         amount: Decimal.fromInt(2),
         percent: Decimal.fromInt(2),
+        months: 3,
       );
-      final otherPercent = NetWorthChange(amount: Decimal.one, percent: null);
+      final otherPercent = NetWorthChange(
+        amount: Decimal.one,
+        percent: null,
+        months: 3,
+      );
+      final otherMonths = NetWorthChange(
+        amount: Decimal.one,
+        percent: Decimal.fromInt(2),
+        months: 4,
+      );
 
       expect(change, same);
       expect(change.hashCode, same.hashCode);
       expect(change, isNot(otherAmount));
       expect(change, isNot(otherPercent));
+      expect(change, isNot(otherMonths));
       expect(change.toString(), contains('amount: 1'));
     });
 
@@ -466,11 +540,17 @@ void main() {
       final same = _pointsOf('1', '2');
       final other = _pointsOf('1', '3');
       final shorter = NetWorthSeries(points: [series.points.first]);
+      final flagged = NetWorthSeries(
+        points: series.points,
+        excludesDatedAhead: true,
+      );
 
       expect(series, same);
       expect(series.hashCode, same.hashCode);
       expect(series, isNot(other));
       expect(series, isNot(shorter));
+      expect(series, isNot(flagged));
+      expect(flagged.toString(), contains('excludesDatedAhead: true'));
       expect(series, isNot(Object()));
       expect(series.toString(), contains('NetWorthPoint'));
     });

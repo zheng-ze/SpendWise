@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 const int maxAxisIntervals = 7;
 const List<double> niceStepMantissas = [1, 2, 2.5, 5, 10];
 const double minimumAxisStep = 1.0;
@@ -9,8 +11,9 @@ const double fractionalMantissaMinPower = 10;
 const double fractionalMantissa = 2.5;
 const double emptyAxisValue = 0;
 
-class PlansCashFlowAxis {
-  const PlansCashFlowAxis({
+@immutable
+class LineChartAxis {
+  const LineChartAxis({
     required this.minY,
     required this.maxY,
     required this.step,
@@ -22,7 +25,7 @@ class PlansCashFlowAxis {
 
   @override
   bool operator ==(Object other) =>
-      other is PlansCashFlowAxis &&
+      other is LineChartAxis &&
       other.minY == minY &&
       other.maxY == maxY &&
       other.step == step;
@@ -31,7 +34,7 @@ class PlansCashFlowAxis {
   int get hashCode => Object.hash(minY, maxY, step);
 }
 
-PlansCashFlowAxis plansCashFlowAxis(List<double> balances) {
+LineChartAxis lineChartAxis(List<double> balances) {
   final values = balances.isEmpty ? const [emptyAxisValue] : balances;
   final lo = values.reduce(math.min);
   final hi = values.reduce(math.max);
@@ -46,7 +49,7 @@ PlansCashFlowAxis plansCashFlowAxis(List<double> balances) {
   final minY = (lo / step).floorToDouble() * step;
   final rawMaxY = (hi / step).ceilToDouble() * step;
   final maxY = rawMaxY == minY ? rawMaxY + step : rawMaxY;
-  return PlansCashFlowAxis(minY: minY, maxY: maxY, step: step);
+  return LineChartAxis(minY: minY, maxY: maxY, step: step);
 }
 
 double _niceStepAtLeast(double target) {

@@ -1,6 +1,6 @@
 # Accounts UI
 
-Last reconciled: 2026-12-09
+Last reconciled: 2026-12-13
 
 ## Feature overview
 
@@ -114,6 +114,39 @@ plan uses the same confirmation as the detail path and clears the selection only
 detail is shown. Edit plan has a Category row after Account for income and expense plans (the picker is
 filtered to the plan kind; transfers hide the row), and saving runs `resolvePlans`.
 
+## Net worth trend tile
+
+`NetWorthTrendTile` (`app/lib/ui/accounts/net_worth_trend/`) is a `Tray` titled "Net worth trend" with the
+12-month range as its aside (for example "Nov 2025 - Oct 2026"). `netWorthTrendViewModelProvider` is an
+autoDispose `NetWorthTrendNotifier` that watches `todayProvider`, reads
+`AnalysisQueries.readNetWorthSeries()` (cached by day and ledger revision, backed by the domain
+`netWorthSeries`) and maps it through the pure `netWorthTrendTile` function into a
+`NetWorthTrendTileView?`. The mapping returns null, and the tile is hidden, below two valued months and
+while the read has no value. The tile shows:
+
+- the label "Assets minus cards" with the sub-line "Now, <day month>", and the signed latest net worth as
+  the headline, coloured by sign;
+- a change line "<signed amount> over <n> months, <signed percent>" where n is the number of months
+  between the first and last valued month (one fewer than the points; "1 month" in the singular); the
+  percent is omitted when the series change has none (first value not positive);
+- a static fl_chart line (touch disabled) with one month initial under each point and the last point
+  (now) as a dot in the `selectedMark` colour, and a legend ("Net worth" line, "Now" dot).
+
+The label block and the headline share a `Wrap`, so in a narrow column the headline drops below the
+label instead of squeezing it. When net worth over all entries differs from the last series value (an
+entry is dated after today and its account counts toward net worth), the tile ends with the note
+"Excludes dated-ahead entries"; the summary card counts such entries and the series does not.
+
+The value axis encloses the data with a ten percent pad and has no labels. Placement: `_AccountsList`
+uses `OpenSplitLayout` (3:2) when the layout is open or desktop and no sheet is presented
+(`wideComposition`, shared with the summary card) and the tile has a view; `NetWorthTrendColumn` is then
+the right column, which #322 fills further. The split list drops its right padding and the column drops
+its left padding, so the gap is the split's 10px. On phone, folded, with a sheet presented, or while
+the tile is hidden, `NetWorthTrendSection` sits inline after the summary card and adds its bottom gap
+only when it shows. (`net_worth_trend_view_model.dart`, `net_worth_trend_mapping.dart`,
+`net_worth_trend_tile.dart`, `net_worth_trend_constants.dart`, `accounts_screen.dart`,
+`app/lib/ledger/analysis_queries_ledger_reads.dart`)
+
 ## Key files
 
 - `app/lib/ui/accounts/accounts_view_model.dart`, `accounts_flow.dart`, `accounts_screen.dart` -
@@ -128,6 +161,7 @@ filtered to the plan kind; transfers hide the row), and saving runs `resolvePlan
   both forms.
 - `app/lib/ui/common/pickers/` - the account type and day pickers.
 - `app/lib/ui/plans/` - the Plans segment (see "Plans segment").
+- `app/lib/ui/accounts/net_worth_trend/` - the Net worth trend tile (see "Net worth trend tile").
 - `app/lib/ui/plans/plan_cash_flow/plans_cash_flow_view_model.dart`, `plans_cash_flow_mapping.dart`,
   `plans_cash_flow_axis.dart` - the autoDispose notifier and provider, the pure tile mapping, and the
   pure axis computation.

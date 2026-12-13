@@ -102,6 +102,20 @@ void main() {
     });
   });
 
+  test('formatSignedPercent signs gains and keeps one fraction digit', () {
+    expect(formatSignedPercent(Decimal.parse('152.7')), '+152.7%');
+    expect(formatSignedPercent(Decimal.parse('150')), '+150.0%');
+    expect(formatSignedPercent(Decimal.parse('-66.7')), '-66.7%');
+    expect(formatSignedPercent(Decimal.zero), '0.0%');
+  });
+
+  test('formatSignedPercent honours the fraction digits', () {
+    expect(
+      formatSignedPercent(Decimal.parse('2.55'), fractionDigits: 0),
+      '+3%',
+    );
+  });
+
   test('formatPercent has no fraction digits', () {
     expect(formatPercent(0.6449), '64%');
     expect(formatPercent(0), '0%');

@@ -2,8 +2,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
@@ -354,11 +354,11 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final recorded = MonthGridLegendItem(
+    final recorded = ChartLegendItem(
       label: _recordedLegendLabel,
       swatch: _CalendarDot(color: colors.action),
     );
-    final plan = MonthGridLegendItem(
+    final plan = ChartLegendItem(
       label: _planLegendLabel,
       swatch: _CalendarDot(color: colors.notice),
     );
