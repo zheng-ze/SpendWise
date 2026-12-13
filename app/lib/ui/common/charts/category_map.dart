@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+
 import 'package:spendwise/ui/common/charts/category_map_layout.dart';
-import 'package:spendwise/ui/theme/spendwise_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/spendwise_colors.dart';
 
 export 'package:spendwise/ui/common/charts/category_map_layout.dart';
 
-part 'category_map/category_map_block.dart';
 part 'category_map/category_map_helpers.dart';
-part 'category_map/category_map_labels.dart';
 part 'category_map/category_map_tile.dart';
 part 'category_map/category_map_view.dart';
+part 'category_map/category_map_block.dart';
+part 'category_map/category_map_labels.dart';
 
 // MARK: - Constants
 
