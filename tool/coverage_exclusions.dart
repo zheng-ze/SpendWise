@@ -25,3 +25,42 @@ bool isCoverageExcluded(String libraryPath) {
   if (_excludedUiDirectories.any(libraryPath.startsWith)) return true;
   return _excludedUiSuffixes.any(libraryPath.endsWith);
 }
+
+final _blockComment = RegExp(r'/\*[\s\S]*?\*/');
+final _lineComment = RegExp(r'//.*');
+final _singleQuoted = RegExp(r"'(?:\\.|[^'\\\n])*'");
+final _doubleQuoted = RegExp(r'"(?:\\.|[^"\\\n])*"');
+final _typedef = RegExp(r'\btypedef\b[^;]*;');
+final _arrow = RegExp(r'=>');
+final _functionBody = RegExp(r'\)\s*(async\*?|sync\*)?\s*\{');
+final _accessorBody = RegExp(r'\b(get|set)\s+\w+\s*\{');
+
+/// Whether Dart source contains code the VM can execute. Enums, typedefs, abstract contracts and
+/// constant constructors have no coverable lines, so a missing coverage record is expected for them.
+bool hasExecutableCode(String source) {
+  final text = source
+      .replaceAll(_blockComment, '')
+      .replaceAll(_lineComment, '')
+      .replaceAll(_singleQuoted, '""')
+      .replaceAll(_doubleQuoted, '""')
+      .replaceAll(_typedef, '');
+  if (_arrow.hasMatch(text)) return true;
+  if (_functionBody.hasMatch(text)) return true;
+  if (_accessorBody.hasMatch(text)) return true;
+  return _hasInitializer(text);
+}
+
+bool _hasInitializer(String text) {
+  var parenDepth = 0;
+  for (var i = 0; i < text.length; i++) {
+    final char = text[i];
+    if (char == '(') parenDepth++;
+    if (char == ')') parenDepth--;
+    if (parenDepth != 0 || char != '=') continue;
+    final before = i > 0 ? text[i - 1] : '';
+    final after = i + 1 < text.length ? text[i + 1] : '';
+    if ('=!<>'.contains(before) || after == '=') continue;
+    return true;
+  }
+  return false;
+}

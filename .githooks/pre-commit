@@ -16,7 +16,7 @@ fi
 
 golden_pattern='(^|/)goldens/|(^|/)test/.*\.(png|jpe?g)$'
 allowed_pattern='(^|/)(packages/ocr/test/fixtures|docs/screenshots)/'
-forbidden_images="$(git diff --cached --name-only --diff-filter=AM | grep -Ei "$golden_pattern" | grep -Eiv "$allowed_pattern" || true)"
+forbidden_images="$(git diff --cached --name-only --diff-filter=AMR | grep -Ei "$golden_pattern" | grep -Eiv "$allowed_pattern" || true)"
 if [[ -n "$forbidden_images" ]]; then
   echo "pre-commit: golden images and test screenshots are never committed during the UI revamp:" >&2
   echo "$forbidden_images" >&2
