@@ -13,6 +13,7 @@ import 'package:domain/src/entries/entry.dart';
 import 'package:domain/src/entries/holder_referencing.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/ledger_state/ledger_state.dart';
+import 'package:domain/src/time/calendar_day.dart';
 
 export 'package:domain/src/accounting/analysis_item_list.dart';
 
@@ -65,10 +66,14 @@ abstract final class Accounting {
     return total;
   }
 
-  static NetWorth netWorth(LedgerState ledger) {
+  static NetWorth netWorth(LedgerState ledger, {DateTime? before}) {
     final sourceIDs = ledger.moneySources.keys.toSet();
     final activePockets = ledger.activeSources;
-    final entries = ledger.entries.values.toList();
+    final cutoff = before == null ? null : startOfDayUtc(before);
+    final entries = [
+      for (final entry in ledger.entries.values)
+        if (cutoff == null || entry.date.isBefore(cutoff)) entry,
+    ];
 
     var asset = Decimal.zero;
     var liability = Decimal.zero;

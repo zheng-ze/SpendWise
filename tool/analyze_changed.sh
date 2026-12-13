@@ -16,7 +16,14 @@ then_chain='\.then\('
 ui_boundary="^import 'package:spendwise/(ledger|settings)/"
 
 case "${1:-}" in
-  --staged) changed="$(git diff --cached --name-only --diff-filter=ACMR)" ;;
+  --staged)
+    # In a merge, files that match the merged-in side were edited elsewhere and are not checked here.
+    if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+      changed="$(git diff --cached --name-only --diff-filter=ACMR MERGE_HEAD)"
+    else
+      changed="$(git diff --cached --name-only --diff-filter=ACMR)"
+    fi
+    ;;
   --base) changed="$(git diff --name-only --diff-filter=ACMR "${2:?--base needs a ref}...HEAD")" ;;
   *) echo "usage: $0 --staged | --base <ref>" >&2; exit 2 ;;
 esac

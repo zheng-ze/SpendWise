@@ -68,6 +68,18 @@ void main() {
     expect(window.start, DateTime.utc(2026, 10, 3));
   });
 
+  test('the net worth series types are nameable through the barrel alone', () {
+    final NetWorthSeries series = netWorthSeries(
+      ledger: LedgerState(),
+      today: DateTime.utc(2026, 10, 3),
+    );
+    final List<NetWorthPoint> points = series.points;
+    final NetWorthChange? change = series.change;
+
+    expect(points, isEmpty);
+    expect(change, isNull);
+  });
+
   test('planGeneratedEntryIDs is nameable through the barrel alone', () {
     final Set<String> ids = planGeneratedEntryIDs(
       ledger: LedgerState(),
