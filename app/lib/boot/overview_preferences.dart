@@ -24,15 +24,17 @@ class OverviewPreferences {
 
   final Ref _ref;
 
-  Future<void> setChosenAccounts(Set<String> ids) {
-    final current = _ref.read(displayPreferencesProvider);
-    final next = current.copyWith(accountBalanceIDs: ChosenSourceIDs(ids));
-    return _ref.read(displayPreferencesProvider.notifier).replace(next);
-  }
+  Future<void> setChosenAccounts(Set<String> ids) => _update(
+    (current) => current.copyWith(accountBalanceIDs: ChosenSourceIDs(ids)),
+  );
 
-  Future<void> setSavingsPocket(String id) {
-    final current = _ref.read(displayPreferencesProvider);
-    final next = current.copyWith(savingsPocketID: () => id);
+  Future<void> setSavingsPocket(String id) =>
+      _update((current) => current.copyWith(savingsPocketID: () => id));
+
+  Future<void> _update(
+    DisplayPreferences Function(DisplayPreferences current) change,
+  ) {
+    final next = change(_ref.read(displayPreferencesProvider));
     return _ref.read(displayPreferencesProvider.notifier).replace(next);
   }
 }

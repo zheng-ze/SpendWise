@@ -28,18 +28,18 @@ OverviewAttention? overviewAttention(
   if (items.isEmpty) return null;
 
   final shown = items.take(overviewAttentionRowLimit);
-  final rows = [for (final item in shown) ?_attentionRow(item, ledger)];
+  final rows = [
+    for (final item in shown)
+      ?switch (item) {
+        EntryWithoutCategory() => _entryWithoutCategoryRow(item, ledger),
+      },
+  ];
   return OverviewAttention(countLabel: _countLabel(items.length), rows: rows);
 }
 
 String _countLabel(int count) => count == 1
     ? overviewAttentionOneItem
     : '$count$overviewAttentionItemsSuffix';
-
-OverviewEntryRow? _attentionRow(AttentionItem item, LedgerState ledger) =>
-    switch (item) {
-      EntryWithoutCategory() => _entryWithoutCategoryRow(item, ledger),
-    };
 
 OverviewEntryRow? _entryWithoutCategoryRow(
   EntryWithoutCategory item,

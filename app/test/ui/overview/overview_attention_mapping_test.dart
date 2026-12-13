@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
+import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 const _accountID = 'a0000000-0000-4000-8000-00000000000b';
 
@@ -28,6 +29,9 @@ LedgerState _ledger(List<Entry> entries) {
 
 OverviewAttention? _map(LedgerState ledger) =>
     overviewAttention(ledger.attentionItems(), ledger);
+
+List<OverviewEntryRow> _rows(List<Entry> entries) =>
+    _map(_ledger(entries))!.rows;
 
 void main() {
   test('is null when nothing needs attention', () {
@@ -68,7 +72,7 @@ void main() {
   test('captions a row with the day and the fix', () {
     final entry = _entry(1, date: DateTime.utc(2026, 10, 2));
 
-    final row = _map(_ledger([entry]))!.rows.single;
+    final row = _rows([entry]).single;
 
     expect(
       row.caption,
@@ -82,7 +86,7 @@ void main() {
   test('titles a row with the entry name and keeps its amount', () {
     final entry = _entry(1, name: 'NTUC FP 0210');
 
-    final row = _map(_ledger([entry]))!.rows.single;
+    final row = _rows([entry]).single;
 
     expect(row.title, 'NTUC FP 0210');
     expect(row.amount, entry.amount);
@@ -90,7 +94,7 @@ void main() {
   });
 
   test('falls back to Uncategorized when the entry has no name', () {
-    final row = _map(_ledger([_entry(1, name: '')]))!.rows.single;
+    final row = _rows([_entry(1, name: '')]).single;
 
     expect(row.title, 'Uncategorized');
   });
