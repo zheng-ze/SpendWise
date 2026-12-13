@@ -24,7 +24,7 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   provider with a small fake instead of seeding a ledger. `Ledger` has no mutators of its own: all of them live once in
   `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
   `LedgerState`, so no caller can downcast to the mutable state. `addPlanAndResolve` and
-  `updatePlanAndResolve` save a plan and resolve it in one commit.
+  `updatePlanAndResolve` save a plan and resolve it in one commit, and restore the ledger if resolution throws.
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
   `publish(List<LedgerChange>)` and `subscribe()` returning `Stream<List<LedgerChange>>`.
 - `app/lib/ledger/analysis_cache.dart` - bus-driven cache of `Accounting.analysisItems`, with a

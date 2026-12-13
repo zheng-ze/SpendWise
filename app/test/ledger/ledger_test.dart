@@ -6,6 +6,21 @@ import '../support/ledger_fixtures.dart';
 
 SubPocket _pocket({String name = 'pocket'}) => SubPocket(name: name);
 
+class _ExplodingPlan extends RecurringPlan {
+  _ExplodingPlan({required super.template})
+    : super(
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026, 1, 10),
+        lastResolvedDate: DateTime.utc(2026, 1, 10),
+      );
+
+  @override
+  List<DateTime> occurrences({
+    required DateTime after,
+    required DateTime upTo,
+  }) => throw StateError('resolution failed');
+}
+
 RecurringPlan _plan({
   String? id,
   required EntryTemplate template,
@@ -344,6 +359,31 @@ void main() {
 
     expect(ledger.state.plans, isEmpty);
     expect(ledger.revision, 0);
+  });
+
+  test('addPlanAndResolveRestoresTheLedgerWhenResolutionThrows', () {
+    final ledger = Ledger();
+    final account = testAccount();
+    ledger.commands.addAccount(account);
+    final batches = _batchesOf(ledger);
+    final revision = ledger.revision;
+    final plan = _ExplodingPlan(
+      template: EntryTemplate(
+        amount: Decimal.fromInt(-100),
+        name: 'rent',
+        sourceID: account.id,
+      ),
+    );
+
+    expect(
+      () => ledger.commands.addPlanAndResolve(plan, DateTime.utc(2026, 2, 15)),
+      throwsStateError,
+    );
+
+    expect(ledger.state.plans, isEmpty);
+    expect(ledger.state.moneySources, contains(account.id));
+    expect(ledger.revision, revision);
+    expect(batches, isEmpty);
   });
 
   test('updatePlanAndResolveCommitsPlanAndEntriesInOneBatch', () {

@@ -46,7 +46,7 @@ const _accessDeniedCodes = {
 Future<void> runReceiptScan({
   required ReceiptScanSource source,
   required ScanResultHandler onExtracted,
-  required DateTime today,
+  required DateTime Function() today,
   Uint8List? preCapturedBytes,
   void Function(ReceiptScanStop stop)? onStop,
   RecognizerFactory recognizer = defaultRecognizer,
@@ -58,7 +58,7 @@ Future<void> runReceiptScan({
   onExtracted(
     name: extractName(recognized),
     amount: extractAmount(recognized),
-    date: extractDate(recognized, now: today),
+    date: extractDate(recognized, now: today()),
   );
 }
 

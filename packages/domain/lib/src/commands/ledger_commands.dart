@@ -71,7 +71,7 @@ abstract interface class PlanCommands {
 
   List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now);
 
-  void resolvePlans(DateTime now);
+  List<LedgerChange> resolvePlans(DateTime now);
 }
 
 abstract interface class BudgetCommands {

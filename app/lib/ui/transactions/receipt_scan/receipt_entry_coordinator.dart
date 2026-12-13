@@ -64,7 +64,10 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   ) async {
     final initiatingRef = ref;
     final guardedPrefill = _whileMounted(initiatingRef, onPrefill);
-    final today = initiatingRef.read(todayProvider);
+    final scanStartedOn = initiatingRef.read(todayProvider);
+    DateTime today() => initiatingRef.mounted
+        ? initiatingRef.read(todayProvider)
+        : scanStartedOn;
     state = state.copyWith(scanning: true);
     ReceiptScanStop? stop;
     try {
