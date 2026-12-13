@@ -27,7 +27,11 @@ void main() {
       Scaffold(
         body: CustomScrollView(
           slivers: [
-            FlatEntrySliver(rows: [row], ledger: ledger, state: state),
+            FlatEntrySliver(
+              rows: [row],
+              onDeleteEntry: ledger.commands.deleteEntry,
+              state: state,
+            ),
           ],
         ),
       ),

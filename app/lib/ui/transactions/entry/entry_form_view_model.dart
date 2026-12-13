@@ -10,6 +10,7 @@ import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
+import 'package:spendwise/ui/transactions/entry/steps/entry_save.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -73,19 +74,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   Entry? get _persisted =>
       entryId == null ? null : ledger.state.entries[entryId];
 
-  static EntryFormKind _kindOf(Entry? entry) {
-    if (entry == null) return EntryFormKind.expense;
-    if (entry.isTransfer) return EntryFormKind.transfer;
-    return entry.amount < Decimal.zero
-        ? EntryFormKind.expense
-        : EntryFormKind.income;
-  }
-
-  static DateTime _todayUtc() {
-    final now = DateTime.now();
-    return DateTime.utc(now.year, now.month, now.day);
-  }
-
   void bindAddLifetime(bool Function() isCurrent) => _isAddCurrent = isCurrent;
 
   bool get _addActive => _isAddCurrent?.call() ?? true;
@@ -106,11 +94,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     });
     return EntryFormViewState(
       mode: entry == null ? EntryFormMode.newEntry : EntryFormMode.editing,
-      kind: _kindOf(entry),
+      kind: entryFormKindOf(entry),
       amountText: entry == null ? '' : formatPlainAmount(entry.amount.abs()),
       nameText: entry?.name ?? '',
       noteText: entry?.note ?? '',
-      date: entry?.date ?? _todayUtc(),
+      date: entry?.date ?? ref.read(todayProvider),
       sourceId: entry?.sourceID,
       destinationId: entry?.destinationID,
       categoryId: entry?.categoryID,
@@ -278,47 +266,23 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       systemKind: isEditing ? _persisted?.systemKind : null,
     );
 
+    final useCase = EntrySaveUseCase(
+      entries: ref.read(entryCommandsProvider),
+      plans: ref.read(planCommandsProvider),
+    );
     try {
-      if (isEditing) {
-        ledger.updateEntry(signedEntry);
-        updateState((c) => c.copyWith(dismissed: true));
-        return;
-      }
-
-      final recurrence = current.recurrence;
-      if (recurrence == null) {
-        ledger.addEntry(signedEntry);
-      } else {
-        ledger.addPlan(_recurringPlanFor(current, signedEntry, recurrence));
-        ledger.resolvePlans(startOfDayUtc(DateTime.now()));
-      }
+      useCase.run(
+        entry: signedEntry,
+        isEditing: isEditing,
+        anchor: current.date,
+        today: ref.read(todayProvider),
+        recurrence: current.recurrence,
+        endDate: current.hasEndDate ? current.endDate : null,
+      );
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
     }
-  }
-
-  RecurringPlan _recurringPlanFor(
-    EntryFormViewState current,
-    Entry signedEntry,
-    RecurrenceFrequency frequency,
-  ) {
-    final template = EntryTemplate(
-      amount: signedEntry.amount,
-      name: signedEntry.name,
-      categoryID: signedEntry.categoryID,
-      sourceID: signedEntry.sourceID,
-      destinationID: signedEntry.destinationID,
-      includeInAnalysis: signedEntry.includeInAnalysis,
-      note: signedEntry.note,
-    );
-    return RecurringPlan(
-      template: template,
-      frequency: frequency,
-      anchor: current.date,
-      endDate: current.hasEndDate ? current.endDate : null,
-      lastResolvedDate: current.date.subtract(const Duration(days: 1)),
-    );
   }
 
   @override
@@ -333,7 +297,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       return;
     }
     try {
-      ledger.archiveEntry(id);
+      ref.read(entryCommandsProvider).archiveEntry(id);
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
@@ -439,12 +403,12 @@ class EntryFormDisplay extends Equatable {
   ];
 }
 
-String? _sourceDisplayLabel(LedgerState? ledger, String? id) {
+String? _sourceDisplayLabel(LedgerView? ledger, String? id) {
   if (id == null || ledger == null) return null;
   return ledger.sourceName(id) ?? unavailableAccountLabel;
 }
 
-EntryFormDisplay _categoryDisplay(LedgerState? ledger, String? id) {
+EntryFormDisplay _categoryDisplay(LedgerView? ledger, String? id) {
   const empty = EntryFormDisplay(
     sourceLabel: null,
     destinationLabel: null,
@@ -475,7 +439,7 @@ EntryFormDisplay _categoryDisplay(LedgerState? ledger, String? id) {
 
 EntryFormDisplay projectEntryFormDisplay(
   EntryFormViewState? state,
-  LedgerState? ledger,
+  LedgerView? ledger,
 ) {
   final category = _categoryDisplay(ledger, state?.categoryId);
   return EntryFormDisplay(

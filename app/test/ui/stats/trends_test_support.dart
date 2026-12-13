@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -11,10 +10,10 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends_screen.dart';
-import 'package:spendwise/ui/theme/spendwise_theme.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
+import 'package:spendwise/ui/stats/trends_screen.dart';
+import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import '../../support/ledger_fixtures.dart';
 
@@ -27,7 +26,7 @@ int _entryCounter = 0;
 
 Ledger emptyTrendsLedger() {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     testAccount(
       id: checkingSourceID,
       name: 'Checking',
@@ -45,7 +44,7 @@ Ledger emptyTrendsLedger() {
     ),
   ];
   for (final category in categories) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
   return ledger;
 }
@@ -61,7 +60,7 @@ String addTrendsEntry(
       'e0000000-0000-0000-0000-${_entryCounter.toString().padLeft(12, '0')}';
   final category =
       categoryID ?? (amount.startsWith('-') ? foodCategoryID : payCategoryID);
-  ledger.addEntry(
+  ledger.commands.addEntry(
     testEntry(
       id: id,
       amount: Decimal.parse(amount),

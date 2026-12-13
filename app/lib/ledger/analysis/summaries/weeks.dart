@@ -24,7 +24,7 @@ class WeekTotal extends Equatable {
 // MARK: - Query
 
 List<WeekTotal> weekTotals({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required List<AnalysisItem> items,
   required DateRange window,
   Set<String>? sourceIDs,

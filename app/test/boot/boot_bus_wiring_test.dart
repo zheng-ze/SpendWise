@@ -27,7 +27,7 @@ void main() {
     final ready = await _bootReady(store);
 
     final account = testAccount();
-    ready.ledger.addAccount(account);
+    ready.ledger.commands.addAccount(account);
 
     expect(store.enqueuedBatches, hasLength(1));
     expect(store.enqueuedBatches.single, hasLength(1));
@@ -41,9 +41,9 @@ void main() {
     final ready = await _bootReady(store);
 
     final account = testAccount();
-    ready.ledger.addAccount(account);
+    ready.ledger.commands.addAccount(account);
     final entry = testEntry(sourceID: account.id);
-    ready.ledger.addEntry(entry);
+    ready.ledger.commands.addEntry(entry);
     await ready.persistence.flush();
 
     expect(store.enqueuedBatches, hasLength(2));

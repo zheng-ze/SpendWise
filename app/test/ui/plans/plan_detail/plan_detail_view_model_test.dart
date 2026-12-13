@@ -56,20 +56,20 @@ void main() {
     );
   }
 
-  Ledger buildLedger(RecurringPlan? plan) {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {
-          wallet.id: MoneySource.account(wallet),
-          savings.id: MoneySource.account(savings),
-        },
-        categories: {food.id: food},
-        plans: {
-          for (final p in [?plan]) p.id: p,
-        },
-      ),
+  LedgerState buildState(RecurringPlan? plan) {
+    return LedgerState(
+      moneySources: {
+        wallet.id: MoneySource.account(wallet),
+        savings.id: MoneySource.account(savings),
+      },
+      categories: {food.id: food},
+      plans: {
+        for (final p in [?plan]) p.id: p,
+      },
     );
   }
+
+  Ledger buildLedger(RecurringPlan? plan) => Ledger(state: buildState(plan));
 
   ProviderContainer buildContainer(Ledger ledger, {DateTime? now}) {
     final container = ProviderContainer(
@@ -280,7 +280,7 @@ void main() {
       const missingID = 'f0000000-0000-0000-0000-00000000000f';
       container.listen(planDetailViewModelProvider(missingID), (_, _) {});
 
-      ledger.deletePlan(plan.id);
+      ledger.commands.deletePlan(plan.id);
 
       expect(stateOf(container, plan.id).phase, PlanDetailPhase.deleted);
       expect(stateOf(container, missingID).phase, PlanDetailPhase.deleted);
@@ -291,7 +291,7 @@ void main() {
       final ledger = buildLedger(plan);
       final (:container, notifier: _) = mount(ledger, plan.id);
 
-      ledger.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3, 1)));
+      ledger.commands.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3, 1)));
 
       final state = stateOf(container, plan.id);
       expect(state.phase, PlanDetailPhase.shown);
@@ -299,7 +299,7 @@ void main() {
     });
 
     test('an unmounted view model stops listening to the ledger', () async {
-      final ledger = ListenerTrackingLedger(buildLedger(buildPlan()).state);
+      final ledger = ListenerTrackingLedger(buildState(buildPlan()));
       final container = buildContainer(ledger);
       final provider = planDetailViewModelProvider('any');
       final mounted = container.listen(provider, (_, _) {});

@@ -22,7 +22,7 @@ class DaySection {
 // MARK: - Helpers
 List<DaySection> daySections(
   Iterable<Entry> entries,
-  LedgerState state, {
+  LedgerView state, {
   DateRange? interval,
   Set<String>? sourceScope,
 }) {
@@ -49,7 +49,7 @@ List<DaySection> daySections(
 DaySection _section(
   DateTime day,
   List<Entry> dayEntries,
-  LedgerState state,
+  LedgerView state,
   Set<String>? sourceScope,
 ) {
   final rows = [
@@ -69,7 +69,7 @@ DaySection _section(
 
 ({Decimal income, Decimal expenses}) _totals(
   List<Entry> dayEntries,
-  LedgerState state,
+  LedgerView state,
 ) {
   final sourceIDs = state.moneySources.keys.toSet();
   var income = Decimal.zero;

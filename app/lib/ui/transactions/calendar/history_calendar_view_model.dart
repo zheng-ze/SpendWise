@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,20 +32,16 @@ class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
     if (result.state == AnalysisQueryState.failed) {
       return const HistoryCalendarFailed();
     }
-    final days = result.value;
     final ledger = session.ledger;
-    final isCurrent =
-        result.state == AnalysisQueryState.ready &&
-        days != null &&
-        result.sourceRevision == ledger.revision;
-    if (!isCurrent) return const HistoryCalendarPending();
+    final days = result.readyValueAt(ledger.revision);
+    if (days == null) return const HistoryCalendarPending();
     return HistoryCalendarReady(historyCalendarMonth(days, ledger.state));
   }
 
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 
@@ -56,7 +54,7 @@ final historyCalendarViewModelProvider = AsyncNotifierProvider.autoDispose
 
 HistoryCalendarMonth historyCalendarMonth(
   List<CalendarDay> days,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   final content = <DateTime, HistoryCalendarDay>{};
   final recordedDays = <DateTime>{};
@@ -82,7 +80,7 @@ HistoryCalendarMonth historyCalendarMonth(
   );
 }
 
-HistoryCalendarEntryRow _entryRow(Entry entry, LedgerState ledger) {
+HistoryCalendarEntryRow _entryRow(Entry entry, LedgerView ledger) {
   final row = transactionRow(entry, ledger);
   final labels = entryRowLabels(entry, row);
   return HistoryCalendarEntryRow(
@@ -93,7 +91,7 @@ HistoryCalendarEntryRow _entryRow(Entry entry, LedgerState ledger) {
   );
 }
 
-HistoryCalendarPlanRow _planRow(PlanOccurrence plan, LedgerState ledger) {
+HistoryCalendarPlanRow _planRow(PlanOccurrence plan, LedgerView ledger) {
   final entry = plan.projected.entry;
   final row = transactionRow(entry, ledger);
   return HistoryCalendarPlanRow(

@@ -30,7 +30,7 @@ class SearchMonth extends Equatable {
 // MARK: - Query
 
 List<SearchMonth> searchEntries({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required String query,
   DateRange? window,
   Set<String>? sourceIDs,
@@ -78,7 +78,7 @@ List<SearchMonth> searchEntries({
 // MARK: - Helpers
 
 SearchMonth _searchMonth(
-  LedgerState ledger,
+  LedgerView ledger,
   YearMonth month,
   List<Entry> matches, {
   required Set<String> complete,
@@ -102,7 +102,7 @@ SearchMonth _searchMonth(
   );
 }
 
-bool _matches(LedgerState ledger, Entry entry, String needle) {
+bool _matches(LedgerView ledger, Entry entry, String needle) {
   if (needle.isEmpty) return true;
   if (entry.name.toLowerCase().contains(needle)) return true;
   final category = entry.categoryID == null

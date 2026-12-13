@@ -84,7 +84,7 @@ class AnalysisCache extends ChangeNotifier {
 
   // MARK: - Refresh
 
-  Future<void> refresh(LedgerState state, {int? sourceRevision}) {
+  Future<void> refresh(LedgerView state, {int? sourceRevision}) {
     if (_disposed) return Future.value();
     final request = sourceRevision ?? _sourceRevision?.call() ?? _revision;
     if (request == _itemsSourceRevision) return Future.value();
@@ -101,14 +101,25 @@ class AnalysisCache extends ChangeNotifier {
     );
     final completed = Completer<void>();
     _pending[request] = completed.future;
-    unawaited(_run(request, captured).then(completed.complete));
+    unawaited(_complete(request, captured, completed));
     return completed.future;
   }
 
-  Future<void> _run(int request, LedgerState captured) async {
+  Future<void> _complete(
+    int request,
+    LedgerView captured,
+    Completer<void> completed,
+  ) async {
+    await _run(request, captured);
+    completed.complete();
+  }
+
+  void _forget(int request) => unawaited(_pending.remove(request));
+
+  Future<void> _run(int request, LedgerView captured) async {
     try {
       final computed = await _runner(captured);
-      _pending.remove(request);
+      _forget(request);
       if (_disposed || request <= _itemsSourceRevision) return;
 
       _items = List<AnalysisItem>.unmodifiable(computed);
@@ -119,8 +130,8 @@ class AnalysisCache extends ChangeNotifier {
         _lastFailure = null;
       }
       notifyListeners();
-    } catch (error, stackTrace) {
-      _pending.remove(request);
+    } on Object catch (error, stackTrace) {
+      _forget(request);
       if (_disposed || request <= _itemsSourceRevision) return;
 
       final previous = _lastFailure;
@@ -142,11 +153,11 @@ class AnalysisCache extends ChangeNotifier {
   Future<void> dispose() async {
     _disposed = true;
     _pending.clear();
-    final subscription = _subscription;
+    final cancelled = _subscription?.cancel();
     _subscription = null;
     _bus = null;
     _sourceRevision = null;
     super.dispose();
-    await subscription?.cancel();
+    await cancelled;
   }
 }

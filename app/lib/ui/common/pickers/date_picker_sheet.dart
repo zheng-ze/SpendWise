@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/providers.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -28,7 +30,7 @@ Future<DateTime?> showDatePickerSheet({
 }
 
 // MARK: - DatePickerSheet
-class DatePickerSheet extends StatefulWidget {
+class DatePickerSheet extends ConsumerStatefulWidget {
   const DatePickerSheet({
     super.key,
     required this.title,
@@ -43,15 +45,15 @@ class DatePickerSheet extends StatefulWidget {
   final DateTime lastDate;
 
   @override
-  State<DatePickerSheet> createState() => _DatePickerSheetState();
+  ConsumerState<DatePickerSheet> createState() => _DatePickerSheetState();
 }
 
-class _DatePickerSheetState extends State<DatePickerSheet> {
+class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
   late DateTime _draft = widget.initialDate;
   int _calendarGeneration = 0;
 
   bool get _todayInRange {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(ref.watch(todayProvider));
     final first = DateUtils.dateOnly(widget.firstDate);
     final last = DateUtils.dateOnly(widget.lastDate);
     return !today.isBefore(first) && !today.isAfter(last);
@@ -59,7 +61,7 @@ class _DatePickerSheetState extends State<DatePickerSheet> {
 
   void _selectToday() {
     setState(() {
-      _draft = DateUtils.dateOnly(DateTime.now());
+      _draft = DateUtils.dateOnly(ref.read(todayProvider));
       _calendarGeneration++;
     });
   }

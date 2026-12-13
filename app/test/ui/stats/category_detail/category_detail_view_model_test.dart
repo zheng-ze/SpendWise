@@ -163,6 +163,40 @@ void main() {
     },
   );
 
+  test('paging and slot selection move the trend intent', () async {
+    final container = buildContainer(buildLedger());
+    await openDetail(container);
+    final viewModel = container.read(
+      categoryDetailViewModelProvider(args).notifier,
+    );
+    final intent = categoryDetailIntentProvider(args);
+    final opened = container.read(intent).trend;
+
+    viewModel.previousTrendPage();
+    final earlier = container.read(intent).trend;
+    viewModel.nextTrendPage();
+    final restored = container.read(intent).trend;
+    viewModel.selectTrendSlot(0);
+    final slotted = container.read(intent).trend;
+
+    expect(earlier.spreadEnd, lessThan(opened.spreadEnd));
+    expect(restored.spreadEnd, greaterThan(earlier.spreadEnd));
+    expect(slotted.selected, isNot(restored.selected));
+  });
+
+  test('retry keeps the detail ready', () async {
+    final container = buildContainer(buildLedger());
+    await openDetail(container);
+    final viewModel = container.read(
+      categoryDetailViewModelProvider(args).notifier,
+    );
+
+    viewModel.retry();
+    final state = await waitForDetail(container, args).timeout(_readyTimeout);
+
+    expect(state.body, isA<CategoryDetailReadyBody>());
+  });
+
   test(
     'tr-cat-direct changes scope without moving the incoming period',
     () async {
@@ -245,7 +279,7 @@ void main() {
     final first = Completer<List<AnalysisItem>>();
     final replacement = Completer<List<AnalysisItem>>();
     var calls = 0;
-    Future<List<AnalysisItem>> runner(LedgerState state) {
+    Future<List<AnalysisItem>> runner(LedgerView state) {
       calls += 1;
       return calls == 1 ? first.future : replacement.future;
     }

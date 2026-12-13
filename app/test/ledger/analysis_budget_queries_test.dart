@@ -1,11 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/ledger/analysis_queries.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
+import 'package:spendwise/ledger/ledger.dart';
 
 import 'analysis_test_support.dart';
 
@@ -36,12 +35,12 @@ void main() {
       queries: setup.queries,
       runner: setup.runner,
     );
-    setup.ledger.addAccount(checking());
-    setup.ledger.addCategory(dining());
+    setup.ledger.commands.addAccount(checking());
+    setup.ledger.commands.addCategory(dining());
   });
 
   String addDiningBudget() {
-    fixture.ledger.addBudget(testId(1), dec('350'));
+    fixture.ledger.commands.addBudget(testId(1), dec('350'));
     return fixture.ledger.state.budgets.values.single.id;
   }
 
@@ -115,7 +114,7 @@ void main() {
     addDiningBudget();
     await settle(fixture.runner, fixture.ledger);
     fixture.queries.readBudgets(month: _today);
-    fixture.ledger.addEntry(
+    fixture.ledger.commands.addEntry(
       Entry(
         amount: dec('-30'),
         name: 'Lunch',

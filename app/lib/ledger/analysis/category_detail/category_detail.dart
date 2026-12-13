@@ -88,7 +88,7 @@ class CategoryDetailSpread {
 }
 
 CategoryDetailPeriod categoryDetailPeriod({
-  required LedgerState state,
+  required LedgerView state,
   required Iterable<AnalysisItem> items,
   required String mainID,
   required CategoryKind kind,
@@ -130,7 +130,7 @@ CategoryDetailPeriod categoryDetailPeriod({
 }
 
 CategoryDetailSpread categoryDetailSpread({
-  required LedgerState state,
+  required LedgerView state,
   required Iterable<AnalysisItem> items,
   required String mainID,
   required CategoryKind kind,

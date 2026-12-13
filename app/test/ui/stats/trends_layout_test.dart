@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -10,8 +12,6 @@ import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import '../../ledger/analysis_test_support.dart';
@@ -68,7 +68,7 @@ Ledger _datedLedger() {
 
 Ledger _rankedLedger() {
   final ledger = emptyTrendsLedger();
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _travelID,
       name: 'Travel',
@@ -251,7 +251,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(detail, findsOneWidget);
 
-      setup.ledger.addEntry(
+      setup.ledger.commands.addEntry(
         Entry(
           id: testId(9301),
           amount: Decimal.parse('-12'),

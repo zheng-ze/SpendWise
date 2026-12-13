@@ -2,33 +2,32 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/event_bus.dart';
+import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/persistence/store/persistence_processor.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_providers.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
-import 'package:spendwise/ui/shell/boot_chrome.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
+import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
+import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
-import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
+import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/settings/category/category_list_screen.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
-import 'package:spendwise/ui/stats/trends_flow.dart';
+import 'package:spendwise/ui/shell/boot_chrome.dart';
+import 'package:spendwise/ui/shell/shell_binding.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
+import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -36,9 +35,9 @@ import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
 import '../../support/in_memory_ledger_store.dart';
 import '../../support/shell_sheet_harness.dart';
+import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_shell_test_support.dart';
 import '../overview/overview_fixture.dart';
-import '../../support/ui_test_timeout.dart';
 
 void main() {
   testWidgets(
@@ -185,7 +184,7 @@ void main() {
       container.read(selectedDestinationProvider.notifier).state =
           ShellDestination.history;
       await tester.pumpAndSettle();
-      ledger.deleteBudget('b2');
+      ledger.commands.deleteBudget('b2');
       await tester.pumpAndSettle();
       container.read(selectedDestinationProvider.notifier).state =
           ShellDestination.money;

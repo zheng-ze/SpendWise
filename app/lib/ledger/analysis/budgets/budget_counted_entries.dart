@@ -19,7 +19,7 @@ class BudgetCountedEntry {
 List<BudgetCountedEntry> budgetCountedEntries(
   Budget budget,
   YearMonth month,
-  LedgerState state,
+  LedgerView state,
 ) {
   final sourceIDs = state.moneySources.keys.toSet();
   final counted = <BudgetCountedEntry>[];

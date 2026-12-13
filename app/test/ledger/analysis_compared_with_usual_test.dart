@@ -18,7 +18,7 @@ final _may = DateTime.utc(2027, 5, 1);
 final _firstRecord = DateTime.utc(2027, 1, 1);
 
 void _accounts(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
   for (final category in [
@@ -41,7 +41,7 @@ void _accounts(Ledger ledger) {
       symbol: 'tag',
     ),
   ]) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
 }
 
@@ -50,7 +50,7 @@ int _entryCounter = 0;
 void _entry(Ledger ledger, String amount, DateTime date, String categoryID) {
   _entryCounter++;
   final suffix = _entryCounter.toString().padLeft(12, '0');
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: 'e0000000-0000-0000-0000-$suffix',
       amount: Decimal.parse(amount),
@@ -426,7 +426,7 @@ void main() {
       isFalse,
     );
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-2.00'),
@@ -490,7 +490,7 @@ void main() {
     for (final id in ledger.state.entries.keys.toList()) {
       final entry = ledger.state.entries[id]!;
       if (entry.date.isBefore(DateTime.utc(2027, 3, 1))) {
-        ledger.deleteEntry(id);
+        ledger.commands.deleteEntry(id);
       }
     }
 
@@ -541,7 +541,7 @@ void main() {
   });
 }
 
-LedgerState _standardState() {
+LedgerView _standardState() {
   final ledger = Ledger();
   _populateStandard(ledger);
   return ledger.state;

@@ -1,15 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
-
-import 'budget_detail_test_support.dart';
+import 'package:spendwise/ui/common/charts/month_bars.dart';
 
 import '../../../ledger/analysis_test_support.dart';
+import 'budget_detail_test_support.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -128,7 +126,7 @@ void main() {
   });
 
   test('an initial failure maps to the failure body with its reason', () async {
-    Future<List<AnalysisItem>> failingRunner(LedgerState state) async {
+    Future<List<AnalysisItem>> failingRunner(LedgerView state) async {
       throw StateError('compute unavailable');
     }
 

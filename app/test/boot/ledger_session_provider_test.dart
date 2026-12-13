@@ -35,7 +35,7 @@ LedgerState _stateWithExpense() {
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
     return completer.future;
@@ -96,7 +96,7 @@ void main() {
 
     expect(session.ledger, same(ready.ledger));
 
-    ready.ledger.addAccount(testAccount());
+    ready.ledger.commands.addAccount(testAccount());
 
     expect(cache.revision, 1);
   });
@@ -125,7 +125,7 @@ void main() {
     final oldCache = _readySession(container).analysisCache;
     var newNotifications = 0;
 
-    oldCache.refresh(firstReady.ledger.state);
+    unawaited(oldCache.refresh(firstReady.ledger.state));
     expect(runner.pending, hasLength(1));
 
     await boot.retry();
@@ -172,7 +172,7 @@ void main() {
 
     final after = await _openTrends(container);
     expect(after.value.headline.amount, '-S\$10.00');
-    secondReady.ledger.addEntry(
+    secondReady.ledger.commands.addEntry(
       Entry(
         amount: Decimal.fromInt(-5),
         name: 'coffee',

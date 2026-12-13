@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 
@@ -91,7 +92,7 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
 
   @override
   Future<void> deleteCategory(String id) async {
-    ledger.deleteCategory(id);
+    ref.read(categoryCommandsProvider).deleteCategory(id);
   }
 }
 

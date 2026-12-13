@@ -35,7 +35,7 @@ class _GatedRunner {
   bool failing = false;
   final _never = Completer<List<AnalysisItem>>();
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     if (failing) return Future.error(StateError('boom'));
     if (holding) return _never.future;
     return syncComputeRunner(state);
@@ -295,7 +295,7 @@ void main() {
       final container = await _settledEmpty(ledger, runner);
 
       runner.holding = true;
-      ledger.addEntry(_expense('5.00', _laterDay));
+      ledger.commands.addEntry(_expense('5.00', _laterDay));
       await pumpEventQueue();
 
       final viewState = _view(container);
@@ -325,7 +325,7 @@ void main() {
       final container = await _settledEmpty(ledger, runner);
 
       runner.failing = true;
-      ledger.addEntry(_expense('5.00', _laterDay));
+      ledger.commands.addEntry(_expense('5.00', _laterDay));
       await pumpEventQueue();
 
       final viewState = _view(container);

@@ -123,9 +123,11 @@ Ledger _seededLedger() {
   final ledger = Ledger();
   final account = testAccount(name: 'Pre-import');
   final category = testCategory(name: 'Pre-import category');
-  ledger.addAccount(account);
-  ledger.addCategory(category);
-  ledger.addEntry(testEntry(sourceID: account.id, categoryID: category.id));
+  ledger.commands.addAccount(account);
+  ledger.commands.addCategory(category);
+  ledger.commands.addEntry(
+    testEntry(sourceID: account.id, categoryID: category.id),
+  );
   return ledger;
 }
 

@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
@@ -164,7 +165,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
     }
     final category = _category;
     if (category == null) return;
-    ledger.deleteCategory(category.id);
+    ref.read(categoryCommandsProvider).deleteCategory(category.id);
     emitStep(CategoryFormSaved());
   }
 
@@ -188,13 +189,13 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
       );
 
       if (_isEditing) {
-        ledger.updateCategory(category);
+        ref.read(categoryCommandsProvider).updateCategory(category);
       } else {
-        ledger.addCategory(category);
+        ref.read(categoryCommandsProvider).addCategory(category);
       }
 
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => CategoryFormSaved()),
+        (s) => s.copyWith(error: () => null, step: CategoryFormSaved.new),
       );
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));

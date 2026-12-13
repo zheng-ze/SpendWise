@@ -1,5 +1,6 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:domain/domain.dart' show startOfDayUtc;
 import 'package:ocr/ocr.dart';
 
 // MARK: - Constants
@@ -15,7 +16,11 @@ final _dateShapedPattern = RegExp(
 
 // MARK: - Extraction
 
-DateTime extractDate(RecognizedText text, {String? locale, DateTime? now}) {
+DateTime extractDate(
+  RecognizedText text, {
+  String? locale,
+  required DateTime now,
+}) {
   for (final line in text.lines) {
     final match = _dateShapedPattern.firstMatch(line.text);
     if (match == null) continue;
@@ -24,12 +29,7 @@ DateTime extractDate(RecognizedText text, {String? locale, DateTime? now}) {
     if (parsed != null) return parsed;
   }
 
-  return _today(now);
-}
-
-DateTime _today(DateTime? now) {
-  final today = now ?? DateTime.now();
-  return DateTime.utc(today.year, today.month, today.day);
+  return startOfDayUtc(now);
 }
 
 // MARK: - Resolution

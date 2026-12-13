@@ -59,14 +59,18 @@ Entry _entry({
 
 Ledger _ledger() {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _walletID, name: 'Wallet', type: AccountType.cash),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(_category(_foodID, 'Groceries', CategoryKind.expense));
-  ledger.addCategory(_category(_salaryID, 'Salary', CategoryKind.income));
+  ledger.commands.addCategory(
+    _category(_foodID, 'Groceries', CategoryKind.expense),
+  );
+  ledger.commands.addCategory(
+    _category(_salaryID, 'Salary', CategoryKind.income),
+  );
   final entries = [
     _entry(
       id: _beansID,
@@ -104,7 +108,7 @@ Ledger _ledger() {
       day: 20,
     ),
   ];
-  entries.forEach(ledger.addEntry);
+  entries.forEach(ledger.commands.addEntry);
   return ledger;
 }
 
@@ -266,7 +270,7 @@ void main() {
 
     test('rowsCarryTheAmountKindOfTheEntry', () {
       final ledger = _ledger();
-      ledger.addEntry(
+      ledger.commands.addEntry(
         Entry(
           id: _transferID,
           amount: Decimal.parse('-50.00'),

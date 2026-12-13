@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_counted_entry_list.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_chart.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
@@ -9,6 +7,7 @@ import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/inputs/month_year_selector.dart';
+import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -229,7 +228,7 @@ class _EntriesSection extends StatelessWidget {
     );
     final Widget content = copy == null
         ? BudgetCountedEntryList(
-            ledger: viewState.ledger,
+            onDeleteEntry: viewState.deleteEntry,
             state: viewState.ledgerState,
             counted: viewState.countedEntries,
           )

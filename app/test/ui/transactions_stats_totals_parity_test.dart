@@ -20,7 +20,7 @@ void main() {
     incomingTransfersAsExpenses: true,
   );
 
-  Decimal statsExpenseTotal(LedgerState state, DateTime month) {
+  Decimal statsExpenseTotal(LedgerView state, DateTime month) {
     final items = Accounting.analysisItems(state);
     final categorySlices = slices(
       items,

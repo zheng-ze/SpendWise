@@ -26,7 +26,7 @@ class TodaySummary extends Equatable {
 // MARK: - Query
 
 TodaySummary todaySummary({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required List<AnalysisItem> items,
   required DateTime today,
 }) {
@@ -55,7 +55,7 @@ Decimal? _dailyGuide(Decimal? limit, DateTime day) {
   return Decimal.fromBigInt(padded ~/ Decimal.fromInt(days));
 }
 
-Decimal? _monthlyCap(LedgerState ledger) {
+Decimal? _monthlyCap(LedgerView ledger) {
   Budget? budget;
   for (final candidate in ledger.budgets.values) {
     if (candidate.categoryID != null) continue;

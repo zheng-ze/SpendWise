@@ -4,7 +4,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
@@ -137,7 +136,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     final previous = state.value;
     return _buildState(
-      currentLedger,
+      currentLedger.state,
       selectedDate: previous?.selectedDate ?? startOfMonthUtc(today),
       previous: previous,
     );
@@ -148,7 +147,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
     if (current == null) return;
     state = AsyncData(
       _buildState(
-        ledger,
+        ledger.state,
         selectedDate: current.selectedDate,
         previous: current,
       ),
@@ -156,11 +155,10 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   }
 
   TransactionsViewState _buildState(
-    Ledger ledger, {
+    LedgerView ledgerState, {
     required DateTime selectedDate,
     TransactionsViewState? previous,
   }) {
-    final ledgerState = ledger.state;
     final sections = daySections(
       ledgerState.entries.values,
       ledgerState,
@@ -197,7 +195,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
       step: () => null,
     );
     updateState(
-      (_) => _buildState(ledger, selectedDate: date, previous: previous),
+      (_) => _buildState(ledger.state, selectedDate: date, previous: previous),
     );
   }
 
@@ -236,7 +234,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
 
   @override
   Future<void> deleteEntry(String id) async {
-    ledger.deleteEntry(id);
+    ref.read(entryCommandsProvider).deleteEntry(id);
   }
 
   @override

@@ -46,36 +46,25 @@ part 'mutators/ledger_state_replace.dart';
 part 'mutators/ledger_state_replay.dart';
 part 'mutators/ledger_state_sweep.dart';
 
-class LedgerState {
-  // MARK: - Construction
+class LedgerView {
+  LedgerView._(
+    this._moneySources,
+    this._entries,
+    this._binnedEntries,
+    this._categories,
+    this._plans,
+    this._budgets,
+  );
 
-  LedgerState({
-    Map<String, MoneySource>? moneySources,
-    Map<String, Entry>? entries,
-    Map<String, Entry>? binnedEntries,
-    Map<String, TransactionCategory>? categories,
-    Map<String, RecurringPlan>? plans,
-    Map<String, Budget>? budgets,
-  }) : _moneySources = {...?moneySources},
-       _entries = {...?entries},
-       _binnedEntries = {...?binnedEntries},
-       _categories = {...?categories},
-       _plans = {...?plans},
-       _budgets = {...?budgets};
-
-  LedgerState.replaying(List<LedgerChange> changes)
-    : _moneySources = {},
-      _entries = {},
-      _binnedEntries = {},
-      _categories = {},
-      _plans = {},
-      _budgets = {} {
-    apply(changes);
-
-    assertInvariants();
-  }
-
-  // MARK: - State
+  LedgerView.of(LedgerView source)
+    : this._(
+        source._moneySources,
+        source._entries,
+        source._binnedEntries,
+        source._categories,
+        source._plans,
+        source._budgets,
+      );
 
   final Map<String, MoneySource> _moneySources;
 
@@ -89,23 +78,52 @@ class LedgerState {
 
   final Map<String, Budget> _budgets;
 
+  late final Map<String, MoneySource> moneySources = UnmodifiableMapView(
+    _moneySources,
+  );
+
+  late final Map<String, Entry> entries = UnmodifiableMapView(_entries);
+
+  late final Map<String, Entry> binnedEntries = UnmodifiableMapView(
+    _binnedEntries,
+  );
+
+  late final Map<String, TransactionCategory> categories = UnmodifiableMapView(
+    _categories,
+  );
+
+  late final Map<String, RecurringPlan> plans = UnmodifiableMapView(_plans);
+
+  late final Map<String, Budget> budgets = UnmodifiableMapView(_budgets);
+}
+
+class LedgerState extends LedgerView {
+  // MARK: - Construction
+
+  LedgerState({
+    Map<String, MoneySource>? moneySources,
+    Map<String, Entry>? entries,
+    Map<String, Entry>? binnedEntries,
+    Map<String, TransactionCategory>? categories,
+    Map<String, RecurringPlan>? plans,
+    Map<String, Budget>? budgets,
+  }) : super._(
+         {...?moneySources},
+         {...?entries},
+         {...?binnedEntries},
+         {...?categories},
+         {...?plans},
+         {...?budgets},
+       );
+
+  LedgerState.replaying(List<LedgerChange> changes)
+    : super._({}, {}, {}, {}, {}, {}) {
+    apply(changes);
+
+    assertInvariants();
+  }
+
   Map<String, LifecycleState>? _lifecycleAtLastCheck;
-
-  // MARK: - Views
-
-  Map<String, MoneySource> get moneySources =>
-      UnmodifiableMapView(_moneySources);
-
-  Map<String, Entry> get entries => UnmodifiableMapView(_entries);
-
-  Map<String, Entry> get binnedEntries => UnmodifiableMapView(_binnedEntries);
-
-  Map<String, TransactionCategory> get categories =>
-      UnmodifiableMapView(_categories);
-
-  Map<String, RecurringPlan> get plans => UnmodifiableMapView(_plans);
-
-  Map<String, Budget> get budgets => UnmodifiableMapView(_budgets);
 
   // MARK: - Checks
 

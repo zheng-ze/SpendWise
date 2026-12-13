@@ -9,7 +9,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 Future<PickerOutcome?> showSourcePickerSheet({
   required BuildContext context,
   required String title,
-  required LedgerState state,
+  required LedgerView state,
   String? selectedId,
   AppSheetPresentation Function(BuildContext)? sheetPresentation,
   PickerRouteCallback? onRouteCreated,

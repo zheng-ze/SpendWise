@@ -220,7 +220,7 @@ void main() {
       ) as TopCategoriesReadyBody;
       expect(firstReady.sourceRevision, 0);
 
-      ledger.addEntry(
+      ledger.commands.addEntry(
         _expenseEntry(
           'c0000000-0000-0000-0000-000000000001',
           amount: 5,
@@ -871,7 +871,7 @@ class _ControlledRunner {
 
   int calls = 0;
 
-  Future<List<AnalysisItem>> run(LedgerState state) {
+  Future<List<AnalysisItem>> run(LedgerView state) {
     calls++;
     final completer = Completer<List<AnalysisItem>>();
     _pending.add(_PendingCompute(state, completer));
@@ -891,7 +891,7 @@ class _ControlledRunner {
 class _PendingCompute {
   const _PendingCompute(this.state, this.completer);
 
-  final LedgerState state;
+  final LedgerView state;
   final Completer<List<AnalysisItem>> completer;
 }
 

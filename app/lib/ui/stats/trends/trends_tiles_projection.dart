@@ -1,9 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
@@ -35,7 +35,7 @@ DateTime trendsTilesEndMonth({
 
 // MARK: - Projection
 TrendsTiles projectTrendsTiles({
-  required AnalysisQueries queries,
+  required AnalysisReads queries,
   required DateTime endMonth,
   required int revision,
   required Map<String, TrendsCategory> categories,
@@ -85,10 +85,8 @@ TrendsTile<C> _tile<T, C>(
   bool Function(T)? isValid,
 }) {
   if (result.state == AnalysisQueryState.failed) return TrendsTileFailed<C>();
-  final value = result.value;
-  final current = result.sourceRevision == revision;
-  final ready = result.state == AnalysisQueryState.ready && current;
-  if (!ready || value == null) return TrendsTilePending<C>();
+  final value = result.readyValueAt(revision);
+  if (value == null) return TrendsTilePending<C>();
   if (isValid != null && !isValid(value)) return TrendsTileFailed<C>();
   return TrendsTileReady<C>(map(value));
 }

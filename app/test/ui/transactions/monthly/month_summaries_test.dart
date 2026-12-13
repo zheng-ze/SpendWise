@@ -24,7 +24,7 @@ void main() {
     incomingTransfersAsExpenses: true,
   );
 
-  LedgerState baseState({
+  LedgerView baseState({
     List<Entry> entries = const [],
     Account? secondAccount,
   }) => LedgerState(

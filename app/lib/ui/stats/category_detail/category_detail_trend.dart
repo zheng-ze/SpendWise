@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/lists/flat_entry_sliver.dart';
 import 'package:spendwise/ui/common/sheets/sliver_tray.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
@@ -19,14 +18,14 @@ class CategoryDetailTrend extends StatelessWidget {
     super.key,
     required this.trend,
     required this.viewModel,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
   });
 
   final CategoryDetailTrendBody trend;
   final CategoryDetailViewModel viewModel;
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +67,11 @@ class CategoryDetailTrend extends StatelessWidget {
               child: Text(_emptySelectionMessage),
             ),
           )
-        : FlatEntrySliver(rows: selection.rows, ledger: ledger, state: state);
+        : FlatEntrySliver(
+            rows: selection.rows,
+            onDeleteEntry: onDeleteEntry,
+            state: state,
+          );
     return [
       SliverToBoxAdapter(
         child: TrendsHeadlineView(headline: selection.headline),

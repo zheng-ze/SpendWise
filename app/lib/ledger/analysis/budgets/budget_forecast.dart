@@ -82,7 +82,7 @@ class BudgetForecasts extends Equatable {
 // MARK: - Projection
 
 BudgetForecasts budgetForecasts({
-  required LedgerState state,
+  required LedgerView state,
   required List<AnalysisItem> items,
   required DateTime? firstRecordMonth,
   required DateTime today,
@@ -188,7 +188,7 @@ Decimal _baselineTotal(
 
 BudgetForecast _categoryForecast({
   required Budget budget,
-  required LedgerState state,
+  required LedgerView state,
   required YearMonth month,
   required List<DateTime> baselineMonths,
   required List<AnalysisItem> elapsedItems,
@@ -214,7 +214,7 @@ BudgetForecast _categoryForecast({
 BudgetForecast? _allSpendingForecast({
   required Budget? unscoped,
   required List<Budget> scoped,
-  required LedgerState state,
+  required LedgerView state,
   required Decimal spentSoFar,
   required Decimal baselineTotal,
   required _Timing timing,

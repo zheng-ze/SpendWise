@@ -69,14 +69,12 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
     );
     final register = queries.readRegisterDays(window: window);
     if (_isFailed(breakdown, register)) return _errorState;
-    if (!_isCurrent(breakdown, revision) || !_isCurrent(register, revision)) {
-      return _loadingState;
-    }
+    final value = breakdown.readyValueAt(revision);
+    final days = register.readyValueAt(revision);
+    if (value == null || days == null) return _loadingState;
 
-    final value = breakdown.value!;
     if (!_matchesWindow(value, window)) return _errorState;
-    if (register.value!.isEmpty ||
-        (value.total == Decimal.zero && value.rows.isEmpty)) {
+    if (days.isEmpty || (value.total == Decimal.zero && value.rows.isEmpty)) {
       return _compactState;
     }
 
@@ -139,11 +137,6 @@ bool _isFailed(
 ) =>
     breakdown.state == AnalysisQueryState.failed ||
     register.state == AnalysisQueryState.failed;
-
-bool _isCurrent<T>(AnalysisQueryResult<T> result, int revision) =>
-    result.state == AnalysisQueryState.ready &&
-    result.value != null &&
-    result.sourceRevision == revision;
 
 bool _matchesWindow(PeriodBreakdown breakdown, DateRange window) =>
     breakdown.kind == CategoryKind.expense &&

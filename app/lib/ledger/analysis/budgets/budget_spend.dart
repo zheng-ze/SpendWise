@@ -3,7 +3,7 @@ import 'package:domain/domain.dart';
 bool _isMonthExpense(AnalysisItem item, DateRange window) =>
     window.contains(item.date) && item.kind == CategoryKind.expense;
 
-bool _budgetMatches(Budget budget, AnalysisItem item, LedgerState state) {
+bool _budgetMatches(Budget budget, AnalysisItem item, LedgerView state) {
   if (budget.categoryID == null) return true;
 
   final bucketID = item.bucketID;
@@ -18,7 +18,7 @@ bool budgetCountsItem(
   Budget budget,
   YearMonth month,
   AnalysisItem item,
-  LedgerState state,
+  LedgerView state,
 ) =>
     _isMonthExpense(item, monthWindow(DateTime.utc(month.year, month.month))) &&
     _budgetMatches(budget, item, state);
@@ -27,7 +27,7 @@ List<AnalysisItem> budgetItems(
   Budget budget,
   YearMonth month,
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
 ) => [
   for (final item in items)
     if (budgetCountsItem(budget, month, item, state)) item,
@@ -37,7 +37,7 @@ Decimal budgetSpend(
   Budget budget,
   YearMonth month,
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
 ) => budgetItems(
   budget,
   month,
@@ -55,7 +55,7 @@ Decimal monthExpenseSpend(YearMonth month, List<AnalysisItem> items) {
 
 Decimal? derivedAllSpendingCap(
   Iterable<Budget> categoryBudgets,
-  LedgerState state,
+  LedgerView state,
 ) {
   if (categoryBudgets.isEmpty) return null;
   final budgeted = {for (final b in categoryBudgets) b.categoryID};

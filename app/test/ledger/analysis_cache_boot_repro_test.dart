@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -60,14 +62,14 @@ void main() {
       final cache = AnalysisCache();
       cache.start(bus);
 
-      ledger.resolvePlans(DateTime.now().toUtc());
+      ledger.commands.resolvePlans(startOfDayUtc(DateTime.now()));
 
-      cache.refresh(ledger.state);
-      cache.refresh(ledger.state);
+      unawaited(cache.refresh(ledger.state));
+      unawaited(cache.refresh(ledger.state));
 
       await Future<void>.delayed(const Duration(seconds: 2));
 
-      cache.refresh(ledger.state);
+      unawaited(cache.refresh(ledger.state));
 
       await Future<void>.delayed(const Duration(seconds: 2));
 

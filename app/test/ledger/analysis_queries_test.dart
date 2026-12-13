@@ -22,7 +22,7 @@ class _ManualRunner {
 
   int calls = 0;
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     calls++;
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
@@ -43,8 +43,8 @@ _setup() {
     name: 'Checking',
     type: AccountType.checking,
   );
-  ledger.addAccount(account);
-  ledger.addCategory(
+  ledger.commands.addAccount(account);
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -67,7 +67,7 @@ _setup() {
 }
 
 void _addExpense(Ledger ledger, String id, String amount, {DateTime? date}) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: id,
       amount: Decimal.parse(amount),

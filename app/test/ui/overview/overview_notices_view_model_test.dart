@@ -110,9 +110,9 @@ void main() {
       accountID = account.id;
       categoryID = category.id;
       ledger = Ledger();
-      ledger.addAccount(account);
-      ledger.addCategory(category);
-      ledger.addPlan(planNamed('Rent plan'));
+      ledger.commands.addAccount(account);
+      ledger.commands.addCategory(category);
+      ledger.commands.addPlan(planNamed('Rent plan'));
       container = overviewContainer(ledger, clock: () => now);
       container.listen(overviewViewModelProvider, (previous, next) {});
       keepNoticesAlive();
@@ -121,7 +121,7 @@ void main() {
     test('a plan blocked by a binned category shows the notice', () {
       expect(planNotice(), isNull);
 
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
 
       final notice = planNotice()!;
       expect(notice.title, 'A plan needs attention');
@@ -129,7 +129,7 @@ void main() {
     });
 
     test('dismissing hides the notice', () {
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
 
       dismissPlanNotice();
 
@@ -137,7 +137,7 @@ void main() {
     });
 
     test('the dismissal survives disposing the notices provider', () async {
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
       dismissPlanNotice();
 
       noticesSubscription.close();
@@ -148,34 +148,34 @@ void main() {
     });
 
     test('resolving the block removes the notice without a dismissal', () {
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
       expect(planNotice(), isNotNull);
 
-      ledger.restoreCategory(categoryID);
-      ledger.resolvePlans(now);
+      ledger.commands.restoreCategory(categoryID);
+      ledger.commands.resolvePlans(now);
 
       expect(planNotice(), isNull);
       expect(container.read(planNoticeDismissalsProvider), isEmpty);
     });
 
     test('a block on a new missed date shows the notice again', () {
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
       dismissPlanNotice();
-      ledger.restoreCategory(categoryID);
-      ledger.resolvePlans(now);
+      ledger.commands.restoreCategory(categoryID);
+      ledger.commands.resolvePlans(now);
       now = novemberClock;
       container.invalidate(todayProvider);
       expect(planNotice(), isNull);
 
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
 
       expect(planNotice(), isNotNull);
     });
 
     test('two blocked plans use the count form', () {
-      ledger.addPlan(planNamed('Gym plan'));
+      ledger.commands.addPlan(planNamed('Gym plan'));
 
-      ledger.deleteCategory(categoryID);
+      ledger.commands.deleteCategory(categoryID);
 
       final notice = planNotice()!;
       expect(notice.title, '2 plans need attention');
@@ -184,13 +184,15 @@ void main() {
 
     test('a plan blocking after a dismissal shows only itself', () {
       final phoneCategory = testCategory(name: 'Phone');
-      ledger.addCategory(phoneCategory);
-      ledger.addPlan(planNamed('Gym plan'));
-      ledger.addPlan(planNamed('Phone plan', onCategoryID: phoneCategory.id));
-      ledger.deleteCategory(categoryID);
+      ledger.commands.addCategory(phoneCategory);
+      ledger.commands.addPlan(planNamed('Gym plan'));
+      ledger.commands.addPlan(
+        planNamed('Phone plan', onCategoryID: phoneCategory.id),
+      );
+      ledger.commands.deleteCategory(categoryID);
       dismissPlanNotice();
 
-      ledger.deleteCategory(phoneCategory.id);
+      ledger.commands.deleteCategory(phoneCategory.id);
 
       final notice = planNotice()!;
       expect(notice.title, 'A plan needs attention');

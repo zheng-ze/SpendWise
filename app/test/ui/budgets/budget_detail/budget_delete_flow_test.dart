@@ -205,7 +205,7 @@ void main() {
       ledger: ledger,
     );
 
-    ledger.deleteBudget(_budgetID);
+    ledger.commands.deleteBudget(_budgetID);
     await tester.pumpAndSettle();
     final revision = ledger.revision;
     await tester.tap(_confirmButton);
@@ -229,7 +229,7 @@ void main() {
       await tapBudget(tester, _budgetID);
       expect(_detail(mode), findsOneWidget);
 
-      ledger.deleteBudget(_budgetID);
+      ledger.commands.deleteBudget(_budgetID);
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), isNull);

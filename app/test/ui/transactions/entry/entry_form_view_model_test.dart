@@ -5,8 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
+import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -28,18 +29,34 @@ class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
   }
 }
 
+class _UpdateFailingCommands extends LedgerCommands {
+  const _UpdateFailingCommands(super.commit);
+
+  @override
+  List<LedgerChange> updateEntry(Entry entry) => throw UnknownEntry(entry.id);
+}
+
 class _UpdateFailingLedger extends Ledger {
   _UpdateFailingLedger({super.state});
 
   @override
-  List<LedgerChange> updateEntry(Entry entry) => throw UnknownEntry(entry.id);
+  LedgerCommands createCommands(LedgerCommit commit) =>
+      _UpdateFailingCommands(commit);
+}
+
+class _ArchiveFailingCommands extends LedgerCommands {
+  const _ArchiveFailingCommands(super.commit);
+
+  @override
+  List<LedgerChange> archiveEntry(String rawID) => throw UnknownEntry(rawID);
 }
 
 class _ArchiveFailingLedger extends Ledger {
   _ArchiveFailingLedger({super.state});
 
   @override
-  List<LedgerChange> archiveEntry(String rawID) => throw UnknownEntry(rawID);
+  LedgerCommands createCommands(LedgerCommit commit) =>
+      _ArchiveFailingCommands(commit);
 }
 
 void main() {
@@ -296,7 +313,7 @@ void main() {
         );
 
         viewModel.setName('Renamed coffee run');
-        ledger.deleteEntry(entry.id);
+        ledger.commands.deleteEntry(entry.id);
         await viewModel.save();
 
         final state = container
@@ -371,7 +388,7 @@ void main() {
       expect(ledger.state.binnedEntries.containsKey(entry.id), isTrue);
       expect(stateFor(container, entry).dismissed, isTrue);
       expect(stateFor(container, entry).step, isNull);
-      ledger.restoreEntry(entry.id);
+      ledger.commands.restoreEntry(entry.id);
       expect(ledger.state.entries.containsKey(entry.id), isTrue);
     });
 
@@ -382,7 +399,7 @@ void main() {
       final viewModel = await openedFor(container, entry);
       viewModel.setAmount('7');
       await viewModel.save();
-      ledger.restoreEntry(entry.id);
+      ledger.commands.restoreEntry(entry.id);
 
       await viewModel.delete();
 
@@ -537,7 +554,7 @@ void main() {
       viewModel.setAmount('300');
       viewModel.applyPickedDate(editedDate);
       await viewModel.save();
-      ledger.archiveEntry(entry.id);
+      ledger.commands.archiveEntry(entry.id);
 
       final saved = ledger.state.entries[entry.id]!;
       expect(saved.amount, dec('300'));
@@ -924,7 +941,7 @@ void main() {
         await viewModel.save();
         final today = startOfDayUtc(DateTime.now());
         final threeWeeksOn = today.add(const Duration(days: 21));
-        ledger.resolvePlans(threeWeeksOn);
+        ledger.commands.resolvePlans(threeWeeksOn);
 
         final plan = ledger.state.plans.values.single;
         expect(plan.template.note, 'split\nrent');
@@ -1036,7 +1053,7 @@ void main() {
       viewModel.setName('New expense');
       viewModel.applyPickedSource(checking.id);
       viewModel.applyPickedCategory(coffee.id);
-      ledger.deleteAccount(checking.id);
+      ledger.commands.deleteAccount(checking.id);
       await viewModel.save();
       expect(
         container.read(entryFormViewModelProvider(null)).value!.error,
@@ -1143,7 +1160,7 @@ void main() {
         addTearDown(subscription.close);
         expect(seen, isEmpty);
 
-        ledger.updateCategory(
+        ledger.commands.updateCategory(
           TransactionCategory(
             id: coffee.id,
             name: 'Espresso',

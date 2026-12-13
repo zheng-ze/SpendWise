@@ -26,7 +26,7 @@ class _FlushProbe {
 }
 
 class _Snapshot {
-  _Snapshot(LedgerState state)
+  _Snapshot(LedgerView state)
     : moneySources = Map.of(state.moneySources),
       entries = Map.of(state.entries),
       binnedEntries = Map.of(state.binnedEntries),
@@ -46,9 +46,11 @@ Ledger _seededLedger() {
   final ledger = Ledger();
   final account = testAccount(name: 'Pre-import');
   final category = testCategory(name: 'Pre-import category');
-  ledger.addAccount(account);
-  ledger.addCategory(category);
-  ledger.addEntry(testEntry(sourceID: account.id, categoryID: category.id));
+  ledger.commands.addAccount(account);
+  ledger.commands.addCategory(category);
+  ledger.commands.addEntry(
+    testEntry(sourceID: account.id, categoryID: category.id),
+  );
   return ledger;
 }
 
@@ -71,7 +73,7 @@ ImportBuildRunner _runnerReturning(ImportBuildResult result) {
   return (bytes) async => result;
 }
 
-ImportBuildRunner _runnerThrowing(Object error) {
+ImportBuildRunner _runnerThrowing(Error error) {
   return (bytes) async => throw error;
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -131,13 +133,13 @@ class _PlanFormState extends ConsumerState<PlanForm>
   void handleStep(PlanFormStep step) {
     switch (step) {
       case PickRecurrenceRequested():
-        _pickRecurrence();
+        unawaited(_pickRecurrence());
       case PickAnchorRequested():
-        _pickAnchor();
+        unawaited(_pickAnchor());
       case PickEndDateRequested():
-        _pickEndDate();
+        unawaited(_pickEndDate());
       case PickCategoryRequested(:final kind, :final categoryID):
-        _pickCategory(kind, categoryID);
+        unawaited(_pickCategory(kind, categoryID));
       case PlanFormSaved():
         dismissSheetRoute(_route);
     }

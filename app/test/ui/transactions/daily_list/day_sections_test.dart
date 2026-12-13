@@ -23,7 +23,7 @@ void main() {
     type: AccountType.checking,
   );
 
-  LedgerState baseState() => LedgerState(
+  LedgerView baseState() => LedgerState(
     moneySources: {
       account.id: MoneySource.account(account),
       other.id: MoneySource.account(other),

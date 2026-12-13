@@ -75,8 +75,8 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
       _setPhase(Ready(ledger: ledger, persistence: persistence));
 
       // No resume event fires for the initial launch.
-      ledger.resolvePlans(now());
-    } catch (error, stackTrace) {
+      ledger.commands.resolvePlans(now());
+    } on Object catch (error, stackTrace) {
       _setPhase(Failed(error, stackTrace));
     }
   }
@@ -95,7 +95,7 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
     switch (state) {
       case AppLifecycleState.resumed:
-        phase.ledger.resolvePlans(now());
+        phase.ledger.commands.resolvePlans(now());
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
@@ -121,7 +121,7 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     if (persistence != null) {
       try {
         await persistence.flush();
-      } catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         debugPrint('AppBoot teardown flush failed: $error\n$stackTrace');
       }
       await persistence.dispose();

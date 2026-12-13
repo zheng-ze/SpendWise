@@ -81,7 +81,7 @@ class OverviewAccountChoice extends Equatable {
 
 // MARK: - Mapping
 List<OverviewBalanceRow> overviewAccountBalanceRows(
-  LedgerState state,
+  LedgerView state,
   Set<String> chosenIDs,
 ) {
   final figures = _Figures(state);
@@ -105,7 +105,7 @@ List<OverviewBalanceRow> overviewAccountBalanceRows(
   return rows;
 }
 
-List<OverviewAccountChoice> overviewAccountChoices(LedgerState state) {
+List<OverviewAccountChoice> overviewAccountChoices(LedgerView state) {
   final figures = _Figures(state);
   final choices = <OverviewAccountChoice>[];
   for (final account in accountsInMoneyListOrder(state)) {
@@ -178,7 +178,7 @@ String _breakdownNote(int pocketCount) {
 }
 
 class _Figures {
-  _Figures(LedgerState state)
+  _Figures(LedgerView state)
     : _sourceIDs = state.moneySources.keys.toSet(),
       _activePockets = state.activeSources,
       _entries = state.entries.values.toList();

@@ -23,7 +23,7 @@ class OverviewAttention {
 /// Null when nothing needs attention, so the widget renders nothing.
 OverviewAttention? overviewAttention(
   List<AttentionItem> items,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   if (items.isEmpty) return null;
 
@@ -43,7 +43,7 @@ String _countLabel(int count) => count == 1
 
 OverviewEntryRow? _entryWithoutCategoryRow(
   EntryWithoutCategory item,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   final entry = ledger.entries[item.entryID];
   if (entry == null) return null;

@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart'
     show BudgetFormSaved, BudgetsStep, PickCategoryRequested;
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
@@ -24,7 +25,7 @@ class BudgetFormViewState implements HasStep<BudgetFormViewState, BudgetsStep> {
 
   final BudgetScopeChoice? scope;
   final String amountText;
-  final LedgerState ledgerState;
+  final LedgerView ledgerState;
   final LedgerError? error;
   @override
   final BudgetsStep? step;
@@ -124,9 +125,9 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
     if (!current.canSave) return;
 
     try {
-      ledger.addBudget(scope.categoryID, amount);
+      ref.read(budgetCommandsProvider).addBudget(scope.categoryID, amount);
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => BudgetFormSaved()),
+        (s) => s.copyWith(error: () => null, step: BudgetFormSaved.new),
       );
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));

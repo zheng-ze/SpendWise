@@ -38,13 +38,13 @@ final _june = DateTime.utc(2027, 6, 1);
 final _mayWindow = DateRange(_may, _june);
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(
       id: _flaggedID,
       name: 'Flagged',
@@ -117,7 +117,7 @@ void _populate(Ledger ledger) {
       symbol: 'tag',
     ),
   ]) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
   void entry(
     String id,
@@ -128,7 +128,7 @@ void _populate(Ledger ledger) {
     String? destinationID,
     bool includeInAnalysis = true,
   }) {
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: id,
         amount: Decimal.parse(amount),
@@ -257,7 +257,7 @@ Future<int> _editTwiceAndAcceptFirst(
   int settledRevision,
 ) async {
   final base = runner.pending.length;
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: _firstEditID,
       amount: Decimal.parse('-10.00'),
@@ -268,7 +268,7 @@ Future<int> _editTwiceAndAcceptFirst(
     ),
   );
   final itemsAfterFirst = Accounting.analysisItems(ledger.state);
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: _secondEditID,
       amount: Decimal.parse('-100.00'),
@@ -650,10 +650,10 @@ void main() {
     }
 
     final expenseOnly = setupAnalysis();
-    expenseOnly.ledger.addAccount(
+    expenseOnly.ledger.commands.addAccount(
       Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
     );
-    expenseOnly.ledger.addCategory(
+    expenseOnly.ledger.commands.addCategory(
       TransactionCategory(
         id: _mainID,
         name: 'Main',
@@ -664,7 +664,7 @@ void main() {
         symbol: 'tag',
       ),
     );
-    expenseOnly.ledger.addEntry(
+    expenseOnly.ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-10.00'),
@@ -747,7 +747,7 @@ void main() {
     expect(settled.sourceRevision, ledger.revision);
     expect(settled.value?.total, Decimal.parse(_mayExpenseTotal));
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-2.00'),
@@ -784,10 +784,10 @@ void main() {
     final ledger = setup.ledger;
     final queries = setup.queries;
     final runner = setup.runner;
-    ledger.addAccount(
+    ledger.commands.addAccount(
       Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
     );
-    ledger.addCategory(
+    ledger.commands.addCategory(
       TransactionCategory(
         id: _soloMainID,
         name: 'Solo',
@@ -798,7 +798,7 @@ void main() {
         symbol: 'tag',
       ),
     );
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-10.00'),
@@ -819,7 +819,7 @@ void main() {
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value?.rows.single.isDirect, isFalse);
 
-    ledger.addCategory(
+    ledger.commands.addCategory(
       TransactionCategory(
         id: _soloChildID,
         name: 'Solo child',
@@ -872,7 +872,7 @@ void main() {
     );
     final settledTotal = read().total;
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-1.00'),
@@ -883,7 +883,7 @@ void main() {
       ),
     );
     final itemsAfterFirst = Accounting.analysisItems(ledger.state);
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000002',
         amount: Decimal.parse('-2.00'),
@@ -1022,7 +1022,7 @@ void main() {
     );
     expect(settled.state, AnalysisQueryState.ready);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-1.00'),

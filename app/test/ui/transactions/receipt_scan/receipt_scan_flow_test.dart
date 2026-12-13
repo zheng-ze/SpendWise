@@ -40,6 +40,22 @@ class _InMemoryRecognizer implements TextRecognizer {
   Future<RecognizedText> recognize(RecognizableImage image) async => text;
 }
 
+class _MidnightRecognizer implements TextRecognizer {
+  _MidnightRecognizer(this._inner, this._onRecognize);
+
+  final TextRecognizer _inner;
+  final void Function() _onRecognize;
+
+  @override
+  Future<void> dispose() => _inner.dispose();
+
+  @override
+  Future<RecognizedText> recognize(RecognizableImage image) async {
+    _onRecognize();
+    return _inner.recognize(image);
+  }
+}
+
 class _CapturingRecognizer implements TextRecognizer {
   List<int>? seenBytes;
 
@@ -95,6 +111,7 @@ void main() {
     DateTime? capturedDate;
 
     await runReceiptScan(
+      today: _todayUtc,
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => recognizer,
@@ -108,6 +125,24 @@ void main() {
     expect(recognizer.disposed, isTrue);
   });
 
+  test('reads the fallback date only after recognition finishes', () async {
+    final recognizer = _CapturingRecognizer();
+    var day = DateTime.utc(2026, 3, 10);
+    DateTime? capturedDate;
+
+    await runReceiptScan(
+      today: () => day,
+      source: ReceiptScanSource.camera,
+      preCapturedBytes: Uint8List(0),
+      recognizer: () => _MidnightRecognizer(recognizer, () {
+        day = DateTime.utc(2026, 3, 11);
+      }),
+      onExtracted: ({name, amount, required date}) => capturedDate = date,
+    );
+
+    expect(capturedDate, DateTime.utc(2026, 3, 11));
+  });
+
   test(
     'runs recognition on preCapturedBytes without using the picker',
     () async {
@@ -116,6 +151,7 @@ void main() {
       DateTime? capturedDate;
 
       await runReceiptScan(
+        today: _todayUtc,
         source: ReceiptScanSource.camera,
         preCapturedBytes: Uint8List(0),
         onExtracted: ({name, amount, required date}) => capturedDate = date,
@@ -133,6 +169,7 @@ void main() {
     DateTime? capturedDate;
 
     await runReceiptScan(
+      today: _todayUtc,
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => null,
@@ -166,6 +203,7 @@ void main() {
           var extractedCalls = 0;
 
           await runReceiptScan(
+            today: _todayUtc,
             source: source,
             onExtracted: ({name, amount, required date}) => extractedCalls++,
             onStop: (value) => stop = value,
@@ -182,6 +220,7 @@ void main() {
       ReceiptScanStop? stop;
 
       await runReceiptScan(
+        today: _todayUtc,
         source: ReceiptScanSource.gallery,
         onExtracted: _ignoreExtracted,
         onStop: (value) => stop = value,
@@ -196,6 +235,7 @@ void main() {
       var extractedCalls = 0;
 
       await runReceiptScan(
+        today: _todayUtc,
         source: ReceiptScanSource.gallery,
         onExtracted: ({name, amount, required date}) => extractedCalls++,
         onStop: (value) => stop = value,
@@ -216,6 +256,7 @@ void main() {
       DateTime? capturedDate;
 
       await runReceiptScan(
+        today: _todayUtc,
         source: ReceiptScanSource.gallery,
         recognizer: () => recognizer,
         onExtracted: ({name, amount, required date}) => capturedDate = date,

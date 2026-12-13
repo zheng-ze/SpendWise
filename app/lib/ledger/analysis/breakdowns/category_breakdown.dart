@@ -72,7 +72,7 @@ class PeriodBreakdown extends Equatable {
 
 PeriodBreakdown categoryBreakdown({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required DateRange window,
   required CategoryKind kind,
   required BreakdownLevel level,
@@ -110,7 +110,7 @@ PeriodBreakdown categoryBreakdown({
 
 List<_SizedBucket> _categoryAmounts(
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
 ) => [
   for (final entry in Accounting.rollUp(items, state).entries)
     (
@@ -123,7 +123,7 @@ List<_SizedBucket> _categoryAmounts(
 
 List<_SizedBucket> _subcategoryAmounts(
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
 ) {
   final parentIDs = {
     for (final category in state.categories.values) category.parentID,

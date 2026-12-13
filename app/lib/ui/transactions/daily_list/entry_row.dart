@@ -1,25 +1,23 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
-import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
+import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 // MARK: - EntryRow
 class EntryRow extends ConsumerWidget {
   const EntryRow({
     super.key,
     required this.row,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
   });
 
   final TransactionRow row;
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,7 +27,7 @@ class EntryRow extends ConsumerWidget {
     return SwipeRow(
       itemKey: ValueKey(entry.id),
       itemName: row.title,
-      onDeleted: () => ledger.deleteEntry(entry.id),
+      onDeleted: () => onDeleteEntry(entry.id),
       child: TransactionCell(
         row: row,
         onTap: () =>

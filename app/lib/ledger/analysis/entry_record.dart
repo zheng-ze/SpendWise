@@ -28,7 +28,7 @@ class EntryRecord extends Equatable {
   ];
 }
 
-EntryRecord entryRecord(LedgerState ledger, Entry entry) {
+EntryRecord entryRecord(LedgerView ledger, Entry entry) {
   final category = entry.categoryID == null
       ? null
       : ledger.categories[entry.categoryID];

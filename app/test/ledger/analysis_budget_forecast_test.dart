@@ -42,7 +42,7 @@ List<Budget> _paceBudgets() => [
   _transportBudget(),
 ];
 
-LedgerState _state(List<Budget> budgets) {
+LedgerView _state(List<Budget> budgets) {
   final categories = [
     for (final key in [paceDining, paceGroceries, paceTransport])
       testCategory(id: paceCategoryIDs[key]!, name: key),

@@ -10,8 +10,8 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
-import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
+import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import 'trends_test_support.dart';
@@ -177,8 +177,8 @@ class _OmittedAverageQueries extends AnalysisQueries {
     );
     final summary = result.value;
     final altered = switch (summary) {
-      MonthTrendsPeriod month => _monthWithoutLastAverage(month),
-      YearTrendsPeriod year => _yearWithoutLastAverage(year),
+      final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
+      final YearTrendsPeriod year => _yearWithoutLastAverage(year),
       null => null,
     };
     return AnalysisQueryResult(

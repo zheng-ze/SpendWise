@@ -1,9 +1,10 @@
-import 'package:drift/drift.dart';
+import 'dart:async';
+
 import 'package:domain/domain.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/save_state.dart';
@@ -12,10 +13,11 @@ import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/persistence/database/database_connection.dart';
-import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart';
+import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/persistence/store/persistence_processor.dart';
 
@@ -89,7 +91,7 @@ final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
   WidgetsBinding.instance.addObserver(boot);
   ref.onDispose(() => WidgetsBinding.instance.removeObserver(boot));
 
-  boot.start();
+  unawaited(boot.start());
   return boot;
 });
 
@@ -113,6 +115,36 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
   if (ledger == null || processor == null) return null;
   return MoneyManagerImporter(ledger: ledger, flush: processor.flush);
 });
+
+// MARK: - Commands
+
+final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
+  final ledger = ref.watch(ledgerProvider);
+  if (ledger == null) {
+    throw StateError('Ledger commands require a ready ledger.');
+  }
+  return ledger.commands;
+});
+
+final entryCommandsProvider = Provider<EntryCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
+
+final accountCommandsProvider = Provider<AccountCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
+
+final categoryCommandsProvider = Provider<CategoryCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
+
+final planCommandsProvider = Provider<PlanCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
+
+final budgetCommandsProvider = Provider<BudgetCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
 // MARK: - Clock
 

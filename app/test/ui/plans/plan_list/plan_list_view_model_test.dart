@@ -47,14 +47,15 @@ void main() {
     endDate: DateTime.utc(2026, 1, 10),
   );
 
-  Ledger buildLedger(List<RecurringPlan> plans) {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {source.id: MoneySource.account(source)},
-        plans: {for (final p in plans) p.id: p},
-      ),
+  LedgerState buildState(List<RecurringPlan> plans) {
+    return LedgerState(
+      moneySources: {source.id: MoneySource.account(source)},
+      plans: {for (final p in plans) p.id: p},
     );
   }
+
+  Ledger buildLedger(List<RecurringPlan> plans) =>
+      Ledger(state: buildState(plans));
 
   ProviderContainer buildContainer(Ledger ledger, {DateTime Function()? now}) {
     final container = ProviderContainer(
@@ -261,7 +262,7 @@ void main() {
       final ledger = buildLedger([first, second]);
       final container = buildContainer(ledger);
 
-      ledger.deletePlan(second.id);
+      ledger.commands.deletePlan(second.id);
 
       expect(read(container).rows.map((r) => r.id), [first.id]);
       expect(read(container).countLabel, '1 plan');
@@ -299,7 +300,7 @@ void main() {
         frequency: RecurrenceFrequency.monthly,
         anchor: DateTime.utc(2026, 2, 1),
       );
-      final ledger = ListenerTrackingLedger(buildLedger([one]).state);
+      final ledger = ListenerTrackingLedger(buildState([one]));
       final container = ProviderContainer(
         overrides: [ledgerProvider.overrideWithValue(ledger)],
       );
@@ -350,11 +351,11 @@ void main() {
 
     Ledger seededLedger(List<RecurringPlan> plans) {
       final ledger = Ledger(state: LedgerState());
-      ledger.addAccount(source);
-      ledger.addPocket(pocket, source.id);
-      ledger.addCategory(category);
+      ledger.commands.addAccount(source);
+      ledger.commands.addPocket(pocket, source.id);
+      ledger.commands.addCategory(category);
       for (final p in plans) {
-        ledger.addPlan(p);
+        ledger.commands.addPlan(p);
       }
       return ledger;
     }
@@ -373,7 +374,7 @@ void main() {
         anchor: DateTime.utc(2026, 3, 1),
       );
       final ledger = seededLedger([blocked, healthy]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       final view = read(container);
@@ -387,7 +388,7 @@ void main() {
     test('restoring a binned category adds the missed entries', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       viewModel(container)
@@ -405,7 +406,7 @@ void main() {
     test('restoring a binned pocket adds the missed entries', () {
       final bills = categorized('Bills plan', sourceID: pocket.id);
       final ledger = seededLedger([bills]);
-      ledger.deletePocket(pocket.id);
+      ledger.commands.deletePocket(pocket.id);
       final container = buildContainer(ledger, now: () => feb20);
       expect(read(container).notices, hasLength(1));
 
@@ -441,11 +442,11 @@ void main() {
       );
       final rent = categorized('Rent plan', categoryID: child.id);
       final ledger = seededLedger([]);
-      ledger.addCategory(parent);
-      ledger.addCategory(child);
-      ledger.addPlan(rent);
-      ledger.deleteCategory(child.id);
-      ledger.deleteCategory(parent.id);
+      ledger.commands.addCategory(parent);
+      ledger.commands.addCategory(child);
+      ledger.commands.addPlan(rent);
+      ledger.commands.deleteCategory(child.id);
+      ledger.commands.deleteCategory(parent.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       viewModel(container)
@@ -461,7 +462,7 @@ void main() {
     test('changeCategory emits an edit step with the plan ID', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       viewModel(container)
@@ -475,12 +476,14 @@ void main() {
     test('deletePlan emits a delete step that a ledger change keeps', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
-      ledger.addAccount(Account(name: 'Extra', type: AccountType.cash));
+      ledger.commands.addAccount(
+        Account(name: 'Extra', type: AccountType.cash),
+      );
 
       final step = read(container).step;
       expect(step, isA<PlanAttentionDeleteRequested>());
@@ -490,7 +493,7 @@ void main() {
     test('clearStep removes the pending step', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
@@ -518,7 +521,7 @@ void main() {
       var now = feb20;
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => now);
       final before = read(container).notices.single.title;
 
@@ -582,7 +585,7 @@ void main() {
       final rent = categorized('Rent plan');
       final gym = categorized('Gym plan');
       final ledger = seededLedger([rent, gym]);
-      ledger.deleteCategory(category.id);
+      ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
 
       viewModel(container)

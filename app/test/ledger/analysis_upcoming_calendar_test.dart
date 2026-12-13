@@ -15,7 +15,7 @@ final _today = DateTime.utc(2026, 10, 1);
 final _cutDay = DateTime.utc(2026, 10, 5);
 final _window = DateRange(_today, DateTime.utc(2026, 10, 7));
 
-LedgerState _ledger() {
+LedgerView _ledger() {
   final state = LedgerState()
     ..addAccount(
       Account(id: _checkingID, name: 'Checking', type: AccountType.checking),

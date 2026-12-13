@@ -1,10 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -46,7 +46,7 @@ final _december = DateTime.utc(2027, 12, 1);
 final _yearPeriod = DateTime.utc(2027, 6, 15);
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
   for (final category in [
@@ -96,10 +96,10 @@ void _populate(Ledger ledger) {
       symbol: 'tag',
     ),
   ]) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
   void entry(String id, String amount, DateTime date, {String? categoryID}) {
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: id,
         amount: Decimal.parse(amount),
@@ -213,7 +213,7 @@ Future<int> _editTwiceAndAcceptFirst(
   int settledRevision,
 ) async {
   final base = runner.pending.length;
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: _firstEditID,
       amount: Decimal.parse('-10.00'),
@@ -224,7 +224,7 @@ Future<int> _editTwiceAndAcceptFirst(
     ),
   );
   final itemsAfterFirst = Accounting.analysisItems(ledger.state);
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: _secondEditID,
       amount: Decimal.parse('-100.00'),
@@ -400,7 +400,7 @@ void main() {
     expect(settledYear.sourceRevision, ledger.revision);
     expect(_slotsTotal(settledYear.value!), Decimal.parse(_yearAllTotal));
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-5.00'),
@@ -459,7 +459,7 @@ void main() {
     );
     read();
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-1.00'),
@@ -470,7 +470,7 @@ void main() {
       ),
     );
     final itemsAfterFirst = Accounting.analysisItems(ledger.state);
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000002',
         amount: Decimal.parse('-2.00'),
@@ -621,7 +621,7 @@ void main() {
     );
     expect(settled.state, AnalysisQueryState.ready);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-1.00'),

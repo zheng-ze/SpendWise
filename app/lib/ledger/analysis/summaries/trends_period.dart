@@ -1,5 +1,5 @@
-import 'package:domain/domain.dart';
 import 'package:decimal/decimal.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
@@ -85,7 +85,7 @@ final class YearTrendsPeriod extends TrendsPeriod {
 
 YearTrendsPeriod yearTrendsPeriod({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required int endYear,
   required CategoryKind kind,
   required BreakdownLevel level,
@@ -136,7 +136,7 @@ YearTrendsPeriod yearTrendsPeriod({
 
 MonthTrendsPeriod trendsPeriod({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required DateTime endMonth,
   required CategoryKind kind,
   required BreakdownLevel level,
@@ -187,7 +187,7 @@ MonthTrendsPeriod trendsPeriod({
 
 CategoryPeriodAverages _categoryPeriodAverages({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required PeriodBreakdown wholePeriod,
   required List<DateRange> windows,
   required DateTime? firstRecordMonth,

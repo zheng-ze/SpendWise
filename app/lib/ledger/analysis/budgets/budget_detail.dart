@@ -80,7 +80,7 @@ class BudgetDetail extends Equatable {
 // MARK: - Projection
 
 BudgetDetail budgetDetail({
-  required LedgerState state,
+  required LedgerView state,
   required List<AnalysisItem> items,
   required String budgetID,
   required int displayedYear,
@@ -121,7 +121,7 @@ BudgetMonthSlot _slot(
   Budget budget,
   YearMonth month,
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
   DateTime? first,
   DateTime today,
 ) {

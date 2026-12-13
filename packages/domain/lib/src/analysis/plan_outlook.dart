@@ -9,7 +9,7 @@ typedef ProjectedOccurrence = ({String planID, DateTime date, Entry entry});
 
 const Duration _oneDay = Duration(days: 1);
 
-Set<String> spendableAccountIDs(LedgerState ledger) {
+Set<String> spendableAccountIDs(LedgerView ledger) {
   return {
     for (final source in ledger.moneySources.values)
       if (source.asAccount case final account?)
@@ -19,7 +19,7 @@ Set<String> spendableAccountIDs(LedgerState ledger) {
 }
 
 Decimal bookedSpendableBalance(
-  LedgerState ledger,
+  LedgerView ledger,
   Set<String> spendable,
   DateTime today,
 ) {
@@ -38,7 +38,7 @@ Decimal bookedSpendableBalance(
 }
 
 List<ProjectedOccurrence> projectedOccurrences(
-  LedgerState ledger, {
+  LedgerView ledger, {
   required DateTime today,
   required DateTime upTo,
 }) {
@@ -59,7 +59,7 @@ List<ProjectedOccurrence> projectedOccurrences(
 }
 
 List<ProjectedOccurrence> nextProjectedOccurrences(
-  LedgerState ledger,
+  LedgerView ledger,
   RecurringPlan plan, {
   required DateTime today,
   required int count,
@@ -80,13 +80,13 @@ List<ProjectedOccurrence> nextProjectedOccurrences(
   return found;
 }
 
-bool _isMinted(LedgerState ledger, RecurringPlan plan, DateTime date) {
+bool _isMinted(LedgerView ledger, RecurringPlan plan, DateTime date) {
   final id = OccurrenceID.make(plan.id, date);
   return ledger.entries.containsKey(id) || ledger.binnedEntries.containsKey(id);
 }
 
 ProjectedOccurrence? _resolvedOn(
-  LedgerState ledger,
+  LedgerView ledger,
   RecurringPlan plan,
   DateTime date,
 ) {

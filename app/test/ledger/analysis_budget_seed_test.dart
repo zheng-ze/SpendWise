@@ -39,10 +39,10 @@ Decimal balanceOf(Ledger ledger, String name) {
 }
 
 void addSampleBudgets(Ledger ledger) {
-  ledger.addBudget(null, dec('1200'));
-  ledger.addBudget(categoryNamed(ledger, 'Dining'), dec('350'));
-  ledger.addBudget(categoryNamed(ledger, 'Groceries'), dec('450'));
-  ledger.addBudget(categoryNamed(ledger, 'Transport'), dec('120'));
+  ledger.commands.addBudget(null, dec('1200'));
+  ledger.commands.addBudget(categoryNamed(ledger, 'Dining'), dec('350'));
+  ledger.commands.addBudget(categoryNamed(ledger, 'Groceries'), dec('450'));
+  ledger.commands.addBudget(categoryNamed(ledger, 'Transport'), dec('120'));
 }
 
 Future<AnalysisQueries> queriesFor(Ledger ledger) async {
@@ -134,7 +134,7 @@ void main() {
     test('a Dining budget reads one limit with 12 month slots', () async {
       final ledger = seededLedger();
       final dining = categoryNamed(ledger, 'Dining');
-      ledger.addBudget(dining, dec('350'));
+      ledger.commands.addBudget(dining, dec('350'));
       final budgetID = ledger.state.budgets.values.single.id;
       final queries = await queriesFor(ledger);
 

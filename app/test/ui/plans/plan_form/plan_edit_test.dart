@@ -116,7 +116,7 @@ void main() {
     final ledger = buildPlansShellLedger();
     await _pumpEdit(tester, ShellLayoutMode.open, Brightness.light, ledger);
 
-    ledger.deletePlan(plansShellExpensePlan.id);
+    ledger.commands.deletePlan(plansShellExpensePlan.id);
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);

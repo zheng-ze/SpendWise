@@ -6,8 +6,8 @@ const int _dayOfWeekMonthsBeforeEnd = 11;
 
 // MARK: - Summaries
 
-extension _AnalysisMixedReads on AnalysisQueries {
-  AnalysisQueryResult<TodaySummary> _readToday() {
+mixin _AnalysisMixedReads on AnalysisQueriesBase {
+  AnalysisQueryResult<TodaySummary> readToday() {
     return _readMixed<TodaySummary>(
       'today',
       () => todaySummary(
@@ -18,15 +18,13 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<PeriodSummary> _readPeriod({
+  AnalysisQueryResult<PeriodSummary> readPeriod({
     required DateRange window,
     Set<String>? sourceIDs,
   }) {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
-    final scope = sourceIDs == null
-        ? 'all'
-        : 'scope:${(sourceIDs.map(normalizedID).toSet().toList()..sort()).join(',')}';
+    final scope = scopeIdentity(sourceIDs);
     return _readMixed<PeriodSummary>(
       'period|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => periodSummary(
@@ -38,15 +36,13 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<List<WeekTotal>> _readWeeks({
+  AnalysisQueryResult<List<WeekTotal>> readWeeks({
     required DateRange window,
     Set<String>? sourceIDs,
   }) {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
-    final scope = sourceIDs == null
-        ? 'all'
-        : 'scope:${(sourceIDs.map(normalizedID).toSet().toList()..sort()).join(',')}';
+    final scope = scopeIdentity(sourceIDs);
     return _readMixed<List<WeekTotal>>(
       'weeks|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => weekTotals(
@@ -60,7 +56,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
 
   // MARK: - Spreads
 
-  AnalysisQueryResult<MonthSpread> _readMonthSpread({
+  AnalysisQueryResult<MonthSpread> readMonthSpread({
     required DateTime endMonth,
     required CategoryKind kind,
   }) {
@@ -86,7 +82,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<SavingsRate> _readSavingsRate({
+  AnalysisQueryResult<SavingsRate> readSavingsRate({
     required DateTime endMonth,
   }) {
     final anchor = monthWindow(endMonth).start;
@@ -101,7 +97,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<FixedVsFlexible> _readFixedVsFlexible({
+  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
     required DateTime endMonth,
   }) {
     final anchor = monthWindow(endMonth).start;
@@ -116,7 +112,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<DayOfWeekPattern> _readDayOfWeekPattern({
+  AnalysisQueryResult<DayOfWeekPattern> readDayOfWeekPattern({
     required DateTime endMonth,
   }) {
     final anchor = monthWindow(endMonth).start;
@@ -135,7 +131,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<YearSpread> _readYearSpread({
+  AnalysisQueryResult<YearSpread> readYearSpread({
     required int endYear,
     required CategoryKind kind,
   }) {
@@ -154,7 +150,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     });
   }
 
-  AnalysisQueryResult<TrendsPeriod> _readTrendsPeriod({
+  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
     required DateTime endPeriod,
     required AnalysisPeriodMode mode,
     required CategoryKind kind,
@@ -206,7 +202,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
 
   // MARK: - Breakdowns
 
-  AnalysisQueryResult<PeriodBreakdown> _readCategoryBreakdown({
+  AnalysisQueryResult<PeriodBreakdown> readCategoryBreakdown({
     required DateTime period,
     required AnalysisPeriodMode mode,
     required CategoryKind kind,
@@ -233,7 +229,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<ScopedTrend> _readScopedTrend({
+  AnalysisQueryResult<ScopedTrend> readScopedTrend({
     required DateTime period,
     required AnalysisPeriodMode mode,
     required CategoryKind kind,
@@ -265,7 +261,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<ComparedWithUsual> _readComparedWithUsual({
+  AnalysisQueryResult<ComparedWithUsual> readComparedWithUsual({
     required DateTime month,
     required CategoryKind kind,
   }) {
@@ -286,7 +282,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
 
   // MARK: - Insights
 
-  AnalysisQueryResult<MatchedDayInsights> _readMatchedDayInsights() {
+  AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() {
     return _readMixed<MatchedDayInsights>(
       'matched-day-insights',
       () => matchedDayInsights(
@@ -299,7 +295,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<MatchedDayInsights> _readCategoryMovers() {
+  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() {
     return _readMixed<MatchedDayInsights>(
       'category-movers',
       () => categoryMovers(
@@ -312,7 +308,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<WeekSoFar> _readWeekSoFar() {
+  AnalysisQueryResult<WeekSoFar> readWeekSoFar() {
     return _readMixed<WeekSoFar>(
       'week-so-far',
       () => weekSoFar(
@@ -324,7 +320,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<MonthPace> _readMonthPace() {
+  AnalysisQueryResult<MonthPace> readMonthPace() {
     return _readMixed<MonthPace>(
       'month-pace',
       () => monthPace(
@@ -337,7 +333,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
 
   // MARK: - Budgets
 
-  AnalysisQueryResult<BudgetsOverview> _readBudgets({required DateTime month}) {
+  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) {
     final anchor = monthWindow(month).start;
     return _readMixed<BudgetsOverview>(
       'budgets|${anchor.toIso8601String()}',
@@ -350,7 +346,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<BudgetForecasts> _readBudgetForecasts() {
+  AnalysisQueryResult<BudgetForecasts> readBudgetForecasts() {
     return _readMixed<BudgetForecasts>(
       'budget-forecasts',
       () => budgetForecasts(
@@ -362,7 +358,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<BudgetDetail> _readBudgetDetail({
+  AnalysisQueryResult<BudgetDetail> readBudgetDetail({
     required String budgetID,
     required DateTime displayedYear,
     required DateTime selectedMonth,
@@ -378,6 +374,72 @@ extension _AnalysisMixedReads on AnalysisQueries {
         budgetID: id,
         displayedYear: year,
         selectedMonth: YearMonth(anchor.year, anchor.month),
+        today: _today,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<CategoryDetailPeriod> readCategoryDetailPeriod({
+    required String mainID,
+    required CategoryKind kind,
+    required AnalysisCategoryScope scope,
+    required DateTime period,
+    required AnalysisPeriodMode mode,
+  }) {
+    final resolved = CategoryDetailScope(
+      state: _ledger.state,
+      mainID: mainID,
+      scope: scope,
+    );
+    final anchor = categoryDetailWindow(period, mode).start;
+    final identity =
+        'category-detail-period|${resolved.identity}|${kind.name}|'
+        '${mode.name}|${anchor.toIso8601String()}';
+    return _readMixed<CategoryDetailPeriod>(
+      identity,
+      () => categoryDetailPeriod(
+        state: _ledger.state,
+        items: _cache.items,
+        mainID: resolved.mainID,
+        kind: kind,
+        scope: resolved.scope,
+        period: anchor,
+        mode: mode,
+      ),
+    );
+  }
+
+  AnalysisQueryResult<CategoryDetailSpread> readCategoryDetailSpread({
+    required String mainID,
+    required CategoryKind kind,
+    required AnalysisCategoryScope scope,
+    required DateTime endPeriod,
+    required AnalysisPeriodMode mode,
+    required DateTime? selectedPeriod,
+  }) {
+    final resolved = CategoryDetailScope(
+      state: _ledger.state,
+      mainID: mainID,
+      scope: scope,
+    );
+    final anchor = categoryDetailWindow(endPeriod, mode).start;
+    final selected = selectedPeriod == null
+        ? null
+        : categoryDetailWindow(selectedPeriod, mode).start;
+    final identity =
+        'category-detail-spread|${resolved.identity}|${kind.name}|'
+        '${mode.name}|${anchor.toIso8601String()}|${selected?.toIso8601String()}';
+    return _readMixed<CategoryDetailSpread>(
+      identity,
+      () => categoryDetailSpread(
+        state: _ledger.state,
+        items: _cache.items,
+        mainID: resolved.mainID,
+        kind: kind,
+        scope: resolved.scope,
+        endPeriod: anchor,
+        mode: mode,
+        selectedPeriod: selected,
         today: _today,
       ),
     );

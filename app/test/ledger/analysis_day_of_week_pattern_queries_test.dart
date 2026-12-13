@@ -19,7 +19,7 @@ const int _monthsBeforeEnd = 11;
 int _entryCounter = 0;
 
 void _addExpense(Ledger ledger, String amount, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse(amount),
@@ -32,10 +32,10 @@ void _addExpense(Ledger ledger, String amount, DateTime date) {
 }
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',

@@ -49,7 +49,7 @@ const _octoberCaption = 'October so far';
 const _octoberRange = 'Nov 2025 - Oct 2026';
 const _spendingMonthCount = 12;
 const _septemberSlot = 10;
-final _lastSpendingSlot = _spendingMonthCount - 1;
+const _lastSpendingSlot = _spendingMonthCount - 1;
 
 String _daysLabel(int days) => days == 1 ? '1 day' : '$days days';
 
@@ -368,7 +368,7 @@ void main() {
         container.listen(overviewViewModelProvider, (_, _) {});
         await settleAnalysis(container, ledger);
 
-        ledger.addEntry(
+        ledger.commands.addEntry(
           entry(1, '-5.00', fixtureToday, categoryID: groceriesID),
         );
         await pumpEventQueue();
@@ -503,7 +503,7 @@ void main() {
       container.listen(overviewViewModelProvider, (_, _) {});
       await settleAnalysis(container, ledger);
 
-      ledger.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
+      ledger.commands.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
       await settleAnalysis(container, ledger);
 
       final viewState = container.read(overviewViewModelProvider).requireValue;

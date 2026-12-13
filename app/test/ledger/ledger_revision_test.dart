@@ -12,7 +12,7 @@ void main() {
   test('localCommitAdvancesRevisionOnce', () {
     final ledger = Ledger();
 
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
 
     expect(ledger.revision, 1);
   });
@@ -20,9 +20,9 @@ void main() {
   test('multiChangeCommitAdvancesRevisionOnce', () {
     final ledger = Ledger();
     final account = testAccount();
-    ledger.addAccount(account);
+    ledger.commands.addAccount(account);
 
-    ledger.addPocket(SubPocket(name: 'pocket'), account.id);
+    ledger.commands.addPocket(SubPocket(name: 'pocket'), account.id);
 
     expect(ledger.revision, 2);
   });
@@ -34,7 +34,7 @@ void main() {
     var notifications = 0;
     ledger.addListener(() => notifications++);
 
-    ledger.resolvePlans(DateTime.utc(2026, 4, 7));
+    ledger.commands.resolvePlans(DateTime.utc(2026, 4, 7));
 
     expect(ledger.revision, 0);
     expect(publications, 0);
@@ -43,10 +43,10 @@ void main() {
 
   test('rejectedLocalMutationLeavesRevisionUnchanged', () {
     final ledger = Ledger();
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
 
     expect(
-      () => ledger.addEntry(
+      () => ledger.commands.addEntry(
         testEntry(sourceID: '4f2c1b90-3e5d-4a18-9c7b-6d0e2a1f8b43'),
       ),
       throwsA(isA<UnknownHolder>()),
@@ -65,7 +65,7 @@ void main() {
     });
     ledger.addListener(() => order.add('notify'));
 
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
 
     expect(publishedRevision, 1);
     expect(order, ['publish', 'notify']);

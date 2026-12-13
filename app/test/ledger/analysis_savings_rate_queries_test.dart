@@ -20,7 +20,7 @@ final _foodID = testId(102);
 int _entryCounter = 0;
 
 void _addEntry(Ledger ledger, String categoryID, String amount, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse(amount),
@@ -45,11 +45,11 @@ TransactionCategory _category(String id, CategoryKind kind) {
 }
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(_category(_payID, CategoryKind.income));
-  ledger.addCategory(_category(_foodID, CategoryKind.expense));
+  ledger.commands.addCategory(_category(_payID, CategoryKind.income));
+  ledger.commands.addCategory(_category(_foodID, CategoryKind.expense));
   _addEntry(ledger, _payID, '100.00', DateTime.utc(2027, 4, 2));
   _addEntry(ledger, _foodID, '-40.00', DateTime.utc(2027, 4, 9));
   _addEntry(ledger, _payID, '100.00', DateTime.utc(2027, 7, 2));

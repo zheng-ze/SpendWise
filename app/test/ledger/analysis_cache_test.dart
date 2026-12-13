@@ -7,7 +7,7 @@ import 'package:spendwise/ledger/event_bus.dart';
 
 import '../support/ledger_fixtures.dart';
 
-LedgerState _stateWithExpense(String amount) {
+LedgerView _stateWithExpense(String amount) {
   final state = LedgerState();
   final account = testAccount();
   state.addAccount(account);
@@ -20,7 +20,7 @@ LedgerState _stateWithExpense(String amount) {
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
     return completer.future;
@@ -100,7 +100,7 @@ void main() {
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call);
 
-    cache.refresh(_stateWithExpense('-10'));
+    unawaited(cache.refresh(_stateWithExpense('-10')));
 
     expect(runner.pending, hasLength(1));
   });
@@ -110,11 +110,11 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _stateWithExpense('-10');
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     expect(runner.pending, hasLength(1));
   });
@@ -125,12 +125,12 @@ void main() {
     final cache = AnalysisCache(runner: runner.call)..start(bus);
     final state = _stateWithExpense('-10');
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
     bus.publish([UpsertAccount(testAccount())]);
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     expect(runner.pending, hasLength(2));
   });
@@ -158,9 +158,9 @@ void main() {
       ),
     ];
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     bus.publish([UpsertAccount(testAccount())]);
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     expect(runner.pending, hasLength(2));
 
@@ -178,9 +178,9 @@ void main() {
     final cache = AnalysisCache(runner: runner.call)..start(bus);
     final state = _stateWithExpense('-10');
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     bus.publish([UpsertAccount(testAccount())]);
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     runner.pending[1].complete(const []);
     await pumpEventQueue();
@@ -196,7 +196,7 @@ void main() {
   test('syncFallbackComputesInline', () async {
     final cache = AnalysisCache(runner: syncComputeRunner);
 
-    cache.refresh(_stateWithExpense('-10'));
+    unawaited(cache.refresh(_stateWithExpense('-10')));
     await pumpEventQueue();
 
     expect(cache.items, hasLength(1));

@@ -27,7 +27,7 @@ TransactionCategory category(String id, String name, {String? parentID}) =>
 Budget budget(String? categoryID, String limit, {String? id}) =>
     Budget(id: id, categoryID: categoryID, limit: dec(limit));
 
-LedgerState ledgerWith(List<Budget> budgets) {
+LedgerView ledgerWith(List<Budget> budgets) {
   final categories = [
     category(_foodID, 'Food'),
     category(_hawkerID, 'Hawker', parentID: _foodID),
@@ -502,6 +502,6 @@ void main() {
     expect(first.allSpending.hashCode, second.allSpending.hashCode);
     expect(first, second);
     expect(first.hashCode, second.hashCode);
-    expect(() => first.categoryBudgets.clear(), throwsUnsupportedError);
+    expect(first.categoryBudgets.clear, throwsUnsupportedError);
   });
 }

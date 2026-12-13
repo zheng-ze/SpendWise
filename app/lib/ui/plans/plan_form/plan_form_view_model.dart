@@ -274,10 +274,11 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     );
 
     try {
-      ledger.updatePlan(plan);
-      ledger.resolvePlans(ref.read(todayProvider));
+      ref
+          .read(planCommandsProvider)
+          .updatePlanAndResolve(plan, ref.read(todayProvider));
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => PlanFormSaved()),
+        (s) => s.copyWith(error: () => null, step: PlanFormSaved.new),
       );
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));

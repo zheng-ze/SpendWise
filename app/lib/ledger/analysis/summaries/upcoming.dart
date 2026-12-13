@@ -73,7 +73,7 @@ final class UpcomingStatement extends UpcomingItem with Equatable {
 // MARK: - Queries
 
 List<UpcomingItem> upcomingItems({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
   required DateRange window,
   Set<String>? sourceIDs,
@@ -108,7 +108,7 @@ List<UpcomingItem> upcomingItems({
 }
 
 List<PlanOccurrence> upcomingPlanOccurrences({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
   required DateRange window,
   Set<String>? sourceIDs,
@@ -151,7 +151,7 @@ List<PlanOccurrence> upcomingPlanOccurrences({
 // MARK: - Statements
 
 List<UpcomingStatement> _upcomingStatements({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
   required DateRange window,
   required Set<String>? scope,

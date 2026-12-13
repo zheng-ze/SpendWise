@@ -6,7 +6,7 @@ import 'package:spendwise/ledger/analysis/scope.dart';
 // MARK: - Recent
 
 List<EntryRecord> recentEntries({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
   int limit = 4,
   Set<String>? sourceIDs,

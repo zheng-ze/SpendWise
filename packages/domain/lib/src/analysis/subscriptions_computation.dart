@@ -17,7 +17,7 @@ typedef _Listed = ({
 });
 
 Subscriptions subscriptions({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);
@@ -42,7 +42,7 @@ Subscriptions subscriptions({
   );
 }
 
-_Listed? _listedOrNull(LedgerState ledger, RecurringPlan plan, DateTime day) {
+_Listed? _listedOrNull(LedgerView ledger, RecurringPlan plan, DateTime day) {
   final template = plan.template;
   if (template.isTransfer || template.amount >= Decimal.zero) return null;
 

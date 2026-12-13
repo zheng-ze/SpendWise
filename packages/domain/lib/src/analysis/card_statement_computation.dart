@@ -11,7 +11,7 @@ import 'package:domain/src/time/date_range.dart';
 // MARK: - Computation
 
 CardStatement? cardStatement({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required String accountID,
   required DateTime today,
 }) {

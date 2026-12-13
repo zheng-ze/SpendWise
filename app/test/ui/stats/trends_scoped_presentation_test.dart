@@ -71,7 +71,7 @@ void main() {
 
 Future<TrendsHarness> _rankedHarness() async {
   final ledger = emptyTrendsLedger();
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _diningID,
       name: 'Dining',

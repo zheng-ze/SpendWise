@@ -55,3 +55,35 @@ Entry signedEntryForSave({
     systemKind: systemKind,
   );
 }
+
+EntryFormKind entryFormKindOf(Entry? entry) {
+  if (entry == null) return EntryFormKind.expense;
+  if (entry.isTransfer) return EntryFormKind.transfer;
+  return entry.amount < Decimal.zero
+      ? EntryFormKind.expense
+      : EntryFormKind.income;
+}
+
+RecurringPlan recurringPlanForSave({
+  required Entry entry,
+  required RecurrenceFrequency frequency,
+  required DateTime anchor,
+  DateTime? endDate,
+}) {
+  final template = EntryTemplate(
+    amount: entry.amount,
+    name: entry.name,
+    categoryID: entry.categoryID,
+    sourceID: entry.sourceID,
+    destinationID: entry.destinationID,
+    includeInAnalysis: entry.includeInAnalysis,
+    note: entry.note,
+  );
+  return RecurringPlan(
+    template: template,
+    frequency: frequency,
+    anchor: anchor,
+    endDate: endDate,
+    lastResolvedDate: anchor.subtract(const Duration(days: 1)),
+  );
+}

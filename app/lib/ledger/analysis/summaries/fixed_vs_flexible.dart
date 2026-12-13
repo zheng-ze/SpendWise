@@ -52,7 +52,7 @@ class FixedVsFlexible extends Equatable {
 
 FixedVsFlexible fixedVsFlexible({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required DateTime endMonth,
   required DateTime today,
 }) {
@@ -88,7 +88,7 @@ Decimal _expenseSum(Iterable<AnalysisItem> items, DateRange window) {
 }
 
 Decimal _plannedSum({
-  required LedgerState state,
+  required LedgerView state,
   required DateRange window,
   required DateTime today,
 }) {

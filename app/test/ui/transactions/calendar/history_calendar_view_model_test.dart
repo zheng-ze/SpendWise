@@ -49,10 +49,10 @@ Entry _entry(String id, String amount, String name, DateTime date) {
 
 Ledger _ledger({bool withPlans = true}) {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -63,11 +63,11 @@ Ledger _ledger({bool withPlans = true}) {
       symbol: 'tag',
     ),
   );
-  ledger.addEntry(_entry(_coffeeID, '-8.00', 'Coffee', _gymDay));
-  ledger.addEntry(_entry(_teaID, '-3.00', 'Tea', _teaDay));
+  ledger.commands.addEntry(_entry(_coffeeID, '-8.00', 'Coffee', _gymDay));
+  ledger.commands.addEntry(_entry(_teaID, '-3.00', 'Tea', _teaDay));
   if (!withPlans) return ledger;
-  ledger.addPlan(_plan('Rent', '-50.00', _rentDay));
-  ledger.addPlan(_plan('Gym', '-20.00', _gymDay));
+  ledger.commands.addPlan(_plan('Rent', '-50.00', _rentDay));
+  ledger.commands.addPlan(_plan('Gym', '-20.00', _gymDay));
   return ledger;
 }
 

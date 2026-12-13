@@ -13,7 +13,18 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
 ## Key files
 
 - `app/lib/ledger/ledger.dart` - the only object permitted to touch `LedgerState`; every local
-  mutation forwards to a domain mutator through `mutate`.
+  mutation forwards to a domain mutator through `mutate`. `Ledger.state` returns the read-only
+  `LedgerView` base class (`packages/domain/lib/src/ledger_state/ledger_state.dart`: the six maps plus
+  the query extensions), so a consumer cannot mutate state around the commit path. Code that builds or
+  restores a ledger (importer, seed, persistence, tests) still uses `LedgerState`.
+  `LedgerCommands` implements the domain command interfaces `EntryCommands`, `AccountCommands`,
+  `CategoryCommands`, `PlanCommands` and `BudgetCommands`
+  (`packages/domain/lib/src/commands/ledger_commands.dart`); view models call them through
+  `entryCommandsProvider` and its siblings in `app/lib/boot/providers.dart`, so a test overrides one
+  provider with a small fake instead of seeding a ledger. `Ledger` has no mutators of its own: all of them live once in
+  `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
+  `LedgerState`, so no caller can downcast to the mutable state. `addPlanAndResolve` and
+  `updatePlanAndResolve` save a plan and resolve it in one commit, and restore the ledger if resolution throws.
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
   `publish(List<LedgerChange>)` and `subscribe()` returning `Stream<List<LedgerChange>>`.
 - `app/lib/ledger/analysis_cache.dart` - bus-driven cache of `Accounting.analysisItems`, with a
@@ -21,6 +32,15 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
 - `app/lib/ledger/analysis_queries.dart` - observable query results, refresh ownership, retry,
   and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
+- `app/lib/ledger/analysis/analysis_reads.dart` - `AnalysisReads`, the read contract (every `read*` plus
+  `retry`) that `AnalysisQueries` implements. Each query is declared once here and implemented once in
+  the `_AnalysisLedgerReads` / `_AnalysisMixedReads` mixins, so a test overrides a `read*` method
+  directly.
+- `app/lib/ledger/query_memo.dart` - `QueryMemo`, the Flutter-free memo behind `AnalysisQueries`: one
+  per-identity LRU of results, one failure map, and one evaluation path for ledger-only and cache-gated
+  reads (`app/test/ledger/query_memo_test.dart`). `scopeIdentity` builds the scope part of every key.
+  `AnalysisQueryResult.isCurrentAt` and `valueIfCurrentAt` replace hand-written `sourceRevision`
+  comparisons in view models.
 - `app/lib/ledger/analysis/` - app-owned query result types and pure helpers for summaries,
   entry metadata, register days, recent entries, upcoming items, weeks, search, calendar days,
   period completeness, month and year spreads, category breakdowns, scoped trends,
@@ -53,7 +73,9 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   batch of changes to `store.enqueue`.
 - `app/lib/boot/app_boot.dart`, `app_phase.dart`, `providers.dart`, `seed_data.dart` - boot state
   machine, Riverpod wiring, and the sample dataset.
-  `providers.dart` also holds `clockProvider` and `todayProvider`; the day
+  `providers.dart` also holds `clockProvider` and `todayProvider`; `app/lib` reads the wall clock only
+  under `app/lib/boot/` (`app/test/conventions/source_conventions_test.dart`), so every screen takes today
+  from `todayProvider` or a parameter; the day
   rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
   override in `app/lib/ui/shell/shell_providers.dart`.
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState` and is

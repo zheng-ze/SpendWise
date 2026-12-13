@@ -90,7 +90,7 @@ const _percentDigits = 1;
 
 List<BudgetListCard> budgetListCards(
   Iterable<CategoryBudgetRow> rows,
-  LedgerState state, {
+  LedgerView state, {
   required BudgetForecasts? forecasts,
   required BudgetForecastCopy copy,
 }) => [
@@ -100,7 +100,7 @@ List<BudgetListCard> budgetListCards(
 
 BudgetListCard _card(
   CategoryBudgetRow row,
-  LedgerState state,
+  LedgerView state,
   BudgetForecast? forecast,
   BudgetForecastCopy copy,
 ) {

@@ -127,7 +127,7 @@ void main() {
 
     final ready = boot.phase as Ready;
     final account = testAccount(name: 'after boot');
-    ready.ledger.addAccount(account);
+    ready.ledger.commands.addAccount(account);
     await ready.persistence.flush();
 
     expect(store.state.moneySources, contains(account.id));

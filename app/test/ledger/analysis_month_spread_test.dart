@@ -19,13 +19,13 @@ final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(
       id: _flaggedID,
       name: 'Flagged',
@@ -62,7 +62,7 @@ void _populate(Ledger ledger) {
       symbol: 'tag',
     ),
   ]) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
   void entry(
     String id,
@@ -73,7 +73,7 @@ void _populate(Ledger ledger) {
     String? destinationID,
     bool includeInAnalysis = true,
   }) {
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: id,
         amount: Decimal.parse(amount),
@@ -169,7 +169,7 @@ void _populate(Ledger ledger) {
     DateTime.utc(2027, 5, 10),
     categoryID: _payID,
   );
-  ledger.setOpeningBalance(
+  ledger.commands.setOpeningBalance(
     Decimal.parse('100'),
     _checkingID,
     date: DateTime.utc(2027, 3, 1),
@@ -395,7 +395,7 @@ void main() {
       isFalse,
     );
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-2.00'),
@@ -441,7 +441,7 @@ void main() {
     expect(_slot(settled.value!, 2027, 1).total, Decimal.parse('10.00'));
     expect(_slot(settled.value!, 2027, 1).itemCount, 1);
 
-    ledger.deleteEntry('e0000000-0000-0000-0000-000000000001');
+    ledger.commands.deleteEntry('e0000000-0000-0000-0000-000000000001');
 
     final retained = queries.readMonthSpread(
       endMonth: _endMonth,
@@ -534,7 +534,7 @@ void main() {
   });
 }
 
-LedgerState _populatedState() {
+LedgerView _populatedState() {
   final ledger = Ledger();
   _populate(ledger);
   return ledger.state;

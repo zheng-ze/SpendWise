@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,7 +71,7 @@ class HistoryMonthTilesNotifier
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 
@@ -80,20 +82,14 @@ final historyMonthTilesViewModelProvider = AsyncNotifierProvider.autoDispose
       HistoryMonthTilesKey
     >(HistoryMonthTilesNotifier.new, retry: (_, _) => null);
 
-bool _isCurrent<T>(AnalysisQueryResult<T> result, int revision) =>
-    result.state == AnalysisQueryState.ready &&
-    result.value != null &&
-    result.sourceRevision == revision;
-
 bool _provesNoSpending(
   AnalysisQueryResult<List<BiggestEntry>> biggest,
   AnalysisQueryResult<ByAccount> accounts,
   int revision,
 ) {
-  final biggestEmpty = _isCurrent(biggest, revision) && biggest.value!.isEmpty;
+  final biggestEmpty = biggest.readyValueAt(revision)?.isEmpty ?? false;
   final accountsEmpty =
-      _isCurrent(accounts, revision) &&
-      accounts.value!.totalSpent == Decimal.zero;
+      accounts.readyValueAt(revision)?.totalSpent == Decimal.zero;
   return biggestEmpty || accountsEmpty;
 }
 
@@ -104,15 +100,15 @@ HistoryTile<R> _tile<T, R>(
   required R Function(T value) map,
 }) {
   if (result.state == AnalysisQueryState.failed) return HistoryTileFailed<R>();
-  if (!_isCurrent(result, revision)) return HistoryTilePending<R>();
-  final value = result.value as T;
+  final value = result.readyValueAt(revision);
+  if (value == null) return HistoryTilePending<R>();
   if (!accepts(value)) return HistoryTileFailed<R>();
   return HistoryTileReady<R>(map(value));
 }
 
 List<BiggestEntryRow> biggestEntryRows(
   List<BiggestEntry> entries,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   return List.unmodifiable(
     entries.take(_maximumBiggestRows).map((entry) {
@@ -121,7 +117,7 @@ List<BiggestEntryRow> biggestEntryRows(
   );
 }
 
-BiggestEntryRow _biggestEntryRow(BiggestEntry biggest, LedgerState ledger) {
+BiggestEntryRow _biggestEntryRow(BiggestEntry biggest, LedgerView ledger) {
   final entry = biggest.record.entry;
   final row = transactionRow(entry, ledger);
   final labels = entryRowLabels(entry, row);

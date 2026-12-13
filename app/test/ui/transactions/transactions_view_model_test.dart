@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -460,7 +462,7 @@ void main() {
       modelOf(container).setQuery('cof');
       final entry = coffee();
 
-      ledger.addEntry(entry);
+      ledger.commands.addEntry(entry);
 
       final state = current(container);
       expect(state.daySections.expand((s) => s.rows).map((r) => r.id), [
@@ -492,7 +494,7 @@ void main() {
       clock = DateTime.utc(2026, 3, 11);
       container.invalidate(clockProvider);
       container.read(todayProvider);
-      container.pump();
+      unawaited(container.pump());
 
       final state = current(container);
       expect(identical(state, before), isFalse);
@@ -543,7 +545,7 @@ void main() {
       final container = containerFor(ledger);
       stateOf(container, null);
 
-      ledger.archiveEntry(archived.id);
+      ledger.commands.archiveEntry(archived.id);
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
       final rows = state.daySections.expand((section) => section.rows);

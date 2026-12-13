@@ -75,7 +75,7 @@ void main() {
     final container = buildContainer(ledger);
     container.listen(accountsViewModelProvider, (previous, next) {});
 
-    ledger.deleteAccount(savings.id);
+    ledger.commands.deleteAccount(savings.id);
 
     final viewState = container.read(accountsViewModelProvider).requireValue;
     expect(rowFor(viewState, savings.id), isNull);

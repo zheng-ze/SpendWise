@@ -5,20 +5,19 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
-import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
-import 'package:spendwise/ui/stats/trends/trends_projection.dart';
-
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/settings/display_preferences_providers.dart';
+import 'package:spendwise/ui/format/date_format.dart';
+import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
+import 'package:spendwise/ui/stats/trends/trends_intent.dart';
+import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
 import 'trends_test_support.dart';
@@ -62,7 +61,7 @@ void main() {
       );
       expect(amountTotal, breakdown.total);
       expect(shareTotal, Decimal.fromInt(100));
-      expect(() => breakdown.rows.clear(), throwsUnsupportedError);
+      expect(breakdown.rows.clear, throwsUnsupportedError);
     },
   );
 
@@ -377,7 +376,7 @@ void main() {
       final dining = ledger.state.categories.values.singleWhere(
         (category) => category.name == 'Dining',
       );
-      ledger.updateCategory(
+      ledger.commands.updateCategory(
         TransactionCategory(
           id: dining.id,
           name: 'Meals',
@@ -402,14 +401,14 @@ void main() {
     () async {
       final setup = setupAnalysis(today: _today);
       final ledger = setup.ledger;
-      ledger.addAccount(
+      ledger.commands.addAccount(
         Account(
           id: checkingSourceID,
           name: 'Checking',
           type: AccountType.checking,
         ),
       );
-      ledger.addCategory(
+      ledger.commands.addCategory(
         TransactionCategory(
           id: foodCategoryID,
           name: 'Food',
@@ -654,7 +653,7 @@ void main() {
       await harness.settle();
       await settle(runner, ledger);
       final beforeDelete = runner.pending.length;
-      ledger.deleteEntry(id);
+      ledger.commands.deleteEntry(id);
       final emptyItems = Accounting.analysisItems(ledger.state);
       await harness.settle();
       expect(harness.body, isA<TrendsLoadingBody>());

@@ -3,16 +3,14 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 
-import 'budget_detail_test_support.dart';
-
 import '../../../ledger/analysis_test_support.dart';
+import 'budget_detail_test_support.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -89,7 +87,10 @@ void main() {
           .read(budgetDetailViewModelProvider(detailBudgetID).notifier)
           .selectMonth(DateTime.utc(2027, 9));
 
-      container.read(ledgerProvider)!.addEntry(lunch(DateTime.utc(2026, 9, 3)));
+      container
+          .read(ledgerProvider)!
+          .commands
+          .addEntry(lunch(DateTime.utc(2026, 9, 3)));
       final state = await settledDetail(container);
 
       expect(state.selectedMonth, DateTime.utc(2027, 9));
@@ -181,7 +182,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
 
-    container.read(ledgerProvider)!.deleteEntry(second.id);
+    container.read(ledgerProvider)!.commands.deleteEntry(second.id);
     final pending = detailState(container);
 
     expect(pending.phase, BudgetDetailPhase.loading);
@@ -194,7 +195,7 @@ void main() {
   test('deleting a counted entry while the refresh has failed removes its row '
       'and keeps the projection retained', () async {
     var calls = 0;
-    Future<List<AnalysisItem>> failingRefresh(LedgerState state) async {
+    Future<List<AnalysisItem>> failingRefresh(LedgerView state) async {
       calls += 1;
       if (calls > 1) throw StateError('refresh unavailable');
       return Accounting.analysisItems(state);
@@ -212,7 +213,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
 
-    container.read(ledgerProvider)!.deleteEntry(second.id);
+    container.read(ledgerProvider)!.commands.deleteEntry(second.id);
     final failed = await settledDetail(container);
 
     expect(failed.phase, BudgetDetailPhase.failed);
@@ -236,6 +237,7 @@ void main() {
 
     container
         .read(ledgerProvider)!
+        .commands
         .updateCategory(
           TransactionCategory(
             id: foodCategory.id,
@@ -267,7 +269,7 @@ void main() {
       expect(detailState(container).countedEntries, isEmpty);
 
       final added = lunch(DateTime.utc(2026, 10, 2));
-      container.read(ledgerProvider)!.addEntry(added);
+      container.read(ledgerProvider)!.commands.addEntry(added);
       final pending = detailState(container);
 
       expect(pending.phase, BudgetDetailPhase.loading);
@@ -292,7 +294,10 @@ void main() {
   }
 
   void commitWhilePending(ProviderContainer container) {
-    container.read(ledgerProvider)!.addEntry(lunch(DateTime.utc(2026, 10, 3)));
+    container
+        .read(ledgerProvider)!
+        .commands
+        .addEntry(lunch(DateTime.utc(2026, 10, 3)));
   }
 
   test('a pending refresh keeps the projection for the same ledger, year and '
@@ -389,7 +394,7 @@ void main() {
   test('an initial compute failure reports the actual reason and retry '
       'restores the detail', () async {
     var calls = 0;
-    Future<List<AnalysisItem>> flakyRunner(LedgerState state) async {
+    Future<List<AnalysisItem>> flakyRunner(LedgerView state) async {
       calls += 1;
       if (calls == 1) throw StateError('compute unavailable');
       return Accounting.analysisItems(state);
@@ -530,7 +535,10 @@ void main() {
     final missing = keepViewModel(limitContainer(withBudget: false));
 
     expect(viewModel.liveLimit, dec('100'));
-    container.read(ledgerProvider)!.updateBudgetLimit(detailBudgetID, dec('7'));
+    container
+        .read(ledgerProvider)!
+        .commands
+        .updateBudgetLimit(detailBudgetID, dec('7'));
     expect(viewModel.liveLimit, dec('7'));
     expect(missing.liveLimit, isNull);
   });
@@ -576,7 +584,7 @@ void main() {
   test('old analysis completing after session replacement cannot publish into the new owner', () async {
     final oldWork = Completer<List<AnalysisItem>>();
     var hold = false;
-    Future<List<AnalysisItem>> runner(LedgerState state) {
+    Future<List<AnalysisItem>> runner(LedgerView state) {
       if (hold) return oldWork.future;
       return syncComputeRunner(state);
     }
@@ -591,7 +599,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
     hold = true;
-    oldLedger.addEntry(lunch(october));
+    oldLedger.commands.addEntry(lunch(october));
     await pumpEventQueue();
     hold = false;
     final replacement = detailLedger(budgets: [detailBudget()]);
@@ -603,7 +611,7 @@ void main() {
     final before = await settledDetail(container);
     oldWork.complete(Accounting.analysisItems(oldLedger.state));
     final after = await settledDetail(container);
-    expect(identical(after.ledger, replacement), isTrue);
+    expect(identical(after.ledgerState, replacement.state), isTrue);
     expect(after.spent, Decimal.zero);
     expect(after.projection, same(before.projection));
   });
@@ -613,7 +621,7 @@ void main() {
     () async {
       final oldWork = Completer<List<AnalysisItem>>();
       var hold = false;
-      Future<List<AnalysisItem>> runner(LedgerState state) {
+      Future<List<AnalysisItem>> runner(LedgerView state) {
         if (hold) return oldWork.future;
         return syncComputeRunner(state);
       }
@@ -627,7 +635,7 @@ void main() {
       keepDetailAlive(container);
       await settledDetail(container);
       hold = true;
-      ledger.addEntry(lunch(october));
+      ledger.commands.addEntry(lunch(october));
       await pumpEventQueue();
       container.dispose();
       hold = false;
@@ -646,7 +654,7 @@ void main() {
       final after = await settledDetail(newContainer);
       expect(after.spent, dec('7'));
       expect(after.projection, same(before.projection));
-      expect(identical(after.ledger, replacement), isTrue);
+      expect(identical(after.ledgerState, replacement.state), isTrue);
     },
   );
 }

@@ -1,6 +1,6 @@
 part of '../ledger_state.dart';
 
-extension LedgerStateAttention on LedgerState {
+extension LedgerStateAttention on LedgerView {
   /// Items that need the owner's action, oldest entry first. Empty when nothing needs attention.
   List<AttentionItem> attentionItems() {
     final uncategorized = _entries.values.where(_needsCategory).toList()

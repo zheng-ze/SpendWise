@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 
 void main() {
@@ -23,17 +24,17 @@ void main() {
     type: AccountType.savings,
   );
 
-  Ledger buildLedger() {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {
-          checking.id: MoneySource.account(checking),
-          rentPocket.id: MoneySource.pocket(rentPocket),
-          savings.id: MoneySource.account(savings),
-        },
-      ),
+  LedgerState buildState() {
+    return LedgerState(
+      moneySources: {
+        checking.id: MoneySource.account(checking),
+        rentPocket.id: MoneySource.pocket(rentPocket),
+        savings.id: MoneySource.account(savings),
+      },
     );
   }
+
+  Ledger buildLedger() => Ledger(state: buildState());
 
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
@@ -111,7 +112,7 @@ void main() {
   });
 
   test('a failing deleteAccount leaves the account expanded', () async {
-    final container = buildContainer(ThrowingDeleteLedger(buildLedger().state));
+    final container = buildContainer(ThrowingDeleteLedger(buildState()));
     final viewModel = container.read(accountsViewModelProvider.notifier);
     viewModel.toggleExpanded(checking.id);
 
@@ -239,7 +240,7 @@ void main() {
     final ledger = buildLedger();
     final container = buildContainer(ledger);
 
-    ledger.deleteAccount(savings.id);
+    ledger.commands.deleteAccount(savings.id);
 
     final state = container.read(accountsViewModelProvider).requireValue;
     final ids = [
@@ -251,7 +252,7 @@ void main() {
   });
 
   test('an unmounted view model stops listening to the ledger', () async {
-    final ledger = ListenerTrackingLedger(buildLedger().state);
+    final ledger = ListenerTrackingLedger(buildState());
     final container = ProviderContainer(
       overrides: [ledgerProvider.overrideWithValue(ledger)],
     );
@@ -272,7 +273,7 @@ void main() {
     viewModel.toggleExpanded(checking.id);
     viewModel.requestNewAccount();
 
-    ledger.deletePocket(rentPocket.id);
+    ledger.commands.deletePocket(rentPocket.id);
 
     final state = container.read(accountsViewModelProvider).value;
     expect(state?.expandedAccountId, checking.id);
@@ -280,12 +281,20 @@ void main() {
   });
 }
 
-class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+class _ThrowingDeleteCommands extends LedgerCommands {
+  const _ThrowingDeleteCommands(super.commit);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
       throw StateError('delete failed');
+}
+
+class ThrowingDeleteLedger extends Ledger {
+  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+
+  @override
+  LedgerCommands createCommands(LedgerCommit commit) =>
+      _ThrowingDeleteCommands(commit);
 }
 
 class ListenerTrackingLedger extends Ledger {

@@ -36,7 +36,7 @@ var _entryCount = 0;
 void _deposit(Ledger ledger, DateTime date, {String sourceID = _accountID}) {
   _entryCount += 1;
   final suffix = _entryCount.toString().padLeft(12, '0');
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: '33333333-3333-4333-8333-$suffix',
       amount: Decimal.parse('100'),
@@ -117,7 +117,7 @@ void main() {
 
   test('hasNoNoteWhenTheDatedAheadEntryIsOutsideNetWorth', () {
     final ledger = _ledger();
-    ledger.addAccount(
+    ledger.commands.addAccount(
       Account(
         id: _excludedAccountID,
         name: 'Tracked',

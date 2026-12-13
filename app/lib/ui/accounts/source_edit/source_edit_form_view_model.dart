@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_logic.dart';
@@ -122,8 +122,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
 
   final String _holderID;
 
-  Decimal _currentBalance(Ledger ledger) {
-    final ledgerState = ledger.state;
+  Decimal _currentBalance(LedgerView ledgerState) {
     return Accounting.balance(
       of: _holderID,
       entries: ledgerState.entries.values.toList(),
@@ -146,14 +145,14 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
       name: account?.name ?? pocket?.name ?? '',
       type: account?.type ?? AccountType.cash,
       statementDay: account?.statementDay,
-      balanceText: formatPlainAmount(_currentBalance(ledger)),
+      balanceText: formatPlainAmount(_currentBalance(ledger.state)),
       incomingTransfersAsExpenses:
           account?.incomingTransfersAsExpenses ??
           pocket?.incomingTransfersAsExpenses ??
           false,
       includeInNetWorth: account?.includeInNetWorth ?? true,
       showsTransferToggle: eligibleType?.allowsTransfersAsExpense ?? false,
-      currentBalance: _currentBalance(ledger),
+      currentBalance: _currentBalance(ledger.state),
     );
   }
 
@@ -164,9 +163,8 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
         type: type,
         statementDay: type != AccountType.card ? () => null : null,
         showsTransferToggle: type.allowsTransfersAsExpense,
-        incomingTransfersAsExpenses: type.allowsTransfersAsExpense
-            ? s.incomingTransfersAsExpenses
-            : false,
+        incomingTransfersAsExpenses:
+            type.allowsTransfersAsExpense && s.incomingTransfersAsExpenses,
       ),
     );
   }
@@ -192,44 +190,53 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
 
     try {
       if (account != null) {
-        ledger.updateAccount(
-          Account(
-            id: account.id,
-            name: name,
-            type: current.type,
-            statementDay: current.type == AccountType.card
-                ? current.statementDay
-                : null,
-            incomingTransfersAsExpenses: current.incomingTransfersAsExpenses,
-            includeInNetWorth: current.includeInNetWorth,
-            lifecycle: account.lifecycle,
-          ),
-        );
+        ref
+            .read(accountCommandsProvider)
+            .updateAccount(
+              Account(
+                id: account.id,
+                name: name,
+                type: current.type,
+                statementDay: current.type == AccountType.card
+                    ? current.statementDay
+                    : null,
+                incomingTransfersAsExpenses:
+                    current.incomingTransfersAsExpenses,
+                includeInNetWorth: current.includeInNetWorth,
+                lifecycle: account.lifecycle,
+              ),
+            );
       } else if (pocket != null) {
-        ledger.updatePocket(
-          SubPocket(
-            id: pocket.id,
-            name: name,
-            incomingTransfersAsExpenses: current.incomingTransfersAsExpenses,
-            lifecycle: pocket.lifecycle,
-          ),
-        );
+        ref
+            .read(accountCommandsProvider)
+            .updatePocket(
+              SubPocket(
+                id: pocket.id,
+                name: name,
+                incomingTransfersAsExpenses:
+                    current.incomingTransfersAsExpenses,
+                lifecycle: pocket.lifecycle,
+              ),
+            );
       }
 
       final adjustment = balanceAdjustmentEntry(
         enteredBalance: enteredBalance,
         currentBalance: current.currentBalance,
         holderID: _holderID,
+        date: ref.read(todayProvider),
       );
-      if (adjustment != null) ledger.addEntry(adjustment);
+      if (adjustment != null) {
+        ref.read(entryCommandsProvider).addEntry(adjustment);
+      }
 
-      final savedBalance = _currentBalance(ledger);
+      final savedBalance = _currentBalance(ledger.state);
       updateState(
         (s) => s.copyWith(
           balanceText: formatPlainAmount(savedBalance),
           currentBalance: savedBalance,
           error: () => null,
-          step: () => SourceEditFormSaved(),
+          step: SourceEditFormSaved.new,
         ),
       );
     } on LedgerError catch (error) {

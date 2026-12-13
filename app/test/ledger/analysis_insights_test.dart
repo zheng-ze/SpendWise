@@ -18,7 +18,7 @@ final _septemberFirst = DateTime.utc(2026, 9, 1);
 
 Decimal _d(String value) => Decimal.parse(value);
 
-LedgerState _state() {
+LedgerView _state() {
   final state = LedgerState();
   for (final (id, parent) in [
     (_groceriesID, null),
@@ -347,8 +347,8 @@ void main() {
       expect(first, second);
       expect(first.hashCode, second.hashCode);
       expect(first.changes.first, second.changes.first);
-      expect(() => first.changes.clear(), throwsUnsupportedError);
-      expect(() => first.baselineWindows.clear(), throwsUnsupportedError);
+      expect(first.changes.clear, throwsUnsupportedError);
+      expect(first.baselineWindows.clear, throwsUnsupportedError);
       expect(
         () => first.changes.first.baselineEvidence.clear(),
         throwsUnsupportedError,
@@ -614,8 +614,8 @@ void main() {
 
       expect(first, second);
       expect(first.hashCode, second.hashCode);
-      expect(() => first.baselineEvidence.clear(), throwsUnsupportedError);
-      expect(() => first.baselineWindows.clear(), throwsUnsupportedError);
+      expect(first.baselineEvidence.clear, throwsUnsupportedError);
+      expect(first.baselineWindows.clear, throwsUnsupportedError);
     });
   });
 }

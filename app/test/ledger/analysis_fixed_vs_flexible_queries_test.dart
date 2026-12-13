@@ -19,7 +19,7 @@ final _planID = testId(103);
 int _entryCounter = 0;
 
 void _addExpense(Ledger ledger, String amount, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse(amount),
@@ -32,10 +32,10 @@ void _addExpense(Ledger ledger, String amount, DateTime date) {
 }
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -59,7 +59,7 @@ void _addMonthlyPlan(Ledger ledger) {
     sourceID: _checkingID,
     includeInAnalysis: true,
   );
-  ledger.addPlan(
+  ledger.commands.addPlan(
     RecurringPlan(
       id: _planID,
       template: template,
@@ -68,7 +68,7 @@ void _addMonthlyPlan(Ledger ledger) {
       lastResolvedDate: _planAnchor.subtract(const Duration(days: 1)),
     ),
   );
-  ledger.resolvePlans(_nextDay);
+  ledger.commands.resolvePlans(_nextDay);
 }
 
 FixedVsFlexible _expected(Ledger ledger, DateTime endMonth, DateTime today) {

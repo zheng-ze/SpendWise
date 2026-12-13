@@ -80,7 +80,7 @@ class OverviewWeekAvailable extends OverviewWeekSoFar {
 // MARK: - Insights
 OverviewInsights overviewInsights(
   MatchedDayInsights insights,
-  LedgerState state,
+  LedgerView state,
 ) {
   if (insights.state == InsightState.historyNeeded) {
     return const OverviewInsightsHistoryNeeded();
@@ -90,7 +90,7 @@ OverviewInsights overviewInsights(
   );
 }
 
-OverviewInsightRow _insightRow(CategoryChange change, LedgerState state) {
+OverviewInsightRow _insightRow(CategoryChange change, LedgerView state) {
   final bucketID = change.bucketID;
   final name = state.categories[bucketID]?.name ?? analysisBucketName(bucketID);
   final isPlural =

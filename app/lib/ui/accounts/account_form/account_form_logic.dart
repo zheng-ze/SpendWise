@@ -4,7 +4,7 @@ import 'package:domain/domain.dart';
 enum AccountFormKind { account, subpocket }
 
 // MARK: - Helpers
-List<Account> pocketableParents(LedgerState state) {
+List<Account> pocketableParents(LedgerView state) {
   return state.activeAccounts
       .where((account) => account.type != AccountType.card)
       .toList();

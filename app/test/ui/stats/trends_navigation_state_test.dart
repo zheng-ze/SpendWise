@@ -28,7 +28,7 @@ CategoryDetailArgs _requested(TrendsStep? step) {
 }
 
 void _addDining(Ledger ledger, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       amount: Decimal.fromInt(-5),
       name: 'Dinner',
@@ -40,7 +40,7 @@ void _addDining(Ledger ledger, DateTime date) {
 }
 
 void _addTravel(Ledger ledger, String amount, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       amount: Decimal.parse(amount),
       name: 'Travel',
@@ -53,7 +53,7 @@ void _addTravel(Ledger ledger, String amount, DateTime date) {
 
 Ledger _rankedLedger() {
   final ledger = emptyTrendsLedger();
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _travelID,
       name: 'Travel',

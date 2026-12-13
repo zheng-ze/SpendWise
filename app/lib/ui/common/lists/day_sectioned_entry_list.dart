@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
@@ -43,7 +42,7 @@ List<DaySectionedEntryDescriptor> daySectionedEntryDescriptors(
 class DaySectionedEntryList extends StatelessWidget {
   const DaySectionedEntryList({
     super.key,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
     required this.window,
     required this.entries,
@@ -51,14 +50,14 @@ class DaySectionedEntryList extends StatelessWidget {
 
   const DaySectionedEntryList.prepared({
     super.key,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
     required this.sections,
   }) : window = null,
        entries = const [];
 
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
   final DateRange? window;
   final Iterable<Entry> entries;
   final List<DaySection>? sections;
@@ -91,7 +90,7 @@ class DaySectionedEntryList extends StatelessWidget {
         DaySectionEntryDescriptor(:final row) => EntryRow(
           key: entryKey,
           row: row,
-          ledger: ledger,
+          onDeleteEntry: onDeleteEntry,
           state: state,
         ),
       };

@@ -66,7 +66,7 @@ abstract final class Accounting {
     return total;
   }
 
-  static NetWorth netWorth(LedgerState ledger, {DateTime? before}) {
+  static NetWorth netWorth(LedgerView ledger, {DateTime? before}) {
     final sourceIDs = ledger.moneySources.keys.toSet();
     final activePockets = ledger.activeSources;
     final cutoff = before == null ? null : startOfDayUtc(before);
@@ -104,7 +104,7 @@ abstract final class Accounting {
 
   // MARK: - Classification
 
-  static List<AnalysisItem> analysisItems(LedgerState ledger) {
+  static List<AnalysisItem> analysisItems(LedgerView ledger) {
     final sourceIDs = ledger.moneySources.keys.toSet();
     return UnmodifiableListView([
       for (final entry in ledger.entries.values)
@@ -115,7 +115,7 @@ abstract final class Accounting {
   static List<AnalysisItem> classify(
     Entry entry,
     Set<String> sourceIDs,
-    LedgerState ledger,
+    LedgerView ledger,
   ) {
     if (!applies(entry, sourceIDs) || !entry.includeInAnalysis) {
       return const [];
@@ -174,7 +174,7 @@ abstract final class Accounting {
 
   static ({Decimal income, Decimal expense}) totals(
     Entry entry,
-    LedgerState ledger, {
+    LedgerView ledger, {
     required Set<String> sourceIDs,
   }) {
     if (!applies(entry, sourceIDs) || !entry.includeInAnalysis) {
@@ -204,7 +204,7 @@ abstract final class Accounting {
 
   static AccountType _destinationAccountType(
     MoneySource destination,
-    LedgerState ledger,
+    LedgerView ledger,
   ) {
     final account =
         destination.asAccount ?? ledger.owningAccount(destination.id);
@@ -213,7 +213,7 @@ abstract final class Accounting {
 
   // MARK: - Category resolution
 
-  static CategoryResolution resolveCategory(Entry entry, LedgerState ledger) {
+  static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) {
     final categoryID = entry.categoryID;
     if (categoryID == null) return const Uncategorized();
 
@@ -230,14 +230,14 @@ abstract final class Accounting {
     return InCategory(categoryID);
   }
 
-  static bool includedInAnalysis(Entry entry, LedgerState ledger) {
+  static bool includedInAnalysis(Entry entry, LedgerView ledger) {
     if (!entry.includeInAnalysis) return false;
     return resolveCategory(entry, ledger) is! Excluded;
   }
 
   // MARK: - Buckets
 
-  static String? mainBucketID(String? rawLeafID, LedgerState state) {
+  static String? mainBucketID(String? rawLeafID, LedgerView state) {
     final leafID = normalizedOptionalID(rawLeafID);
     if (leafID == null) return null;
 
@@ -249,7 +249,7 @@ abstract final class Accounting {
 
   static Map<String?, Decimal> rollUp(
     List<AnalysisItem> items,
-    LedgerState state,
+    LedgerView state,
   ) {
     final sums = <String?, Decimal>{};
     for (final item in items) {

@@ -131,15 +131,15 @@ Entry _entry(int index, PaceRow row) {
 }
 
 void addPaceHistory(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: paceAccountID, name: 'Checking', type: AccountType.checking),
   );
   for (final key in [paceDining, paceGroceries, paceTransport]) {
-    ledger.addCategory(_category(key, CategoryKind.expense));
+    ledger.commands.addCategory(_category(key, CategoryKind.expense));
   }
-  ledger.addCategory(_category(paceSalary, CategoryKind.income));
+  ledger.commands.addCategory(_category(paceSalary, CategoryKind.income));
   final rows = paceRows();
   for (var i = 0; i < rows.length; i++) {
-    ledger.addEntry(_entry(i, rows[i]));
+    ledger.commands.addEntry(_entry(i, rows[i]));
   }
 }

@@ -102,7 +102,7 @@ typedef _BucketTotals = Map<String?, _BucketTotal>;
 
 MatchedDayInsights matchedDayInsights({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required DateTime? firstRecordMonth,
   required DateTime today,
   required InsightRules rules,
@@ -128,7 +128,7 @@ MatchedDayInsights matchedDayInsights({
 
 MatchedDayInsights categoryMovers({
   required Iterable<AnalysisItem> items,
-  required LedgerState state,
+  required LedgerView state,
   required DateTime? firstRecordMonth,
   required DateTime today,
   required InsightRules rules,

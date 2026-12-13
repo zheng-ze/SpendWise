@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:spendwise/ledger/event_bus.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 
 class Ledger extends ChangeNotifier {
   Ledger({LedgerState? state, EventBus? bus})
@@ -12,7 +13,13 @@ class Ledger extends ChangeNotifier {
 
   final EventBus bus;
 
-  LedgerState get state => _state;
+  late final LedgerView state = LedgerView.of(_state);
+
+  late final LedgerCommands commands = createCommands(_mutate);
+
+  @protected
+  @visibleForTesting
+  LedgerCommands createCommands(LedgerCommit commit) => LedgerCommands(commit);
 
   int _revision = 0;
 
@@ -38,111 +45,6 @@ class Ledger extends ChangeNotifier {
     notifyListeners();
     return changes;
   }
-
-  // MARK: - Accounts
-
-  List<LedgerChange> addAccount(Account account) =>
-      _mutate((state) => state.addAccount(account));
-
-  List<LedgerChange> updateAccount(Account account) =>
-      _mutate((state) => state.updateAccount(account));
-
-  List<LedgerChange> deleteAccount(String rawID) =>
-      _mutate((state) => state.deleteAccount(rawID));
-
-  List<LedgerChange> restoreAccount(String rawID) =>
-      _mutate((state) => state.restoreAccount(rawID));
-
-  List<LedgerChange> purgeAccount(String rawID) =>
-      _mutate((state) => state.purgeAccount(rawID));
-
-  // MARK: - Pockets
-
-  List<LedgerChange> addPocket(SubPocket pocket, String rawAccountID) =>
-      _mutate((state) => state.addPocket(pocket, rawAccountID));
-
-  List<LedgerChange> updatePocket(SubPocket pocket) =>
-      _mutate((state) => state.updatePocket(pocket));
-
-  List<LedgerChange> deletePocket(String rawID) =>
-      _mutate((state) => state.deletePocket(rawID));
-
-  List<LedgerChange> restorePocket(String rawID) =>
-      _mutate((state) => state.restorePocket(rawID));
-
-  List<LedgerChange> purgePocket(String rawID) =>
-      _mutate((state) => state.purgePocket(rawID));
-
-  // MARK: - Entries
-
-  List<LedgerChange> addEntry(Entry entry) =>
-      _mutate((state) => state.addEntry(entry));
-
-  List<LedgerChange> updateEntry(Entry entry) =>
-      _mutate((state) => state.updateEntry(entry));
-
-  List<LedgerChange> setOpeningBalance(
-    Decimal amount,
-    String rawHolderID, {
-    DateTime? date,
-  }) => _mutate(
-    (state) => state.setOpeningBalance(amount, rawHolderID, date: date),
-  );
-
-  List<LedgerChange> deleteEntry(String rawID) =>
-      _mutate((state) => state.deleteEntry(rawID));
-
-  List<LedgerChange> archiveEntry(String rawID) =>
-      _mutate((state) => state.archiveEntry(rawID));
-
-  List<LedgerChange> restoreEntry(String rawID) =>
-      _mutate((state) => state.restoreEntry(rawID));
-
-  List<LedgerChange> purgeEntry(String rawID) =>
-      _mutate((state) => state.purgeEntry(rawID));
-
-  // MARK: - Categories
-
-  List<LedgerChange> addCategory(TransactionCategory category) =>
-      _mutate((state) => state.addCategory(category));
-
-  List<LedgerChange> updateCategory(TransactionCategory category) =>
-      _mutate((state) => state.updateCategory(category));
-
-  List<LedgerChange> deleteCategory(String rawID) =>
-      _mutate((state) => state.deleteCategory(rawID));
-
-  List<LedgerChange> restoreCategory(String rawID) =>
-      _mutate((state) => state.restoreCategory(rawID));
-
-  List<LedgerChange> purgeCategory(String rawID) =>
-      _mutate((state) => state.purgeCategory(rawID));
-
-  // MARK: - Plans
-
-  List<LedgerChange> addPlan(RecurringPlan plan) =>
-      _mutate((state) => state.addPlan(plan));
-
-  List<LedgerChange> updatePlan(RecurringPlan plan) =>
-      _mutate((state) => state.updatePlan(plan));
-
-  List<LedgerChange> deletePlan(String rawID) =>
-      _mutate((state) => state.deletePlan(rawID));
-
-  void resolvePlans(DateTime now) {
-    _mutate((state) => state.resolvePlans(now).changes);
-  }
-
-  // MARK: - Budgets
-
-  List<LedgerChange> addBudget(String? categoryID, Decimal limit) =>
-      _mutate((state) => state.addBudget(categoryID, limit));
-
-  List<LedgerChange> updateBudgetLimit(String rawBudgetID, Decimal limit) =>
-      _mutate((state) => state.updateBudgetLimit(rawBudgetID, limit));
-
-  List<LedgerChange> deleteBudget(String rawID) =>
-      _mutate((state) => state.deleteBudget(rawID));
 
   // MARK: - Replace
 

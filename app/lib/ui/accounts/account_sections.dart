@@ -116,7 +116,7 @@ class AccountSection {
 
 // MARK: - Section Builder
 List<AccountSection> accountSections(
-  LedgerState state, {
+  LedgerView state, {
   required DateTime now,
 }) {
   final sourceIDs = state.moneySources.keys.toSet();
@@ -149,7 +149,7 @@ List<AccountSection> accountSections(
   return sections;
 }
 
-Map<AccountType, List<Account>> _activeAccountsByType(LedgerState state) {
+Map<AccountType, List<Account>> _activeAccountsByType(LedgerView state) {
   final byType = <AccountType, List<Account>>{};
   for (final account in state.activeAccounts) {
     (byType[account.type] ??= []).add(account);
@@ -157,7 +157,7 @@ Map<AccountType, List<Account>> _activeAccountsByType(LedgerState state) {
   return byType;
 }
 
-List<Account> accountsInMoneyListOrder(LedgerState state) {
+List<Account> accountsInMoneyListOrder(LedgerView state) {
   final byType = _activeAccountsByType(state);
   return [for (final type in _sectionOrder) ...?byType[type]];
 }
@@ -165,7 +165,7 @@ List<Account> accountsInMoneyListOrder(LedgerState state) {
 // MARK: - Row Builder
 AccountRow _row(
   Account account, {
-  required LedgerState state,
+  required LedgerView state,
   required List<Entry> entries,
   required Set<String> sourceIDs,
   required Set<String> activePockets,
@@ -211,7 +211,7 @@ AccountRow _row(
 }
 
 CardAmounts _cardAmounts(
-  LedgerState state,
+  LedgerView state,
   Account account,
   Decimal total,
   DateTime now,

@@ -31,7 +31,7 @@ class RegisterDay extends Equatable {
 // MARK: - Queries
 
 List<RegisterDay> registerDays({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateRange window,
   Set<String>? sourceIDs,
   EntryKind? kind,
@@ -62,7 +62,7 @@ List<RegisterDay> registerDays({
 }
 
 RegisterDay registerDay(
-  LedgerState ledger,
+  LedgerView ledger,
   DateTime day,
   List<Entry> dayEntries, {
   required Set<String> complete,
@@ -87,7 +87,7 @@ RegisterDay registerDay(
 }
 
 ({Decimal income, Decimal expense, Decimal net, Decimal moved}) registerTotals(
-  LedgerState ledger,
+  LedgerView ledger,
   List<Entry> entries, {
   required Set<String> complete,
   Set<String>? scope,

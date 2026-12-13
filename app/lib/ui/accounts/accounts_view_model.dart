@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
@@ -72,19 +71,20 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
-    return _viewState(currentLedger, today, state.value);
+    return _viewState(currentLedger.state, today, state.value);
   }
 
   void _onLedgerChanged() {
-    state = AsyncData(_viewState(ledger, ref.read(todayProvider), state.value));
+    state = AsyncData(
+      _viewState(ledger.state, ref.read(todayProvider), state.value),
+    );
   }
 
   AccountsViewState _viewState(
-    Ledger ledger,
+    LedgerView ledgerState,
     DateTime today,
     AccountsViewState? current,
   ) {
-    final ledgerState = ledger.state;
     return AccountsViewState(
       sections: accountSections(ledgerState, now: today),
       netWorth: Accounting.netWorth(ledgerState),
@@ -112,7 +112,7 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
 
   @override
   Future<void> deleteAccount(String id) async {
-    ledger.deleteAccount(id);
+    ref.read(accountCommandsProvider).deleteAccount(id);
     final current = state.value;
     if (current != null && current.expandedAccountId == id) {
       state = AsyncData(current.copyWith(expandedAccountId: () => null));
@@ -121,7 +121,7 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
 
   @override
   Future<void> deletePocket(String id) async {
-    ledger.deletePocket(id);
+    ref.read(accountCommandsProvider).deletePocket(id);
   }
 
   @override
