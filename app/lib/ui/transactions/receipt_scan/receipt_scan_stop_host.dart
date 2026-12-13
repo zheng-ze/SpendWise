@@ -15,22 +15,25 @@ class ReceiptScanStopHost extends ConsumerWidget {
       final stop = next.value?.scanStop;
       if (stop == null) return;
       if (previous?.value?.scanStop == stop) return;
-      _showPermissionDeniedMessage(context, stop);
+      _showStopMessage(context, stop);
       final controller = ref.read(entryFormViewModelProvider(formKey).notifier);
       controller.clearScanStop();
     });
     return const SizedBox.shrink();
   }
 
-  void _showPermissionDeniedMessage(
-    BuildContext context,
-    ReceiptScanStop stop,
-  ) {
-    if (stop != ReceiptScanStop.permissionDenied) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Camera or photo library access was denied.'),
-      ),
-    );
+  void _showStopMessage(BuildContext context, ReceiptScanStop stop) {
+    final message = switch (stop) {
+      ReceiptScanStop.permissionDenied =>
+        'Camera or photo library access was denied.',
+      ReceiptScanStop.pickerFailed =>
+        'The camera or photo library could not be opened. '
+            'Enter the receipt details by hand.',
+      ReceiptScanStop.cancelled => null,
+    };
+    if (message == null) return;
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

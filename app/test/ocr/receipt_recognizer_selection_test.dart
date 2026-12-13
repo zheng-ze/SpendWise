@@ -3,6 +3,26 @@ import 'package:ocr/ocr.dart';
 import 'package:spendwise/ocr/receipt_recognizer_selection.dart';
 
 void main() {
+  group('receiptTextReadingSupported', () {
+    test('is true on iOS and android', () {
+      expect(
+        receiptTextReadingSupported(isIOS: true, isAndroid: false),
+        isTrue,
+      );
+      expect(
+        receiptTextReadingSupported(isIOS: false, isAndroid: true),
+        isTrue,
+      );
+    });
+
+    test('is false on every other platform', () {
+      expect(
+        receiptTextReadingSupported(isIOS: false, isAndroid: false),
+        isFalse,
+      );
+    });
+  });
+
   group('selectRecognizer', () {
     test('returns the injected vision recognizer on iOS', () {
       final fakeVision = FakeTextRecognizer();
