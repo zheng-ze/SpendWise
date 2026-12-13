@@ -78,19 +78,23 @@ class LedgerView {
 
   final Map<String, Budget> _budgets;
 
-  Map<String, MoneySource> get moneySources =>
-      UnmodifiableMapView(_moneySources);
+  late final Map<String, MoneySource> moneySources = UnmodifiableMapView(
+    _moneySources,
+  );
 
-  Map<String, Entry> get entries => UnmodifiableMapView(_entries);
+  late final Map<String, Entry> entries = UnmodifiableMapView(_entries);
 
-  Map<String, Entry> get binnedEntries => UnmodifiableMapView(_binnedEntries);
+  late final Map<String, Entry> binnedEntries = UnmodifiableMapView(
+    _binnedEntries,
+  );
 
-  Map<String, TransactionCategory> get categories =>
-      UnmodifiableMapView(_categories);
+  late final Map<String, TransactionCategory> categories = UnmodifiableMapView(
+    _categories,
+  );
 
-  Map<String, RecurringPlan> get plans => UnmodifiableMapView(_plans);
+  late final Map<String, RecurringPlan> plans = UnmodifiableMapView(_plans);
 
-  Map<String, Budget> get budgets => UnmodifiableMapView(_budgets);
+  late final Map<String, Budget> budgets = UnmodifiableMapView(_budgets);
 }
 
 class LedgerState extends LedgerView {

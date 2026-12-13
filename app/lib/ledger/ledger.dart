@@ -162,18 +162,18 @@ class Ledger extends ChangeNotifier
 
   @override
   List<LedgerChange> addPlanAndResolve(RecurringPlan plan, DateTime now) =>
-      _mutate(
-        (state) => [...state.addPlan(plan), ...state.resolvePlans(now).changes],
-      );
+      _mutateAndResolve(now, (state) => state.addPlan(plan));
 
   @override
   List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now) =>
-      _mutate(
-        (state) => [
-          ...state.updatePlan(plan),
-          ...state.resolvePlans(now).changes,
-        ],
-      );
+      _mutateAndResolve(now, (state) => state.updatePlan(plan));
+
+  List<LedgerChange> _mutateAndResolve(
+    DateTime now,
+    List<LedgerChange> Function(LedgerState) mutator,
+  ) => _mutate(
+    (state) => [...mutator(state), ...state.resolvePlans(now).changes],
+  );
 
   @override
   void resolvePlans(DateTime now) {
