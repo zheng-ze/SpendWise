@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
@@ -154,7 +155,9 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
       if (effectiveKind == AccountFormKind.subpocket) {
         final parentId = current.parentId;
         if (parentId == null) return;
-        ledger.addPocket(SubPocket(name: name), parentId);
+        ref
+            .read(accountCommandsProvider)
+            .addPocket(SubPocket(name: name), parentId);
       } else {
         final isCard = current.type == AccountType.card;
         final account = Account(
@@ -162,15 +165,17 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
           type: current.type,
           statementDay: isCard ? current.statementDay : null,
         );
-        ledger.addAccount(account);
+        ref.read(accountCommandsProvider).addAccount(account);
 
         final balance = parseAmountInput(current.balanceText);
         if (balance != null && balance != Decimal.zero) {
-          ledger.setOpeningBalance(balance, account.id);
+          ref
+              .read(entryCommandsProvider)
+              .setOpeningBalance(balance, account.id);
         }
       }
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => AccountFormSaved()),
+        (s) => s.copyWith(error: () => null, step: AccountFormSaved.new),
       );
     } on LedgerError catch (error) {
       recordError(error);

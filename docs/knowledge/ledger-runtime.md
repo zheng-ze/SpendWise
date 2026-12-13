@@ -17,6 +17,11 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   `LedgerView` base class (`packages/domain/lib/src/ledger_state/ledger_state.dart`: the six maps plus
   the query extensions), so a consumer cannot mutate state around the commit path. Code that builds or
   restores a ledger (importer, seed, persistence, tests) still uses `LedgerState`.
+  `Ledger` implements the domain command interfaces `EntryCommands`, `AccountCommands`,
+  `CategoryCommands`, `PlanCommands` and `BudgetCommands`
+  (`packages/domain/lib/src/commands/ledger_commands.dart`); view models call them through
+  `entryCommandsProvider` and its siblings in `app/lib/boot/providers.dart`, so a test overrides one
+  provider with a small fake instead of seeding a ledger.
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
   `publish(List<LedgerChange>)` and `subscribe()` returning `Stream<List<LedgerChange>>`.
 - `app/lib/ledger/analysis_cache.dart` - bus-driven cache of `Accounting.analysisItems`, with a

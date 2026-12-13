@@ -192,7 +192,7 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
 
     switch (blocked.cause) {
       case PlanBlockCause.categoryInBin:
-        ledger.restoreCategory(restoreID);
+        ref.read(categoryCommandsProvider).restoreCategory(restoreID);
       case PlanBlockCause.holderInBin:
         _restoreHolder(restoreID);
       case PlanBlockCause.zeroAmount ||
@@ -201,21 +201,21 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
           PlanBlockCause.holderUnavailable:
         return;
     }
-    ledger.resolvePlans(today);
+    ref.read(planCommandsProvider).resolvePlans(today);
   }
 
   void _restoreHolder(String restoreID) {
     final holder = ledger.state.moneySources[restoreID];
     if (holder?.asAccount != null) {
-      ledger.restoreAccount(restoreID);
+      ref.read(accountCommandsProvider).restoreAccount(restoreID);
       return;
     }
-    ledger.restorePocket(restoreID);
+    ref.read(accountCommandsProvider).restorePocket(restoreID);
   }
 
   @override
   void deletePlan(String planID) {
-    ledger.deletePlan(planID);
+    ref.read(planCommandsProvider).deletePlan(planID);
     final selection = ref.read(selectedPlanProvider.notifier);
     if (ref.read(selectedPlanProvider) == planID) selection.clear();
   }

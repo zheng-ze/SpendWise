@@ -46,7 +46,7 @@ class CategoryDetailScreen extends ConsumerWidget {
         body: body,
         viewModel: viewModel,
         state: ledger.state,
-        onDeleteEntry: ledger.deleteEntry,
+        onDeleteEntry: ref.read(entryCommandsProvider).deleteEntry,
       ),
       CategoryDetailErrorBody() => _CategoryDetailErrorView(
         onRetry: viewModel.retry,

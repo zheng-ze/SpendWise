@@ -227,7 +227,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
         phase: BudgetDetailPhase.deleted,
         title: '',
         categoryName: null,
-        deleteEntry: currentLedger.deleteEntry,
+        deleteEntry: ref.read(entryCommandsProvider).deleteEntry,
         ledgerState: ledgerState,
         countedEntries: const [],
         displayedYear: context.displayedYear,
@@ -255,7 +255,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       phase: outcome.phase,
       title: title,
       categoryName: categoryName,
-      deleteEntry: currentLedger.deleteEntry,
+      deleteEntry: ref.read(entryCommandsProvider).deleteEntry,
       ledgerState: ledgerState,
       countedEntries: budgetCountedEntries(
         budget,
@@ -356,7 +356,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   @override
   void deleteBudget() {
     if (!ref.mounted || liveLimit == null) return;
-    ledger.deleteBudget(_budgetID);
+    ref.read(budgetCommandsProvider).deleteBudget(_budgetID);
   }
 
   @override

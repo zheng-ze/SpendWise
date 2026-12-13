@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
@@ -88,9 +89,11 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
     if (current == null || amount == null || !current.canSave) return;
 
     try {
-      ledger.updateBudgetLimit(draftKey.budgetID, amount);
+      ref
+          .read(budgetCommandsProvider)
+          .updateBudgetLimit(draftKey.budgetID, amount);
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => BudgetLimitSaved()),
+        (s) => s.copyWith(error: () => null, step: BudgetLimitSaved.new),
       );
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));

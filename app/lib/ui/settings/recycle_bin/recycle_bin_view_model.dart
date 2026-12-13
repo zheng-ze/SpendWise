@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
@@ -205,13 +206,13 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
   void restore(BinRowKind kind, String id) {
     switch (kind) {
       case BinRowKind.entry:
-        ledger.restoreEntry(id);
+        ref.read(entryCommandsProvider).restoreEntry(id);
       case BinRowKind.account:
-        ledger.restoreAccount(id);
+        ref.read(accountCommandsProvider).restoreAccount(id);
       case BinRowKind.pocket:
-        ledger.restorePocket(id);
+        ref.read(accountCommandsProvider).restorePocket(id);
       case BinRowKind.category:
-        ledger.restoreCategory(id);
+        ref.read(categoryCommandsProvider).restoreCategory(id);
     }
   }
 
@@ -223,13 +224,13 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
     if (confirmed) {
       switch (kind) {
         case BinRowKind.entry:
-          ledger.purgeEntry(id);
+          ref.read(entryCommandsProvider).purgeEntry(id);
         case BinRowKind.account:
-          ledger.purgeAccount(id);
+          ref.read(accountCommandsProvider).purgeAccount(id);
         case BinRowKind.pocket:
-          ledger.purgePocket(id);
+          ref.read(accountCommandsProvider).purgePocket(id);
         case BinRowKind.category:
-          ledger.purgeCategory(id);
+          ref.read(categoryCommandsProvider).purgeCategory(id);
       }
     }
     clearStep();

@@ -267,14 +267,14 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
 
     try {
       if (isEditing) {
-        ledger.updateEntry(signedEntry);
+        ref.read(entryCommandsProvider).updateEntry(signedEntry);
         updateState((c) => c.copyWith(dismissed: true));
         return;
       }
 
       final recurrence = current.recurrence;
       if (recurrence == null) {
-        ledger.addEntry(signedEntry);
+        ref.read(entryCommandsProvider).addEntry(signedEntry);
       } else {
         final plan = recurringPlanForSave(
           entry: signedEntry,
@@ -282,8 +282,8 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
           anchor: current.date,
           endDate: current.hasEndDate ? current.endDate : null,
         );
-        ledger.addPlan(plan);
-        ledger.resolvePlans(ref.read(todayProvider));
+        ref.read(planCommandsProvider).addPlan(plan);
+        ref.read(planCommandsProvider).resolvePlans(ref.read(todayProvider));
       }
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
@@ -303,7 +303,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       return;
     }
     try {
-      ledger.archiveEntry(id);
+      ref.read(entryCommandsProvider).archiveEntry(id);
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));

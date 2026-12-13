@@ -174,7 +174,7 @@ class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
 
   void deletePlan() {
     if (!ref.mounted || !_planExists) return;
-    ledger.deletePlan(_planID);
+    ref.read(planCommandsProvider).deletePlan(_planID);
   }
 }
 
