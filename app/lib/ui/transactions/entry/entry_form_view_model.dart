@@ -10,6 +10,7 @@ import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
+import 'package:spendwise/ui/transactions/entry/steps/entry_save.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -265,26 +266,19 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       systemKind: isEditing ? _persisted?.systemKind : null,
     );
 
+    final useCase = EntrySaveUseCase(
+      entries: ref.read(entryCommandsProvider),
+      plans: ref.read(planCommandsProvider),
+    );
     try {
-      if (isEditing) {
-        ref.read(entryCommandsProvider).updateEntry(signedEntry);
-        updateState((c) => c.copyWith(dismissed: true));
-        return;
-      }
-
-      final recurrence = current.recurrence;
-      if (recurrence == null) {
-        ref.read(entryCommandsProvider).addEntry(signedEntry);
-      } else {
-        final plan = recurringPlanForSave(
-          entry: signedEntry,
-          frequency: recurrence,
-          anchor: current.date,
-          endDate: current.hasEndDate ? current.endDate : null,
-        );
-        ref.read(planCommandsProvider).addPlan(plan);
-        ref.read(planCommandsProvider).resolvePlans(ref.read(todayProvider));
-      }
+      useCase.run(
+        entry: signedEntry,
+        isEditing: isEditing,
+        anchor: current.date,
+        today: ref.read(todayProvider),
+        recurrence: current.recurrence,
+        endDate: current.hasEndDate ? current.endDate : null,
+      );
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
