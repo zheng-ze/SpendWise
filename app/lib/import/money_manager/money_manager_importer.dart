@@ -97,7 +97,7 @@ final class MoneyManagerImporter {
       }
       // No await between the snapshot and the replace, so nothing can change
       // the ledger in between.
-      snapshot = _snapshot(ledger.state);
+      snapshot = ledger.state.snapshot();
       ledger.replaceContents(imported);
     } on Object catch (_) {
       // Any failure before the ledger is committed (isolate, reader, builder,
@@ -118,12 +118,3 @@ final class MoneyManagerImporter {
     return const ImportSucceeded();
   }
 }
-
-LedgerState _snapshot(LedgerView state) => LedgerState(
-  moneySources: state.moneySources,
-  entries: state.entries,
-  binnedEntries: state.binnedEntries,
-  categories: state.categories,
-  plans: state.plans,
-  budgets: state.budgets,
-);

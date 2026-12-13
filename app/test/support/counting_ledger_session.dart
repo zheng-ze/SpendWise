@@ -1,13 +1,12 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
-import 'package:domain/domain.dart';
 
 class CountingLedger extends Ledger {
   CountingLedger({super.state});
@@ -72,7 +71,6 @@ Counted countedSession({
 }) {
   final ledger = CountingLedger(state: state);
   final cache = CountingCache(runner: runner);
-  cache.start(ledger.bus, sourceRevision: () => ledger.revision);
   addTearDown(cache.dispose);
   return Counted(ledger, cache);
 }

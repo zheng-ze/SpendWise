@@ -57,7 +57,11 @@ class QueryMemo {
     );
   }
 
-  void clearFailures() => _failures.clear();
+  bool clearFailures() {
+    final hadFailures = _failures.isNotEmpty;
+    _failures.clear();
+    return hadFailures;
+  }
 
   void clear() {
     _stored.clear();

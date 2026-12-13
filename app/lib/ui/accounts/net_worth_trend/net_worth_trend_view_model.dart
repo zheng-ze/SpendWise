@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_mapping.dart';
-import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 
 // MARK: - NetWorthTrendNotifier
 class NetWorthTrendNotifier extends AsyncNotifier<NetWorthTrendTileView?>

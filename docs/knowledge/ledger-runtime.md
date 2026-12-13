@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -24,17 +24,25 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   provider with a small fake instead of seeding a ledger. `Ledger` has no mutators of its own: all of them live once in
   `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
   `LedgerState`, so no caller can downcast to the mutable state. `addPlanAndResolve` and
-  `updatePlanAndResolve` save a plan and resolve it in one commit, and restore the ledger if resolution throws.
+  `updatePlanAndResolve` save a plan and resolve it in one commit inside `LedgerState.transaction`, which restores the earlier contents if resolution throws. `LedgerView.snapshot()` is the one copy of the six tables (analysis refresh and the Money Manager import rollback use it).
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
   `publish(List<LedgerChange>)` and `subscribe()` returning `Stream<List<LedgerChange>>`.
-- `app/lib/ledger/analysis_cache.dart` - bus-driven cache of `Accounting.analysisItems`, with a
-  publication counter and accepted source revision.
+- `app/lib/ledger/analysis_cache.dart` - cache of `Accounting.analysisItems`, refreshed by
+  `AnalysisQueries` with the ledger revision as its source revision (`refresh(state, sourceRevision:)`).
+  It does not listen to the bus and keeps no revision of its own. It exposes a publication counter, the
+  accepted source revision, `isRefreshing(sourceRevision)` and the last failure, and notifies on each
+  accepted result and each newest failure.
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
+- `app/lib/ledger/analysis_queries_base.dart` - `AnalysisQueriesBase`, the ledger listener, refresh
+  owner and memo engine; its protected `ledger`, `cache`, `today`, `rules`, `readLedgerOnly`, `readMixed`
+  and `completeness` are the seam the two read mixins use.
 - `app/lib/ledger/analysis_queries.dart` - observable query results, refresh ownership, retry,
   and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
 - `app/lib/ledger/analysis/analysis_reads.dart` - `AnalysisReads`, the read contract (every `read*` plus
-  `retry`) that `AnalysisQueries` implements. Each query is declared once here and implemented once in
-  the `_AnalysisLedgerReads` / `_AnalysisMixedReads` mixins, so a test overrides a `read*` method
+  `retry`) that `AnalysisQueries` implements. It is the union of five area interfaces (`HistoryReads`,
+  `OutlookReads`, `TrendsReads`, `InsightReads`, `BudgetReads`), and `projectTrends` and the Trends tile
+  projection depend on `TrendsReads` alone. Each query is declared once here and implemented once in
+  the `AnalysisLedgerReads` (`analysis_ledger_reads.dart`) and `AnalysisMixedReads` (`analysis_mixed_reads.dart`) mixins on `AnalysisQueriesBase` (`analysis_queries_base.dart`), so a test overrides a `read*` method
   directly.
 - `app/lib/ledger/query_memo.dart` - `QueryMemo`, the Flutter-free memo behind `AnalysisQueries`: one
   per-identity LRU of results, one failure map, and one evaluation path for ledger-only and cache-gated
@@ -67,7 +75,7 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   spend through today and the usual pace comparison.
 - `app/lib/ledger/analysis/budgets/budget_forecast.dart` - `budgetForecasts`, the month-end projection
   per budget and the over-pace count, using the same usual baseline.
-- `app/lib/ui/common/base/ledger_backed_notifier.dart` - watches the ready session and exposes its
+- `app/lib/boot/ledger_backed_notifier.dart` - watches the ready session and exposes its
   Ledger and cache to ViewModels.
 - `app/lib/persistence/store/persistence_processor.dart` - subscribes to the bus and forwards each
   batch of changes to `store.enqueue`.
@@ -96,27 +104,26 @@ nothing (`event_bus.dart:publish`). Delivered batches are unmodifiable lists und
 debug-only assert discipline, so a subscriber cannot mutate a batch in flight
 (`persistence_processor.dart:_forward`).
 
-The bus connects `PersistenceProcessor` and `AnalysisCache`; UI reacts through Ledger and cache
-listeners. `PersistenceProcessor.start` attaches during boot before the Ledger reaches the UI.
-`ledgerSessionProvider` attaches the cache when the session is first acquired for a ready Ledger.
-Its source-revision getter reads `Ledger.revision`, so the first refresh includes commits made before
-subscription (`app/lib/boot/app_boot.dart`, `app/lib/boot/providers.dart:ledgerSessionProvider`).
+The bus feeds `PersistenceProcessor` only. Analysis follows the Ledger through its `ChangeNotifier`:
+`AnalysisQueries` listens to the Ledger and asks the cache to refresh at `Ledger.revision`, so the
+first refresh includes commits made before the session was acquired. UI reacts through Ledger,
+queries and cache listeners. `PersistenceProcessor.start` attaches during boot before the Ledger
+reaches the UI (`app/lib/boot/app_boot.dart`, `app/lib/ledger/analysis_queries_base.dart`).
 
 `ledgerSessionProvider` is a `Provider<LedgerSession?>` that watches `ledgerProvider` and returns
 null while the Ledger is unavailable. A ready session pairs that Ledger with a non-null
-`AnalysisCache`, started on its bus before the session returns. The provider owns the cache and
+`AnalysisCache`, which needs no start step. The provider owns the cache and
 registers `ref.onDispose(cache.dispose)`; a replacement Ledger rebuilds the session and disposes
 the outgoing cache. Boot does not acquire or start the cache (`app/lib/boot/providers.dart`,
 `app/lib/ledger/ledger_session.dart`; provider identity and retry coverage in
 `app/test/boot/ledger_session_provider_test.dart`). `analysisComputeRunnerProvider` supplies the
 watched `ComputeRunner`, defaults to `isolateComputeRunner`, and supports a `syncComputeRunner`
 override while preserving session lifecycle wiring (`app/lib/boot/providers.dart`,
-`app/test/boot/ledger_session_provider_test.dart`). `AnalysisCache.start` is idempotent for its
-current bus and rejects rebinding to a different bus (`analysis_cache.dart:AnalysisCache.start`).
+`app/test/boot/ledger_session_provider_test.dart`).
 
 `LedgerBackedNotifier` watches `ledgerSessionProvider`, throws `StateError` when the session is
 null, and exposes the Ledger from that session; it exposes no cache
-(`app/lib/ui/common/base/ledger_backed_notifier.dart`). View models that read analysis watch
+(`app/lib/boot/ledger_backed_notifier.dart`). View models that read analysis watch
 `analysisQueriesProvider` and rebuild when it notifies, so `CategoryDetailNotifier`,
 `BudgetsListNotifier`, `BudgetDetailNotifier` and `OverviewNotifier` hold no cache or listener of
 their own, and a session replacement rebuilds them through the watched dependency. View models that
@@ -127,10 +134,9 @@ compute from `LedgerState` alone (Accounts, Category list, Plan list, Recycle bi
 `app/lib/ui/budgets/budget_detail/budget_detail_view_model.dart`,
 `app/lib/ui/overview/overview_view_model.dart`, `app/lib/ui/accounts/accounts_view_model.dart`).
 
-`AnalysisCache.revision` counts received publications. `refresh(state,
-sourceRevision: ...)` chooses the explicit source revision, then the bound Ledger getter, then the
-publication counter. It captures all six LedgerState tables, including `binnedEntries`, before
-running `Accounting.analysisItems` through `isolateComputeRunner`; `syncComputeRunner` is an injectable
+`refresh(state, sourceRevision: ...)` takes the source revision from its caller; the cache keeps no
+revision counter of its own and does not listen to the bus. It captures all six LedgerState tables,
+including `binnedEntries`, with `LedgerView.snapshot()` before running `Accounting.analysisItems` through `isolateComputeRunner`; `syncComputeRunner` is an injectable
 test seam (`app/lib/ledger/analysis_cache.dart:refresh`, `isolateComputeRunner`,
 `syncComputeRunner`). Requests for the same pending source revision share one Future, and a request
 for the accepted source revision does no work. A completion replaces `items` only when its source
@@ -140,13 +146,14 @@ newer work remains pending, but cannot overwrite a newer accepted result
 (`analysis_cache.dart:_run`; `app/test/ledger/analysis_cache_source_revision_test.dart`).
 
 A failed computation preserves accepted items and records `lastFailure` as an
-`AnalysisCacheFailure` containing the error, stack trace, and source revision. It emits no listener
-notification and permits retry at the same revision. Failures at or below the accepted source
-revision are inert; an older failure cannot replace a newer retained failure. Acceptance clears
+`AnalysisCacheFailure` containing the error, stack trace, and source revision. It notifies listeners
+once when it records the failure and permits retry at the same revision. Failures at or below the
+accepted source revision are inert and notify nothing; an older failure cannot replace a newer
+retained failure and notifies nothing. `isRefreshing(sourceRevision)` is true while a compute for
+that revision is pending. Acceptance clears
 a failure at or below its revision (`analysis_cache.dart:_run`;
 `app/test/ledger/analysis_queries_test.dart:olderFailureAfterNewerFailureKeepsTheNewerFailure`).
-`dispose` synchronously disables bus handling and late computation
-acceptance before awaiting subscription cancellation
+`dispose` synchronously disables late computation acceptance
 (`analysis_cache.dart:dispose`; `app/test/ledger/analysis_cache_source_revision_test.dart`).
 
 ## Analysis queries
@@ -158,10 +165,10 @@ live under `app/lib/ledger/analysis/`; `CardStatement` and `cardStatement` are d
 construction and every Ledger notification, independently of ViewModels. Failed evaluations are a
 set of memo keys that each embed the Ledger revision they failed at; every Ledger notification
 clears the set (`_onLedgerChanged`), so it only ever holds keys of the current revision. `retry()` clears the failed
-evaluations, requests refresh at the current revision, and notifies listeners once when that
-request starts new work. That includes an already current cache, where `AnalysisCache.refresh`
-returns a completed future without invoking the runner. It does not notify when a refresh for the
-revision is already in flight; a later Ledger notification also recovers from a cache failure. Reads and failed refreshes start no recursive work. Disposal removes
+evaluations, requests refresh at the current revision, and notifies listeners once when it cleared a
+memo failure or started new compute work. It does not notify when the cache is already current and
+no failure was held (`AnalysisCache.refresh` returns a completed future without invoking the runner),
+nor when a refresh for the revision is already in flight and no failure was held; a later Ledger notification also recovers from a cache failure. Reads and failed refreshes start no recursive work. Disposal removes
 its Ledger/cache listeners and suppresses late notifications; cache ownership remains with the
 session (`app/lib/ledger/analysis_queries.dart`; `app/test/ledger/analysis_queries_test.dart`).
 
@@ -211,7 +218,7 @@ so a later pending or failed read of it returns no previous value
 `readingMoreThanTheCapEvictsTheOldestIdentity`,
 `aRecentlyReadIdentitySurvivesWhileTheOldestIsEvicted`,
 `stalePreviousValueSurvivesALedgerChangeWithinTheCap`; retry notification in
-`analysis_queries_test.dart`: `retryNotifiesListenersWhenItStartsNewWork`).
+`analysis_queries_test.dart`: `retryNotifiesListenersWhenItStartsNewWork`, `retryDoesNotNotifyWhenNothingChanges`).
 
 `TodaySummary` contains the normalized day, that day's analysis-gated expense total, and an
 optional daily guide. The guide uses the applicable unscoped budget's monthly limit, divided by
@@ -320,7 +327,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `firstRecordMonth` is excluded in full. Each average row has a null mean when no periods are
   complete. The query uses `_readMixed` for revision gating and retry
   (`app/lib/ledger/analysis_queries.dart:readTrendsPeriod`,
-  `app/lib/ledger/analysis_queries_mixed_reads.dart:_readTrendsPeriod`,
+  `app/lib/ledger/analysis_mixed_reads.dart:_readTrendsPeriod`,
   `app/lib/ledger/analysis/summaries/trends_period.dart:trendsPeriod`, `yearTrendsPeriod`;
   `app/test/ledger/analysis_trends_period_test.dart`: `December Trends aggregate includes committed
   future entries`, `future Trends month identities normalize and stay revision-gated`).
@@ -440,7 +447,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   tile failing leaves the other three unaffected.
 - `readSavingsRate`, `readFixedVsFlexible` and `readDayOfWeekPattern` normalise `endMonth` to the first of
   its month, accept future endpoints, and are gated by the cache revision like every other mixed read
-  (`app/lib/ledger/analysis_queries_mixed_reads.dart`).
+  (`app/lib/ledger/analysis_mixed_reads.dart`).
 - `readDayOfWeekPattern({endMonth})` is a mixed read (identity `day-of-week-pattern|<iso>`) that returns a
   `DayOfWeekPattern` for the 12 months ending at `endMonth`. The window starts on the first day of the month
   eleven months before the end month and ends at the end of the end month. Future endpoints are accepted:
@@ -448,7 +455,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   after today has all-null averages. The read goes through `_readMixed`, so its memo key holds today, the
   Ledger revision and the cache stamp, and a failed evaluation is recovered by `retry()` like the other
   mixed reads (`app/lib/ledger/analysis_queries.dart:readDayOfWeekPattern`,
-  `app/lib/ledger/analysis_queries_mixed_reads.dart:_readDayOfWeekPattern`).
+  `app/lib/ledger/analysis_mixed_reads.dart:_readDayOfWeekPattern`).
 - `readMonthPace()` is a parameterless mixed read at today that returns a `MonthPace`. Its
   `cumulativeSpend` holds one entry per day from the first of the month through today, with zero
   days included, and its last entry equals `spentSoFar`. `spentSoFar` covers `[first of the month,
@@ -462,14 +469,14 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   to cents, half away from zero, from exact decimal totals
   (`app/lib/ledger/analysis/summaries/month_pace.dart:monthPace`,
   `app/lib/ledger/analysis/insights/usual_baseline.dart`,
-  `app/lib/ledger/analysis_queries_mixed_reads.dart:_readMonthPace`).
+  `app/lib/ledger/analysis_mixed_reads.dart:_readMonthPace`).
 - `readBudgetForecasts()` is a parameterless mixed read at today that returns a `BudgetForecasts`: the
   month-end projection per budget, with the All spending cap (unscoped budget or derived cap), and the
   over-pace count. Its identity is `budget-forecasts`. It reads `firstRecordMonth` inside the gated
   evaluation, so the baseline and totals share one revision. Below the three-month minimum it returns
   no forecasts, with `completeMonthCount` reporting how many months were complete. The formula is in
   [budgets.md](budgets.md) (`app/lib/ledger/analysis/budgets/budget_forecast.dart:budgetForecasts`,
-  `app/lib/ledger/analysis_queries_mixed_reads.dart:_readBudgetForecasts`).
+  `app/lib/ledger/analysis_mixed_reads.dart:_readBudgetForecasts`).
 - `biggestEntries(ledger:, window:)` returns the three largest expense entries of the window as
   `BiggestEntry` values holding the `EntryRecord` and a positive amount. Amounts are committed, so an
   in-window entry dated after today counts, and a treat-as-expense transfer counts as an expense.
@@ -507,7 +514,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `by-account|<start>|<end>` (ISO-8601 endpoints), and each memo key is the identity plus
   `Ledger.revision`. They return `AnalysisQueryResult<List<BiggestEntry>>` and
   `AnalysisQueryResult<ByAccount>`
-  (`app/lib/ledger/analysis_queries_ledger_reads.dart:_readBiggestEntries`, `_readByAccount`;
+  (`app/lib/ledger/analysis_ledger_reads.dart:_readBiggestEntries`, `_readByAccount`;
   `app/test/ledger/analysis_history_tiles_query_test.dart`).
 - `readCardStatement(accountID:)` wraps the domain query at today. An ineligible account returns
   a ready result with null value and the current Ledger revision (`analysis_queries.dart`;
@@ -518,7 +525,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `readCardStatement` returns for that account, and `daysToCut`, the whole days from today to `nextCut`.
   The list has no cap. Its identity is `payable-cards`, its memo key holds today and `Ledger.revision`,
   and it is ready immediately and carries the current Ledger revision
-  (`app/lib/ledger/analysis_queries_ledger_reads.dart:_readPayableCards`;
+  (`app/lib/ledger/analysis_ledger_reads.dart:_readPayableCards`;
   `app/test/ledger/analysis_payable_cards_test.dart`).
 
 ## Boot order
@@ -637,8 +644,8 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 ## Gotchas and invariants
 
 - `AnalysisCache.itemsSourceRevision` starts at -1, so the first refresh computes even when
-  `Ledger.revision` is zero. Cache publication counts can lag Ledger revisions when acquisition
-  follows earlier commits; use the bound source revision for snapshot identity
+  `Ledger.revision` is zero. Cache publication counts (`itemsRevision`) are not Ledger revisions; use
+  `itemsSourceRevision` for snapshot identity
   (`app/lib/ledger/analysis_cache.dart`, `app/lib/boot/providers.dart:ledgerSessionProvider`).
 - `resolvePlans` has no calendar parameter; `ledger_state_plans.dart` works in fixed UTC, so the
   caller must pass UTC midnight of the correct *calendar day* at boot, on resume, and after plan

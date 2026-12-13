@@ -56,12 +56,11 @@ _setup() {
     ),
   );
   final runner = _ManualRunner();
-  final cache = AnalysisCache(runner: runner.call)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: runner.call);
   final queries = AnalysisQueries(ledger: ledger, cache: cache, today: _today);
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, cache: cache, queries: queries, runner: runner);
 }
@@ -424,7 +423,7 @@ void main() {
     await retrying;
   });
 
-  test('retryNotifiesOnceWhenTheCacheIsAlreadyCurrent', () async {
+  test('retryDoesNotNotifyWhenNothingChanges', () async {
     final setup = _setup();
     final queries = setup.queries;
     setup.runner.pending.last.complete(const []);
@@ -434,7 +433,7 @@ void main() {
 
     await queries.retry();
 
-    expect(notifications, 1);
+    expect(notifications, 0);
   });
 
   test('bothFailingBeforeDrainingPublishesTheFailureOnce', () async {

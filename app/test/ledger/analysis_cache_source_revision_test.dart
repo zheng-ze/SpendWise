@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
-import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 import '../support/ledger_fixtures.dart';
@@ -84,7 +83,7 @@ void main() {
       seenSourceRevision = cache.itemsSourceRevision;
     });
 
-    unawaited(cache.refresh(_fullState()));
+    unawaited(cache.refresh(_fullState(), sourceRevision: 0));
     runner.pending.single.complete(_items(10));
     await pumpEventQueue();
 
@@ -95,13 +94,12 @@ void main() {
   });
 
   test('duplicatePendingRefreshesShareOneComputation', () async {
-    final bus = EventBus();
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    final first = cache.refresh(state);
-    final second = cache.refresh(state);
+    final first = cache.refresh(state, sourceRevision: 0);
+    final second = cache.refresh(state, sourceRevision: 0);
 
     expect(identical(first, second), isTrue);
     expect(runner.pending, hasLength(1));
@@ -117,23 +115,24 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
 
     expect(runner.pending, hasLength(1));
   });
 
-  test('legacyRefreshDuringPublicationStampsTheNewRevision', () async {
+  test('refreshDuringPublicationStampsTheNewRevision', () async {
     final ledger = Ledger();
     final account = testAccount();
     ledger.commands.addAccount(account);
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)
-      ..start(ledger.bus, sourceRevision: () => ledger.revision);
-    ledger.bus.subscribe().listen((_) => cache.refresh(ledger.state));
+    final cache = AnalysisCache(runner: runner.call);
+    ledger.bus.subscribe().listen(
+      (_) => cache.refresh(ledger.state, sourceRevision: ledger.revision),
+    );
 
     ledger.commands.addEntry(
       Entry(amount: Decimal.fromInt(-10), name: 'lunch', sourceID: account.id),
@@ -153,7 +152,7 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
     state.addAccount(testAccount(name: 'late'));
     state.addCategory(testCategory(name: 'late'));
     runner.pending.single.complete(const []);
@@ -168,14 +167,12 @@ void main() {
   });
 
   test('olderCompletionAfterNewerAcceptanceCannotOverwrite', () async {
-    final bus = EventBus();
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    unawaited(cache.refresh(state));
-    bus.publish([UpsertAccount(testAccount(name: 'b'))]);
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
+    unawaited(cache.refresh(state, sourceRevision: 1));
 
     runner.pending[1].complete(_items(2));
     await pumpEventQueue();
@@ -194,7 +191,7 @@ void main() {
     cache.addListener(() => notifications++);
     final state = _fullState();
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
     runner.pending.single.completeError(StateError('boom'));
     await pumpEventQueue();
 
@@ -202,9 +199,9 @@ void main() {
     expect(cache.itemsSourceRevision, -1);
     expect(cache.lastFailure, isNotNull);
     expect(cache.lastFailure!.sourceRevision, 0);
-    expect(notifications, 0);
+    expect(notifications, 1);
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
     expect(runner.pending, hasLength(2));
     runner.pending[1].complete(_items(10));
     await pumpEventQueue();
@@ -212,18 +209,16 @@ void main() {
     expect(cache.items.single.amount, Decimal.fromInt(10));
     expect(cache.itemsSourceRevision, 0);
     expect(cache.lastFailure, isNull);
-    expect(notifications, 1);
+    expect(notifications, 2);
   });
 
   test('staleFailureAfterNewerSuccessIsInert', () async {
-    final bus = EventBus();
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    unawaited(cache.refresh(state));
-    bus.publish([UpsertAccount(testAccount(name: 'b'))]);
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 0));
+    unawaited(cache.refresh(state, sourceRevision: 1));
 
     runner.pending[1].complete(_items(2));
     await pumpEventQueue();
@@ -235,42 +230,32 @@ void main() {
     expect(cache.lastFailure, isNull);
   });
 
-  test('disposePreventsPublicationWorkAndLateAcceptance', () async {
-    final bus = EventBus();
+  test('disposePreventsLateAcceptance', () async {
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     var notifications = 0;
     cache.addListener(() => notifications++);
 
-    unawaited(cache.refresh(_fullState()));
-    final disposing = cache.dispose();
-    bus.publish([UpsertAccount(testAccount(name: 'late'))]);
+    unawaited(cache.refresh(_fullState(), sourceRevision: 0));
+    cache.dispose();
     runner.pending.single.complete(_items(10));
     await pumpEventQueue();
-    await disposing;
 
     expect(notifications, 0);
     expect(cache.items, isEmpty);
     expect(cache.itemsSourceRevision, -1);
-    expect(cache.revision, 0);
   });
 
   test('disposeMakesLateFailureInert', () async {
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call);
 
-    unawaited(cache.refresh(_fullState()));
-    await cache.dispose();
+    unawaited(cache.refresh(_fullState(), sourceRevision: 0));
+    cache.dispose();
     runner.pending.single.completeError(StateError('late'));
     await pumpEventQueue();
 
     expect(cache.lastFailure, isNull);
-  });
-
-  test('rebindingToADifferentBusRequiresANewInstance', () {
-    final cache = AnalysisCache()..start(EventBus());
-
-    expect(() => cache.start(EventBus()), throwsStateError);
   });
 
   test('synchronousRunnerThrowDoesNotBlockRetryAtTheSameRevision', () async {
@@ -284,11 +269,11 @@ void main() {
     final cache = AnalysisCache(runner: flaky);
     final state = _fullState();
 
-    await cache.refresh(state);
+    await cache.refresh(state, sourceRevision: 0);
     expect(calls, 1);
     expect(cache.lastFailure, isNotNull);
 
-    await cache.refresh(state);
+    await cache.refresh(state, sourceRevision: 0);
     expect(calls, 2);
     expect(cache.items.single.amount, Decimal.fromInt(10));
     expect(cache.itemsSourceRevision, 0);

@@ -47,11 +47,11 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
   );
   final cache = AnalysisCache(
     runner: (_) => Completer<List<AnalysisItem>>().future,
-  )..start(ledger.bus, sourceRevision: () => ledger.revision);
+  );
   final queries = AnalysisQueries(ledger: ledger, cache: cache, today: _today);
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, queries: queries);
 }

@@ -137,15 +137,14 @@ void main() {
 
 Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
   final ledger = seededTrendsLedger(today);
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = _OmittedAverageQueries(
     ledger: ledger,
     cache: cache,
     today: today,
   );
   addTearDown(() async {
-    await cache.dispose();
+    cache.dispose();
   });
   await pumpEventQueue();
   return TrendsHarness(

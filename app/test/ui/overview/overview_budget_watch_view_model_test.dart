@@ -63,7 +63,7 @@ void main() {
       final viewState = await _settled(_paceLedger());
 
       final chips = {
-        for (final card in viewState.budgetWatch!)
+        for (final card in viewState.budgetWatch.valueOrNull!.cards)
           card.name: card.forecast?.chip,
       };
       expect(chips, {
@@ -71,22 +71,28 @@ void main() {
         paceGroceries: _onPaceChip,
         paceTransport: _transportOverChip,
       });
-      expect(viewState.budgetWatchHeadline, contains('2 budgets'));
+      expect(
+        viewState.budgetWatch.valueOrNull?.headline,
+        contains('2 budgets'),
+      );
     });
 
     test('without an unscoped budget the derived cap counts as over', () async {
       final viewState = await _settled(_paceLedger(unscoped: false));
 
-      expect(viewState.budgetWatchHeadline, contains('3 budgets'));
+      expect(
+        viewState.budgetWatch.valueOrNull?.headline,
+        contains('3 budgets'),
+      );
     });
 
     test('without a baseline rows keep the allowance only', () async {
       final viewState = await _settled(_seedLedger());
 
-      final row = viewState.budgetWatch!.single;
+      final row = viewState.budgetWatch.valueOrNull!.cards.single;
       expect(row.allowance, isNotNull);
       expect(row.forecast, isNull);
-      expect(viewState.budgetWatchHeadline, isNull);
+      expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
     });
 
     test('stays pending while both analysis reads are blocked', () async {
@@ -102,9 +108,9 @@ void main() {
 
       final viewState = container.read(overviewViewModelProvider).requireValue;
 
-      expect(viewState.budgetWatch, isNull);
-      expect(viewState.budgetWatchHeadline, isNull);
-      expect(viewState.budgetWatchFailed, isFalse);
+      expect(viewState.budgetWatch, isSectionLoading);
+      expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
+      expect(viewState.budgetWatch, isNot(isSectionFailed));
     });
 
     test(
@@ -123,9 +129,8 @@ void main() {
             .read(overviewViewModelProvider)
             .requireValue;
 
-        expect(viewState.budgetWatchFailed, isTrue);
-        expect(viewState.budgetWatch, isNull);
-        expect(viewState.budgetWatchHeadline, isNull);
+        expect(viewState.budgetWatch, isSectionFailed);
+        expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
       },
     );
 
@@ -134,9 +139,9 @@ void main() {
         (_) => forecastReadPending,
       );
 
-      expect(viewState.budgetWatch, isNull);
-      expect(viewState.budgetWatchHeadline, isNull);
-      expect(viewState.budgetWatchFailed, isFalse);
+      expect(viewState.budgetWatch, isSectionLoading);
+      expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
+      expect(viewState.budgetWatch, isNot(isSectionFailed));
     });
 
     test('ignores a forecast read from an older ledger revision', () async {
@@ -144,9 +149,9 @@ void main() {
         (real) => forecastReadStamped(real, real.sourceRevision! - 1),
       );
 
-      expect(viewState.budgetWatch, isNull);
-      expect(viewState.budgetWatchHeadline, isNull);
-      expect(viewState.budgetWatchFailed, isFalse);
+      expect(viewState.budgetWatch, isSectionLoading);
+      expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
+      expect(viewState.budgetWatch, isNot(isSectionFailed));
     });
 
     test(
@@ -156,9 +161,8 @@ void main() {
           (_) => forecastReadFailed(StateError('boom')),
         );
 
-        expect(viewState.budgetWatchFailed, isTrue);
-        expect(viewState.budgetWatch, isNull);
-        expect(viewState.budgetWatchHeadline, isNull);
+        expect(viewState.budgetWatch, isSectionFailed);
+        expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
       },
     );
   });

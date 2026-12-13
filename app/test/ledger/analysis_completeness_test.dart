@@ -49,8 +49,7 @@ _setup({DateTime? today}) {
     ),
   );
   final runner = _ManualRunner();
-  final cache = AnalysisCache(runner: runner.call)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: runner.call);
   final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
@@ -58,7 +57,7 @@ _setup({DateTime? today}) {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, cache: cache, queries: queries, runner: runner);
 }

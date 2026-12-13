@@ -44,6 +44,7 @@ part 'queries/ledger_state_plan_attention.dart';
 part 'queries/ledger_state_queries.dart';
 part 'mutators/ledger_state_replace.dart';
 part 'mutators/ledger_state_replay.dart';
+part 'mutators/ledger_state_transaction.dart';
 part 'mutators/ledger_state_sweep.dart';
 
 class LedgerView {
@@ -95,6 +96,15 @@ class LedgerView {
   late final Map<String, RecurringPlan> plans = UnmodifiableMapView(_plans);
 
   late final Map<String, Budget> budgets = UnmodifiableMapView(_budgets);
+
+  LedgerState snapshot() => LedgerState(
+    moneySources: _moneySources,
+    entries: _entries,
+    binnedEntries: _binnedEntries,
+    categories: _categories,
+    plans: _plans,
+    budgets: _budgets,
+  );
 }
 
 class LedgerState extends LedgerView {

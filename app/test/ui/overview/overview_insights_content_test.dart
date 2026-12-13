@@ -134,7 +134,7 @@ Widget? _insightsSlot(ProviderContainer container) => overviewSlotFor(
 );
 
 List<_RowLine> _lines(OverviewViewState viewState) {
-  final insights = viewState.insights;
+  final insights = viewState.insights.valueOrNull;
   if (insights is! OverviewInsightsAvailable) {
     throw StateError('Insights are not available: $insights');
   }
@@ -145,7 +145,7 @@ List<_RowLine> _lines(OverviewViewState viewState) {
 }
 
 OverviewWeekAvailable _week(OverviewViewState viewState) {
-  final week = viewState.weekSoFar;
+  final week = viewState.weekSoFar.valueOrNull;
   if (week is! OverviewWeekAvailable) {
     throw StateError('Week so far is not available: $week');
   }
@@ -158,7 +158,7 @@ Future<ProviderContainer> _settledEmpty(
 ) async {
   final container = await _open(ledger, runner: runner.call);
   final viewState = _view(container);
-  expect(viewState.insights, isA<OverviewInsightsAvailable>());
+  expect(viewState.insights.valueOrNull, isA<OverviewInsightsAvailable>());
   expect(viewState.insightsSettledEmpty, isTrue);
   return container;
 }
@@ -225,10 +225,10 @@ void main() {
       final container = await _open(Ledger(state: _emptyBaselineState()));
       final viewState = _view(container);
 
-      expect(viewState.insights, isA<OverviewInsightsAvailable>());
+      expect(viewState.insights.valueOrNull, isA<OverviewInsightsAvailable>());
       expect(_lines(viewState), isEmpty);
       expect(viewState.insightsSettledEmpty, isTrue);
-      expect(viewState.insightsFailed, isFalse);
+      expect(viewState.insights, isNot(isSectionFailed));
       expect(_insightsSlot(container), isNull);
     });
   });
@@ -269,7 +269,7 @@ void main() {
 
       final viewState = await _settled(state);
 
-      expect(viewState.weekSoFar, isA<OverviewWeekHistoryNeeded>());
+      expect(viewState.weekSoFar.valueOrNull, isA<OverviewWeekHistoryNeeded>());
     });
   });
 
@@ -281,10 +281,13 @@ void main() {
       final container = await _open(Ledger(state: state), today: fixtureToday);
       final viewState = _view(container);
 
-      expect(viewState.insights, isA<OverviewInsightsHistoryNeeded>());
+      expect(
+        viewState.insights.valueOrNull,
+        isA<OverviewInsightsHistoryNeeded>(),
+      );
       expect(viewState.insightsSettledEmpty, isFalse);
       expect(_insightsSlot(container), isNotNull);
-      expect(viewState.weekSoFar, isA<OverviewWeekHistoryNeeded>());
+      expect(viewState.weekSoFar.valueOrNull, isA<OverviewWeekHistoryNeeded>());
     });
   });
 
@@ -299,7 +302,7 @@ void main() {
       await pumpEventQueue();
 
       final viewState = _view(container);
-      expect(viewState.insights, isNull);
+      expect(viewState.insights, isSectionLoading);
       expect(viewState.insightsSettledEmpty, isTrue);
       expect(_insightsSlot(container), isNull);
     });
@@ -314,7 +317,7 @@ void main() {
 
       final viewState = _view(container);
 
-      expect(viewState.insights, isNull);
+      expect(viewState.insights, isSectionLoading);
       expect(viewState.insightsSettledEmpty, isFalse);
       expect(_insightsSlot(container), isNotNull);
     });
@@ -329,7 +332,7 @@ void main() {
       await pumpEventQueue();
 
       final viewState = _view(container);
-      expect(viewState.insightsFailed, isTrue);
+      expect(viewState.insights, isSectionFailed);
       expect(viewState.insightsSettledEmpty, isFalse);
       expect(_insightsSlot(container), isNotNull);
     });

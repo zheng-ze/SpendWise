@@ -1,4 +1,28 @@
-part of 'analysis_queries.dart';
+import 'package:domain/domain.dart';
+import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
+import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
+import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
+import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
+import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
+import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
+import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
+import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
+import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
+import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
+import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
+import 'package:spendwise/ledger/analysis_queries_base.dart';
+import 'package:spendwise/ledger/query_memo.dart';
 
 // MARK: - Constants
 
@@ -6,15 +30,12 @@ const int _dayOfWeekMonthsBeforeEnd = 11;
 
 // MARK: - Summaries
 
-mixin _AnalysisMixedReads on AnalysisQueriesBase {
+mixin AnalysisMixedReads on AnalysisQueriesBase {
   AnalysisQueryResult<TodaySummary> readToday() {
-    return _readMixed<TodaySummary>(
+    return readMixed<TodaySummary>(
       'today',
-      () => todaySummary(
-        ledger: _ledger.state,
-        items: _cache.items,
-        today: _today,
-      ),
+      () =>
+          todaySummary(ledger: ledger.state, items: cache.items, today: today),
     );
   }
 
@@ -25,11 +46,11 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
     final scope = scopeIdentity(sourceIDs);
-    return _readMixed<PeriodSummary>(
+    return readMixed<PeriodSummary>(
       'period|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => periodSummary(
-        ledger: _ledger.state,
-        items: _cache.items,
+        ledger: ledger.state,
+        items: cache.items,
         window: window,
         sourceIDs: sourceIDs,
       ),
@@ -43,11 +64,11 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
     final scope = scopeIdentity(sourceIDs);
-    return _readMixed<List<WeekTotal>>(
+    return readMixed<List<WeekTotal>>(
       'weeks|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => weekTotals(
-        ledger: _ledger.state,
-        items: _cache.items,
+        ledger: ledger.state,
+        items: cache.items,
         window: window,
         sourceIDs: sourceIDs,
       ),
@@ -61,10 +82,10 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required CategoryKind kind,
   }) {
     final anchor = monthWindow(endMonth).start;
-    return _readMixed<MonthSpread>(
+    return readMixed<MonthSpread>(
       'month-spread|${anchor.toIso8601String()}|${kind.name}',
       () {
-        if (anchor.isAfter(monthWindow(_today).start)) {
+        if (anchor.isAfter(monthWindow(today).start)) {
           throw ArgumentError.value(
             endMonth,
             'endMonth',
@@ -72,11 +93,11 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
           );
         }
         return monthSpread(
-          items: _cache.items,
+          items: cache.items,
           endMonth: anchor,
           kind: kind,
-          firstRecordMonth: firstRecordMonth(_ledger.state),
-          today: _today,
+          firstRecordMonth: firstRecordMonth(ledger.state),
+          today: today,
         );
       },
     );
@@ -86,13 +107,13 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required DateTime endMonth,
   }) {
     final anchor = monthWindow(endMonth).start;
-    return _readMixed<SavingsRate>(
+    return readMixed<SavingsRate>(
       'savings-rate|${anchor.toIso8601String()}',
       () => savingsRate(
-        items: _cache.items,
+        items: cache.items,
         endMonth: anchor,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
       ),
     );
   }
@@ -101,13 +122,13 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required DateTime endMonth,
   }) {
     final anchor = monthWindow(endMonth).start;
-    return _readMixed<FixedVsFlexible>(
+    return readMixed<FixedVsFlexible>(
       'fixed-vs-flexible|${anchor.toIso8601String()}',
       () => fixedVsFlexible(
-        items: _cache.items,
-        state: _ledger.state,
+        items: cache.items,
+        state: ledger.state,
         endMonth: anchor,
-        today: _today,
+        today: today,
       ),
     );
   }
@@ -120,13 +141,13 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
       DateTime.utc(anchor.year, anchor.month - _dayOfWeekMonthsBeforeEnd),
       monthWindow(anchor).end,
     );
-    return _readMixed<DayOfWeekPattern>(
+    return readMixed<DayOfWeekPattern>(
       'day-of-week-pattern|${anchor.toIso8601String()}',
       () => dayOfWeekPattern(
-        items: _cache.items,
-        ledger: _ledger.state,
+        items: cache.items,
+        ledger: ledger.state,
         window: window,
-        today: _today,
+        today: today,
       ),
     );
   }
@@ -135,17 +156,17 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required int endYear,
     required CategoryKind kind,
   }) {
-    return _readMixed<YearSpread>('year-spread|$endYear|${kind.name}', () {
-      final currentYear = startOfDayUtc(_today).year;
+    return readMixed<YearSpread>('year-spread|$endYear|${kind.name}', () {
+      final currentYear = startOfDayUtc(today).year;
       if (endYear > currentYear) {
         throw ArgumentError.value(endYear, 'endYear', 'Year is in the future.');
       }
       return yearSpread(
-        items: _cache.items,
+        items: cache.items,
         endYear: endYear,
         kind: kind,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
       );
     });
   }
@@ -163,14 +184,14 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final identity =
         'trends-period|${mode.name}|${anchor.toIso8601String()}|'
         '${kind.name}|${level.name}';
-    return _readMixed<TrendsPeriod>(identity, () {
+    return readMixed<TrendsPeriod>(identity, () {
       _rejectFutureTrendsPeriod(mode, anchor);
       return _calculateTrendsPeriod(mode, anchor, kind, level);
     });
   }
 
   void _rejectFutureTrendsPeriod(AnalysisPeriodMode mode, DateTime anchor) {
-    if (mode != AnalysisPeriodMode.year || anchor.year <= _today.year) return;
+    if (mode != AnalysisPeriodMode.year || anchor.year <= today.year) return;
     throw ArgumentError.value(anchor, 'endPeriod', 'Period is in the future.');
   }
 
@@ -182,20 +203,20 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
   ) {
     return switch (mode) {
       AnalysisPeriodMode.month => trendsPeriod(
-        items: _cache.items,
-        state: _ledger.state,
+        items: cache.items,
+        state: ledger.state,
         endMonth: anchor,
         kind: kind,
         level: level,
-        today: _today,
+        today: today,
       ),
       AnalysisPeriodMode.year => yearTrendsPeriod(
-        items: _cache.items,
-        state: _ledger.state,
+        items: cache.items,
+        state: ledger.state,
         endYear: anchor.year,
         kind: kind,
         level: level,
-        today: _today,
+        today: today,
       ),
     };
   }
@@ -216,12 +237,12 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
         DateTime.utc(day.year + 1, 1, 1),
       ),
     };
-    return _readMixed<PeriodBreakdown>(
+    return readMixed<PeriodBreakdown>(
       'breakdown|${mode.name}|${window.start.toIso8601String()}|'
       '${kind.name}|${level.name}',
       () => categoryBreakdown(
-        items: _cache.items,
-        state: _ledger.state,
+        items: cache.items,
+        state: ledger.state,
         window: window,
         kind: kind,
         level: level,
@@ -245,7 +266,7 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
       DirectCategoryScope() => 'direct',
       SubCategoryScope(:final subID) => 'sub:$subID',
     };
-    return _readMixed<ScopedTrend>(
+    return readMixed<ScopedTrend>(
       'scoped-trend|${mode.name}|${anchor.toIso8601String()}|'
       '${kind.name}|$mainIdentity|$scopeIdentity',
       () => scopedTrend(
@@ -254,9 +275,9 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
         kind: kind,
         period: day,
         mode: mode,
-        today: _today,
-        state: _ledger.state,
-        items: _cache.items,
+        today: today,
+        state: ledger.state,
+        items: cache.items,
       ),
     );
   }
@@ -266,15 +287,15 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required CategoryKind kind,
   }) {
     final anchor = monthWindow(month).start;
-    return _readMixed<ComparedWithUsual>(
+    return readMixed<ComparedWithUsual>(
       'compared-with-usual|${anchor.toIso8601String()}|${kind.name}',
       () {
         return comparedWithUsual(
-          items: _cache.items,
+          items: cache.items,
           selectedMonth: anchor,
           kind: kind,
-          firstRecordMonth: firstRecordMonth(_ledger.state),
-          today: _today,
+          firstRecordMonth: firstRecordMonth(ledger.state),
+          today: today,
         );
       },
     );
@@ -283,50 +304,50 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
   // MARK: - Insights
 
   AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() {
-    return _readMixed<MatchedDayInsights>(
+    return readMixed<MatchedDayInsights>(
       'matched-day-insights',
       () => matchedDayInsights(
-        items: _cache.items,
-        state: _ledger.state,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
-        rules: _rules,
+        items: cache.items,
+        state: ledger.state,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
+        rules: rules,
       ),
     );
   }
 
   AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() {
-    return _readMixed<MatchedDayInsights>(
+    return readMixed<MatchedDayInsights>(
       'category-movers',
       () => categoryMovers(
-        items: _cache.items,
-        state: _ledger.state,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
-        rules: _rules,
+        items: cache.items,
+        state: ledger.state,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
+        rules: rules,
       ),
     );
   }
 
   AnalysisQueryResult<WeekSoFar> readWeekSoFar() {
-    return _readMixed<WeekSoFar>(
+    return readMixed<WeekSoFar>(
       'week-so-far',
       () => weekSoFar(
-        items: _cache.items,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
-        rules: _rules,
+        items: cache.items,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
+        rules: rules,
       ),
     );
   }
 
   AnalysisQueryResult<MonthPace> readMonthPace() {
-    return _readMixed<MonthPace>(
+    return readMixed<MonthPace>(
       'month-pace',
       () => monthPace(
-        items: _cache.items,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
+        items: cache.items,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
       ),
     );
   }
@@ -335,25 +356,25 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
 
   AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) {
     final anchor = monthWindow(month).start;
-    return _readMixed<BudgetsOverview>(
+    return readMixed<BudgetsOverview>(
       'budgets|${anchor.toIso8601String()}',
       () => budgetsOverview(
-        state: _ledger.state,
-        items: _cache.items,
+        state: ledger.state,
+        items: cache.items,
         month: YearMonth(anchor.year, anchor.month),
-        today: _today,
+        today: today,
       ),
     );
   }
 
   AnalysisQueryResult<BudgetForecasts> readBudgetForecasts() {
-    return _readMixed<BudgetForecasts>(
+    return readMixed<BudgetForecasts>(
       'budget-forecasts',
       () => budgetForecasts(
-        state: _ledger.state,
-        items: _cache.items,
-        firstRecordMonth: firstRecordMonth(_ledger.state),
-        today: _today,
+        state: ledger.state,
+        items: cache.items,
+        firstRecordMonth: firstRecordMonth(ledger.state),
+        today: today,
       ),
     );
   }
@@ -366,15 +387,15 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final id = normalizedID(budgetID);
     final year = startOfDayUtc(displayedYear).year;
     final anchor = monthWindow(selectedMonth).start;
-    return _readMixed<BudgetDetail>(
+    return readMixed<BudgetDetail>(
       'budget-detail|$id|$year|${anchor.toIso8601String()}',
       () => budgetDetail(
-        state: _ledger.state,
-        items: _cache.items,
+        state: ledger.state,
+        items: cache.items,
         budgetID: id,
         displayedYear: year,
         selectedMonth: YearMonth(anchor.year, anchor.month),
-        today: _today,
+        today: today,
       ),
     );
   }
@@ -387,7 +408,7 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required AnalysisPeriodMode mode,
   }) {
     final resolved = CategoryDetailScope(
-      state: _ledger.state,
+      state: ledger.state,
       mainID: mainID,
       scope: scope,
     );
@@ -395,11 +416,11 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final identity =
         'category-detail-period|${resolved.identity}|${kind.name}|'
         '${mode.name}|${anchor.toIso8601String()}';
-    return _readMixed<CategoryDetailPeriod>(
+    return readMixed<CategoryDetailPeriod>(
       identity,
       () => categoryDetailPeriod(
-        state: _ledger.state,
-        items: _cache.items,
+        state: ledger.state,
+        items: cache.items,
         mainID: resolved.mainID,
         kind: kind,
         scope: resolved.scope,
@@ -418,7 +439,7 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     required DateTime? selectedPeriod,
   }) {
     final resolved = CategoryDetailScope(
-      state: _ledger.state,
+      state: ledger.state,
       mainID: mainID,
       scope: scope,
     );
@@ -429,18 +450,18 @@ mixin _AnalysisMixedReads on AnalysisQueriesBase {
     final identity =
         'category-detail-spread|${resolved.identity}|${kind.name}|'
         '${mode.name}|${anchor.toIso8601String()}|${selected?.toIso8601String()}';
-    return _readMixed<CategoryDetailSpread>(
+    return readMixed<CategoryDetailSpread>(
       identity,
       () => categoryDetailSpread(
-        state: _ledger.state,
-        items: _cache.items,
+        state: ledger.state,
+        items: cache.items,
         mainID: resolved.mainID,
         kind: kind,
         scope: resolved.scope,
         endPeriod: anchor,
         mode: mode,
         selectedPeriod: selected,
-        today: _today,
+        today: today,
       ),
     );
   }

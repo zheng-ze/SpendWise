@@ -209,7 +209,7 @@ separator input is a recorded non-goal until localization work begins.
 - `EventBus` is the synchronous broadcast carrying `LedgerChange` batches; see
   `docs/knowledge/ledger-runtime.md` for the contract. A cascade delete's changes still land as
   one atomic batch.
-- `AnalysisCache` is a provider that subscribes to the bus and recomputes `analysisItems` via
+- `AnalysisCache` is a provider that `AnalysisQueries` refreshes on every ledger change with the ledger revision, and it recomputes `analysisItems` via
   `Isolate.run`, guarded by a generation counter captured before the compute starts; a result is
   discarded if the generation has moved on by the time it finishes. It exposes `items` and
   `itemsRevision`.

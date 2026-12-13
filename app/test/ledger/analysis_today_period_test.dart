@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 const _checkingID = '11111111-1111-1111-1111-111111111111';
@@ -72,12 +72,11 @@ void _expense(
 }
 
 ({AnalysisQueries queries, AnalysisCache cache}) _readyQueries(Ledger ledger) {
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = AnalysisQueries(ledger: ledger, cache: cache, today: _today);
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (queries: queries, cache: cache);
 }

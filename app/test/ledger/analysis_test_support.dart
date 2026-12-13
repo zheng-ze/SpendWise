@@ -30,8 +30,7 @@ class ManualRunner {
 setupAnalysis({DateTime? today}) {
   final ledger = Ledger();
   final runner = ManualRunner();
-  final cache = AnalysisCache(runner: runner.call)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: runner.call);
   final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
@@ -39,7 +38,7 @@ setupAnalysis({DateTime? today}) {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, cache: cache, queries: queries, runner: runner);
 }
@@ -48,12 +47,11 @@ Future<AnalysisQueries> setupSeededAnalysis({required DateTime today}) async {
   final state = LedgerState();
   buildSeed(state, today: today);
   final ledger = Ledger(state: state);
-  final cache = AnalysisCache(runner: (s) async => Accounting.analysisItems(s))
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: (s) async => Accounting.analysisItems(s));
   final queries = AnalysisQueries(ledger: ledger, cache: cache, today: today);
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   await pumpEventQueue();
   return queries;

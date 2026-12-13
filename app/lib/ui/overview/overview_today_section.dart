@@ -2,12 +2,13 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
+import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -44,23 +45,19 @@ class TodayTray extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final today = viewState.today;
-    final Widget content;
-    if (viewState.todayFailed) {
-      content = OverviewLoadError(
+    final content = switch (viewState.today) {
+      SectionFailed() => OverviewLoadError(
         message: overviewTodayErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (today == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = TodayContent(
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => TodayContent(
         day: viewState.day,
-        summary: today,
+        summary: value,
         recorded: viewState.recordedToday,
         onSetMonthlyCap: viewModel.requestBudgets,
-      );
-    }
+      ),
+    };
     return Container(
       padding: const EdgeInsets.all(_padding),
       decoration: BoxDecoration(

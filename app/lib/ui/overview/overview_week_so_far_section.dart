@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
@@ -15,33 +16,27 @@ class WeekSoFarTray extends StatelessWidget {
   const WeekSoFarTray({
     super.key,
     required this.weekSoFar,
-    required this.failed,
     required this.viewModel,
   });
 
-  final OverviewWeekSoFar? weekSoFar;
-  final bool failed;
+  final SectionState<OverviewWeekSoFar> weekSoFar;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final week = weekSoFar;
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (weekSoFar) {
+      SectionFailed() => OverviewLoadError(
         message: overviewWeekSoFarErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (week == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = switch (week) {
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => switch (value) {
         OverviewWeekHistoryNeeded() => const OverviewHistoryNeeded(
           body: overviewWeekHistoryNeededBody,
         ),
-        OverviewWeekAvailable() => WeekSoFarContent(week: week),
-      };
-    }
+        OverviewWeekAvailable() => WeekSoFarContent(week: value),
+      },
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewWeekSoFarTitle, child: content),

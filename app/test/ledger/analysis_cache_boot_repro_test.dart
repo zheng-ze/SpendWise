@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
-import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 LedgerState _realisticState() {
@@ -55,21 +54,19 @@ void main() {
   test(
     'cacheProducesItemsAfterBootLikeSequenceWithRealIsolateRunner',
     () async {
-      final bus = EventBus();
       final state = _realisticState();
-      final ledger = Ledger(state: state, bus: bus);
+      final ledger = Ledger(state: state);
 
       final cache = AnalysisCache();
-      cache.start(bus);
 
       ledger.commands.resolvePlans(startOfDayUtc(DateTime.now()));
 
-      unawaited(cache.refresh(ledger.state));
-      unawaited(cache.refresh(ledger.state));
+      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
+      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
 
       await Future<void>.delayed(const Duration(seconds: 2));
 
-      unawaited(cache.refresh(ledger.state));
+      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
 
       await Future<void>.delayed(const Duration(seconds: 2));
 

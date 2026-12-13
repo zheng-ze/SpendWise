@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/settings/display_preferences_providers.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/share_bar.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -20,35 +20,29 @@ class TopCategoriesTray extends ConsumerWidget {
   const TopCategoriesTray({
     super.key,
     required this.topCategories,
-    required this.failed,
     required this.viewModel,
   });
 
-  final OverviewTopCategories? topCategories;
-  final bool failed;
+  final SectionState<OverviewTopCategories> topCategories;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final topCategories = this.topCategories;
     final chartColours = ref.watch(
       displayPreferencesProvider.select((value) => value.chartColours),
     );
-    final Widget content;
-    if (failed) {
-      content = OverviewLoadError(
+    final content = switch (topCategories) {
+      SectionFailed() => OverviewLoadError(
         message: overviewTopCategoriesErrorTitle,
         onRetry: viewModel.retryReads,
-      );
-    } else if (topCategories == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = TopCategoriesContent(
-        topCategories: topCategories,
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) => TopCategoriesContent(
+        topCategories: value,
         chartColours: chartColours,
         onOpenTrends: viewModel.requestTrends,
-      );
-    }
+      ),
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewTopCategoriesTitle, child: content),

@@ -91,8 +91,7 @@ void _populateThreeMovers(Ledger ledger) {
 }) {
   final ledger = Ledger();
   final runner = ManualRunner();
-  final cache = AnalysisCache(runner: runner.call)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: runner.call);
   final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
@@ -101,7 +100,7 @@ void _populateThreeMovers(Ledger ledger) {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   return (ledger: ledger, runner: runner, queries: queries);
 }

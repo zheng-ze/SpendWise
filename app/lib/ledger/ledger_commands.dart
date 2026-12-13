@@ -141,22 +141,11 @@ class LedgerCommands
   List<LedgerChange> _commitAndResolve(
     DateTime now,
     List<LedgerChange> Function(LedgerState) mutator,
-  ) => _commit((state) {
-    final backup = LedgerState(
-      moneySources: state.moneySources,
-      entries: state.entries,
-      binnedEntries: state.binnedEntries,
-      categories: state.categories,
-      plans: state.plans,
-      budgets: state.budgets,
-    );
-    try {
-      return [...mutator(state), ...state.resolvePlans(now).changes];
-    } on Object {
-      state.replaceContents(backup);
-      rethrow;
-    }
-  });
+  ) => _commit(
+    (state) => state.transaction(
+      () => [...mutator(state), ...state.resolvePlans(now).changes],
+    ),
+  );
 
   @override
   List<LedgerChange> resolvePlans(DateTime now) =>

@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
@@ -11,7 +12,6 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
-import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -812,8 +812,7 @@ Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({
 }) async {
   final ledger = emptyTrendsLedger();
   if (!empty) addTrendsEntry(ledger, '-10', _today);
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = _BreakdownQueries(
     ledger: ledger,
     cache: cache,
@@ -821,7 +820,7 @@ Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   await pumpEventQueue();
   return (ledger: ledger, queries: queries);

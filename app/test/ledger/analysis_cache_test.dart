@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
-import 'package:spendwise/ledger/event_bus.dart';
 
 import '../support/ledger_fixtures.dart';
+import 'analysis_test_support.dart' show silenceDebugPrint;
 
 LedgerView _stateWithExpense(String amount) {
   final state = LedgerState();
@@ -27,82 +27,30 @@ class _ManualRunner {
   }
 }
 
+AnalysisItem _item(int amount) => AnalysisItem(
+  bucketID: null,
+  amount: Decimal.fromInt(amount),
+  date: DateTime.utc(2026),
+  kind: CategoryKind.expense,
+);
+
 void main() {
   test('initialValuesLeaveTheFirstRefreshWorkToDo', () {
     final cache = AnalysisCache();
 
     expect(cache.items, isEmpty);
-    expect(cache.revision, 0);
     expect(cache.itemsRevision, 0);
+    expect(cache.isRefreshing(0), isFalse);
   });
 
-  test('busEventBumpsRevision', () {
-    final bus = EventBus();
-    final cache = AnalysisCache()..start(bus);
-
-    bus.publish([UpsertAccount(testAccount())]);
-
-    expect(cache.revision, 1);
-  });
-
-  test('revisionCountsBatchesNotChanges', () {
-    final bus = EventBus();
-    final cache = AnalysisCache()..start(bus);
-
-    bus.publish([
-      UpsertAccount(testAccount(name: 'a')),
-      UpsertAccount(testAccount(name: 'b')),
-    ]);
-
-    expect(cache.revision, 1);
-  });
-
-  test('startIsIdempotent', () {
-    final bus = EventBus();
-    final cache = AnalysisCache()
-      ..start(bus)
-      ..start(bus);
-
-    bus.publish([UpsertAccount(testAccount())]);
-
-    expect(cache.revision, 1);
-  });
-
-  test('eachLedgerBusGetsItsOwnCacheInstance', () {
-    final first = EventBus();
-    final second = EventBus();
-    final firstCache = AnalysisCache()..start(first);
-    final secondCache = AnalysisCache()..start(second);
-
-    expect(() => firstCache.start(second), throwsStateError);
-
-    second.publish([UpsertAccount(testAccount(name: 'b'))]);
-    expect(secondCache.revision, 1);
-    expect(firstCache.revision, 0);
-
-    first.publish([UpsertAccount(testAccount(name: 'a'))]);
-    expect(firstCache.revision, 1);
-    expect(secondCache.revision, 1);
-  });
-
-  test('disposeStopsCountingBusEvents', () async {
-    final bus = EventBus();
-    final cache = AnalysisCache()..start(bus);
-
-    bus.publish([UpsertAccount(testAccount(name: 'a'))]);
-    await cache.dispose();
-    bus.publish([UpsertAccount(testAccount(name: 'b'))]);
-
-    expect(cache.revision, 1);
-  });
-
-  test('refreshComputesOnFirstCallWithoutBusEvent', () async {
+  test('refreshComputesOnFirstCall', () async {
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call);
 
-    unawaited(cache.refresh(_stateWithExpense('-10')));
+    unawaited(cache.refresh(_stateWithExpense('-10'), sourceRevision: 1));
 
     expect(runner.pending, hasLength(1));
+    expect(cache.isRefreshing(1), isTrue);
   });
 
   test('refreshIsNoOpWhenRevisionUnchanged', () async {
@@ -110,57 +58,50 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _stateWithExpense('-10');
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 1));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 1));
+
+    expect(runner.pending, hasLength(1));
+    expect(cache.isRefreshing(1), isFalse);
+  });
+
+  test('refreshSharesTheRunningComputeForTheSameRevision', () async {
+    final runner = _ManualRunner();
+    final cache = AnalysisCache(runner: runner.call);
+    final state = _stateWithExpense('-10');
+
+    unawaited(cache.refresh(state, sourceRevision: 1));
+    unawaited(cache.refresh(state, sourceRevision: 1));
 
     expect(runner.pending, hasLength(1));
   });
 
-  test('refreshRecomputesAfterBusEvent', () async {
-    final bus = EventBus();
+  test('refreshRecomputesForANewRevision', () async {
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _stateWithExpense('-10');
 
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 1));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
-    bus.publish([UpsertAccount(testAccount())]);
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 2));
 
     expect(runner.pending, hasLength(2));
   });
 
   test('staleComputeResultIsDiscarded', () async {
-    final bus = EventBus();
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _stateWithExpense('-10');
+    final fromA = [_item(1)];
+    final fromB = [_item(2)];
 
-    final fromA = [
-      AnalysisItem(
-        bucketID: null,
-        amount: Decimal.fromInt(1),
-        date: DateTime.utc(2026),
-        kind: CategoryKind.expense,
-      ),
-    ];
-    final fromB = [
-      AnalysisItem(
-        bucketID: null,
-        amount: Decimal.fromInt(2),
-        date: DateTime.utc(2026),
-        kind: CategoryKind.expense,
-      ),
-    ];
-
-    unawaited(cache.refresh(state));
-    bus.publish([UpsertAccount(testAccount())]);
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 1));
+    unawaited(cache.refresh(state, sourceRevision: 2));
 
     expect(runner.pending, hasLength(2));
 
@@ -173,14 +114,12 @@ void main() {
   });
 
   test('itemsRevisionBumpsOnlyOnAcceptedResult', () async {
-    final bus = EventBus();
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call)..start(bus);
+    final cache = AnalysisCache(runner: runner.call);
     final state = _stateWithExpense('-10');
 
-    unawaited(cache.refresh(state));
-    bus.publish([UpsertAccount(testAccount())]);
-    unawaited(cache.refresh(state));
+    unawaited(cache.refresh(state, sourceRevision: 1));
+    unawaited(cache.refresh(state, sourceRevision: 2));
 
     runner.pending[1].complete(const []);
     await pumpEventQueue();
@@ -193,10 +132,35 @@ void main() {
     expect(cache.itemsRevision, 1);
   });
 
+  test('aFailedComputeNotifiesAndStopsRefreshing', () async {
+    final runner = _ManualRunner();
+    final cache = AnalysisCache(runner: runner.call);
+    var notifications = 0;
+    cache.addListener(() => notifications++);
+    silenceDebugPrint();
+
+    unawaited(cache.refresh(_stateWithExpense('-10'), sourceRevision: 1));
+    runner.pending.single.completeError(StateError('boom'));
+    await pumpEventQueue();
+
+    expect(cache.lastFailure?.sourceRevision, 1);
+    expect(cache.isRefreshing(1), isFalse);
+    expect(notifications, 1);
+  });
+
+  test('refreshAfterDisposeDoesNothing', () async {
+    final runner = _ManualRunner();
+    final cache = AnalysisCache(runner: runner.call)..dispose();
+
+    await cache.refresh(_stateWithExpense('-10'), sourceRevision: 1);
+
+    expect(runner.pending, isEmpty);
+  });
+
   test('syncFallbackComputesInline', () async {
     final cache = AnalysisCache(runner: syncComputeRunner);
 
-    unawaited(cache.refresh(_stateWithExpense('-10')));
+    unawaited(cache.refresh(_stateWithExpense('-10'), sourceRevision: 1));
     await pumpEventQueue();
 
     expect(cache.items, hasLength(1));
@@ -207,7 +171,7 @@ void main() {
   test('isolateRunnerRoundTripsDecimalMoney', () async {
     final cache = AnalysisCache();
 
-    await cache.refresh(_stateWithExpense('-1234.56'));
+    await cache.refresh(_stateWithExpense('-1234.56'), sourceRevision: 1);
 
     expect(cache.items, hasLength(1));
     expect(cache.items.single.amount, Decimal.parse('1234.56'));

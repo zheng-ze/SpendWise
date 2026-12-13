@@ -113,8 +113,7 @@ class _Scripted {
 
 Future<_Scripted> _scripted(DateTime queriesToday) async {
   final ledger = _populated();
-  final cache = AnalysisCache(runner: syncComputeRunner)
-    ..start(ledger.bus, sourceRevision: () => ledger.revision);
+  final cache = AnalysisCache(runner: syncComputeRunner);
   final queries = _ScriptedQueries(
     ledger: ledger,
     cache: cache,
@@ -122,7 +121,7 @@ Future<_Scripted> _scripted(DateTime queriesToday) async {
   );
   addTearDown(() async {
     queries.dispose();
-    await cache.dispose();
+    cache.dispose();
   });
   await pumpEventQueue();
   return _Scripted(ledger, queries);

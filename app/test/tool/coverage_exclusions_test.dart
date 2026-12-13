@@ -35,4 +35,14 @@ void main() {
       });
     }
   });
+
+  group('isCoverageExcluded', () {
+    test('excludes the app entry point', () {
+      expect(isCoverageExcluded('lib/main.dart'), isTrue);
+    });
+
+    test('keeps other root-level sources', () {
+      expect(isCoverageExcluded('lib/other/main.dart'), isFalse);
+    });
+  });
 }
