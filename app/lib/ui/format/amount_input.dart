@@ -5,8 +5,17 @@ const int _maxFractionDigits = 2;
 const int _zero = 0x30;
 const int _nine = 0x39;
 
+// A single comma with at most two digits after it is a decimal comma
+// (`12,50`, `12,50 kr`); any other comma is a thousands separator (`1,234`).
+final _decimalCommaPattern = RegExp('^[^.,]*,\\d{0,$_maxFractionDigits}\\D*\$');
+
 // MARK: - Helpers
 String sanitizeAmount(String text, {required bool allowsNegative}) {
+  final commaIsDecimal = _decimalCommaPattern.hasMatch(text);
+  return _sanitize(text, allowsNegative, commaIsDecimal);
+}
+
+String _sanitize(String text, bool allowsNegative, bool commaIsDecimal) {
   final buffer = StringBuffer();
   var seenPoint = false;
   var fractionDigits = 0;
@@ -19,10 +28,10 @@ String sanitizeAmount(String text, {required bool allowsNegative}) {
       continue;
     }
 
-    if (char == '.') {
+    if (char == '.' || (char == ',' && commaIsDecimal)) {
       if (seenPoint) continue;
       seenPoint = true;
-      buffer.write(char);
+      buffer.write('.');
       continue;
     }
 
@@ -92,12 +101,14 @@ class AmountInputFormatter extends TextInputFormatter {
     final text = sanitizeAmount(newValue.text, allowsNegative: allowsNegative);
     if (text == newValue.text) return newValue;
 
+    final commaIsDecimal = _decimalCommaPattern.hasMatch(newValue.text);
+    final keptBeforeCaret = _sanitize(
+      newValue.text.substring(0, newValue.selection.baseOffset),
+      allowsNegative,
+      commaIsDecimal,
+    );
     final removedBeforeCaret =
-        newValue.selection.baseOffset -
-        sanitizeAmount(
-          newValue.text.substring(0, newValue.selection.baseOffset),
-          allowsNegative: allowsNegative,
-        ).length;
+        newValue.selection.baseOffset - keptBeforeCaret.length;
 
     return TextEditingValue(
       text: text,

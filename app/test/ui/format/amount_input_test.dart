@@ -71,6 +71,21 @@ void main() {
       expect(_positive(' 1 2 . 3 '), '12.3');
     });
 
+    test('a lone comma is the decimal separator', () {
+      expect(_positive('12,50'), '12.50');
+      expect(_positive(',5'), '.5');
+      expect(_positive('12,'), '12.');
+      expect(_positive('12,50 kr'), '12.50');
+      expect(_positive('12,50 €'), '12.50');
+      expect(_signed('-12,50'), '-12.50');
+    });
+
+    test('commas beside a point or repeated stay thousands separators', () {
+      expect(_positive('1,234.50'), '1234.50');
+      expect(_positive('1,234,567'), '1234567');
+      expect(_positive('12,505'), '12505');
+    });
+
     test('returns empty for text with nothing to keep', () {
       expect(_positive(''), '');
       expect(_positive('abc'), '');
@@ -120,6 +135,13 @@ void main() {
       expect(format('1.005', allowsNegative: false).text, '1.00');
       expect(format(r'-$1,2a3', allowsNegative: false).text, '123');
       expect(format(r'-$1,2a3', allowsNegative: true).text, '-123');
+    });
+
+    test('keeps the caret after a typed decimal comma', () {
+      final value = format('12,', allowsNegative: false);
+
+      expect(value.text, '12.');
+      expect(value.selection.baseOffset, 3);
     });
 
     test('holds the caret inside the sanitized text', () {
