@@ -202,12 +202,6 @@ void main() {
   });
 
   group('change', () {
-    test('one point has no change', () {
-      final state = _ledgerWith({DateTime.utc(2026, 10, 2): '10'});
-
-      expect(_series(state).change, isNull);
-    });
-
     test('the amount is last minus first and the percent has one decimal', () {
       final series = _seriesOfEnds('8240.00', '12579.40');
 

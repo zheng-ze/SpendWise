@@ -15,7 +15,7 @@ NetWorthSeries netWorthSeries({
   final day = startOfDayUtc(today);
   final current = startOfMonthUtc(day);
   final first = firstRecordMonth(ledger);
-  if (first == null || first.isAfter(current)) {
+  if (first == null) {
     return NetWorthSeries(points: const []);
   }
 

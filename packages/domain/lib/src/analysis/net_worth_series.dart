@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/time/calendar_month.dart';
 import 'package:meta/meta.dart';
@@ -59,7 +60,8 @@ class NetWorthSeries {
 
   @override
   bool operator ==(Object other) {
-    return other is NetWorthSeries && _samePoints(other.points, points);
+    return other is NetWorthSeries &&
+        _pointsEquality.equals(other.points, points);
   }
 
   @override
@@ -71,12 +73,10 @@ class NetWorthSeries {
 
 // MARK: - Change
 
-const int _percentTenthsPerPercent = 10;
-const int _percentPointsPerUnit = 100;
+const _pointsEquality = ListEquality<NetWorthPoint>();
+
 const int _percentScale = -1;
-final Decimal _tenthsOfPercentPerUnit = Decimal.fromInt(
-  _percentPointsPerUnit * _percentTenthsPerPercent,
-);
+final Decimal _tenthsOfPercentPerUnit = Decimal.fromInt(1000);
 
 NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   if (points.length < 2) return null;
@@ -88,12 +88,4 @@ NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   final tenths = (amount * _tenthsOfPercentPerUnit / first).round();
   final percent = Decimal.fromBigInt(tenths).shift(_percentScale);
   return NetWorthChange(amount: amount, percent: percent);
-}
-
-bool _samePoints(List<NetWorthPoint> a, List<NetWorthPoint> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }
