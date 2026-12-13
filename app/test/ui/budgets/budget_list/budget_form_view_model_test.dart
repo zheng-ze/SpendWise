@@ -152,7 +152,7 @@ void main() {
       final ledger = Ledger(state: LedgerState(categories: {food.id: food}));
       final fixture = await _open(ledger);
       fixture.viewModel.setAmount('250.00');
-      ledger.addBudget(null, Decimal.fromInt(10));
+      ledger.commands.addBudget(null, Decimal.fromInt(10));
 
       await fixture.viewModel.save();
 
@@ -176,7 +176,7 @@ void main() {
       final fixture = await _open(ledger);
       fixture.viewModel.applyPickedScope(CategoryChosen(food.id));
       fixture.viewModel.setAmount('20');
-      ledger.deleteCategory(food.id);
+      ledger.commands.deleteCategory(food.id);
 
       await fixture.viewModel.save();
 

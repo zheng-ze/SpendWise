@@ -11,7 +11,7 @@ final _may16 = DateTime.utc(2027, 5, 16);
 
 ({AnalysisQueries queries, Ledger ledger}) _setup() {
   final setup = setupAnalysis(today: _may15);
-  setup.ledger.addCategory(
+  setup.ledger.commands.addCategory(
     TransactionCategory(
       id: _categoryID,
       name: 'Salary',
@@ -22,7 +22,7 @@ final _may16 = DateTime.utc(2027, 5, 16);
       symbol: 'tag',
     ),
   );
-  setup.ledger.addAccount(
+  setup.ledger.commands.addAccount(
     Account(id: testId(1), name: 'Cash', type: AccountType.cash),
   );
   _deposit(setup.ledger, 1, DateTime.utc(2027, 1, 1), '100.00');
@@ -30,7 +30,7 @@ final _may16 = DateTime.utc(2027, 5, 16);
 }
 
 void _deposit(Ledger ledger, int n, DateTime date, String amount) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(900 + n),
       amount: Decimal.parse(amount),

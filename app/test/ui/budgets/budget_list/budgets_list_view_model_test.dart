@@ -3,20 +3,19 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
+import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
-import '../../../support/ledger_fixtures.dart';
 import '../../../ledger/analysis_test_support.dart';
 import '../../../support/forecast_read_queries.dart';
+import '../../../support/ledger_fixtures.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -182,7 +181,7 @@ void main() {
     viewModel.requestBudgetDetail(overall.id);
 
     fail = true;
-    ledger.updateBudgetLimit(overall.id, dec('200'));
+    ledger.commands.updateBudgetLimit(overall.id, dec('200'));
     await cache.refresh(ledger.state, sourceRevision: ledger.revision);
     await container.pump();
     final failed = container.read(budgetsListViewModelProvider).requireValue;
@@ -371,7 +370,7 @@ void main() {
       dec('100'),
     );
     fail = true;
-    ledger.updateBudgetLimit(overall.id, dec('200'));
+    ledger.commands.updateBudgetLimit(overall.id, dec('200'));
     await cache.refresh(ledger.state, sourceRevision: ledger.revision);
     await container.pump();
     final failed = container.read(budgetsListViewModelProvider).requireValue;
@@ -389,9 +388,15 @@ void main() {
   Ledger paceLedger() {
     final ledger = Ledger();
     addPaceHistory(ledger);
-    ledger.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
-    ledger.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
-    ledger.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
+    ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
+    ledger.commands.addBudget(
+      paceCategoryIDs[paceGroceries],
+      paceGroceriesLimit,
+    );
+    ledger.commands.addBudget(
+      paceCategoryIDs[paceTransport],
+      paceTransportLimit,
+    );
     return ledger;
   }
 
@@ -407,9 +412,9 @@ void main() {
       name: paceDining,
       kind: CategoryKind.expense,
     );
-    ledger.addAccount(account);
-    ledger.addCategory(dining);
-    ledger.addBudget(dining.id, paceDiningLimit);
+    ledger.commands.addAccount(account);
+    ledger.commands.addCategory(dining);
+    ledger.commands.addBudget(dining.id, paceDiningLimit);
     return ledger;
   }
 
@@ -489,7 +494,7 @@ void main() {
   test('Over budget comes from whole-month spend, the chip from the '
       'projection', () async {
     final ledger = paceLedger();
-    ledger.addEntry(
+    ledger.commands.addEntry(
       testEntry(
         sourceID: paceAccountID,
         amount: dec('-200'),

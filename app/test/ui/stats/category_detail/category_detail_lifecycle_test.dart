@@ -2,11 +2,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
-import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
+import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 import '../../../support/counting_ledger_session.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -111,7 +110,7 @@ void main() {
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      env.ledger.addEntry(lunch('-12'));
+      env.ledger.commands.addEntry(lunch('-12'));
       await tester.pumpAndSettle();
       final reopened = container
           .read(categoryDetailViewModelProvider(args))

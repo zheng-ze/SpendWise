@@ -129,13 +129,13 @@ void main() {
   test('legacyRefreshDuringPublicationStampsTheNewRevision', () async {
     final ledger = Ledger();
     final account = testAccount();
-    ledger.addAccount(account);
+    ledger.commands.addAccount(account);
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call)
       ..start(ledger.bus, sourceRevision: () => ledger.revision);
     ledger.bus.subscribe().listen((_) => cache.refresh(ledger.state));
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(amount: Decimal.fromInt(-10), name: 'lunch', sourceID: account.id),
     );
     expect(runner.pending, hasLength(1));

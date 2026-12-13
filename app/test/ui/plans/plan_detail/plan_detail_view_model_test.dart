@@ -280,7 +280,7 @@ void main() {
       const missingID = 'f0000000-0000-0000-0000-00000000000f';
       container.listen(planDetailViewModelProvider(missingID), (_, _) {});
 
-      ledger.deletePlan(plan.id);
+      ledger.commands.deletePlan(plan.id);
 
       expect(stateOf(container, plan.id).phase, PlanDetailPhase.deleted);
       expect(stateOf(container, missingID).phase, PlanDetailPhase.deleted);
@@ -291,7 +291,7 @@ void main() {
       final ledger = buildLedger(plan);
       final (:container, notifier: _) = mount(ledger, plan.id);
 
-      ledger.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3, 1)));
+      ledger.commands.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3, 1)));
 
       final state = stateOf(container, plan.id);
       expect(state.phase, PlanDetailPhase.shown);

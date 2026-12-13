@@ -347,12 +347,12 @@ void main() {
         await _page(harness, back: 2);
         final requested = harness.intent;
 
-        history.ledger.archiveEntry(history.firstEntryID);
+        history.ledger.commands.archiveEntry(history.firstEntryID);
         await harness.settle();
         expect(harness.ready.period.rangeLabel, 'Jan 2024 - Dec 2024');
         expect(harness.intent, requested);
 
-        history.ledger.restoreEntry(history.firstEntryID);
+        history.ledger.commands.restoreEntry(history.firstEntryID);
         await harness.settle();
         expect(harness.ready.period.rangeLabel, 'Jan 2024 - Dec 2024');
       },

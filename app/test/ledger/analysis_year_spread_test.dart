@@ -20,13 +20,13 @@ final _today = DateTime.utc(2027, 5, 15);
 const _endYear = 2027;
 
 void _populate(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(
       id: _flaggedID,
       name: 'Flagged',
@@ -63,7 +63,7 @@ void _populate(Ledger ledger) {
       symbol: 'tag',
     ),
   ]) {
-    ledger.addCategory(category);
+    ledger.commands.addCategory(category);
   }
   void entry(
     String id,
@@ -74,7 +74,7 @@ void _populate(Ledger ledger) {
     String? destinationID,
     bool includeInAnalysis = true,
   }) {
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: id,
         amount: Decimal.parse(amount),
@@ -340,7 +340,7 @@ void main() {
       isFalse,
     );
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-2.00'),
@@ -385,7 +385,7 @@ void main() {
     expect(settled.value?.earliestSpreadEndYear, 2024);
     expect(_slot(settled.value!, 2025).total, Decimal.parse('30.00'));
 
-    ledger.deleteEntry(_earliestID);
+    ledger.commands.deleteEntry(_earliestID);
 
     final retained = queries.readYearSpread(
       endYear: _endYear,

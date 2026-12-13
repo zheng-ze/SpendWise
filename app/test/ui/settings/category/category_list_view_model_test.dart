@@ -133,7 +133,7 @@ void main() {
     final ledger = buildLedger([food, snacks, salary]);
     final container = buildContainer(ledger);
 
-    ledger.deleteCategory(snacks.id);
+    ledger.commands.deleteCategory(snacks.id);
 
     final state = container.read(categoryListViewModelProvider).value;
     expect(state?.expense.map((c) => c.id), [food.id]);
@@ -162,7 +162,7 @@ void main() {
     final viewModel = container.read(categoryListViewModelProvider.notifier);
     viewModel.requestNewCategory();
 
-    ledger.deleteCategory(food.id);
+    ledger.commands.deleteCategory(food.id);
 
     final state = container.read(categoryListViewModelProvider).value;
     expect(state?.expense, isEmpty);

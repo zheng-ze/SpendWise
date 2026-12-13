@@ -74,7 +74,7 @@ void main() {
     final ledger = _ledger(plans: [plan]);
     final setup = _setup(ledger);
 
-    ledger.deletePlan(plan.id);
+    ledger.commands.deletePlan(plan.id);
     await setup.container.pump();
 
     expect(_tile(setup.container), isNull);
@@ -91,7 +91,7 @@ void main() {
     final ledger = _ledger(plans: [_plan('Gym')]);
     final setup = _setup(ledger);
 
-    ledger.addPlan(_plan('Rent'));
+    ledger.commands.addPlan(_plan('Rent'));
     await setup.container.pump();
 
     final names = _tile(setup.container)!.rows.map((row) => row.name);

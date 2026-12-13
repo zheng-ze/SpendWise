@@ -295,7 +295,7 @@ void main() {
       final container = await _settledEmpty(ledger, runner);
 
       runner.holding = true;
-      ledger.addEntry(_expense('5.00', _laterDay));
+      ledger.commands.addEntry(_expense('5.00', _laterDay));
       await pumpEventQueue();
 
       final viewState = _view(container);
@@ -325,7 +325,7 @@ void main() {
       final container = await _settledEmpty(ledger, runner);
 
       runner.failing = true;
-      ledger.addEntry(_expense('5.00', _laterDay));
+      ledger.commands.addEntry(_expense('5.00', _laterDay));
       await pumpEventQueue();
 
       final viewState = _view(container);

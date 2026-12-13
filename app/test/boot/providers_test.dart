@@ -67,7 +67,7 @@ void main() {
     final cache = _readySession(container).analysisCache;
     final revisionBeforeMutate = cache.revision;
 
-    ready.ledger.addAccount(testAccount());
+    ready.ledger.commands.addAccount(testAccount());
 
     expect(
       _readySession(container).analysisCache.revision,
@@ -86,7 +86,7 @@ void main() {
     expect(identical(cache, oldCache), isFalse);
     final revisionBeforeMutate = cache.revision;
 
-    (boot.phase as Ready).ledger.addAccount(testAccount());
+    (boot.phase as Ready).ledger.commands.addAccount(testAccount());
 
     expect(cache.revision, revisionBeforeMutate + 1);
   });
@@ -110,6 +110,9 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(() => cache.addListener(() {}), throwsFlutterError);
-    expect(() => ready.ledger.addAccount(testAccount()), throwsFlutterError);
+    expect(
+      () => ready.ledger.commands.addAccount(testAccount()),
+      throwsFlutterError,
+    );
   });
 }

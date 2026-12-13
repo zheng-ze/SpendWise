@@ -40,7 +40,7 @@ class _ThrowingRules extends InsightRules {
 }
 
 void _expense(Ledger ledger, String categoryID, String amount, DateTime date) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse('-$amount'),
@@ -53,11 +53,11 @@ void _expense(Ledger ledger, String categoryID, String amount, DateTime date) {
 }
 
 void _addCategories(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
   for (final id in _categoryIDs) {
-    ledger.addCategory(
+    ledger.commands.addCategory(
       TransactionCategory(
         id: id,
         name: 'Category $id',

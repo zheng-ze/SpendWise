@@ -1,9 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
@@ -14,6 +12,7 @@ import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
@@ -207,7 +206,7 @@ void main() {
       await _finish(runner, ledger);
       expect(harness.body, isA<TrendsReadyBody>());
 
-      ledger.archiveEntry(id);
+      ledger.commands.archiveEntry(id);
       await harness.settle();
       expect(harness.body, isA<TrendsLoadingBody>());
 

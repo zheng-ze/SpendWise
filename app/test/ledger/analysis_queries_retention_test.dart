@@ -79,7 +79,7 @@ void main() {
     expect(ready.state, AnalysisQueryState.ready);
     _readSearches(h.queries, Iterable.generate(_retentionCap - 1));
 
-    h.ledger.addAccount(
+    h.ledger.commands.addAccount(
       Account(id: testId(1), name: 'Cash', type: AccountType.checking),
     );
     final stale = h.queries.readPeriod(window: window);

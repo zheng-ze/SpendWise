@@ -29,7 +29,7 @@ LedgerState _invalidReplacement() {
 void main() {
   test('replaceContentsAdvancesRevisionOnce', () {
     final ledger = Ledger();
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
     final before = ledger.revision;
 
     ledger.replaceContents(_validReplacement());
@@ -39,7 +39,7 @@ void main() {
 
   test('replaceContentsPublishesOneBatchAndNotifiesOnce', () {
     final ledger = Ledger();
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
     final probe = _Probe(ledger);
 
     final changes = ledger.replaceContents(_validReplacement());
@@ -50,7 +50,7 @@ void main() {
 
   test('replaceContentsSwapsTheLedgerContents', () {
     final ledger = Ledger();
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
     final replacement = _validReplacement();
 
     ledger.replaceContents(replacement);
@@ -72,7 +72,7 @@ void main() {
 
   test('invalidReplacementLeavesRevisionAndPublishesNothing', () {
     final ledger = Ledger();
-    ledger.addAccount(testAccount());
+    ledger.commands.addAccount(testAccount());
     final probe = _Probe(ledger);
 
     expect(

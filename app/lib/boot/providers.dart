@@ -13,7 +13,7 @@ import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ledger/ledger_command_facade.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/persistence/database/database_connection.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart';
@@ -118,12 +118,12 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
 
 // MARK: - Commands
 
-final _ledgerCommandsProvider = Provider<LedgerCommandFacade>((ref) {
+final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
     throw StateError('Ledger commands require a ready ledger.');
   }
-  return LedgerCommandFacade(ledger);
+  return ledger.commands;
 });
 
 final entryCommandsProvider = Provider<EntryCommands>(

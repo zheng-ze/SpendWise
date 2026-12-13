@@ -5,16 +5,16 @@ import 'package:domain/domain.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
-import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/persistence/mappers/mappers.dart';
+import 'package:spendwise/persistence/store/ledger_store.dart';
 
-// MARK: - Parts
-
-part 'store_timer.dart';
-part 'store_failures.dart';
 part 'drift_store_loading.dart';
 part 'drift_store_scheduling.dart';
 part 'drift_store_writes.dart';
+part 'store_failures.dart';
+// MARK: - Parts
+
+part 'store_timer.dart';
 
 // MARK: - Configuration
 

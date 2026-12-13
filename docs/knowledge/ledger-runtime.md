@@ -21,8 +21,8 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   `CategoryCommands`, `PlanCommands` and `BudgetCommands`
   (`packages/domain/lib/src/commands/ledger_commands.dart`); view models call them through
   `entryCommandsProvider` and its siblings in `app/lib/boot/providers.dart`, so a test overrides one
-  provider with a small fake instead of seeding a ledger. The providers hand out a
-  `LedgerCommandFacade`, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
+  provider with a small fake instead of seeding a ledger. `Ledger` has no mutators of its own: all of them live once in
+  `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
   `LedgerState`, so no caller can downcast to the mutable state. `addPlanAndResolve` and
   `updatePlanAndResolve` save a plan and resolve it in one commit.
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;

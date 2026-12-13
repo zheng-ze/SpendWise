@@ -58,18 +58,20 @@ Entry _entry({
 
 Ledger _ledger(List<Entry> entries) {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _walletID, name: 'Wallet', type: AccountType.cash),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
   );
-  ledger.addCategory(_category(_foodID, 'Food', CategoryKind.expense));
-  ledger.addCategory(_category(_salaryID, 'Salary', CategoryKind.income));
-  entries.forEach(ledger.addEntry);
+  ledger.commands.addCategory(_category(_foodID, 'Food', CategoryKind.expense));
+  ledger.commands.addCategory(
+    _category(_salaryID, 'Salary', CategoryKind.income),
+  );
+  entries.forEach(ledger.commands.addEntry);
   return ledger;
 }
 
@@ -232,7 +234,7 @@ void main() {
         Decimal.parse('40.00'),
       );
 
-      ledger.addEntry(
+      ledger.commands.addEntry(
         _entry(
           id: _mixedCaseEntryID,
           amount: '-75.00',

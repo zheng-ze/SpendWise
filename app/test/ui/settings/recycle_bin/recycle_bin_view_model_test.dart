@@ -377,7 +377,7 @@ void main() {
     );
     final container = buildContainer(ledger);
 
-    ledger.restoreAccount(acc.id);
+    ledger.commands.restoreAccount(acc.id);
 
     expect(
       container.read(recycleBinViewModelProvider).value?.accounts,
@@ -414,7 +414,7 @@ void main() {
         .single;
     viewModel.requestPurge(row);
 
-    ledger.restoreAccount(acc.id);
+    ledger.commands.restoreAccount(acc.id);
 
     final state = container.read(recycleBinViewModelProvider).value;
     expect(state?.accounts, isEmpty);

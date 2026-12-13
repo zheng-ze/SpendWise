@@ -146,7 +146,7 @@ void main() {
     final ledger = buildShellLedger();
     await _pumpWithActions(tester, ShellLayoutMode.open, ledger: ledger);
 
-    ledger.deleteBudget(_budgetID);
+    ledger.commands.deleteBudget(_budgetID);
     await tester.pumpAndSettle();
 
     expect(find.text(_changeLimitLabel), findsNothing);

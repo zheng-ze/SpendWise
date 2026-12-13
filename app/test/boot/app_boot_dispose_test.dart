@@ -38,7 +38,7 @@ void main() {
     final store = _GatedFlushStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
-    (app.phase as Ready).ledger.addAccount(account);
+    (app.phase as Ready).ledger.commands.addAccount(account);
 
     store.armGate();
     final disposal = app.disposeAndFlush();

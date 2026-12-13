@@ -49,7 +49,7 @@ void main() {
         await _loadFixture(setup.ledger, setup.runner);
         final before = setup.queries.readMonthPace().value;
 
-        setup.ledger.addEntry(
+        setup.ledger.commands.addEntry(
           Entry(
             id: testId(900),
             amount: _d('-10.00'),

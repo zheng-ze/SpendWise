@@ -1,12 +1,12 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
@@ -21,7 +21,7 @@ final _today = DateTime.utc(2026, 10, 15);
 final _endMonth = DateTime.utc(2026, 10, 1);
 
 void _addCategory(Ledger ledger, String id, String name, {String? parentID}) {
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: id,
       name: name,
@@ -41,7 +41,7 @@ void _addEntry(
   DateTime date,
   String categoryID,
 ) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: id,
       amount: Decimal.parse(amount),
@@ -54,7 +54,7 @@ void _addEntry(
 }
 
 void _populate(Ledger ledger, {bool currentOnly = false}) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _accountID, name: 'Checking', type: AccountType.checking),
   );
   _addCategory(ledger, _foodID, 'Food');
@@ -93,7 +93,7 @@ void _populate(Ledger ledger, {bool currentOnly = false}) {
 }
 
 void _populateForEdit(Ledger ledger) {
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _accountID, name: 'Checking', type: AccountType.checking),
   );
   _addCategory(ledger, _foodID, 'A');
@@ -169,7 +169,7 @@ void main() {
 
   test('December Trends aggregate includes committed future entries', () async {
     final fixture = setupAnalysis(today: _today);
-    fixture.ledger.addAccount(
+    fixture.ledger.commands.addAccount(
       Account(id: _accountID, name: 'Checking', type: AccountType.checking),
     );
     _addCategory(fixture.ledger, _foodID, 'Food');
@@ -404,7 +404,7 @@ void main() {
     'year averages count complete empty years and exclude the incomplete year',
     () async {
       final fixture = setupAnalysis(today: _today);
-      fixture.ledger.addAccount(
+      fixture.ledger.commands.addAccount(
         Account(id: _accountID, name: 'Checking', type: AccountType.checking),
       );
       _addCategory(fixture.ledger, _foodID, 'Food');
@@ -438,7 +438,7 @@ void main() {
 
   test('year averages are unavailable when no year has a baseline', () async {
     final fixture = setupAnalysis(today: _today);
-    fixture.ledger.addAccount(
+    fixture.ledger.commands.addAccount(
       Account(id: _accountID, name: 'Checking', type: AccountType.checking),
     );
     _addCategory(fixture.ledger, _foodID, 'Food');
@@ -496,7 +496,7 @@ void main() {
 
   test('saved subcategory ranking preserves the Direct row identity', () async {
     final fixture = setupAnalysis(today: _today);
-    fixture.ledger.addAccount(
+    fixture.ledger.commands.addAccount(
       Account(id: _accountID, name: 'Checking', type: AccountType.checking),
     );
     _addCategory(fixture.ledger, _foodID, 'Food');
@@ -547,7 +547,7 @@ void main() {
       expect(accepted.highestMonth?.month, DateTime.utc(2026, 7));
       expect(accepted.averages.completePeriodCount, 9);
 
-      fixture.ledger.updateEntry(
+      fixture.ledger.commands.updateEntry(
         Entry(
           id: oldEntry.id,
           amount: oldEntry.amount,

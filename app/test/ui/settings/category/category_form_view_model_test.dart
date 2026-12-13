@@ -188,7 +188,7 @@ void main() {
   group('creating a category', () {
     test('cannot save with a blank name', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -205,7 +205,7 @@ void main() {
     test('saving a new category adds it to the ledger', () async {
       final ledger = Ledger();
       final container = buildContainer(ledger);
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -225,7 +225,7 @@ void main() {
     test('turning the analysis switch off is saved', () async {
       final ledger = Ledger();
       final container = buildContainer(ledger);
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -381,7 +381,7 @@ void main() {
   group('parent picker', () {
     test('requestPickParent emits PickParentRequested', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -401,7 +401,7 @@ void main() {
         state: LedgerState(categories: {parent.id: parent}),
       );
       final container = buildContainer(ledger);
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -423,14 +423,14 @@ void main() {
         state: LedgerState(categories: {parent.id: parent}),
       );
       final container = buildContainer(ledger);
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
 
       viewModel.requestPickParent();
-      ledger.deleteCategory(parent.id);
+      ledger.commands.deleteCategory(parent.id);
       viewModel.applyPickedParent(parent.id);
 
       final formState = container
@@ -444,7 +444,7 @@ void main() {
       'applyPickedParent is a no-op once the provider is disposed',
       () async {
         final container = buildContainer(Ledger());
-        final args = const CategoryFormArgs();
+        const args = CategoryFormArgs();
         await openAlive(container, args);
         final viewModel = container.read(
           categoryFormViewModelProvider(args).notifier,
@@ -462,7 +462,7 @@ void main() {
         state: LedgerState(categories: {expenseParent.id: expenseParent}),
       );
       final container = buildContainer(ledger);
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -481,7 +481,7 @@ void main() {
   group('symbol picker', () {
     test('requestPickSymbol emits PickSymbolRequested', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -497,7 +497,7 @@ void main() {
 
     test('applyPickedSymbolAndColor sets both and clears the step', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -517,7 +517,7 @@ void main() {
 
     test('applyPickedSymbolAndColor is a no-op once disposed', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
@@ -809,7 +809,7 @@ void main() {
       viewModel.setName('Snacks');
       viewModel.setParentID(parent.id);
 
-      ledger.deleteCategory(parent.id);
+      ledger.commands.deleteCategory(parent.id);
 
       final formState = read(container, args);
       expect(formState?.parentID, isNull);
@@ -828,7 +828,7 @@ void main() {
           .read(categoryFormViewModelProvider(args).notifier)
           .setParentID(parent.id);
 
-      ledger.addCategory(category(name: 'Rent', parentID: edited.id));
+      ledger.commands.addCategory(category(name: 'Rent', parentID: edited.id));
 
       final formState = read(container, args);
       expect(formState?.storedHasChildren, isTrue);
@@ -848,7 +848,7 @@ void main() {
       final args = CategoryFormArgs(category: child);
       await openAlive(container, args);
 
-      ledger.deleteCategory(parent.id);
+      ledger.commands.deleteCategory(parent.id);
 
       expect(read(container, args)?.parentID, parent.id);
     });
@@ -875,7 +875,7 @@ void main() {
           .read(categoryFormViewModelProvider(args).notifier)
           .setParentID(other.id);
 
-      ledger.deleteCategory(other.id);
+      ledger.commands.deleteCategory(other.id);
 
       expect(read(container, args)?.parentID, isNull);
     });
@@ -891,7 +891,7 @@ void main() {
           .read(categoryFormViewModelProvider(args).notifier)
           .setParentID(parent.id);
 
-      ledger.addCategory(category(name: 'Transport'));
+      ledger.commands.addCategory(category(name: 'Transport'));
 
       expect(read(container, args)?.parentID, parent.id);
     });
@@ -904,7 +904,7 @@ void main() {
       final args = CategoryFormArgs(presetParentID: parent.id);
       await openAlive(container, args);
 
-      ledger.deleteCategory(parent.id);
+      ledger.commands.deleteCategory(parent.id);
 
       expect(read(container, args)?.parentID, parent.id);
     });
@@ -929,7 +929,7 @@ void main() {
 
     test('an add without a preset parent is unlocked', () async {
       final container = buildContainer(Ledger());
-      final args = const CategoryFormArgs();
+      const args = CategoryFormArgs();
       await openAlive(container, args);
 
       final formState = container
@@ -1025,7 +1025,7 @@ void main() {
       await viewModel.save();
       viewModel.requestPickSymbol();
 
-      ledger.addCategory(category(name: 'Transport'));
+      ledger.commands.addCategory(category(name: 'Transport'));
 
       final formState = container
           .read(categoryFormViewModelProvider(args))
@@ -1068,7 +1068,7 @@ void main() {
       await container.pump();
 
       expect(
-        () => ledger.addCategory(category(name: 'Transport')),
+        () => ledger.commands.addCategory(category(name: 'Transport')),
         returnsNormally,
       );
       expect(ledger.listenerCount, 0);

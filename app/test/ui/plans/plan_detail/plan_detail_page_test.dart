@@ -61,6 +61,7 @@ void main() {
 
       container
           .read(plansShellLedgerFixture)!
+          .commands
           .deletePlan(plansShellExpensePlan.id);
       await tester.pumpAndSettle();
 

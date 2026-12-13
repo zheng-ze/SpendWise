@@ -66,12 +66,15 @@ const _otherPocketID = 'fedcba98-7654-4fed-8cba-fedcba987654';
 
 Ledger _pocketLedger() {
   final ledger = Ledger(state: defaultState());
-  ledger.addPocket(SubPocket(id: _pocketID, name: _pocketName), savingsID);
-  ledger.addPocket(
+  ledger.commands.addPocket(
+    SubPocket(id: _pocketID, name: _pocketName),
+    savingsID,
+  );
+  ledger.commands.addPocket(
     SubPocket(id: _otherPocketID, name: 'Rainy day'),
     checkingID,
   );
-  ledger.addEntry(
+  ledger.commands.addEntry(
     entry(
       90,
       '120.00',
@@ -115,7 +118,7 @@ Ledger _paceHistoryLedger() {
   final more = [DateTime.utc(2026, 8, 10), DateTime.utc(2026, 9, 10)];
   var id = 100;
   for (final date in [...months, ...more]) {
-    ledger.addEntry(
+    ledger.commands.addEntry(
       entry(id++, '-60.00', date, name: 'History', categoryID: groceriesID),
     );
   }
@@ -158,7 +161,7 @@ void main() {
       final ledger = Ledger(state: defaultState());
       final container = await _chosenContainer(ledger, {savingsID});
 
-      ledger.deleteAccount(savingsID);
+      ledger.commands.deleteAccount(savingsID);
       await settleAnalysis(container, ledger);
 
       expect(_viewState(container).accountBalances, isEmpty);
@@ -249,7 +252,7 @@ void main() {
     test('the chosen set keeps the stored ID of a binned account', () async {
       final ledger = Ledger(state: defaultState());
       final container = await _chosenContainer(ledger, {savingsID, checkingID});
-      ledger.deleteAccount(savingsID);
+      ledger.commands.deleteAccount(savingsID);
       await settleAnalysis(container, ledger);
 
       container.read(overviewViewModelProvider.notifier).requestAccountPicker();
@@ -338,7 +341,7 @@ void main() {
       final container = await _keptContainer(ledger);
       expect(_safeToSpendCard(container), isA<OverviewSafeToSpendFigures>());
 
-      ledger.deleteAccount(checkingID);
+      ledger.commands.deleteAccount(checkingID);
       await settleAnalysis(container, ledger);
 
       expect(_safeToSpendCard(container), const OverviewSafeToSpendNoAccount());
@@ -412,7 +415,7 @@ void main() {
         final ledger = _pocketLedger();
         final container = await _pocketContainer(ledger, chosen: _pocketID);
 
-        ledger.deletePocket(_pocketID);
+        ledger.commands.deletePocket(_pocketID);
         await settleAnalysis(container, ledger);
         expect(_savingsPocket(container), isNull);
         expect(
@@ -420,7 +423,7 @@ void main() {
           _pocketID,
         );
 
-        ledger.restorePocket(_pocketID);
+        ledger.commands.restorePocket(_pocketID);
         await settleAnalysis(container, ledger);
         expect(_savingsPocket(container)?.name, _pocketName);
       },
@@ -430,7 +433,7 @@ void main() {
       final ledger = _pocketLedger();
       final container = await _pocketContainer(ledger, chosen: _pocketID);
 
-      ledger.deleteAccount(savingsID);
+      ledger.commands.deleteAccount(savingsID);
       await settleAnalysis(container, ledger);
 
       expect(_savingsPocket(container), isNull);
@@ -440,8 +443,8 @@ void main() {
       final ledger = _pocketLedger();
       final container = await _pocketContainer(ledger, chosen: _pocketID);
 
-      ledger.deletePocket(_pocketID);
-      ledger.purgePocket(_pocketID);
+      ledger.commands.deletePocket(_pocketID);
+      ledger.commands.purgePocket(_pocketID);
       await settleAnalysis(container, ledger);
 
       expect(_savingsPocket(container), isNull);
@@ -715,7 +718,7 @@ void main() {
       final container = await _keptContainer(ledger);
       container.read(overviewViewModelProvider.notifier).requestHistory();
 
-      ledger.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
+      ledger.commands.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
       await settleAnalysis(container, ledger);
 
       final viewState = container.read(overviewViewModelProvider).requireValue;
@@ -825,7 +828,7 @@ void main() {
       final ledger = Ledger(state: state);
       final container = await _keptContainer(ledger);
 
-      ledger.updateEntry(
+      ledger.commands.updateEntry(
         entry(1, '-10.00', DateTime.utc(2026, 10, 2), categoryID: groceriesID),
       );
       await settleAnalysis(container, ledger);
@@ -984,7 +987,7 @@ void main() {
     test('openEntry emits nothing for an archived entry', () async {
       final ledger = Ledger(state: defaultState());
       final container = await _keptContainer(ledger);
-      ledger.archiveEntry(entryID(3));
+      ledger.commands.archiveEntry(entryID(3));
       await settleAnalysis(container, ledger);
 
       container.read(overviewViewModelProvider.notifier).openEntry(entryID(3));

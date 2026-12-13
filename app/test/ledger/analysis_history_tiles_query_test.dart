@@ -28,10 +28,10 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
 
 ({Ledger ledger, AnalysisQueries queries}) _setup() {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -42,7 +42,9 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
       symbol: 'tag',
     ),
   );
-  ledger.addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
+  ledger.commands.addEntry(
+    _expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)),
+  );
   final cache = AnalysisCache(
     runner: (_) => Completer<List<AnalysisItem>>().future,
   )..start(ledger.bus, sourceRevision: () => ledger.revision);
@@ -82,7 +84,7 @@ void main() {
     final equivalent = setup.queries.readBiggestEntries(window: offsetWindow);
     expect(identical(equivalent, first), isTrue);
 
-    setup.ledger.addEntry(
+    setup.ledger.commands.addEntry(
       _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
     );
     final after = setup.queries.readBiggestEntries(window: _april);
@@ -116,7 +118,7 @@ void main() {
     final equivalent = setup.queries.readByAccount(window: offsetWindow);
     expect(identical(equivalent, first), isTrue);
 
-    setup.ledger.addEntry(
+    setup.ledger.commands.addEntry(
       _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
     );
     final after = setup.queries.readByAccount(window: _april);

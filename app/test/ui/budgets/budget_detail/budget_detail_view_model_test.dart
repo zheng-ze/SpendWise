@@ -87,7 +87,10 @@ void main() {
           .read(budgetDetailViewModelProvider(detailBudgetID).notifier)
           .selectMonth(DateTime.utc(2027, 9));
 
-      container.read(ledgerProvider)!.addEntry(lunch(DateTime.utc(2026, 9, 3)));
+      container
+          .read(ledgerProvider)!
+          .commands
+          .addEntry(lunch(DateTime.utc(2026, 9, 3)));
       final state = await settledDetail(container);
 
       expect(state.selectedMonth, DateTime.utc(2027, 9));
@@ -179,7 +182,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
 
-    container.read(ledgerProvider)!.deleteEntry(second.id);
+    container.read(ledgerProvider)!.commands.deleteEntry(second.id);
     final pending = detailState(container);
 
     expect(pending.phase, BudgetDetailPhase.loading);
@@ -210,7 +213,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
 
-    container.read(ledgerProvider)!.deleteEntry(second.id);
+    container.read(ledgerProvider)!.commands.deleteEntry(second.id);
     final failed = await settledDetail(container);
 
     expect(failed.phase, BudgetDetailPhase.failed);
@@ -234,6 +237,7 @@ void main() {
 
     container
         .read(ledgerProvider)!
+        .commands
         .updateCategory(
           TransactionCategory(
             id: foodCategory.id,
@@ -265,7 +269,7 @@ void main() {
       expect(detailState(container).countedEntries, isEmpty);
 
       final added = lunch(DateTime.utc(2026, 10, 2));
-      container.read(ledgerProvider)!.addEntry(added);
+      container.read(ledgerProvider)!.commands.addEntry(added);
       final pending = detailState(container);
 
       expect(pending.phase, BudgetDetailPhase.loading);
@@ -290,7 +294,10 @@ void main() {
   }
 
   void commitWhilePending(ProviderContainer container) {
-    container.read(ledgerProvider)!.addEntry(lunch(DateTime.utc(2026, 10, 3)));
+    container
+        .read(ledgerProvider)!
+        .commands
+        .addEntry(lunch(DateTime.utc(2026, 10, 3)));
   }
 
   test('a pending refresh keeps the projection for the same ledger, year and '
@@ -528,7 +535,10 @@ void main() {
     final missing = keepViewModel(limitContainer(withBudget: false));
 
     expect(viewModel.liveLimit, dec('100'));
-    container.read(ledgerProvider)!.updateBudgetLimit(detailBudgetID, dec('7'));
+    container
+        .read(ledgerProvider)!
+        .commands
+        .updateBudgetLimit(detailBudgetID, dec('7'));
     expect(viewModel.liveLimit, dec('7'));
     expect(missing.liveLimit, isNull);
   });
@@ -589,7 +599,7 @@ void main() {
     keepDetailAlive(container);
     await settledDetail(container);
     hold = true;
-    oldLedger.addEntry(lunch(october));
+    oldLedger.commands.addEntry(lunch(october));
     await pumpEventQueue();
     hold = false;
     final replacement = detailLedger(budgets: [detailBudget()]);
@@ -625,7 +635,7 @@ void main() {
       keepDetailAlive(container);
       await settledDetail(container);
       hold = true;
-      ledger.addEntry(lunch(october));
+      ledger.commands.addEntry(lunch(october));
       await pumpEventQueue();
       container.dispose();
       hold = false;

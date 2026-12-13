@@ -38,7 +38,7 @@ void main() {
   );
 
   EntrySaveUseCase useCaseFor(Ledger ledger) =>
-      EntrySaveUseCase(entries: ledger, plans: ledger);
+      EntrySaveUseCase(entries: ledger.commands, plans: ledger.commands);
 
   group('EntrySaveUseCase', () {
     test('adds a one-off entry', () {

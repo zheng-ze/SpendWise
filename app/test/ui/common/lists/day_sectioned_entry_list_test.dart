@@ -96,7 +96,7 @@ void main() {
             ? [section]
             : <DaySection>[];
         return DaySectionedEntryList.prepared(
-          onDeleteEntry: ledger.deleteEntry,
+          onDeleteEntry: ledger.commands.deleteEntry,
           state: ledger.state,
           sections: sections,
         );

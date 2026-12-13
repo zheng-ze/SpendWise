@@ -19,10 +19,10 @@ const _onPaceChip = 'On pace';
 Ledger _paceLedger({bool unscoped = true}) {
   final ledger = Ledger();
   addPaceHistory(ledger);
-  ledger.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
-  ledger.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
-  ledger.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
-  if (unscoped) ledger.addBudget(null, _unscopedLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
+  if (unscoped) ledger.commands.addBudget(null, _unscopedLimit);
   return ledger;
 }
 

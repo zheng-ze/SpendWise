@@ -34,13 +34,13 @@ class _ManualRunner {
 })
 _setup({DateTime? today}) {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -70,10 +70,10 @@ void main() {
   test('duplicateScopeIDsShareOneMemoIdentity', () async {
     const holderID = 'ab12cd34-ef56-ab78-cd90-ef1234567890';
     final ledger = Ledger();
-    ledger.addAccount(
+    ledger.commands.addAccount(
       Account(id: holderID, name: 'Checking', type: AccountType.checking),
     );
-    ledger.addCategory(
+    ledger.commands.addCategory(
       TransactionCategory(
         id: _foodID,
         name: 'Food',
@@ -112,7 +112,7 @@ void main() {
     );
     expect(identical(duplicate, first), isTrue);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
         amount: Decimal.parse('-13.50'),
@@ -235,7 +235,7 @@ void main() {
     final settled = queries.readPeriod(window: window);
     expect(settled.state, AnalysisQueryState.ready);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
         amount: Decimal.parse('-13.50'),
@@ -288,7 +288,7 @@ void main() {
     expect(settledToday.state, AnalysisQueryState.ready);
     expect(settledPeriod.state, AnalysisQueryState.ready);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
         amount: Decimal.parse('-13.50'),
@@ -362,7 +362,7 @@ void main() {
     await queries.retry();
     expect(queries.readToday().state, AnalysisQueryState.failed);
 
-    ledger.deleteBudget(invalid.id);
+    ledger.commands.deleteBudget(invalid.id);
     for (
       var i = 0;
       i < 50 && cache.itemsSourceRevision != ledger.revision;

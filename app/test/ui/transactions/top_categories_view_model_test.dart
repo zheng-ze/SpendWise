@@ -220,7 +220,7 @@ void main() {
       ) as TopCategoriesReadyBody;
       expect(firstReady.sourceRevision, 0);
 
-      ledger.addEntry(
+      ledger.commands.addEntry(
         _expenseEntry(
           'c0000000-0000-0000-0000-000000000001',
           amount: 5,

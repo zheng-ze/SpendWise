@@ -97,7 +97,7 @@ void main() {
     final ledger = _ledger();
     final fixture = _open(ledger);
     fixture.viewModel.setAmount('75');
-    ledger.deleteBudget(_budgetID);
+    ledger.commands.deleteBudget(_budgetID);
 
     fixture.viewModel.save();
 

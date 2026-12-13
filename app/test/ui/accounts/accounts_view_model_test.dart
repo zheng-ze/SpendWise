@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 
 void main() {
@@ -239,7 +240,7 @@ void main() {
     final ledger = buildLedger();
     final container = buildContainer(ledger);
 
-    ledger.deleteAccount(savings.id);
+    ledger.commands.deleteAccount(savings.id);
 
     final state = container.read(accountsViewModelProvider).requireValue;
     final ids = [
@@ -272,7 +273,7 @@ void main() {
     viewModel.toggleExpanded(checking.id);
     viewModel.requestNewAccount();
 
-    ledger.deletePocket(rentPocket.id);
+    ledger.commands.deletePocket(rentPocket.id);
 
     final state = container.read(accountsViewModelProvider).value;
     expect(state?.expandedAccountId, checking.id);
@@ -280,12 +281,20 @@ void main() {
   });
 }
 
-class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+class _ThrowingDeleteCommands extends LedgerCommands {
+  const _ThrowingDeleteCommands(super.commit);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
       throw StateError('delete failed');
+}
+
+class ThrowingDeleteLedger extends Ledger {
+  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+
+  @override
+  LedgerCommands createCommands(LedgerCommit commit) =>
+      _ThrowingDeleteCommands(commit);
 }
 
 class ListenerTrackingLedger extends Ledger {

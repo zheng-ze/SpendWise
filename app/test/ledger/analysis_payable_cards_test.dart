@@ -14,7 +14,7 @@ final _may15 = DateTime.utc(2027, 5, 15);
 final _owedDate = DateTime.utc(2027, 1, 1);
 
 void _addCategory(Ledger ledger) {
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _incomeCategoryID,
       name: 'Refund',
@@ -25,7 +25,7 @@ void _addCategory(Ledger ledger) {
       symbol: 'tag',
     ),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _categoryID,
       name: 'Food',
@@ -54,7 +54,7 @@ int _entryCounter = 0;
 
 void _charge(Ledger ledger, int accountN, String amount, DateTime date) {
   _entryCounter++;
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: testId(900 + _entryCounter),
       amount: Decimal.parse(amount),
@@ -73,7 +73,9 @@ void _addOwingCard(
   int statementDay = _defaultStatementDay,
   String owed = '-50.00',
 }) {
-  ledger.addAccount(_account(n, name: name, statementDay: statementDay));
+  ledger.commands.addAccount(
+    _account(n, name: name, statementDay: statementDay),
+  );
   _charge(ledger, n, owed, _owedDate);
 }
 
@@ -129,8 +131,8 @@ void main() {
     final ledger = setup.ledger;
     _addOwingCard(ledger, 1);
     _addOwingCard(ledger, 2);
-    ledger.deleteAccount(testId(2));
-    ledger.addAccount(_account(3, statementDay: null));
+    ledger.commands.deleteAccount(testId(2));
+    ledger.commands.addAccount(_account(3, statementDay: null));
     _charge(ledger, 3, '-50.00', _owedDate);
 
     final cards = _cards(setup.queries);
@@ -143,7 +145,7 @@ void main() {
     final ledger = setup.ledger;
     _addOwingCard(ledger, 1);
     _addOwingCard(ledger, 2, owed: '25.00');
-    ledger.addAccount(_account(3));
+    ledger.commands.addAccount(_account(3));
 
     final cards = _cards(setup.queries);
 
@@ -152,7 +154,7 @@ void main() {
 
   test('noEligibleCardGivesEmptyReadyList', () {
     final setup = _setup();
-    setup.ledger.addAccount(_account(1, type: AccountType.checking));
+    setup.ledger.commands.addAccount(_account(1, type: AccountType.checking));
 
     final result = setup.queries.readPayableCards();
 
@@ -163,7 +165,7 @@ void main() {
   test('onlyZeroPayableCardsGiveEmptyList', () {
     final setup = _setup();
     final ledger = setup.ledger;
-    ledger.addAccount(_account(1));
+    ledger.commands.addAccount(_account(1));
     _addOwingCard(ledger, 2, owed: '10.00');
 
     expect(setup.queries.readPayableCards().value, isEmpty);
@@ -223,8 +225,8 @@ void main() {
   test('checkingAndSavingsAccountsAreNeverListed', () {
     final setup = _setup();
     final ledger = setup.ledger;
-    ledger.addAccount(_account(1, type: AccountType.checking));
-    ledger.addAccount(_account(2, type: AccountType.savings));
+    ledger.commands.addAccount(_account(1, type: AccountType.checking));
+    ledger.commands.addAccount(_account(2, type: AccountType.savings));
     _charge(ledger, 1, '-50.00', _owedDate);
     _charge(ledger, 2, '-50.00', _owedDate);
 
@@ -235,7 +237,7 @@ void main() {
     final setup = _setup();
     final ledger = setup.ledger;
     final cutDate = DateTime.utc(2027, 5, 20);
-    ledger.addAccount(_account(1, statementDay: 20));
+    ledger.commands.addAccount(_account(1, statementDay: 20));
     _charge(ledger, 1, '-100.00', cutDate);
     _addOwingCard(ledger, 2, statementDay: 20, owed: '-30.00');
     _charge(ledger, 2, '-100.00', cutDate);
@@ -274,7 +276,7 @@ void main() {
     _addOwingCard(setup.ledger, 1, name: 'Old');
     final before = setup.queries.readPayableCards();
 
-    setup.ledger.updateAccount(_account(1, name: 'New'));
+    setup.ledger.commands.updateAccount(_account(1, name: 'New'));
     final after = setup.queries.readPayableCards();
 
     expect(before.value!.single.accountName, 'Old');

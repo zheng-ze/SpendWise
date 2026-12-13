@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/settings_providers.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
+import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
@@ -23,8 +23,8 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
-import '../../../support/ui_test_timeout.dart';
 import '../../../support/phone_shell.dart';
+import '../../../support/ui_test_timeout.dart';
 
 const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
 const _cameraDenied = 'camera_access_denied';
@@ -508,17 +508,19 @@ void main() {
 
       Future<void> scan() async {
         final expected = gates.length + 1;
-        container
-            .read(receiptEntryCoordinatorProvider(null).notifier)
-            .requestScan(
-              ReceiptScanSource.camera,
-              preCapturedBytes: Uint8List(0),
-              onPrefill: ({name, amount, required date}) {
-                draft['name'] = name;
-                draft['amount'] = amount;
-                draft['date'] = date;
-              },
-            );
+        unawaited(
+          container
+              .read(receiptEntryCoordinatorProvider(null).notifier)
+              .requestScan(
+                ReceiptScanSource.camera,
+                preCapturedBytes: Uint8List(0),
+                onPrefill: ({name, amount, required date}) {
+                  draft['name'] = name;
+                  draft['amount'] = amount;
+                  draft['date'] = date;
+                },
+              ),
+        );
         for (var i = 0; i < 200 && gates.length < expected; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 5));
         }

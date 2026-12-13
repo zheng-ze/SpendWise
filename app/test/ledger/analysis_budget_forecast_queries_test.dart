@@ -11,9 +11,9 @@ Decimal _d(String value) => Decimal.parse(value);
 
 Future<void> _loadFixtureWithBudgets(Ledger ledger, ManualRunner runner) async {
   addPaceHistory(ledger);
-  ledger.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
-  ledger.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
-  ledger.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
+  ledger.commands.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
   await settle(runner, ledger);
 }
 
@@ -64,7 +64,10 @@ void main() {
       final before = setup.queries.readBudgetForecasts().value!;
       final diningBudget = _forecastFor(before, paceDining).budgetID!;
 
-      setup.ledger.updateBudgetLimit(diningBudget, Decimal.fromInt(600));
+      setup.ledger.commands.updateBudgetLimit(
+        diningBudget,
+        Decimal.fromInt(600),
+      );
       await settle(setup.runner, setup.ledger);
       final after = setup.queries.readBudgetForecasts().value!;
 

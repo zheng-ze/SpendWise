@@ -34,10 +34,10 @@ class _ManualRunner {
 })
 _setup({DateTime? today}) {
   final ledger = Ledger();
-  ledger.addAccount(
+  ledger.commands.addAccount(
     Account(id: _accountID, name: 'Checking', type: AccountType.checking),
   );
-  ledger.addCategory(
+  ledger.commands.addCategory(
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -70,7 +70,7 @@ void _addExpense(
   required DateTime date,
   bool includeInAnalysis = true,
 }) {
-  ledger.addEntry(
+  ledger.commands.addEntry(
     Entry(
       id: id,
       amount: Decimal.parse(amount),
@@ -230,7 +230,7 @@ void main() {
     final ledger = setup.ledger;
     final queries = setup.queries;
 
-    ledger.setOpeningBalance(
+    ledger.commands.setOpeningBalance(
       Decimal.parse('100'),
       _accountID,
       date: DateTime.utc(2027, 2, 10),
@@ -381,7 +381,7 @@ void main() {
     );
     expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 1, 1));
 
-    ledger.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+    ledger.commands.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
     expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 4, 1));
     expect(queries.readFirstRecordMonth().sourceRevision, ledger.revision);
@@ -556,7 +556,7 @@ void main() {
     expect(week.value?.state, PeriodCompleteness.complete);
     expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 1, 1));
 
-    ledger.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+    ledger.commands.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
     final freshMonth = queries.readMonthCompleteness(
       month: DateTime.utc(2027, 1, 15),

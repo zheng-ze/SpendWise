@@ -64,13 +64,13 @@ void main() {
     final ledger = Ledger(bus: bus);
 
     final a = testAccount();
-    ledger.addAccount(a);
+    ledger.commands.addAccount(a);
     final entry = Entry(
       amount: Decimal.fromInt(-25),
       name: 'coffee',
       sourceID: a.id,
     );
-    ledger.addEntry(entry);
+    ledger.commands.addEntry(entry);
     await processor.flush();
 
     final loaded = await store.load();
@@ -86,7 +86,7 @@ void main() {
     final ledger = Ledger(bus: bus);
 
     expect(
-      () => ledger.addEntry(
+      () => ledger.commands.addEntry(
         testEntry(sourceID: '4f2c1b90-3e5d-4a18-9c7b-6d0e2a1f8b43'),
       ),
       throwsA(isA<UnknownHolder>()),

@@ -217,6 +217,7 @@ void main() {
 
     container
         .read(ledgerProvider)!
+        .commands
         .addEntry(
           Entry(
             id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',

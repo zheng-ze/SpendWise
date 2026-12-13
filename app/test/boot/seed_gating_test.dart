@@ -50,8 +50,8 @@ void main() {
     await first.start();
 
     final ready = first.phase as Ready;
-    ready.ledger.deleteAccount(account.id);
-    ready.ledger.purgeAccount(account.id);
+    ready.ledger.commands.deleteAccount(account.id);
+    ready.ledger.commands.purgeAccount(account.id);
     await ready.persistence.flush();
     expect(store.state.moneySources, isEmpty);
 

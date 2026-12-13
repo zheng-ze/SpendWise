@@ -96,7 +96,7 @@ void main() {
 
     expect(session.ledger, same(ready.ledger));
 
-    ready.ledger.addAccount(testAccount());
+    ready.ledger.commands.addAccount(testAccount());
 
     expect(cache.revision, 1);
   });
@@ -172,7 +172,7 @@ void main() {
 
     final after = await _openTrends(container);
     expect(after.value.headline.amount, '-S\$10.00');
-    secondReady.ledger.addEntry(
+    secondReady.ledger.commands.addEntry(
       Entry(
         amount: Decimal.fromInt(-5),
         name: 'coffee',

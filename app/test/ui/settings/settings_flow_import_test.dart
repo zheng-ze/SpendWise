@@ -44,7 +44,7 @@ class _Harness {
   factory _Harness() {
     final picker = _CountingPicker();
     final ledger = Ledger();
-    ledger.addAccount(testAccount(name: 'Pre-import'));
+    ledger.commands.addAccount(testAccount(name: 'Pre-import'));
     final importer = MoneyManagerImporter(
       ledger: ledger,
       flush: () async {},

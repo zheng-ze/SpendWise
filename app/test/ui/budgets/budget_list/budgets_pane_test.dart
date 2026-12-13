@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
@@ -23,10 +22,10 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 
 import '../../../support/ledger_fixtures.dart';
 import '../../../support/number_pad_support.dart';
-import '../../../support/shell_sheet_harness.dart';
-import '../budget_shell_test_support.dart';
-import '../../../support/ui_test_timeout.dart';
 import '../../../support/phone_shell.dart';
+import '../../../support/shell_sheet_harness.dart';
+import '../../../support/ui_test_timeout.dart';
+import '../budget_shell_test_support.dart';
 
 const _groceriesName = 'Groceries';
 const _saveLabel = 'Save';
@@ -339,6 +338,7 @@ void main() {
 
       container
           .read(ledgerProvider)!
+          .commands
           .addEntry(
             Entry(
               amount: Decimal.parse('-12'),
@@ -655,7 +655,7 @@ void main() {
     );
     await _openLimitEditorFromPane(tester);
     container.read(budgetDetailViewModelProvider('b2').notifier).requestEdit();
-    ledger.addEntry(_entry(0));
+    ledger.commands.addEntry(_entry(0));
     await tester.pumpAndSettle();
     expect(_limitEditor, findsOneWidget);
     expect(find.byType(AppSheet), findsOneWidget);

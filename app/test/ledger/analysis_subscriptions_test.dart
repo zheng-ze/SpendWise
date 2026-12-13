@@ -21,10 +21,10 @@ RecurringPlan _subscription(int n, String amount) => RecurringPlan(
 
 ({AnalysisQueries queries, Ledger ledger}) _setup() {
   final setup = setupAnalysis(today: _may15);
-  setup.ledger.addAccount(
+  setup.ledger.commands.addAccount(
     Account(id: testId(1), name: 'Cash', type: AccountType.cash),
   );
-  setup.ledger.addPlan(_subscription(1, '-9.99'));
+  setup.ledger.commands.addPlan(_subscription(1, '-9.99'));
   return (queries: setup.queries, ledger: setup.ledger);
 }
 
@@ -52,7 +52,7 @@ void main() {
     final setup = _setup();
     final before = setup.queries.readSubscriptions();
 
-    setup.ledger.addPlan(_subscription(2, '-5.00'));
+    setup.ledger.commands.addPlan(_subscription(2, '-5.00'));
     final after = setup.queries.readSubscriptions();
 
     expect(identical(after, before), isFalse);

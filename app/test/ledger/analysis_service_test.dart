@@ -456,8 +456,8 @@ void main() {
         .toList();
     final before = ids();
 
-    setup.ledger.archiveEntry('c0000000-0000-0000-0000-000000000001');
-    setup.ledger.restoreEntry('c0000000-0000-0000-0000-000000000001');
+    setup.ledger.commands.archiveEntry('c0000000-0000-0000-0000-000000000001');
+    setup.ledger.commands.restoreEntry('c0000000-0000-0000-0000-000000000001');
 
     expect(ids(), before);
   });
@@ -1249,10 +1249,10 @@ void main() {
 
   test('ledgerOnlyReadsComputeWhileMixedReadsStayPending', () async {
     final ledger = Ledger();
-    ledger.addAccount(
+    ledger.commands.addAccount(
       Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
     );
-    ledger.addCategory(
+    ledger.commands.addCategory(
       TransactionCategory(
         id: _foodID,
         name: 'Food',
@@ -1281,7 +1281,7 @@ void main() {
     final settled = queries.readPeriod(window: _april());
     expect(settled.state, AnalysisQueryState.ready);
 
-    ledger.addEntry(
+    ledger.commands.addEntry(
       Entry(
         id: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
         amount: Decimal.parse('-13.50'),
@@ -1516,7 +1516,7 @@ void main() {
     final planned = day.plans.singleWhere((item) => item.planID == planID);
     expect(planned.projected.entry, projected);
 
-    setup.ledger.resolvePlans(DateTime.utc(2027, 4, 10));
+    setup.ledger.commands.resolvePlans(DateTime.utc(2027, 4, 10));
     final materialized = state.entries[OccurrenceID.make(planID, occurrence)]!;
     expect(materialized.sourceID, projected.sourceID);
     expect(materialized.destinationID, projected.destinationID);

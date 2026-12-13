@@ -489,7 +489,7 @@ void main() {
     );
 
     final remote = ledger.state.plans[plan.id]!;
-    ledger.updatePlan(
+    ledger.commands.updatePlan(
       RecurringPlan(
         id: remote.id,
         template: EntryTemplate(
@@ -809,7 +809,7 @@ void main() {
           DateTime.utc(2026, 3, 15),
         );
         final viewModel = await openForm(container, plan.id);
-        ledger.deleteCategory(groceries.id);
+        ledger.commands.deleteCategory(groceries.id);
 
         await viewModel.save();
 

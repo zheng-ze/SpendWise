@@ -17,9 +17,9 @@ void seed(Ledger ledger) {
     name: 'Bank',
     type: AccountType.checking,
   );
-  ledger.addAccount(account);
-  ledger.addCategory(category(mainID));
-  ledger.addCategory(category(childID, parent: mainID));
+  ledger.commands.addAccount(account);
+  ledger.commands.addCategory(category(mainID));
+  ledger.commands.addCategory(category(childID, parent: mainID));
 }
 
 void addExpense(
@@ -36,7 +36,7 @@ void addExpense(
     categoryID: bucket,
     date: date ?? today,
   );
-  ledger.addEntry(entry);
+  ledger.commands.addEntry(entry);
 }
 
 AnalysisQueryResult<CategoryDetailPeriod> readPeriod(

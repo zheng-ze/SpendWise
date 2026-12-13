@@ -29,7 +29,7 @@ void main() {
           slivers: [
             FlatEntrySliver(
               rows: [row],
-              onDeleteEntry: ledger.deleteEntry,
+              onDeleteEntry: ledger.commands.deleteEntry,
               state: state,
             ),
           ],

@@ -60,7 +60,7 @@ void main() {
     expect(app.phase, isA<Ready>());
     expect((app.phase as Ready).ledger, isNot(same(stale.ledger)));
     expect(
-      () => stale.ledger.addAccount(
+      () => stale.ledger.commands.addAccount(
         Account(name: 'after dispose', type: AccountType.savings),
       ),
       throwsFlutterError,
@@ -98,7 +98,7 @@ void main() {
       await app.retry();
       expect(app.phase, isA<Ready>());
 
-      (app.phase as Ready).ledger.addAccount(
+      (app.phase as Ready).ledger.commands.addAccount(
         Account(name: 'after retry', type: AccountType.savings),
       );
       await store.flushNow();
@@ -135,7 +135,7 @@ void main() {
       expect(app.phase, isA<Ready>());
 
       expect(
-        () => orphaned.ledger.addAccount(
+        () => orphaned.ledger.commands.addAccount(
           Account(name: 'through the orphan', type: AccountType.savings),
         ),
         throwsFlutterError,
