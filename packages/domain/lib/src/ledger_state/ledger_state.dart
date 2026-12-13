@@ -56,6 +56,16 @@ class LedgerView {
     this._budgets,
   );
 
+  LedgerView.of(LedgerView source)
+    : this._(
+        source._moneySources,
+        source._entries,
+        source._binnedEntries,
+        source._categories,
+        source._plans,
+        source._budgets,
+      );
+
   final Map<String, MoneySource> _moneySources;
 
   final Map<String, Entry> _entries;

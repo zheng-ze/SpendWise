@@ -13,6 +13,7 @@ import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/ledger_command_facade.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/persistence/database/database_connection.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart';
@@ -117,23 +118,33 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
 
 // MARK: - Commands
 
-Ledger _readyLedger(Ref ref) {
+final _ledgerCommandsProvider = Provider<LedgerCommandFacade>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
     throw StateError('Ledger commands require a ready ledger.');
   }
-  return ledger;
-}
+  return LedgerCommandFacade(ledger);
+});
 
-final entryCommandsProvider = Provider<EntryCommands>(_readyLedger);
+final entryCommandsProvider = Provider<EntryCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
-final accountCommandsProvider = Provider<AccountCommands>(_readyLedger);
+final accountCommandsProvider = Provider<AccountCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
-final categoryCommandsProvider = Provider<CategoryCommands>(_readyLedger);
+final categoryCommandsProvider = Provider<CategoryCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
-final planCommandsProvider = Provider<PlanCommands>(_readyLedger);
+final planCommandsProvider = Provider<PlanCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
-final budgetCommandsProvider = Provider<BudgetCommands>(_readyLedger);
+final budgetCommandsProvider = Provider<BudgetCommands>(
+  (ref) => ref.watch(_ledgerCommandsProvider),
+);
 
 // MARK: - Clock
 

@@ -18,7 +18,7 @@ class Ledger extends ChangeNotifier
 
   final EventBus bus;
 
-  LedgerView get state => _state;
+  late final LedgerView state = LedgerView.of(_state);
 
   int _revision = 0;
 
@@ -159,6 +159,21 @@ class Ledger extends ChangeNotifier
   @override
   List<LedgerChange> deletePlan(String rawID) =>
       _mutate((state) => state.deletePlan(rawID));
+
+  @override
+  List<LedgerChange> addPlanAndResolve(RecurringPlan plan, DateTime now) =>
+      _mutate(
+        (state) => [...state.addPlan(plan), ...state.resolvePlans(now).changes],
+      );
+
+  @override
+  List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now) =>
+      _mutate(
+        (state) => [
+          ...state.updatePlan(plan),
+          ...state.resolvePlans(now).changes,
+        ],
+      );
 
   @override
   void resolvePlans(DateTime now) {

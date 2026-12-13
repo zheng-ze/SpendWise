@@ -1,5 +1,6 @@
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:domain/domain.dart' show startOfDayUtc;
 import 'package:ocr/ocr.dart';
 
 // MARK: - Constants
@@ -28,7 +29,7 @@ DateTime extractDate(
     if (parsed != null) return parsed;
   }
 
-  return DateTime.utc(now.year, now.month, now.day);
+  return startOfDayUtc(now);
 }
 
 // MARK: - Resolution

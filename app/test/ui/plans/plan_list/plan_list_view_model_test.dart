@@ -47,14 +47,15 @@ void main() {
     endDate: DateTime.utc(2026, 1, 10),
   );
 
-  Ledger buildLedger(List<RecurringPlan> plans) {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {source.id: MoneySource.account(source)},
-        plans: {for (final p in plans) p.id: p},
-      ),
+  LedgerState buildState(List<RecurringPlan> plans) {
+    return LedgerState(
+      moneySources: {source.id: MoneySource.account(source)},
+      plans: {for (final p in plans) p.id: p},
     );
   }
+
+  Ledger buildLedger(List<RecurringPlan> plans) =>
+      Ledger(state: buildState(plans));
 
   ProviderContainer buildContainer(Ledger ledger, {DateTime Function()? now}) {
     final container = ProviderContainer(
@@ -299,7 +300,7 @@ void main() {
         frequency: RecurrenceFrequency.monthly,
         anchor: DateTime.utc(2026, 2, 1),
       );
-      final ledger = ListenerTrackingLedger(buildLedger([one]).state);
+      final ledger = ListenerTrackingLedger(buildState([one]));
       final container = ProviderContainer(
         overrides: [ledgerProvider.overrideWithValue(ledger)],
       );
@@ -595,7 +596,7 @@ void main() {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerView state) : super(state: state as LedgerState);
+  ListenerTrackingLedger(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

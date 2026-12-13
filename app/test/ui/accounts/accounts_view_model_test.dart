@@ -23,17 +23,17 @@ void main() {
     type: AccountType.savings,
   );
 
-  Ledger buildLedger() {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {
-          checking.id: MoneySource.account(checking),
-          rentPocket.id: MoneySource.pocket(rentPocket),
-          savings.id: MoneySource.account(savings),
-        },
-      ),
+  LedgerState buildState() {
+    return LedgerState(
+      moneySources: {
+        checking.id: MoneySource.account(checking),
+        rentPocket.id: MoneySource.pocket(rentPocket),
+        savings.id: MoneySource.account(savings),
+      },
     );
   }
+
+  Ledger buildLedger() => Ledger(state: buildState());
 
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
@@ -111,7 +111,7 @@ void main() {
   });
 
   test('a failing deleteAccount leaves the account expanded', () async {
-    final container = buildContainer(ThrowingDeleteLedger(buildLedger().state));
+    final container = buildContainer(ThrowingDeleteLedger(buildState()));
     final viewModel = container.read(accountsViewModelProvider.notifier);
     viewModel.toggleExpanded(checking.id);
 
@@ -251,7 +251,7 @@ void main() {
   });
 
   test('an unmounted view model stops listening to the ledger', () async {
-    final ledger = ListenerTrackingLedger(buildLedger().state);
+    final ledger = ListenerTrackingLedger(buildState());
     final container = ProviderContainer(
       overrides: [ledgerProvider.overrideWithValue(ledger)],
     );
@@ -281,7 +281,7 @@ void main() {
 }
 
 class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerView state) : super(state: state as LedgerState);
+  ThrowingDeleteLedger(LedgerState state) : super(state: state);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
@@ -289,7 +289,7 @@ class ThrowingDeleteLedger extends Ledger {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerView state) : super(state: state as LedgerState);
+  ListenerTrackingLedger(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

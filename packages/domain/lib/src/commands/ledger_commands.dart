@@ -67,6 +67,10 @@ abstract interface class PlanCommands {
 
   List<LedgerChange> deletePlan(String rawID);
 
+  List<LedgerChange> addPlanAndResolve(RecurringPlan plan, DateTime now);
+
+  List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now);
+
   void resolvePlans(DateTime now);
 }
 

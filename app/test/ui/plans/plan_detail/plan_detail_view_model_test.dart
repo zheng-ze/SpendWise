@@ -56,20 +56,20 @@ void main() {
     );
   }
 
-  Ledger buildLedger(RecurringPlan? plan) {
-    return Ledger(
-      state: LedgerState(
-        moneySources: {
-          wallet.id: MoneySource.account(wallet),
-          savings.id: MoneySource.account(savings),
-        },
-        categories: {food.id: food},
-        plans: {
-          for (final p in [?plan]) p.id: p,
-        },
-      ),
+  LedgerState buildState(RecurringPlan? plan) {
+    return LedgerState(
+      moneySources: {
+        wallet.id: MoneySource.account(wallet),
+        savings.id: MoneySource.account(savings),
+      },
+      categories: {food.id: food},
+      plans: {
+        for (final p in [?plan]) p.id: p,
+      },
     );
   }
+
+  Ledger buildLedger(RecurringPlan? plan) => Ledger(state: buildState(plan));
 
   ProviderContainer buildContainer(Ledger ledger, {DateTime? now}) {
     final container = ProviderContainer(
@@ -299,7 +299,7 @@ void main() {
     });
 
     test('an unmounted view model stops listening to the ledger', () async {
-      final ledger = ListenerTrackingLedger(buildLedger(buildPlan()).state);
+      final ledger = ListenerTrackingLedger(buildState(buildPlan()));
       final container = buildContainer(ledger);
       final provider = planDetailViewModelProvider('any');
       final mounted = container.listen(provider, (_, _) {});
@@ -314,7 +314,7 @@ void main() {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerView state) : super(state: state as LedgerState);
+  ListenerTrackingLedger(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

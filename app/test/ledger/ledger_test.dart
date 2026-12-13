@@ -7,10 +7,12 @@ import '../support/ledger_fixtures.dart';
 SubPocket _pocket({String name = 'pocket'}) => SubPocket(name: name);
 
 RecurringPlan _plan({
+  String? id,
   required EntryTemplate template,
   required DateTime anchor,
   required DateTime lastResolvedDate,
 }) => RecurringPlan(
+  id: id,
   template: template,
   frequency: RecurrenceFrequency.monthly,
   anchor: anchor,
@@ -284,6 +286,96 @@ void main() {
     final entries = ledger.state.entries.values.toList();
     expect(entries.map((e) => e.name), ['healthy']);
     expect(batches.single, contains(UpsertEntry(entries.single)));
+  });
+
+  test('stateIsAStableViewThatCannotBeDowncastToMutableState', () {
+    final ledger = Ledger();
+    final view = ledger.state;
+
+    ledger.addAccount(testAccount());
+
+    expect(view, isNot(isA<LedgerState>()));
+    expect(ledger.state, same(view));
+    expect(view.moneySources, hasLength(1));
+  });
+
+  test('addPlanAndResolveCommitsPlanAndEntriesInOneBatch', () {
+    final ledger = Ledger();
+    final account = testAccount();
+    ledger.addAccount(account);
+    final anchor = DateTime.utc(2026, 1, 10);
+    final plan = _plan(
+      template: EntryTemplate(
+        amount: Decimal.fromInt(-100),
+        name: 'rent',
+        sourceID: account.id,
+      ),
+      anchor: anchor,
+      lastResolvedDate: anchor,
+    );
+    final batches = _batchesOf(ledger);
+    final revision = ledger.revision;
+
+    ledger.addPlanAndResolve(plan, DateTime.utc(2026, 2, 15));
+
+    expect(ledger.state.plans, contains(plan.id));
+    expect(ledger.state.entries.values.map((e) => e.name), ['rent']);
+    expect(batches, hasLength(1));
+    expect(ledger.revision, revision + 1);
+  });
+
+  test('rejectedAddPlanAndResolveStoresNothing', () {
+    final ledger = Ledger();
+    final anchor = DateTime.utc(2026, 1, 10);
+    final plan = _plan(
+      template: EntryTemplate(
+        amount: Decimal.fromInt(-100),
+        name: 'rent',
+        sourceID: 'a0000000-0000-0000-0000-0000000000ff',
+      ),
+      anchor: anchor,
+      lastResolvedDate: anchor,
+    );
+
+    expect(
+      () => ledger.addPlanAndResolve(plan, DateTime.utc(2026, 2, 15)),
+      throwsA(isA<LedgerError>()),
+    );
+
+    expect(ledger.state.plans, isEmpty);
+    expect(ledger.revision, 0);
+  });
+
+  test('updatePlanAndResolveCommitsPlanAndEntriesInOneBatch', () {
+    final ledger = Ledger();
+    final account = testAccount();
+    ledger.addAccount(account);
+    final anchor = DateTime.utc(2026, 1, 10);
+    final template = EntryTemplate(
+      amount: Decimal.fromInt(-100),
+      name: 'rent',
+      sourceID: account.id,
+    );
+    final plan = _plan(
+      template: template,
+      anchor: anchor,
+      lastResolvedDate: anchor,
+    );
+    ledger.addPlan(plan);
+    final batches = _batchesOf(ledger);
+
+    ledger.updatePlanAndResolve(
+      _plan(
+        id: plan.id,
+        template: template,
+        anchor: anchor,
+        lastResolvedDate: anchor,
+      ),
+      DateTime.utc(2026, 2, 15),
+    );
+
+    expect(ledger.state.entries.values.map((e) => e.name), ['rent']);
+    expect(batches, hasLength(1));
   });
 
   test('entryLifecycleMutatorsPublishAndNotify', () {

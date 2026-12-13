@@ -274,8 +274,9 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     );
 
     try {
-      ref.read(planCommandsProvider).updatePlan(plan);
-      ref.read(planCommandsProvider).resolvePlans(ref.read(todayProvider));
+      ref
+          .read(planCommandsProvider)
+          .updatePlanAndResolve(plan, ref.read(todayProvider));
       updateState(
         (s) => s.copyWith(error: () => null, step: PlanFormSaved.new),
       );

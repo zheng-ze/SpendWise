@@ -29,7 +29,6 @@ class EntrySaveUseCase {
       anchor: anchor,
       endDate: endDate,
     );
-    plans.addPlan(plan);
-    plans.resolvePlans(today);
+    plans.addPlanAndResolve(plan, today);
   }
 }
