@@ -11,6 +11,7 @@ void main() {
   final entryOneID = uuid(11);
   final entryTwoID = uuid(12);
   final entryThreeID = uuid(13);
+  final excludedCategoryID = uuid(5);
   final missingCategoryID = uuid(99);
 
   final earlier = DateTime.utc(2026, 3, 2);
@@ -24,6 +25,11 @@ void main() {
     state.addCategory(category(incomeCategoryID, kind: CategoryKind.income));
     return state;
   }
+
+  LedgerState replayed(Entry stored) => LedgerState(
+    moneySources: {accountID: MoneySource.account(account(accountID))},
+    entries: {stored.id: stored},
+  );
 
   Entry uncategorizedExpense(String id, {DateTime? date, String name = 'e'}) =>
       entry(
@@ -81,15 +87,12 @@ void main() {
     });
 
     test('reports an entry whose category no longer exists', () {
-      final state = LedgerState(
-        moneySources: {accountID: MoneySource.account(account(accountID))},
-        entries: {
-          entryOneID: entry(
-            id: entryOneID,
-            categoryID: missingCategoryID,
-            sourceID: accountID,
-          ),
-        },
+      final state = replayed(
+        entry(
+          id: entryOneID,
+          categoryID: missingCategoryID,
+          sourceID: accountID,
+        ),
       );
 
       expect(state.attentionItems(), hasLength(1));
@@ -157,17 +160,14 @@ void main() {
     });
 
     test('ignores a system entry even when it counts in analysis', () {
-      final state = LedgerState(
-        moneySources: {accountID: MoneySource.account(account(accountID))},
-        entries: {
-          entryOneID: Entry(
-            id: entryOneID,
-            amount: Decimal.fromInt(5),
-            name: 'Adjustment',
-            sourceID: accountID,
-            systemKind: SystemEntryKind.balanceAdjustment,
-          ),
-        },
+      final state = replayed(
+        Entry(
+          id: entryOneID,
+          amount: Decimal.fromInt(5),
+          name: 'Adjustment',
+          sourceID: accountID,
+          systemKind: SystemEntryKind.balanceAdjustment,
+        ),
       );
 
       expect(state.attentionItems(), isEmpty);
@@ -184,9 +184,13 @@ void main() {
 
     test('ignores an entry whose category is excluded from analysis', () {
       final state = seeded();
-      state.addCategory(category(uuid(5), includeInAnalysis: false));
+      state.addCategory(category(excludedCategoryID, includeInAnalysis: false));
       state.addEntry(
-        entry(id: entryOneID, categoryID: uuid(5), sourceID: accountID),
+        entry(
+          id: entryOneID,
+          categoryID: excludedCategoryID,
+          sourceID: accountID,
+        ),
       );
 
       expect(state.attentionItems(), isEmpty);
