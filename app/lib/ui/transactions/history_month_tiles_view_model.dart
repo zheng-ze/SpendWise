@@ -6,11 +6,11 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
+import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 const _maximumBiggestRows = 3;
-const _captionSeparator = ' / ';
 
 const _hiddenState = HistoryMonthTilesViewState(
   body: HistoryMonthTilesHidden(),
@@ -124,14 +124,12 @@ List<BiggestEntryRow> biggestEntryRows(
 BiggestEntryRow _biggestEntryRow(BiggestEntry biggest, LedgerState ledger) {
   final entry = biggest.record.entry;
   final row = transactionRow(entry, ledger);
-  final hasName = entry.name.isNotEmpty;
+  final labels = entryRowLabels(entry, row);
   return BiggestEntryRow(
     entryId: entry.id,
     date: entry.date,
-    title: hasName ? entry.name : row.title,
-    caption: hasName
-        ? '${row.title}$_captionSeparator${row.accountLine}'
-        : row.accountLine,
+    title: labels.title,
+    caption: labels.caption,
     amount: biggest.amount,
   );
 }

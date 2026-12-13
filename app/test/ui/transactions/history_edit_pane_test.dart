@@ -48,6 +48,7 @@ void main() {
     (tester) async {
       final history = await _pumpOpenHistory(tester);
 
+      await revealHistoryRow(tester, history, history.first);
       await tester.tap(history.row);
       await tester.pump();
       expect(tester.takeException(), isNull);
