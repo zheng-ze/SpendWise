@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 

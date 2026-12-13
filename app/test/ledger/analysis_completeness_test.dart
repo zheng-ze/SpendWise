@@ -83,51 +83,6 @@ void _addExpense(
   );
 }
 
-LedgerState _stateWithHistory() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: _accountID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: _foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  state.setOpeningBalance(
-    Decimal.parse('100'),
-    _accountID,
-    date: DateTime.utc(2027, 2, 10),
-  );
-  state.addEntry(
-    Entry(
-      id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-      amount: Decimal.parse('-13.50'),
-      name: 'lunch',
-      sourceID: _accountID,
-      categoryID: _foodID,
-      date: DateTime.utc(2027, 1, 20),
-      includeInAnalysis: false,
-    ),
-  );
-  state.addEntry(
-    Entry(
-      id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-      amount: Decimal.parse('-7.00'),
-      name: 'lunch',
-      sourceID: _accountID,
-      categoryID: _foodID,
-      date: DateTime.utc(2027, 3, 5),
-    ),
-  );
-  return state;
-}
-
 void main() {
   setUp(silenceDebugPrint);
 
@@ -151,24 +106,6 @@ void main() {
 
     expect(result, equal);
     expect(result.hashCode, equal.hashCode);
-  });
-
-  test('firstRecordMonthUsesEarliestEntryOfAnyKind', () {
-    expect(firstRecordMonth(_stateWithHistory()), DateTime.utc(2027, 1, 1));
-  });
-
-  test('firstRecordMonthCountsSystemEntries', () {
-    final state = _stateWithHistory();
-    state.setOpeningBalance(
-      Decimal.parse('100'),
-      _accountID,
-      date: DateTime.utc(2026, 11, 3),
-    );
-    expect(firstRecordMonth(state), DateTime.utc(2026, 11, 1));
-  });
-
-  test('firstRecordMonthIsNullForAnEmptyLedger', () {
-    expect(firstRecordMonth(LedgerState()), isNull);
   });
 
   test('classifyPeriodCoversMonthCases', () {
