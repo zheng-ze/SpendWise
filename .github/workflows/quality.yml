@@ -211,7 +211,7 @@ jobs:
             --base "$base"
 
   app-tests:
-    name: App tests (shard ${{ matrix.shard }})
+    name: App tests (${{ matrix.kind }} ${{ matrix.index }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -220,7 +220,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { kind: widget, index: 0, total: 2 }
+          - { kind: widget, index: 1, total: 2 }
+          - { kind: logic, index: 0, total: 2 }
+          - { kind: logic, index: 1, total: 2 }
 
     steps:
       - name: Checkout
@@ -240,12 +244,12 @@ jobs:
 
       - name: Run tests
         working-directory: app
-        run: flutter test --coverage --total-shards=4 --shard-index=$(( ${{ matrix.shard }} - 1 ))
+        run: tool/test_shard.sh ${{ matrix.kind }} ${{ matrix.index }} ${{ matrix.total }}
 
       - name: Upload shard coverage
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: app-lcov-${{ matrix.shard }}
+          name: app-lcov-${{ matrix.kind }}-${{ matrix.index }}
           path: app/coverage/lcov.info
           if-no-files-found: error
           retention-days: 1
