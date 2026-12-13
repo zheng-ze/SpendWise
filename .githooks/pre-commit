@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Runs this repo's lint checks (format + static analysis) across every
-# package before allowing a commit, mirroring .github/workflows/quality.yml's
-# format and analyze jobs. Activate once per clone with:
+# Runs format checks across every package and the strict analysis on staged files before allowing a
+# commit, mirroring .github/workflows/quality.yml's format and analyze jobs. Activate once per clone with:
 #   git config core.hooksPath .githooks
 set -euo pipefail
 
@@ -18,16 +17,17 @@ if [[ -n "$forbidden_images" ]]; then
   exit 1
 fi
 
-check() {
-  local name="$1" directory="$2" analyze_cmd="$3"
+format() {
+  local name="$1" directory="$2"
   echo "pre-commit: $name formatting"
   (cd "$directory" && dart format --output=none --set-exit-if-changed .)
-  echo "pre-commit: $name analyze"
-  (cd "$directory" && $analyze_cmd)
 }
 
-check domain packages/domain "dart analyze"
-check ocr packages/ocr "flutter analyze"
-check app app "flutter analyze"
+format domain packages/domain
+format ocr packages/ocr
+format app app
+
+echo "pre-commit: analyze (strict rules apply to staged files)"
+tool/analyze_changed.sh --staged
 
 echo "pre-commit: lint checks passed"

@@ -70,6 +70,9 @@ non-obvious constraint, invariant, or workaround reason. Full rule:
 
 ## Checks
 
-Run `cd packages/domain && dart format . && dart analyze && dart test`, then run
-`cd app && flutter analyze`. The analyzer must report zero issues. For coverage, run
+Run `cd packages/domain && dart format . && dart test`, then `cd app && flutter test`, then
+`tool/analyze_changed.sh --staged` (or `--base origin/main`). Strict lint rules and source conventions
+apply to every file you edit, including violations that were already there; fix them in the same
+change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
+For coverage, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.
