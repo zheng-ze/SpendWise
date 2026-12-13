@@ -57,8 +57,8 @@ void main() {
     return rows.where((row) => row.id == id).firstOrNull;
   }
 
-  Decimal? outstandingOf(AccountRow? row) =>
-      (row?.amount as CardAmounts?)?.outstanding;
+  Decimal? cycleAmountOf(AccountRow? row) =>
+      (row?.amount as CardAmounts?)?.cycleAmount;
 
   test('groups active accounts into sections and computes net worth', () {
     final container = buildContainer(buildLedger());
@@ -82,7 +82,7 @@ void main() {
     expect(viewState.netWorth, Accounting.netWorth(ledger.state));
   });
 
-  test('advancing today refreshes the statement-cut outstanding', () {
+  test('advancing today refreshes the card statement cycle', () {
     var now = DateTime.utc(2026, 5, 9);
     final container = ProviderContainer(
       overrides: [
@@ -104,7 +104,7 @@ void main() {
       container.read(accountsViewModelProvider).requireValue,
       card.id,
     );
-    expect(outstandingOf(before), Decimal.parse('40'));
-    expect(outstandingOf(after), Decimal.zero);
+    expect(cycleAmountOf(before), Decimal.parse('40'));
+    expect(cycleAmountOf(after), Decimal.zero);
   });
 }

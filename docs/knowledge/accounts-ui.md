@@ -178,8 +178,8 @@ only when it shows. (`net_worth_trend_view_model.dart`, `net_worth_trend_mapping
 synchronous, so the screen has no loading state, and a failed build ends in `AsyncError` and shows an
 error state. It derives sections and net-worth as pure functions of `LedgerState`, listens to the
 ledger itself (the listener is removed in `onDispose`) and recomputes on each change, carrying the
-expanded account and any pending step across recomputations through its previous `state.value`. Card math
-(payable, outstanding, statement cut) is pure with an injected `now`, so it is testable without the
+expanded account and any pending step across recomputations through its previous `state.value`. Card
+figures come from the domain `cardStatement` with an injected `now`, so they are testable without the
 system clock. Delete = archive to the recycle bin; the dialog shows the referencing-entry count.
 
 `accountsInMoneyListOrder(LedgerState)` is the single source of the Money list order: accounts grouped
@@ -190,14 +190,13 @@ does the Overview Account balances mapping (`overview-ui.md`), so the card rows 
 sections never disagree. The Overview card calls the function directly and does not read
 `AccountsNotifier`, which is scoped to the Accounts view.
 
-`accountSections` still calls the app-side `statementCut`, `payable`, and `outstanding` functions
-in `app/lib/ui/accounts/helpers/card_math.dart` through `_row` in
-`app/lib/ui/accounts/account_sections.dart`. UI payable uses the full account total; UI outstanding
-includes direct-card negative non-transfer entries from the cut through `now`, inclusively.
-The separate domain `cardStatement` query bounds payable strictly before `nextCut` and observes
-cycle charges through the named day. Its contracts live in
+`accountSections` (`app/lib/ui/accounts/account_sections.dart`) builds each card row's `CardAmounts`
+from the domain `cardStatement` through `_cardAmounts`: `payable`, `cycleAmount` and `nextCut`. A card
+for which `cardStatement` returns null (no statement day, or not active) falls back to
+`max(0, -accountTotal)` payable with null `cycleAmount` and `nextCut`, and the row shows no cycle
+caption. The statement contracts live in
 [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md#card-statements)
-(`packages/domain/lib/src/analysis/card_statement.dart`).
+(`packages/domain/lib/src/analysis/card_statement.dart`). The legacy app-side `card_math.dart` is gone.
 
 ## Navigation
 
@@ -235,15 +234,17 @@ Money, Budgets and Accounts Flow State mounted while a budget detail shifts unde
   configured from `netWorth` with income/expense amount styling; and a grouped list. The shared card
   measures the metrics and uses History's responsive composition in constrained panes.
   Sections group active accounts by `AccountType` in the fixed enum
-  order Cash, Checking, Savings, Cards, Prepaid, Investment, Insurance, Other, skipping empty types.
-  Non-card rows show `accountTotal`; card rows show payable (`max(0, −accountTotal)`) and outstanding
-  (negated negative non-transfer entries since the statement cut). Expanding one account shows an
+  order Cash, Checking, Savings, Cards, Prepaid, Investment, Insurance, Other, Loan, Overdraft, skipping
+  empty types. Loan and Overdraft sections are ordinary sections with a signed subtotal header and the
+  same pockets, expand and swipe edit/delete as other types.
+  Non-card rows show `accountTotal`; card rows show `cardStatement` payable with the caption "Cycle
+  \<amount\> / Closes \<day month\>" (`cycleAmount` and `nextCut`). The card section header shows the
+  sum of payable and the sum of cycle amounts. Expanding one account shows an
   "Excluding subpockets" row and one row per pocket. Swipe start-to-end edits the account or pocket;
   swipe end-to-start opens a "Delete \<name\>?" dialog with body "N transactions keep this name".
-- **Card math** - payable is what you owe overall; outstanding is spend since the last statement,
-  excluding transfers (repayments reduce payable via the balance, not outstanding). Statement cut
-  anchors to the current month if `today.day ≥ d` else the previous month, clamped into the month via
-  `addMonthsClamped` so an imported `d` of 29–31 does not roll over.
+- **Card statement** - payable, cycle amount and next cut come from the domain `cardStatement`
+  (statement day clamped into short months); see
+  [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md#card-statements).
 - **Account form** - segmented Account | Subpocket (Subpocket disabled when no pocketable accounts
   exist; pocketable = active, non-card, sorted by name - cards cannot hold pockets). Account mode:
   name, type picker (all `AccountType` values), statement-day picker (1–28, cards only),

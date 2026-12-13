@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
-import 'package:spendwise/ui/accounts/helpers/card_math.dart';
-
 // MARK: - Constants
 const _sectionOrder = [
   AccountType.cash,
@@ -13,6 +11,8 @@ const _sectionOrder = [
   AccountType.investment,
   AccountType.insurance,
   AccountType.other,
+  AccountType.loan,
+  AccountType.overdraft,
 ];
 
 // MARK: - RowAmount
@@ -32,10 +32,15 @@ class SingleTotal extends RowAmount {
 // MARK: - CardAmounts
 @immutable
 class CardAmounts extends RowAmount {
-  const CardAmounts({required this.payable, required this.outstanding});
+  const CardAmounts({
+    required this.payable,
+    required this.cycleAmount,
+    required this.nextCut,
+  });
 
   final Decimal payable;
-  final Decimal outstanding;
+  final Decimal? cycleAmount;
+  final DateTime? nextCut;
 }
 
 // MARK: - PocketRow
@@ -89,10 +94,10 @@ class SubtotalHeader extends SectionHeader {
 // MARK: - CardHeader
 @immutable
 class CardHeader extends SectionHeader {
-  const CardHeader({required this.payable, required this.outstanding});
+  const CardHeader({required this.payable, required this.cycleAmount});
 
   final Decimal payable;
-  final Decimal outstanding;
+  final Decimal cycleAmount;
 }
 
 // MARK: - AccountSection
@@ -192,15 +197,7 @@ AccountRow _row(
   ];
 
   final amount = account.type == AccountType.card
-      ? CardAmounts(
-          payable: payable(total),
-          outstanding: outstanding(
-            entries,
-            account.id,
-            statementCut(account.statementDay ?? 1, now),
-            now,
-          ),
-        )
+      ? _cardAmounts(state, account, total, now)
       : SingleTotal(total);
 
   return AccountRow(
@@ -213,17 +210,43 @@ AccountRow _row(
   );
 }
 
+CardAmounts _cardAmounts(
+  LedgerState state,
+  Account account,
+  Decimal total,
+  DateTime now,
+) {
+  final statement = cardStatement(
+    ledger: state,
+    accountID: account.id,
+    today: now,
+  );
+  if (statement == null) {
+    final owed = -total;
+    return CardAmounts(
+      payable: owed < Decimal.zero ? Decimal.zero : owed,
+      cycleAmount: null,
+      nextCut: null,
+    );
+  }
+  return CardAmounts(
+    payable: statement.payable,
+    cycleAmount: statement.cycleAmount,
+    nextCut: statement.nextCut,
+  );
+}
+
 // MARK: - Header Builder
 SectionHeader _header(AccountType type, List<AccountRow> rows) {
   if (type == AccountType.card) {
     var payableSum = Decimal.zero;
-    var outstandingSum = Decimal.zero;
+    var cycleSum = Decimal.zero;
     for (final row in rows) {
       final amount = row.amount as CardAmounts;
       payableSum += amount.payable;
-      outstandingSum += amount.outstanding;
+      cycleSum += amount.cycleAmount ?? Decimal.zero;
     }
-    return CardHeader(payable: payableSum, outstanding: outstandingSum);
+    return CardHeader(payable: payableSum, cycleAmount: cycleSum);
   }
 
   var subtotal = Decimal.zero;
