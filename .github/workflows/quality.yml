@@ -112,8 +112,47 @@ jobs:
           done
           echo "Legacy info-level lint violations: $count" >> "$GITHUB_STEP_SUMMARY"
 
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+      schema: ${{ steps.paths.outputs.schema }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A skipped job counts as passing for required checks, unlike a workflow-level paths filter.
+      # Pushes and manual runs always run everything.
+      - name: Classify changed files
+        id: paths
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-$MERGE_GROUP_BASE}"
+          if [ -z "$base" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "schema=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --name-only "$base...HEAD")"
+          if echo "$files" | grep -qvE '^docs/|\.md$'; then code=true; else code=false; fi
+          schema_paths='^app/lib/persistence/database/(tables|ledger_database)\.dart$|^app/test/persistence/|^app/pubspec\.yaml$'
+          if echo "$files" | grep -qE "$schema_paths"; then schema=true; else schema=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "schema=$schema" >> "$GITHUB_OUTPUT"
+
   tests:
     name: Tests (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -173,6 +212,8 @@ jobs:
 
   app-tests:
     name: App tests (shard ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -265,6 +306,8 @@ jobs:
 
   migrations:
     name: Database migrations
+    needs: changes
+    if: needs.changes.outputs.schema == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
