@@ -123,7 +123,6 @@ jobs:
 
     outputs:
       code: ${{ steps.paths.outputs.code }}
-      schema: ${{ steps.paths.outputs.schema }}
       domain: ${{ steps.paths.outputs.domain }}
       ocr: ${{ steps.paths.outputs.ocr }}
 
@@ -151,10 +150,8 @@ jobs:
           flag() { if "$@"; then echo true; else echo false; fi; }
 
           shared='^tool/|^\.github/workflows/quality\.yml$'
-          schema='^app/lib/persistence/database/(tables|ledger_database)\.dart$|^app/test/persistence/|^app/pubspec\.yaml$'
 
           echo "code=$(flag not_docs)" >> "$GITHUB_OUTPUT"
-          echo "schema=$(flag changed "$schema")" >> "$GITHUB_OUTPUT"
           echo "domain=$(flag changed "^packages/domain/|$shared")" >> "$GITHUB_OUTPUT"
           echo "ocr=$(flag changed "^packages/ocr/|$shared")" >> "$GITHUB_OUTPUT"
 
@@ -322,34 +319,6 @@ jobs:
           path: app/coverage/lcov.info
           if-no-files-found: error
           retention-days: 14
-
-  migrations:
-    name: Database migrations
-    needs: changes
-    if: needs.changes.outputs.schema == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
-
-      - name: Get dependencies
-        working-directory: app
-        run: flutter pub get
-
-      # Assumes database/migration tests live under app/test/persistence.
-      - name: Run persistence and migration tests
-        working-directory: app
-        run: flutter test test/persistence
 
   generated-code:
     name: Generated code drift

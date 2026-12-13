@@ -263,15 +263,4 @@ abstract final class Accounting {
     }
     return UnmodifiableMapView(sums);
   }
-
-  // MARK: - Helpers
-
-  static double fraction(Decimal amount, Decimal over) {
-    if (over <= Decimal.zero) return 0.0;
-
-    final ratio = (amount / over).toDouble();
-    if (!ratio.isFinite) return ratio.isNegative ? -1.0 : 1.0;
-
-    return ratio;
-  }
 }

@@ -6,10 +6,7 @@ const _libDirectory = 'lib';
 const _dartExtension = '.dart';
 
 /// Each entry is a known deviation the rule still tolerates. Remove an entry when its line is fixed.
-const _knownDeviations = <String>{
-  'static double fraction(Decimal amount, Decimal over)',
-  'startOfDayUtc(date ?? DateTime.now())',
-};
+const _knownDeviations = <String>{'startOfDayUtc(date ?? DateTime.now())'};
 
 final _rules = <String, RegExp>{
   'double in domain code (use Decimal)': RegExp(r'\bdouble\b'),
