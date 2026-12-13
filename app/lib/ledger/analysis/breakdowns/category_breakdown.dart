@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 import '../percent_shares.dart';
 
@@ -16,8 +16,7 @@ typedef _SizedBucket = ({
 
 // MARK: - Rows
 
-@immutable
-class BreakdownRow {
+class BreakdownRow extends Equatable {
   const BreakdownRow({
     required this.bucketID,
     required this.mainBucketID,
@@ -37,22 +36,16 @@ class BreakdownRow {
   final Decimal sharePercent;
 
   @override
-  bool operator ==(Object other) {
-    return other is BreakdownRow &&
-        other.bucketID == bucketID &&
-        other.mainBucketID == mainBucketID &&
-        other.isDirect == isDirect &&
-        other.amount == amount &&
-        other.sharePercent == sharePercent;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(bucketID, mainBucketID, isDirect, amount, sharePercent);
+  List<Object?> get props => [
+    bucketID,
+    mainBucketID,
+    isDirect,
+    amount,
+    sharePercent,
+  ];
 }
 
-@immutable
-class PeriodBreakdown {
+class PeriodBreakdown extends Equatable {
   const PeriodBreakdown({
     required this.window,
     required this.kind,
@@ -72,18 +65,7 @@ class PeriodBreakdown {
   final List<BreakdownRow> rows;
 
   @override
-  bool operator ==(Object other) {
-    return other is PeriodBreakdown &&
-        other.window == window &&
-        other.kind == kind &&
-        other.level == level &&
-        other.total == total &&
-        listEquals(other.rows, rows);
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(window, kind, level, total, Object.hashAll(rows));
+  List<Object?> get props => [window, kind, level, total, rows];
 }
 
 // MARK: - Query

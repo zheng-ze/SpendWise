@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 
@@ -12,8 +12,7 @@ final Decimal _hundred = Decimal.fromInt(100);
 
 // MARK: - Month
 
-@immutable
-class SavingsRateMonth {
+class SavingsRateMonth extends Equatable {
   const SavingsRateMonth({
     required this.month,
     required this.window,
@@ -36,25 +35,19 @@ class SavingsRateMonth {
   final Decimal? ratePercent;
 
   @override
-  bool operator ==(Object other) {
-    return other is SavingsRateMonth &&
-        other.month == month &&
-        other.window == window &&
-        other.income == income &&
-        other.spending == spending &&
-        other.completeness == completeness &&
-        other.ratePercent == ratePercent;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(month, window, income, spending, completeness, ratePercent);
+  List<Object?> get props => [
+    month,
+    window,
+    income,
+    spending,
+    completeness,
+    ratePercent,
+  ];
 }
 
 // MARK: - Result
 
-@immutable
-class SavingsRate {
+class SavingsRate extends Equatable {
   const SavingsRate({
     required this.endMonth,
     required this.months,
@@ -71,21 +64,12 @@ class SavingsRate {
   final int averagedMonthCount;
 
   @override
-  bool operator ==(Object other) {
-    return other is SavingsRate &&
-        other.endMonth == endMonth &&
-        listEquals(other.months, months) &&
-        other.averageRatePercent == averageRatePercent &&
-        other.averagedMonthCount == averagedMonthCount;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     endMonth,
-    Object.hashAll(months),
+    months,
     averageRatePercent,
     averagedMonthCount,
-  );
+  ];
 }
 
 // MARK: - Query

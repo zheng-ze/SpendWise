@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-@immutable
-class HistoryCalendarKey {
+class HistoryCalendarKey extends Equatable {
   const HistoryCalendarKey._({required this.month});
 
   factory HistoryCalendarKey.forMonth(DateTime date) =>
@@ -11,55 +11,41 @@ class HistoryCalendarKey {
   final DateTime month;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarKey && other.month == month;
-
-  @override
-  int get hashCode => month.hashCode;
+  List<Object?> get props => [month];
 }
 
 sealed class HistoryCalendarViewState {
   const HistoryCalendarViewState();
 }
 
-@immutable
-final class HistoryCalendarPending extends HistoryCalendarViewState {
+final class HistoryCalendarPending extends HistoryCalendarViewState
+    with Equatable {
   const HistoryCalendarPending();
 
   @override
-  bool operator ==(Object other) => other is HistoryCalendarPending;
-
-  @override
-  int get hashCode => (HistoryCalendarPending).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistoryCalendarFailed extends HistoryCalendarViewState {
+final class HistoryCalendarFailed extends HistoryCalendarViewState
+    with Equatable {
   const HistoryCalendarFailed();
 
   @override
-  bool operator ==(Object other) => other is HistoryCalendarFailed;
-
-  @override
-  int get hashCode => (HistoryCalendarFailed).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistoryCalendarReady extends HistoryCalendarViewState {
+final class HistoryCalendarReady extends HistoryCalendarViewState
+    with Equatable {
   const HistoryCalendarReady(this.month);
 
   final HistoryCalendarMonth month;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarReady && other.month == month;
-
-  @override
-  int get hashCode => month.hashCode;
+  List<Object?> get props => [month];
 }
 
 @immutable
-class HistoryCalendarMonth {
+class HistoryCalendarMonth extends Equatable {
   HistoryCalendarMonth({
     required Set<DateTime> recordedDays,
     required Set<DateTime> planDays,
@@ -75,22 +61,7 @@ class HistoryCalendarMonth {
   final HistoryCalendarPlanRow? nextPlan;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarMonth &&
-      setEquals(other.recordedDays, recordedDays) &&
-      setEquals(other.planDays, planDays) &&
-      mapEquals(other.days, days) &&
-      other.nextPlan == nextPlan;
-
-  @override
-  int get hashCode => Object.hash(
-    Object.hashAllUnordered(recordedDays),
-    Object.hashAllUnordered(planDays),
-    Object.hashAllUnordered(
-      days.entries.map((e) => Object.hash(e.key, e.value)),
-    ),
-    nextPlan,
-  );
+  List<Object?> get props => [recordedDays, planDays, days, nextPlan];
 }
 
 @immutable

@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
@@ -8,8 +7,7 @@ export 'package:spendwise/ledger/analysis/summaries/recent.dart';
 
 // MARK: - Days
 
-@immutable
-class RegisterDay {
+class RegisterDay extends Equatable {
   const RegisterDay({
     required this.date,
     required this.entries,
@@ -27,18 +25,7 @@ class RegisterDay {
   final Decimal moved;
 
   @override
-  bool operator ==(Object other) {
-    return other is RegisterDay &&
-        other.date == date &&
-        other.entries == entries &&
-        other.income == income &&
-        other.expense == expense &&
-        other.net == net &&
-        other.moved == moved;
-  }
-
-  @override
-  int get hashCode => Object.hash(date, entries, income, expense, net, moved);
+  List<Object?> get props => [date, entries, income, expense, net, moved];
 }
 
 // MARK: - Queries

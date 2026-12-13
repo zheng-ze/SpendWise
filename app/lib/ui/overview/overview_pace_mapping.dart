@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -20,19 +19,14 @@ sealed class OverviewPaceVsUsual {
   const OverviewPaceVsUsual();
 }
 
-@immutable
-class OverviewPaceHistoryNeeded extends OverviewPaceVsUsual {
+class OverviewPaceHistoryNeeded extends OverviewPaceVsUsual with Equatable {
   const OverviewPaceHistoryNeeded();
 
   @override
-  bool operator ==(Object other) => other is OverviewPaceHistoryNeeded;
-
-  @override
-  int get hashCode => (OverviewPaceHistoryNeeded).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-class OverviewPaceAvailable extends OverviewPaceVsUsual {
+class OverviewPaceAvailable extends OverviewPaceVsUsual with Equatable {
   const OverviewPaceAvailable({
     required this.gap,
     required this.direction,
@@ -48,21 +42,10 @@ class OverviewPaceAvailable extends OverviewPaceVsUsual {
   final OverviewPaceChart chart;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewPaceAvailable &&
-        other.gap == gap &&
-        other.direction == direction &&
-        other.summary == summary &&
-        other.monthLabel == monthLabel &&
-        other.chart == chart;
-  }
-
-  @override
-  int get hashCode => Object.hash(gap, direction, summary, monthLabel, chart);
+  List<Object?> get props => [gap, direction, summary, monthLabel, chart];
 }
 
-@immutable
-class OverviewPaceChart {
+class OverviewPaceChart extends Equatable {
   OverviewPaceChart({
     required this.daysInMonth,
     required this.todayDay,
@@ -80,25 +63,14 @@ class OverviewPaceChart {
   final double maxY;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewPaceChart &&
-        other.daysInMonth == daysInMonth &&
-        other.todayDay == todayDay &&
-        listEquals(other.spent, spent) &&
-        other.usualStart == usualStart &&
-        other.usualEnd == usualEnd &&
-        other.maxY == maxY;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     daysInMonth,
     todayDay,
-    Object.hashAll(spent),
+    spent,
     usualStart,
     usualEnd,
     maxY,
-  );
+  ];
 }
 
 // MARK: - Pace vs usual

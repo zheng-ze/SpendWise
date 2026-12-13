@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -6,8 +7,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 enum SheetAlertSeverity { error, warning }
 
 // MARK: - SheetAlertData
-@immutable
-class SheetAlertData {
+class SheetAlertData extends Equatable {
   const SheetAlertData({
     required this.message,
     required this.severity,
@@ -21,14 +21,7 @@ class SheetAlertData {
   final String? actionLabel;
 
   @override
-  bool operator ==(Object other) =>
-      other is SheetAlertData &&
-      message == other.message &&
-      severity == other.severity &&
-      actionLabel == other.actionLabel;
-
-  @override
-  int get hashCode => Object.hash(message, severity, actionLabel);
+  List<Object?> get props => [message, severity, actionLabel];
 }
 
 // MARK: - SheetAlert

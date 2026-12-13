@@ -184,6 +184,15 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
+  AnalysisQueryResult<NetWorthSeries> _readNetWorthSeries() {
+    const identity = 'net-worth-series';
+    return _readLedgerOnly<NetWorthSeries>(
+      identity,
+      '$identity|${_today.toIso8601String()}|${_ledger.revision}',
+      () => netWorthSeries(ledger: _ledger.state, today: _today),
+    );
+  }
+
   AnalysisQueryResult<Subscriptions> _readSubscriptions() {
     const identity = 'subscriptions';
     return _readLedgerOnly<Subscriptions>(

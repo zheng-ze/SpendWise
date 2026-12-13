@@ -9,7 +9,6 @@ const monthGridCellHeight = 40.0;
 const monthGridCellGap = 4.0;
 const _weekdayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const _weekdayHeaderBottomGap = 6.0;
-const _legendSwatchLabelGap = 6.0;
 
 class MonthGridWeekdayHeader extends StatelessWidget {
   const MonthGridWeekdayHeader({super.key});
@@ -27,30 +26,6 @@ class MonthGridWeekdayHeader extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class MonthGridLegendItem extends StatelessWidget {
-  const MonthGridLegendItem({
-    super.key,
-    required this.label,
-    required this.swatch,
-  });
-
-  final String label;
-  final Widget swatch;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.caption.copyWith(color: context.colors.subtext);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        swatch,
-        const SizedBox(width: _legendSwatchLabelGap),
-        Text(label, style: style),
-      ],
     );
   }
 }

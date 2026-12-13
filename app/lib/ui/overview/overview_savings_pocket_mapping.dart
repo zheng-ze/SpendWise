@@ -1,46 +1,32 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart' show immutable, listEquals;
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 // MARK: - OverviewSavingsPocket
-@immutable
-class OverviewSavingsPocket {
+class OverviewSavingsPocket extends Equatable {
   const OverviewSavingsPocket({required this.name, required this.balance});
 
   final String name;
   final String balance;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewSavingsPocket &&
-      other.name == name &&
-      other.balance == balance;
-
-  @override
-  int get hashCode => Object.hash(name, balance);
+  List<Object?> get props => [name, balance];
 }
 
 // MARK: - OverviewPocketChoice
-@immutable
-class OverviewPocketChoice {
+class OverviewPocketChoice extends Equatable {
   const OverviewPocketChoice({required this.id, required this.name});
 
   final String id;
   final String name;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewPocketChoice && other.id == id && other.name == name;
-
-  @override
-  int get hashCode => Object.hash(id, name);
+  List<Object?> get props => [id, name];
 }
 
 // MARK: - OverviewPocketGroup
-@immutable
-class OverviewPocketGroup {
+class OverviewPocketGroup extends Equatable {
   const OverviewPocketGroup({
     required this.accountID,
     required this.accountName,
@@ -52,15 +38,7 @@ class OverviewPocketGroup {
   final List<OverviewPocketChoice> pockets;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewPocketGroup &&
-      other.accountID == accountID &&
-      other.accountName == accountName &&
-      listEquals(other.pockets, pockets);
-
-  @override
-  int get hashCode =>
-      Object.hash(accountID, accountName, Object.hashAll(pockets));
+  List<Object?> get props => [accountID, accountName, pockets];
 }
 
 // MARK: - Mapping

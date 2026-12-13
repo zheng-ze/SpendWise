@@ -1,6 +1,6 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/charts/trend_line_chart.dart';
 import 'package:spendwise/ui/common/lists/date_badge.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -84,122 +84,15 @@ class PlansCashFlowLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final spots = [
-      for (var i = 0; i < chart.balances.length; i++)
-        FlSpot(i.toDouble(), chart.balances[i]),
-    ];
-    final lowestX = chart.lowestIndex.toDouble();
-    final dot = FlDotData(
-      checkToShowDot: (spot, _) => spot.x == lowestX,
-      getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-        radius: plansCashFlowDotRadius,
-        color: colors.selectedMark,
-        strokeWidth: plansCashFlowDotStrokeWidth,
-        strokeColor: colors.surface,
-      ),
-    );
-    final balance = LineChartBarData(
-      spots: spots,
-      color: colors.action,
-      barWidth: plansCashFlowLineWidth,
-      isStepLineChart: true,
-      dotData: dot,
-    );
-    final todayLine = HorizontalLine(
-      y: chart.todayBalance,
-      color: colors.subtext,
-      strokeWidth: plansCashFlowTodayLineWidth,
-      dashArray: plansCashFlowTodayDashPattern,
-    );
-    final labelStyle = context.text.caption.copyWith(color: colors.subtext);
-    final leftTitles = SideTitles(
-      showTitles: true,
-      reservedSize: plansCashFlowAxisLabelReservedSize,
-      interval: chart.maxY - chart.minY,
-      getTitlesWidget: (value, meta) => _PlansCashFlowAxisLabel(
-        value: value,
-        chart: chart,
-        style: labelStyle,
-      ),
-    );
-    final lastX = (chart.balances.length - 1).toDouble();
-    final bottomTitles = SideTitles(
-      showTitles: true,
-      reservedSize: plansCashFlowDateLabelReservedSize,
-      interval:
-          (lastX - plansCashFlowFirstX) / (plansCashFlowDateLabelCount - 1),
-      getTitlesWidget: (value, meta) => _PlansCashFlowDateLabel(
-        value: value,
-        meta: meta,
-        chart: chart,
-        style: labelStyle,
-      ),
-    );
-    final data = LineChartData(
-      minX: plansCashFlowFirstX,
-      maxX: lastX,
+    return TrendLineChart(
+      values: chart.balances,
       minY: chart.minY,
       maxY: chart.maxY,
-      gridData: const FlGridData(show: false),
-      borderData: FlBorderData(show: false),
-      titlesData: FlTitlesData(
-        leftTitles: AxisTitles(sideTitles: leftTitles),
-        rightTitles: const AxisTitles(),
-        topTitles: const AxisTitles(),
-        bottomTitles: AxisTitles(sideTitles: bottomTitles),
-      ),
-      lineTouchData: const LineTouchData(enabled: false),
-      extraLinesData: ExtraLinesData(horizontalLines: [todayLine]),
-      lineBarsData: [balance],
-    );
-    return SizedBox(height: plansCashFlowChartHeight, child: LineChart(data));
-  }
-}
-
-class _PlansCashFlowAxisLabel extends StatelessWidget {
-  const _PlansCashFlowAxisLabel({
-    required this.value,
-    required this.chart,
-    required this.style,
-  });
-
-  final double value;
-  final PlansCashFlowChart chart;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    if (value == chart.minY) return Text(chart.minLabel, style: style);
-    if (value == chart.maxY) return Text(chart.maxLabel, style: style);
-    return const SizedBox.shrink();
-  }
-}
-
-class _PlansCashFlowDateLabel extends StatelessWidget {
-  const _PlansCashFlowDateLabel({
-    required this.value,
-    required this.meta,
-    required this.chart,
-    required this.style,
-  });
-
-  final double value;
-  final TitleMeta meta;
-  final PlansCashFlowChart chart;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final index = (value / meta.appliedInterval).round();
-    if (index < 0 || index >= chart.dateLabels.length) {
-      return const SizedBox.shrink();
-    }
-    return SideTitleWidget(
-      meta: meta,
-      space: plansCashFlowDateLabelSpace,
-      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
-      child: Text(chart.dateLabels[index], style: style),
+      highlightIndex: chart.lowestIndex,
+      xLabels: chart.dateLabels,
+      step: true,
+      referenceY: chart.todayBalance,
+      yLabels: TrendLineChartYLabels(min: chart.minLabel, max: chart.maxLabel),
     );
   }
 }

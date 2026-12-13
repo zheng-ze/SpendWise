@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart' show normalizedID;
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Appearance
 
@@ -99,24 +99,19 @@ enum ChartColours {
 
 // MARK: - Chosen Source IDs
 
-@immutable
-class ChosenSourceIDs {
+class ChosenSourceIDs extends Equatable {
   ChosenSourceIDs([Set<String> ids = const {}])
     : ids = Set.unmodifiable(ids.map(normalizedID));
 
   final Set<String> ids;
 
   @override
-  bool operator ==(Object other) =>
-      other is ChosenSourceIDs && setEquals(other.ids, ids);
-
-  @override
-  int get hashCode => Object.hashAllUnordered(ids);
+  List<Object?> get props => [ids];
 }
 
 // MARK: - Preferences
 
-class DisplayPreferences {
+class DisplayPreferences extends Equatable {
   DisplayPreferences({
     this.appearance = Appearance.system,
     List<OverviewWidgetKind> overviewWidgets = const [
@@ -176,24 +171,13 @@ class DisplayPreferences {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is DisplayPreferences &&
-      other.appearance == appearance &&
-      listEquals(other.overviewWidgets, overviewWidgets) &&
-      other.breakdownChart == breakdownChart &&
-      other.breakdownLevel == breakdownLevel &&
-      other.chartColours == chartColours &&
-      other.savingsPocketID == savingsPocketID &&
-      other.accountBalanceIDs == accountBalanceIDs;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     appearance,
-    Object.hashAll(overviewWidgets),
+    overviewWidgets,
     breakdownChart,
     breakdownLevel,
     chartColours,
     savingsPocketID,
     accountBalanceIDs,
-  );
+  ];
 }

@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Slots
 
-@immutable
-class MonthSlot {
+class MonthSlot extends Equatable {
   const MonthSlot({
     required this.month,
     required this.window,
@@ -21,22 +20,12 @@ class MonthSlot {
   final int itemCount;
 
   @override
-  bool operator ==(Object other) {
-    return other is MonthSlot &&
-        other.month == month &&
-        other.window == window &&
-        other.total == total &&
-        other.itemCount == itemCount;
-  }
-
-  @override
-  int get hashCode => Object.hash(month, window, total, itemCount);
+  List<Object?> get props => [month, window, total, itemCount];
 }
 
 // MARK: - Spread
 
-@immutable
-class MonthSpread {
+class MonthSpread extends Equatable {
   const MonthSpread({
     required this.endMonth,
     required this.kind,
@@ -56,23 +45,13 @@ class MonthSpread {
   final List<MonthSlot> slots;
 
   @override
-  bool operator ==(Object other) {
-    return other is MonthSpread &&
-        other.endMonth == endMonth &&
-        other.kind == kind &&
-        other.currentMonth == currentMonth &&
-        other.earliestSpreadEndMonth == earliestSpreadEndMonth &&
-        listEquals(other.slots, slots);
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     endMonth,
     kind,
     currentMonth,
     earliestSpreadEndMonth,
-    Object.hashAll(slots),
-  );
+    slots,
+  ];
 }
 
 // MARK: - Query

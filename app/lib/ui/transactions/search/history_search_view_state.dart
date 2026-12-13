@@ -1,51 +1,36 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 sealed class HistorySearchViewState {
   const HistorySearchViewState();
 }
 
-@immutable
-final class HistorySearchPending extends HistorySearchViewState {
+final class HistorySearchPending extends HistorySearchViewState with Equatable {
   const HistorySearchPending();
 
   @override
-  bool operator ==(Object other) => other is HistorySearchPending;
-
-  @override
-  int get hashCode => (HistorySearchPending).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistorySearchFailed extends HistorySearchViewState {
+final class HistorySearchFailed extends HistorySearchViewState with Equatable {
   const HistorySearchFailed();
 
   @override
-  bool operator ==(Object other) => other is HistorySearchFailed;
-
-  @override
-  int get hashCode => (HistorySearchFailed).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistorySearchReady extends HistorySearchViewState {
+final class HistorySearchReady extends HistorySearchViewState with Equatable {
   HistorySearchReady(List<HistorySearchMonthGroup> groups)
     : groups = List.unmodifiable(groups);
 
   final List<HistorySearchMonthGroup> groups;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistorySearchReady && listEquals(other.groups, groups);
-
-  @override
-  int get hashCode => Object.hashAll(groups);
+  List<Object?> get props => [groups];
 }
 
-@immutable
-class HistorySearchMonthGroup {
+class HistorySearchMonthGroup extends Equatable {
   HistorySearchMonthGroup({
     required this.monthLabel,
     required List<HistorySearchRow> rows,
@@ -61,21 +46,10 @@ class HistorySearchMonthGroup {
   final Decimal net;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistorySearchMonthGroup &&
-      other.monthLabel == monthLabel &&
-      listEquals(other.rows, rows) &&
-      other.income == income &&
-      other.expense == expense &&
-      other.net == net;
-
-  @override
-  int get hashCode =>
-      Object.hash(monthLabel, Object.hashAll(rows), income, expense, net);
+  List<Object?> get props => [monthLabel, rows, income, expense, net];
 }
 
-@immutable
-class HistorySearchRow {
+class HistorySearchRow extends Equatable {
   HistorySearchRow({
     required String entryId,
     required this.title,
@@ -91,14 +65,5 @@ class HistorySearchRow {
   final AmountKind amountKind;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistorySearchRow &&
-      other.entryId == entryId &&
-      other.title == title &&
-      other.caption == caption &&
-      other.amount == amount &&
-      other.amountKind == amountKind;
-
-  @override
-  int get hashCode => Object.hash(entryId, title, caption, amount, amountKind);
+  List<Object?> get props => [entryId, title, caption, amount, amountKind];
 }

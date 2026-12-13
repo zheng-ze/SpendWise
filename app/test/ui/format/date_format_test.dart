@@ -44,4 +44,10 @@ void main() {
   test('the full weekday date includes the year', () {
     expect(formatWeekdayFullDate(day(2026, 7, 7)), 'Tuesday, 7 July 2026');
   });
+
+  test('a month count pluralises', () {
+    expect(formatMonthCount(1), '1 month');
+    expect(formatMonthCount(0), '0 months');
+    expect(formatMonthCount(11), '11 months');
+  });
 }

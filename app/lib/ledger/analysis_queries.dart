@@ -2,39 +2,38 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
+import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
+import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
-import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
-import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -62,7 +61,7 @@ class AnalysisQueries extends ChangeNotifier {
     _publishedStamp = _cache.itemsSourceRevision;
     _ledger.addListener(_onLedgerChanged);
     _cache.addListener(_onCacheChanged);
-    _requestRefresh();
+    unawaited(_requestRefresh());
   }
 
   late final Ledger _ledger;
@@ -159,6 +158,9 @@ class AnalysisQueries extends ChangeNotifier {
 
   AnalysisQueryResult<PlansCashFlow> readPlansCashFlow() =>
       _readPlansCashFlow();
+
+  AnalysisQueryResult<NetWorthSeries> readNetWorthSeries() =>
+      _readNetWorthSeries();
 
   AnalysisQueryResult<Subscriptions> readSubscriptions() =>
       _readSubscriptions();
@@ -363,7 +365,7 @@ class AnalysisQueries extends ChangeNotifier {
         );
         _retain(identity, _Stored(key, result));
         return result;
-      } catch (error) {
+      } on Object catch (error) {
         _recordFailure(key, error);
       }
     }
@@ -401,7 +403,7 @@ class AnalysisQueries extends ChangeNotifier {
         );
         _retain(identity, _Stored(key, result));
         return result;
-      } catch (error) {
+      } on Object catch (error) {
         _recordFailure(key, error);
       }
     }
@@ -498,20 +500,23 @@ class AnalysisQueries extends ChangeNotifier {
     final future = _cache.refresh(_ledger.state);
     if (_observed.add(future)) {
       _inflight.add(request);
-      future.then((_) {
-        _observed.remove(future);
-        _inflight.remove(request);
-        if (_disposed) return;
-        if (_cache.itemsSourceRevision == _ledger.revision) return;
-        final failure = _cache.lastFailure;
-        if (failure != null &&
-            failure.sourceRevision == request &&
-            request == _ledger.revision) {
-          notifyListeners();
-        }
-      });
+      unawaited(_settleRefresh(future, request));
     }
     return future;
+  }
+
+  Future<void> _settleRefresh(Future<void> future, int request) async {
+    await future;
+    _observed.remove(future);
+    _inflight.remove(request);
+    if (_disposed) return;
+    if (_cache.itemsSourceRevision == _ledger.revision) return;
+    final failure = _cache.lastFailure;
+    if (failure != null &&
+        failure.sourceRevision == request &&
+        request == _ledger.revision) {
+      notifyListeners();
+    }
   }
 
   @override

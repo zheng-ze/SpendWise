@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart' show immutable;
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -10,19 +9,14 @@ sealed class OverviewSafeToSpend {
   const OverviewSafeToSpend();
 }
 
-@immutable
-class OverviewSafeToSpendNoAccount extends OverviewSafeToSpend {
+class OverviewSafeToSpendNoAccount extends OverviewSafeToSpend with Equatable {
   const OverviewSafeToSpendNoAccount();
 
   @override
-  bool operator ==(Object other) => other is OverviewSafeToSpendNoAccount;
-
-  @override
-  int get hashCode => (OverviewSafeToSpendNoAccount).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-class OverviewSafeToSpendFigures extends OverviewSafeToSpend {
+class OverviewSafeToSpendFigures extends OverviewSafeToSpend with Equatable {
   const OverviewSafeToSpendFigures({
     required this.spendableBalance,
     required this.cardsOwed,
@@ -38,18 +32,13 @@ class OverviewSafeToSpendFigures extends OverviewSafeToSpend {
   final String note;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewSafeToSpendFigures &&
-        other.spendableBalance == spendableBalance &&
-        other.cardsOwed == cardsOwed &&
-        other.plannedOutflows == plannedOutflows &&
-        other.amount == amount &&
-        other.note == note;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(spendableBalance, cardsOwed, plannedOutflows, amount, note);
+  List<Object?> get props => [
+    spendableBalance,
+    cardsOwed,
+    plannedOutflows,
+    amount,
+    note,
+  ];
 }
 
 // MARK: - Mapping

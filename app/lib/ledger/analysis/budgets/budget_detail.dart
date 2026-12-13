@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_spend.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 
@@ -10,8 +9,7 @@ const _monthsInYear = 12;
 
 // MARK: - Results
 
-@immutable
-class BudgetMonthSlot {
+class BudgetMonthSlot extends Equatable {
   const BudgetMonthSlot({
     required this.month,
     required this.spend,
@@ -28,20 +26,10 @@ class BudgetMonthSlot {
   final PeriodCompleteness completeness;
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetMonthSlot &&
-        other.month == month &&
-        other.spend == spend &&
-        other.recordCount == recordCount &&
-        other.completeness == completeness;
-  }
-
-  @override
-  int get hashCode => Object.hash(month, spend, recordCount, completeness);
+  List<Object?> get props => [month, spend, recordCount, completeness];
 }
 
-@immutable
-class BudgetDetailSummary {
+class BudgetDetailSummary extends Equatable {
   const BudgetDetailSummary({
     required this.categoryID,
     required this.spent,
@@ -57,19 +45,10 @@ class BudgetDetailSummary {
   Decimal get remaining => limit - spent;
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetDetailSummary &&
-        other.categoryID == categoryID &&
-        other.spent == spent &&
-        other.limit == limit;
-  }
-
-  @override
-  int get hashCode => Object.hash(categoryID, spent, limit);
+  List<Object?> get props => [categoryID, spent, limit];
 }
 
-@immutable
-class BudgetDetail {
+class BudgetDetail extends Equatable {
   BudgetDetail({
     required this.budgetID,
     required this.displayedYear,
@@ -89,23 +68,13 @@ class BudgetDetail {
   final List<BudgetMonthSlot> slots;
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetDetail &&
-        other.budgetID == budgetID &&
-        other.displayedYear == displayedYear &&
-        other.selectedMonth == selectedMonth &&
-        other.summary == summary &&
-        listEquals(other.slots, slots);
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     budgetID,
     displayedYear,
     selectedMonth,
     summary,
-    Object.hashAll(slots),
-  );
+    slots,
+  ];
 }
 
 // MARK: - Projection

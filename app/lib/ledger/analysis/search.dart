@@ -1,14 +1,12 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 
 // MARK: - Month
 
-@immutable
-class SearchMonth {
+class SearchMonth extends Equatable {
   const SearchMonth({
     required this.month,
     required this.matches,
@@ -26,18 +24,7 @@ class SearchMonth {
   final Decimal moved;
 
   @override
-  bool operator ==(Object other) {
-    return other is SearchMonth &&
-        other.month == month &&
-        other.matches == matches &&
-        other.income == income &&
-        other.expense == expense &&
-        other.net == net &&
-        other.moved == moved;
-  }
-
-  @override
-  int get hashCode => Object.hash(month, matches, income, expense, net, moved);
+  List<Object?> get props => [month, matches, income, expense, net, moved];
 }
 
 // MARK: - Query

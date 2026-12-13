@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/accounts/account_row.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
+import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
+import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_tile.dart';
+import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
+import 'package:spendwise/ui/common/layout/open_split_layout.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
@@ -13,6 +17,11 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+bool accountsSplitComposition({
+  required bool wideComposition,
+  required bool tileShown,
+}) => wideComposition && tileShown;
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -35,17 +44,18 @@ class AccountsScreen extends ConsumerWidget {
   }
 }
 
-class _AccountsList extends StatelessWidget {
+class _AccountsList extends ConsumerWidget {
   const _AccountsList({required this.viewState, required this.viewModel});
 
   final AccountsViewState viewState;
   final AccountsViewModel viewModel;
 
   static const _listPadding = EdgeInsets.all(14);
+  static const _splitListPadding = EdgeInsets.fromLTRB(14, 14, 0, 14);
   static const _sectionGap = 10.0;
   static const _emptyTopPadding = 28.0;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final netWorth = viewState.netWorth;
     final pane = ShellPaneScope.of(context);
     final wideComposition =
@@ -88,14 +98,28 @@ class _AccountsList extends StatelessWidget {
           )
         : null;
 
-    return ListView(
-      padding: _listPadding,
+    final tileShown = ref.watch(
+      netWorthTrendViewModelProvider.select((tile) => tile.value != null),
+    );
+    final split = accountsSplitComposition(
+      wideComposition: wideComposition,
+      tileShown: tileShown,
+    );
+    const inlineTile = NetWorthTrendSection(bottomGap: netWorthTrendInlineGap);
+    final list = ListView(
+      padding: split ? _splitListPadding : _listPadding,
       children: [
         summary,
         const SizedBox(height: _sectionGap),
+        if (!split) inlineTile,
         ...sections,
         ?empty,
       ],
+    );
+    if (!split) return list;
+    return OpenSplitLayout(
+      primary: list,
+      secondary: const NetWorthTrendColumn(),
     );
   }
 }

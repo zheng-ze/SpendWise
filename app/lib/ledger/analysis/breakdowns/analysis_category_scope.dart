@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 // MARK: - Scope
@@ -18,38 +19,26 @@ sealed class AnalysisCategoryScope {
 
 // MARK: - Variants
 
-@immutable
-class AllCategoryScope extends AnalysisCategoryScope {
+class AllCategoryScope extends AnalysisCategoryScope with Equatable {
   const AllCategoryScope();
 
   @override
-  bool operator ==(Object other) => other is AllCategoryScope;
-
-  @override
-  int get hashCode => runtimeType.hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-class DirectCategoryScope extends AnalysisCategoryScope {
+class DirectCategoryScope extends AnalysisCategoryScope with Equatable {
   const DirectCategoryScope();
 
   @override
-  bool operator ==(Object other) => other is DirectCategoryScope;
-
-  @override
-  int get hashCode => runtimeType.hashCode;
+  List<Object?> get props => [];
 }
 
 @immutable
-class SubCategoryScope extends AnalysisCategoryScope {
+class SubCategoryScope extends AnalysisCategoryScope with Equatable {
   SubCategoryScope(String subID) : subID = normalizedID(subID);
 
   final String subID;
 
   @override
-  bool operator ==(Object other) =>
-      other is SubCategoryScope && other.subID == subID;
-
-  @override
-  int get hashCode => Object.hash(runtimeType, subID);
+  List<Object?> get props => [subID];
 }

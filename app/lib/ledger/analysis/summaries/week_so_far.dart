@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 
 // MARK: - Result
 
-@immutable
-class WeekSoFar {
+class WeekSoFar extends Equatable {
   WeekSoFar({
     required this.today,
     required this.weekStart,
@@ -61,28 +59,7 @@ class WeekSoFar {
   final bool qualifies;
 
   @override
-  bool operator ==(Object other) {
-    return other is WeekSoFar &&
-        other.today == today &&
-        other.weekStart == weekStart &&
-        other.firstRecordMonth == firstRecordMonth &&
-        other.observedWindow == observedWindow &&
-        other.elapsedDayCount == elapsedDayCount &&
-        other.observedTotal == observedTotal &&
-        other.observedExpenseCount == observedExpenseCount &&
-        other.state == state &&
-        listEquals(other.baselineWindows, baselineWindows) &&
-        listEquals(other.baselineEvidence, baselineEvidence) &&
-        other.baselineTotal == baselineTotal &&
-        other.baselineExpenseCount == baselineExpenseCount &&
-        other.usualMean == usualMean &&
-        other.difference == difference &&
-        other.relativeChangePercent == relativeChangePercent &&
-        other.qualifies == qualifies;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     today,
     weekStart,
     firstRecordMonth,
@@ -91,15 +68,15 @@ class WeekSoFar {
     observedTotal,
     observedExpenseCount,
     state,
-    Object.hashAll(baselineWindows),
-    Object.hashAll(baselineEvidence),
+    baselineWindows,
+    baselineEvidence,
     baselineTotal,
     baselineExpenseCount,
     usualMean,
     difference,
     relativeChangePercent,
     qualifies,
-  );
+  ];
 }
 
 // MARK: - Query

@@ -11,6 +11,8 @@ const _keptFractionDigits = 2;
 
 const _inspectedFractionDigits = 3;
 
+const _signedPercentFractionDigits = 1;
+
 final NumberFormat _percent = NumberFormat.percentPattern()
   ..maximumFractionDigits = 0;
 
@@ -107,3 +109,11 @@ String formatWholeAmount(Decimal amount) {
 }
 
 String formatPercent(double fraction) => _percent.format(fraction);
+
+String formatSignedPercent(
+  Decimal percent, {
+  int fractionDigits = _signedPercentFractionDigits,
+}) {
+  final prefix = percent > Decimal.zero ? '+' : '';
+  return '$prefix${percent.toStringAsFixed(fractionDigits)}%';
+}

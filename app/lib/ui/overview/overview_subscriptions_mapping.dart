@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
-
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -16,15 +16,11 @@ sealed class OverviewSubscriptions {
   const OverviewSubscriptions();
 }
 
-@immutable
-class OverviewSubscriptionsEmpty extends OverviewSubscriptions {
+class OverviewSubscriptionsEmpty extends OverviewSubscriptions with Equatable {
   const OverviewSubscriptionsEmpty();
 
   @override
-  bool operator ==(Object other) => other is OverviewSubscriptionsEmpty;
-
-  @override
-  int get hashCode => (OverviewSubscriptionsEmpty).hashCode;
+  List<Object?> get props => [];
 }
 
 @immutable

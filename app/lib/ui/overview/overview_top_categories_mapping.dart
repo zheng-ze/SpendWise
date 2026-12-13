@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -11,8 +10,7 @@ const _soFarSuffix = ' so far';
 const _topCategoriesRowLimit = 3;
 
 // MARK: - Types
-@immutable
-class OverviewTopCategories {
+class OverviewTopCategories extends Equatable {
   OverviewTopCategories({
     required this.caption,
     required List<OverviewTopCategoryRow> rows,
@@ -22,18 +20,10 @@ class OverviewTopCategories {
   final List<OverviewTopCategoryRow> rows;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewTopCategories &&
-        other.caption == caption &&
-        listEquals(other.rows, rows);
-  }
-
-  @override
-  int get hashCode => Object.hash(caption, Object.hashAll(rows));
+  List<Object?> get props => [caption, rows];
 }
 
-@immutable
-class OverviewTopCategoryRow {
+class OverviewTopCategoryRow extends Equatable {
   const OverviewTopCategoryRow({
     required this.name,
     required this.symbolName,
@@ -49,17 +39,7 @@ class OverviewTopCategoryRow {
   final double barRatio;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewTopCategoryRow &&
-        other.name == name &&
-        other.symbolName == symbolName &&
-        other.savedHex == savedHex &&
-        other.amount == amount &&
-        other.barRatio == barRatio;
-  }
-
-  @override
-  int get hashCode => Object.hash(name, symbolName, savedHex, amount, barRatio);
+  List<Object?> get props => [name, symbolName, savedHex, amount, barRatio];
 }
 
 // MARK: - Top categories

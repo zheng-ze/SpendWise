@@ -1,7 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 
 // MARK: - State
@@ -10,8 +9,7 @@ enum ComparedWithUsualState { available, notEnoughData }
 
 // MARK: - Result
 
-@immutable
-class ComparedWithUsual {
+class ComparedWithUsual extends Equatable {
   const ComparedWithUsual({
     required this.selectedMonth,
     required this.kind,
@@ -46,22 +44,7 @@ class ComparedWithUsual {
   final Decimal? usualMean;
 
   @override
-  bool operator ==(Object other) {
-    return other is ComparedWithUsual &&
-        other.selectedMonth == selectedMonth &&
-        other.kind == kind &&
-        other.firstRecordMonth == firstRecordMonth &&
-        other.observedWindow == observedWindow &&
-        other.elapsedDayCount == elapsedDayCount &&
-        other.observedTotal == observedTotal &&
-        other.state == state &&
-        listEquals(other.baselineWindows, baselineWindows) &&
-        other.baselineTotal == baselineTotal &&
-        other.usualMean == usualMean;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     selectedMonth,
     kind,
     firstRecordMonth,
@@ -69,10 +52,10 @@ class ComparedWithUsual {
     elapsedDayCount,
     observedTotal,
     state,
-    Object.hashAll(baselineWindows),
+    baselineWindows,
     baselineTotal,
     usualMean,
-  );
+  ];
 }
 
 // MARK: - Baselines

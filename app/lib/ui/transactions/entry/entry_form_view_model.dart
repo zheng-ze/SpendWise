@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
+import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -232,7 +232,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     updateState(
       (current) => current.copyWith(
         recurrence: () => frequency,
-        hasEndDate: frequency == null ? false : current.hasEndDate,
+        hasEndDate: frequency != null && current.hasEndDate,
         endDate: frequency == null ? () => null : null,
       ),
     );
@@ -386,7 +386,9 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   @override
   void applyCroppedDocument(Uint8List bytes) {
     if (!_addActive) return;
-    _coordinator!.applyCroppedDocument(bytes, onPrefill: _applyScanResult);
+    unawaited(
+      _coordinator!.applyCroppedDocument(bytes, onPrefill: _applyScanResult),
+    );
   }
 
   @override
@@ -408,7 +410,7 @@ const unavailableAccountLabel = 'Unavailable account';
 
 const unavailableCategoryLabel = 'Unavailable category';
 
-class EntryFormDisplay {
+class EntryFormDisplay extends Equatable {
   const EntryFormDisplay({
     required this.sourceLabel,
     required this.destinationLabel,
@@ -428,22 +430,13 @@ class EntryFormDisplay {
   final String? categoryColorHex;
 
   @override
-  bool operator ==(Object other) =>
-      other is EntryFormDisplay &&
-      sourceLabel == other.sourceLabel &&
-      destinationLabel == other.destinationLabel &&
-      categoryLabel == other.categoryLabel &&
-      categorySymbol == other.categorySymbol &&
-      categoryColorHex == other.categoryColorHex;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     sourceLabel,
     destinationLabel,
     categoryLabel,
     categorySymbol,
     categoryColorHex,
-  );
+  ];
 }
 
 String? _sourceDisplayLabel(LedgerState? ledger, String? id) {

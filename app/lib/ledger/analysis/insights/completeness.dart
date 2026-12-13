@@ -1,12 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Completeness
 
 enum PeriodCompleteness { preRecord, complete, incomplete }
 
-@immutable
-class PeriodCompletenessResult {
+class PeriodCompletenessResult extends Equatable {
   const PeriodCompletenessResult({
     required this.window,
     required this.firstRecordMonth,
@@ -23,16 +22,7 @@ class PeriodCompletenessResult {
   final PeriodCompleteness state;
 
   @override
-  bool operator ==(Object other) {
-    return other is PeriodCompletenessResult &&
-        other.window == window &&
-        other.firstRecordMonth == firstRecordMonth &&
-        other.today == today &&
-        other.state == state;
-  }
-
-  @override
-  int get hashCode => Object.hash(window, firstRecordMonth, today, state);
+  List<Object?> get props => [window, firstRecordMonth, today, state];
 }
 
 // MARK: - Classification

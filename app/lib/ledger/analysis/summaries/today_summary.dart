@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Summary
 
-@immutable
-class TodaySummary {
+class TodaySummary extends Equatable {
   const TodaySummary({
     required this.day,
     required this.spent,
@@ -21,16 +20,7 @@ class TodaySummary {
   final Decimal? monthlyCap;
 
   @override
-  bool operator ==(Object other) {
-    return other is TodaySummary &&
-        other.day == day &&
-        other.spent == spent &&
-        other.dailyGuide == dailyGuide &&
-        other.monthlyCap == monthlyCap;
-  }
-
-  @override
-  int get hashCode => Object.hash(day, spent, dailyGuide, monthlyCap);
+  List<Object?> get props => [day, spent, dailyGuide, monthlyCap];
 }
 
 // MARK: - Query

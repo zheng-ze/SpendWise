@@ -36,8 +36,9 @@ SpendWise is a personal finance app built in Flutter.
 
 ## App UI code
 
-- Name every visual value as an easy-to-find constant, including self-explanatory values such as a
-  1px divider, transparent color, spacing, radius, and chart axis.
+- Name a visual value as an easy-to-find constant when it is shared, tunable or not self-explanatory:
+  colors, spacing, radii, sizes and chart geometry. Inline obvious zero and identity literals (`0`,
+  `1`, `EdgeInsets.zero`, `Colors.transparent`) and copy fragments used once.
 - In widget code, never extract a piece as a `Widget _buildX()` method. Use a local or its own
   `StatelessWidget`.
 - Every bottom sheet is an `AppSheet` that dismisses by dragging it down (phone) and by tapping

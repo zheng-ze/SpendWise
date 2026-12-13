@@ -29,9 +29,15 @@ class NetWorthPoint {
 
 @immutable
 class NetWorthChange {
-  const NetWorthChange({required this.amount, required this.percent});
+  const NetWorthChange({
+    required this.amount,
+    required this.percent,
+    required this.months,
+  });
 
   final Decimal amount;
+
+  final int months;
 
   final Decimal? percent;
 
@@ -39,36 +45,44 @@ class NetWorthChange {
   bool operator ==(Object other) {
     return other is NetWorthChange &&
         other.amount == amount &&
-        other.percent == percent;
+        other.percent == percent &&
+        other.months == months;
   }
 
   @override
-  int get hashCode => Object.hash(amount, percent);
+  int get hashCode => Object.hash(amount, percent, months);
 
   @override
-  String toString() => 'NetWorthChange(amount: $amount, percent: $percent)';
+  String toString() =>
+      'NetWorthChange(amount: $amount, percent: $percent, months: $months)';
 }
 
 @immutable
 class NetWorthSeries {
-  NetWorthSeries({required List<NetWorthPoint> points})
-    : points = List.unmodifiable(points),
-      change = _changeOf(points);
+  NetWorthSeries({
+    required List<NetWorthPoint> points,
+    this.excludesDatedAhead = false,
+  }) : points = List.unmodifiable(points),
+       change = _changeOf(points);
 
   final List<NetWorthPoint> points;
   final NetWorthChange? change;
 
+  final bool excludesDatedAhead;
+
   @override
   bool operator ==(Object other) {
     return other is NetWorthSeries &&
+        other.excludesDatedAhead == excludesDatedAhead &&
         _pointsEquality.equals(other.points, points);
   }
 
   @override
-  int get hashCode => Object.hashAll(points);
+  int get hashCode => Object.hash(excludesDatedAhead, Object.hashAll(points));
 
   @override
-  String toString() => 'NetWorthSeries(points: $points)';
+  String toString() =>
+      'NetWorthSeries(points: $points, excludesDatedAhead: $excludesDatedAhead)';
 }
 
 // MARK: - Change
@@ -76,16 +90,22 @@ class NetWorthSeries {
 const _pointsEquality = ListEquality<NetWorthPoint>();
 
 const int _percentScale = -1;
+const int _monthsPerYear = 12;
 final Decimal _tenthsOfPercentPerUnit = Decimal.fromInt(1000);
 
 NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   if (points.length < 2) return null;
-  final first = points.first.value;
-  final amount = points.last.value - first;
-  if (first <= Decimal.zero) {
-    return NetWorthChange(amount: amount, percent: null);
+  final first = points.first;
+  final last = points.last;
+  final amount = last.value - first.value;
+  final months =
+      (last.month.year - first.month.year) * _monthsPerYear +
+      last.month.month -
+      first.month.month;
+  if (first.value <= Decimal.zero) {
+    return NetWorthChange(amount: amount, percent: null, months: months);
   }
-  final tenths = (amount * _tenthsOfPercentPerUnit / first).round();
+  final tenths = (amount * _tenthsOfPercentPerUnit / first.value).round();
   final percent = Decimal.fromBigInt(tenths).shift(_percentScale);
-  return NetWorthChange(amount: amount, percent: percent);
+  return NetWorthChange(amount: amount, percent: percent, months: months);
 }

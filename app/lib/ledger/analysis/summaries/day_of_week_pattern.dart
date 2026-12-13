@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/insights/usual_baseline.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
@@ -10,8 +10,7 @@ const Duration _oneDay = Duration(days: 1);
 
 // MARK: - Weekday
 
-@immutable
-class WeekdayAverage {
+class WeekdayAverage extends Equatable {
   const WeekdayAverage({
     required this.weekday,
     required this.total,
@@ -28,22 +27,12 @@ class WeekdayAverage {
   final Decimal? average;
 
   @override
-  bool operator ==(Object other) {
-    return other is WeekdayAverage &&
-        other.weekday == weekday &&
-        other.total == total &&
-        other.dayCount == dayCount &&
-        other.average == average;
-  }
-
-  @override
-  int get hashCode => Object.hash(weekday, total, dayCount, average);
+  List<Object?> get props => [weekday, total, dayCount, average];
 }
 
 // MARK: - Result
 
-@immutable
-class DayOfWeekPattern {
+class DayOfWeekPattern extends Equatable {
   DayOfWeekPattern({
     required this.window,
     required List<WeekdayAverage> weekdays,
@@ -57,16 +46,7 @@ class DayOfWeekPattern {
   final int? highestWeekday;
 
   @override
-  bool operator ==(Object other) {
-    return other is DayOfWeekPattern &&
-        other.window == window &&
-        listEquals(other.weekdays, weekdays) &&
-        other.highestWeekday == highestWeekday;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(window, Object.hashAll(weekdays), highestWeekday);
+  List<Object?> get props => [window, weekdays, highestWeekday];
 }
 
 // MARK: - Query

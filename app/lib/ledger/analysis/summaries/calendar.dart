@@ -1,14 +1,12 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 
 // MARK: - Day
 
-@immutable
-class CalendarDay {
+class CalendarDay extends Equatable {
   const CalendarDay({
     required this.date,
     required this.entries,
@@ -20,15 +18,7 @@ class CalendarDay {
   final List<PlanOccurrence> plans;
 
   @override
-  bool operator ==(Object other) {
-    return other is CalendarDay &&
-        other.date == date &&
-        other.entries == entries &&
-        other.plans == plans;
-  }
-
-  @override
-  int get hashCode => Object.hash(date, entries, plans);
+  List<Object?> get props => [date, entries, plans];
 }
 
 // MARK: - Query

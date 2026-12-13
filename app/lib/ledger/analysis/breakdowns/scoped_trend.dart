@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 
@@ -25,8 +24,7 @@ DateTime scopedTrendAnchor(DateTime day, AnalysisPeriodMode mode) {
 
 // MARK: - Trend
 
-@immutable
-class ScopedTrend {
+class ScopedTrend extends Equatable {
   const ScopedTrend({
     required this.mode,
     required this.endMonth,
@@ -49,25 +47,7 @@ class ScopedTrend {
   final List<MonthSlot> slots;
 
   @override
-  bool operator ==(Object other) {
-    return other is ScopedTrend &&
-        other.mode == mode &&
-        other.endMonth == endMonth &&
-        other.kind == kind &&
-        other.mainBucketID == mainBucketID &&
-        other.scope == scope &&
-        listEquals(other.slots, slots);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    mode,
-    endMonth,
-    kind,
-    mainBucketID,
-    scope,
-    Object.hashAll(slots),
-  );
+  List<Object?> get props => [mode, endMonth, kind, mainBucketID, scope, slots];
 }
 
 // MARK: - Query

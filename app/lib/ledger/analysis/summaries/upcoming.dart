@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
 // MARK: - Items
 
-@immutable
-class PlanOccurrence {
+class PlanOccurrence extends Equatable {
   const PlanOccurrence({
     required this.planID,
     required this.occurrenceID,
@@ -21,16 +19,7 @@ class PlanOccurrence {
   final EntryRecord projected;
 
   @override
-  bool operator ==(Object other) {
-    return other is PlanOccurrence &&
-        other.planID == planID &&
-        other.occurrenceID == occurrenceID &&
-        other.date == date &&
-        other.projected == projected;
-  }
-
-  @override
-  int get hashCode => Object.hash(planID, occurrenceID, date, projected);
+  List<Object?> get props => [planID, occurrenceID, date, projected];
 }
 
 sealed class UpcomingItem {
@@ -39,7 +28,7 @@ sealed class UpcomingItem {
   DateTime get date;
 }
 
-final class UpcomingEntry extends UpcomingItem {
+final class UpcomingEntry extends UpcomingItem with Equatable {
   const UpcomingEntry(this.record);
 
   final EntryRecord record;
@@ -48,15 +37,10 @@ final class UpcomingEntry extends UpcomingItem {
   DateTime get date => record.entry.date;
 
   @override
-  bool operator ==(Object other) {
-    return other is UpcomingEntry && other.record == record;
-  }
-
-  @override
-  int get hashCode => record.hashCode;
+  List<Object?> get props => [record];
 }
 
-final class UpcomingPlan extends UpcomingItem {
+final class UpcomingPlan extends UpcomingItem with Equatable {
   const UpcomingPlan(this.occurrence);
 
   final PlanOccurrence occurrence;
@@ -65,15 +49,10 @@ final class UpcomingPlan extends UpcomingItem {
   DateTime get date => occurrence.date;
 
   @override
-  bool operator ==(Object other) {
-    return other is UpcomingPlan && other.occurrence == occurrence;
-  }
-
-  @override
-  int get hashCode => occurrence.hashCode;
+  List<Object?> get props => [occurrence];
 }
 
-final class UpcomingStatement extends UpcomingItem {
+final class UpcomingStatement extends UpcomingItem with Equatable {
   UpcomingStatement({
     required String accountID,
     required this.accountName,
@@ -88,16 +67,7 @@ final class UpcomingStatement extends UpcomingItem {
   final Decimal cycleAmount;
 
   @override
-  bool operator ==(Object other) {
-    return other is UpcomingStatement &&
-        other.accountID == accountID &&
-        other.accountName == accountName &&
-        other.date == date &&
-        other.cycleAmount == cycleAmount;
-  }
-
-  @override
-  int get hashCode => Object.hash(accountID, accountName, date, cycleAmount);
+  List<Object?> get props => [accountID, accountName, date, cycleAmount];
 }
 
 // MARK: - Queries

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - State
 
@@ -6,8 +6,7 @@ enum AnalysisQueryState { ready, loading, failed }
 
 // MARK: - Result
 
-@immutable
-class AnalysisQueryResult<T> {
+class AnalysisQueryResult<T> extends Equatable {
   const AnalysisQueryResult({
     required this.value,
     required this.state,
@@ -24,14 +23,5 @@ class AnalysisQueryResult<T> {
   final Object? failure;
 
   @override
-  bool operator ==(Object other) {
-    return other is AnalysisQueryResult<T> &&
-        other.value == value &&
-        other.state == state &&
-        other.sourceRevision == sourceRevision &&
-        other.failure == failure;
-  }
-
-  @override
-  int get hashCode => Object.hash(value, state, sourceRevision, failure);
+  List<Object?> get props => [value, state, sourceRevision, failure];
 }

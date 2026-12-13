@@ -1,9 +1,8 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_axis.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
 // MARK: - Constants
@@ -19,8 +18,7 @@ const _cashFlowMovesPrefix = 'Moves ';
 const _cashFlowKeySeparator = '|';
 
 // MARK: - PlansCashFlowChart
-@immutable
-class PlansCashFlowChart {
+class PlansCashFlowChart extends Equatable {
   PlansCashFlowChart({
     required List<double> balances,
     required this.todayBalance,
@@ -43,34 +41,20 @@ class PlansCashFlowChart {
   final List<String> dateLabels;
 
   @override
-  bool operator ==(Object other) {
-    return other is PlansCashFlowChart &&
-        listEquals(other.balances, balances) &&
-        other.todayBalance == todayBalance &&
-        other.lowestIndex == lowestIndex &&
-        other.minY == minY &&
-        other.maxY == maxY &&
-        other.minLabel == minLabel &&
-        other.maxLabel == maxLabel &&
-        listEquals(other.dateLabels, dateLabels);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    Object.hashAll(balances),
+  List<Object?> get props => [
+    balances,
     todayBalance,
     lowestIndex,
     minY,
     maxY,
     minLabel,
     maxLabel,
-    Object.hashAll(dateLabels),
-  );
+    dateLabels,
+  ];
 }
 
 // MARK: - PlansCashFlowRow
-@immutable
-class PlansCashFlowRow {
+class PlansCashFlowRow extends Equatable {
   const PlansCashFlowRow({
     required this.key,
     required this.name,
@@ -90,24 +74,11 @@ class PlansCashFlowRow {
   final String effect;
 
   @override
-  bool operator ==(Object other) {
-    return other is PlansCashFlowRow &&
-        other.key == key &&
-        other.name == name &&
-        other.day == day &&
-        other.month == month &&
-        other.amount == amount &&
-        other.kind == kind &&
-        other.effect == effect;
-  }
-
-  @override
-  int get hashCode => Object.hash(key, name, day, month, amount, kind, effect);
+  List<Object?> get props => [key, name, day, month, amount, kind, effect];
 }
 
 // MARK: - PlansCashFlowTileView
-@immutable
-class PlansCashFlowTileView {
+class PlansCashFlowTileView extends Equatable {
   PlansCashFlowTileView({
     required this.endBalance,
     required this.subLine,
@@ -123,23 +94,7 @@ class PlansCashFlowTileView {
   final List<PlansCashFlowRow> rows;
 
   @override
-  bool operator ==(Object other) {
-    return other is PlansCashFlowTileView &&
-        other.endBalance == endBalance &&
-        other.subLine == subLine &&
-        other.lowestLabel == lowestLabel &&
-        other.chart == chart &&
-        listEquals(other.rows, rows);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    endBalance,
-    subLine,
-    lowestLabel,
-    chart,
-    Object.hashAll(rows),
-  );
+  List<Object?> get props => [endBalance, subLine, lowestLabel, chart, rows];
 }
 
 // MARK: - Mapping
@@ -181,7 +136,7 @@ PlansCashFlowTileView? plansCashFlowTile({
 
 PlansCashFlowChart _chart(PlansCashFlow flow) {
   final balances = [for (final day in flow.days) day.balance.toDouble()];
-  final axis = plansCashFlowAxis(balances);
+  final axis = lineChartAxis(balances);
   final lowestIndex = flow.days.indexWhere(
     (day) => day.date == flow.lowest.date,
   );

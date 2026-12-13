@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
 
 // MARK: - Constants
@@ -158,8 +158,7 @@ class TrendsBasis {
 }
 
 // MARK: - Intent
-@immutable
-class TrendsIntent {
+class TrendsIntent extends Equatable {
   const TrendsIntent({
     required this.kind,
     required this.mode,
@@ -315,19 +314,7 @@ class TrendsIntent {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsIntent &&
-      other.kind == kind &&
-      other.mode == mode &&
-      other.spreadEnd == spreadEnd &&
-      other.selected == selected &&
-      other.rememberedMonth == rememberedMonth &&
-      other.rememberedBasis?.end == rememberedBasis?.end &&
-      other.rememberedBasis?.selected == rememberedBasis?.selected &&
-      other.followsCurrent == followsCurrent;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     kind,
     mode,
     spreadEnd,
@@ -336,7 +323,7 @@ class TrendsIntent {
     rememberedBasis?.end,
     rememberedBasis?.selected,
     followsCurrent,
-  );
+  ];
 }
 
 // MARK: - IntentNotifier

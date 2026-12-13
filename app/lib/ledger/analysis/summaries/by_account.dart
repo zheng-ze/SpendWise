@@ -1,12 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/percent_shares.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
 // MARK: - Row
 
-@immutable
-class AccountActivity {
+class AccountActivity extends Equatable {
   const AccountActivity({
     required this.account,
     required this.spent,
@@ -23,22 +22,12 @@ class AccountActivity {
   final Decimal? spendingSharePercent;
 
   @override
-  bool operator ==(Object other) {
-    return other is AccountActivity &&
-        other.account == account &&
-        other.spent == spent &&
-        other.income == income &&
-        other.spendingSharePercent == spendingSharePercent;
-  }
-
-  @override
-  int get hashCode => Object.hash(account, spent, income, spendingSharePercent);
+  List<Object?> get props => [account, spent, income, spendingSharePercent];
 }
 
 // MARK: - Result
 
-@immutable
-class ByAccount {
+class ByAccount extends Equatable {
   ByAccount({
     required this.window,
     required this.totalSpent,
@@ -55,17 +44,7 @@ class ByAccount {
   final List<AccountActivity> accounts;
 
   @override
-  bool operator ==(Object other) {
-    return other is ByAccount &&
-        other.window == window &&
-        other.totalSpent == totalSpent &&
-        other.totalIncome == totalIncome &&
-        listEquals(other.accounts, accounts);
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(window, totalSpent, totalIncome, Object.hashAll(accounts));
+  List<Object?> get props => [window, totalSpent, totalIncome, accounts];
 }
 
 // MARK: - Query

@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
-
+import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -184,22 +184,22 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final style = context.text.caption.copyWith(color: colors.subtext);
-    final spend = MonthGridLegendItem(
+    final spend = ChartLegendItem(
       label: _spendLegendLabel,
       swatch: const _SpendSwatches(),
     );
-    final income = MonthGridLegendItem(
+    final income = ChartLegendItem(
       label: _incomeLegendLabel,
       swatch: const _IncomeDot(),
     );
-    final today = MonthGridLegendItem(
+    final today = ChartLegendItem(
       label: _todayLegendLabel,
       swatch: _Swatch(
         fill: _transparent,
         border: BorderSide(color: colors.action, width: _todayOutlineWidth),
       ),
     );
-    final amount = MonthGridLegendItem(
+    final amount = ChartLegendItem(
       label: _amountLegendLabel,
       swatch: Text(_legendAmountSample, style: style),
     );

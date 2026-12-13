@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 
 // MARK: - Default Color
@@ -35,21 +35,14 @@ List<TransactionCategory> eligibleParents(
 
 // MARK: - Args
 
-@immutable
-class CategoryFormArgs {
+class CategoryFormArgs extends Equatable {
   const CategoryFormArgs({this.category, this.presetParentID});
 
   final TransactionCategory? category;
   final String? presetParentID;
 
   @override
-  bool operator ==(Object other) =>
-      other is CategoryFormArgs &&
-      other.category == category &&
-      other.presetParentID == presetParentID;
-
-  @override
-  int get hashCode => Object.hash(category, presetParentID);
+  List<Object?> get props => [category, presetParentID];
 }
 
 // MARK: - Steps

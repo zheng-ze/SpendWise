@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:equatable/equatable.dart';
 
-@immutable
-class CategoryDetailArgs {
+class CategoryDetailArgs extends Equatable {
   const CategoryDetailArgs({
     required this.mainID,
     required this.kind,
@@ -16,13 +15,5 @@ class CategoryDetailArgs {
   final DateTime initialDate;
 
   @override
-  bool operator ==(Object other) =>
-      other is CategoryDetailArgs &&
-      other.mainID == mainID &&
-      other.kind == kind &&
-      other.isYearRange == isYearRange &&
-      other.initialDate == initialDate;
-
-  @override
-  int get hashCode => Object.hash(mainID, kind, isYearRange, initialDate);
+  List<Object?> get props => [mainID, kind, isYearRange, initialDate];
 }

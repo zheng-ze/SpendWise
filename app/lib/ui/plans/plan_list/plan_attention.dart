@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
@@ -32,8 +31,7 @@ const _destinationUnavailableNoNameReason =
 // MARK: - Notice
 enum PlanAttentionAction { restore, changeCategory, deletePlan }
 
-@immutable
-class PlanAttentionNotice {
+class PlanAttentionNotice extends Equatable {
   const PlanAttentionNotice({
     required this.planID,
     required this.title,
@@ -53,18 +51,7 @@ class PlanAttentionNotice {
   final String? secondaryLabel;
 
   @override
-  bool operator ==(Object other) =>
-      other is PlanAttentionNotice &&
-      other.planID == planID &&
-      other.title == title &&
-      other.reason == reason &&
-      other.primaryAction == primaryAction &&
-      other.primaryLabel == primaryLabel &&
-      other.secondaryAction == secondaryAction &&
-      other.secondaryLabel == secondaryLabel;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     planID,
     title,
     reason,
@@ -72,7 +59,7 @@ class PlanAttentionNotice {
     primaryLabel,
     secondaryAction,
     secondaryLabel,
-  );
+  ];
 }
 
 // MARK: - Mapper

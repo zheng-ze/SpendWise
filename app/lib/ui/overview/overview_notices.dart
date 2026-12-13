@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
@@ -20,8 +19,7 @@ enum OverviewNoticeKind { saveRetrying, planAttention }
 
 enum OverviewNoticeAction { reviewPlans, dismissPlans }
 
-@immutable
-class OverviewNotice {
+class OverviewNotice extends Equatable {
   const OverviewNotice({
     required this.kind,
     required this.title,
@@ -41,18 +39,7 @@ class OverviewNotice {
   final String? secondaryLabel;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewNotice &&
-      other.kind == kind &&
-      other.title == title &&
-      other.body == body &&
-      other.primaryAction == primaryAction &&
-      other.primaryLabel == primaryLabel &&
-      other.secondaryAction == secondaryAction &&
-      other.secondaryLabel == secondaryLabel;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     kind,
     title,
     body,
@@ -60,7 +47,7 @@ class OverviewNotice {
     primaryLabel,
     secondaryAction,
     secondaryLabel,
-  );
+  ];
 }
 
 // MARK: - Dismissal key

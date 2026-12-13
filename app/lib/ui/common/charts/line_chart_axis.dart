@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:equatable/equatable.dart';
+
 const int maxAxisIntervals = 7;
 const List<double> niceStepMantissas = [1, 2, 2.5, 5, 10];
 const double minimumAxisStep = 1.0;
@@ -9,8 +11,8 @@ const double fractionalMantissaMinPower = 10;
 const double fractionalMantissa = 2.5;
 const double emptyAxisValue = 0;
 
-class PlansCashFlowAxis {
-  const PlansCashFlowAxis({
+class LineChartAxis extends Equatable {
+  const LineChartAxis({
     required this.minY,
     required this.maxY,
     required this.step,
@@ -21,17 +23,10 @@ class PlansCashFlowAxis {
   final double step;
 
   @override
-  bool operator ==(Object other) =>
-      other is PlansCashFlowAxis &&
-      other.minY == minY &&
-      other.maxY == maxY &&
-      other.step == step;
-
-  @override
-  int get hashCode => Object.hash(minY, maxY, step);
+  List<Object?> get props => [minY, maxY, step];
 }
 
-PlansCashFlowAxis plansCashFlowAxis(List<double> balances) {
+LineChartAxis lineChartAxis(List<double> balances) {
   final values = balances.isEmpty ? const [emptyAxisValue] : balances;
   final lo = values.reduce(math.min);
   final hi = values.reduce(math.max);
@@ -46,7 +41,7 @@ PlansCashFlowAxis plansCashFlowAxis(List<double> balances) {
   final minY = (lo / step).floorToDouble() * step;
   final rawMaxY = (hi / step).ceilToDouble() * step;
   final maxY = rawMaxY == minY ? rawMaxY + step : rawMaxY;
-  return PlansCashFlowAxis(minY: minY, maxY: maxY, step: step);
+  return LineChartAxis(minY: minY, maxY: maxY, step: step);
 }
 
 double _niceStepAtLeast(double target) {

@@ -8,6 +8,7 @@ const _excludedUiSuffixes = [
   '_view.dart',
   '_card.dart',
   '_row.dart',
+  '_tile.dart',
   '_rows.dart',
   '_section.dart',
   '_sections.dart',

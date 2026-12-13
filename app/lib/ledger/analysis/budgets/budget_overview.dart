@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-
 import 'package:spendwise/ledger/analysis/budgets/budget_spend.dart';
 
 // MARK: - Constants
@@ -15,31 +15,23 @@ sealed class BudgetAllowance {
   const BudgetAllowance();
 }
 
-final class DailyAllowance extends BudgetAllowance {
+final class DailyAllowance extends BudgetAllowance with Equatable {
   const DailyAllowance(this.perDay);
 
   final Decimal perDay;
 
   @override
-  bool operator ==(Object other) =>
-      other is DailyAllowance && other.perDay == perDay;
-
-  @override
-  int get hashCode => perDay.hashCode;
+  List<Object?> get props => [perDay];
 }
 
-final class OverBudget extends BudgetAllowance {
+final class OverBudget extends BudgetAllowance with Equatable {
   const OverBudget();
 
   @override
-  bool operator ==(Object other) => other is OverBudget;
-
-  @override
-  int get hashCode => (OverBudget).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-class CategoryBudgetRow {
+class CategoryBudgetRow extends Equatable {
   const CategoryBudgetRow({
     required this.budgetID,
     required this.categoryID,
@@ -70,19 +62,7 @@ class CategoryBudgetRow {
       (spend / limit).toDecimal(scaleOnInfinitePrecision: _divisionScale);
 
   @override
-  bool operator ==(Object other) {
-    return other is CategoryBudgetRow &&
-        other.budgetID == budgetID &&
-        other.categoryID == categoryID &&
-        other.name == name &&
-        other.parentName == parentName &&
-        other.limit == limit &&
-        other.spend == spend &&
-        other.allowance == allowance;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     budgetID,
     categoryID,
     name,
@@ -90,11 +70,10 @@ class CategoryBudgetRow {
     limit,
     spend,
     allowance,
-  );
+  ];
 }
 
-@immutable
-class AllSpending {
+class AllSpending extends Equatable {
   const AllSpending({
     required this.cap,
     required this.capBudgetID,
@@ -116,20 +95,10 @@ class AllSpending {
   }
 
   @override
-  bool operator ==(Object other) {
-    return other is AllSpending &&
-        other.cap == cap &&
-        other.capBudgetID == capBudgetID &&
-        other.spent == spent &&
-        other.allowance == allowance;
-  }
-
-  @override
-  int get hashCode => Object.hash(cap, capBudgetID, spent, allowance);
+  List<Object?> get props => [cap, capBudgetID, spent, allowance];
 }
 
-@immutable
-class BudgetsOverview {
+class BudgetsOverview extends Equatable {
   BudgetsOverview({
     required this.month,
     required this.allSpending,
@@ -146,16 +115,7 @@ class BudgetsOverview {
       allSpending.capBudgetID != null || categoryBudgets.isNotEmpty;
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetsOverview &&
-        other.month == month &&
-        other.allSpending == allSpending &&
-        listEquals(other.categoryBudgets, categoryBudgets);
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(month, allSpending, Object.hashAll(categoryBudgets));
+  List<Object?> get props => [month, allSpending, categoryBudgets];
 }
 
 // MARK: - Projection
