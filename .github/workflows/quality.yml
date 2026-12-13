@@ -180,41 +180,6 @@ jobs:
         working-directory: ${{ matrix.directory }}
         run: ${{ matrix.test }}
 
-      - name: Write coverage summary
-        if: matrix.name == 'app'
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          FILE="app/coverage/lcov.info"
-
-          if [ ! -f "$FILE" ]; then
-            echo "::error::Coverage file was not generated."
-            exit 1
-          fi
-
-          FOUND=$(awk -F: '/^LF:/{sum += $2} END {print sum+0}' "$FILE")
-          HIT=$(awk -F: '/^LH:/{sum += $2} END {print sum+0}' "$FILE")
-
-          if [ "$FOUND" -eq 0 ]; then
-            PERCENT="0.00"
-          else
-            PERCENT=$(awk \
-              -v hit="$HIT" \
-              -v found="$FOUND" \
-              'BEGIN { printf "%.2f", (hit / found) * 100 }')
-          fi
-
-          {
-            echo "## App test coverage"
-            echo
-            echo "| Metric | Result |"
-            echo "| --- | ---: |"
-            echo "| Lines hit | $HIT |"
-            echo "| Lines found | $FOUND |"
-            echo "| Line coverage | ${PERCENT}% |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Write filtered coverage summary
         if: matrix.name == 'app'
         working-directory: app
