@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
+import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 void main() {
   const foodID = 'a0000000-0000-0000-0000-000000000001';
@@ -107,5 +107,46 @@ void main() {
 
     expect(all, isA<AllCategoryScope>());
     expect(direct, isA<DirectCategoryScope>());
+  });
+
+  group('resolvedSubName', () {
+    test('is null without a sub id', () {
+      expect(resolvedSubName(null, state), isNull);
+    });
+
+    test('returns the sub category name', () {
+      expect(resolvedSubName(hawkerID, state), 'Hawker');
+    });
+
+    test('is null for an unknown sub id', () {
+      expect(
+        resolvedSubName('a0000000-0000-0000-0000-0000000000ff', state),
+        isNull,
+      );
+    });
+  });
+
+  group('scopeCaption', () {
+    test('an all scope shows the main name', () {
+      expect(scopeCaption('Food', const AllScope(), state), 'Food');
+    });
+
+    test('a direct scope marks direct spending', () {
+      expect(scopeCaption('Food', const DirectScope(), state), 'Food › Direct');
+    });
+
+    test('a sub scope shows the sub name', () {
+      expect(
+        scopeCaption('Food', const SubScope(hawkerID), state),
+        'Food › Hawker',
+      );
+    });
+
+    test('a sub scope without a known sub shows Uncategorized', () {
+      expect(
+        scopeCaption('Food', const SubScope(null), state),
+        'Food › Uncategorized',
+      );
+    });
   });
 }

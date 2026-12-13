@@ -68,6 +68,7 @@ class EntryFaults {
   Completer<void>? initGate;
   bool swallowScans = false;
   final scans = <ReceiptScanSource>[];
+  final crops = <Uint8List>[];
 }
 
 class CountingForm extends EntryFormNotifier {
@@ -97,6 +98,9 @@ class CountingForm extends EntryFormNotifier {
     if (faults.swallowScans) return;
     super.requestScan(source, preCapturedBytes: preCapturedBytes);
   }
+
+  @override
+  void applyCroppedDocument(Uint8List bytes) => faults.crops.add(bytes);
 }
 
 class HookedLedger extends Ledger {

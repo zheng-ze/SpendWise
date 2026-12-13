@@ -163,6 +163,40 @@ void main() {
     },
   );
 
+  test('paging and slot selection move the trend intent', () async {
+    final container = buildContainer(buildLedger());
+    await openDetail(container);
+    final viewModel = container.read(
+      categoryDetailViewModelProvider(args).notifier,
+    );
+    final intent = categoryDetailIntentProvider(args);
+    final opened = container.read(intent).trend;
+
+    viewModel.previousTrendPage();
+    final earlier = container.read(intent).trend;
+    viewModel.nextTrendPage();
+    final restored = container.read(intent).trend;
+    viewModel.selectTrendSlot(0);
+    final slotted = container.read(intent).trend;
+
+    expect(earlier.spreadEnd, lessThan(opened.spreadEnd));
+    expect(restored.spreadEnd, greaterThan(earlier.spreadEnd));
+    expect(slotted.selected, isNot(restored.selected));
+  });
+
+  test('retry keeps the detail ready', () async {
+    final container = buildContainer(buildLedger());
+    await openDetail(container);
+    final viewModel = container.read(
+      categoryDetailViewModelProvider(args).notifier,
+    );
+
+    viewModel.retry();
+    final state = await waitForDetail(container, args).timeout(_readyTimeout);
+
+    expect(state.body, isA<CategoryDetailReadyBody>());
+  });
+
   test(
     'tr-cat-direct changes scope without moving the incoming period',
     () async {
