@@ -22,6 +22,7 @@ extension LedgerStateInvariants on LedgerState {
     _assertPocketNotMoreAliveThanAccount();
     _assertBudgetCategoryResolves();
     _assertBudgetLimitPositive();
+    _assertBudgetScopeUnique();
     _assertEntryInOneTable();
   }
 
