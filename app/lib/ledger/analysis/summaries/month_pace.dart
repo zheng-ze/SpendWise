@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_spend.dart';
 import 'package:spendwise/ledger/analysis/insights/usual_baseline.dart';
 
 // MARK: - Results
 
-@immutable
-class DaySpend {
+class DaySpend extends Equatable {
   const DaySpend({required this.day, required this.cumulative});
 
   final DateTime day;
@@ -15,18 +13,10 @@ class DaySpend {
   final Decimal cumulative;
 
   @override
-  bool operator ==(Object other) {
-    return other is DaySpend &&
-        other.day == day &&
-        other.cumulative == cumulative;
-  }
-
-  @override
-  int get hashCode => Object.hash(day, cumulative);
+  List<Object?> get props => [day, cumulative];
 }
 
-@immutable
-class UsualPace {
+class UsualPace extends Equatable {
   const UsualPace({
     required this.usualMonth,
     required this.usualByToday,
@@ -42,19 +32,10 @@ class UsualPace {
   Decimal get usualByMonthEnd => usualMonth;
 
   @override
-  bool operator ==(Object other) {
-    return other is UsualPace &&
-        other.usualMonth == usualMonth &&
-        other.usualByToday == usualByToday &&
-        other.gap == gap;
-  }
-
-  @override
-  int get hashCode => Object.hash(usualMonth, usualByToday, gap);
+  List<Object?> get props => [usualMonth, usualByToday, gap];
 }
 
-@immutable
-class MonthPace {
+class MonthPace extends Equatable {
   const MonthPace({
     required this.month,
     required this.today,
@@ -83,29 +64,16 @@ class MonthPace {
   final UsualPace? usual;
 
   @override
-  bool operator ==(Object other) {
-    return other is MonthPace &&
-        other.month == month &&
-        other.today == today &&
-        other.daysInMonth == daysInMonth &&
-        other.daysAfterToday == daysAfterToday &&
-        listEquals(other.cumulativeSpend, cumulativeSpend) &&
-        other.spentSoFar == spentSoFar &&
-        other.completeMonthCount == completeMonthCount &&
-        other.usual == usual;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     month,
     today,
     daysInMonth,
     daysAfterToday,
-    Object.hashAll(cumulativeSpend),
+    cumulativeSpend,
     spentSoFar,
     completeMonthCount,
     usual,
-  );
+  ];
 }
 
 // MARK: - Query

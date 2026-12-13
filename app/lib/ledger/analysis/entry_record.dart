@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Record
 
-@immutable
-class EntryRecord {
+class EntryRecord extends Equatable {
   const EntryRecord({
     required this.entry,
     required this.category,
@@ -20,18 +19,13 @@ class EntryRecord {
   final String? destinationName;
 
   @override
-  bool operator ==(Object other) {
-    return other is EntryRecord &&
-        other.entry == entry &&
-        other.category == category &&
-        other.parentCategory == parentCategory &&
-        other.sourceName == sourceName &&
-        other.destinationName == destinationName;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(entry, category, parentCategory, sourceName, destinationName);
+  List<Object?> get props => [
+    entry,
+    category,
+    parentCategory,
+    sourceName,
+    destinationName,
+  ];
 }
 
 EntryRecord entryRecord(LedgerState ledger, Entry entry) {

@@ -1,12 +1,10 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 
 const spendIntensityLevels = 4;
 
-@immutable
-class MoneyCalendarCell {
+class MoneyCalendarCell extends Equatable {
   const MoneyCalendarCell({
     required this.date,
     required this.spendLevel,
@@ -22,16 +20,7 @@ class MoneyCalendarCell {
   final bool isToday;
 
   @override
-  bool operator ==(Object other) =>
-      other is MoneyCalendarCell &&
-      other.date == date &&
-      other.spendLevel == spendLevel &&
-      other.hasIncome == hasIncome &&
-      other.net == net &&
-      other.isToday == isToday;
-
-  @override
-  int get hashCode => Object.hash(date, spendLevel, hasIncome, net, isToday);
+  List<Object?> get props => [date, spendLevel, hasIncome, net, isToday];
 }
 
 List<MoneyCalendarCell> moneyCalendarCells(

@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_spend.dart';
 import 'package:spendwise/ledger/analysis/insights/usual_baseline.dart';
 
 // MARK: - Results
 
-@immutable
-class BudgetForecast {
+class BudgetForecast extends Equatable {
   const BudgetForecast({
     required this.budgetID,
     required this.categoryID,
@@ -37,19 +35,7 @@ class BudgetForecast {
   bool get isDerivedCap => budgetID == null;
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetForecast &&
-        other.budgetID == budgetID &&
-        other.categoryID == categoryID &&
-        other.limit == limit &&
-        other.spentSoFar == spentSoFar &&
-        other.monthlyAverage == monthlyAverage &&
-        other.projected == projected &&
-        other.overBy == overBy;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     budgetID,
     categoryID,
     limit,
@@ -57,11 +43,10 @@ class BudgetForecast {
     monthlyAverage,
     projected,
     overBy,
-  );
+  ];
 }
 
-@immutable
-class BudgetForecasts {
+class BudgetForecasts extends Equatable {
   BudgetForecasts({
     required this.month,
     required this.completeMonthCount,
@@ -86,21 +71,12 @@ class BudgetForecasts {
   }
 
   @override
-  bool operator ==(Object other) {
-    return other is BudgetForecasts &&
-        other.month == month &&
-        other.completeMonthCount == completeMonthCount &&
-        other.allSpending == allSpending &&
-        listEquals(other.categoryBudgets, categoryBudgets);
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     month,
     completeMonthCount,
     allSpending,
-    Object.hashAll(categoryBudgets),
-  );
+    categoryBudgets,
+  ];
 }
 
 // MARK: - Projection

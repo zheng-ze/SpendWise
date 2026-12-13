@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Summary
 
-@immutable
-class PeriodSummary {
+class PeriodSummary extends Equatable {
   const PeriodSummary({
     required this.window,
     required this.effectiveWindow,
@@ -27,19 +26,14 @@ class PeriodSummary {
   final Decimal moved;
 
   @override
-  bool operator ==(Object other) {
-    return other is PeriodSummary &&
-        other.window == window &&
-        other.effectiveWindow == effectiveWindow &&
-        other.spent == spent &&
-        other.income == income &&
-        other.net == net &&
-        other.moved == moved;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(window, effectiveWindow, spent, income, net, moved);
+  List<Object?> get props => [
+    window,
+    effectiveWindow,
+    spent,
+    income,
+    net,
+    moved,
+  ];
 }
 
 // MARK: - Query

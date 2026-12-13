@@ -1,11 +1,13 @@
-import 'package:domain/domain.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 
+import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
@@ -18,7 +20,7 @@ const _uncategorizedSymbol = 'help_outline';
 const _syntheticTransferSymbol = 'swap_horiz';
 const _maximumRows = 3;
 
-class TopCategoriesKey {
+class TopCategoriesKey extends Equatable {
   const TopCategoriesKey._({required this.period, required this.mode});
 
   factory TopCategoriesKey.forHistory({
@@ -36,11 +38,7 @@ class TopCategoriesKey {
   final TransactionsScreenMode mode;
 
   @override
-  bool operator ==(Object other) =>
-      other is TopCategoriesKey && other.period == period && other.mode == mode;
-
-  @override
-  int get hashCode => Object.hash(period, mode);
+  List<Object?> get props => [period, mode];
 }
 
 abstract class TopCategoriesViewModel {
@@ -98,7 +96,7 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 

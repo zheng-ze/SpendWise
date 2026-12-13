@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 // MARK: - Constants
@@ -6,8 +7,7 @@ const _imageOrigin = Offset.zero;
 const _imageEdge = 0.0;
 
 // MARK: - DocumentCorners
-@immutable
-class DocumentCorners {
+class DocumentCorners extends Equatable {
   const DocumentCorners({
     required this.topLeft,
     required this.topRight,
@@ -37,15 +37,7 @@ class DocumentCorners {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is DocumentCorners &&
-      other.topLeft == topLeft &&
-      other.topRight == topRight &&
-      other.bottomRight == bottomRight &&
-      other.bottomLeft == bottomLeft;
-
-  @override
-  int get hashCode => Object.hash(topLeft, topRight, bottomRight, bottomLeft);
+  List<Object?> get props => [topLeft, topRight, bottomRight, bottomLeft];
 }
 
 // MARK: - Helpers

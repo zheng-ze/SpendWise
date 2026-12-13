@@ -1,20 +1,15 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'shell_providers.dart';
 
-@immutable
-class ShellRequest {
+class ShellRequest extends Equatable {
   const ShellRequest({required this.occurrence});
 
   final int occurrence;
 
   @override
-  bool operator ==(Object other) =>
-      other is ShellRequest && other.occurrence == occurrence;
-
-  @override
-  int get hashCode => occurrence.hashCode;
+  List<Object?> get props => [occurrence];
 }
 
 class ShellNavigationController extends Notifier<ShellRequest?> {

@@ -1,12 +1,10 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
 // MARK: - Total
 
-@immutable
-class WeekTotal {
+class WeekTotal extends Equatable {
   const WeekTotal({
     required this.range,
     required this.effectiveWindow,
@@ -20,17 +18,7 @@ class WeekTotal {
   final int expenseItemCount;
 
   @override
-  bool operator ==(Object other) {
-    return other is WeekTotal &&
-        other.range == range &&
-        other.effectiveWindow == effectiveWindow &&
-        other.spent == spent &&
-        other.expenseItemCount == expenseItemCount;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(range, effectiveWindow, spent, expenseItemCount);
+  List<Object?> get props => [range, effectiveWindow, spent, expenseItemCount];
 }
 
 // MARK: - Query

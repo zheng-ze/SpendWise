@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-@immutable
-class HistoryMonthTilesKey {
+class HistoryMonthTilesKey extends Equatable {
   const HistoryMonthTilesKey._({required this.month});
 
   factory HistoryMonthTilesKey.forMonth(DateTime date) =>
@@ -11,44 +11,32 @@ class HistoryMonthTilesKey {
   final DateTime month;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryMonthTilesKey && other.month == month;
-
-  @override
-  int get hashCode => month.hashCode;
+  List<Object?> get props => [month];
 }
 
-@immutable
-class HistoryMonthTilesViewState {
+class HistoryMonthTilesViewState extends Equatable {
   const HistoryMonthTilesViewState({required this.body});
 
   final HistoryMonthTilesBody body;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryMonthTilesViewState && other.body == body;
-
-  @override
-  int get hashCode => body.hashCode;
+  List<Object?> get props => [body];
 }
 
 sealed class HistoryMonthTilesBody {
   const HistoryMonthTilesBody();
 }
 
-@immutable
-final class HistoryMonthTilesHidden extends HistoryMonthTilesBody {
+final class HistoryMonthTilesHidden extends HistoryMonthTilesBody
+    with Equatable {
   const HistoryMonthTilesHidden();
 
   @override
-  bool operator ==(Object other) => other is HistoryMonthTilesHidden;
-
-  @override
-  int get hashCode => (HistoryMonthTilesHidden).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistoryMonthTilesShown extends HistoryMonthTilesBody {
+final class HistoryMonthTilesShown extends HistoryMonthTilesBody
+    with Equatable {
   const HistoryMonthTilesShown({
     required this.biggest,
     required this.byAccount,
@@ -58,62 +46,35 @@ final class HistoryMonthTilesShown extends HistoryMonthTilesBody {
   final HistoryTile<List<AccountActivityRow>> byAccount;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryMonthTilesShown &&
-      other.biggest == biggest &&
-      other.byAccount == byAccount;
-
-  @override
-  int get hashCode => Object.hash(biggest, byAccount);
+  List<Object?> get props => [biggest, byAccount];
 }
 
 sealed class HistoryTile<T> {
   const HistoryTile();
 }
 
-@immutable
-final class HistoryTilePending<T> extends HistoryTile<T> {
+final class HistoryTilePending<T> extends HistoryTile<T> with Equatable {
   const HistoryTilePending();
 
   @override
-  bool operator ==(Object other) => other is HistoryTilePending<T>;
-
-  @override
-  int get hashCode => (HistoryTilePending<T>).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistoryTileFailed<T> extends HistoryTile<T> {
+final class HistoryTileFailed<T> extends HistoryTile<T> with Equatable {
   const HistoryTileFailed();
 
   @override
-  bool operator ==(Object other) => other is HistoryTileFailed<T>;
-
-  @override
-  int get hashCode => (HistoryTileFailed<T>).hashCode;
+  List<Object?> get props => [];
 }
 
-@immutable
-final class HistoryTileReady<T> extends HistoryTile<T> {
+final class HistoryTileReady<T> extends HistoryTile<T> with Equatable {
   const HistoryTileReady(this.content);
 
   final T content;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryTileReady<T> && _contentEquals(other.content, content);
-
-  @override
-  int get hashCode => Object.hash(HistoryTileReady<T>, _contentHash(content));
+  List<Object?> get props => [content];
 }
-
-bool _contentEquals(Object? a, Object? b) {
-  if (a is List && b is List) return listEquals(a, b);
-  return a == b;
-}
-
-int _contentHash(Object? content) =>
-    content is List ? Object.hashAll(content) : content.hashCode;
 
 @immutable
 class BiggestEntryRow {

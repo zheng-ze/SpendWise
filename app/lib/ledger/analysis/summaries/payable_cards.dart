@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Items
 
-@immutable
-class PayableCard {
+class PayableCard extends Equatable {
   const PayableCard({
     required this.accountName,
     required this.statement,
@@ -16,15 +15,7 @@ class PayableCard {
   final int daysToCut;
 
   @override
-  bool operator ==(Object other) {
-    return other is PayableCard &&
-        other.accountName == accountName &&
-        other.statement == statement &&
-        other.daysToCut == daysToCut;
-  }
-
-  @override
-  int get hashCode => Object.hash(accountName, statement, daysToCut);
+  List<Object?> get props => [accountName, statement, daysToCut];
 
   @override
   String toString() =>

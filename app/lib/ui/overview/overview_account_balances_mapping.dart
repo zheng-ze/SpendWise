@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart' show immutable, listEquals;
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
@@ -23,44 +22,29 @@ const _countWords = [
 ];
 
 // MARK: - OverviewBalanceLine
-@immutable
-class OverviewBalanceLine {
+class OverviewBalanceLine extends Equatable {
   const OverviewBalanceLine({required this.label, required this.amount});
 
   final String label;
   final String amount;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewBalanceLine &&
-      other.label == label &&
-      other.amount == amount;
-
-  @override
-  int get hashCode => Object.hash(label, amount);
+  List<Object?> get props => [label, amount];
 }
 
 // MARK: - OverviewBalanceBreakdown
-@immutable
-class OverviewBalanceBreakdown {
+class OverviewBalanceBreakdown extends Equatable {
   const OverviewBalanceBreakdown({required this.note, required this.lines});
 
   final String note;
   final List<OverviewBalanceLine> lines;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewBalanceBreakdown &&
-      other.note == note &&
-      listEquals(other.lines, lines);
-
-  @override
-  int get hashCode => Object.hash(note, Object.hashAll(lines));
+  List<Object?> get props => [note, lines];
 }
 
 // MARK: - OverviewBalanceRow
-@immutable
-class OverviewBalanceRow {
+class OverviewBalanceRow extends Equatable {
   const OverviewBalanceRow({
     required this.id,
     required this.name,
@@ -74,20 +58,11 @@ class OverviewBalanceRow {
   final OverviewBalanceBreakdown? breakdown;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewBalanceRow &&
-      other.id == id &&
-      other.name == name &&
-      other.total == total &&
-      other.breakdown == breakdown;
-
-  @override
-  int get hashCode => Object.hash(id, name, total, breakdown);
+  List<Object?> get props => [id, name, total, breakdown];
 }
 
 // MARK: - OverviewAccountChoice
-@immutable
-class OverviewAccountChoice {
+class OverviewAccountChoice extends Equatable {
   const OverviewAccountChoice({
     required this.id,
     required this.name,
@@ -101,15 +76,7 @@ class OverviewAccountChoice {
   final bool isPocket;
 
   @override
-  bool operator ==(Object other) =>
-      other is OverviewAccountChoice &&
-      other.id == id &&
-      other.name == name &&
-      other.total == total &&
-      other.isPocket == isPocket;
-
-  @override
-  int get hashCode => Object.hash(id, name, total, isPocket);
+  List<Object?> get props => [id, name, total, isPocket];
 }
 
 // MARK: - Mapping

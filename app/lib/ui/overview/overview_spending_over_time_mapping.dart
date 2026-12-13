@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
@@ -8,8 +7,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 const _rangeSeparator = ' - ';
 
 // MARK: - Types
-@immutable
-class OverviewSpendingOverTime {
+class OverviewSpendingOverTime extends Equatable {
   OverviewSpendingOverTime({
     required this.rangeTitle,
     required List<OverviewSpendingMonth> months,
@@ -21,19 +19,10 @@ class OverviewSpendingOverTime {
   final bool isEmpty;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewSpendingOverTime &&
-        other.rangeTitle == rangeTitle &&
-        listEquals(other.months, months) &&
-        other.isEmpty == isEmpty;
-  }
-
-  @override
-  int get hashCode => Object.hash(rangeTitle, Object.hashAll(months), isEmpty);
+  List<Object?> get props => [rangeTitle, months, isEmpty];
 }
 
-@immutable
-class OverviewSpendingMonth {
+class OverviewSpendingMonth extends Equatable {
   const OverviewSpendingMonth({
     required this.label,
     required this.semanticLabel,
@@ -45,15 +34,7 @@ class OverviewSpendingMonth {
   final double value;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewSpendingMonth &&
-        other.label == label &&
-        other.semanticLabel == semanticLabel &&
-        other.value == value;
-  }
-
-  @override
-  int get hashCode => Object.hash(label, semanticLabel, value);
+  List<Object?> get props => [label, semanticLabel, value];
 }
 
 // MARK: - Spending over time

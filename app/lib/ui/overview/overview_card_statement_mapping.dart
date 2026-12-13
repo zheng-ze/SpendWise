@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -8,7 +9,7 @@ const _daysUnit = 'days';
 const _closesPrefix = 'Closes ';
 
 // MARK: - Types
-class OverviewCardStatementRow {
+class OverviewCardStatementRow extends Equatable {
   const OverviewCardStatementRow({
     required this.cardName,
     required this.payable,
@@ -24,18 +25,13 @@ class OverviewCardStatementRow {
   final String cycleAmount;
 
   @override
-  bool operator ==(Object other) {
-    return other is OverviewCardStatementRow &&
-        other.cardName == cardName &&
-        other.payable == payable &&
-        other.daysToCut == daysToCut &&
-        other.cutDate == cutDate &&
-        other.cycleAmount == cycleAmount;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(cardName, payable, daysToCut, cutDate, cycleAmount);
+  List<Object?> get props => [
+    cardName,
+    payable,
+    daysToCut,
+    cutDate,
+    cycleAmount,
+  ];
 }
 
 // MARK: - Card statements

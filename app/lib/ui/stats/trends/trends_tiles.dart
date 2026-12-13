@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:spendwise/ui/common/charts/month_bars.dart';
@@ -9,48 +10,30 @@ sealed class TrendsTile<T> {
   const TrendsTile();
 }
 
-@immutable
-class TrendsTilePending<T> extends TrendsTile<T> {
+class TrendsTilePending<T> extends TrendsTile<T> with Equatable {
   const TrendsTilePending();
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsTilePending<T> && other.runtimeType == runtimeType;
-
-  @override
-  int get hashCode => runtimeType.hashCode;
+  List<Object?> get props => [runtimeType];
 }
 
-@immutable
-class TrendsTileFailed<T> extends TrendsTile<T> {
+class TrendsTileFailed<T> extends TrendsTile<T> with Equatable {
   const TrendsTileFailed();
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsTileFailed<T> && other.runtimeType == runtimeType;
-
-  @override
-  int get hashCode => runtimeType.hashCode;
+  List<Object?> get props => [runtimeType];
 }
 
-@immutable
-class TrendsTileReady<T> extends TrendsTile<T> {
+class TrendsTileReady<T> extends TrendsTile<T> with Equatable {
   const TrendsTileReady(this.content);
 
   final T content;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsTileReady<T> &&
-      other.runtimeType == runtimeType &&
-      other.content == content;
-
-  @override
-  int get hashCode => Object.hash(runtimeType, content);
+  List<Object?> get props => [runtimeType, content];
 }
 
-@immutable
-class TrendsTiles {
+class TrendsTiles extends Equatable {
   const TrendsTiles({
     required this.categoryMovers,
     required this.fixedVsFlexible,
@@ -64,23 +47,18 @@ class TrendsTiles {
   final TrendsTile<TrendsDayOfWeek> dayOfWeek;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsTiles &&
-      other.categoryMovers == categoryMovers &&
-      other.fixedVsFlexible == fixedVsFlexible &&
-      other.savingsRate == savingsRate &&
-      other.dayOfWeek == dayOfWeek;
-
-  @override
-  int get hashCode =>
-      Object.hash(categoryMovers, fixedVsFlexible, savingsRate, dayOfWeek);
+  List<Object?> get props => [
+    categoryMovers,
+    fixedVsFlexible,
+    savingsRate,
+    dayOfWeek,
+  ];
 }
 
 // MARK: - Category movers
 enum TrendsMoverDirection { up, down }
 
-@immutable
-class TrendsCategoryMovers {
+class TrendsCategoryMovers extends Equatable {
   TrendsCategoryMovers({
     required this.aside,
     required List<TrendsMoverRow> rows,
@@ -94,20 +72,10 @@ class TrendsCategoryMovers {
   final String? emptyMessage;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsCategoryMovers &&
-      other.aside == aside &&
-      listEquals(other.rows, rows) &&
-      other.qualifier == qualifier &&
-      other.emptyMessage == emptyMessage;
-
-  @override
-  int get hashCode =>
-      Object.hash(aside, Object.hashAll(rows), qualifier, emptyMessage);
+  List<Object?> get props => [aside, rows, qualifier, emptyMessage];
 }
 
-@immutable
-class TrendsMoverRow {
+class TrendsMoverRow extends Equatable {
   const TrendsMoverRow({
     required this.name,
     required this.direction,
@@ -125,23 +93,18 @@ class TrendsMoverRow {
   final AmountKind amountKind;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsMoverRow &&
-      other.name == name &&
-      other.direction == direction &&
-      other.caption == caption &&
-      other.amount == amount &&
-      other.percent == percent &&
-      other.amountKind == amountKind;
-
-  @override
-  int get hashCode =>
-      Object.hash(name, direction, caption, amount, percent, amountKind);
+  List<Object?> get props => [
+    name,
+    direction,
+    caption,
+    amount,
+    percent,
+    amountKind,
+  ];
 }
 
 // MARK: - Fixed vs flexible
-@immutable
-class TrendsFixedVsFlexible {
+class TrendsFixedVsFlexible extends Equatable {
   const TrendsFixedVsFlexible({
     required this.aside,
     required this.planned,
@@ -157,21 +120,16 @@ class TrendsFixedVsFlexible {
   final String? emptyMessage;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsFixedVsFlexible &&
-      other.aside == aside &&
-      other.planned == planned &&
-      other.everyday == everyday &&
-      other.qualifier == qualifier &&
-      other.emptyMessage == emptyMessage;
-
-  @override
-  int get hashCode =>
-      Object.hash(aside, planned, everyday, qualifier, emptyMessage);
+  List<Object?> get props => [
+    aside,
+    planned,
+    everyday,
+    qualifier,
+    emptyMessage,
+  ];
 }
 
-@immutable
-class TrendsSplitPart {
+class TrendsSplitPart extends Equatable {
   const TrendsSplitPart({
     required this.label,
     required this.amount,
@@ -185,20 +143,11 @@ class TrendsSplitPart {
   final int flexTenths;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsSplitPart &&
-      other.label == label &&
-      other.amount == amount &&
-      other.share == share &&
-      other.flexTenths == flexTenths;
-
-  @override
-  int get hashCode => Object.hash(label, amount, share, flexTenths);
+  List<Object?> get props => [label, amount, share, flexTenths];
 }
 
 // MARK: - Savings rate
-@immutable
-class TrendsSavingsRate {
+class TrendsSavingsRate extends Equatable {
   TrendsSavingsRate({
     required this.averageTitle,
     required this.averageSublabel,
@@ -222,34 +171,20 @@ class TrendsSavingsRate {
   final String? emptyMessage;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsSavingsRate &&
-      other.averageTitle == averageTitle &&
-      other.averageSublabel == averageSublabel &&
-      other.averageValue == averageValue &&
-      other.averageKind == averageKind &&
-      other.aside == aside &&
-      listEquals(other.bars, bars) &&
-      other.selectedIndex == selectedIndex &&
-      other.qualifier == qualifier &&
-      other.emptyMessage == emptyMessage;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     averageTitle,
     averageSublabel,
     averageValue,
     averageKind,
     aside,
-    Object.hashAll(bars),
+    bars,
     selectedIndex,
     qualifier,
     emptyMessage,
-  );
+  ];
 }
 
-@immutable
-class TrendsSavingsBar {
+class TrendsSavingsBar extends Equatable {
   const TrendsSavingsBar({
     required this.label,
     required this.semanticLabel,
@@ -263,20 +198,11 @@ class TrendsSavingsBar {
   final MonthBarStatus status;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsSavingsBar &&
-      other.label == label &&
-      other.semanticLabel == semanticLabel &&
-      other.value == value &&
-      other.status == status;
-
-  @override
-  int get hashCode => Object.hash(label, semanticLabel, value, status);
+  List<Object?> get props => [label, semanticLabel, value, status];
 }
 
 // MARK: - Day of week
-@immutable
-class TrendsDayOfWeek {
+class TrendsDayOfWeek extends Equatable {
   TrendsDayOfWeek({
     required this.aside,
     required this.peak,
@@ -294,28 +220,17 @@ class TrendsDayOfWeek {
   final String? emptyMessage;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsDayOfWeek &&
-      other.aside == aside &&
-      other.peak == peak &&
-      listEquals(other.bars, bars) &&
-      other.selectedIndex == selectedIndex &&
-      other.qualifier == qualifier &&
-      other.emptyMessage == emptyMessage;
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     aside,
     peak,
-    Object.hashAll(bars),
+    bars,
     selectedIndex,
     qualifier,
     emptyMessage,
-  );
+  ];
 }
 
-@immutable
-class TrendsDayOfWeekPeak {
+class TrendsDayOfWeekPeak extends Equatable {
   const TrendsDayOfWeekPeak({
     required this.title,
     required this.sublabel,
@@ -329,19 +244,10 @@ class TrendsDayOfWeekPeak {
   final AmountKind amountKind;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsDayOfWeekPeak &&
-      other.title == title &&
-      other.sublabel == sublabel &&
-      other.amount == amount &&
-      other.amountKind == amountKind;
-
-  @override
-  int get hashCode => Object.hash(title, sublabel, amount, amountKind);
+  List<Object?> get props => [title, sublabel, amount, amountKind];
 }
 
-@immutable
-class TrendsWeekdayBar {
+class TrendsWeekdayBar extends Equatable {
   const TrendsWeekdayBar({
     required this.label,
     required this.semanticLabel,
@@ -355,13 +261,5 @@ class TrendsWeekdayBar {
   final MonthBarStatus status;
 
   @override
-  bool operator ==(Object other) =>
-      other is TrendsWeekdayBar &&
-      other.label == label &&
-      other.semanticLabel == semanticLabel &&
-      other.value == value &&
-      other.status == status;
-
-  @override
-  int get hashCode => Object.hash(label, semanticLabel, value, status);
+  List<Object?> get props => [label, semanticLabel, value, status];
 }

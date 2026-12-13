@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Constants
 const allSpendingLabel = 'All spending';
@@ -10,31 +11,24 @@ sealed class BudgetScopeChoice {
   String? get categoryID;
 }
 
-final class AllSpendingChosen extends BudgetScopeChoice {
+final class AllSpendingChosen extends BudgetScopeChoice with Equatable {
   const AllSpendingChosen();
 
   @override
   String? get categoryID => null;
 
   @override
-  bool operator ==(Object other) => other is AllSpendingChosen;
-
-  @override
-  int get hashCode => (AllSpendingChosen).hashCode;
+  List<Object?> get props => [];
 }
 
-final class CategoryChosen extends BudgetScopeChoice {
+final class CategoryChosen extends BudgetScopeChoice with Equatable {
   const CategoryChosen(this.categoryID);
 
   @override
   final String categoryID;
 
   @override
-  bool operator ==(Object other) =>
-      other is CategoryChosen && other.categoryID == categoryID;
-
-  @override
-  int get hashCode => Object.hash(CategoryChosen, categoryID);
+  List<Object?> get props => [categoryID];
 }
 
 // MARK: - BudgetScopeOption

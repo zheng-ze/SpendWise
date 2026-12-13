@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/scope.dart';
 
@@ -9,8 +9,7 @@ const int _biggestEntryCount = 3;
 
 // MARK: - Result
 
-@immutable
-class BiggestEntry {
+class BiggestEntry extends Equatable {
   const BiggestEntry({required this.record, required this.amount});
 
   final EntryRecord record;
@@ -18,14 +17,7 @@ class BiggestEntry {
   final Decimal amount;
 
   @override
-  bool operator ==(Object other) {
-    return other is BiggestEntry &&
-        other.record == record &&
-        other.amount == amount;
-  }
-
-  @override
-  int get hashCode => Object.hash(record, amount);
+  List<Object?> get props => [record, amount];
 }
 
 // MARK: - Query

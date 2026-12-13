@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
@@ -18,21 +18,14 @@ import 'package:spendwise/ui/transactions/history_entry_selection.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 // MARK: - TransactionsScope
-class TransactionsScope {
+class TransactionsScope extends Equatable {
   const TransactionsScope({required this.title, required this.scopeIDs});
 
   final String title;
   final Set<String> scopeIDs;
 
   @override
-  bool operator ==(Object other) =>
-      other is TransactionsScope &&
-      other.title == title &&
-      other.scopeIDs.length == scopeIDs.length &&
-      other.scopeIDs.containsAll(scopeIDs);
-
-  @override
-  int get hashCode => Object.hash(title, Object.hashAllUnordered(scopeIDs));
+  List<Object?> get props => [title, scopeIDs];
 }
 
 // MARK: - TransactionsFlow
@@ -117,12 +110,14 @@ class _TransactionsFlowState
       builder: (_) => TrendsFlow(onEnded: _closeTrends),
     );
     _trendsRoute = route;
-    Navigator.of(context).push(route);
-    route.completed.whenComplete(() {
-      if (!identical(_trendsRoute, route)) return;
-      _trendsRoute = null;
-      if (mounted && _consumesShellRequests) _schedulePickup();
-    });
+    unawaited(Navigator.of(context).push(route));
+    unawaited(
+      route.completed.whenComplete(() {
+        if (!identical(_trendsRoute, route)) return;
+        _trendsRoute = null;
+        if (mounted && _consumesShellRequests) _schedulePickup();
+      }),
+    );
   }
 
   void _schedulePickup() {

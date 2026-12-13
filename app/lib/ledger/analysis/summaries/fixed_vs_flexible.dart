@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 // MARK: - Constants
 
@@ -11,8 +11,7 @@ final Decimal _hundred = Decimal.fromInt(100);
 
 // MARK: - Result
 
-@immutable
-class FixedVsFlexible {
+class FixedVsFlexible extends Equatable {
   const FixedVsFlexible({
     required this.endMonth,
     required this.window,
@@ -38,19 +37,7 @@ class FixedVsFlexible {
   final Decimal? everydaySharePercent;
 
   @override
-  bool operator ==(Object other) {
-    return other is FixedVsFlexible &&
-        other.endMonth == endMonth &&
-        other.window == window &&
-        other.total == total &&
-        other.plannedRecurring == plannedRecurring &&
-        other.everyday == everyday &&
-        other.plannedSharePercent == plannedSharePercent &&
-        other.everydaySharePercent == everydaySharePercent;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     endMonth,
     window,
     total,
@@ -58,7 +45,7 @@ class FixedVsFlexible {
     everyday,
     plannedSharePercent,
     everydaySharePercent,
-  );
+  ];
 }
 
 // MARK: - Query

@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
-
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 
 // MARK: - Changes
 
-@immutable
-class CategoryChange {
+class CategoryChange extends Equatable {
   CategoryChange({
     required this.bucketID,
     required this.observedTotal,
@@ -39,37 +37,22 @@ class CategoryChange {
   final Decimal? relativeChangePercent;
 
   @override
-  bool operator ==(Object other) {
-    return other is CategoryChange &&
-        other.bucketID == bucketID &&
-        other.observedTotal == observedTotal &&
-        other.observedExpenseCount == observedExpenseCount &&
-        listEquals(other.baselineEvidence, baselineEvidence) &&
-        other.baselineTotal == baselineTotal &&
-        other.baselineExpenseCount == baselineExpenseCount &&
-        other.usualMean == usualMean &&
-        other.difference == difference &&
-        other.relativeChangePercent == relativeChangePercent;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     bucketID,
     observedTotal,
     observedExpenseCount,
-    Object.hashAll(baselineEvidence),
+    baselineEvidence,
     baselineTotal,
     baselineExpenseCount,
     usualMean,
     difference,
     relativeChangePercent,
-  );
+  ];
 }
 
 // MARK: - Result
 
-@immutable
-class MatchedDayInsights {
+class MatchedDayInsights extends Equatable {
   MatchedDayInsights({
     required this.today,
     required this.selectedMonth,
@@ -99,29 +82,16 @@ class MatchedDayInsights {
   final List<CategoryChange> changes;
 
   @override
-  bool operator ==(Object other) {
-    return other is MatchedDayInsights &&
-        other.today == today &&
-        other.selectedMonth == selectedMonth &&
-        other.firstRecordMonth == firstRecordMonth &&
-        other.observedWindow == observedWindow &&
-        other.elapsedDayCount == elapsedDayCount &&
-        other.state == state &&
-        listEquals(other.baselineWindows, baselineWindows) &&
-        listEquals(other.changes, changes);
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     today,
     selectedMonth,
     firstRecordMonth,
     observedWindow,
     elapsedDayCount,
     state,
-    Object.hashAll(baselineWindows),
-    Object.hashAll(changes),
-  );
+    baselineWindows,
+    changes,
+  ];
 }
 
 typedef _BucketTotal = ({Decimal total, int count});
