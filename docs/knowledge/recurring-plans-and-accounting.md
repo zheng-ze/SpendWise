@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-07
+Last reconciled: 2026-12-13
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -25,6 +25,11 @@ classification from the entry log as pure static functions.
   exported from `domain.dart`), `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans
   cash flow query, its value types (`PlansCashFlow`, `CashFlowPoint`, `CashFlowOccurrence`), and the
   helpers it uses.
+- `packages/domain/lib/src/analysis/first_record_month.dart` - `firstRecordMonth`, exported from
+  `domain.dart`: the UTC first day of the month holding the earliest entry in `ledger.entries`, or null
+  for an empty ledger.
+- `packages/domain/lib/src/analysis/net_worth_series.dart`, `net_worth_series_computation.dart` - the
+  `netWorthSeries` query and its value types (`NetWorthSeries`, `NetWorthPoint`, `NetWorthChange`).
 - `packages/domain/lib/src/analysis/subscriptions.dart`,
   `subscriptions_computation.dart` - the Subscriptions query and its value types.
 - `packages/domain/lib/src/analysis/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
@@ -135,7 +140,9 @@ entries contribute to neither (`accounting.dart`: `netWorth`, `analysisItems`).
   a transfer to its survivor.
 - **`balance`**, **`accountTotal`** (own balance plus active-pocket balances), **`netWorth`**
   (splits asset/liability by sign, not type; pockets roll into the parent; archived and
-  `includeInNetWorth == false` accounts are skipped).
+  `includeInNetWorth == false` accounts are skipped). `netWorth(ledger, {before})` counts only entries
+  dated strictly before `startOfDayUtc(before)`; with no `before` it counts every active entry. The
+  account set is always the current one, so the cutoff changes the entries, not the accounts.
 - **`analysisItems`** - one gated pass classifying each entry; consumers filter cheaply.
 - **`classify`** - transfers emit zero, one, or two items depending on each endpoint's
   `incomingTransfersAsExpenses` flag (symmetric); income/expense resolve to a sealed
@@ -154,6 +161,24 @@ Swift's inclusive interval, which could double-count an entry on a month boundar
 `syntheticTransferExpenseBucketID` for the destination account type; a pocket uses its owning
 account type. A flagged source emits an income item with `bucketID: null`
 (`accounting.dart`: `classify`, `_destinationAccountType`; `analysis/synthetic_buckets.dart`).
+
+## Net worth series
+
+`netWorthSeries({ledger, today})` returns `NetWorthSeries(points, change)`
+(`analysis/net_worth_series_computation.dart`; `net_worth_series_test.dart`).
+
+- **Months.** A point exists only for a valued month: from `firstRecordMonth` through the current month,
+  within the 12 months ending at `today`. A ledger with no entries, or whose first record month is after
+  the current month, gives empty `points` and a null `change`.
+- **Value.** Each point is asset minus liability from `Accounting.netWorth(before:)` with the current
+  account set. A past month is cut at the first day of the next month; the current month includes
+  entries up to and including `today`.
+- **Change.** With 2 or more points, `change.amount` is the last value minus the first. `change.percent`
+  is set only when the first value is above zero, rounded to one decimal place half away from zero;
+  otherwise it is null. With fewer than 2 points `change` is null.
+- **First record month.** `firstRecordMonth` reads `ledger.entries`, which holds only active entries, so
+  it needs no lifecycle guard. It counts entries of every kind, including system entries and entries
+  excluded from analysis (`analysis/first_record_month.dart`; `first_record_month_test.dart`).
 
 ## Read-only plan projection
 
@@ -396,4 +421,8 @@ limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
   (`ledger_state_plans.dart`)
 - Net worth splits by sign; pockets roll into the parent; archived and non-net-worth accounts are
   skipped. (`accounting.dart` §4.4)
+- `Accounting.netWorth(before:)` excludes entries dated on or after the cutoff day.
+  (`accounting.dart`; `accounting_net_worth_test.dart`)
+- A net worth series point exists only from the first record month on, and `change.percent` is null
+  unless the first value is above zero. (`net_worth_series_computation.dart`, `net_worth_series.dart`)
 - Analysis uses half-open windows and a sealed `CategoryResolution`. (`accounting.dart` §5.4)

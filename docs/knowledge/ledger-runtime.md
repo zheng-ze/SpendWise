@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-12
+Last reconciled: 2026-12-13
 
 ## Feature overview
 
@@ -23,7 +23,7 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
 - `app/lib/ledger/analysis/` - app-owned query result types and pure helpers for summaries,
   entry metadata, register days, recent entries, upcoming items, weeks, search, calendar days,
-  firstRecordMonth, period completeness, month and year spreads, category breakdowns, scoped trends,
+  period completeness, month and year spreads, category breakdowns, scoped trends,
   monthly and yearly Trends periods, and compared with usual. `summaries/trends_period.dart` owns
   the sealed `TrendsPeriod` variants and their category-average result types.
   The pure-domain card query lives in `packages/domain/lib/src/analysis/card_statement.dart`.
@@ -254,13 +254,15 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   analysis items; scoped reads classify touching active entries against all source IDs. Every
   scope uses the same cache-revision gate (`app/lib/ledger/analysis/summaries/weeks.dart`, `analysis_queries.dart:readWeeks`;
   `analysis_service_test.dart`: `weeksTotalAcrossMonthBoundaryWithCounts`).
-- `readFirstRecordMonth()` returns the UTC first day of the month holding the earliest active
-  entry of any kind, including system entries and entries excluded from analysis, or null for an
+- `readFirstRecordMonth()` calls the domain `firstRecordMonth` and returns the UTC first day of the
+  month holding the earliest active entry of any kind, including system entries and entries excluded from analysis, or null for an
   empty ledger. `readMonthCompleteness(month:)` and `readWeekCompleteness(containingDay:)`
   normalize to the month or Monday-start week and classify it with `classifyPeriod`: preRecord
   before firstRecordMonth (always on an empty ledger), complete once the window ends on or before
   today, otherwise incomplete. Their memo keys include today, so day rollover reclassifies without
   runner work (`app/lib/ledger/analysis/insights/completeness.dart`; `analysis_completeness_test.dart`).
+  `firstRecordMonth` is a domain function (`packages/domain/lib/src/analysis/first_record_month.dart`),
+  not an app helper.
 - Completeness reads publish the current Ledger revision while `readWeeks` and `readPeriod` keep
   their previous value during a pending cache refresh. A consumer that combines them treats the
   pair as coherent only when both `sourceRevision` values are non-null and equal, and shows

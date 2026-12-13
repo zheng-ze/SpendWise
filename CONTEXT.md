@@ -69,6 +69,11 @@ row, zero amount, category kind mismatch, inactive reference, and so on). See AD
 resolving its category and applying transfer/treat-as-expense reclassification. Computed by
 `Accounting.analysisItems`, never stored.
 
+**First record month** - the UTC first day of the month holding the earliest entry in
+`LedgerState.entries`, of any kind, or null for an empty ledger. Computed by `firstRecordMonth`, never
+stored. Analysis uses it as the start of recorded history: earlier periods are pre-record, and the net
+worth series starts there.
+
 **Treat-as-expense** — a per-account flag marking the account as money leaving the user's control
 (a loan, an overdraft), so a transfer into it counts as spending rather than an internal move. See
 ADR-0033.
