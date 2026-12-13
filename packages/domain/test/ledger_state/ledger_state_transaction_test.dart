@@ -64,5 +64,14 @@ void main() {
 
       expect(state.moneySources.keys, [checking.id]);
     });
+
+    test('rejects a body that returns a future', () {
+      final state = LedgerState();
+
+      expect(
+        () => state.transaction(Future<void>.value),
+        throwsA(isA<AssertionError>()),
+      );
+    });
   });
 }

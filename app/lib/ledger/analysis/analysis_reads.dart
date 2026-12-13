@@ -30,7 +30,6 @@ import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 
-/// Entries and period totals behind History, Overview and Money lists.
 abstract interface class HistoryReads {
   AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
     required DateRange window,
@@ -74,7 +73,6 @@ abstract interface class HistoryReads {
   });
 }
 
-/// Forward-looking money: upcoming items, cards, safe to spend, plans and net worth.
 abstract interface class OutlookReads {
   AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
     DateRange? window,
@@ -96,7 +94,6 @@ abstract interface class OutlookReads {
   AnalysisQueryResult<Subscriptions> readSubscriptions();
 }
 
-/// Spreads, breakdowns and category detail behind Trends.
 abstract interface class TrendsReads {
   AnalysisQueryResult<DateTime?> readFirstRecordMonth();
 
@@ -177,7 +174,6 @@ abstract interface class TrendsReads {
   AnalysisQueryResult<MatchedDayInsights> readCategoryMovers();
 }
 
-/// Short comparisons against the usual pattern.
 abstract interface class InsightReads {
   AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights();
 
@@ -186,7 +182,6 @@ abstract interface class InsightReads {
   AnalysisQueryResult<MonthPace> readMonthPace();
 }
 
-/// Budget overview, forecasts and detail.
 abstract interface class BudgetReads {
   AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month});
 

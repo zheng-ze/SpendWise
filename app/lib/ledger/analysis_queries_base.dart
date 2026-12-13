@@ -51,11 +51,13 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
   }
 
   Future<void> retry() {
-    _memo.clearFailures();
+    final clearedFailures = _memo.clearFailures();
     if (_disposed) return Future.value();
     final wasRefreshing = cache.isRefreshing(ledger.revision);
     final refresh = _requestRefresh();
-    if (!wasRefreshing) notifyListeners();
+    final startedRefresh =
+        !wasRefreshing && cache.isRefreshing(ledger.revision);
+    if (clearedFailures || startedRefresh) notifyListeners();
     return refresh;
   }
 

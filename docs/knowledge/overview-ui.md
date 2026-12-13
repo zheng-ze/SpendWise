@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -459,9 +459,9 @@ for the automatic spendable set and returns `OverviewSafeToSpendNoAccount` when 
 otherwise it calls the parameterless, ledger-only `AnalysisQueries.readSafeToSpend()`; a null
 value renders a skeleton and there is no failed state. The card reads no display preference, so no
 preference change rebuilds it. Pace vs usual calls `readMonthPace()` and follows the current-revision gate
-of `today`: null renders a skeleton, and a failed read sets a `SectionFailed` `paceVsUsual` with a Retry that
+of `today`: `SectionLoading` renders a skeleton, and a failed read sets a `SectionFailed` `paceVsUsual` with a Retry that
 calls `retryReads`. Subscriptions calls the ledger-only `readSubscriptions()`, which has no failed
-state; null renders a skeleton.
+state; a null `subscriptions` renders a skeleton.
 'View Coming up' (Safe to spend) calls `requestPlans`, which emits `OverviewPlansRequested`, the same
 path as the plan notice's Review: `OverviewFlow.onPlansSelected` opens Money on Plans. 'Add a plan'
 (Subscriptions) calls `requestAddPlan`, which emits `OverviewAddPlanRequested`.

@@ -423,7 +423,7 @@ void main() {
     await retrying;
   });
 
-  test('retryNotifiesOnceWhenTheCacheIsAlreadyCurrent', () async {
+  test('retryDoesNotNotifyWhenNothingChanges', () async {
     final setup = _setup();
     final queries = setup.queries;
     setup.runner.pending.last.complete(const []);
@@ -433,7 +433,7 @@ void main() {
 
     await queries.retry();
 
-    expect(notifications, 1);
+    expect(notifications, 0);
   });
 
   test('bothFailingBeforeDrainingPublishesTheFailureOnce', () async {

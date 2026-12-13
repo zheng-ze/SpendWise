@@ -91,6 +91,17 @@ void main() {
       expect(calls, 2);
     });
 
+    test('clearFailuresReportsWhetherAnyFailureWasHeld', () {
+      final memo = QueryMemo();
+
+      expect(memo.clearFailures(), isFalse);
+
+      _read(memo, () => throw StateError('boom'));
+
+      expect(memo.clearFailures(), isTrue);
+      expect(memo.clearFailures(), isFalse);
+    });
+
     test('clearDropsStoredResultsAndFailures', () {
       final memo = QueryMemo();
       var calls = 0;
