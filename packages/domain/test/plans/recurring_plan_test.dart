@@ -233,6 +233,15 @@ void main() {
     expect(base, isNot(base.resolvedAt(DateTime.utc(2026, 2, 1))));
   });
 
+  test('equal plans share a hash code', () {
+    final base = plan();
+    final same = base.resolvedAt(base.lastResolvedDate);
+    final later = base.resolvedAt(DateTime.utc(2026, 2, 1));
+
+    expect(same.hashCode, base.hashCode);
+    expect(later.hashCode, isNot(base.hashCode));
+  });
+
   group('direct first step', () {
     List<DateTime> replayedSteps(RecurringPlan subject, int count) => [
       for (var i = 0; i < count; i++)

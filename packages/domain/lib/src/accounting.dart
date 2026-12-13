@@ -183,15 +183,10 @@ abstract final class Accounting {
 
     switch (entry.kind) {
       case EntryKind.transfer:
-        final destination = entry.destinationID;
-        if (destination == null) {
-          return (income: Decimal.zero, expense: Decimal.zero);
-        }
-
         final sources = ledger.moneySources;
         var income = Decimal.zero;
         var expense = Decimal.zero;
-        if (sources[destination]?.incomingTransfersAsExpenses == true) {
+        if (sources[entry.destinationID]?.incomingTransfersAsExpenses == true) {
           expense = entry.amount;
         }
         if (sources[entry.sourceID]?.incomingTransfersAsExpenses == true) {
