@@ -62,32 +62,15 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
   analyze:
-    name: Analyze (${{ matrix.name }})
+    name: Analyze (strict rules on edited files)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: domain
-            directory: packages/domain
-            pub_get: dart pub get
-            analyze: dart analyze
-
-          - name: ocr
-            directory: packages/ocr
-            pub_get: flutter pub get
-            analyze: flutter analyze
-
-          - name: app
-            directory: app
-            pub_get: flutter pub get
-            analyze: flutter analyze
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -97,13 +80,37 @@ jobs:
           cache: true
           pub-cache: true
 
-      - name: Get dependencies
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.pub_get }}
+      - name: Get domain dependencies
+        working-directory: packages/domain
+        run: dart pub get
+
+      - name: Get OCR dependencies
+        working-directory: packages/ocr
+        run: flutter pub get
+
+      - name: Get app dependencies
+        working-directory: app
+        run: flutter pub get
 
       - name: Analyze
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.analyze }}
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          tool/analyze_changed.sh --base "$base"
+
+      - name: Report legacy lint baseline
+        if: always()
+        shell: bash
+        run: |
+          count=0
+          for package in packages/domain packages/ocr app; do
+            hits="$(cd "$package" && dart analyze --format=machine 2>&1 | grep -c '^INFO|' || true)"
+            count=$((count + hits))
+          done
+          echo "Legacy info-level lint violations: $count" >> "$GITHUB_STEP_SUMMARY"
 
   tests:
     name: Tests (${{ matrix.name }})
@@ -117,21 +124,29 @@ jobs:
           - name: domain
             directory: packages/domain
             pub_get: dart pub get
-            test: dart test
+            test: dart run coverage:test_with_coverage
+            min_coverage: 100
+            lcov: packages/domain/coverage/lcov.info
 
           - name: ocr
             directory: packages/ocr
             pub_get: flutter pub get
             test: flutter test
+            min_coverage: 0
+            lcov: ''
 
           - name: app
             directory: app
             pub_get: flutter pub get
             test: flutter test --coverage
+            min_coverage: 80
+            lcov: app/coverage/lcov.info
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -149,40 +164,19 @@ jobs:
         working-directory: ${{ matrix.directory }}
         run: ${{ matrix.test }}
 
-      - name: Write coverage summary
-        if: matrix.name == 'app'
+      - name: Require coverage on edited files
+        if: matrix.min_coverage != 0
         shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          set -euo pipefail
-
-          FILE="app/coverage/lcov.info"
-
-          if [ ! -f "$FILE" ]; then
-            echo "::error::Coverage file was not generated."
-            exit 1
-          fi
-
-          FOUND=$(awk -F: '/^LF:/{sum += $2} END {print sum+0}' "$FILE")
-          HIT=$(awk -F: '/^LH:/{sum += $2} END {print sum+0}' "$FILE")
-
-          if [ "$FOUND" -eq 0 ]; then
-            PERCENT="0.00"
-          else
-            PERCENT=$(awk \
-              -v hit="$HIT" \
-              -v found="$FOUND" \
-              'BEGIN { printf "%.2f", (hit / found) * 100 }')
-          fi
-
-          {
-            echo "## App test coverage"
-            echo
-            echo "| Metric | Result |"
-            echo "| --- | ---: |"
-            echo "| Lines hit | $HIT |"
-            echo "| Lines found | $FOUND |"
-            echo "| Line coverage | ${PERCENT}% |"
-          } >> "$GITHUB_STEP_SUMMARY"
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          dart run tool/coverage_changed.dart \
+            --package ${{ matrix.directory }} \
+            --lcov ${{ matrix.lcov }} \
+            --min ${{ matrix.min_coverage }} \
+            --base "$base"
 
       - name: Write filtered coverage summary
         if: matrix.name == 'app'

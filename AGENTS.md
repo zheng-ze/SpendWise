@@ -20,12 +20,11 @@ SpendWise is a personal finance app built in Flutter.
 - Work is tracked as GitHub issues. The assignee is the claim. Record decisions on
   the issue; the PR body closes it with `Closes #<n>`.
 - Read `docs/DOMAIN.md` before changing `LedgerState` or its invariants.
-- See `docs/HANDOVER.md` when continuing the repository's recorded working state.
 
 ## Domain conventions
 
 - Mutators validate, mutate, then return `List<LedgerChange>`.
-- Use `Decimal` for money. `double` in `packages/domain/lib/` is a defect.
+- Use `Decimal` for money.
 - Normalize IDs to lowercase UUID strings at every construction boundary.
 - Give int-coded enums an explicit `code`; never persist `enum.index`.
 - Use half-open `[start, end)` windows.
@@ -65,11 +64,18 @@ non-obvious constraint, invariant, or workaround reason. Full rule:
   normalization, persistence and mappers) gets 100 percent line and branch coverage.
 - Test behavior, never visuals. Write a widget test only for behavior logic tests cannot prove
   (navigation, route lifetime, a past defect). Routing logic is tested as plain unit tests.
-- Coverage is advisory at 80 to 90 percent of the filtered figure from `app/tool/coverage_summary.dart`.
+- Whole-app coverage is advisory at 80 to 90 percent of the filtered figure from
+  `app/tool/coverage_summary.dart`. Edited source files must meet the minimums under Checks.
 - Full rule: `.agents/rules/testing-and-mocking.md`.
 
 ## Checks
 
-Run `cd packages/domain && dart format . && dart analyze && dart test`, then run
-`cd app && flutter analyze`. The analyzer must report zero issues. For coverage, run
+Run `cd packages/domain && dart format . && dart test`, then `cd app && flutter test`, then
+`tool/analyze_changed.sh --staged` (or `--base origin/main`). Strict lint rules and source conventions
+apply to every file you edit, including violations that were already there; fix them in the same
+change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
+
+CI also requires line coverage on every edited source file: 100 percent in `packages/domain`, 80 percent
+in `app`. UI files and constants files are excluded (`tool/coverage_exclusions.dart`). To see the
+whole-app figure, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.

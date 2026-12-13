@@ -1,0 +1,33 @@
+name: Pull request text
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Pull request title and body
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check conventional title and no agent attribution
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          types='feat|fix|refactor|perf|test|docs|build|ci|chore|style|revert'
+          if ! printf '%s\n' "$PR_TITLE" | grep -Eq "^($types)(\([A-Za-z0-9._/-]+\))?!?: .+"; then
+            echo "::error::PR title must be '<type>(<scope>): <summary>' with type one of: $types"
+            exit 1
+          fi
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eiq 'co-authored-by|generated with|claude-session|claude\.ai'; then
+            echo "::error::PR title and body must not carry agent attribution."
+            exit 1
+          fi

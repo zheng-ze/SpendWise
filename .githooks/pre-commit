@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Runs this repo's lint checks (format + static analysis) across every
-# package before allowing a commit, mirroring .github/workflows/quality.yml's
-# format and analyze jobs. Activate once per clone with:
+# Runs format checks across every package and the strict analysis on staged files before allowing a
+# commit, mirroring .github/workflows/quality.yml's format and analyze jobs. Activate once per clone with:
 #   git config core.hooksPath .githooks
 set -euo pipefail
 
@@ -9,16 +8,32 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-check() {
-  local name="$1" directory="$2" analyze_cmd="$3"
+branch="$(git symbolic-ref --short -q HEAD || true)"
+if [[ "$branch" == "main" ]]; then
+  echo "pre-commit: main is protected; commit on a feature branch and open a pull request." >&2
+  exit 1
+fi
+
+golden_pattern='(^|/)goldens/|(^|/)test/.*\.(png|jpe?g)$'
+allowed_pattern='(^|/)(packages/ocr/test/fixtures|docs/screenshots)/'
+forbidden_images="$(git diff --cached --name-only --diff-filter=AMR | grep -Ei "$golden_pattern" | grep -Eiv "$allowed_pattern" || true)"
+if [[ -n "$forbidden_images" ]]; then
+  echo "pre-commit: golden images and test screenshots are never committed during the UI revamp:" >&2
+  echo "$forbidden_images" >&2
+  exit 1
+fi
+
+format() {
+  local name="$1" directory="$2"
   echo "pre-commit: $name formatting"
   (cd "$directory" && dart format --output=none --set-exit-if-changed .)
-  echo "pre-commit: $name analyze"
-  (cd "$directory" && $analyze_cmd)
 }
 
-check domain packages/domain "dart analyze"
-check ocr packages/ocr "flutter analyze"
-check app app "flutter analyze"
+format domain packages/domain
+format ocr packages/ocr
+format app app
+
+echo "pre-commit: analyze (strict rules apply to staged files)"
+tool/analyze_changed.sh --staged
 
 echo "pre-commit: lint checks passed"

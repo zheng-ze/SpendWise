@@ -1,0 +1,38 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../tool/coverage_exclusions.dart';
+
+const _declarationOnly = <String, String>{
+  'enum with constructor':
+      "enum A { a('x'); const A(this.code); final String code; }",
+  'typedef': 'typedef Handler = void Function(int value);',
+  'abstract contract': 'abstract class Store { Future<void> save(int id); }',
+  'const constructor with default':
+      'class P { const P({this.size = 3}); final int size; }',
+  'comment mentioning code': '// int get next { return 1; }\nclass A {}',
+};
+
+const _executable = <String, String>{
+  'getter with block body':
+      'class Counter { int value = 0; int get next { return ++value; } }',
+  'method with block body': 'class A { void run() { print(1); } }',
+  'arrow function': 'int twice(int x) => x * 2;',
+  'field initializer': 'class A { final int size = 3; }',
+  'top-level variable': 'var counter = 0;',
+  'setter': 'class A { int _v = 0; set v(int x) { _v = x; } }',
+};
+
+void main() {
+  group('hasExecutableCode', () {
+    for (final entry in _declarationOnly.entries) {
+      test('${entry.key} has none', () {
+        expect(hasExecutableCode(entry.value), isFalse);
+      });
+    }
+    for (final entry in _executable.entries) {
+      test('${entry.key} is executable', () {
+        expect(hasExecutableCode(entry.value), isTrue);
+      });
+    }
+  });
+}
