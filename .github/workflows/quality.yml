@@ -62,32 +62,15 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
   analyze:
-    name: Analyze (${{ matrix.name }})
+    name: Analyze (strict rules on edited files)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: domain
-            directory: packages/domain
-            pub_get: dart pub get
-            analyze: dart analyze
-
-          - name: ocr
-            directory: packages/ocr
-            pub_get: flutter pub get
-            analyze: flutter analyze
-
-          - name: app
-            directory: app
-            pub_get: flutter pub get
-            analyze: flutter analyze
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.23.0
@@ -97,13 +80,26 @@ jobs:
           cache: true
           pub-cache: true
 
-      - name: Get dependencies
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.pub_get }}
+      - name: Get domain dependencies
+        working-directory: packages/domain
+        run: dart pub get
+
+      - name: Get OCR dependencies
+        working-directory: packages/ocr
+        run: flutter pub get
+
+      - name: Get app dependencies
+        working-directory: app
+        run: flutter pub get
 
       - name: Analyze
-        working-directory: ${{ matrix.directory }}
-        run: ${{ matrix.analyze }}
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          tool/analyze_changed.sh --base "$base"
 
   tests:
     name: Tests (${{ matrix.name }})
