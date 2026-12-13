@@ -25,7 +25,7 @@ SpendWise is a personal finance app built in Flutter.
 ## Domain conventions
 
 - Mutators validate, mutate, then return `List<LedgerChange>`.
-- Use `Decimal` for money. `double` in `packages/domain/lib/` is a defect.
+- Use `Decimal` for money.
 - Normalize IDs to lowercase UUID strings at every construction boundary.
 - Give int-coded enums an explicit `code`; never persist `enum.index`.
 - Use half-open `[start, end)` windows.
