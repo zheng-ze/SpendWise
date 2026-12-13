@@ -6,14 +6,6 @@ const netWorthTrendTitle = 'Net worth trend';
 
 const netWorthTrendLabel = 'Assets minus cards';
 
-const netWorthTrendNowPrefix = 'Now, ';
-
-const netWorthTrendRangeSeparator = ' - ';
-
-const netWorthTrendChangeMiddle = ' over ';
-
-const netWorthTrendPercentSeparator = ', ';
-
 const netWorthTrendLineLegend = 'Net worth';
 
 const netWorthTrendNowLegend = 'Now';

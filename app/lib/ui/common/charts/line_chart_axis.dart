@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 const int maxAxisIntervals = 7;
 const List<double> niceStepMantissas = [1, 2, 2.5, 5, 10];
@@ -11,8 +11,7 @@ const double fractionalMantissaMinPower = 10;
 const double fractionalMantissa = 2.5;
 const double emptyAxisValue = 0;
 
-@immutable
-class LineChartAxis {
+class LineChartAxis extends Equatable {
   const LineChartAxis({
     required this.minY,
     required this.maxY,
@@ -24,14 +23,7 @@ class LineChartAxis {
   final double step;
 
   @override
-  bool operator ==(Object other) =>
-      other is LineChartAxis &&
-      other.minY == minY &&
-      other.maxY == maxY &&
-      other.step == step;
-
-  @override
-  int get hashCode => Object.hash(minY, maxY, step);
+  List<Object?> get props => [minY, maxY, step];
 }
 
 LineChartAxis lineChartAxis(List<double> balances) {

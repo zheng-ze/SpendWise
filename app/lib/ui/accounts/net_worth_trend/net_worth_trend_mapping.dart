@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
@@ -8,8 +8,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 // MARK: - NetWorthTrendChart
-@immutable
-class NetWorthTrendChart {
+class NetWorthTrendChart extends Equatable {
   NetWorthTrendChart({
     required List<double> values,
     required this.minY,
@@ -24,26 +23,11 @@ class NetWorthTrendChart {
   final List<String> monthLabels;
 
   @override
-  bool operator ==(Object other) {
-    return other is NetWorthTrendChart &&
-        listEquals(other.values, values) &&
-        other.minY == minY &&
-        other.maxY == maxY &&
-        listEquals(other.monthLabels, monthLabels);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    Object.hashAll(values),
-    minY,
-    maxY,
-    Object.hashAll(monthLabels),
-  );
+  List<Object?> get props => [values, minY, maxY, monthLabels];
 }
 
 // MARK: - NetWorthTrendTileView
-@immutable
-class NetWorthTrendTileView {
+class NetWorthTrendTileView extends Equatable {
   const NetWorthTrendTileView({
     required this.aside,
     required this.subLine,
@@ -65,20 +49,7 @@ class NetWorthTrendTileView {
   final String? note;
 
   @override
-  bool operator ==(Object other) {
-    return other is NetWorthTrendTileView &&
-        other.aside == aside &&
-        other.subLine == subLine &&
-        other.headline == headline &&
-        other.headlineValue == headlineValue &&
-        other.change == change &&
-        other.changeKind == changeKind &&
-        other.chart == chart &&
-        other.note == note;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     aside,
     subLine,
     headline,
@@ -87,7 +58,7 @@ class NetWorthTrendTileView {
     changeKind,
     chart,
     note,
-  );
+  ];
 }
 
 // MARK: - Mapping
@@ -102,11 +73,11 @@ NetWorthTrendTileView? netWorthTrendTile({
     return null;
   }
   final range =
-      '${formatMonthLabel(points.first.month)}$netWorthTrendRangeSeparator'
+      '${formatMonthLabel(points.first.month)} - '
       '${formatMonthLabel(points.last.month)}';
   return NetWorthTrendTileView(
     aside: range,
-    subLine: '$netWorthTrendNowPrefix${formatDayMonthLong(today)}',
+    subLine: 'Now, ${formatDayMonthLong(today)}',
     headline: formatSignedMoney(points.last.value),
     headlineValue: points.last.value,
     change: _changeLine(change),
@@ -119,10 +90,10 @@ NetWorthTrendTileView? netWorthTrendTile({
 String _changeLine(NetWorthChange change) {
   final amount = formatSignedMoney(change.amount);
   final span = formatMonthCount(change.months);
-  final head = '$amount$netWorthTrendChangeMiddle$span';
+  final head = '$amount over $span';
   final percent = change.percent;
   if (percent == null) return head;
-  return '$head$netWorthTrendPercentSeparator${formatSignedPercent(percent)}';
+  return '$head, ${formatSignedPercent(percent)}';
 }
 
 NetWorthTrendChart _chart(List<NetWorthPoint> points) {

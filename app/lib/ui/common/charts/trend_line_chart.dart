@@ -49,7 +49,7 @@ class TrendLineChart extends StatelessWidget {
       getDotPainter: (_, _, _, _) => FlDotCirclePainter(
         radius: trendLineChartDotRadius,
         color: colors.selectedMark,
-        strokeWidth: trendLineChartDotStrokeWidth,
+        strokeWidth: 0,
         strokeColor: colors.surface,
       ),
     );
@@ -61,14 +61,11 @@ class TrendLineChart extends StatelessWidget {
       dotData: dot,
     );
     final labelStyle = context.text.caption.copyWith(color: colors.subtext);
-    final xIntervals = (xLabels.length - 1).clamp(
-      trendLineChartMinimumXLabelIntervals,
-      xLabels.length,
-    );
+    final xIntervals = (xLabels.length - 1).clamp(1, xLabels.length);
     final bottomTitles = SideTitles(
       showTitles: true,
       reservedSize: trendLineChartXLabelReservedSize,
-      interval: (lastX - trendLineChartFirstX) / xIntervals,
+      interval: lastX / xIntervals,
       getTitlesWidget: (value, meta) => _TrendLineChartXLabel(
         value: value,
         meta: meta,
@@ -95,7 +92,7 @@ class TrendLineChart extends StatelessWidget {
           );
     final reference = referenceY;
     final data = LineChartData(
-      minX: trendLineChartFirstX,
+      minX: 0,
       maxX: lastX,
       minY: minY,
       maxY: maxY,
