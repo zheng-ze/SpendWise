@@ -232,4 +232,46 @@ void main() {
     expect(base, base.resolvedAt(DateTime.utc(2026, 1, 15)));
     expect(base, isNot(base.resolvedAt(DateTime.utc(2026, 2, 1))));
   });
+
+  group('direct first step', () {
+    List<DateTime> replayedSteps(RecurringPlan subject, int count) => [
+      for (var i = 0; i < count; i++)
+        subject.frequency.stepFrom(subject.anchor, i),
+    ];
+
+    test('next occurrence matches a replay from the anchor', () {
+      final anchors = [DateTime.utc(2024, 1, 31), DateTime.utc(2024, 2, 29)];
+      for (final frequency in RecurrenceFrequency.values) {
+        for (final anchor in anchors) {
+          final subject = plan(frequency: frequency, anchor: anchor);
+          final steps = replayedSteps(subject, 200);
+          for (var day = 0; day < 700; day += 3) {
+            final target = anchor.add(Duration(days: day - 40));
+            final expected = steps.firstWhere((d) => !d.isBefore(target));
+
+            final actual = subject.nextOccurrence(onOrAfter: target);
+
+            expect(actual, expected, reason: '$frequency $anchor $target');
+          }
+        }
+      }
+    });
+
+    test('occurrences match a replay from the anchor', () {
+      final anchor = DateTime.utc(2024, 1, 31);
+      for (final frequency in RecurrenceFrequency.values) {
+        final subject = plan(frequency: frequency, anchor: anchor);
+        final steps = replayedSteps(subject, 200);
+        final after = DateTime.utc(2024, 9, 30);
+        final upTo = DateTime.utc(2025, 12, 31);
+        final expected = steps
+            .where((d) => d.isAfter(after) && !d.isAfter(upTo))
+            .toList();
+
+        final actual = subject.occurrences(after: after, upTo: upTo);
+
+        expect(actual, expected, reason: '$frequency');
+      }
+    });
+  });
 }
