@@ -434,6 +434,23 @@ void main() {
       expect(state.selectedDay, DateTime.utc(2026, 3, 9));
     });
 
+    test('clearing the query restores the month, view and selected day', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      modelOf(container).setDate(DateTime.utc(2026, 3));
+      modelOf(container).showView(HistoryView.calendar);
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 9));
+      modelOf(container).setQuery('rent');
+
+      modelOf(container).setQuery('');
+
+      final state = current(container);
+      expect(state.query, isEmpty);
+      expect(state.view, HistoryView.calendar);
+      expect(state.selectedDate, DateTime.utc(2026, 3));
+      expect(state.selectedDay, DateTime.utc(2026, 3, 9));
+    });
+
     test('a ledger change keeps view, selected day and query', () {
       final ledger = buildLedger();
       final container = containerFor(ledger);
