@@ -1,24 +1,22 @@
+import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 
 // MARK: - Configuration
 
-const int defaultMaxRetainedIdentities = 256;
+const int _defaultMaxRetainedIdentities = 256;
 
 // MARK: - Scope identity
 
-String scopeIdentity(
-  Set<String>? sourceIDs,
-  String Function(String) normalize,
-) {
+String scopeIdentity(Set<String>? sourceIDs) {
   if (sourceIDs == null) return 'all';
-  final ids = sourceIDs.map(normalize).toSet().toList()..sort();
+  final ids = sourceIDs.map(normalizedID).toSet().toList()..sort();
   return 'scope:${ids.join(',')}';
 }
 
 // MARK: - Memo
 
 class QueryMemo {
-  QueryMemo({this.maxRetained = defaultMaxRetainedIdentities});
+  QueryMemo({this.maxRetained = _defaultMaxRetainedIdentities});
 
   final int maxRetained;
 

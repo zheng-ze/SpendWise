@@ -82,20 +82,14 @@ final historyMonthTilesViewModelProvider = AsyncNotifierProvider.autoDispose
       HistoryMonthTilesKey
     >(HistoryMonthTilesNotifier.new, retry: (_, _) => null);
 
-bool _isCurrent<T>(AnalysisQueryResult<T> result, int revision) =>
-    result.state == AnalysisQueryState.ready &&
-    result.value != null &&
-    result.isCurrentAt(revision);
-
 bool _provesNoSpending(
   AnalysisQueryResult<List<BiggestEntry>> biggest,
   AnalysisQueryResult<ByAccount> accounts,
   int revision,
 ) {
-  final biggestEmpty = _isCurrent(biggest, revision) && biggest.value!.isEmpty;
+  final biggestEmpty = biggest.readyValueAt(revision)?.isEmpty ?? false;
   final accountsEmpty =
-      _isCurrent(accounts, revision) &&
-      accounts.value!.totalSpent == Decimal.zero;
+      accounts.readyValueAt(revision)?.totalSpent == Decimal.zero;
   return biggestEmpty || accountsEmpty;
 }
 
@@ -106,8 +100,8 @@ HistoryTile<R> _tile<T, R>(
   required R Function(T value) map,
 }) {
   if (result.state == AnalysisQueryState.failed) return HistoryTileFailed<R>();
-  if (!_isCurrent(result, revision)) return HistoryTilePending<R>();
-  final value = result.value as T;
+  final value = result.readyValueAt(revision);
+  if (value == null) return HistoryTilePending<R>();
   if (!accepts(value)) return HistoryTileFailed<R>();
   return HistoryTileReady<R>(map(value));
 }

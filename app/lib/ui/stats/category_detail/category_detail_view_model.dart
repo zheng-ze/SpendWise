@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
@@ -83,17 +82,12 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
           ? AnalysisPeriodMode.year
           : AnalysisPeriodMode.month,
     );
-    final period = periodResult.value;
-    final periodIsCurrent =
-        periodResult.state == AnalysisQueryState.ready &&
-        period != null &&
-        periodResult.isCurrentAt(revision);
-    final effectiveScope = periodIsCurrent
-        ? period.scope
-        : categoryDetailAnalysisScope(intent.scope);
+    final period = periodResult.readyValueAt(revision);
+    final effectiveScope =
+        period?.scope ?? categoryDetailAnalysisScope(intent.scope);
     final currentMonth = monthSerial(today);
     final bounds = TrendsBounds.fromFirstRecord(
-      periodIsCurrent ? period.firstRecord : null,
+      period?.firstRecord,
       currentMonth,
     );
     final context = TrendsContext(currentMonth: currentMonth, bounds: bounds);

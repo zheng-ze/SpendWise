@@ -278,12 +278,8 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
     required BudgetDetailContext context,
     required DateTime today,
   }) {
-    final detail = result.value;
-    final coherent =
-        result.state == AnalysisQueryState.ready &&
-        result.sourceRevision == revision;
-
-    if (coherent && detail != null) {
+    final detail = result.readyValueAt(revision);
+    if (detail != null) {
       try {
         final accepted = _captureProjection(
           ledgerState: ledgerState,

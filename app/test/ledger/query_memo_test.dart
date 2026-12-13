@@ -153,14 +153,12 @@ void main() {
   });
 
   group('scopeIdentity', () {
-    String upper(String id) => id.toUpperCase();
-
     test('nullScopeIsAll', () {
-      expect(scopeIdentity(null, upper), 'all');
+      expect(scopeIdentity(null), 'all');
     });
 
     test('idsAreNormalizedDeduplicatedAndSorted', () {
-      expect(scopeIdentity({'b', 'a', 'B'}, upper), 'scope:A,B');
+      expect(scopeIdentity({'b', 'a', 'B'}), 'scope:a,b');
     });
   });
 
@@ -179,6 +177,19 @@ void main() {
     test('valueIfCurrentAtHidesAStaleValue', () {
       expect(result.valueIfCurrentAt(2), 5);
       expect(result.valueIfCurrentAt(3), isNull);
+    });
+
+    test('readyValueAtNeedsReadyStateAndCurrentRevision', () {
+      const loading = AnalysisQueryResult<int>(
+        value: 5,
+        state: AnalysisQueryState.loading,
+        sourceRevision: 2,
+      );
+      expect(result.isReadyAt(2), isTrue);
+      expect(result.readyValueAt(2), 5);
+      expect(result.readyValueAt(3), isNull);
+      expect(loading.isReadyAt(2), isFalse);
+      expect(loading.readyValueAt(2), isNull);
     });
   });
 }

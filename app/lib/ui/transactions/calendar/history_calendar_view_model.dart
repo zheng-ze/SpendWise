@@ -32,13 +32,9 @@ class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
     if (result.state == AnalysisQueryState.failed) {
       return const HistoryCalendarFailed();
     }
-    final days = result.value;
     final ledger = session.ledger;
-    final isCurrent =
-        result.state == AnalysisQueryState.ready &&
-        days != null &&
-        result.isCurrentAt(ledger.revision);
-    if (!isCurrent) return const HistoryCalendarPending();
+    final days = result.readyValueAt(ledger.revision);
+    if (days == null) return const HistoryCalendarPending();
     return HistoryCalendarReady(historyCalendarMonth(days, ledger.state));
   }
 

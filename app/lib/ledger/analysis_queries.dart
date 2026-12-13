@@ -156,9 +156,6 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
     );
   }
 
-  String _scopeIdentity(Set<String>? sourceIDs) =>
-      scopeIdentity(sourceIDs, normalizedID);
-
   // MARK: - Refresh
 
   void _onLedgerChanged() {

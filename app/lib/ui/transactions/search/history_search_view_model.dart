@@ -31,13 +31,9 @@ class HistorySearchNotifier extends AsyncNotifier<HistorySearchViewState>
     if (result.state == AnalysisQueryState.failed) {
       return const HistorySearchFailed();
     }
-    final months = result.value;
     final ledger = session.ledger;
-    final isCurrent =
-        result.state == AnalysisQueryState.ready &&
-        months != null &&
-        result.isCurrentAt(ledger.revision);
-    if (!isCurrent) return const HistorySearchPending();
+    final months = result.readyValueAt(ledger.revision);
+    if (months == null) return const HistorySearchPending();
     return HistorySearchReady(searchMonthGroups(months, ledger.state));
   }
 

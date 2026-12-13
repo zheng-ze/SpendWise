@@ -12,7 +12,7 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final end = startOfDayUtc(window.end);
     final identity =
         'register|${start.toIso8601String()}|${end.toIso8601String()}|'
-        '${_scopeIdentity(sourceIDs)}|${kind?.name ?? 'any'}';
+        '${scopeIdentity(sourceIDs)}|${kind?.name ?? 'any'}';
     return _readLedgerOnly<List<RegisterDay>>(
       identity,
       '$identity|${_ledger.revision}',
@@ -55,7 +55,7 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     int limit = 4,
     Set<String>? sourceIDs,
   }) {
-    final identity = 'recent|$limit|${_scopeIdentity(sourceIDs)}';
+    final identity = 'recent|$limit|${scopeIdentity(sourceIDs)}';
     return _readLedgerOnly<List<EntryRecord>>(
       identity,
       '$identity|${_today.toIso8601String()}|${_ledger.revision}',
@@ -78,7 +78,7 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final end = startOfDayUtc(resolved.end);
     final identity =
         'upcoming|${start.toIso8601String()}|${end.toIso8601String()}|'
-        '${_scopeIdentity(sourceIDs)}';
+        '${scopeIdentity(sourceIDs)}';
     return _readLedgerOnly<List<UpcomingItem>>(
       identity,
       '$identity|${_today.toIso8601String()}|${_ledger.revision}',
@@ -105,7 +105,7 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
         : '${startOfDayUtc(window.start).toIso8601String()}|'
               '${startOfDayUtc(window.end).toIso8601String()}';
     final identity =
-        'search|$needle|$range|${_scopeIdentity(sourceIDs)}|'
+        'search|$needle|$range|${scopeIdentity(sourceIDs)}|'
         '${kind?.name ?? 'any'}';
     return _readLedgerOnly<List<SearchMonth>>(
       identity,
@@ -130,7 +130,7 @@ mixin _AnalysisLedgerReads on AnalysisQueriesBase {
     final end = startOfDayUtc(window.end);
     final identity =
         'calendar|${start.toIso8601String()}|${end.toIso8601String()}|'
-        '${_scopeIdentity(sourceIDs)}';
+        '${scopeIdentity(sourceIDs)}';
     return _readLedgerOnly<List<CalendarDay>>(
       identity,
       '$identity|${_today.toIso8601String()}|${_ledger.revision}',
