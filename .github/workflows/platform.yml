@@ -43,7 +43,7 @@ jobs:
 
       - name: Build Android debug APK
         working-directory: app
-        run: flutter build apk --debug
+        run: flutter build apk --debug --target-platform android-arm64
 
   windows:
     name: Windows build
