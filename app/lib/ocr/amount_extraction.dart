@@ -10,9 +10,9 @@ final _grandTotalKeywords = [
   'BALANCE DUE',
   'TOTAL',
 ];
-final _falseMatchKeywords = ['SUBTOTAL', 'TAX'];
+final _falseMatchKeywords = ['SUBTOTAL', 'TAX', 'ITEM'];
 final _currencyNumber = RegExp(
-  r'\$?\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+\.\d{1,2})',
+  r'\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)',
 );
 
 // MARK: - Extraction
