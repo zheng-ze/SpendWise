@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/boot/overview_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
@@ -11,23 +14,20 @@ import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
-import 'package:spendwise/settings/display_preferences.dart'
-    show ChosenSourceIDs;
-import 'package:spendwise/settings/display_preferences_providers.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
-import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
+import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_budget_watch_headline.dart';
+import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
-import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
@@ -126,6 +126,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.savingsPocket,
     this.safeToSpend,
     this.subscriptions,
+    this.attention,
     this.todayFailed = false,
     this.thisMonthFailed = false,
     this.budgetWatchFailed = false,
@@ -156,6 +157,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
   final OverviewSavingsPocket? savingsPocket;
   final OverviewSafeToSpend? safeToSpend;
   final OverviewSubscriptions? subscriptions;
+  final OverviewAttention? attention;
 
   final bool todayFailed;
   final bool thisMonthFailed;
@@ -190,6 +192,7 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
         savingsPocket: savingsPocket,
         safeToSpend: safeToSpend,
         subscriptions: subscriptions,
+        attention: attention,
         todayFailed: todayFailed,
         thisMonthFailed: thisMonthFailed,
         budgetWatchFailed: budgetWatchFailed,
@@ -277,12 +280,8 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   @override
   OverviewViewState build() {
     final day = ref.watch(todayProvider);
-    final chosenIDs = ref.watch(
-      displayPreferencesProvider.select((value) => value.accountBalanceIDs),
-    );
-    final pocketID = ref.watch(
-      displayPreferencesProvider.select((value) => value.savingsPocketID),
-    );
+    final chosenIDs = ref.watch(chosenAccountIDsProvider);
+    final pocketID = ref.watch(savingsPocketIDProvider);
     final currentLedger = ledger;
     final queries = analysisQueries;
     final ledgerState = currentLedger.state;
@@ -357,15 +356,19 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     );
     final spread = spreadRead.value;
     final spreadIsCurrent = spreadRead.sourceRevision == currentLedger.revision;
-    final safeToSpend = _safeToSpendState(queries, ledgerState);
+    final safeToSpend = _safeToSpendState(
+      queries.readSafeToSpend().value,
+      ledgerState,
+    );
     return OverviewViewState(
       day: day,
       today: todayIsCurrent ? today.value : null,
       todayFailed: today.state == AnalysisQueryState.failed,
       thisMonth: thisMonth,
-      accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs.ids),
+      accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs),
       savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
       safeToSpend: safeToSpend,
+      attention: overviewAttention(ledgerState.attentionItems(), ledgerState),
       thisMonthFailed: period.state == AnalysisQueryState.failed,
       budgetWatch: budgetWatch,
       budgetWatchHeadline: budgetWatchIsReady
@@ -431,15 +434,13 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
   @override
   void requestAccountPicker() {
     final choices = overviewAccountChoices(ledger.state);
-    final chosen = ref.read(displayPreferencesProvider).accountBalanceIDs.ids;
+    final chosen = ref.read(chosenAccountIDsProvider);
     emitStep(OverviewAccountPickerRequested(choices: choices, chosen: chosen));
   }
 
   @override
   void setChosenAccounts(Set<String> ids) {
-    final current = ref.read(displayPreferencesProvider);
-    final next = current.copyWith(accountBalanceIDs: ChosenSourceIDs(ids));
-    ref.read(displayPreferencesProvider.notifier).replace(next);
+    unawaited(ref.read(overviewPreferencesProvider).setChosenAccounts(ids));
   }
 
   @override
@@ -457,9 +458,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
 
   @override
   void setSavingsPocket(String id) {
-    final current = ref.read(displayPreferencesProvider);
-    final next = current.copyWith(savingsPocketID: () => id);
-    ref.read(displayPreferencesProvider.notifier).replace(next);
+    unawaited(ref.read(overviewPreferencesProvider).setSavingsPocket(id));
   }
 
   @override
@@ -519,13 +518,12 @@ OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
 }
 
 OverviewSafeToSpend? _safeToSpendState(
-  AnalysisQueries queries,
+  SafeToSpend? value,
   LedgerState ledgerState,
 ) {
   if (spendableAccountIDs(ledgerState).isEmpty) {
     return const OverviewSafeToSpendNoAccount();
   }
-  final value = queries.readSafeToSpend().value;
   return value == null ? null : overviewSafeToSpend(value);
 }
 

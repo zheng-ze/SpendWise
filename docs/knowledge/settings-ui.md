@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-12-07
+Last reconciled: 2026-12-13
 
 ## Feature overview
 
@@ -78,8 +78,8 @@ default, and unknown or duplicate widget codes are dropped. It is not total,
 because the store reads those keys with `getString`, which throws on a value of
 the wrong type. The throw fails the preload, and the app then boots with all
 defaults, which loses every other stored preference. An absent widget key loads
-the fourteen-kind
-default (`DisplayPreferences.defaults.overviewWidgets`: Today, This month,
+the fifteen-kind
+default (`DisplayPreferences.defaults.overviewWidgets`: Needs attention, Today, This month,
 Recent entries, Card statement, Coming up, Account balances, Budget watch, Insights, Spending over time, Savings pocket, Week so far, Safe to spend, Pace vs usual and Subscriptions), while an empty value loads an empty list. The
 store does not replace that empty list at load. Overview and the Edit Overview
 sheet treat any stored list with no card kind (with the current catalogue, an
