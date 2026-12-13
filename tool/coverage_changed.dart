@@ -13,7 +13,12 @@ const _recordSeparator = ',';
 const _libraryMarker = 'lib/';
 const _percentScale = 100;
 const _percentDigits = 1;
-const _nonStatementPrefixes = ['//', 'import ', 'export ', 'part ', 'library'];
+
+final _lineComment = RegExp(r'//.*');
+final _blockComment = RegExp(r'/\*[\s\S]*?\*/');
+final _functionBody = RegExp(r'\)\s*(async\*?|sync\*)?\s*(\{|=>)');
+final _arrowBody = RegExp(r'=>');
+final _fieldInitializer = RegExp(r'\b(final|var|late)\b[^;(]*=');
 
 Map<String, String> _parseArguments(List<String> arguments) {
   final values = <String, String>{};
@@ -71,14 +76,16 @@ List<String> _changedLibraryFiles(String package, String base) {
       .toList();
 }
 
-bool _hasStatements(File source) {
-  for (final raw in source.readAsLinesSync()) {
-    final line = raw.trim();
-    if (line.isEmpty) continue;
-    if (_nonStatementPrefixes.any(line.startsWith)) continue;
-    return true;
-  }
-  return false;
+/// Whether a file contains code the VM can execute. Enums, typedefs, abstract contracts and
+/// constant constructors have no coverable lines, so a missing coverage record is expected for them.
+bool _hasExecutableCode(File source) {
+  final text = source
+      .readAsStringSync()
+      .replaceAll(_blockComment, '')
+      .replaceAll(_lineComment, '');
+  return _functionBody.hasMatch(text) ||
+      _arrowBody.hasMatch(text) ||
+      _fieldInitializer.hasMatch(text);
 }
 
 void main(List<String> arguments) {
@@ -90,9 +97,10 @@ void main(List<String> arguments) {
 
   final failures = <String>[];
   for (final path in changed) {
-    if (!_hasStatements(File('$package/$path'))) continue;
     final hits = hitsBySource[path];
-    if (hits == null || hits.isEmpty) {
+    final loaded = hits != null && hits.isNotEmpty;
+    if (!loaded && !_hasExecutableCode(File('$package/$path'))) continue;
+    if (!loaded) {
       failures.add(
         '$package/$path: no coverage data (no test loads this file)',
       );
