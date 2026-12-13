@@ -20,7 +20,6 @@ SpendWise is a personal finance app built in Flutter.
 - Work is tracked as GitHub issues. The assignee is the claim. Record decisions on
   the issue; the PR body closes it with `Closes #<n>`.
 - Read `docs/DOMAIN.md` before changing `LedgerState` or its invariants.
-- See `docs/HANDOVER.md` when continuing the repository's recorded working state.
 
 ## Domain conventions
 
