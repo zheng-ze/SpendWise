@@ -49,6 +49,14 @@
       "description": "Transaction UI flows and behavior"
     },
     {
+      "path": "docs/knowledge/money-manager-import.md",
+      "description": "Money Manager import behavior and constraints"
+    },
+    {
+      "path": "docs/knowledge/overview-ui.md",
+      "description": "Overview screen cards, defaults, and behavior"
+    },
+    {
       "path": "docs/knowledge/ui-framework-mvvm.md",
       "description": "SpendWise UI architecture and MVVM conventions"
     }

@@ -8,6 +8,12 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
+branch="$(git symbolic-ref --short -q HEAD || true)"
+if [[ "$branch" == "main" ]]; then
+  echo "pre-commit: main is protected; commit on a feature branch and open a pull request." >&2
+  exit 1
+fi
+
 golden_pattern='(^|/)goldens/|(^|/)test/.*\.(png|jpe?g)$'
 allowed_pattern='(^|/)(packages/ocr/test/fixtures|docs/screenshots)/'
 forbidden_images="$(git diff --cached --name-only --diff-filter=AM | grep -Ei "$golden_pattern" | grep -Eiv "$allowed_pattern" || true)"
