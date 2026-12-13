@@ -11,6 +11,7 @@ const _testRoots = ['test', '../packages/domain/test', '../packages/ocr/test'];
 final _widgetBuilderMethod = RegExp(r'^\s+Widget\s+_build\w*\(');
 final _lintSuppression = RegExp(r'//\s*ignore(_for_file)?:');
 final _plainHttp = RegExp(r"""['"]http://""");
+final _wallClockRead = RegExp(r'DateTime\.now\(\)');
 final _goldenAssertion = RegExp(r'matchesGoldenFile|goldenFileComparator');
 
 List<File> _dartFiles(List<String> roots) {
@@ -50,6 +51,13 @@ void main() {
     test('no lint suppressions outside generated code', () {
       final files = _dartFiles(_sourceRoots);
       expect(_violations(files, _lintSuppression), isEmpty);
+    });
+
+    test('lib reads the wall clock only in boot wiring', () {
+      final files = _dartFiles(['lib'])
+          .where((file) => !file.path.startsWith('lib/boot/'))
+          .toList();
+      expect(_violations(files, _wallClockRead), isEmpty);
     });
 
     test('no plain http:// URLs', () {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,7 +71,7 @@ class HistoryMonthTilesNotifier
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 
@@ -83,7 +85,7 @@ final historyMonthTilesViewModelProvider = AsyncNotifierProvider.autoDispose
 bool _isCurrent<T>(AnalysisQueryResult<T> result, int revision) =>
     result.state == AnalysisQueryState.ready &&
     result.value != null &&
-    result.sourceRevision == revision;
+    result.isCurrentAt(revision);
 
 bool _provesNoSpending(
   AnalysisQueryResult<List<BiggestEntry>> biggest,

@@ -94,7 +94,7 @@ CategoryDetailViewState projectCategoryDetail({
   final period = result.value;
   if (result.state != AnalysisQueryState.ready ||
       period == null ||
-      result.sourceRevision != ledgerRevision) {
+      !result.isCurrentAt(ledgerRevision)) {
     return categoryDetailUnreadyState(args, scope);
   }
   final effectiveScope = _presentationScope(period.scope);
@@ -142,7 +142,7 @@ CategoryDetailViewState projectCategoryDetailWithTrend({
   final spread = spreadResult.value;
   if (spreadResult.state != AnalysisQueryState.ready ||
       spread == null ||
-      spreadResult.sourceRevision != ledgerRevision ||
+      !spreadResult.isCurrentAt(ledgerRevision) ||
       spread.today != today) {
     return _unreadyWithScope(args, base.scope, trendContext);
   }

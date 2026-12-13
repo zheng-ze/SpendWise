@@ -73,19 +73,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   Entry? get _persisted =>
       entryId == null ? null : ledger.state.entries[entryId];
 
-  static EntryFormKind _kindOf(Entry? entry) {
-    if (entry == null) return EntryFormKind.expense;
-    if (entry.isTransfer) return EntryFormKind.transfer;
-    return entry.amount < Decimal.zero
-        ? EntryFormKind.expense
-        : EntryFormKind.income;
-  }
-
-  static DateTime _todayUtc() {
-    final now = DateTime.now();
-    return DateTime.utc(now.year, now.month, now.day);
-  }
-
   void bindAddLifetime(bool Function() isCurrent) => _isAddCurrent = isCurrent;
 
   bool get _addActive => _isAddCurrent?.call() ?? true;
@@ -106,11 +93,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     });
     return EntryFormViewState(
       mode: entry == null ? EntryFormMode.newEntry : EntryFormMode.editing,
-      kind: _kindOf(entry),
+      kind: entryFormKindOf(entry),
       amountText: entry == null ? '' : formatPlainAmount(entry.amount.abs()),
       nameText: entry?.name ?? '',
       noteText: entry?.note ?? '',
-      date: entry?.date ?? _todayUtc(),
+      date: entry?.date ?? ref.read(todayProvider),
       sourceId: entry?.sourceID,
       destinationId: entry?.destinationID,
       categoryId: entry?.categoryID,
@@ -289,36 +276,19 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       if (recurrence == null) {
         ledger.addEntry(signedEntry);
       } else {
-        ledger.addPlan(_recurringPlanFor(current, signedEntry, recurrence));
-        ledger.resolvePlans(startOfDayUtc(DateTime.now()));
+        final plan = recurringPlanForSave(
+          entry: signedEntry,
+          frequency: recurrence,
+          anchor: current.date,
+          endDate: current.hasEndDate ? current.endDate : null,
+        );
+        ledger.addPlan(plan);
+        ledger.resolvePlans(ref.read(todayProvider));
       }
       updateState((c) => c.copyWith(dismissed: true));
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
     }
-  }
-
-  RecurringPlan _recurringPlanFor(
-    EntryFormViewState current,
-    Entry signedEntry,
-    RecurrenceFrequency frequency,
-  ) {
-    final template = EntryTemplate(
-      amount: signedEntry.amount,
-      name: signedEntry.name,
-      categoryID: signedEntry.categoryID,
-      sourceID: signedEntry.sourceID,
-      destinationID: signedEntry.destinationID,
-      includeInAnalysis: signedEntry.includeInAnalysis,
-      note: signedEntry.note,
-    );
-    return RecurringPlan(
-      template: template,
-      frequency: frequency,
-      anchor: current.date,
-      endDate: current.hasEndDate ? current.endDate : null,
-      lastResolvedDate: current.date.subtract(const Duration(days: 1)),
-    );
   }
 
   @override

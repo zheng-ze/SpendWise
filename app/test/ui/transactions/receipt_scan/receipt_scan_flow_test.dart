@@ -95,6 +95,7 @@ void main() {
     DateTime? capturedDate;
 
     await runReceiptScan(
+      today: _todayUtc(),
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => recognizer,
@@ -116,6 +117,7 @@ void main() {
       DateTime? capturedDate;
 
       await runReceiptScan(
+        today: _todayUtc(),
         source: ReceiptScanSource.camera,
         preCapturedBytes: Uint8List(0),
         onExtracted: ({name, amount, required date}) => capturedDate = date,
@@ -133,6 +135,7 @@ void main() {
     DateTime? capturedDate;
 
     await runReceiptScan(
+      today: _todayUtc(),
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => null,
@@ -166,6 +169,7 @@ void main() {
           var extractedCalls = 0;
 
           await runReceiptScan(
+            today: _todayUtc(),
             source: source,
             onExtracted: ({name, amount, required date}) => extractedCalls++,
             onStop: (value) => stop = value,
@@ -182,6 +186,7 @@ void main() {
       ReceiptScanStop? stop;
 
       await runReceiptScan(
+        today: _todayUtc(),
         source: ReceiptScanSource.gallery,
         onExtracted: _ignoreExtracted,
         onStop: (value) => stop = value,
@@ -196,6 +201,7 @@ void main() {
       var extractedCalls = 0;
 
       await runReceiptScan(
+        today: _todayUtc(),
         source: ReceiptScanSource.gallery,
         onExtracted: ({name, amount, required date}) => extractedCalls++,
         onStop: (value) => stop = value,
@@ -216,6 +222,7 @@ void main() {
       DateTime? capturedDate;
 
       await runReceiptScan(
+        today: _todayUtc(),
         source: ReceiptScanSource.gallery,
         recognizer: () => recognizer,
         onExtracted: ({name, amount, required date}) => capturedDate = date,

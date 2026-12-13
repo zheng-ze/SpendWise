@@ -21,6 +21,11 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
 - `app/lib/ledger/analysis_queries.dart` - observable query results, refresh ownership, retry,
   and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
+- `app/lib/ledger/query_memo.dart` - `QueryMemo`, the Flutter-free memo behind `AnalysisQueries`: one
+  per-identity LRU of results, one failure map, and one evaluation path for ledger-only and cache-gated
+  reads (`app/test/ledger/query_memo_test.dart`). `scopeIdentity` builds the scope part of every key.
+  `AnalysisQueryResult.isCurrentAt` and `valueIfCurrentAt` replace hand-written `sourceRevision`
+  comparisons in view models.
 - `app/lib/ledger/analysis/` - app-owned query result types and pure helpers for summaries,
   entry metadata, register days, recent entries, upcoming items, weeks, search, calendar days,
   period completeness, month and year spreads, category breakdowns, scoped trends,
@@ -53,7 +58,9 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   batch of changes to `store.enqueue`.
 - `app/lib/boot/app_boot.dart`, `app_phase.dart`, `providers.dart`, `seed_data.dart` - boot state
   machine, Riverpod wiring, and the sample dataset.
-  `providers.dart` also holds `clockProvider` and `todayProvider`; the day
+  `providers.dart` also holds `clockProvider` and `todayProvider`; `app/lib` reads the wall clock only
+  under `app/lib/boot/` (`app/test/conventions/source_conventions_test.dart`), so every screen takes today
+  from `todayProvider` or a parameter; the day
   rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
   override in `app/lib/ui/shell/shell_providers.dart`.
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState` and is

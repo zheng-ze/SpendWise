@@ -24,9 +24,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
   }) {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
-    final scope = sourceIDs == null
-        ? 'all'
-        : 'scope:${(sourceIDs.map(normalizedID).toSet().toList()..sort()).join(',')}';
+    final scope = _scopeIdentity(sourceIDs);
     return _readMixed<PeriodSummary>(
       'period|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => periodSummary(
@@ -44,9 +42,7 @@ extension _AnalysisMixedReads on AnalysisQueries {
   }) {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
-    final scope = sourceIDs == null
-        ? 'all'
-        : 'scope:${(sourceIDs.map(normalizedID).toSet().toList()..sort()).join(',')}';
+    final scope = _scopeIdentity(sourceIDs);
     return _readMixed<List<WeekTotal>>(
       'weeks|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
       () => weekTotals(

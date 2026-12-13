@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ocr/document_scanner_selection.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_native_scanner.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
@@ -64,6 +64,7 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   ) async {
     final initiatingRef = ref;
     final guardedPrefill = _whileMounted(initiatingRef, onPrefill);
+    final today = initiatingRef.read(todayProvider);
     state = state.copyWith(scanning: true);
     ReceiptScanStop? stop;
     try {
@@ -77,6 +78,7 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
               source: source,
               preCapturedBytes: bytes,
               onExtracted: guardedPrefill,
+              today: today,
               onStop: (value) => stop = value,
             );
             return;
@@ -89,6 +91,7 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
         source: source,
         preCapturedBytes: preCapturedBytes,
         onExtracted: guardedPrefill,
+        today: today,
         onStop: (value) => stop = value,
       );
     } finally {

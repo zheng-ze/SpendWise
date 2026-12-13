@@ -15,7 +15,11 @@ final _dateShapedPattern = RegExp(
 
 // MARK: - Extraction
 
-DateTime extractDate(RecognizedText text, {String? locale, DateTime? now}) {
+DateTime extractDate(
+  RecognizedText text, {
+  String? locale,
+  required DateTime now,
+}) {
   for (final line in text.lines) {
     final match = _dateShapedPattern.firstMatch(line.text);
     if (match == null) continue;
@@ -24,12 +28,7 @@ DateTime extractDate(RecognizedText text, {String? locale, DateTime? now}) {
     if (parsed != null) return parsed;
   }
 
-  return _today(now);
-}
-
-DateTime _today(DateTime? now) {
-  final today = now ?? DateTime.now();
-  return DateTime.utc(today.year, today.month, today.day);
+  return DateTime.utc(now.year, now.month, now.day);
 }
 
 // MARK: - Resolution

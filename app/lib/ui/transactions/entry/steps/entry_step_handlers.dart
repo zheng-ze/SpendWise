@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:domain/domain.dart';
@@ -15,9 +16,9 @@ import 'package:spendwise/ui/common/pickers/source_picker.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/transactions/document_crop/document_crop_screen.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart'
     show EntryFormKind;
-import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart'
     show ReceiptScanSource;
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -42,92 +43,110 @@ void dispatchEntryFormStep(
   final form = ref.read(entryFormViewModelProvider(formKey).notifier);
   switch (step) {
     case PickSourceRequested():
-      _pickSource(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickSource(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickDestinationRequested():
-      _pickDestination(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickDestination(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickCategoryRequested():
-      _pickCategory(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickCategory(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickRecurrenceRequested():
-      _pickRecurrence(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickRecurrence(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickDateRequested():
-      _pickDate(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickDate(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickEndDateRequested():
-      _pickEndDate(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickEndDate(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickEndsRequested():
-      _pickEnds(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onPickerRouteCreated,
+      unawaited(
+        _pickEnds(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onPickerRouteCreated,
+        ),
       );
     case PickReceiptRequested():
-      _pickReceipt(
-        context,
-        ref,
-        formKey,
-        form,
-        isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
-        onRouteCreated: onReceiptRouteCreated,
+      unawaited(
+        _pickReceipt(
+          context,
+          ref,
+          formKey,
+          form,
+          isCurrent: isCurrent,
+          sheetPresentation: sheetPresentation,
+          onRouteCreated: onReceiptRouteCreated,
+        ),
       );
     case DocumentCropRequested(:final imageBytes):
-      _pushDocumentCrop(
-        context,
-        form,
-        imageBytes,
-        useRootNavigator: useRootNavigator,
-        isCurrent: isCurrent,
+      unawaited(
+        _pushDocumentCrop(
+          context,
+          form,
+          imageBytes,
+          useRootNavigator: useRootNavigator,
+          isCurrent: isCurrent,
+        ),
       );
     case EntryFormRequested():
     case HistoryTrendsRequested():
@@ -246,6 +265,7 @@ Future<DateTime?> _chooseDate({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
   required String title,
+  required DateTime today,
   required DateTime initialDate,
   required DateTime firstDate,
   PickerRouteCallback? onRouteCreated,
@@ -254,6 +274,7 @@ Future<DateTime?> _chooseDate({
     context: context,
     presentation: sheetPresentation,
     title: title,
+    today: today,
     initialDate: initialDate,
     firstDate: firstDate,
     lastDate: DateTime.utc(_datePickerLastYear),
@@ -271,11 +292,13 @@ Future<void> _pickDate(
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
+  final today = ref.read(todayProvider);
   final picked = await _chooseDate(
     context: context,
     sheetPresentation: sheetPresentation,
     title: 'Date',
-    initialDate: formState?.date ?? DateTime.now(),
+    today: today,
+    initialDate: formState?.date ?? today,
     firstDate: DateTime.utc(_datePickerFirstYear),
     onRouteCreated: onRouteCreated,
   );
@@ -294,11 +317,13 @@ Future<void> _pickEndDate(
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
+  final today = ref.read(todayProvider);
   final picked = await _chooseDate(
     context: context,
     sheetPresentation: sheetPresentation,
     title: 'End date',
-    initialDate: formState?.endDate ?? formState?.date ?? DateTime.now(),
+    today: today,
+    initialDate: formState?.endDate ?? formState?.date ?? today,
     firstDate: formState?.date ?? DateTime.utc(_datePickerFirstYear),
     onRouteCreated: onRouteCreated,
   );

@@ -42,9 +42,9 @@ class MonthSummary {
 List<MonthSummary> monthSummaries(
   LedgerState state,
   DateTime year, {
-  DateTime? now,
+  required DateTime now,
 }) {
-  final today = startOfDayUtc(now ?? DateTime.now());
+  final today = startOfDayUtc(now);
   final currentMonthStart = startOfMonthUtc(today);
   final currentWeekStart = _weekStart(today);
 

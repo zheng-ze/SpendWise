@@ -205,4 +205,82 @@ void main() {
       expect(entry.note, isNull);
     });
   });
+
+  group('entryFormKindOf', () {
+    Entry entryOf(String amount, {String? destinationId}) => Entry(
+      amount: dec(amount),
+      name: 'Item',
+      categoryID: destinationId == null ? categoryId : null,
+      sourceID: sourceId,
+      destinationID: destinationId,
+    );
+
+    test('no entry defaults to expense', () {
+      expect(entryFormKindOf(null), EntryFormKind.expense);
+    });
+
+    test('a negative amount is an expense', () {
+      expect(entryFormKindOf(entryOf('-5')), EntryFormKind.expense);
+    });
+
+    test('a positive amount is income', () {
+      expect(entryFormKindOf(entryOf('5')), EntryFormKind.income);
+    });
+
+    test('an entry with a destination is a transfer', () {
+      final transfer = entryOf('5', destinationId: otherId);
+      expect(entryFormKindOf(transfer), EntryFormKind.transfer);
+    });
+  });
+
+  group('recurringPlanForSave', () {
+    final anchor = DateTime.utc(2026, 3, 10);
+    final entry = signedEntryForSave(
+      kind: EntryFormKind.expense,
+      magnitude: dec('12'),
+      name: 'Rent',
+      categoryId: categoryId,
+      sourceId: sourceId,
+      includeInAnalysis: false,
+      note: 'monthly',
+    );
+
+    test('copies the entry into the template', () {
+      final plan = recurringPlanForSave(
+        entry: entry,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: anchor,
+      );
+
+      expect(plan.template.amount, dec('-12'));
+      expect(plan.template.name, 'Rent');
+      expect(plan.template.categoryID, categoryId);
+      expect(plan.template.includeInAnalysis, isFalse);
+      expect(plan.template.note, 'monthly');
+    });
+
+    test('anchors the plan and resolves from the day before', () {
+      final plan = recurringPlanForSave(
+        entry: entry,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: anchor,
+      );
+
+      expect(plan.anchor, anchor);
+      expect(plan.lastResolvedDate, DateTime.utc(2026, 3, 9));
+      expect(plan.endDate, isNull);
+    });
+
+    test('keeps the end date when given', () {
+      final end = DateTime.utc(2027, 3, 10);
+      final plan = recurringPlanForSave(
+        entry: entry,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: anchor,
+        endDate: end,
+      );
+
+      expect(plan.endDate, end);
+    });
+  });
 }

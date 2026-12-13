@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +36,7 @@ class HistorySearchNotifier extends AsyncNotifier<HistorySearchViewState>
     final isCurrent =
         result.state == AnalysisQueryState.ready &&
         months != null &&
-        result.sourceRevision == ledger.revision;
+        result.isCurrentAt(ledger.revision);
     if (!isCurrent) return const HistorySearchPending();
     return HistorySearchReady(searchMonthGroups(months, ledger.state));
   }
@@ -42,7 +44,7 @@ class HistorySearchNotifier extends AsyncNotifier<HistorySearchViewState>
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 

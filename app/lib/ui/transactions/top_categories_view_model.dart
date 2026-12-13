@@ -143,7 +143,7 @@ bool _isFailed(
 bool _isCurrent<T>(AnalysisQueryResult<T> result, int revision) =>
     result.state == AnalysisQueryState.ready &&
     result.value != null &&
-    result.sourceRevision == revision;
+    result.isCurrentAt(revision);
 
 bool _matchesWindow(PeriodBreakdown breakdown, DateRange window) =>
     breakdown.kind == CategoryKind.expense &&

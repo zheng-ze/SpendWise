@@ -16,6 +16,7 @@ Future<PickerOpener<DateTime>> _openDateSheet(WidgetTester tester) async {
       context: context,
       presentation: presentationFor(phoneTallSize),
       title: 'Date',
+      today: DateTime.utc(2000, 3, 10),
       initialDate: DateTime(2000, 3, 10),
       firstDate: DateTime.utc(2000),
       lastDate: DateTime.utc(2100),

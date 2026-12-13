@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,7 +37,7 @@ class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
     final isCurrent =
         result.state == AnalysisQueryState.ready &&
         days != null &&
-        result.sourceRevision == ledger.revision;
+        result.isCurrentAt(ledger.revision);
     if (!isCurrent) return const HistoryCalendarPending();
     return HistoryCalendarReady(historyCalendarMonth(days, ledger.state));
   }
@@ -43,7 +45,7 @@ class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 }
 

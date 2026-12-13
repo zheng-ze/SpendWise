@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
@@ -85,7 +87,7 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
     final periodIsCurrent =
         periodResult.state == AnalysisQueryState.ready &&
         period != null &&
-        periodResult.sourceRevision == revision;
+        periodResult.isCurrentAt(revision);
     final effectiveScope = periodIsCurrent
         ? period.scope
         : categoryDetailAnalysisScope(intent.scope);
@@ -158,7 +160,7 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
   @override
   void retry() {
     if (!ref.mounted) return;
-    ref.read(analysisQueriesProvider)?.retry();
+    unawaited(ref.read(analysisQueriesProvider)?.retry());
   }
 
   TrendsContext _context() {

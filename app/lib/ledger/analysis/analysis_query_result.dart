@@ -22,6 +22,10 @@ class AnalysisQueryResult<T> extends Equatable {
 
   final Object? failure;
 
+  bool isCurrentAt(int revision) => sourceRevision == revision;
+
+  T? valueIfCurrentAt(int revision) => isCurrentAt(revision) ? value : null;
+
   @override
   List<Object?> get props => [value, state, sourceRevision, failure];
 }

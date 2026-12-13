@@ -22,7 +22,11 @@ void main() {
   test('numberOverTwelveResolvesDayRegardlessOfLocale', () {
     final text = textOf(['Store', '13/04/25', 'TOTAL 9.00']);
 
-    final result = extractDate(text, locale: 'en_US');
+    final result = extractDate(
+      text,
+      locale: 'en_US',
+      now: DateTime.utc(2026, 1, 20),
+    );
 
     expect(result, DateTime.utc(2025, 4, 13));
   });
@@ -30,7 +34,11 @@ void main() {
   test('numberOverTwelveResolvesDayEvenUnderDayFirstLocale', () {
     final text = textOf(['Store', '04/13/25', 'TOTAL 9.00']);
 
-    final result = extractDate(text, locale: 'en_GB');
+    final result = extractDate(
+      text,
+      locale: 'en_GB',
+      now: DateTime.utc(2026, 1, 20),
+    );
 
     expect(result, DateTime.utc(2025, 4, 13));
   });
@@ -38,7 +46,11 @@ void main() {
   test('bothNumbersAmbiguousFallsBackToUsLocaleMonthFirst', () {
     final text = textOf(['Store', '03/04/25', 'TOTAL 9.00']);
 
-    final result = extractDate(text, locale: 'en_US');
+    final result = extractDate(
+      text,
+      locale: 'en_US',
+      now: DateTime.utc(2026, 1, 20),
+    );
 
     expect(result, DateTime.utc(2025, 3, 4));
   });
@@ -46,7 +58,11 @@ void main() {
   test('bothNumbersAmbiguousFallsBackToGbLocaleDayFirst', () {
     final text = textOf(['Store', '03/04/25', 'TOTAL 9.00']);
 
-    final result = extractDate(text, locale: 'en_GB');
+    final result = extractDate(
+      text,
+      locale: 'en_GB',
+      now: DateTime.utc(2026, 1, 20),
+    );
 
     expect(result, DateTime.utc(2025, 4, 3));
   });

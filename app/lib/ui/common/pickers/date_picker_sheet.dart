@@ -9,6 +9,7 @@ Future<DateTime?> showDatePickerSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) presentation,
   required String title,
+  required DateTime today,
   required DateTime initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
@@ -20,6 +21,7 @@ Future<DateTime?> showDatePickerSheet({
     onRouteCreated: onRouteCreated,
     builder: (_) => DatePickerSheet(
       title: title,
+      today: today,
       initialDate: initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
@@ -32,12 +34,14 @@ class DatePickerSheet extends StatefulWidget {
   const DatePickerSheet({
     super.key,
     required this.title,
+    required this.today,
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
   });
 
   final String title;
+  final DateTime today;
   final DateTime initialDate;
   final DateTime firstDate;
   final DateTime lastDate;
@@ -51,7 +55,7 @@ class _DatePickerSheetState extends State<DatePickerSheet> {
   int _calendarGeneration = 0;
 
   bool get _todayInRange {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(widget.today);
     final first = DateUtils.dateOnly(widget.firstDate);
     final last = DateUtils.dateOnly(widget.lastDate);
     return !today.isBefore(first) && !today.isAfter(last);
@@ -59,7 +63,7 @@ class _DatePickerSheetState extends State<DatePickerSheet> {
 
   void _selectToday() {
     setState(() {
-      _draft = DateUtils.dateOnly(DateTime.now());
+      _draft = DateUtils.dateOnly(widget.today);
       _calendarGeneration++;
     });
   }

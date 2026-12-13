@@ -36,15 +36,12 @@ import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/query_memo.dart';
 
 // MARK: - Parts
 
 part 'analysis_queries_ledger_reads.dart';
 part 'analysis_queries_mixed_reads.dart';
-
-// MARK: - Configuration
-
-const int _maxRetainedIdentities = 256;
 
 // MARK: - Queries
 
@@ -76,9 +73,7 @@ class AnalysisQueries extends ChangeNotifier {
 
   bool _disposed = false;
 
-  final Map<String, _Stored> _stored = {};
-
-  final Map<String, Object> _failedEvaluations = {};
+  final QueryMemo _memo = QueryMemo();
 
   final Set<Future<void>> _observed = {};
 
@@ -95,7 +90,7 @@ class AnalysisQueries extends ChangeNotifier {
   }
 
   Future<void> retry() {
-    _failedEvaluations.clear();
+    _memo.clearFailures();
     if (_disposed) return Future.value();
     final wasInflight = _inflight.contains(_ledger.revision);
     final refresh = _requestRefresh();
@@ -352,37 +347,11 @@ class AnalysisQueries extends ChangeNotifier {
     String key,
     T Function() evaluate,
   ) {
-    final stored = _touch(identity);
-    if (stored != null && stored.key == key) {
-      return stored.result as AnalysisQueryResult<T>;
-    }
-    if (!_failedEvaluations.containsKey(key)) {
-      try {
-        final result = AnalysisQueryResult<T>(
-          value: evaluate(),
-          state: AnalysisQueryState.ready,
-          sourceRevision: _ledger.revision,
-        );
-        _retain(identity, _Stored(key, result));
-        return result;
-      } on Object catch (error) {
-        _recordFailure(key, error);
-      }
-    }
-    final previous = stored?.result as AnalysisQueryResult<T>?;
-    if (previous != null) {
-      return AnalysisQueryResult<T>(
-        value: previous.value,
-        state: AnalysisQueryState.failed,
-        sourceRevision: previous.sourceRevision,
-        failure: _failedEvaluations[key],
-      );
-    }
-    return AnalysisQueryResult<T>(
-      value: null,
-      state: AnalysisQueryState.failed,
-      sourceRevision: null,
-      failure: _failedEvaluations[key],
+    return _memo.read<T>(
+      identity: identity,
+      key: key,
+      revision: _ledger.revision,
+      evaluate: evaluate,
     );
   }
 
@@ -390,61 +359,16 @@ class AnalysisQueries extends ChangeNotifier {
     final revision = _ledger.revision;
     final stamp = _cache.itemsSourceRevision;
     final key = '$identity|${_today.toIso8601String()}|$revision|$stamp';
-    final stored = _touch(identity);
-    if (stored != null && stored.key == key) {
-      return stored.result as AnalysisQueryResult<T>;
-    }
-    if (stamp == revision && !_failedEvaluations.containsKey(key)) {
-      try {
-        final result = AnalysisQueryResult<T>(
-          value: evaluate(),
-          state: AnalysisQueryState.ready,
-          sourceRevision: revision,
-        );
-        _retain(identity, _Stored(key, result));
-        return result;
-      } on Object catch (error) {
-        _recordFailure(key, error);
-      }
-    }
-    final previous = stored?.result as AnalysisQueryResult<T>?;
-    final state = _failedEvaluations.containsKey(key)
-        ? AnalysisQueryState.failed
-        : _pendingState(revision);
-    final failure = state == AnalysisQueryState.failed
-        ? _failedEvaluations[key] ?? _cache.lastFailure?.error
-        : null;
-    if (previous != null) {
-      return AnalysisQueryResult<T>(
-        value: previous.value,
-        state: state,
-        sourceRevision: previous.sourceRevision,
-        failure: failure,
-      );
-    }
-    return AnalysisQueryResult<T>(
-      value: null,
-      state: state,
-      sourceRevision: null,
-      failure: failure,
+    return _memo.read<T>(
+      identity: identity,
+      key: key,
+      revision: revision,
+      evaluate: evaluate,
+      cacheReady: stamp == revision,
+      pendingState: () => _pendingState(revision),
+      cacheFailure: () => _cache.lastFailure?.error,
     );
   }
-
-  _Stored? _touch(String identity) {
-    final stored = _stored.remove(identity);
-    if (stored != null) _stored[identity] = stored;
-    return stored;
-  }
-
-  void _retain(String identity, _Stored stored) {
-    _stored[identity] = stored;
-    while (_stored.length > _maxRetainedIdentities) {
-      _stored.remove(_stored.keys.first);
-    }
-  }
-
-  void _recordFailure(String key, Object error) =>
-      _failedEvaluations[key] = error;
 
   AnalysisQueryState _pendingState(int revision) {
     if (_inflight.contains(revision)) return AnalysisQueryState.loading;
@@ -471,17 +395,14 @@ class AnalysisQueries extends ChangeNotifier {
     );
   }
 
-  String _scopeIdentity(Set<String>? sourceIDs) {
-    if (sourceIDs == null) return 'all';
-    final ids = sourceIDs.map(normalizedID).toSet().toList()..sort();
-    return 'scope:${ids.join(',')}';
-  }
+  String _scopeIdentity(Set<String>? sourceIDs) =>
+      scopeIdentity(sourceIDs, normalizedID);
 
   // MARK: - Refresh
 
   void _onLedgerChanged() {
     if (_disposed) return;
-    _failedEvaluations.clear();
+    _memo.clearFailures();
     unawaited(_requestRefresh());
     notifyListeners();
   }
@@ -524,20 +445,9 @@ class AnalysisQueries extends ChangeNotifier {
     _disposed = true;
     _ledger.removeListener(_onLedgerChanged);
     _cache.removeListener(_onCacheChanged);
-    _stored.clear();
-    _failedEvaluations.clear();
+    _memo.clear();
     _observed.clear();
     _inflight.clear();
     super.dispose();
   }
-}
-
-// MARK: - Stored Results
-
-class _Stored {
-  _Stored(this.key, this.result);
-
-  final String key;
-
-  final AnalysisQueryResult<dynamic> result;
 }

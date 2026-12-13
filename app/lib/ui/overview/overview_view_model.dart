@@ -9,6 +9,8 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
+import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
@@ -285,120 +287,97 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
     final currentLedger = ledger;
     final queries = analysisQueries;
     final ledgerState = currentLedger.state;
+    final revision = currentLedger.revision;
+    final month = monthWindow(day);
     final recent = queries.readRecent().value;
     final upcoming = queries.readUpcoming().value;
-    final today = queries.readToday();
-    final todayIsCurrent = today.sourceRevision == currentLedger.revision;
-    final newest = recent?.firstOrNull;
-    final month = monthWindow(day);
-    final period = queries.readPeriod(window: month);
     final monthEntries = queries.readRegisterDays(window: month).value;
-    final periodSummary = period.value;
-    final periodIsCurrent = period.sourceRevision == currentLedger.revision;
-    final thisMonth = periodIsCurrent && periodSummary != null
-        ? _thisMonth(
-            periodSummary,
-            monthEntries?.isNotEmpty ?? true,
-            month.start,
-          )
-        : null;
-    final budgets = queries.readBudgets(month: month.start);
-    final overview = budgets.value;
-    final budgetsAreCurrent = budgets.sourceRevision == currentLedger.revision;
-    final forecastRead = queries.readBudgetForecasts();
-    final forecasts = forecastRead.value;
-    final forecastsAreCurrent =
-        forecastRead.sourceRevision == currentLedger.revision;
-    final budgetWatchIsReady =
-        budgetsAreCurrent &&
-        forecastsAreCurrent &&
-        overview != null &&
-        forecasts != null;
-    final budgetWatch = budgetWatchIsReady
-        ? budgetListCards(
-            overview.categoryBudgets.take(_budgetWatchRowLimit),
-            ledgerState,
-            forecasts: forecasts,
-            copy: BudgetForecastCopy.budgetWatch,
-          )
-        : null;
-    final budgetWatchFailed =
-        budgets.state == AnalysisQueryState.failed ||
-        forecastRead.state == AnalysisQueryState.failed;
+    final today = _section(queries.readToday(), revision, (value) => value);
+    final thisMonth = _section(
+      queries.readPeriod(window: month),
+      revision,
+      (summary) =>
+          _thisMonth(summary, monthEntries?.isNotEmpty ?? true, month.start),
+    );
+    final budgetWatch = _budgetWatchSection(
+      queries.readBudgets(month: month.start),
+      queries.readBudgetForecasts(),
+      revision,
+      ledgerState,
+    );
     final insightsRead = queries.readMatchedDayInsights();
-    final insightsValue = insightsRead.value;
-    final insightsAreCurrent =
-        insightsRead.sourceRevision == currentLedger.revision;
-    final insightsFailed = insightsRead.state == AnalysisQueryState.failed;
-    final weekRead = queries.readWeekSoFar();
-    final weekValue = weekRead.value;
-    final weekIsCurrent = weekRead.sourceRevision == currentLedger.revision;
-    final paceRead = queries.readMonthPace();
-    final paceValue = paceRead.value;
-    final paceIsCurrent = paceRead.sourceRevision == currentLedger.revision;
-    final subscriptionsRead = queries.readSubscriptions();
-    final subscriptionsValue = subscriptionsRead.value;
-    final subscriptionsAreCurrent =
-        subscriptionsRead.sourceRevision == currentLedger.revision;
+    final insights = _section(
+      insightsRead,
+      revision,
+      (value) => overviewInsights(value, ledgerState),
+    );
+    final weekSoFar = _section(
+      queries.readWeekSoFar(),
+      revision,
+      overviewWeekSoFar,
+    );
+    final pace = _section(
+      queries.readMonthPace(),
+      revision,
+      overviewPaceVsUsual,
+    );
+    final subscriptions = _section(
+      queries.readSubscriptions(),
+      revision,
+      (value) => overviewSubscriptions(value, ledgerState),
+    );
+    final topCategories = _section(
+      queries.readCategoryBreakdown(
+        period: month.start,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
+      revision,
+      (value) => overviewTopCategories(value, ledgerState, month.start),
+    );
+    final spendingOverTime = _section(
+      queries.readMonthSpread(
+        endMonth: month.start,
+        kind: CategoryKind.expense,
+      ),
+      revision,
+      overviewSpendingOverTime,
+    );
     final payableCards = queries.readPayableCards().value;
-    final breakdownRead = queries.readCategoryBreakdown(
-      period: month.start,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
-    );
-    final breakdown = breakdownRead.value;
-    final breakdownIsCurrent =
-        breakdownRead.sourceRevision == currentLedger.revision;
-    final spreadRead = queries.readMonthSpread(
-      endMonth: month.start,
-      kind: CategoryKind.expense,
-    );
-    final spread = spreadRead.value;
-    final spreadIsCurrent = spreadRead.sourceRevision == currentLedger.revision;
     final safeToSpend = _safeToSpendState(
       queries.readSafeToSpend().value,
       ledgerState,
     );
+    final newest = recent?.firstOrNull;
     return OverviewViewState(
       day: day,
-      today: todayIsCurrent ? today.value : null,
-      todayFailed: today.state == AnalysisQueryState.failed,
-      thisMonth: thisMonth,
+      today: today.value,
+      todayFailed: today.failed,
+      thisMonth: thisMonth.value,
       accountBalances: overviewAccountBalanceRows(ledgerState, chosenIDs),
       savingsPocket: overviewSavingsPocket(ledgerState, pocketID),
       safeToSpend: safeToSpend,
       attention: overviewAttention(ledgerState.attentionItems(), ledgerState),
-      thisMonthFailed: period.state == AnalysisQueryState.failed,
-      budgetWatch: budgetWatch,
-      budgetWatchHeadline: budgetWatchIsReady
-          ? budgetWatchHeadline(forecasts)
-          : null,
-      budgetWatchFailed: budgetWatchFailed,
-      insights: insightsAreCurrent && insightsValue != null
-          ? overviewInsights(insightsValue, ledgerState)
-          : null,
-      insightsFailed: insightsFailed,
-      insightsSettledEmpty: _isSettledEmpty(insightsValue, insightsFailed),
-      weekSoFar: weekIsCurrent && weekValue != null
-          ? overviewWeekSoFar(weekValue)
-          : null,
-      weekSoFarFailed: weekRead.state == AnalysisQueryState.failed,
-      paceVsUsual: paceIsCurrent && paceValue != null
-          ? overviewPaceVsUsual(paceValue)
-          : null,
-      paceVsUsualFailed: paceRead.state == AnalysisQueryState.failed,
-      topCategories: breakdownIsCurrent && breakdown != null
-          ? overviewTopCategories(breakdown, ledgerState, month.start)
-          : null,
-      topCategoriesFailed: breakdownRead.state == AnalysisQueryState.failed,
-      spendingOverTime: spreadIsCurrent && spread != null
-          ? overviewSpendingOverTime(spread)
-          : null,
-      spendingOverTimeFailed: spreadRead.state == AnalysisQueryState.failed,
-      subscriptions: subscriptionsAreCurrent && subscriptionsValue != null
-          ? overviewSubscriptions(subscriptionsValue, ledgerState)
-          : null,
+      thisMonthFailed: thisMonth.failed,
+      budgetWatch: budgetWatch.cards,
+      budgetWatchHeadline: budgetWatch.headline,
+      budgetWatchFailed: budgetWatch.failed,
+      insights: insights.value,
+      insightsFailed: insights.failed,
+      insightsSettledEmpty: _isSettledEmpty(
+        insightsRead.value,
+        insights.failed,
+      ),
+      weekSoFar: weekSoFar.value,
+      weekSoFarFailed: weekSoFar.failed,
+      paceVsUsual: pace.value,
+      paceVsUsualFailed: pace.failed,
+      topCategories: topCategories.value,
+      topCategoriesFailed: topCategories.failed,
+      spendingOverTime: spendingOverTime.value,
+      spendingOverTimeFailed: spendingOverTime.failed,
+      subscriptions: subscriptions.value,
       cardStatements: payableCards == null
           ? null
           : overviewCardStatements(payableCards),
@@ -514,6 +493,53 @@ OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
     color: row.color,
     amount: row.amount,
     amountKind: row.amountKind,
+  );
+}
+
+typedef _Section<T> = ({T? value, bool failed});
+
+_Section<T> _section<V, T>(
+  AnalysisQueryResult<V> read,
+  int revision,
+  T Function(V value) map,
+) {
+  final value = read.valueIfCurrentAt(revision);
+  return (
+    value: value == null ? null : map(value),
+    failed: read.state == AnalysisQueryState.failed,
+  );
+}
+
+typedef _BudgetWatchSection = ({
+  List<BudgetListCard>? cards,
+  String? headline,
+  bool failed,
+});
+
+_BudgetWatchSection _budgetWatchSection(
+  AnalysisQueryResult<BudgetsOverview> budgets,
+  AnalysisQueryResult<BudgetForecasts> forecastRead,
+  int revision,
+  LedgerState ledgerState,
+) {
+  final overview = budgets.valueIfCurrentAt(revision);
+  final forecasts = forecastRead.valueIfCurrentAt(revision);
+  final failed =
+      budgets.state == AnalysisQueryState.failed ||
+      forecastRead.state == AnalysisQueryState.failed;
+  if (overview == null || forecasts == null) {
+    return (cards: null, headline: null, failed: failed);
+  }
+  final cards = budgetListCards(
+    overview.categoryBudgets.take(_budgetWatchRowLimit),
+    ledgerState,
+    forecasts: forecasts,
+    copy: BudgetForecastCopy.budgetWatch,
+  );
+  return (
+    cards: cards,
+    headline: budgetWatchHeadline(forecasts),
+    failed: failed,
   );
 }
 
