@@ -1,6 +1,6 @@
 # Ledger & Money Model
 
-Last reconciled: 2026-11-28
+Last reconciled: 2026-12-13
 
 ## Feature overview
 
@@ -38,6 +38,13 @@ an id and equality is by case + id: `IdCollision`, `UnknownAccount`, `UnknownHol
   sweep run after every mutation.
 - `packages/domain/lib/src/ledger_state/queries/ledger_state_queries.dart` — read-only queries and the
   reference-counting helpers used by purge.
+- `packages/domain/lib/src/ledger_state/queries/ledger_state_attention.dart` and
+  `packages/domain/lib/src/attention/attention_item.dart` - `LedgerState.attentionItems()` returns the
+  sealed `AttentionItem` list for Needs attention, oldest entry first, empty when nothing needs action.
+  The only kind is `EntryWithoutCategory` (fix: `AttentionFix.chooseCategory`): an active income or
+  expense entry with no system kind that counts in analysis and resolves to `Uncategorized` (null or
+  dangling category ID). Transfers, system entries, binned entries and entries excluded from analysis
+  never appear, and dates ahead are included. Held imports, receipts and sync state are not built (#325).
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replay.dart` — validation-free replay used by
   load, the in-memory double, and seeding.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart` - `replaceContents`, the
