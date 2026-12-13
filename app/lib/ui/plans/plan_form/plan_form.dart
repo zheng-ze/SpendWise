@@ -186,7 +186,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
       context: context,
       presentation: shellSheetPresentation,
       title: title,
-      today: ref.read(todayProvider),
       initialDate: initialDate,
       firstDate: _pickerFirstDate,
       lastDate: _pickerLastDate,

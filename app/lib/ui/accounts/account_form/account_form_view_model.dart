@@ -171,7 +171,11 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
         if (balance != null && balance != Decimal.zero) {
           ref
               .read(entryCommandsProvider)
-              .setOpeningBalance(balance, account.id);
+              .setOpeningBalance(
+                balance,
+                account.id,
+                date: ref.read(todayProvider),
+              );
         }
       }
       updateState(

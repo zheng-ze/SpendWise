@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -18,6 +22,7 @@ class PickerOpener<T> {
 Future<PickerOpener<T>> openPicker<T>(
   WidgetTester tester, {
   required Size size,
+  List<Override> overrides = const [],
   required Future<T?> Function(BuildContext context) open,
 }) async {
   useSheetSize(tester, size);
@@ -25,16 +30,24 @@ Future<PickerOpener<T>> openPicker<T>(
   final launcher = Builder(
     builder: (context) => TextButton(
       onPressed: () {
-        opener.pending = open(context)
-          ..then((value) {
+        final pending = open(context);
+        opener.pending = pending;
+        unawaited(
+          pending.then((value) {
             opener.completed = true;
             opener.result = value;
-          });
+          }),
+        );
       },
       child: const Text('open picker'),
     ),
   );
-  await tester.pumpWidget(MaterialApp(home: Scaffold(body: launcher)));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(home: Scaffold(body: launcher)),
+    ),
+  );
   await tester.tap(find.text('open picker'));
   await tester.pumpAndSettle();
   return opener;

@@ -224,6 +224,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
         enteredBalance: enteredBalance,
         currentBalance: current.currentBalance,
         holderID: _holderID,
+        date: ref.read(todayProvider),
       );
       if (adjustment != null) {
         ref.read(entryCommandsProvider).addEntry(adjustment);

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/providers.dart';
 
+import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 
 import '../../../support/picker_sheet_harness.dart';
@@ -8,15 +11,20 @@ import '../../../support/ui_test_timeout.dart';
 
 const _yearToggleLabel = 'March 2000';
 
-Future<PickerOpener<DateTime>> _openDateSheet(WidgetTester tester) async {
+Future<PickerOpener<DateTime>> _openDateSheet(
+  WidgetTester tester, {
+  DateTime Function()? clock,
+}) async {
   final opener = await openPicker<DateTime>(
     tester,
     size: phoneTallSize,
+    overrides: [
+      clockProvider.overrideWithValue(clock ?? () => DateTime.utc(2000, 3, 10)),
+    ],
     open: (context) => showDatePickerSheet(
       context: context,
       presentation: presentationFor(phoneTallSize),
       title: 'Date',
-      today: DateTime.utc(2000, 3, 10),
       initialDate: DateTime(2000, 3, 10),
       firstDate: DateTime.utc(2000),
       lastDate: DateTime.utc(2100),
@@ -37,5 +45,22 @@ void main() {
 
     expect(opener.completed, isTrue);
     expect(find.byType(DatePickerSheet), findsNothing);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('Today picks the current day even after midnight passed', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2000, 3, 10);
+    final opener = await _openDateSheet(tester, clock: () => now);
+    now = DateTime.utc(2000, 3, 12);
+    ProviderScope.containerOf(tester.element(find.byType(DatePickerSheet)))
+        .invalidate(todayProvider);
+    await tester.pump();
+
+    await tester.tap(find.byKey(pickerTodayKey));
+    await tester.tap(find.byKey(pickerDoneKey));
+    await tester.pumpAndSettle();
+
+    expect(opener.result, DateTime(2000, 3, 12));
   }, timeout: uiTestTimeout);
 }
