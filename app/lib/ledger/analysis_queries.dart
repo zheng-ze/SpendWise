@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
@@ -45,8 +46,8 @@ part 'analysis_queries_mixed_reads.dart';
 
 // MARK: - Queries
 
-class AnalysisQueries extends ChangeNotifier {
-  AnalysisQueries({
+abstract class AnalysisQueriesBase extends ChangeNotifier {
+  AnalysisQueriesBase({
     required Ledger ledger,
     required AnalysisCache cache,
     required DateTime today,
@@ -99,246 +100,6 @@ class AnalysisQueries extends ChangeNotifier {
     }
     return refresh;
   }
-
-  // MARK: - Reads
-
-  AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) => _readRegisterDays(window: window, sourceIDs: sourceIDs, kind: kind);
-
-  AnalysisQueryResult<List<BiggestEntry>> readBiggestEntries({
-    required DateRange window,
-  }) => _readBiggestEntries(window: window);
-
-  AnalysisQueryResult<ByAccount> readByAccount({required DateRange window}) =>
-      _readByAccount(window: window);
-
-  AnalysisQueryResult<List<EntryRecord>> readRecent({
-    int limit = 4,
-    Set<String>? sourceIDs,
-  }) => _readRecent(limit: limit, sourceIDs: sourceIDs);
-
-  AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
-    DateRange? window,
-    Set<String>? sourceIDs,
-  }) => _readUpcoming(window: window, sourceIDs: sourceIDs);
-
-  AnalysisQueryResult<List<SearchMonth>> readSearch({
-    required String query,
-    DateRange? window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) => _readSearch(
-    query: query,
-    window: window,
-    sourceIDs: sourceIDs,
-    kind: kind,
-  );
-
-  AnalysisQueryResult<List<CalendarDay>> readCalendarDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) => _readCalendarDays(window: window, sourceIDs: sourceIDs);
-
-  AnalysisQueryResult<CardStatement?> readCardStatement({
-    required String accountID,
-  }) => _readCardStatement(accountID: accountID);
-
-  AnalysisQueryResult<List<PayableCard>> readPayableCards() =>
-      _readPayableCards();
-
-  AnalysisQueryResult<SafeToSpend> readSafeToSpend() => _readSafeToSpend();
-
-  AnalysisQueryResult<PlansCashFlow> readPlansCashFlow() =>
-      _readPlansCashFlow();
-
-  AnalysisQueryResult<NetWorthSeries> readNetWorthSeries() =>
-      _readNetWorthSeries();
-
-  AnalysisQueryResult<Subscriptions> readSubscriptions() =>
-      _readSubscriptions();
-
-  AnalysisQueryResult<DateTime?> readFirstRecordMonth() =>
-      _readFirstRecordMonth();
-
-  AnalysisQueryResult<PeriodCompletenessResult> readMonthCompleteness({
-    required DateTime month,
-  }) => _readMonthCompleteness(month: month);
-
-  AnalysisQueryResult<PeriodCompletenessResult> readWeekCompleteness({
-    required DateTime containingDay,
-  }) => _readWeekCompleteness(containingDay: containingDay);
-
-  AnalysisQueryResult<TodaySummary> readToday() => _readToday();
-
-  AnalysisQueryResult<PeriodSummary> readPeriod({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) => _readPeriod(window: window, sourceIDs: sourceIDs);
-
-  AnalysisQueryResult<List<WeekTotal>> readWeeks({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) => _readWeeks(window: window, sourceIDs: sourceIDs);
-
-  AnalysisQueryResult<MonthSpread> readMonthSpread({
-    required DateTime endMonth,
-    required CategoryKind kind,
-  }) => _readMonthSpread(endMonth: endMonth, kind: kind);
-
-  AnalysisQueryResult<SavingsRate> readSavingsRate({
-    required DateTime endMonth,
-  }) => _readSavingsRate(endMonth: endMonth);
-
-  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
-    required DateTime endMonth,
-  }) => _readFixedVsFlexible(endMonth: endMonth);
-
-  AnalysisQueryResult<DayOfWeekPattern> readDayOfWeekPattern({
-    required DateTime endMonth,
-  }) => _readDayOfWeekPattern(endMonth: endMonth);
-
-  AnalysisQueryResult<YearSpread> readYearSpread({
-    required int endYear,
-    required CategoryKind kind,
-  }) => _readYearSpread(endYear: endYear, kind: kind);
-
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required BreakdownLevel level,
-  }) => _readTrendsPeriod(
-    endPeriod: endPeriod,
-    mode: mode,
-    kind: kind,
-    level: level,
-  );
-
-  AnalysisQueryResult<PeriodBreakdown> readCategoryBreakdown({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required BreakdownLevel level,
-  }) => _readCategoryBreakdown(
-    period: period,
-    mode: mode,
-    kind: kind,
-    level: level,
-  );
-
-  AnalysisQueryResult<ScopedTrend> readScopedTrend({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required String? mainBucketID,
-    required AnalysisCategoryScope scope,
-  }) => _readScopedTrend(
-    period: period,
-    mode: mode,
-    kind: kind,
-    mainBucketID: mainBucketID,
-    scope: scope,
-  );
-
-  AnalysisQueryResult<CategoryDetailPeriod> readCategoryDetailPeriod({
-    required String mainID,
-    required CategoryKind kind,
-    required AnalysisCategoryScope scope,
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-  }) {
-    final resolved = CategoryDetailScope(
-      state: _ledger.state,
-      mainID: mainID,
-      scope: scope,
-    );
-    final anchor = categoryDetailWindow(period, mode).start;
-    final identity =
-        'category-detail-period|${resolved.identity}|${kind.name}|'
-        '${mode.name}|${anchor.toIso8601String()}';
-    return _readMixed<CategoryDetailPeriod>(
-      identity,
-      () => categoryDetailPeriod(
-        state: _ledger.state,
-        items: _cache.items,
-        mainID: resolved.mainID,
-        kind: kind,
-        scope: resolved.scope,
-        period: anchor,
-        mode: mode,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<CategoryDetailSpread> readCategoryDetailSpread({
-    required String mainID,
-    required CategoryKind kind,
-    required AnalysisCategoryScope scope,
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required DateTime? selectedPeriod,
-  }) {
-    final resolved = CategoryDetailScope(
-      state: _ledger.state,
-      mainID: mainID,
-      scope: scope,
-    );
-    final anchor = categoryDetailWindow(endPeriod, mode).start;
-    final selected = selectedPeriod == null
-        ? null
-        : categoryDetailWindow(selectedPeriod, mode).start;
-    final identity =
-        'category-detail-spread|${resolved.identity}|${kind.name}|'
-        '${mode.name}|${anchor.toIso8601String()}|${selected?.toIso8601String()}';
-    return _readMixed<CategoryDetailSpread>(
-      identity,
-      () => categoryDetailSpread(
-        state: _ledger.state,
-        items: _cache.items,
-        mainID: resolved.mainID,
-        kind: kind,
-        scope: resolved.scope,
-        endPeriod: anchor,
-        mode: mode,
-        selectedPeriod: selected,
-        today: _today,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<ComparedWithUsual> readComparedWithUsual({
-    required DateTime month,
-    required CategoryKind kind,
-  }) => _readComparedWithUsual(month: month, kind: kind);
-
-  AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() =>
-      _readMatchedDayInsights();
-
-  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() =>
-      _readCategoryMovers();
-
-  AnalysisQueryResult<WeekSoFar> readWeekSoFar() => _readWeekSoFar();
-
-  AnalysisQueryResult<MonthPace> readMonthPace() => _readMonthPace();
-
-  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) =>
-      _readBudgets(month: month);
-
-  AnalysisQueryResult<BudgetForecasts> readBudgetForecasts() =>
-      _readBudgetForecasts();
-
-  AnalysisQueryResult<BudgetDetail> readBudgetDetail({
-    required String budgetID,
-    required DateTime displayedYear,
-    required DateTime selectedMonth,
-  }) => _readBudgetDetail(
-    budgetID: budgetID,
-    displayedYear: displayedYear,
-    selectedMonth: selectedMonth,
-  );
 
   // MARK: - Engine
 
@@ -450,4 +211,15 @@ class AnalysisQueries extends ChangeNotifier {
     _inflight.clear();
     super.dispose();
   }
+}
+
+class AnalysisQueries extends AnalysisQueriesBase
+    with _AnalysisLedgerReads, _AnalysisMixedReads
+    implements AnalysisReads {
+  AnalysisQueries({
+    required super.ledger,
+    required super.cache,
+    required super.today,
+    super.rules,
+  });
 }

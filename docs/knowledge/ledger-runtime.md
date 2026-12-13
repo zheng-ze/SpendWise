@@ -32,6 +32,10 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
 - `app/lib/ledger/analysis_queries.dart` - observable query results, refresh ownership, retry,
   and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
+- `app/lib/ledger/analysis/analysis_reads.dart` - `AnalysisReads`, the read contract (every `read*` plus
+  `retry`) that `AnalysisQueries` implements. Each query is declared once here and implemented once in
+  the `_AnalysisLedgerReads` / `_AnalysisMixedReads` mixins, so a test overrides a `read*` method
+  directly.
 - `app/lib/ledger/query_memo.dart` - `QueryMemo`, the Flutter-free memo behind `AnalysisQueries`: one
   per-identity LRU of results, one failure map, and one evaluation path for ledger-only and cache-gated
   reads (`app/test/ledger/query_memo_test.dart`). `scopeIdentity` builds the scope part of every key.

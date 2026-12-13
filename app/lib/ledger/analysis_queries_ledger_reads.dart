@@ -2,8 +2,8 @@ part of 'analysis_queries.dart';
 
 // MARK: - Register
 
-extension _AnalysisLedgerReads on AnalysisQueries {
-  AnalysisQueryResult<List<RegisterDay>> _readRegisterDays({
+mixin _AnalysisLedgerReads on AnalysisQueriesBase {
+  AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
     required DateRange window,
     Set<String>? sourceIDs,
     EntryKind? kind,
@@ -25,7 +25,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<List<BiggestEntry>> _readBiggestEntries({
+  AnalysisQueryResult<List<BiggestEntry>> readBiggestEntries({
     required DateRange window,
   }) {
     final start = startOfDayUtc(window.start);
@@ -39,7 +39,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<ByAccount> _readByAccount({required DateRange window}) {
+  AnalysisQueryResult<ByAccount> readByAccount({required DateRange window}) {
     final start = startOfDayUtc(window.start);
     final end = startOfDayUtc(window.end);
     final identity =
@@ -51,7 +51,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<List<EntryRecord>> _readRecent({
+  AnalysisQueryResult<List<EntryRecord>> readRecent({
     int limit = 4,
     Set<String>? sourceIDs,
   }) {
@@ -68,7 +68,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<List<UpcomingItem>> _readUpcoming({
+  AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
     DateRange? window,
     Set<String>? sourceIDs,
   }) {
@@ -93,7 +93,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
 
   // MARK: - Search
 
-  AnalysisQueryResult<List<SearchMonth>> _readSearch({
+  AnalysisQueryResult<List<SearchMonth>> readSearch({
     required String query,
     DateRange? window,
     Set<String>? sourceIDs,
@@ -122,7 +122,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
 
   // MARK: - Calendar
 
-  AnalysisQueryResult<List<CalendarDay>> _readCalendarDays({
+  AnalysisQueryResult<List<CalendarDay>> readCalendarDays({
     required DateRange window,
     Set<String>? sourceIDs,
   }) {
@@ -145,7 +145,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
 
   // MARK: - Statements
 
-  AnalysisQueryResult<CardStatement?> _readCardStatement({
+  AnalysisQueryResult<CardStatement?> readCardStatement({
     required String accountID,
   }) {
     final id = normalizedID(accountID);
@@ -157,7 +157,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<List<PayableCard>> _readPayableCards() {
+  AnalysisQueryResult<List<PayableCard>> readPayableCards() {
     const identity = 'payable-cards';
     return _readLedgerOnly<List<PayableCard>>(
       identity,
@@ -166,7 +166,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<SafeToSpend> _readSafeToSpend() {
+  AnalysisQueryResult<SafeToSpend> readSafeToSpend() {
     const identity = 'safe-to-spend';
     return _readLedgerOnly<SafeToSpend>(
       identity,
@@ -175,7 +175,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<PlansCashFlow> _readPlansCashFlow() {
+  AnalysisQueryResult<PlansCashFlow> readPlansCashFlow() {
     const identity = 'plans-cash-flow';
     return _readLedgerOnly<PlansCashFlow>(
       identity,
@@ -184,7 +184,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<NetWorthSeries> _readNetWorthSeries() {
+  AnalysisQueryResult<NetWorthSeries> readNetWorthSeries() {
     const identity = 'net-worth-series';
     return _readLedgerOnly<NetWorthSeries>(
       identity,
@@ -193,7 +193,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<Subscriptions> _readSubscriptions() {
+  AnalysisQueryResult<Subscriptions> readSubscriptions() {
     const identity = 'subscriptions';
     return _readLedgerOnly<Subscriptions>(
       identity,
@@ -202,7 +202,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<DateTime?> _readFirstRecordMonth() {
+  AnalysisQueryResult<DateTime?> readFirstRecordMonth() {
     const identity = 'first-record-month';
     return _readLedgerOnly<DateTime?>(
       identity,
@@ -213,7 +213,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
 
   // MARK: - Completeness
 
-  AnalysisQueryResult<PeriodCompletenessResult> _readMonthCompleteness({
+  AnalysisQueryResult<PeriodCompletenessResult> readMonthCompleteness({
     required DateTime month,
   }) {
     final window = monthWindow(month);
@@ -225,7 +225,7 @@ extension _AnalysisLedgerReads on AnalysisQueries {
     );
   }
 
-  AnalysisQueryResult<PeriodCompletenessResult> _readWeekCompleteness({
+  AnalysisQueryResult<PeriodCompletenessResult> readWeekCompleteness({
     required DateTime containingDay,
   }) {
     final window = weekWindow(containingDay);
