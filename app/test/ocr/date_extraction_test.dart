@@ -9,6 +9,16 @@ RecognizedText textOf(List<String> lines) {
 }
 
 void main() {
+  test('impossibleDayFallsBackToToday', () {
+    final today = DateTime.utc(2025, 1, 1);
+
+    for (final raw in ['31/04/2024', '31/02/2024', '30/02/2024']) {
+      final result = extractDate(textOf([raw]), locale: 'en_GB', now: today);
+
+      expect(result, today, reason: raw);
+    }
+  });
+
   test('numberOverTwelveResolvesDayRegardlessOfLocale', () {
     final text = textOf(['Store', '13/04/25', 'TOTAL 9.00']);
 

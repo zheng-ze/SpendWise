@@ -1,6 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
+import '../support/builders.dart';
+
 void main() {
   String uuid(int n) =>
       '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
@@ -60,5 +62,54 @@ void main() {
     );
 
     expect(state.assertInvariants, violationOf(16));
+  });
+
+  test('two overall budgets violate invariant 18', () {
+    final state = LedgerState(
+      budgets: {
+        uuid(1): Budget(id: uuid(1), categoryID: null, limit: Decimal.one),
+        uuid(2): Budget(id: uuid(2), categoryID: null, limit: Decimal.one),
+      },
+    );
+
+    expect(state.assertInvariants, violationOf(18));
+  });
+
+  test('two budgets for one category violate invariant 18', () {
+    final categoryID = uuid(9);
+    final state = LedgerState(
+      categories: {categoryID: category(categoryID)},
+      budgets: {
+        uuid(1): Budget(
+          id: uuid(1),
+          categoryID: categoryID,
+          limit: Decimal.one,
+        ),
+        uuid(2): Budget(
+          id: uuid(2),
+          categoryID: categoryID,
+          limit: Decimal.one,
+        ),
+      },
+    );
+
+    expect(state.assertInvariants, violationOf(18));
+  });
+
+  test('one overall budget and one category budget pass', () {
+    final categoryID = uuid(9);
+    final state = LedgerState(
+      categories: {categoryID: category(categoryID)},
+      budgets: {
+        uuid(1): Budget(id: uuid(1), categoryID: null, limit: Decimal.one),
+        uuid(2): Budget(
+          id: uuid(2),
+          categoryID: categoryID,
+          limit: Decimal.one,
+        ),
+      },
+    );
+
+    expect(state.assertInvariants, returnsNormally);
   });
 }

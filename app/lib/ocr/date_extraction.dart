@@ -57,7 +57,8 @@ DateTime? _resolveDate(RegExpMatch match, String? locale) {
     month = first;
   }
 
-  return DateTime.utc(year, month, day);
+  final date = DateTime.utc(year, month, day);
+  return date.month == month && date.day == day ? date : null;
 }
 
 int _fullYear(String yearText) {

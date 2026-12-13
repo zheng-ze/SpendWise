@@ -14,6 +14,43 @@ void main() {
   });
 
   group('purgePocket', () {
+    RecurringPlan planOn(String sourceID) => RecurringPlan(
+      id: uuid(9),
+      template: EntryTemplate(
+        amount: Decimal.fromInt(-25),
+        name: 'rent',
+        sourceID: sourceID,
+      ),
+      frequency: RecurrenceFrequency.monthly,
+      anchor: DateTime.utc(2026, 1, 15),
+      lastResolvedDate: DateTime.utc(2026, 1, 15),
+    );
+
+    test('removes a plan that uses the purged pocket', () {
+      ledger.addPlan(planOn(uuid(2)));
+      ledger.deletePocket(uuid(2));
+
+      final changes = ledger.purgePocket(uuid(2));
+
+      expect(ledger.plans, isEmpty);
+      expect(changes.first, DeletePlan(uuid(9)));
+      expect(() => LedgerState.replaying(changes), returnsNormally);
+    });
+
+    test('removes a plan when the pocket survives as referenceOnly', () {
+      ledger.addPlan(planOn(uuid(2)));
+      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
+      ledger.deletePocket(uuid(2));
+
+      ledger.purgePocket(uuid(2));
+
+      expect(ledger.plans, isEmpty);
+      expect(
+        ledger.moneySources[uuid(2)]?.lifecycle,
+        LifecycleState.referenceOnly,
+      );
+    });
+
     test('removes the row and the parent link together', () {
       ledger.deletePocket(uuid(2));
 

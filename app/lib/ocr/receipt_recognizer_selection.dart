@@ -9,6 +9,10 @@ typedef TextRecognizerFactory = TextRecognizer Function();
 
 // MARK: - Selection
 
+bool receiptTextReadingSupported({bool? isIOS, bool? isAndroid}) =>
+    (isIOS ?? defaultTargetPlatform == TargetPlatform.iOS) ||
+    (isAndroid ?? defaultTargetPlatform == TargetPlatform.android);
+
 TextRecognizer? selectRecognizer({
   bool? isIOS,
   bool? isAndroid,

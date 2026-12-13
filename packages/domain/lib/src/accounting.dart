@@ -183,15 +183,10 @@ abstract final class Accounting {
 
     switch (entry.kind) {
       case EntryKind.transfer:
-        final destination = entry.destinationID;
-        if (destination == null) {
-          return (income: Decimal.zero, expense: Decimal.zero);
-        }
-
         final sources = ledger.moneySources;
         var income = Decimal.zero;
         var expense = Decimal.zero;
-        if (sources[destination]?.incomingTransfersAsExpenses == true) {
+        if (sources[entry.destinationID]?.incomingTransfersAsExpenses == true) {
           expense = entry.amount;
         }
         if (sources[entry.sourceID]?.incomingTransfersAsExpenses == true) {
@@ -262,16 +257,5 @@ abstract final class Accounting {
       sums[bucketID] = (sums[bucketID] ?? Decimal.zero) + item.amount;
     }
     return UnmodifiableMapView(sums);
-  }
-
-  // MARK: - Helpers
-
-  static double fraction(Decimal amount, Decimal over) {
-    if (over <= Decimal.zero) return 0.0;
-
-    final ratio = (amount / over).toDouble();
-    if (!ratio.isFinite) return ratio.isNegative ? -1.0 : 1.0;
-
-    return ratio;
   }
 }

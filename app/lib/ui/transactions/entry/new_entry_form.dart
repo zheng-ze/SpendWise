@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:spendwise/settings/settings_providers.dart';
+import 'package:spendwise/ocr/receipt_row_providers.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -10,11 +10,11 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/format/amount_input.dart';
 import 'package:spendwise/ui/transactions/entry/add_amount_block.dart';
 import 'package:spendwise/ui/transactions/entry/animated_input_surface.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/entry_pane_layout.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_rows.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
-import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_stop_host.dart';
 
 // MARK: - Visual Constants
@@ -271,7 +271,7 @@ class _NewEntryBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiptEnabled = ref.watch(scanStripEnabledProvider).value ?? true;
+    final receiptEnabled = ref.watch(receiptRowAvailableProvider).value ?? true;
     final kind = SegmentedControl<EntryFormKind>(
       options: _kindOptions,
       value: state.kind,

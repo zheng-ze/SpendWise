@@ -35,6 +35,21 @@ enum RecurrenceFrequency {
       yearly => _addMonths(anchor, _monthsPerYear * stepCount),
     };
   }
+
+  /// A step count at or before the first step dated on or after [date], so a
+  /// forward scan from it never skips an occurrence.
+  int stepCountBefore(DateTime anchor, DateTime date) {
+    if (!date.isAfter(anchor)) return 0;
+
+    final estimate = switch (this) {
+      weekly => date.difference(anchor).inDays ~/ _daysPerWeek,
+      biweekly => date.difference(anchor).inDays ~/ (2 * _daysPerWeek),
+      monthly => _monthsBetween(anchor, date),
+      quarterly => _monthsBetween(anchor, date) ~/ _monthsPerQuarter,
+      yearly => _monthsBetween(anchor, date) ~/ _monthsPerYear,
+    };
+    return estimate > 0 ? estimate - 1 : 0;
+  }
 }
 
 const _daysPerWeek = 7;
@@ -42,6 +57,9 @@ const _monthsPerQuarter = 3;
 const _monthsPerYear = 12;
 
 // MARK: - Month arithmetic
+
+int _monthsBetween(DateTime from, DateTime to) =>
+    (to.year - from.year) * _monthsPerYear + to.month - from.month;
 
 DateTime _addMonths(DateTime anchor, int months) {
   final rawMonth = anchor.month - 1 + months;

@@ -84,6 +84,7 @@ extension _DriftStoreSaving on DriftLedgerStore {
       _pending.removeRange(0, taken);
       if (seedingThisCycle) _seedFlagPending = false;
       _report(SaveBannerState.clear);
+      if (_pending.isNotEmpty && _debounceTimer == null) _armDebounce();
       return;
     }
   }

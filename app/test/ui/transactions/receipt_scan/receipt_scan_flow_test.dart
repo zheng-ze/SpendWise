@@ -190,27 +190,19 @@ void main() {
       expect(stop, ReceiptScanStop.cancelled);
     });
 
-    test('any other platform error propagates unchanged', () async {
+    test('any other platform error stops as pickerFailed', () async {
       mockImagePickerResult(errorCode: _otherErrorCode);
       ReceiptScanStop? stop;
+      var extractedCalls = 0;
 
-      final scan = runReceiptScan(
+      await runReceiptScan(
         source: ReceiptScanSource.gallery,
-        onExtracted: _ignoreExtracted,
+        onExtracted: ({name, amount, required date}) => extractedCalls++,
         onStop: (value) => stop = value,
       );
 
-      await expectLater(
-        scan,
-        throwsA(
-          isA<PlatformException>().having(
-            (error) => error.code,
-            'code',
-            _otherErrorCode,
-          ),
-        ),
-      );
-      expect(stop, isNull);
+      expect(stop, ReceiptScanStop.pickerFailed);
+      expect(extractedCalls, 0);
     });
 
     test('a picked image is recognized from its bytes', () async {

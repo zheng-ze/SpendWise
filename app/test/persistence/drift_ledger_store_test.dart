@@ -3,11 +3,11 @@ import 'package:domain/domain.dart' as domain;
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
-import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/persistence/mappers/mappers.dart';
+import 'package:spendwise/persistence/store/drift_ledger_store.dart';
+import 'package:spendwise/persistence/store/ledger_store.dart';
 
 import '../support/ledger_fixtures.dart';
 
@@ -552,6 +552,25 @@ void main() {
       await settle();
       expect(flaky.transactionAttempts, 1);
     });
+
+    test(
+      'a debounce expiring during an in-flight save still saves its batch',
+      () async {
+        store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+        await settle();
+        clock.fire();
+        flaky.onTransactionBegin = () {
+          store.enqueue([UpsertAccount(account('a2', 'v2'))]);
+          clock.fire();
+        };
+        await settle();
+
+        await debouncedSave();
+
+        expect((await db.select(db.accounts).get()).length, 2);
+        expect(store.pendingCount, 0);
+      },
+    );
 
     test('flushNowCoversBatchBufferedDuringInFlightSave', () async {
       store.enqueue([UpsertAccount(account('a1', 'v1'))]);

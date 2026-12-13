@@ -974,6 +974,27 @@ void main() {
       expect(state.moneySources[accountID]!.lifecycle, LifecycleState.active);
     });
 
+    test('a replayed change that revives a referenceOnly row is rejected', () {
+      final state = LedgerState();
+      state.addAccount(account());
+      state.addCategory(category());
+      state.addEntry(entry(categoryID: uuid(5)));
+      state.deleteCategory(uuid(5));
+      state.purgeCategory(uuid(5));
+      state.apply([UpsertCategory(category())]);
+
+      expect(
+        () => state.deleteCategory(uuid(5)),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('invariant 12'),
+          ),
+        ),
+      );
+    });
+
     test('updateCategory may not resurrect a referenceOnly category', () {
       final state = LedgerState();
       state.addAccount(account());

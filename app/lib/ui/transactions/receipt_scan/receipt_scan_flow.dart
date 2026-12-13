@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:domain/domain.dart' show Decimal;
-import 'package:ocr/ocr.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
+import 'package:ocr/ocr.dart';
 
 import 'package:spendwise/ocr/amount_extraction.dart';
 import 'package:spendwise/ocr/date_extraction.dart';
@@ -23,7 +23,7 @@ extension ReceiptScanSourceMapping on ReceiptScanSource {
 }
 
 // MARK: - ReceiptScanStop
-enum ReceiptScanStop { permissionDenied, cancelled }
+enum ReceiptScanStop { permissionDenied, cancelled, pickerFailed }
 
 // MARK: - Scan Handlers
 typedef ScanResultHandler = void Function({
@@ -69,8 +69,13 @@ Future<Uint8List?> _pickImage(
   try {
     picked = await ImagePicker().pickImage(source: source.pickerSource);
   } on PlatformException catch (error) {
-    if (!_accessDeniedCodes.contains(error.code)) rethrow;
-    onStop?.call(ReceiptScanStop.permissionDenied);
+    final denied = _accessDeniedCodes.contains(error.code);
+    onStop?.call(
+      denied ? ReceiptScanStop.permissionDenied : ReceiptScanStop.pickerFailed,
+    );
+    return null;
+  } on StateError {
+    onStop?.call(ReceiptScanStop.pickerFailed);
     return null;
   }
 

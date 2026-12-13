@@ -10,6 +10,16 @@ RecognizedText textOf(List<String> lines) {
 }
 
 void main() {
+  test('fourDigitAmountWithoutSeparatorIsRead', () {
+    expect(extractAmount(textOf(['TOTAL 1234.56'])), Decimal.parse('1234.56'));
+  });
+
+  test('itemCountLineIsNotMistakenForTotal', () {
+    final text = textOf(['TOTAL ITEMS: 3', 'TOTAL 12.50']);
+
+    expect(extractAmount(text), Decimal.parse('12.50'));
+  });
+
   test('subtotalIsNotMistakenForTotal', () {
     final text = textOf(['Coffee Shop', 'SUBTOTAL 8.00', 'TOTAL 9.50']);
 
