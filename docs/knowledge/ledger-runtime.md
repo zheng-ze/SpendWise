@@ -254,16 +254,14 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   analysis items; scoped reads classify touching active entries against all source IDs. Every
   scope uses the same cache-revision gate (`app/lib/ledger/analysis/summaries/weeks.dart`, `analysis_queries.dart:readWeeks`;
   `analysis_service_test.dart`: `weeksTotalAcrossMonthBoundaryWithCounts`).
-- `readFirstRecordMonth()` calls the domain `firstRecordMonth` and returns the UTC first day of the
+- `readFirstRecordMonth()` calls the domain `firstRecordMonth`
+  (`packages/domain/lib/src/analysis/first_record_month.dart`) and returns the UTC first day of the
   month holding the earliest active entry of any kind, including system entries and entries excluded from analysis, or null for an
   empty ledger. `readMonthCompleteness(month:)` and `readWeekCompleteness(containingDay:)`
   normalize to the month or Monday-start week and classify it with `classifyPeriod`: preRecord
   before firstRecordMonth (always on an empty ledger), complete once the window ends on or before
   today, otherwise incomplete. Their memo keys include today, so day rollover reclassifies without
-  runner work (`app/lib/ledger/analysis/insights/completeness.dart`; `analysis_completeness_test.dart`).
-  `firstRecordMonth` is a domain function (`packages/domain/lib/src/analysis/first_record_month.dart`),
-  not an app helper.
-- Completeness reads publish the current Ledger revision while `readWeeks` and `readPeriod` keep
+  runner work (`app/lib/ledger/analysis/insights/completeness.dart`; `analysis_completeness_test.dart`).- Completeness reads publish the current Ledger revision while `readWeeks` and `readPeriod` keep
   their previous value during a pending cache refresh. A consumer that combines them treats the
   pair as coherent only when both `sourceRevision` values are non-null and equal, and shows
   loading otherwise (`analysis_completeness_test.dart`:

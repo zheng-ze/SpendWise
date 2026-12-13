@@ -281,6 +281,27 @@ void main() {
       expect(_values(_series(state)), [_money('100'), _money('100')]);
     });
 
+    test(
+      'an earliest entry on an excluded account starts the series at zero',
+      () {
+        final state = _ledgerWith({DateTime.utc(2026, 9, 3): '100'});
+        state.addAccount(account(_hidden, includeInNetWorth: false));
+        state.addEntry(
+          entry(
+            date: DateTime.utc(2026, 8, 4),
+            amount: _money('900'),
+            sourceID: _hidden,
+          ),
+        );
+
+        expect(_values(_series(state)), [
+          _money('0'),
+          _money('100'),
+          _money('100'),
+        ]);
+      },
+    );
+
     test('an archived account is excluded from past months', () {
       final state = _ledgerWith({DateTime.utc(2026, 8, 3): '100'});
       state.addAccount(account(_hidden));

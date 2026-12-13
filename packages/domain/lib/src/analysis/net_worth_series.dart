@@ -74,6 +74,9 @@ class NetWorthSeries {
 const int _percentTenthsPerPercent = 10;
 const int _percentPointsPerUnit = 100;
 const int _percentScale = -1;
+final Decimal _tenthsOfPercentPerUnit = Decimal.fromInt(
+  _percentPointsPerUnit * _percentTenthsPerPercent,
+);
 
 NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   if (points.length < 2) return null;
@@ -82,13 +85,7 @@ NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   if (first <= Decimal.zero) {
     return NetWorthChange(amount: amount, percent: null);
   }
-  final tenths =
-      (amount *
-              Decimal.fromInt(
-                _percentPointsPerUnit * _percentTenthsPerPercent,
-              ) /
-              first)
-          .round();
+  final tenths = (amount * _tenthsOfPercentPerUnit / first).round();
   final percent = Decimal.fromBigInt(tenths).shift(_percentScale);
   return NetWorthChange(amount: amount, percent: percent);
 }
