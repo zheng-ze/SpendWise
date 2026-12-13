@@ -214,7 +214,7 @@ class _SectionHeader extends StatelessWidget {
         text: formatMoney(subtotal, symbol: false),
         kind: amountKindOfSign(subtotal),
       ),
-      CardHeader(:final payable, :final outstanding) => Wrap(
+      CardHeader(:final payable, :final cycleAmount) => Wrap(
         spacing: _headerAmountGap,
         children: [
           AmountText.formatted(
@@ -222,7 +222,7 @@ class _SectionHeader extends StatelessWidget {
             kind: AmountKind.expense,
           ),
           AmountText.formatted(
-            text: 'Outstanding ${formatMoney(outstanding, symbol: false)}',
+            text: 'Cycle ${formatMoney(cycleAmount, symbol: false)}',
             kind: AmountKind.transfer,
             color: context.colors.subtext,
           ),

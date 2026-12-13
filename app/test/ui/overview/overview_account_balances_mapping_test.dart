@@ -286,6 +286,22 @@ void main() {
       ]);
     });
 
+    test('lists Loan and Overdraft accounts after the other types', () {
+      const loanID = 'a0000000-0000-4000-8000-00000000000d';
+      const overdraftID = 'a0000000-0000-4000-8000-00000000000e';
+      final state = _ledger(
+        accounts: [
+          _account(overdraftID, 'Overdraft', AccountType.overdraft),
+          _account(loanID, 'Loan', AccountType.loan),
+          _account(_checkingID, 'Checking', AccountType.checking),
+        ],
+      );
+
+      final choices = overviewAccountChoices(state);
+
+      expect(choices.map((c) => c.id), [_checkingID, loanID, overdraftID]);
+    });
+
     test('omits a binned account, its pockets and a binned pocket', () {
       final binnedParent = overviewAccountChoices(
         _seedLike(savingsLifecycle: LifecycleState.archived),

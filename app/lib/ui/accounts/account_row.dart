@@ -6,6 +6,7 @@ import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -130,6 +131,12 @@ class _AccountRowBody extends StatelessWidget {
         ],
       ),
     );
+    final cycleCaption = switch (row.amount) {
+      CardAmounts(:final cycleAmount?, :final nextCut?) =>
+        'Cycle ${formatMoney(cycleAmount, symbol: false)} / '
+            'Closes ${formatDayMonthLong(nextCut)}',
+      _ => null,
+    };
     final amount = switch (row.amount) {
       SingleTotal(:final total) => Text(
         formatMoney(total, symbol: false),
@@ -137,7 +144,7 @@ class _AccountRowBody extends StatelessWidget {
           color: AmountStyle.of(context, signedValue: total).color,
         ),
       ),
-      CardAmounts(:final payable, :final outstanding) => Column(
+      CardAmounts(:final payable) => Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
@@ -146,12 +153,13 @@ class _AccountRowBody extends StatelessWidget {
               color: AmountStyle.of(context, kind: AmountKind.expense).color,
             ),
           ),
-          Text(
-            formatMoney(outstanding, symbol: false),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          if (cycleCaption != null)
+            Text(
+              cycleCaption,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
         ],
       ),
     };

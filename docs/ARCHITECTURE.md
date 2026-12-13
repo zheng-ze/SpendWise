@@ -79,7 +79,7 @@ document is the wide-angle view that ties those entries together.
   sections, with month and week summaries. Its See more detail action pushes Trends, which currently
   has a Trends header, a back control, and an empty body. Money hosts Budgets, Accounts,
   and Plans, defaulting to Budgets. Accounts groups money sources by account type, with pockets
-  nested under their parent and card accounts showing payable and outstanding balances.
+  nested under their parent and card accounts showing payable and the current statement cycle.
   Forms exist for entries, accounts, pockets, categories, and plans, plus a category picker, a
   recurrence picker, and a recycle bin for restoring or purging archived rows. The app seeds sample
   data on first launch, shows save-error and plan-attention notices on Overview, and shows a retry
@@ -342,7 +342,7 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
 - Money: Budgets, Accounts, and Plans segments, defaulting to Budgets. Budgets hosts its list,
   form, and detail.
 - Accounts: grouped by account type, with account rows showing pocket sub-rows, card accounts
-  showing payable versus outstanding (statement-day clamped per §5 rule 1), account and pocket
+  showing payable and the current statement cycle (statement-day clamped per §5 rule 1), account and pocket
   forms, and the opening-balance flow.
 - Settings: category management (list, form, color and icon pickers, one level of nesting),
   receipt scan preferences, and the recycle bin (restore, or purge with a reference-count

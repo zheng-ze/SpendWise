@@ -339,12 +339,9 @@ by `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation an
   reduce the total debt; entries on or after the cut are excluded (`cardStatement`,
   `packages/domain/lib/src/accounting.dart`: `accountTotal`, `balance`, `applies`).
 
-The Accounts surface uses `app/lib/ui/accounts/account_sections.dart` and its app-side
-`helpers/card_math.dart` functions. Its payable uses the full account total without the domain
-query's cut cutoff; its outstanding uses direct-card negative non-transfer entries from
-`statementCut` through the injected `now`, inclusively. These are separate calculation paths
-(`accountSections`, `_row`, `statementCut`, `payable`, `outstanding`); see
-[accounts-ui.md](accounts-ui.md). Contract examples live in
+The Accounts surface reads `cardStatement` for each card row in
+`app/lib/ui/accounts/account_sections.dart` (`_cardAmounts`), so it shares payable, cycle amount and
+next cut with Overview; see [accounts-ui.md](accounts-ui.md). Contract examples live in
 `packages/domain/test/analysis/card_statement_test.dart`.
 
 ## Plan UI
