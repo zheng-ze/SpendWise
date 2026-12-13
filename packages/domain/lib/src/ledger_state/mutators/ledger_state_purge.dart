@@ -31,19 +31,22 @@ extension LedgerStatePurge on LedgerState {
   }
 
   List<LedgerChange> _purgeHolder(String holderID) {
+    final planChanges = _removePlansReferencing({holderID});
     if (!_isHolderReferenced(holderID)) {
       final pocket = _moneySources[holderID]?.asPocket;
-      if (pocket != null) return _detachAndTombstonePocket(holderID);
+      if (pocket != null) {
+        return [...planChanges, ..._detachAndTombstonePocket(holderID)];
+      }
 
       _moneySources.remove(holderID);
-      return [DeleteMoneySource(holderID)];
+      return [...planChanges, DeleteMoneySource(holderID)];
     }
 
     final kept = _moneySources[holderID]!.settingLifecycle(
       LifecycleState.referenceOnly,
     );
     _moneySources[holderID] = kept;
-    return [LedgerChange.upsertSource(kept)];
+    return [...planChanges, LedgerChange.upsertSource(kept)];
   }
 
   List<LedgerChange> _detachAndTombstonePocket(String pocketID) {
