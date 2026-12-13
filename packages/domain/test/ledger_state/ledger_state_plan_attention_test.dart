@@ -13,7 +13,7 @@ void main() {
   final planID = uuid(6);
   final parentCategoryID = uuid(7);
   final childCategoryID = uuid(8);
-  final lettersPlanID = 'abcdef00-0000-4000-8000-0000000000a1';
+  const lettersPlanID = 'abcdef00-0000-4000-8000-0000000000a1';
 
   final feb15 = DateTime.utc(2026, 2, 15);
   final mar15 = DateTime.utc(2026, 3, 15);

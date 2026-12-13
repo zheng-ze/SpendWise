@@ -22,6 +22,7 @@ export 'src/analysis/safe_to_spend_computation.dart';
 export 'src/analysis/subscriptions.dart';
 export 'src/analysis/subscriptions_computation.dart';
 export 'src/analysis/synthetic_buckets.dart';
+export 'src/attention/attention_item.dart';
 export 'src/budgets/budget.dart';
 export 'src/entries/category_kind.dart';
 export 'src/entries/category_resolution.dart';
