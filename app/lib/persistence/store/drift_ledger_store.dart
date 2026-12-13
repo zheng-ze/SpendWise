@@ -8,12 +8,12 @@ import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
 import 'package:spendwise/persistence/mappers/mappers.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 
+// MARK: - Parts
+
 part 'drift_store_loading.dart';
 part 'drift_store_scheduling.dart';
 part 'drift_store_writes.dart';
 part 'store_failures.dart';
-// MARK: - Parts
-
 part 'store_timer.dart';
 
 // MARK: - Configuration

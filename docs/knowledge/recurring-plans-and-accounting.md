@@ -186,8 +186,8 @@ The shared app-layer `AnalysisQueries` service owns upcoming and calendar reads.
 result types stay under `app/lib/ledger/analysis/`. The domain additions to the shared analysis service
 are `CardStatement` and `cardStatement`
 (`packages/domain/lib/src/analysis/card_statement.dart`) and the public
-`LedgerState.resolvedEntryOrNull`
-(`packages/domain/lib/src/ledger_state/mutators/ledger_state_entries.dart`); everything else lives in
+`LedgerView.resolvedEntryOrNull`
+(`packages/domain/lib/src/ledger_state/mutators/ledger_state_entry_validation.dart`); everything else lives in
 `app/lib/ledger/analysis_queries.dart` and `app/lib/ledger/analysis/`.
 
 `upcomingPlanOccurrences` starts strictly after `lastResolvedDate`, bounded by today and the
@@ -195,8 +195,8 @@ requested `[start, end)` window. It delegates anchor-based generation and end-da
 `RecurringPlan.occurrences`, so a cursor before the anchor can project the anchor and a cursor
 ahead of today suppresses earlier dates. Any deterministic `OccurrenceID` already present in
 `ledger.entries` or `ledger.binnedEntries` suppresses the projection. It validates each
-made entry through `LedgerState.resolvedEntryOrNull`
-(`packages/domain/lib/src/ledger_state/mutators/ledger_state_entries.dart`) and skips occurrences that
+made entry through `LedgerView.resolvedEntryOrNull`
+(`packages/domain/lib/src/ledger_state/mutators/ledger_state_entry_validation.dart`) and skips occurrences that
 resolution would reject: zero amount, inactive or unknown holder or category, and kind mismatch.
 A negative-amount transfer is projected with the swapped endpoints and positive amount that
 resolution stores, because `resolvedEntryOrNull` applies the swap through `_validated`. It constructs
@@ -246,7 +246,7 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 - Occurrences mirror `upcomingPlanOccurrences`. Each plan projects
   `occurrences(after: max(lastResolvedDate, today - 1 day), upTo: today + 30 days)`. An occurrence is
   skipped when its `OccurrenceID` is in `entries` or `binnedEntries`, or when
-  `LedgerState.resolvedEntryOrNull` rejects the made entry. The resolved entry is used, so a
+  `LedgerView.resolvedEntryOrNull` rejects the made entry. The resolved entry is used, so a
   negative-amount transfer projects with swapped endpoints (`plan_outlook.dart`:
   `projectedOccurrences`).
 - The net effect of an occurrence on the spendable set: a non-transfer contributes its signed
@@ -285,7 +285,7 @@ and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/reg
 - The next-occurrence helper `nextProjectedOccurrences` in `plan_outlook.dart` starts at
   `max(today, lastResolvedDate + 1 day)` and steps with `nextOccurrence(onOrAfter:)`. It skips IDs
   already in `entries` or `binnedEntries`, and stops at the first candidate that
-  `LedgerState.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
+  `LedgerView.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
   the minted check and resolution with `projectedOccurrences`. Contract examples live in
   `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
   `app/test/ledger/plans_outlook_seed_test.dart`.

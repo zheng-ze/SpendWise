@@ -62,7 +62,7 @@ void main() {
       final cache = AnalysisCache();
       cache.start(bus);
 
-      ledger.commands.resolvePlans(DateTime.now().toUtc());
+      ledger.commands.resolvePlans(startOfDayUtc(DateTime.now()));
 
       unawaited(cache.refresh(ledger.state));
       unawaited(cache.refresh(ledger.state));
