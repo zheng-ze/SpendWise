@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
@@ -36,6 +37,23 @@ void main() {
     timeout: uiTestTimeout,
   );
 
+  testWidgets('tapping a Needs attention row opens Edit entry for that entry', (
+    tester,
+  ) async {
+    await _pumpNoCapOverview(
+      tester,
+      onBudgetsSelected: _ignoreBudgets,
+      categoryID: null,
+    );
+
+    await tester.tap(find.textContaining(overviewAttentionChooseCategory));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppSheet), findsOneWidget);
+    expect(find.text('Edit entry'), findsWidgets);
+    expect(find.text(_entryName), findsWidgets);
+  }, timeout: uiTestTimeout);
+
   testWidgets(
     'tapping Set a monthly cap with Edit entry open only dismisses the sheet',
     (tester) async {
@@ -64,10 +82,11 @@ void main() {
 Future<ProviderContainer> _pumpNoCapOverview(
   WidgetTester tester, {
   required VoidCallback onBudgetsSelected,
+  String? categoryID = groceriesID,
 }) async {
   final state = emptyState();
   state.addEntry(
-    entry(1, '-5.00', fixtureToday, name: _entryName, categoryID: groceriesID),
+    entry(1, '-5.00', fixtureToday, name: _entryName, categoryID: categoryID),
   );
   final ledger = Ledger(state: state);
   final container = overviewContainer(ledger);

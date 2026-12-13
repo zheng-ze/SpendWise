@@ -1,3 +1,3 @@
-// The Overview UI reads these preference types through this seam instead of importing settings/.
+// Lets overview_slots.dart read these preference types without importing settings/.
 export 'package:spendwise/settings/display_preferences.dart'
     show DisplayPreferences, OverviewWidgetKind;
