@@ -409,12 +409,12 @@ class EntryFormDisplay extends Equatable {
   ];
 }
 
-String? _sourceDisplayLabel(LedgerState? ledger, String? id) {
+String? _sourceDisplayLabel(LedgerView? ledger, String? id) {
   if (id == null || ledger == null) return null;
   return ledger.sourceName(id) ?? unavailableAccountLabel;
 }
 
-EntryFormDisplay _categoryDisplay(LedgerState? ledger, String? id) {
+EntryFormDisplay _categoryDisplay(LedgerView? ledger, String? id) {
   const empty = EntryFormDisplay(
     sourceLabel: null,
     destinationLabel: null,
@@ -445,7 +445,7 @@ EntryFormDisplay _categoryDisplay(LedgerState? ledger, String? id) {
 
 EntryFormDisplay projectEntryFormDisplay(
   EntryFormViewState? state,
-  LedgerState? ledger,
+  LedgerView? ledger,
 ) {
   final category = _categoryDisplay(ledger, state?.categoryId);
   return EntryFormDisplay(

@@ -3,16 +3,14 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 
-import 'budget_detail_test_support.dart';
-
 import '../../../ledger/analysis_test_support.dart';
+import 'budget_detail_test_support.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -194,7 +192,7 @@ void main() {
   test('deleting a counted entry while the refresh has failed removes its row '
       'and keeps the projection retained', () async {
     var calls = 0;
-    Future<List<AnalysisItem>> failingRefresh(LedgerState state) async {
+    Future<List<AnalysisItem>> failingRefresh(LedgerView state) async {
       calls += 1;
       if (calls > 1) throw StateError('refresh unavailable');
       return Accounting.analysisItems(state);
@@ -389,7 +387,7 @@ void main() {
   test('an initial compute failure reports the actual reason and retry '
       'restores the detail', () async {
     var calls = 0;
-    Future<List<AnalysisItem>> flakyRunner(LedgerState state) async {
+    Future<List<AnalysisItem>> flakyRunner(LedgerView state) async {
       calls += 1;
       if (calls == 1) throw StateError('compute unavailable');
       return Accounting.analysisItems(state);
@@ -576,7 +574,7 @@ void main() {
   test('old analysis completing after session replacement cannot publish into the new owner', () async {
     final oldWork = Completer<List<AnalysisItem>>();
     var hold = false;
-    Future<List<AnalysisItem>> runner(LedgerState state) {
+    Future<List<AnalysisItem>> runner(LedgerView state) {
       if (hold) return oldWork.future;
       return syncComputeRunner(state);
     }
@@ -603,7 +601,7 @@ void main() {
     final before = await settledDetail(container);
     oldWork.complete(Accounting.analysisItems(oldLedger.state));
     final after = await settledDetail(container);
-    expect(identical(after.ledger, replacement), isTrue);
+    expect(identical(after.ledgerState, replacement.state), isTrue);
     expect(after.spent, Decimal.zero);
     expect(after.projection, same(before.projection));
   });
@@ -613,7 +611,7 @@ void main() {
     () async {
       final oldWork = Completer<List<AnalysisItem>>();
       var hold = false;
-      Future<List<AnalysisItem>> runner(LedgerState state) {
+      Future<List<AnalysisItem>> runner(LedgerView state) {
         if (hold) return oldWork.future;
         return syncComputeRunner(state);
       }
@@ -646,7 +644,7 @@ void main() {
       final after = await settledDetail(newContainer);
       expect(after.spent, dec('7'));
       expect(after.projection, same(before.projection));
-      expect(identical(after.ledger, replacement), isTrue);
+      expect(identical(after.ledgerState, replacement.state), isTrue);
     },
   );
 }

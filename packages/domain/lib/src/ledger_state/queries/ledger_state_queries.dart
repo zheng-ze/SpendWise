@@ -1,6 +1,6 @@
 part of '../ledger_state.dart';
 
-extension LedgerStateQueries on LedgerState {
+extension LedgerStateQueries on LedgerView {
   // MARK: - Lifecycle sets
 
   Set<String> get activeSources => _sourceIDsWith(LifecycleState.active);

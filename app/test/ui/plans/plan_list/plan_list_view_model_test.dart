@@ -595,7 +595,7 @@ void main() {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  ListenerTrackingLedger(LedgerView state) : super(state: state as LedgerState);
 
   bool get isListened => hasListeners;
 }

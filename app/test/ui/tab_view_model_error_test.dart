@@ -1,9 +1,8 @@
+import 'package:domain/domain.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:domain/domain.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
@@ -15,8 +14,8 @@ import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
+import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
@@ -57,7 +56,7 @@ class _FailingLedger extends Ledger {
   final _FailureProbe _probe;
 
   @override
-  LedgerState get state => _probe.fail();
+  LedgerView get state => _probe.fail();
 
   @override
   List<TransactionCategory> categories(CategoryKind kind) => _probe.fail();

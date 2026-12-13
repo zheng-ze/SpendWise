@@ -7,7 +7,7 @@ import 'package:domain/src/time/calendar_day.dart';
 const int _windowDays = 31;
 
 PlansCashFlow plansCashFlow({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);

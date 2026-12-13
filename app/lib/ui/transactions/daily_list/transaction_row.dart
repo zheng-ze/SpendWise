@@ -45,14 +45,14 @@ class TransactionRow {
 // MARK: - Helpers
 TransactionRow transactionRow(
   Entry entry,
-  LedgerState state, {
+  LedgerView state, {
   Set<String>? scopeIDs,
 }) {
   if (entry.isTransfer) return _transferRow(entry, state, scopeIDs);
   return _nonTransferRow(entry, state);
 }
 
-TransactionRow _nonTransferRow(Entry entry, LedgerState state) {
+TransactionRow _nonTransferRow(Entry entry, LedgerView state) {
   final categoryID = entry.categoryID;
   final category = categoryID == null ? null : state.categories[categoryID];
 
@@ -80,7 +80,7 @@ TransactionRow _nonTransferRow(Entry entry, LedgerState state) {
 
 TransactionRow _transferRow(
   Entry entry,
-  LedgerState state,
+  LedgerView state,
   Set<String>? scopeIDs,
 ) {
   final source = state.sourceName(entry.sourceID) ?? _unknownHolderLabel;
@@ -109,7 +109,7 @@ AmountKind _transferAmountKind(Entry entry, Set<String>? scopeIDs) {
   };
 }
 
-String _categoryTitle(TransactionCategory category, LedgerState state) {
+String _categoryTitle(TransactionCategory category, LedgerView state) {
   final parentID = category.parentID;
   if (parentID == null) return category.name;
 

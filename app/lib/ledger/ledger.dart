@@ -12,7 +12,7 @@ class Ledger extends ChangeNotifier {
 
   final EventBus bus;
 
-  LedgerState get state => _state;
+  LedgerView get state => _state;
 
   int _revision = 0;
 

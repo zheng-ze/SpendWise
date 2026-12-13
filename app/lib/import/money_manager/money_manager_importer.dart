@@ -99,7 +99,7 @@ final class MoneyManagerImporter {
       // the ledger in between.
       snapshot = _snapshot(ledger.state);
       ledger.replaceContents(imported);
-    } catch (_) {
+    } on Object catch (_) {
       // Any failure before the ledger is committed (isolate, reader, builder,
       // invariant check) must become ImportFailedUnexpectedly, revision unchanged.
       return const ImportFailedUnexpectedly();
@@ -110,7 +110,7 @@ final class MoneyManagerImporter {
   Future<ImportOutcome> _save(LedgerState snapshot) async {
     try {
       await flush();
-    } catch (_) {
+    } on Object catch (_) {
       // Any flush failure must roll the ledger back to the snapshot.
       ledger.replaceContents(snapshot);
       return const ImportSaveFailed();
@@ -119,7 +119,7 @@ final class MoneyManagerImporter {
   }
 }
 
-LedgerState _snapshot(LedgerState state) => LedgerState(
+LedgerState _snapshot(LedgerView state) => LedgerState(
   moneySources: state.moneySources,
   entries: state.entries,
   binnedEntries: state.binnedEntries,

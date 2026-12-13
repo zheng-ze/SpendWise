@@ -245,7 +245,7 @@ void main() {
     final first = Completer<List<AnalysisItem>>();
     final replacement = Completer<List<AnalysisItem>>();
     var calls = 0;
-    Future<List<AnalysisItem>> runner(LedgerState state) {
+    Future<List<AnalysisItem>> runner(LedgerView state) {
       calls += 1;
       return calls == 1 ? first.future : replacement.future;
     }

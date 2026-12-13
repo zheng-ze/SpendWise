@@ -6,7 +6,7 @@ typedef _PlanBlock = ({
   String? restoreID,
 });
 
-extension LedgerStatePlanAttention on LedgerState {
+extension LedgerStatePlanAttention on LedgerView {
   // MARK: - Blocked plans
 
   List<BlockedPlan> blockedPlans({required DateTime today}) {

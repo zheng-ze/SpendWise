@@ -12,10 +12,7 @@ import 'package:domain/src/time/date_range.dart';
 const int _fallbackWindowDays = 31;
 const Duration _oneDay = Duration(days: 1);
 
-SafeToSpend safeToSpend({
-  required LedgerState ledger,
-  required DateTime today,
-}) {
+SafeToSpend safeToSpend({required LedgerView ledger, required DateTime today}) {
   final day = startOfDayUtc(today);
   final spendable = spendableAccountIDs(ledger);
   final cards = _activeCards(ledger);
@@ -39,7 +36,7 @@ SafeToSpend safeToSpend({
   );
 }
 
-List<Account> _activeCards(LedgerState ledger) {
+List<Account> _activeCards(LedgerView ledger) {
   final cards = <Account>[];
   for (final source in ledger.moneySources.values) {
     final account = source.asAccount;
@@ -52,7 +49,7 @@ List<Account> _activeCards(LedgerState ledger) {
   return cards;
 }
 
-Decimal _cardsOwed(LedgerState ledger, List<Account> cards) {
+Decimal _cardsOwed(LedgerView ledger, List<Account> cards) {
   final entries = ledger.entries.values.toList();
   final sourceIDs = ledger.moneySources.keys.toSet();
   var owed = Decimal.zero;
@@ -69,7 +66,7 @@ Decimal _cardsOwed(LedgerState ledger, List<Account> cards) {
 }
 
 DateTime? _incomeAnchor(
-  LedgerState ledger,
+  LedgerView ledger,
   Set<String> spendable,
   DateTime today,
 ) {
@@ -92,7 +89,7 @@ bool _isSpendableIncome(RecurringPlan plan, Set<String> spendable) {
 }
 
 Decimal _plannedOutflows(
-  LedgerState ledger,
+  LedgerView ledger,
   Set<String> spendable,
   Set<String> cardIDs,
   DateRange window,

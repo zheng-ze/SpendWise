@@ -23,7 +23,7 @@ class BiggestEntry extends Equatable {
 // MARK: - Query
 
 List<BiggestEntry> biggestEntries({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateRange window,
 }) {
   final effectiveWindow = normalizedWindow(window);
@@ -55,7 +55,7 @@ class _Candidate {
   final Decimal amount;
 }
 
-Decimal _expenseAmount(Entry entry, Set<String> sourceIDs, LedgerState ledger) {
+Decimal _expenseAmount(Entry entry, Set<String> sourceIDs, LedgerView ledger) {
   var total = Decimal.zero;
   for (final item in Accounting.classify(entry, sourceIDs, ledger)) {
     if (item.kind == CategoryKind.expense) total += item.amount;

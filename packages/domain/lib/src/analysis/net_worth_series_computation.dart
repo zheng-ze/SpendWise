@@ -9,7 +9,7 @@ import 'package:domain/src/time/calendar_month.dart';
 const int _seriesMonths = 12;
 
 NetWorthSeries netWorthSeries({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);
@@ -44,7 +44,7 @@ NetWorthSeries netWorthSeries({
   );
 }
 
-Decimal _valueBefore(LedgerState ledger, DateTime? cutoff) {
+Decimal _valueBefore(LedgerView ledger, DateTime? cutoff) {
   final worth = Accounting.netWorth(ledger, before: cutoff);
   return worth.asset - worth.liability;
 }

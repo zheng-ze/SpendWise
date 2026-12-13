@@ -26,7 +26,7 @@ class PayableCard extends Equatable {
 // MARK: - Queries
 
 List<PayableCard> payableCards({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
 }) {
   final day = startOfDayUtc(today);

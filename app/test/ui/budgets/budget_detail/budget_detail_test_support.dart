@@ -126,7 +126,7 @@ Future<BudgetDetailViewState> settledDetail(
 class GatedComputeRunner {
   Completer<void>? _gate;
 
-  Future<List<AnalysisItem>> call(LedgerState state) async {
+  Future<List<AnalysisItem>> call(LedgerView state) async {
     await _gate?.future;
     return Accounting.analysisItems(state);
   }

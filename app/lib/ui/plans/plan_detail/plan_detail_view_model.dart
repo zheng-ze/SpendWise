@@ -95,7 +95,7 @@ class PlanDetailViewState
   }
 }
 
-PlanDetailRow _relationRow(EntryTemplate template, LedgerState ledgerState) {
+PlanDetailRow _relationRow(EntryTemplate template, LedgerView ledgerState) {
   final destinationID = template.destinationID;
   if (destinationID != null) {
     return (
@@ -109,7 +109,7 @@ PlanDetailRow _relationRow(EntryTemplate template, LedgerState ledgerState) {
 
 PlanDetailViewState _shownState(
   RecurringPlan plan,
-  LedgerState ledgerState,
+  LedgerView ledgerState,
   DateTime today,
 ) {
   final template = plan.template;

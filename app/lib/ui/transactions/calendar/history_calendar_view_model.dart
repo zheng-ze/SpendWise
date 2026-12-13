@@ -58,7 +58,7 @@ final historyCalendarViewModelProvider = AsyncNotifierProvider.autoDispose
 
 HistoryCalendarMonth historyCalendarMonth(
   List<CalendarDay> days,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   final content = <DateTime, HistoryCalendarDay>{};
   final recordedDays = <DateTime>{};
@@ -84,7 +84,7 @@ HistoryCalendarMonth historyCalendarMonth(
   );
 }
 
-HistoryCalendarEntryRow _entryRow(Entry entry, LedgerState ledger) {
+HistoryCalendarEntryRow _entryRow(Entry entry, LedgerView ledger) {
   final row = transactionRow(entry, ledger);
   final labels = entryRowLabels(entry, row);
   return HistoryCalendarEntryRow(
@@ -95,7 +95,7 @@ HistoryCalendarEntryRow _entryRow(Entry entry, LedgerState ledger) {
   );
 }
 
-HistoryCalendarPlanRow _planRow(PlanOccurrence plan, LedgerState ledger) {
+HistoryCalendarPlanRow _planRow(PlanOccurrence plan, LedgerView ledger) {
   final entry = plan.projected.entry;
   final row = transactionRow(entry, ledger);
   return HistoryCalendarPlanRow(

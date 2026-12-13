@@ -57,7 +57,7 @@ void main() {
     lastResolvedDate: DateTime.utc(2026, 9, 30),
   );
 
-  LedgerState stateWith({
+  LedgerView stateWith({
     List<RecurringPlan>? plans,
     List<TransactionCategory>? categories,
     Map<String, MoneySource>? sources,
@@ -93,7 +93,7 @@ void main() {
     restoreID: restoreID,
   );
 
-  PlanAttentionNotice single(LedgerState state, BlockedPlan item) =>
+  PlanAttentionNotice single(LedgerView state, BlockedPlan item) =>
       planAttentionNotices(state, [item]).single;
 
   group('title', () {

@@ -100,7 +100,7 @@ OverviewSavingsPocket? _savingsPocket(ProviderContainer container) =>
 OverviewSafeToSpend? _safeToSpendCard(ProviderContainer container) =>
     _viewState(container).safeToSpend;
 
-OverviewSafeToSpendFigures _expectedFigures(LedgerState state) =>
+OverviewSafeToSpendFigures _expectedFigures(LedgerView state) =>
     overviewSafeToSpend(safeToSpend(ledger: state, today: fixtureToday));
 
 Ledger _ledgerOf(List<Account> accounts) {
@@ -122,7 +122,7 @@ Ledger _paceHistoryLedger() {
   return ledger;
 }
 
-OverviewPaceVsUsual _expectedPace(LedgerState state) => overviewPaceVsUsual(
+OverviewPaceVsUsual _expectedPace(LedgerView state) => overviewPaceVsUsual(
   monthPace(
     items: Accounting.analysisItems(state),
     firstRecordMonth: firstRecordMonth(state),

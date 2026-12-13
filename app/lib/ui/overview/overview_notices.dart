@@ -68,7 +68,7 @@ OverviewNotice? overviewSaveNotice(SaveBannerState state) {
 }
 
 OverviewNotice? overviewPlanNotice(
-  LedgerState state,
+  LedgerView state,
   List<BlockedPlan> visible,
 ) {
   final known = [
@@ -89,7 +89,7 @@ OverviewNotice? overviewPlanNotice(
   );
 }
 
-String _singlePlanBody(LedgerState state, BlockedPlan blocked) {
+String _singlePlanBody(LedgerView state, BlockedPlan blocked) {
   final name = state.plans[blocked.planID]!.template.name;
   final date = formatDayMonthLong(blocked.firstMissed);
 
@@ -98,7 +98,7 @@ String _singlePlanBody(LedgerState state, BlockedPlan blocked) {
 
 List<OverviewNotice> overviewNotices({
   required SaveBannerState saveState,
-  required LedgerState ledgerState,
+  required LedgerView ledgerState,
   required List<BlockedPlan> visiblePlans,
 }) {
   final save = overviewSaveNotice(saveState);

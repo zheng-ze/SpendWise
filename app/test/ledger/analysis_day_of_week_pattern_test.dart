@@ -123,7 +123,7 @@ class _Book {
   DayOfWeekPattern read({
     required DateRange window,
     required DateTime today,
-    LedgerState? ledger,
+    LedgerView? ledger,
   }) {
     return dayOfWeekPattern(
       items: Accounting.analysisItems(state),
@@ -358,6 +358,6 @@ void main() {
     expect(first.weekdays.first.hashCode, second.weekdays.first.hashCode);
     expect(first.weekdays.first, isNot(first.weekdays.last));
     expect(first, isNot(_readAc(_Book())));
-    expect(() => first.weekdays.clear(), throwsUnsupportedError);
+    expect(first.weekdays.clear, throwsUnsupportedError);
   });
 }

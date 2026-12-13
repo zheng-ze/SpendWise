@@ -10,7 +10,7 @@ const _occurrenceIDVersionIndex = 14;
 const _occurrenceIDVersionDigit = '5';
 
 Set<String> planGeneratedEntryIDs({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateRange window,
   required DateTime today,
 }) {

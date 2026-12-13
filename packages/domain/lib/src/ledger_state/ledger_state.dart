@@ -46,36 +46,15 @@ part 'mutators/ledger_state_replace.dart';
 part 'mutators/ledger_state_replay.dart';
 part 'mutators/ledger_state_sweep.dart';
 
-class LedgerState {
-  // MARK: - Construction
-
-  LedgerState({
-    Map<String, MoneySource>? moneySources,
-    Map<String, Entry>? entries,
-    Map<String, Entry>? binnedEntries,
-    Map<String, TransactionCategory>? categories,
-    Map<String, RecurringPlan>? plans,
-    Map<String, Budget>? budgets,
-  }) : _moneySources = {...?moneySources},
-       _entries = {...?entries},
-       _binnedEntries = {...?binnedEntries},
-       _categories = {...?categories},
-       _plans = {...?plans},
-       _budgets = {...?budgets};
-
-  LedgerState.replaying(List<LedgerChange> changes)
-    : _moneySources = {},
-      _entries = {},
-      _binnedEntries = {},
-      _categories = {},
-      _plans = {},
-      _budgets = {} {
-    apply(changes);
-
-    assertInvariants();
-  }
-
-  // MARK: - State
+class LedgerView {
+  LedgerView._(
+    this._moneySources,
+    this._entries,
+    this._binnedEntries,
+    this._categories,
+    this._plans,
+    this._budgets,
+  );
 
   final Map<String, MoneySource> _moneySources;
 
@@ -88,10 +67,6 @@ class LedgerState {
   final Map<String, RecurringPlan> _plans;
 
   final Map<String, Budget> _budgets;
-
-  Map<String, LifecycleState>? _lifecycleAtLastCheck;
-
-  // MARK: - Views
 
   Map<String, MoneySource> get moneySources =>
       UnmodifiableMapView(_moneySources);
@@ -106,6 +81,35 @@ class LedgerState {
   Map<String, RecurringPlan> get plans => UnmodifiableMapView(_plans);
 
   Map<String, Budget> get budgets => UnmodifiableMapView(_budgets);
+}
+
+class LedgerState extends LedgerView {
+  // MARK: - Construction
+
+  LedgerState({
+    Map<String, MoneySource>? moneySources,
+    Map<String, Entry>? entries,
+    Map<String, Entry>? binnedEntries,
+    Map<String, TransactionCategory>? categories,
+    Map<String, RecurringPlan>? plans,
+    Map<String, Budget>? budgets,
+  }) : super._(
+         {...?moneySources},
+         {...?entries},
+         {...?binnedEntries},
+         {...?categories},
+         {...?plans},
+         {...?budgets},
+       );
+
+  LedgerState.replaying(List<LedgerChange> changes)
+    : super._({}, {}, {}, {}, {}, {}) {
+    apply(changes);
+
+    assertInvariants();
+  }
+
+  Map<String, LifecycleState>? _lifecycleAtLastCheck;
 
   // MARK: - Checks
 

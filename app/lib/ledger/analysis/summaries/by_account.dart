@@ -49,7 +49,7 @@ class ByAccount extends Equatable {
 
 // MARK: - Query
 
-ByAccount byAccount({required LedgerState ledger, required DateRange window}) {
+ByAccount byAccount({required LedgerView ledger, required DateRange window}) {
   final range = normalizedWindow(window);
   final sourceIDs = ledger.moneySources.keys.toSet();
   final spent = <String, Decimal>{};
@@ -86,7 +86,7 @@ ByAccount byAccount({required LedgerState ledger, required DateRange window}) {
 
 void _addItems(
   Entry entry,
-  LedgerState ledger,
+  LedgerView ledger,
   Set<String> sourceIDs,
   Map<String, Decimal> spent,
   Map<String, Decimal> income,
@@ -108,7 +108,7 @@ String _holderID(Entry entry, AnalysisItem item) {
   return destination ?? entry.sourceID;
 }
 
-Account _owningAccount(String holderID, LedgerState ledger) {
+Account _owningAccount(String holderID, LedgerView ledger) {
   final account =
       ledger.moneySources[holderID]?.asAccount ??
       ledger.owningAccount(holderID);
@@ -119,7 +119,7 @@ Account _owningAccount(String holderID, LedgerState ledger) {
 }
 
 List<Account> _listedAccounts(
-  LedgerState ledger,
+  LedgerView ledger,
   Map<String, Decimal> spent,
   Map<String, Decimal> income,
 ) {

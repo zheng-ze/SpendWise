@@ -31,7 +31,7 @@ class DirectScope extends CategoryScope {
 Set<String?> matchingCategoryIDs(
   String mainID,
   CategoryScope scope,
-  LedgerState state,
+  LedgerView state,
 ) {
   switch (scope) {
     case AllScope():
@@ -47,12 +47,12 @@ Set<String?> matchingCategoryIDs(
   }
 }
 
-String? resolvedSubName(String? subID, LedgerState state) {
+String? resolvedSubName(String? subID, LedgerView state) {
   if (subID == null) return null;
   return state.categories[subID]?.name;
 }
 
-String scopeCaption(String mainName, CategoryScope scope, LedgerState state) {
+String scopeCaption(String mainName, CategoryScope scope, LedgerView state) {
   switch (scope) {
     case AllScope():
       return mainName;

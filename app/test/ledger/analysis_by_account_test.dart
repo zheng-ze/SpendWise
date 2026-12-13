@@ -137,7 +137,7 @@ void _expectRow(
   expect(row.income, _d(income));
 }
 
-String _idNamed(LedgerState state, String name) =>
+String _idNamed(LedgerView state, String name) =>
     state.moneySources.values.firstWhere((s) => s.name == name).id;
 
 void main() {
@@ -421,7 +421,7 @@ void main() {
     expect(first.hashCode, second.hashCode);
     expect(first.accounts.first, second.accounts.first);
     expect(first.accounts.first.hashCode, second.accounts.first.hashCode);
-    expect(() => first.accounts.clear(), throwsUnsupportedError);
+    expect(first.accounts.clear, throwsUnsupportedError);
     expect(first, isNot(_Book().read()));
     expect(first.accounts.first, isNot(_Book().read().accounts.first));
   });

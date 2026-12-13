@@ -45,7 +45,7 @@ class OverviewTopCategoryRow extends Equatable {
 // MARK: - Top categories
 OverviewTopCategories overviewTopCategories(
   PeriodBreakdown breakdown,
-  LedgerState state,
+  LedgerView state,
   DateTime monthStart,
 ) {
   final shown = breakdown.rows.take(_topCategoriesRowLimit).toList();
@@ -58,7 +58,7 @@ OverviewTopCategories overviewTopCategories(
 
 OverviewTopCategoryRow _topCategoryRow(
   BreakdownRow row,
-  LedgerState state,
+  LedgerView state,
   Decimal topAmount,
 ) {
   final label = topCategoryLabel(row.bucketID, state.categories);

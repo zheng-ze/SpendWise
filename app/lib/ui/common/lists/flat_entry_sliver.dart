@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -9,13 +8,13 @@ class FlatEntrySliver extends StatelessWidget {
   const FlatEntrySliver({
     super.key,
     required this.rows,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
   });
 
   final List<TransactionRow> rows;
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +25,7 @@ class FlatEntrySliver extends StatelessWidget {
         return EntryRow(
           key: ValueKey(row.id),
           row: row,
-          ledger: ledger,
+          onDeleteEntry: onDeleteEntry,
           state: state,
         );
       },

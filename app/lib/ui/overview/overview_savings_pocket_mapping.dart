@@ -43,7 +43,7 @@ class OverviewPocketGroup extends Equatable {
 
 // MARK: - Mapping
 OverviewSavingsPocket? overviewSavingsPocket(
-  LedgerState state,
+  LedgerView state,
   String? chosenID,
 ) {
   if (chosenID == null) return null;
@@ -55,7 +55,7 @@ OverviewSavingsPocket? overviewSavingsPocket(
   return null;
 }
 
-List<OverviewPocketGroup> overviewPocketGroups(LedgerState state) {
+List<OverviewPocketGroup> overviewPocketGroups(LedgerView state) {
   final groups = <OverviewPocketGroup>[];
   for (final account in accountsInMoneyListOrder(state)) {
     final activePockets = state.activePockets(account);
@@ -75,7 +75,7 @@ List<OverviewPocketGroup> overviewPocketGroups(LedgerState state) {
 }
 
 // MARK: - Helpers
-OverviewSavingsPocket _savingsPocket(LedgerState state, SubPocket pocket) {
+OverviewSavingsPocket _savingsPocket(LedgerView state, SubPocket pocket) {
   final balance = Accounting.balance(
     of: pocket.id,
     entries: state.entries.values.toList(),

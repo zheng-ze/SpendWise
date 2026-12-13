@@ -80,7 +80,7 @@ CategoryDetailViewState categoryDetailUnreadyState(
 CategoryDetailViewState projectCategoryDetail({
   required AnalysisQueryResult<CategoryDetailPeriod> result,
   required int ledgerRevision,
-  required LedgerState ledgerState,
+  required LedgerView ledgerState,
   required CategoryDetailArgs args,
   CategoryScope scope = const AllScope(),
 }) {
@@ -114,7 +114,7 @@ CategoryDetailViewState projectCategoryDetailWithTrend({
   required AnalysisQueryResult<CategoryDetailPeriod> periodResult,
   required AnalysisQueryResult<CategoryDetailSpread> spreadResult,
   required int ledgerRevision,
-  required LedgerState ledgerState,
+  required LedgerView ledgerState,
   required CategoryDetailArgs args,
   required CategoryDetailIntent intent,
   required TrendsContext trendContext,
@@ -194,7 +194,7 @@ CategoryDetailViewState _unreadyWithScope(
 CategoryDetailTrendBody _trendBody({
   required CategoryDetailSpread spread,
   required CategoryDetailPeriod period,
-  required LedgerState state,
+  required LedgerView state,
   required CategoryDetailIntent intent,
   required TrendsBasis basis,
   required TrendsContext context,
@@ -272,7 +272,7 @@ CategoryDetailTrendSelection _trendSelection({
   required CategoryDetailPeriod categoryPeriod,
   required CategoryDetailSelection selection,
   required CategoryScope scope,
-  required LedgerState state,
+  required LedgerView state,
 }) {
   final title = mode == TrendsMode.month
       ? formatMonthNameYear(period)
@@ -307,7 +307,7 @@ CategoryDetailTrendSelection _trendSelection({
 String _scopeName(
   CategoryDetailPeriod period,
   CategoryScope scope,
-  LedgerState state,
+  LedgerView state,
 ) {
   return switch (scope) {
     AllScope() || DirectScope() => period.mainCategory?.name ?? 'Uncategorized',
@@ -317,7 +317,7 @@ String _scopeName(
 
 CategoryDetailReadyBody _readyBody(
   CategoryDetailPeriod period,
-  LedgerState state,
+  LedgerView state,
   int revision, {
   CategoryDetailTrendBody? trend,
 }) {
@@ -446,7 +446,7 @@ List<CategoryDetailScopeChip> _chips(
 
 List<DaySection> _entrySections(
   CategoryDetailPeriod period,
-  LedgerState state,
+  LedgerView state,
   String title,
 ) {
   final byDay = <DateTime, List<TransactionRow>>{};
@@ -475,7 +475,7 @@ List<DaySection> _entrySections(
 
 TransactionRow _entryRow(
   Entry entry,
-  LedgerState state,
+  LedgerView state,
   String mainID,
   String title, {
   bool dated = false,

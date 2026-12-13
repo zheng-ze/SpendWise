@@ -1,17 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
+import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/ledger_backed_notifier.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/stats/helpers/trend.dart';
 
 export 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
@@ -33,13 +30,13 @@ const _emptyChartMaxY = 1.0;
 const _overallTitle = 'Overall';
 const _deletedCategoryTitle = '(category deleted)';
 
-String? _categoryName(Budget budget, LedgerState state) {
+String? _categoryName(Budget budget, LedgerView state) {
   final categoryID = budget.categoryID;
   if (categoryID == null) return null;
   return state.categories[categoryID]?.name ?? _deletedCategoryTitle;
 }
 
-String budgetTitle(Budget budget, LedgerState state) =>
+String budgetTitle(Budget budget, LedgerView state) =>
     _categoryName(budget, state) ?? _overallTitle;
 
 // MARK: - Context
@@ -82,14 +79,14 @@ class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
 @immutable
 class BudgetDetailProjection {
   const BudgetDetailProjection({
-    required this.ledger,
+    required this.ledgerState,
     required this.displayedYear,
     required this.selectedMonth,
     required this.projection,
     required this.limit,
   });
 
-  final Ledger ledger;
+  final LedgerView ledgerState;
   final DateTime displayedYear;
   final DateTime selectedMonth;
   final BudgetDetail projection;
@@ -102,14 +99,14 @@ class BudgetDetailProjection {
   double get chartMaxYValue =>
       chartMaxY([for (final slot in projection.slots) slot.spend], [limit]);
 
-  bool belongsTo(Ledger currentLedger, BudgetDetailContext context) =>
-      identical(ledger, currentLedger) &&
+  bool belongsTo(LedgerView currentState, BudgetDetailContext context) =>
+      identical(ledgerState, currentState) &&
       displayedYear == context.displayedYear &&
       selectedMonth == context.selectedMonth;
 }
 
 BudgetDetailProjection _captureProjection({
-  required Ledger ledger,
+  required LedgerView ledgerState,
   required Budget budget,
   required BudgetDetail projection,
   required BudgetDetailContext context,
@@ -119,7 +116,7 @@ BudgetDetailProjection _captureProjection({
     throw StateError('Budget ${budget.id} has no detail summary.');
   }
   return BudgetDetailProjection(
-    ledger: ledger,
+    ledgerState: ledgerState,
     displayedYear: context.displayedYear,
     selectedMonth: context.selectedMonth,
     projection: projection,
@@ -136,7 +133,7 @@ class BudgetDetailViewState
     required this.phase,
     required this.title,
     required this.categoryName,
-    required this.ledger,
+    required this.deleteEntry,
     required this.ledgerState,
     required this.countedEntries,
     required this.displayedYear,
@@ -149,8 +146,8 @@ class BudgetDetailViewState
   final BudgetDetailPhase phase;
   final String title;
   final String? categoryName;
-  final Ledger ledger;
-  final LedgerState ledgerState;
+  final void Function(String entryID) deleteEntry;
+  final LedgerView ledgerState;
   final List<BudgetCountedEntry> countedEntries;
   final DateTime displayedYear;
   final DateTime selectedMonth;
@@ -166,7 +163,7 @@ class BudgetDetailViewState
       phase: phase,
       title: title,
       categoryName: categoryName,
-      ledger: ledger,
+      deleteEntry: deleteEntry,
       ledgerState: ledgerState,
       countedEntries: countedEntries,
       displayedYear: displayedYear,
@@ -230,7 +227,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
         phase: BudgetDetailPhase.deleted,
         title: '',
         categoryName: null,
-        ledger: currentLedger,
+        deleteEntry: currentLedger.deleteEntry,
         ledgerState: ledgerState,
         countedEntries: const [],
         displayedYear: context.displayedYear,
@@ -239,9 +236,14 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       );
     }
 
+    final result = queries.readBudgetDetail(
+      budgetID: _budgetID,
+      displayedYear: context.displayedYear,
+      selectedMonth: context.selectedMonth,
+    );
     final outcome = _resolveProjection(
-      queries: queries,
-      currentLedger: currentLedger,
+      result: result,
+      revision: currentLedger.revision,
       ledgerState: ledgerState,
       budget: budget,
       context: context,
@@ -253,7 +255,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       phase: outcome.phase,
       title: title,
       categoryName: categoryName,
-      ledger: currentLedger,
+      deleteEntry: currentLedger.deleteEntry,
       ledgerState: ledgerState,
       countedEntries: budgetCountedEntries(
         budget,
@@ -269,27 +271,22 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   }
 
   _ProjectionOutcome _resolveProjection({
-    required AnalysisQueries queries,
-    required Ledger currentLedger,
-    required LedgerState ledgerState,
+    required AnalysisQueryResult<BudgetDetail> result,
+    required int revision,
+    required LedgerView ledgerState,
     required Budget budget,
     required BudgetDetailContext context,
     required DateTime today,
   }) {
-    final result = queries.readBudgetDetail(
-      budgetID: _budgetID,
-      displayedYear: context.displayedYear,
-      selectedMonth: context.selectedMonth,
-    );
     final detail = result.value;
     final coherent =
         result.state == AnalysisQueryState.ready &&
-        result.sourceRevision == currentLedger.revision;
+        result.sourceRevision == revision;
 
     if (coherent && detail != null) {
       try {
         final accepted = _captureProjection(
-          ledger: currentLedger,
+          ledgerState: ledgerState,
           budget: budget,
           projection: detail,
           context: context,
@@ -300,16 +297,16 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
           projection: accepted,
           error: null,
         );
-      } catch (reason) {
+      } on Object catch (reason) {
         return (
           phase: BudgetDetailPhase.failed,
-          projection: _retainedFor(context, currentLedger),
+          projection: _retainedFor(context, ledgerState),
           error: reason,
         );
       }
     }
 
-    final retained = _retainedFor(context, currentLedger);
+    final retained = _retainedFor(context, ledgerState);
     if (result.state == AnalysisQueryState.failed) {
       return (
         phase: BudgetDetailPhase.failed,
@@ -326,11 +323,11 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
 
   BudgetDetailProjection? _retainedFor(
     BudgetDetailContext context,
-    Ledger currentLedger,
+    LedgerView currentState,
   ) {
     final accepted = _accepted;
     if (accepted == null) return null;
-    return accepted.belongsTo(currentLedger, context) ? accepted : null;
+    return accepted.belongsTo(currentState, context) ? accepted : null;
   }
 
   @override

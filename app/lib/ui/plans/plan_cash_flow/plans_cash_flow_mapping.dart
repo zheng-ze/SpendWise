@@ -99,7 +99,7 @@ class PlansCashFlowTileView extends Equatable {
 
 // MARK: - Mapping
 PlansCashFlowTileView? plansCashFlowTile({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required PlansCashFlow? flow,
 }) {
   if (ledger.plans.isEmpty) return null;
@@ -179,7 +179,7 @@ AmountKind _amountKind(Entry entry) {
   return entry.amount < Decimal.zero ? AmountKind.expense : AmountKind.income;
 }
 
-String _effect(LedgerState ledger, Entry entry, Set<String> spendable) {
+String _effect(LedgerView ledger, Entry entry, Set<String> spendable) {
   final cardName = _activeCardName(ledger, entry);
   if (cardName == null) {
     return '$_cashFlowMovesPrefix${_movedName(ledger, entry, spendable)}';
@@ -190,7 +190,7 @@ String _effect(LedgerState ledger, Entry entry, Set<String> spendable) {
   return '$prefix$cardName';
 }
 
-String? _activeCardName(LedgerState ledger, Entry entry) {
+String? _activeCardName(LedgerView ledger, Entry entry) {
   if (entry.destinationID != null) return null;
   final account = ledger.moneySources[entry.sourceID]?.asAccount;
   if (account == null) return null;
@@ -200,7 +200,7 @@ String? _activeCardName(LedgerState ledger, Entry entry) {
   return account.name;
 }
 
-String _movedName(LedgerState ledger, Entry entry, Set<String> spendable) {
+String _movedName(LedgerView ledger, Entry entry, Set<String> spendable) {
   final destinationID = entry.destinationID;
   final useDestination =
       !spendable.contains(entry.sourceID) &&

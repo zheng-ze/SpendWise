@@ -39,7 +39,7 @@ class OverviewSubscriptionsAvailable extends OverviewSubscriptions {
 // MARK: - Mapping
 OverviewSubscriptions overviewSubscriptions(
   Subscriptions subscriptions,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   if (subscriptions.planCount == 0) return const OverviewSubscriptionsEmpty();
   final rows = <OverviewUpcomingRow>[];
@@ -59,7 +59,7 @@ OverviewSubscriptions overviewSubscriptions(
 OverviewUpcomingRow _chargeRow(
   UpcomingCharge charge,
   RecurringPlan plan,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   final frequency = addFrequencyLabels[plan.frequency];
   final account = planAccountName(ledger, plan.template.sourceID);

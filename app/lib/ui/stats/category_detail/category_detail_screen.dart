@@ -1,8 +1,8 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_sections.dart';
@@ -45,7 +45,8 @@ class CategoryDetailScreen extends ConsumerWidget {
       CategoryDetailReadyBody() when ledger != null => _CategoryDetailReadyView(
         body: body,
         viewModel: viewModel,
-        ledger: ledger,
+        state: ledger.state,
+        onDeleteEntry: ledger.deleteEntry,
       ),
       CategoryDetailErrorBody() => _CategoryDetailErrorView(
         onRetry: viewModel.retry,
@@ -66,12 +67,14 @@ class _CategoryDetailReadyView extends StatelessWidget {
   const _CategoryDetailReadyView({
     required this.body,
     required this.viewModel,
-    required this.ledger,
+    required this.state,
+    required this.onDeleteEntry,
   });
 
   final CategoryDetailReadyBody body;
   final CategoryDetailViewModel viewModel;
-  final Ledger ledger;
+  final LedgerView state;
+  final ValueChanged<String> onDeleteEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +102,8 @@ class _CategoryDetailReadyView extends StatelessWidget {
         CategoryDetailTrend(
           trend: trend,
           viewModel: viewModel,
-          ledger: ledger,
-          state: ledger.state,
+          onDeleteEntry: onDeleteEntry,
+          state: state,
         ),
     ];
     final group = SliverMainAxisGroup(slivers: slivers);

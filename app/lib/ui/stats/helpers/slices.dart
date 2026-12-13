@@ -3,9 +3,8 @@ import 'dart:ui' show Color;
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
-
-import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
+import 'package:spendwise/ui/format/color_hex.dart';
 
 // MARK: - Constants
 const _uncategorizedSymbol = 'help_outline';
@@ -45,7 +44,7 @@ List<Slice> slices(
   List<AnalysisItem> items,
   CategoryKind kind,
   DateRange window,
-  LedgerState state,
+  LedgerView state,
 ) {
   final filtered = items.where(
     (item) => item.kind == kind && window.contains(item.date),
@@ -66,7 +65,7 @@ Slice _slice(
   String? bucketID,
   Decimal amount,
   Decimal total,
-  LedgerState state,
+  LedgerView state,
 ) {
   final fraction = total == Decimal.zero
       ? Decimal.zero

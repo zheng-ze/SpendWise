@@ -24,7 +24,7 @@ class BudgetFormViewState implements HasStep<BudgetFormViewState, BudgetsStep> {
 
   final BudgetScopeChoice? scope;
   final String amountText;
-  final LedgerState ledgerState;
+  final LedgerView ledgerState;
   final LedgerError? error;
   @override
   final BudgetsStep? step;
@@ -126,7 +126,7 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
     try {
       ledger.addBudget(scope.categoryID, amount);
       updateState(
-        (s) => s.copyWith(error: () => null, step: () => BudgetFormSaved()),
+        (s) => s.copyWith(error: () => null, step: BudgetFormSaved.new),
       );
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));

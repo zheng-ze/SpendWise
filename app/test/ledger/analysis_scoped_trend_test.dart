@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 
 import '../support/ledger_fixtures.dart';
 import 'analysis_test_support.dart';
@@ -31,7 +31,7 @@ class _Booking {
   final DateTime date;
 }
 
-LedgerState _state({
+LedgerView _state({
   required List<TransactionCategory> categories,
   required List<_Booking> bookings,
   int syntheticTransfer = 0,
@@ -75,7 +75,7 @@ LedgerState _state({
   return state;
 }
 
-LedgerState _coreState() => _state(
+LedgerView _coreState() => _state(
   categories: [
     testCategory(id: _main, name: _main),
     testCategory(id: _childA, name: _childA, parentID: _main),
@@ -99,7 +99,7 @@ LedgerState _coreState() => _state(
 );
 
 ScopedTrend _trend(
-  LedgerState state, {
+  LedgerView state, {
   required String? main,
   required AnalysisCategoryScope scope,
   CategoryKind kind = CategoryKind.expense,
@@ -454,7 +454,7 @@ void main() {
   });
 
   group('income', () {
-    LedgerState incomeState() => _state(
+    LedgerView incomeState() => _state(
       categories: [
         testCategory(
           id: _incomeMain,

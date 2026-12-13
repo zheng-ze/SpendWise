@@ -36,7 +36,7 @@ RecurringPlan _plan(
   );
 }
 
-LedgerState _ledger(List<RecurringPlan> plans) {
+LedgerView _ledger(List<RecurringPlan> plans) {
   return LedgerState(
     moneySources: {
       _checkingID: MoneySource.account(
@@ -50,16 +50,16 @@ LedgerState _ledger(List<RecurringPlan> plans) {
   );
 }
 
-OverviewSubscriptions _map(LedgerState ledger) {
+OverviewSubscriptions _map(LedgerView ledger) {
   final domain = subscriptions(ledger: ledger, today: _today);
   return overviewSubscriptions(domain, ledger);
 }
 
-OverviewSubscriptionsAvailable _available(LedgerState ledger) {
+OverviewSubscriptionsAvailable _available(LedgerView ledger) {
   return _map(ledger) as OverviewSubscriptionsAvailable;
 }
 
-LedgerState _twoPlanLedger() => _ledger([
+LedgerView _twoPlanLedger() => _ledger([
   _plan(
     _planOneID,
     'Netflix',

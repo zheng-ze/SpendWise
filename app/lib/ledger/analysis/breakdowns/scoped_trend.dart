@@ -59,7 +59,7 @@ ScopedTrend scopedTrend({
   required DateTime period,
   required AnalysisPeriodMode mode,
   required DateTime today,
-  required LedgerState state,
+  required LedgerView state,
   required Iterable<AnalysisItem> items,
 }) {
   final main = normalizedOptionalID(mainBucketID);
@@ -98,7 +98,7 @@ ScopedTrend scopedTrend({
 
 List<AnalysisItem> _scopedItems(
   Iterable<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
   String? main,
   AnalysisCategoryScope scope,
 ) {
@@ -122,7 +122,7 @@ List<AnalysisItem> _scopedItems(
 
 List<AnalysisItem> _subscopedItems(
   Iterable<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
   String? main,
   String subID,
 ) {

@@ -481,7 +481,7 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
 }
 
 // MARK: - Row Mapping
-OverviewEntryRow _entryRow(Entry entry, LedgerState ledger, DateTime today) {
+OverviewEntryRow _entryRow(Entry entry, LedgerView ledger, DateTime today) {
   final row = transactionRow(entry, ledger);
   final isToday = entry.date == today;
   final date = isToday ? _todayLabel : formatDayMonthShort(entry.date);
@@ -520,7 +520,7 @@ _BudgetWatchSection _budgetWatchSection(
   AnalysisQueryResult<BudgetsOverview> budgets,
   AnalysisQueryResult<BudgetForecasts> forecastRead,
   int revision,
-  LedgerState ledgerState,
+  LedgerView ledgerState,
 ) {
   final overview = budgets.valueIfCurrentAt(revision);
   final forecasts = forecastRead.valueIfCurrentAt(revision);
@@ -545,7 +545,7 @@ _BudgetWatchSection _budgetWatchSection(
 
 OverviewSafeToSpend? _safeToSpendState(
   SafeToSpend? value,
-  LedgerState ledgerState,
+  LedgerView ledgerState,
 ) {
   if (spendableAccountIDs(ledgerState).isEmpty) {
     return const OverviewSafeToSpendNoAccount();
@@ -582,7 +582,7 @@ OverviewThisMonth _thisMonth(
   );
 }
 
-OverviewUpcomingRow _upcomingRow(UpcomingItem item, LedgerState ledger) {
+OverviewUpcomingRow _upcomingRow(UpcomingItem item, LedgerView ledger) {
   final day = '${item.date.day}';
   final month = formatMonthShort(item.date);
   return switch (item) {
@@ -611,7 +611,7 @@ OverviewUpcomingRow _upcomingRow(UpcomingItem item, LedgerState ledger) {
 
 OverviewUpcomingRow _datedRow(
   Entry entry,
-  LedgerState ledger,
+  LedgerView ledger,
   String day,
   String month,
   String origin,

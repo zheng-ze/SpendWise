@@ -17,7 +17,7 @@ DateRange categoryDetailWindow(DateTime period, AnalysisPeriodMode mode) {
 @immutable
 class CategoryDetailScope {
   factory CategoryDetailScope({
-    required LedgerState state,
+    required LedgerView state,
     required String mainID,
     required AnalysisCategoryScope scope,
   }) {
@@ -66,11 +66,7 @@ class CategoryDetailScope {
     return item.kind == kind && buckets.contains(item.bucketID);
   }
 
-  List<String> entryIDs(
-    LedgerState state,
-    CategoryKind kind,
-    DateRange window,
-  ) {
+  List<String> entryIDs(LedgerView state, CategoryKind kind, DateRange window) {
     final sources = state.moneySources.keys.toSet();
     final entries = state.entries.values.toList().reversed;
     final eligible = entries.where((entry) {

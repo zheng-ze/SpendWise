@@ -23,5 +23,5 @@ AmountKind planAmountKind(EntryTemplate template) {
       : AmountKind.income;
 }
 
-String planAccountName(LedgerState state, String id) =>
+String planAccountName(LedgerView state, String id) =>
     state.sourceName(id) ?? _unknownAccountLabel;

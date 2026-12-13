@@ -35,7 +35,7 @@ class _GatedRunner {
   bool failing = false;
   final _never = Completer<List<AnalysisItem>>();
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     if (failing) return Future.error(StateError('boom'));
     if (holding) return _never.future;
     return syncComputeRunner(state);

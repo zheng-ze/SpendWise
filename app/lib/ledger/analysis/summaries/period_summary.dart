@@ -39,7 +39,7 @@ class PeriodSummary extends Equatable {
 // MARK: - Query
 
 PeriodSummary periodSummary({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required List<AnalysisItem> items,
   required DateRange window,
   Set<String>? sourceIDs,

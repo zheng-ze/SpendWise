@@ -121,7 +121,7 @@ class BudgetsOverview extends Equatable {
 // MARK: - Projection
 
 BudgetsOverview budgetsOverview({
-  required LedgerState state,
+  required LedgerView state,
   required List<AnalysisItem> items,
   required YearMonth month,
   required DateTime today,
@@ -156,7 +156,7 @@ CategoryBudgetRow _row(
   String categoryID,
   YearMonth month,
   List<AnalysisItem> items,
-  LedgerState state,
+  LedgerView state,
   DateTime today,
 ) {
   final category = state.categories[categoryID];

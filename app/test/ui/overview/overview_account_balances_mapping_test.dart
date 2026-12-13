@@ -33,7 +33,7 @@ SubPocket _pocket(
   LifecycleState lifecycle = LifecycleState.active,
 }) => SubPocket(id: id, name: name, lifecycle: lifecycle);
 
-LedgerState _ledger({
+LedgerView _ledger({
   required List<Account> accounts,
   List<SubPocket> pockets = const [],
   List<Entry> entries = const [],
@@ -45,7 +45,7 @@ LedgerState _ledger({
   entries: {for (final entry in entries) entry.id: entry},
 );
 
-LedgerState _seedLike({
+LedgerView _seedLike({
   LifecycleState savingsLifecycle = LifecycleState.active,
   LifecycleState holidayLifecycle = LifecycleState.active,
 }) => _ledger(

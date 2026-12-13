@@ -54,7 +54,7 @@ void main() {
         date: day(5),
       );
 
-  LedgerState ledgerOf(List<Entry> entries) => LedgerState(
+  LedgerView ledgerOf(List<Entry> entries) => LedgerState(
     moneySources: {
       plainID: MoneySource.account(account(plainID)),
       flaggedID: MoneySource.account(account(flaggedID, flagged: true)),

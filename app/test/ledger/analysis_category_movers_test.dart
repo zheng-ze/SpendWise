@@ -17,7 +17,7 @@ final _septemberFirst = DateTime.utc(2026, 9, 1);
 const _baselineMonths = [7, 8, 9, 7, 8];
 const _baselineAmount = '20';
 
-LedgerState _state() {
+LedgerView _state() {
   final state = LedgerState();
   for (final id in [_groceriesID, _diningID, _transportID, _hobbiesID]) {
     state.addCategory(

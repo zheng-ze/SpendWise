@@ -37,7 +37,7 @@ void main() {
     symbol: 'local_cafe',
   );
 
-  LedgerState baseState() => LedgerState(
+  LedgerView baseState() => LedgerState(
     moneySources: {
       account.id: MoneySource.account(account),
       destinationAccount.id: MoneySource.account(destinationAccount),
@@ -298,7 +298,7 @@ void main() {
 
     test('a transfer from an account to its own pocket is neutral at account '
         'scope and a gain at pocket scope', () {
-      final pocketID = 'p0000000-0000-0000-0000-000000000001';
+      const pocketID = 'p0000000-0000-0000-0000-000000000001';
       final accountWithPocket = Account(
         id: account.id,
         name: account.name,

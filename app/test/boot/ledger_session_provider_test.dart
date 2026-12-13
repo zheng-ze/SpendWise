@@ -35,7 +35,7 @@ LedgerState _stateWithExpense() {
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
     return completer.future;
@@ -125,7 +125,7 @@ void main() {
     final oldCache = _readySession(container).analysisCache;
     var newNotifications = 0;
 
-    oldCache.refresh(firstReady.ledger.state);
+    unawaited(oldCache.refresh(firstReady.ledger.state));
     expect(runner.pending, hasLength(1));
 
     await boot.retry();

@@ -49,7 +49,7 @@ class BudgetScopeOption {
 }
 
 // MARK: - Options
-List<BudgetScopeOption> budgetScopeOptions(LedgerState state) {
+List<BudgetScopeOption> budgetScopeOptions(LedgerView state) {
   final budgeted = {
     for (final budget in state.budgets.values) budget.categoryID,
   };

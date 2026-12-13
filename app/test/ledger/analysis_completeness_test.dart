@@ -18,7 +18,7 @@ class _ManualRunner {
 
   int calls = 0;
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     calls++;
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);

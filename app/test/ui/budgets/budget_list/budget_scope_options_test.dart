@@ -19,7 +19,7 @@ TransactionCategory _category(
   lifecycle: lifecycle,
 );
 
-LedgerState _state(
+LedgerView _state(
   List<TransactionCategory> categories, [
   List<Budget> budgets = const [],
 ]) => LedgerState(

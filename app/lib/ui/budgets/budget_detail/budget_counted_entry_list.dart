@@ -1,11 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
-import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
+import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
@@ -17,13 +15,13 @@ const _registerDayGap = 10.0;
 class BudgetCountedEntryList extends StatelessWidget {
   const BudgetCountedEntryList({
     super.key,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
     required this.counted,
   });
 
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
   final List<BudgetCountedEntry> counted;
 
   @override
@@ -41,7 +39,7 @@ class BudgetCountedEntryList extends StatelessWidget {
           _BudgetDayGroup(
             day: day,
             rows: byDay[day]!,
-            ledger: ledger,
+            onDeleteEntry: onDeleteEntry,
             state: state,
           ),
         ],
@@ -55,14 +53,14 @@ class _BudgetDayGroup extends StatelessWidget {
   const _BudgetDayGroup({
     required this.day,
     required this.rows,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
   });
 
   final DateTime day;
   final List<BudgetCountedEntry> rows;
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +71,7 @@ class _BudgetDayGroup extends StatelessWidget {
         for (final (index, row) in newestFirst.indexed)
           _CountedEntryRow(
             entry: row.entry,
-            ledger: ledger,
+            onDeleteEntry: onDeleteEntry,
             state: state,
             isLastInDay: index == newestFirst.length - 1,
           ),
@@ -86,14 +84,14 @@ class _BudgetDayGroup extends StatelessWidget {
 class _CountedEntryRow extends ConsumerWidget {
   const _CountedEntryRow({
     required this.entry,
-    required this.ledger,
+    required this.onDeleteEntry,
     required this.state,
     required this.isLastInDay,
   });
 
   final Entry entry;
-  final Ledger ledger;
-  final LedgerState state;
+  final ValueChanged<String> onDeleteEntry;
+  final LedgerView state;
   final bool isLastInDay;
 
   @override
@@ -108,7 +106,7 @@ class _CountedEntryRow extends ConsumerWidget {
     return SwipeRow(
       itemKey: ValueKey(entry.id),
       itemName: row.title,
-      onDeleted: () => ledger.deleteEntry(entry.id),
+      onDeleted: () => onDeleteEntry(entry.id),
       child: cell,
     );
   }

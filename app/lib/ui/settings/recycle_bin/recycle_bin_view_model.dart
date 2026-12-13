@@ -51,7 +51,7 @@ class BinEntryRow extends BinRow {
   final AmountKind amountKind;
 }
 
-List<BinEntryRow> _entryRows(LedgerState state) {
+List<BinEntryRow> _entryRows(LedgerView state) {
   final entries = state.binnedEntries.values.toList()
     ..sort((a, b) {
       final byDate = b.date.compareTo(a.date);
@@ -83,7 +83,7 @@ List<BinRow> _sortedArchivedRows<T>(
   return rows;
 }
 
-List<BinRow> _accountRows(LedgerState state) => _sortedArchivedRows(
+List<BinRow> _accountRows(LedgerView state) => _sortedArchivedRows(
   state.moneySources.values.map((source) => source.asAccount).nonNulls,
   (account) => account.lifecycle == LifecycleState.archived,
   (account) => BinRow(
@@ -94,7 +94,7 @@ List<BinRow> _accountRows(LedgerState state) => _sortedArchivedRows(
   ),
 );
 
-List<BinRow> _pocketRows(LedgerState state) => _sortedArchivedRows(
+List<BinRow> _pocketRows(LedgerView state) => _sortedArchivedRows(
   state.moneySources.values.map((source) => source.asPocket).nonNulls,
   (pocket) => pocket.lifecycle == LifecycleState.archived,
   (pocket) => BinRow(
@@ -105,7 +105,7 @@ List<BinRow> _pocketRows(LedgerState state) => _sortedArchivedRows(
   ),
 );
 
-List<BinRow> _categoryRows(LedgerState state) => _sortedArchivedRows(
+List<BinRow> _categoryRows(LedgerView state) => _sortedArchivedRows(
   state.categories.values,
   (category) => category.lifecycle == LifecycleState.archived,
   (category) => BinRow(

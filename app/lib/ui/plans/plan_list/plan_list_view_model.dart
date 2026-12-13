@@ -39,7 +39,7 @@ String planCountLabel(int count) => count == 1 ? '1 plan' : '$count plans';
 
 PlanRowView _planRow(
   RecurringPlan plan,
-  LedgerState state,
+  LedgerView state,
   DateTime today,
   Set<String> blockedIDs,
 ) {

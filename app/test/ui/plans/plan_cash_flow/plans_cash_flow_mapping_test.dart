@@ -19,7 +19,7 @@ Decimal _d(String value) => Decimal.parse(value);
 Account _account(String id, String name, AccountType type) =>
     Account(id: id, name: name, type: type);
 
-LedgerState _ledger({
+LedgerView _ledger({
   List<RecurringPlan> plans = const [],
   List<AccountType> types = const [
     AccountType.checking,
@@ -59,7 +59,7 @@ RecurringPlan _plan(
   );
 }
 
-PlansCashFlow _flow(LedgerState ledger) =>
+PlansCashFlow _flow(LedgerView ledger) =>
     plansCashFlow(ledger: ledger, today: _today);
 
 PlansCashFlowTileView _tile(List<RecurringPlan> plans) {

@@ -541,7 +541,7 @@ void main() {
   });
 }
 
-LedgerState _standardState() {
+LedgerView _standardState() {
   final ledger = Ledger();
   _populateStandard(ledger);
   return ledger.state;

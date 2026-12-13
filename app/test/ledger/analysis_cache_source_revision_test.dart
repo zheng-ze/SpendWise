@@ -50,9 +50,9 @@ List<AnalysisItem> _items(int amount) => [
 
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
-  final List<LedgerState> seen = [];
+  final List<LedgerView> seen = [];
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     seen.add(state);
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
@@ -84,7 +84,7 @@ void main() {
       seenSourceRevision = cache.itemsSourceRevision;
     });
 
-    cache.refresh(_fullState());
+    unawaited(cache.refresh(_fullState()));
     runner.pending.single.complete(_items(10));
     await pumpEventQueue();
 
@@ -117,11 +117,11 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     expect(runner.pending, hasLength(1));
   });
@@ -153,7 +153,7 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     final state = _fullState();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     state.addAccount(testAccount(name: 'late'));
     state.addCategory(testCategory(name: 'late'));
     runner.pending.single.complete(const []);
@@ -173,9 +173,9 @@ void main() {
     final cache = AnalysisCache(runner: runner.call)..start(bus);
     final state = _fullState();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     bus.publish([UpsertAccount(testAccount(name: 'b'))]);
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     runner.pending[1].complete(_items(2));
     await pumpEventQueue();
@@ -194,7 +194,7 @@ void main() {
     cache.addListener(() => notifications++);
     final state = _fullState();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     runner.pending.single.completeError(StateError('boom'));
     await pumpEventQueue();
 
@@ -204,7 +204,7 @@ void main() {
     expect(cache.lastFailure!.sourceRevision, 0);
     expect(notifications, 0);
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     expect(runner.pending, hasLength(2));
     runner.pending[1].complete(_items(10));
     await pumpEventQueue();
@@ -221,9 +221,9 @@ void main() {
     final cache = AnalysisCache(runner: runner.call)..start(bus);
     final state = _fullState();
 
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
     bus.publish([UpsertAccount(testAccount(name: 'b'))]);
-    cache.refresh(state);
+    unawaited(cache.refresh(state));
 
     runner.pending[1].complete(_items(2));
     await pumpEventQueue();
@@ -242,7 +242,7 @@ void main() {
     var notifications = 0;
     cache.addListener(() => notifications++);
 
-    cache.refresh(_fullState());
+    unawaited(cache.refresh(_fullState()));
     final disposing = cache.dispose();
     bus.publish([UpsertAccount(testAccount(name: 'late'))]);
     runner.pending.single.complete(_items(10));
@@ -259,7 +259,7 @@ void main() {
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call);
 
-    cache.refresh(_fullState());
+    unawaited(cache.refresh(_fullState()));
     await cache.dispose();
     runner.pending.single.completeError(StateError('late'));
     await pumpEventQueue();
@@ -275,7 +275,7 @@ void main() {
 
   test('synchronousRunnerThrowDoesNotBlockRetryAtTheSameRevision', () async {
     var calls = 0;
-    Future<List<AnalysisItem>> flaky(LedgerState state) {
+    Future<List<AnalysisItem>> flaky(LedgerView state) {
       calls++;
       if (calls == 1) throw StateError('sync boom');
       return Future.value(_items(10));

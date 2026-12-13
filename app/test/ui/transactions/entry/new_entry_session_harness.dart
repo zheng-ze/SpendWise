@@ -6,9 +6,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../support/add_sheet_dismiss.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/settings_providers.dart';
@@ -22,6 +19,8 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
+
+import '../../../support/add_sheet_dismiss.dart';
 
 const phoneSize = Size(400, 800);
 const openSize = Size(960, 720);
@@ -106,7 +105,7 @@ class HookedLedger extends Ledger {
   VoidCallback? onNextRead;
 
   @override
-  LedgerState get state {
+  LedgerView get state {
     final hook = onNextRead;
     onNextRead = null;
     hook?.call();

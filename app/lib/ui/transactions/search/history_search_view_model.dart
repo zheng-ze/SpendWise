@@ -56,7 +56,7 @@ final historySearchViewModelProvider = AsyncNotifierProvider.autoDispose
 
 List<HistorySearchMonthGroup> searchMonthGroups(
   List<SearchMonth> months,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   return List.unmodifiable(
     months.map((month) {
@@ -75,7 +75,7 @@ List<HistorySearchMonthGroup> searchMonthGroups(
   );
 }
 
-HistorySearchRow _searchRow(Entry entry, LedgerState ledger) {
+HistorySearchRow _searchRow(Entry entry, LedgerView ledger) {
   final row = transactionRow(entry, ledger);
   final labels = entryRowLabels(entry, row);
   return HistorySearchRow(

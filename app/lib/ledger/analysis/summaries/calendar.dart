@@ -24,7 +24,7 @@ class CalendarDay extends Equatable {
 // MARK: - Query
 
 List<CalendarDay> calendarDays({
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateTime today,
   required DateRange window,
   Set<String>? sourceIDs,

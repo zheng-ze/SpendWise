@@ -64,7 +64,7 @@ class PlanAttentionNotice extends Equatable {
 
 // MARK: - Mapper
 List<PlanAttentionNotice> planAttentionNotices(
-  LedgerState state,
+  LedgerView state,
   List<BlockedPlan> blocked,
 ) {
   final known = [
@@ -76,7 +76,7 @@ List<PlanAttentionNotice> planAttentionNotices(
   return [for (final item in known) _notice(state, item)];
 }
 
-int _compareBlocked(LedgerState state, BlockedPlan a, BlockedPlan b) {
+int _compareBlocked(LedgerView state, BlockedPlan a, BlockedPlan b) {
   final byDate = a.firstMissed.compareTo(b.firstMissed);
   if (byDate != 0) return byDate;
 
@@ -86,10 +86,10 @@ int _compareBlocked(LedgerState state, BlockedPlan a, BlockedPlan b) {
   return a.planID.compareTo(b.planID);
 }
 
-String _planName(LedgerState state, BlockedPlan blocked) =>
+String _planName(LedgerView state, BlockedPlan blocked) =>
     state.plans[blocked.planID]!.template.name;
 
-PlanAttentionNotice _notice(LedgerState state, BlockedPlan blocked) {
+PlanAttentionNotice _notice(LedgerView state, BlockedPlan blocked) {
   final plan = state.plans[blocked.planID]!;
   final actions = _actions(state, blocked);
 
@@ -115,7 +115,7 @@ String _title(String name, BlockedPlan blocked) {
 }
 
 // MARK: - Reason
-String _reason(LedgerState state, EntryTemplate template, BlockedPlan blocked) {
+String _reason(LedgerView state, EntryTemplate template, BlockedPlan blocked) {
   final referenceID = blocked.referenceID;
   switch (blocked.cause) {
     case PlanBlockCause.zeroAmount:
@@ -148,7 +148,7 @@ String _reason(LedgerState state, EntryTemplate template, BlockedPlan blocked) {
 }
 
 String _categoryReason(
-  LedgerState state,
+  LedgerView state,
   String? categoryID,
   String suffix,
   String fallbackName,
@@ -158,7 +158,7 @@ String _categoryReason(
 }
 
 String _holderUnavailableReason(
-  LedgerState state,
+  LedgerView state,
   EntryTemplate template,
   String? referenceID,
 ) {
@@ -179,14 +179,14 @@ bool _isDestination(EntryTemplate template, String? referenceID) =>
 String _holderPrefix(bool isDestination) =>
     isDestination ? _destinationHolderReasonPrefix : _sourceHolderReasonPrefix;
 
-String? _categoryName(LedgerState state, String? id) =>
+String? _categoryName(LedgerView state, String? id) =>
     id == null ? null : state.categories[id]?.name;
 
 // MARK: - Actions
 typedef _Action = (PlanAttentionAction, String);
 
 ({_Action primary, _Action? secondary}) _actions(
-  LedgerState state,
+  LedgerView state,
   BlockedPlan blocked,
 ) {
   const changeCategory = (

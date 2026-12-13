@@ -53,7 +53,7 @@ class DayOfWeekPattern extends Equatable {
 
 DayOfWeekPattern dayOfWeekPattern({
   required Iterable<AnalysisItem> items,
-  required LedgerState ledger,
+  required LedgerView ledger,
   required DateRange window,
   required DateTime today,
 }) {
@@ -85,7 +85,7 @@ DateRange _countedRange(DateRange window, DateTime today) {
   return DateRange(window.start, end);
 }
 
-Set<DateTime> _contributingMonths(LedgerState ledger) {
+Set<DateTime> _contributingMonths(LedgerView ledger) {
   return {
     for (final entry in ledger.entries.values) startOfMonthUtc(entry.date),
   };

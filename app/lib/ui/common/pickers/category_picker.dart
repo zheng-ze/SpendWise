@@ -16,7 +16,7 @@ const _childIconSize = 24.0;
 
 Future<PickerOutcome?> showCategoryPickerSheet({
   required BuildContext context,
-  required LedgerState state,
+  required LedgerView state,
   required CategoryKind kind,
   String? selectedId,
   AppSheetPresentation Function(BuildContext)? sheetPresentation,

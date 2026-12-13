@@ -281,7 +281,7 @@ void main() {
 }
 
 class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+  ThrowingDeleteLedger(LedgerView state) : super(state: state as LedgerState);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
@@ -289,7 +289,7 @@ class ThrowingDeleteLedger extends Ledger {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  ListenerTrackingLedger(LedgerView state) : super(state: state as LedgerState);
 
   bool get isListened => hasListeners;
 }

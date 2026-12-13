@@ -49,7 +49,7 @@ LedgerState _stateWithExpense() {
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
 
-  Future<List<AnalysisItem>> call(LedgerState state) {
+  Future<List<AnalysisItem>> call(LedgerView state) {
     final completer = Completer<List<AnalysisItem>>();
     pending.add(completer);
     return completer.future;
@@ -234,6 +234,6 @@ void main() {
 
     expect(notifications, 2);
     expect(() => queries.addListener(() {}), throwsFlutterError);
-    expect(() => subscription.close(), returnsNormally);
+    expect(subscription.close, returnsNormally);
   });
 }

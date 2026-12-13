@@ -1,9 +1,9 @@
 part of '../ledger_state.dart';
 
-extension LedgerStateEntryValidation on LedgerState {
+extension LedgerStateEntryValidation on LedgerView {
   // MARK: - Queries
 
-  Entry? _resolvedEntryOrNull(Entry entry) {
+  Entry? resolvedEntryOrNull(Entry entry) {
     try {
       return _validated(entry);
     } on LedgerError {

@@ -114,7 +114,7 @@ HistoryTile<R> _tile<T, R>(
 
 List<BiggestEntryRow> biggestEntryRows(
   List<BiggestEntry> entries,
-  LedgerState ledger,
+  LedgerView ledger,
 ) {
   return List.unmodifiable(
     entries.take(_maximumBiggestRows).map((entry) {
@@ -123,7 +123,7 @@ List<BiggestEntryRow> biggestEntryRows(
   );
 }
 
-BiggestEntryRow _biggestEntryRow(BiggestEntry biggest, LedgerState ledger) {
+BiggestEntryRow _biggestEntryRow(BiggestEntry biggest, LedgerView ledger) {
   final entry = biggest.record.entry;
   final row = transactionRow(entry, ledger);
   final labels = entryRowLabels(entry, row);

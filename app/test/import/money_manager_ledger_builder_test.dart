@@ -53,20 +53,20 @@ String Function() hexIds({String prefix = _hexIdPrefix}) {
   };
 }
 
-LedgerState build(List<MoneyManagerRow> rows) {
+LedgerView build(List<MoneyManagerRow> rows) {
   return buildMoneyManagerLedger(rows, newIDFn: hexIds());
 }
 
-List<Account> accountsOf(LedgerState ledger) {
+List<Account> accountsOf(LedgerView ledger) {
   return ledger.moneySources.values.map((s) => s.asAccount!).toList();
 }
 
-List<String> accountNames(LedgerState ledger) {
+List<String> accountNames(LedgerView ledger) {
   return accountsOf(ledger).map((account) => account.name).toList();
 }
 
 TransactionCategory categoryNamed(
-  LedgerState ledger,
+  LedgerView ledger,
   String name, {
   CategoryKind? kind,
 }) {
@@ -75,7 +75,7 @@ TransactionCategory categoryNamed(
   );
 }
 
-Entry onlyEntry(LedgerState ledger) => ledger.entries.values.single;
+Entry onlyEntry(LedgerView ledger) => ledger.entries.values.single;
 
 void main() {
   group('accounts', () {

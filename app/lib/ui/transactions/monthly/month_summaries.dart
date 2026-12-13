@@ -40,7 +40,7 @@ class MonthSummary {
 
 // MARK: - Helpers
 List<MonthSummary> monthSummaries(
-  LedgerState state,
+  LedgerView state,
   DateTime year, {
   required DateTime now,
 }) {
@@ -90,7 +90,7 @@ List<MonthSummary> monthSummaries(
 
 List<WeekSummary> _weeks({
   required List<Entry> entries,
-  required LedgerState state,
+  required LedgerView state,
   required DateRange monthRange,
   required DateTime currentWeekStart,
 }) {
@@ -127,7 +127,7 @@ DateTime _weekStart(DateTime day) {
 
 ({Decimal income, Decimal expenses}) sectionTotals(
   List<Entry> entries,
-  LedgerState state,
+  LedgerView state,
 ) {
   final sourceIDs = state.moneySources.keys.toSet();
   var income = Decimal.zero;
