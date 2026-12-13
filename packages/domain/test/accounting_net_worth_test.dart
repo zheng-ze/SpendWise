@@ -137,6 +137,96 @@ void main() {
     expect(Accounting.netWorth(ledger), NetWorth(money(850), Decimal.zero));
   });
 
+  group('net worth before a date', () {
+    final cutoff = DateTime.utc(2026, 3, 10);
+    final dayBefore = DateTime.utc(2026, 3, 9);
+
+    LedgerState ledgerWithTwoAccounts() {
+      final ledger = LedgerState();
+      ledger.addAccount(account(a));
+      ledger.addAccount(account(b));
+      return ledger;
+    }
+
+    test('an entry on the cutoff day is excluded', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+
+      expect(Accounting.netWorth(ledger, before: cutoff).asset, money(100));
+    });
+
+    test('the entry on the day before is included', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+
+      expect(Accounting.netWorth(ledger, before: cutoff).asset, money(100));
+    });
+
+    test('a time-of-day cutoff normalises to its named day', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+
+      final worth = Accounting.netWorth(
+        ledger,
+        before: DateTime.utc(2026, 3, 10, 18, 30),
+      );
+
+      expect(worth.asset, money(100));
+    });
+
+    test('a local cutoff normalises to its named day', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+
+      final worth = Accounting.netWorth(
+        ledger,
+        before: DateTime(2026, 3, 10, 23, 59),
+      );
+
+      expect(worth.asset, money(100));
+    });
+
+    test('a transfer dated before the cutoff keeps both endpoints', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore));
+      ledger.addEntry(
+        entry(
+          amount: money(400),
+          sourceID: a,
+          destinationID: b,
+          date: dayBefore,
+        ),
+      );
+
+      final worth = Accounting.netWorth(ledger, before: cutoff);
+
+      expect(worth, NetWorth(money(1000), Decimal.zero));
+    });
+
+    test('a transfer dated on the cutoff is excluded from both endpoints', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore));
+      ledger.addEntry(
+        entry(amount: money(400), sourceID: a, destinationID: b, date: cutoff),
+      );
+
+      final worth = Accounting.netWorth(ledger, before: cutoff);
+
+      expect(worth, NetWorth(money(1000), Decimal.zero));
+    });
+
+    test('without a cutoff every entry counts', () {
+      final ledger = ledgerWithTwoAccounts();
+      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+
+      expect(Accounting.netWorth(ledger).asset, money(150));
+    });
+  });
+
   group('NetWorth value equality', () {
     test('holds by field', () {
       expect(NetWorth(money(10), money(2)), NetWorth(money(10), money(2)));

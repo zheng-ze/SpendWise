@@ -35,20 +35,6 @@ class PeriodCompletenessResult {
   int get hashCode => Object.hash(window, firstRecordMonth, today, state);
 }
 
-// MARK: - First Record
-
-DateTime? firstRecordMonth(LedgerState ledger) {
-  DateTime? earliest;
-  for (final entry in ledger.entries.values) {
-    if (!entry.lifecycle.isActive) continue;
-    if (earliest == null || entry.date.isBefore(earliest)) {
-      earliest = entry.date;
-    }
-  }
-  if (earliest == null) return null;
-  return startOfMonthUtc(earliest);
-}
-
 // MARK: - Classification
 
 PeriodCompleteness classifyPeriod({
