@@ -51,7 +51,7 @@ so existing users add the new cards through Edit Overview.
 
 The header carries an 'Edit Overview' action that opens the Edit Overview sheet, described in its own
 section below. With the default list every section renders its own copy for an empty ledger, except
-an available Insights card with no rows, which renders nothing. A section whose read has not settled
+an available Insights card with no rows and a Needs attention card with no items, which render nothing. A section whose read has not settled
 renders a `LoadingSkeleton`. The screen reads through `AnalysisQueries`, except that the Account balances rows are mapped from the
 ledger state inside `OverviewNotifier`; widgets compute no
 totals.
