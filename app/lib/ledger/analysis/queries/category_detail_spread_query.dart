@@ -38,12 +38,5 @@ class CategoryDetailSpreadQuery
   }
 
   @override
-  List<Object?> get props => [
-    mainID,
-    kind,
-    scope,
-    endPeriod,
-    mode,
-    selectedPeriod,
-  ];
+  List<Object?> get props => [...baseProps, endPeriod, selectedPeriod];
 }

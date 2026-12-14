@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:flutter/foundation.dart' show protected;
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
@@ -19,6 +20,9 @@ abstract class CategoryDetailQuery<T> extends ItemsQuery<T> {
   final AnalysisCategoryScope scope;
 
   final AnalysisPeriodMode mode;
+
+  @protected
+  List<Object?> get baseProps => [mainID, kind, scope, mode];
 
   CategoryDetailScope resolveScope(LedgerView ledger) {
     return CategoryDetailScope(state: ledger, mainID: mainID, scope: scope);

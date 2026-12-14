@@ -5,7 +5,7 @@ import 'package:spendwise/ledger/analysis/scope.dart';
 import 'package:spendwise/ledger/analysis/summaries/recent.dart';
 
 class RecentQuery extends DatedLedgerQuery<List<EntryRecord>> {
-  RecentQuery({this.limit = 4, Set<String>? sourceIDs})
+  RecentQuery({this.limit = defaultRecentLimit, Set<String>? sourceIDs})
     : sourceIDs = normalizedScope(sourceIDs);
 
   final int limit;

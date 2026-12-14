@@ -5,10 +5,12 @@ import 'package:spendwise/ledger/analysis/scope.dart';
 
 // MARK: - Recent
 
+const int defaultRecentLimit = 4;
+
 List<EntryRecord> recentEntries({
   required LedgerView ledger,
   required DateTime today,
-  int limit = 4,
+  int limit = defaultRecentLimit,
   Set<String>? sourceIDs,
 }) {
   if (limit < 0) {

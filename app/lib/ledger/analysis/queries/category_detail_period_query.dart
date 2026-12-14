@@ -30,5 +30,5 @@ class CategoryDetailPeriodQuery
   }
 
   @override
-  List<Object?> get props => [mainID, kind, scope, period, mode];
+  List<Object?> get props => [...baseProps, period];
 }
