@@ -1,6 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/card_statement_query.dart';
+import 'package:spendwise/ledger/analysis/queries/payable_cards_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -86,7 +88,7 @@ void _addOwingCard(
 }
 
 List<PayableCard> _cards(AnalysisQueries queries) =>
-    queries.readPayableCards().value!;
+    queries.read(const PayableCardsQuery()).value!;
 
 List<int> _idNumbers(List<PayableCard> cards) => [
   for (final card in cards) int.parse(card.statement.accountID.split('-').last),
@@ -106,8 +108,8 @@ void main() {
 
     expect(_idNumbers(cards), [2, 1, 3]);
     for (final card in cards) {
-      final read = setup.queries.readCardStatement(
-        accountID: card.statement.accountID,
+      final read = setup.queries.read(
+        CardStatementQuery(accountID: card.statement.accountID),
       );
       expect(card.statement, read.value);
     }
@@ -156,7 +158,7 @@ void main() {
     final setup = _setup();
     setup.ledger.commands.addAccount(_account(1, type: AccountType.checking));
 
-    final result = setup.queries.readPayableCards();
+    final result = setup.queries.read(const PayableCardsQuery());
 
     expect(result.state, AnalysisQueryState.ready);
     expect(result.value, isEmpty);
@@ -168,7 +170,7 @@ void main() {
     ledger.commands.addAccount(_account(1));
     _addOwingCard(ledger, 2, owed: '10.00');
 
-    expect(setup.queries.readPayableCards().value, isEmpty);
+    expect(setup.queries.read(const PayableCardsQuery()).value, isEmpty);
   });
 
   test('sixCardsAreAllReturnedWithNoCap', () {
@@ -230,7 +232,7 @@ void main() {
     _charge(ledger, 1, '-50.00', _owedDate);
     _charge(ledger, 2, '-50.00', _owedDate);
 
-    expect(setup.queries.readPayableCards().value, isEmpty);
+    expect(setup.queries.read(const PayableCardsQuery()).value, isEmpty);
   });
 
   test('chargeOnTheCutDateIsNotPayableAndDoesNotListTheCard', () {
@@ -254,7 +256,7 @@ void main() {
     _addCategory(setup.ledger);
     _addOwingCard(setup.ledger, 1);
 
-    final result = setup.queries.readPayableCards();
+    final result = setup.queries.read(const PayableCardsQuery());
 
     expect(setup.runner.pending, isNotEmpty);
     expect(result.state, AnalysisQueryState.ready);
@@ -266,18 +268,21 @@ void main() {
     final setup = _setup();
     _addOwingCard(setup.ledger, 1);
 
-    final first = setup.queries.readPayableCards();
+    final first = setup.queries.read(const PayableCardsQuery());
 
-    expect(identical(setup.queries.readPayableCards(), first), isTrue);
+    expect(
+      identical(setup.queries.read(const PayableCardsQuery()), first),
+      isTrue,
+    );
   });
 
   test('renamingTheCardRecomputesAccountName', () {
     final setup = _setup();
     _addOwingCard(setup.ledger, 1, name: 'Old');
-    final before = setup.queries.readPayableCards();
+    final before = setup.queries.read(const PayableCardsQuery());
 
     setup.ledger.commands.updateAccount(_account(1, name: 'New'));
-    final after = setup.queries.readPayableCards();
+    final after = setup.queries.read(const PayableCardsQuery());
 
     expect(before.value!.single.accountName, 'Old');
     expect(after.value!.single.accountName, 'New');

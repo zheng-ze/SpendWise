@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/analysis/queries/safe_to_spend_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -49,7 +50,7 @@ void main() {
   test('valueEqualsDomainSafeToSpendForTheSameLedger', () {
     final setup = _setup();
 
-    final result = setup.queries.readSafeToSpend();
+    final result = setup.queries.read(const SafeToSpendQuery());
 
     final expected = safeToSpend(ledger: setup.ledger.state, today: _may15);
     expect(result.value, expected);
@@ -57,19 +58,19 @@ void main() {
 
   test('sameRevisionAndDayReturnTheMemoizedValue', () {
     final setup = _setup();
-    final first = setup.queries.readSafeToSpend();
+    final first = setup.queries.read(const SafeToSpendQuery());
 
-    final second = setup.queries.readSafeToSpend();
+    final second = setup.queries.read(const SafeToSpendQuery());
 
     expect(identical(second, first), isTrue);
   });
 
   test('newLedgerRevisionRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readSafeToSpend();
+    final before = setup.queries.read(const SafeToSpendQuery());
 
     _deposit(setup.ledger, 2, testId(2), '25.00');
-    final after = setup.queries.readSafeToSpend();
+    final after = setup.queries.read(const SafeToSpendQuery());
 
     expect(identical(after, before), isFalse);
     expect(
@@ -80,10 +81,10 @@ void main() {
 
   test('newTodayRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readSafeToSpend();
+    final before = setup.queries.read(const SafeToSpendQuery());
 
     setup.queries.setToday(_may16);
-    final after = setup.queries.readSafeToSpend();
+    final after = setup.queries.read(const SafeToSpendQuery());
 
     expect(identical(after, before), isFalse);
     expect(after.value!.window.start, _may16);

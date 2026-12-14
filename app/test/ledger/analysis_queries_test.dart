@@ -6,6 +6,7 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis/queries/today_query.dart';
+import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -554,14 +555,14 @@ void main() {
         DateTime.utc(2027, 4, 7),
         DateTime.utc(2027, 4, 9),
       );
-      final upcomingBefore = queries.readUpcoming(window: window);
+      final upcomingBefore = queries.read(UpcomingQuery(window: window));
       expect(upcomingBefore.state, AnalysisQueryState.ready);
       expect(upcomingBefore.value, hasLength(1));
 
       queries.setToday(DateTime.utc(2027, 4, 8));
       expect(notifications, 4);
 
-      final upcomingAfter = queries.readUpcoming(window: window);
+      final upcomingAfter = queries.read(UpcomingQuery(window: window));
       expect(upcomingAfter.state, AnalysisQueryState.ready);
       expect(upcomingAfter.value, isEmpty);
       expect(

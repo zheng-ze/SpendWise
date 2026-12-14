@@ -15,33 +15,10 @@ import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
-import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
-import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
-
-abstract interface class OutlookReads {
-  AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
-    DateRange? window,
-    Set<String>? sourceIDs,
-  });
-
-  AnalysisQueryResult<CardStatement?> readCardStatement({
-    required String accountID,
-  });
-
-  AnalysisQueryResult<List<PayableCard>> readPayableCards();
-
-  AnalysisQueryResult<SafeToSpend> readSafeToSpend();
-
-  AnalysisQueryResult<PlansCashFlow> readPlansCashFlow();
-
-  AnalysisQueryResult<NetWorthSeries> readNetWorthSeries();
-
-  AnalysisQueryResult<Subscriptions> readSubscriptions();
-}
 
 abstract interface class TrendsReads {
   AnalysisQueryResult<DateTime?> readFirstRecordMonth();
@@ -144,7 +121,7 @@ abstract interface class BudgetReads {
 }
 
 abstract interface class AnalysisReads
-    implements OutlookReads, TrendsReads, InsightReads, BudgetReads {
+    implements TrendsReads, InsightReads, BudgetReads {
   AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query);
 
   Future<void> retry();

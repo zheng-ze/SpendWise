@@ -4,10 +4,12 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/calendar_days_query.dart';
+import 'package:spendwise/ledger/analysis/queries/card_statement_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ledger/analysis/queries/search_query.dart';
+import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
 import 'package:spendwise/ledger/analysis/queries/weeks_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -660,7 +662,7 @@ void main() {
       DateTime.utc(2027, 4, 7),
       DateTime.utc(2027, 4, 20),
     );
-    final upcoming = queries.readUpcoming(window: window);
+    final upcoming = queries.read(UpcomingQuery(window: window));
     expect(upcoming.state, AnalysisQueryState.ready);
     final items = upcoming.value!;
 
@@ -731,10 +733,12 @@ void main() {
     );
 
     final widened = queries
-        .readUpcoming(
-          window: DateRange(
-            DateTime.utc(2027, 4, 7),
-            DateTime.utc(2027, 4, 21),
+        .read(
+          UpcomingQuery(
+            window: DateRange(
+              DateTime.utc(2027, 4, 7),
+              DateTime.utc(2027, 4, 21),
+            ),
           ),
         )
         .value!;
@@ -763,9 +767,8 @@ void main() {
       UpcomingEntry,
     ]);
 
-    final scoped = queries.readUpcoming(
-      window: window,
-      sourceIDs: {_savingsID},
+    final scoped = queries.read(
+      UpcomingQuery(window: window, sourceIDs: {_savingsID}),
     );
     expect(scoped.value, isEmpty);
   });
@@ -822,7 +825,7 @@ void main() {
     final setup = _ready(state);
     await _accept(setup.cache, setup.ledger);
 
-    final upcoming = setup.queries.readUpcoming();
+    final upcoming = setup.queries.read(UpcomingQuery());
     final statements = upcoming.value!.whereType<UpcomingStatement>().toList();
     expect(statements, hasLength(1));
     expect(statements.single.date, DateTime.utc(2027, 4, 10));
@@ -831,7 +834,7 @@ void main() {
     final cutDay = _ready(state, today: DateTime.utc(2027, 4, 10));
     await _accept(cutDay.cache, cutDay.ledger);
     final closing = cutDay.queries
-        .readUpcoming()
+        .read(UpcomingQuery())
         .value!
         .whereType<UpcomingStatement>()
         .toList();
@@ -839,16 +842,20 @@ void main() {
     expect(closing.single.date, DateTime.utc(2027, 4, 10));
     expect(closing.single.cycleAmount, Decimal.parse('50.00'));
 
-    final cardScoped = setup.queries.readUpcoming(sourceIDs: {_cardID});
+    final cardScoped = setup.queries.read(UpcomingQuery(sourceIDs: {_cardID}));
     expect(cardScoped.value!.whereType<UpcomingStatement>(), hasLength(1));
     final cardScopedStatement = cardScoped.value!
         .whereType<UpcomingStatement>()
         .single;
     expect(cardScopedStatement.date, DateTime.utc(2027, 4, 10));
     expect(cardScopedStatement.cycleAmount, Decimal.parse('50.00'));
-    final emptyScoped = setup.queries.readUpcoming(sourceIDs: <String>{});
+    final emptyScoped = setup.queries.read(
+      UpcomingQuery(sourceIDs: <String>{}),
+    );
     expect(emptyScoped.value!.whereType<UpcomingStatement>(), isEmpty);
-    final checkingScoped = setup.queries.readUpcoming(sourceIDs: {_checkingID});
+    final checkingScoped = setup.queries.read(
+      UpcomingQuery(sourceIDs: {_checkingID}),
+    );
     expect(checkingScoped.value!.whereType<UpcomingStatement>(), isEmpty);
   });
 
@@ -1263,23 +1270,26 @@ void main() {
       isFalse,
     );
 
-    final cardFirst = queries.readCardStatement(accountID: _checkingID);
+    final cardFirst = queries.read(CardStatementQuery(accountID: _checkingID));
     expect(
       identical(
-        queries.readCardStatement(accountID: _checkingID.toUpperCase()),
+        queries.read(CardStatementQuery(accountID: _checkingID.toUpperCase())),
         cardFirst,
       ),
       isTrue,
     );
     expect(
-      identical(queries.readCardStatement(accountID: _savingsID), cardFirst),
+      identical(
+        queries.read(CardStatementQuery(accountID: _savingsID)),
+        cardFirst,
+      ),
       isFalse,
     );
 
     final window = DateRange(_today, _today.add(const Duration(days: 42)));
     expect(
-      identical(queries.readUpcoming(), queries.readUpcoming(window: window)),
-      isTrue,
+      queries.read(UpcomingQuery()).value,
+      queries.read(UpcomingQuery(window: window)).value,
     );
   });
 
@@ -1392,7 +1402,7 @@ void main() {
     await pumpEventQueue();
     expect(notifications, 1);
 
-    final before = queries.readUpcoming();
+    final before = queries.read(UpcomingQuery());
     expect(
       before.value!.any(
         (item) =>
@@ -1423,7 +1433,7 @@ void main() {
     expect(runner.calls, 1);
     expect(notifications, 2);
 
-    final after = queries.readUpcoming();
+    final after = queries.read(UpcomingQuery());
     expect(after.state, AnalysisQueryState.ready);
     expect(
       after.value!.any(
@@ -1540,7 +1550,7 @@ void main() {
       DateTime.utc(2027, 4, 20),
     );
     final upcoming = queries
-        .readUpcoming(window: window)
+        .read(UpcomingQuery(window: window))
         .value!
         .whereType<UpcomingPlan>()
         .singleWhere(
@@ -1610,7 +1620,7 @@ void main() {
       DateTime.utc(2027, 4, 20),
     );
     final upcomingIDs = queries
-        .readUpcoming(window: window)
+        .read(UpcomingQuery(window: window))
         .value!
         .whereType<UpcomingPlan>()
         .map((item) => item.occurrence.planID)
@@ -1630,19 +1640,19 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final checking = queries.readCardStatement(accountID: _checkingID);
+    final checking = queries.read(CardStatementQuery(accountID: _checkingID));
     expect(checking.state, AnalysisQueryState.ready);
     expect(checking.value, isNull);
     expect(checking.sourceRevision, setup.ledger.revision);
 
-    final unknown = queries.readCardStatement(
-      accountID: '00000000-0000-0000-0000-000000000000',
+    final unknown = queries.read(
+      CardStatementQuery(accountID: '00000000-0000-0000-0000-000000000000'),
     );
     expect(unknown.state, AnalysisQueryState.ready);
     expect(unknown.value, isNull);
     expect(unknown.sourceRevision, setup.ledger.revision);
 
-    final noCut = queries.readCardStatement(accountID: _cardID);
+    final noCut = queries.read(CardStatementQuery(accountID: _cardID));
     expect(noCut.state, AnalysisQueryState.ready);
     expect(noCut.value, isNull);
   });

@@ -8,10 +8,14 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/queries/payable_cards_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
+import 'package:spendwise/ledger/analysis/queries/safe_to_spend_query.dart';
+import 'package:spendwise/ledger/analysis/queries/subscriptions_query.dart';
 import 'package:spendwise/ledger/analysis/queries/today_query.dart';
+import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
@@ -93,7 +97,7 @@ final overviewRecordedTodayProvider = Provider.autoDispose<bool>((ref) {
 
 final overviewUpcomingProvider =
     Provider.autoDispose<SectionState<List<OverviewUpcomingRow>>>((ref) {
-      final upcoming = _watchRead(ref, (reads) => reads.readUpcoming());
+      final upcoming = _watchRead(ref, (reads) => reads.read(UpcomingQuery()));
       final ledger = _ledgerOf(ref);
       return sectionStateOf(
         upcoming,
@@ -185,7 +189,7 @@ final overviewSubscriptionsProvider =
     Provider.autoDispose<SectionState<OverviewSubscriptions>>((ref) {
       final subscriptions = _watchRead(
         ref,
-        (reads) => reads.readSubscriptions(),
+        (reads) => reads.read(const SubscriptionsQuery()),
       );
       final ledger = _ledgerOf(ref);
       return sectionStateOf(
@@ -232,7 +236,10 @@ final overviewSpendingOverTimeProvider =
 
 final overviewSafeToSpendProvider =
     Provider.autoDispose<SectionState<OverviewSafeToSpend>>((ref) {
-      final safe = _watchRead(ref, (reads) => reads.readSafeToSpend());
+      final safe = _watchRead(
+        ref,
+        (reads) => reads.read(const SafeToSpendQuery()),
+      );
       final ledger = _ledgerOf(ref);
       return sectionStateOf<SafeToSpend, OverviewSafeToSpend>(
         safe,
@@ -245,7 +252,10 @@ final overviewSafeToSpendProvider =
 
 final overviewCardStatementsProvider =
     Provider.autoDispose<SectionState<List<OverviewCardStatementRow>>>((ref) {
-      final cards = _watchRead(ref, (reads) => reads.readPayableCards());
+      final cards = _watchRead(
+        ref,
+        (reads) => reads.read(const PayableCardsQuery()),
+      );
       return sectionStateOf(cards, _watchRevision(ref), overviewCardStatements);
     });
 

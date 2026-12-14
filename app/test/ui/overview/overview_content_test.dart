@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
+import 'package:spendwise/ledger/analysis/queries/card_statement_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
@@ -168,7 +169,7 @@ void main() {
       await settleAnalysis(container, ledger);
       final statement = container
           .read(analysisQueriesProvider)!
-          .readCardStatement(accountID: cardID)
+          .read(CardStatementQuery(accountID: cardID))
           .value!;
 
       final rows = _viewState(container).cardStatements.valueOrNull!;

@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/analysis/queries/subscriptions_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -32,7 +33,7 @@ void main() {
   test('valueEqualsDomainSubscriptionsForTheSameLedger', () {
     final setup = _setup();
 
-    final result = setup.queries.readSubscriptions();
+    final result = setup.queries.read(const SubscriptionsQuery());
 
     final expected = subscriptions(ledger: setup.ledger.state, today: _may15);
     expect(result.value, expected);
@@ -41,19 +42,19 @@ void main() {
 
   test('sameRevisionReturnsTheMemoizedValue', () {
     final setup = _setup();
-    final first = setup.queries.readSubscriptions();
+    final first = setup.queries.read(const SubscriptionsQuery());
 
-    final second = setup.queries.readSubscriptions();
+    final second = setup.queries.read(const SubscriptionsQuery());
 
     expect(identical(second, first), isTrue);
   });
 
   test('newLedgerRevisionRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readSubscriptions();
+    final before = setup.queries.read(const SubscriptionsQuery());
 
     setup.ledger.commands.addPlan(_subscription(2, '-5.00'));
-    final after = setup.queries.readSubscriptions();
+    final after = setup.queries.read(const SubscriptionsQuery());
 
     expect(identical(after, before), isFalse);
     expect(after.value!.planCount, 2);
