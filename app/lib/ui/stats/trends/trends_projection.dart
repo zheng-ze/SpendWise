@@ -4,6 +4,7 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -168,14 +169,7 @@ class _Projection {
       kind: _kind,
     );
     if (averageComparison == null) return const SectionFailed();
-    final bars = [
-      for (final slot in slots)
-        TrendsBar(
-          label: formatMonthInitial(slot.month),
-          semanticLabel: formatMonthNameYear(slot.month),
-          value: slot.total.toDouble(),
-        ),
-    ];
+    final bars = _bars(slots);
     final headline = _headline(
       formatMonthNameYear(selected.month),
       selected.total,
@@ -185,21 +179,18 @@ class _Projection {
       usualValue,
       currentMonth: usualValue.selectedMonth == current,
     );
+    final TrendsBody body;
     if (isEmpty) {
-      return SectionReady(
-        TrendsEmptyBody(
-          period: period,
-          bounds: bounds,
-          bars: bars,
-          selectedIndex: index,
-          headline: headline,
-          usual: usualBody,
-        ),
+      body = TrendsEmptyBody(
+        period: period,
+        bounds: bounds,
+        bars: bars,
+        selectedIndex: index,
+        headline: headline,
+        usual: usualBody,
       );
-    }
-    final tiles = _tiles();
-    return SectionReady(
-      TrendsReadyBody(
+    } else {
+      body = TrendsReadyBody(
         period: period,
         bars: bars,
         breakdown: projected,
@@ -210,9 +201,21 @@ class _Projection {
         periodSummary: value,
         wholePeriod: _wholePeriod(value, period.rangeLabel),
         averageComparison: averageComparison,
-        tiles: tiles,
-      ),
-    );
+        tiles: _tiles(),
+      );
+    }
+    return SectionReady(body);
+  }
+
+  List<TrendsBar> _bars(List<MonthSlot> slots) {
+    return [
+      for (final slot in slots)
+        TrendsBar(
+          label: formatMonthInitial(slot.month),
+          semanticLabel: formatMonthNameYear(slot.month),
+          value: slot.total.toDouble(),
+        ),
+    ];
   }
 
   TrendsTiles _tiles() {

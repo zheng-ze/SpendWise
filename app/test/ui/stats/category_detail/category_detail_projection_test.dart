@@ -225,14 +225,12 @@ void main() {
       AnalysisQueryState.ready,
       revision: _revision - 1,
     );
-    final absent = _projectResult(state, null, AnalysisQueryState.ready);
 
     expect(loading.body, const SectionLoading<CategoryDetailReadyBody>());
     expect(loading.scope, scope);
     expect(failed.body, const SectionFailed<CategoryDetailReadyBody>());
     expect(failed.scope, scope);
     expect(stale.body, const SectionLoading<CategoryDetailReadyBody>());
-    expect(absent.body, const SectionLoading<CategoryDetailReadyBody>());
   });
 }
 

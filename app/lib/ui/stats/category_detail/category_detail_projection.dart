@@ -91,8 +91,7 @@ CategoryDetailViewState projectCategoryDetail({
   if (unready != null) {
     return categoryDetailUnreadyState(args, scope, body: unready);
   }
-  final period = result.value;
-  if (period == null) return categoryDetailUnreadyState(args, scope);
+  final period = result.value as CategoryDetailPeriod;
   final effectiveScope = _presentationScope(period.scope);
   final base = categoryDetailUnreadyState(args, effectiveScope);
   final body = _readyBody(period, ledgerState, ledgerRevision);

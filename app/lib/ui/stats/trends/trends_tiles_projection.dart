@@ -1,5 +1,4 @@
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
@@ -44,25 +43,25 @@ TrendsTiles projectTrendsTiles({
 }) {
   final requested = monthStartOf(monthSerial(endMonth));
   return TrendsTiles(
-    categoryMovers: _tile(
+    categoryMovers: sectionStateOf(
       queries.readCategoryMovers(),
       revision,
       (insights) => mapCategoryMovers(insights, categories: categories),
     ),
-    fixedVsFlexible: _tile<FixedVsFlexible, TrendsFixedVsFlexible>(
+    fixedVsFlexible: sectionStateOf<FixedVsFlexible, TrendsFixedVsFlexible>(
       queries.readFixedVsFlexible(endMonth: requested),
       revision,
       mapFixedVsFlexible,
       isValid: (read) => read.endMonth == requested,
     ),
-    savingsRate: _tile<SavingsRate, TrendsSavingsRate>(
+    savingsRate: sectionStateOf<SavingsRate, TrendsSavingsRate>(
       queries.readSavingsRate(endMonth: requested),
       revision,
       (read) => mapSavingsRate(read, today: today),
       isValid: (read) =>
           read.endMonth == requested && read.months.length == _monthsPerYear,
     ),
-    dayOfWeek: _tile<DayOfWeekPattern, TrendsDayOfWeek>(
+    dayOfWeek: sectionStateOf<DayOfWeekPattern, TrendsDayOfWeek>(
       queries.readDayOfWeekPattern(endMonth: requested),
       revision,
       mapDayOfWeekPattern,
@@ -77,22 +76,4 @@ DateRange _twelveMonthWindow(DateTime requested) {
     monthStartOf(serial - _windowMonthsBack),
     monthStartOf(serial + 1),
   );
-}
-
-/// A current value that fails [isValid] answered the wrong window, so it is
-/// failed rather than loading.
-SectionState<C> _tile<T, C>(
-  AnalysisQueryResult<T> result,
-  int revision,
-  C Function(T) map, {
-  bool Function(T)? isValid,
-}) {
-  final state = sectionStateOf(result, revision, (T value) => value);
-  return switch (state) {
-    SectionLoading() => SectionLoading<C>(),
-    SectionFailed() => SectionFailed<C>(),
-    SectionReady(:final value) when isValid != null && !isValid(value) =>
-      SectionFailed<C>(),
-    SectionReady(:final value) => SectionReady<C>(map(value)),
-  };
 }
