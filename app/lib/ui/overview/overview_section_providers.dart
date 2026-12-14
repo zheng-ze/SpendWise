@@ -8,6 +8,8 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_forecasts_query.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
 import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
 import 'package:spendwise/ledger/analysis/queries/month_pace_query.dart';
@@ -139,9 +141,12 @@ final overviewBudgetWatchProvider =
       final revision = _watchRevision(ref);
       final budgets = _watchRead(
         ref,
-        (reads) => reads.readBudgets(month: month.start),
+        (reads) => reads.read(BudgetsQuery(month: month.start)),
       );
-      final forecasts = _watchRead(ref, (reads) => reads.readBudgetForecasts());
+      final forecasts = _watchRead(
+        ref,
+        (reads) => reads.read(const BudgetForecastsQuery()),
+      );
       final ledger = _ledgerOf(ref);
       final unready = unreadySectionOf<OverviewBudgetWatch>([
         budgets,

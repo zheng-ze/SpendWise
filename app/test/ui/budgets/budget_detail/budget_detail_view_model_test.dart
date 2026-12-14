@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
@@ -586,10 +587,12 @@ void main() {
       final queries = container.read(analysisQueriesProvider)!;
       await settledDetail(container);
 
-      final result = queries.readBudgetDetail(
-        budgetID: detailBudgetID,
-        displayedYear: DateTime.utc(2026),
-        selectedMonth: october,
+      final result = queries.read(
+        BudgetDetailQuery(
+          budgetID: detailBudgetID,
+          displayedYear: DateTime.utc(2026),
+          selectedMonth: october,
+        ),
       );
 
       expect(result.state, AnalysisQueryState.ready);

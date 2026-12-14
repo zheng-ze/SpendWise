@@ -5,6 +5,8 @@ import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -94,7 +96,7 @@ void main() {
       addSampleBudgets(ledger);
       final queries = await queriesFor(ledger);
 
-      final overview = queries.readBudgets(month: _pinnedDay).value;
+      final overview = queries.read(BudgetsQuery(month: _pinnedDay)).value;
 
       expect(overview?.allSpending.spent, dec('167.40'));
       expect(overview?.allSpending.cap, dec('1200'));
@@ -120,7 +122,7 @@ void main() {
       final queries = await queriesFor(ledger);
 
       final allowance = queries
-          .readBudgets(month: _pinnedDay)
+          .read(BudgetsQuery(month: _pinnedDay))
           .value
           ?.allSpending
           .allowance;
@@ -138,10 +140,12 @@ void main() {
       final queries = await queriesFor(ledger);
 
       final detail = queries
-          .readBudgetDetail(
-            budgetID: budgetID,
-            displayedYear: DateTime.utc(2026),
-            selectedMonth: DateTime.utc(2026, 10),
+          .read(
+            BudgetDetailQuery(
+              budgetID: budgetID,
+              displayedYear: DateTime.utc(2026),
+              selectedMonth: DateTime.utc(2026, 10),
+            ),
           )
           .value;
 

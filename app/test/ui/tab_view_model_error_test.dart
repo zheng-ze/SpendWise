@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -76,13 +76,9 @@ class _FailingQueries extends AnalysisQueries {
 
   @override
   AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    if (query is RecentQuery) _probe.fail();
+    if (query is RecentQuery || query is BudgetsQuery) _probe.fail();
     return super.read(query);
   }
-
-  @override
-  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) =>
-      _probe.fail();
 }
 
 LedgerSession _failingSession(_FailureProbe probe) => LedgerSession(

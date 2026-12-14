@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -49,9 +51,9 @@ void main() {
     () async {
       addDiningBudget();
 
-      final pending = fixture.queries.readBudgets(month: _today);
+      final pending = fixture.queries.read(BudgetsQuery(month: _today));
       await settle(fixture.runner, fixture.ledger);
-      final ready = fixture.queries.readBudgets(month: _today);
+      final ready = fixture.queries.read(BudgetsQuery(month: _today));
 
       expect(pending.state, AnalysisQueryState.loading);
       expect(pending.value, isNull);
@@ -65,9 +67,11 @@ void main() {
     addDiningBudget();
     await settle(fixture.runner, fixture.ledger);
 
-    final first = fixture.queries.readBudgets(month: DateTime.utc(2026, 10, 1));
-    final second = fixture.queries.readBudgets(
-      month: DateTime.utc(2026, 10, 28),
+    final first = fixture.queries.read(
+      BudgetsQuery(month: DateTime.utc(2026, 10, 1)),
+    );
+    final second = fixture.queries.read(
+      BudgetsQuery(month: DateTime.utc(2026, 10, 28)),
     );
 
     expect(identical(first, second), isTrue);
@@ -79,15 +83,19 @@ void main() {
       final id = addDiningBudget();
       await settle(fixture.runner, fixture.ledger);
 
-      final lower = fixture.queries.readBudgetDetail(
-        budgetID: id,
-        displayedYear: DateTime.utc(2026, 3, 9),
-        selectedMonth: DateTime.utc(2026, 10, 1),
+      final lower = fixture.queries.read(
+        BudgetDetailQuery(
+          budgetID: id,
+          displayedYear: DateTime.utc(2026, 3, 9),
+          selectedMonth: DateTime.utc(2026, 10, 1),
+        ),
       );
-      final upper = fixture.queries.readBudgetDetail(
-        budgetID: id.toUpperCase(),
-        displayedYear: DateTime.utc(2026),
-        selectedMonth: DateTime.utc(2026, 10, 20),
+      final upper = fixture.queries.read(
+        BudgetDetailQuery(
+          budgetID: id.toUpperCase(),
+          displayedYear: DateTime.utc(2026),
+          selectedMonth: DateTime.utc(2026, 10, 20),
+        ),
       );
 
       expect(id, isNot(id.toUpperCase()));
@@ -99,10 +107,12 @@ void main() {
   test('a missing budget reads as ready with no summary', () async {
     await settle(fixture.runner, fixture.ledger);
 
-    final result = fixture.queries.readBudgetDetail(
-      budgetID: testId(99),
-      displayedYear: DateTime.utc(2026),
-      selectedMonth: DateTime.utc(2026, 10),
+    final result = fixture.queries.read(
+      BudgetDetailQuery(
+        budgetID: testId(99),
+        displayedYear: DateTime.utc(2026),
+        selectedMonth: DateTime.utc(2026, 10),
+      ),
     );
 
     expect(result.state, AnalysisQueryState.ready);
@@ -113,7 +123,7 @@ void main() {
   test('a ledger change recomputes the overview at the new revision', () async {
     addDiningBudget();
     await settle(fixture.runner, fixture.ledger);
-    fixture.queries.readBudgets(month: _today);
+    fixture.queries.read(BudgetsQuery(month: _today));
     fixture.ledger.commands.addEntry(
       Entry(
         amount: dec('-30'),
@@ -124,9 +134,9 @@ void main() {
       ),
     );
 
-    final stale = fixture.queries.readBudgets(month: _today);
+    final stale = fixture.queries.read(BudgetsQuery(month: _today));
     await settle(fixture.runner, fixture.ledger);
-    final fresh = fixture.queries.readBudgets(month: _today);
+    final fresh = fixture.queries.read(BudgetsQuery(month: _today));
 
     expect(stale.value?.allSpending.spent, Decimal.zero);
     expect(stale.state, AnalysisQueryState.loading);

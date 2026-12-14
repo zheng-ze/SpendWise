@@ -6,6 +6,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -206,10 +207,12 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       );
     }
 
-    final result = queries.readBudgetDetail(
-      budgetID: _budgetID,
-      displayedYear: context.displayedYear,
-      selectedMonth: context.selectedMonth,
+    final result = queries.read(
+      BudgetDetailQuery(
+        budgetID: _budgetID,
+        displayedYear: context.displayedYear,
+        selectedMonth: context.selectedMonth,
+      ),
     );
     final outcome = _resolveProjection(
       result: result,

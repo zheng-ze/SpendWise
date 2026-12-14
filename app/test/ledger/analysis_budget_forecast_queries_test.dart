@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_forecasts_query.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 import 'analysis_pace_fixture.dart';
@@ -28,7 +29,7 @@ void main() {
     test('the seed at its pinned day has no forecasts yet', () async {
       final queries = await setupSeededAnalysis(today: paceToday);
 
-      final result = queries.readBudgetForecasts();
+      final result = queries.read(const BudgetForecastsQuery());
 
       expect(result.state, AnalysisQueryState.ready);
       expect(result.value?.hasBaseline, isFalse);
@@ -42,7 +43,7 @@ void main() {
       final setup = setupAnalysis(today: paceToday);
       await _loadFixtureWithBudgets(setup.ledger, setup.runner);
 
-      final result = setup.queries.readBudgetForecasts();
+      final result = setup.queries.read(const BudgetForecastsQuery());
       final forecasts = result.value!;
       final cap = forecasts.allSpending!;
 
@@ -55,13 +56,16 @@ void main() {
       expect(cap.projected, _d('927.30'));
       expect(cap.overBy, _d('7.30'));
       expect(forecasts.overCount, 3);
-      expect(identical(setup.queries.readBudgetForecasts(), result), isTrue);
+      expect(
+        identical(setup.queries.read(const BudgetForecastsQuery()), result),
+        isTrue,
+      );
     });
 
     test('a limit change recomputes once the cache catches up', () async {
       final setup = setupAnalysis(today: paceToday);
       await _loadFixtureWithBudgets(setup.ledger, setup.runner);
-      final before = setup.queries.readBudgetForecasts().value!;
+      final before = setup.queries.read(const BudgetForecastsQuery()).value!;
       final diningBudget = _forecastFor(before, paceDining).budgetID!;
 
       setup.ledger.commands.updateBudgetLimit(
@@ -69,7 +73,7 @@ void main() {
         Decimal.fromInt(600),
       );
       await settle(setup.runner, setup.ledger);
-      final after = setup.queries.readBudgetForecasts().value!;
+      final after = setup.queries.read(const BudgetForecastsQuery()).value!;
 
       expect(before.overCount, 3);
       expect(_forecastFor(after, paceDining).overBy, isNull);
