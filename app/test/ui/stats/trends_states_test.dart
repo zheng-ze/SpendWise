@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
@@ -20,6 +19,7 @@ import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -47,12 +47,23 @@ Future<void> _failLatest(ManualRunner runner) async {
   await pumpEventQueue();
 }
 
-class _ScriptedQueries extends AnalysisQueries {
+class _ScriptedQueries extends AnalysisQueries with QueryStubs {
   _ScriptedQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
+      reads.add('trends-period');
+      final result = real();
+      return trendsPeriod?.call(result) ?? result;
+    });
+    stub<ComparedWithUsualQuery, ComparedWithUsual>((_, real) {
+      reads.add('usual');
+      final result = real();
+      return usual?.call(result) ?? result;
+    });
+  }
 
   final List<String> reads = [];
   AnalysisQueryResult<TrendsPeriod> Function(AnalysisQueryResult<TrendsPeriod>)?
@@ -61,26 +72,6 @@ class _ScriptedQueries extends AnalysisQueries {
     AnalysisQueryResult<ComparedWithUsual>,
   )?
   usual;
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final real = super.read(query);
-    return switch (query) {
-      TrendsPeriodQuery() => _apply('trends-period', trendsPeriod, real),
-      ComparedWithUsualQuery() => _apply('usual', usual, real),
-      _ => real,
-    };
-  }
-
-  AnalysisQueryResult<T> _apply<T, R>(
-    String name,
-    AnalysisQueryResult<R> Function(AnalysisQueryResult<R>)? rewrite,
-    AnalysisQueryResult<T> real,
-  ) {
-    reads.add(name);
-    if (rewrite == null) return real;
-    return rewrite(real as AnalysisQueryResult<R>) as AnalysisQueryResult<T>;
-  }
 }
 
 class _Scripted {

@@ -12,18 +12,17 @@ class MonthSpreadQuery extends ItemsQuery<MonthSpread> {
 
   @override
   MonthSpread evaluate(ItemsInput input) {
-    if (endMonth.isAfter(monthWindow(input.today).start)) {
-      throw ArgumentError.value(
-        endMonth,
-        'endMonth',
-        'Month is in the future.',
-      );
-    }
+    rejectFuture(
+      isFuture: endMonth.isAfter(monthWindow(input.today).start),
+      value: endMonth,
+      name: 'endMonth',
+      message: 'Month is in the future.',
+    );
     return monthSpread(
       items: input.items,
       endMonth: endMonth,
       kind: kind,
-      firstRecordMonth: firstRecordMonth(input.ledger),
+      firstRecordMonth: input.firstRecord,
       today: input.today,
     );
   }

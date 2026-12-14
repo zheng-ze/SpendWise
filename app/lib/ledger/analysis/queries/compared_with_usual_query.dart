@@ -16,7 +16,7 @@ class ComparedWithUsualQuery extends ItemsQuery<ComparedWithUsual> {
       items: input.items,
       selectedMonth: month,
       kind: kind,
-      firstRecordMonth: firstRecordMonth(input.ledger),
+      firstRecordMonth: input.firstRecord,
       today: input.today,
     );
   }

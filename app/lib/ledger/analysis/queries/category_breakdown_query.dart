@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
 
 class CategoryBreakdownQuery extends ItemsQuery<PeriodBreakdown> {
   CategoryBreakdownQuery({
@@ -9,7 +10,7 @@ class CategoryBreakdownQuery extends ItemsQuery<PeriodBreakdown> {
     required this.mode,
     required this.kind,
     required this.level,
-  }) : window = _windowOf(startOfDayUtc(period), mode);
+  }) : window = categoryDetailWindow(startOfDayUtc(period), mode);
 
   final DateRange window;
 
@@ -18,16 +19,6 @@ class CategoryBreakdownQuery extends ItemsQuery<PeriodBreakdown> {
   final CategoryKind kind;
 
   final BreakdownLevel level;
-
-  static DateRange _windowOf(DateTime day, AnalysisPeriodMode mode) {
-    return switch (mode) {
-      AnalysisPeriodMode.month => monthWindow(day),
-      AnalysisPeriodMode.year => DateRange(
-        DateTime.utc(day.year),
-        DateTime.utc(day.year + 1),
-      ),
-    };
-  }
 
   @override
   PeriodBreakdown evaluate(ItemsInput input) {

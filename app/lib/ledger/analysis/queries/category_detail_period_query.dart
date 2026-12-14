@@ -1,37 +1,23 @@
-import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_query.dart';
 
-class CategoryDetailPeriodQuery extends ItemsQuery<CategoryDetailPeriod> {
+class CategoryDetailPeriodQuery
+    extends CategoryDetailQuery<CategoryDetailPeriod> {
   CategoryDetailPeriodQuery({
-    required String mainID,
-    required this.kind,
-    required this.scope,
+    required super.mainID,
+    required super.kind,
+    required super.scope,
     required DateTime period,
-    required this.mode,
-  }) : mainID = normalizedID(mainID),
-       period = categoryDetailWindow(period, mode).start;
-
-  final String mainID;
-
-  final CategoryKind kind;
-
-  final AnalysisCategoryScope scope;
+    required super.mode,
+  }) : period = categoryDetailWindow(period, mode).start;
 
   final DateTime period;
 
-  final AnalysisPeriodMode mode;
-
   @override
   CategoryDetailPeriod evaluate(ItemsInput input) {
-    final resolved = CategoryDetailScope(
-      state: input.ledger,
-      mainID: mainID,
-      scope: scope,
-    );
+    final resolved = resolveScope(input.ledger);
     return categoryDetailPeriod(
       state: input.ledger,
       items: input.items,

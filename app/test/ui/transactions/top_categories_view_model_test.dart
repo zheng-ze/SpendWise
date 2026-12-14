@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
@@ -24,6 +23,7 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
 import '../../support/ledger_fixtures.dart';
+import '../../support/query_stubs.dart';
 
 const _readyTimeout = Duration(seconds: 5);
 const _pollInterval = Duration(milliseconds: 1);
@@ -930,14 +930,24 @@ AnalysisQueryResult<PeriodBreakdown> _breakdown(
   );
 }
 
-class _RetainedFailureQueries extends AnalysisQueries {
+class _RetainedFailureQueries extends AnalysisQueries with QueryStubs {
   _RetainedFailureQueries({
     required super.ledger,
     required super.cache,
     required super.today,
     required this.oldBreakdown,
     required this.registerResult,
-  });
+  }) {
+    stub<CategoryBreakdownQuery, PeriodBreakdown>((query, _) {
+      requestedPeriod = query.window.start;
+      requestedMode = query.mode;
+      return oldBreakdown;
+    });
+    stub<RegisterDaysQuery, List<RegisterDay>>((query, _) {
+      requestedWindow = query.window;
+      return registerResult;
+    });
+  }
 
   final AnalysisQueryResult<PeriodBreakdown> oldBreakdown;
   final AnalysisQueryResult<List<RegisterDay>> registerResult;
@@ -945,20 +955,6 @@ class _RetainedFailureQueries extends AnalysisQueries {
   DateTime? requestedPeriod;
   AnalysisPeriodMode? requestedMode;
   DateRange? requestedWindow;
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    if (query case CategoryBreakdownQuery(:final window, :final mode)) {
-      requestedPeriod = window.start;
-      requestedMode = mode;
-      return oldBreakdown as AnalysisQueryResult<T>;
-    }
-    if (query case RegisterDaysQuery(:final window)) {
-      requestedWindow = window;
-      return registerResult as AnalysisQueryResult<T>;
-    }
-    return super.read(query);
-  }
 
   @override
   Future<void> retry() async => retryCount++;

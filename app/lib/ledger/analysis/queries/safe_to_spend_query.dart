@@ -8,7 +8,4 @@ class SafeToSpendQuery extends DatedLedgerQuery<SafeToSpend> {
   SafeToSpend evaluate(LedgerView ledger, DateTime today) {
     return safeToSpend(ledger: ledger, today: today);
   }
-
-  @override
-  List<Object?> get props => [];
 }

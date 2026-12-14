@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/calendar_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
@@ -12,6 +11,8 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
+
+import '../../../support/query_stubs.dart';
 
 const _checkingID = '22222222-2222-2222-2222-222222222222';
 const _foodID = '44444444-4444-4444-4444-444444444444';
@@ -74,21 +75,17 @@ Ledger _ledger({bool withPlans = true}) {
   return ledger;
 }
 
-class _InjectedQueries extends AnalysisQueries {
+class _InjectedQueries extends AnalysisQueries with QueryStubs {
   _InjectedQueries({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
         today: DateTime.parse(_today),
-      );
+      ) {
+    stub<CalendarDaysQuery, List<CalendarDay>>((_, real) => injected ?? real());
+  }
 
   AnalysisQueryResult<List<CalendarDay>>? injected;
   var retryCount = 0;
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final fixed = query is CalendarDaysQuery ? injected : null;
-    return fixed as AnalysisQueryResult<T>? ?? super.read(query);
-  }
 
   @override
   Future<void> retry() async {

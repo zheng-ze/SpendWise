@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
@@ -14,6 +13,7 @@ import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 void main() {
@@ -154,28 +154,25 @@ Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
   );
 }
 
-class _OmittedAverageQueries extends AnalysisQueries {
+class _OmittedAverageQueries extends AnalysisQueries with QueryStubs {
   _OmittedAverageQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final result = super.read(query);
-    if (query is! TrendsPeriodQuery) return result;
-    final summary = result.value as TrendsPeriod?;
-    final altered = switch (summary) {
-      final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
-      final YearTrendsPeriod year => _yearWithoutLastAverage(year),
-      null => null,
-    };
-    return AnalysisQueryResult<TrendsPeriod>(
-      value: altered,
-      state: result.state,
-      sourceRevision: result.sourceRevision,
-    ) as AnalysisQueryResult<T>;
+  }) {
+    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
+      final result = real();
+      final altered = switch (result.value) {
+        final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
+        final YearTrendsPeriod year => _yearWithoutLastAverage(year),
+        null => null,
+      };
+      return AnalysisQueryResult<TrendsPeriod>(
+        value: altered,
+        state: result.state,
+        sourceRevision: result.sourceRevision,
+      );
+    });
   }
 }
 

@@ -9,7 +9,4 @@ class PayableCardsQuery extends DatedLedgerQuery<List<PayableCard>> {
   List<PayableCard> evaluate(LedgerView ledger, DateTime today) {
     return payableCards(ledger: ledger, today: today);
   }
-
-  @override
-  List<Object?> get props => [];
 }

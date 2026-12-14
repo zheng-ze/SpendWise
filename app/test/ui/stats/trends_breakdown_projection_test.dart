@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
@@ -23,6 +22,7 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
@@ -804,24 +804,20 @@ analysis.BreakdownRow _rowPayload(
   sharePercent: sharePercent ?? real.sharePercent,
 );
 
-class _BreakdownQueries extends AnalysisQueries {
+class _BreakdownQueries extends AnalysisQueries with QueryStubs {
   _BreakdownQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    stub<CategoryBreakdownQuery, analysis.PeriodBreakdown>((query, real) {
+      breakdownReads.add(query.window.start);
+      return replacement ?? real();
+    });
+  }
+
   AnalysisQueryResult<analysis.PeriodBreakdown>? replacement;
   final List<DateTime> breakdownReads = [];
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    if (query case CategoryBreakdownQuery(:final window)) {
-      breakdownReads.add(window.start);
-      final fixed = replacement as AnalysisQueryResult<T>?;
-      if (fixed != null) return fixed;
-    }
-    return super.read(query);
-  }
 }
 
 Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({

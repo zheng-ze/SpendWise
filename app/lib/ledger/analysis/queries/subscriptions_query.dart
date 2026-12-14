@@ -8,7 +8,4 @@ class SubscriptionsQuery extends DatedLedgerQuery<Subscriptions> {
   Subscriptions evaluate(LedgerView ledger, DateTime today) {
     return subscriptions(ledger: ledger, today: today);
   }
-
-  @override
-  List<Object?> get props => [];
 }

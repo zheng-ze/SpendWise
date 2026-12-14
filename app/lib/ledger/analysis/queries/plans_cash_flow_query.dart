@@ -8,7 +8,4 @@ class PlansCashFlowQuery extends DatedLedgerQuery<PlansCashFlow> {
   PlansCashFlow evaluate(LedgerView ledger, DateTime today) {
     return plansCashFlow(ledger: ledger, today: today);
   }
-
-  @override
-  List<Object?> get props => [];
 }

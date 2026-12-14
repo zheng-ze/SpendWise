@@ -6,7 +6,4 @@ class FirstRecordMonthQuery extends LedgerQuery<DateTime?> {
 
   @override
   DateTime? evaluate(LedgerView ledger) => firstRecordMonth(ledger);
-
-  @override
-  List<Object?> get props => [];
 }

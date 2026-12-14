@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/search_query.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
@@ -14,6 +13,8 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_model.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
+
+import '../../../support/query_stubs.dart';
 
 const _walletID = '11111111-1111-1111-1111-111111111111';
 const _checkingID = '22222222-2222-2222-2222-222222222222';
@@ -115,23 +116,21 @@ Ledger _ledger() {
   return ledger;
 }
 
-class _InjectedQueries extends AnalysisQueries {
+class _InjectedQueries extends AnalysisQueries with QueryStubs {
   _InjectedQueries({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
         today: DateTime.parse(_today),
-      );
+      ) {
+    stub<SearchQuery, List<SearchMonth>>((query, real) {
+      lastQuery = query.query;
+      return injected ?? real();
+    });
+  }
 
   AnalysisQueryResult<List<SearchMonth>>? injected;
   var retryCount = 0;
   var lastQuery = '';
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final fixed = query is SearchQuery ? injected : null;
-    if (query case SearchQuery(query: final text)) lastQuery = text;
-    return fixed as AnalysisQueryResult<T>? ?? super.read(query);
-  }
 
   @override
   Future<void> retry() async {

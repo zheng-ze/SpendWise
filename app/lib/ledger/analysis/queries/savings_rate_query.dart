@@ -13,7 +13,7 @@ class SavingsRateQuery extends ItemsQuery<SavingsRate> {
     return savingsRate(
       items: input.items,
       endMonth: endMonth,
-      firstRecordMonth: firstRecordMonth(input.ledger),
+      firstRecordMonth: input.firstRecord,
       today: input.today,
     );
   }

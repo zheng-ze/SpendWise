@@ -26,6 +26,7 @@ import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -42,12 +43,35 @@ Ledger _populated() {
   return ledger;
 }
 
-class _ScriptedQueries extends AnalysisQueries {
+class _ScriptedQueries extends AnalysisQueries with QueryStubs {
   _ScriptedQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    _script<CategoryMoversQuery, MatchedDayInsights>(
+      _firstReadName,
+      () => movers,
+    );
+    _script<FixedVsFlexibleQuery, FixedVsFlexible>('fixed', () => fixed);
+    _script<SavingsRateQuery, SavingsRate>('savings', () => savings);
+    _script<DayOfWeekPatternQuery, DayOfWeekPattern>(
+      'dayOfWeek',
+      () => dayOfWeek,
+    );
+    _script<TrendsPeriodQuery, TrendsPeriod>(null, () => trendsPeriod);
+  }
+
+  void _script<Q extends AnalysisQuery<R>, R>(
+    String? name,
+    _Rewrite<R>? Function() rewrite,
+  ) {
+    stub<Q, R>((_, real) {
+      if (name != null) reads.add(name);
+      final result = real();
+      return rewrite()?.call(result) ?? result;
+    });
+  }
 
   final List<String> reads = [];
   _Rewrite<MatchedDayInsights>? movers;
@@ -55,36 +79,6 @@ class _ScriptedQueries extends AnalysisQueries {
   _Rewrite<SavingsRate>? savings;
   _Rewrite<DayOfWeekPattern>? dayOfWeek;
   _Rewrite<TrendsPeriod>? trendsPeriod;
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final real = super.read(query);
-    return switch (query) {
-      CategoryMoversQuery() => _apply(_firstReadName, movers, real),
-      FixedVsFlexibleQuery() => _apply('fixed', fixed, real),
-      SavingsRateQuery() => _apply('savings', savings, real),
-      DayOfWeekPatternQuery() => _apply('dayOfWeek', dayOfWeek, real),
-      TrendsPeriodQuery() => _rewritten(trendsPeriod, real),
-      _ => real,
-    };
-  }
-
-  AnalysisQueryResult<T> _apply<T, R>(
-    String name,
-    _Rewrite<R>? rewrite,
-    AnalysisQueryResult<T> real,
-  ) {
-    reads.add(name);
-    return _rewritten(rewrite, real);
-  }
-
-  AnalysisQueryResult<T> _rewritten<T, R>(
-    _Rewrite<R>? rewrite,
-    AnalysisQueryResult<T> real,
-  ) {
-    if (rewrite == null) return real;
-    return rewrite(real as AnalysisQueryResult<R>) as AnalysisQueryResult<T>;
-  }
 }
 
 class _Scripted {

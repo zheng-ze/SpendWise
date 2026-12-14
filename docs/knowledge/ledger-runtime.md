@@ -33,11 +33,9 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   accepted source revision, `isRefreshing(sourceRevision)` and the last failure, and notifies on each
   accepted result and each newest failure.
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
-- `app/lib/ledger/analysis_queries_base.dart` - `AnalysisQueriesBase`, the ledger listener, refresh
-  owner and memo engine. Its one read entry point is `read<T>(AnalysisQuery<T>)`, which picks the memo key
+- `app/lib/ledger/analysis_queries.dart` - `AnalysisQueries`, the observable query service
+  that implements `AnalysisReads`: ledger listener, refresh owner and memo engine. Its one read entry point is `read<T>(AnalysisQuery<T>)`, which picks the memo key
   and the evaluation input from the query's base class.
-- `app/lib/ledger/analysis_queries.dart` - `AnalysisQueries`, the observable query service that
-  implements `AnalysisReads`.
 - `app/lib/ledger/analysis/analysis_query.dart` - `AnalysisQuery<T>`, the sealed, value-equal query type,
   and its three base classes. `LedgerQuery` evaluates from the ledger view and keys on the Ledger
   revision. `DatedLedgerQuery` evaluates from the ledger view and today and keys on revision and today.
@@ -116,7 +114,7 @@ The bus feeds `PersistenceProcessor` only. Analysis follows the Ledger through i
 `AnalysisQueries` listens to the Ledger and asks the cache to refresh at `Ledger.revision`, so the
 first refresh includes commits made before the session was acquired. UI reacts through Ledger,
 queries and cache listeners. `PersistenceProcessor.start` attaches during boot before the Ledger
-reaches the UI (`app/lib/boot/app_boot.dart`, `app/lib/ledger/analysis_queries_base.dart`).
+reaches the UI (`app/lib/boot/app_boot.dart`, `app/lib/ledger/analysis_queries.dart`).
 
 `ledgerSessionProvider` is a `Provider<LedgerSession?>` that watches `ledgerProvider` and returns
 null while the Ledger is unavailable. A ready session pairs that Ledger with a non-null

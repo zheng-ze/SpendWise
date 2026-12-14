@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/queries/biggest_entries_query.dart';
 import 'package:spendwise/ledger/analysis/queries/by_account_query.dart';
@@ -14,6 +13,8 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_model.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
+
+import '../../support/query_stubs.dart';
 
 const _walletID = '11111111-1111-1111-1111-111111111111';
 const _checkingID = '22222222-2222-2222-2222-222222222222';
@@ -121,26 +122,21 @@ AnalysisQueryResult<T> _result<T>(
   );
 }
 
-class _InjectedQueries extends AnalysisQueries {
+class _InjectedQueries extends AnalysisQueries with QueryStubs {
   _InjectedQueries({required super.ledger, this.biggest, this.accounts})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
         today: DateTime.utc(2027, 6, 1),
-      );
+      ) {
+    stub<BiggestEntriesQuery, List<BiggestEntry>>(
+      (_, real) => biggest ?? real(),
+    );
+    stub<ByAccountQuery, ByAccount>((_, real) => accounts ?? real());
+  }
 
   final AnalysisQueryResult<List<BiggestEntry>>? biggest;
   final AnalysisQueryResult<ByAccount>? accounts;
   var retryCount = 0;
-
-  @override
-  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
-    final injected = switch (query) {
-      BiggestEntriesQuery() => biggest,
-      ByAccountQuery() => accounts,
-      _ => null,
-    };
-    return injected as AnalysisQueryResult<T>? ?? super.read(query);
-  }
 
   @override
   Future<void> retry() async => retryCount++;

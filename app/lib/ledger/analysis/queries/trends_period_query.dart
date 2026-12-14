@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 
 class TrendsPeriodQuery extends ItemsQuery<TrendsPeriod> {
@@ -10,10 +11,7 @@ class TrendsPeriodQuery extends ItemsQuery<TrendsPeriod> {
     required this.mode,
     required this.kind,
     required this.level,
-  }) : anchor = switch (mode) {
-         AnalysisPeriodMode.month => monthWindow(endPeriod).start,
-         AnalysisPeriodMode.year => DateTime.utc(endPeriod.year),
-       };
+  }) : anchor = categoryDetailWindow(endPeriod, mode).start;
 
   final DateTime anchor;
 
@@ -25,15 +23,13 @@ class TrendsPeriodQuery extends ItemsQuery<TrendsPeriod> {
 
   @override
   TrendsPeriod evaluate(ItemsInput input) {
-    final futureYear =
-        mode == AnalysisPeriodMode.year && anchor.year > input.today.year;
-    if (futureYear) {
-      throw ArgumentError.value(
-        anchor,
-        'endPeriod',
-        'Period is in the future.',
-      );
-    }
+    rejectFuture(
+      isFuture:
+          mode == AnalysisPeriodMode.year && anchor.year > input.today.year,
+      value: anchor,
+      name: 'endPeriod',
+      message: 'Period is in the future.',
+    );
     return switch (mode) {
       AnalysisPeriodMode.month => trendsPeriod(
         items: input.items,

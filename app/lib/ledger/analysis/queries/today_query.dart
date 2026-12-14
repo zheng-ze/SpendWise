@@ -12,7 +12,4 @@ class TodayQuery extends ItemsQuery<TodaySummary> {
       today: input.today,
     );
   }
-
-  @override
-  List<Object?> get props => [];
 }

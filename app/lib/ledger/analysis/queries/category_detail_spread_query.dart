@@ -1,43 +1,29 @@
-import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail_scope.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_query.dart';
 
-class CategoryDetailSpreadQuery extends ItemsQuery<CategoryDetailSpread> {
+class CategoryDetailSpreadQuery
+    extends CategoryDetailQuery<CategoryDetailSpread> {
   CategoryDetailSpreadQuery({
-    required String mainID,
-    required this.kind,
-    required this.scope,
+    required super.mainID,
+    required super.kind,
+    required super.scope,
     required DateTime endPeriod,
-    required this.mode,
+    required super.mode,
     required DateTime? selectedPeriod,
-  }) : mainID = normalizedID(mainID),
-       endPeriod = categoryDetailWindow(endPeriod, mode).start,
+  }) : endPeriod = categoryDetailWindow(endPeriod, mode).start,
        selectedPeriod = selectedPeriod == null
            ? null
            : categoryDetailWindow(selectedPeriod, mode).start;
 
-  final String mainID;
-
-  final CategoryKind kind;
-
-  final AnalysisCategoryScope scope;
-
   final DateTime endPeriod;
-
-  final AnalysisPeriodMode mode;
 
   final DateTime? selectedPeriod;
 
   @override
   CategoryDetailSpread evaluate(ItemsInput input) {
-    final resolved = CategoryDetailScope(
-      state: input.ledger,
-      mainID: mainID,
-      scope: scope,
-    );
+    final resolved = resolveScope(input.ledger);
     return categoryDetailSpread(
       state: input.ledger,
       items: input.items,

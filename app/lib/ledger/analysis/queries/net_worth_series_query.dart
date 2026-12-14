@@ -8,7 +8,4 @@ class NetWorthSeriesQuery extends DatedLedgerQuery<NetWorthSeries> {
   NetWorthSeries evaluate(LedgerView ledger, DateTime today) {
     return netWorthSeries(ledger: ledger, today: today);
   }
-
-  @override
-  List<Object?> get props => [];
 }

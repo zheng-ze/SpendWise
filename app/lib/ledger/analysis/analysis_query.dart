@@ -5,7 +5,7 @@ import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 // MARK: - Items input
 
 class ItemsInput {
-  const ItemsInput({
+  ItemsInput({
     required this.ledger,
     required this.items,
     required this.today,
@@ -19,12 +19,17 @@ class ItemsInput {
   final DateTime today;
 
   final InsightRules rules;
+
+  late final DateTime? firstRecord = firstRecordMonth(ledger);
 }
 
 // MARK: - Query kinds
 
 sealed class AnalysisQuery<T> extends Equatable {
   const AnalysisQuery();
+
+  @override
+  List<Object?> get props => const [];
 }
 
 abstract class LedgerQuery<T> extends AnalysisQuery<T> {
@@ -49,4 +54,13 @@ abstract class ItemsQuery<T> extends AnalysisQuery<T> {
 
 DateRange canonicalWindow(DateRange window) {
   return DateRange(startOfDayUtc(window.start), startOfDayUtc(window.end));
+}
+
+void rejectFuture({
+  required bool isFuture,
+  required Object value,
+  required String name,
+  required String message,
+}) {
+  if (isFuture) throw ArgumentError.value(value, name, message);
 }

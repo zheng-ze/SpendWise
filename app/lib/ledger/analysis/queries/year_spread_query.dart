@@ -11,14 +11,17 @@ class YearSpreadQuery extends ItemsQuery<YearSpread> {
 
   @override
   YearSpread evaluate(ItemsInput input) {
-    if (endYear > startOfDayUtc(input.today).year) {
-      throw ArgumentError.value(endYear, 'endYear', 'Year is in the future.');
-    }
+    rejectFuture(
+      isFuture: endYear > input.today.year,
+      value: endYear,
+      name: 'endYear',
+      message: 'Year is in the future.',
+    );
     return yearSpread(
       items: input.items,
       endYear: endYear,
       kind: kind,
-      firstRecordMonth: firstRecordMonth(input.ledger),
+      firstRecordMonth: input.firstRecord,
       today: input.today,
     );
   }
