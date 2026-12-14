@@ -66,8 +66,8 @@ indirectly, via the spend math the app layer runs against analysis.
   forecast per budget, the All spending representation and the over-pace count).
 - `app/lib/ledger/analysis/budgets/budget_detail.dart` - pure `budgetDetail` projection with twelve
   month slots.
-- `app/lib/ledger/analysis_queries.dart`, `analysis_mixed_reads.dart` - `readBudgets` and
-  `readBudgetDetail`.
+- `app/lib/ledger/analysis/queries/budgets_query.dart`, `budget_detail_query.dart` - the `BudgetsQuery`
+  and `BudgetDetailQuery` reads.
 
 ## Module interactions
 

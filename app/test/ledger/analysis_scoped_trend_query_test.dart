@@ -4,6 +4,8 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/scoped_trend_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -195,12 +197,14 @@ ScopedTrend _readyTrend(
   required String? mainBucketID,
   required AnalysisCategoryScope scope,
 }) {
-  final read = queries.readScopedTrend(
-    period: period,
-    mode: mode,
-    kind: kind,
-    mainBucketID: mainBucketID,
-    scope: scope,
+  final read = queries.read(
+    ScopedTrendQuery(
+      period: period,
+      mode: mode,
+      kind: kind,
+      mainBucketID: mainBucketID,
+      scope: scope,
+    ),
   );
   expect(read.state, AnalysisQueryState.ready);
   return read.value!;
@@ -364,19 +368,23 @@ void main() {
     final queries = setup.queries;
     final runner = setup.runner;
 
-    AnalysisQueryResult<ScopedTrend> monthRead() => queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    AnalysisQueryResult<ScopedTrend> monthRead() => queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
-    AnalysisQueryResult<ScopedTrend> yearRead() => queries.readScopedTrend(
-      period: _yearPeriod,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    AnalysisQueryResult<ScopedTrend> yearRead() => queries.read(
+      ScopedTrendQuery(
+        period: _yearPeriod,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
 
     final loadingMonth = monthRead();
@@ -415,12 +423,14 @@ void main() {
     expect(retained.value, settledMonth.value);
     expect(retained.sourceRevision, settledMonth.sourceRevision);
 
-    final freshWhilePending = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _childlessID,
-      scope: const AnalysisCategoryScope.all(),
+    final freshWhilePending = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _childlessID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(freshWhilePending.state, AnalysisQueryState.loading);
     expect(freshWhilePending.value, isNull);
@@ -484,12 +494,14 @@ void main() {
 
     runner.pending[base + 1].complete(itemsAfterBoth);
     await pumpEventQueue();
-    final newest = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final newest = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(newest.state, AnalysisQueryState.ready);
     expect(newest.sourceRevision, ledger.revision);
@@ -500,12 +512,14 @@ void main() {
 
     runner.pending[base].complete(itemsAfterFirst);
     await pumpEventQueue();
-    final afterStale = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final afterStale = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(afterStale.state, AnalysisQueryState.ready);
     expect(afterStale.sourceRevision, ledger.revision);
@@ -526,12 +540,14 @@ void main() {
     await settle(runner, ledger);
     final settledRevision = ledger.revision;
 
-    AnalysisQueryResult<ScopedTrend> read() => queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    AnalysisQueryResult<ScopedTrend> read() => queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     final settled = read();
     expect(settled.state, AnalysisQueryState.ready);
@@ -573,12 +589,14 @@ void main() {
       await settle(runner, ledger);
       final settledRevision = ledger.revision;
 
-      AnalysisQueryResult<ScopedTrend> read() => queries.readScopedTrend(
-        period: _may,
-        mode: AnalysisPeriodMode.month,
-        kind: CategoryKind.expense,
-        mainBucketID: _mainID,
-        scope: const AnalysisCategoryScope.all(),
+      AnalysisQueryResult<ScopedTrend> read() => queries.read(
+        ScopedTrendQuery(
+          period: _may,
+          mode: AnalysisPeriodMode.month,
+          kind: CategoryKind.expense,
+          mainBucketID: _mainID,
+          scope: const AnalysisCategoryScope.all(),
+        ),
       );
 
       final base = await _editTwiceAndAcceptFirst(
@@ -612,12 +630,14 @@ void main() {
     _populate(ledger);
     await settle(runner, ledger);
 
-    final settled = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final settled = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(settled.state, AnalysisQueryState.ready);
 
@@ -635,23 +655,27 @@ void main() {
     await pumpEventQueue();
     await pumpEventQueue();
 
-    final failed = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final failed = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, settled.value);
     expect(failed.sourceRevision, settled.sourceRevision);
 
-    final fresh = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _childlessID,
-      scope: const AnalysisCategoryScope.all(),
+    final fresh = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _childlessID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(fresh.state, AnalysisQueryState.failed);
     expect(fresh.value, isNull);
@@ -662,12 +686,14 @@ void main() {
     await retrying;
     await pumpEventQueue();
 
-    final recovered = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final recovered = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.sourceRevision, ledger.revision);
@@ -687,12 +713,14 @@ void main() {
       DateTime? period,
       String? mainBucketID,
       AnalysisCategoryScope? scope,
-    }) => queries.readScopedTrend(
-      period: period ?? _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: mainBucketID ?? _mainID,
-      scope: scope ?? const AnalysisCategoryScope.all(),
+    }) => queries.read(
+      ScopedTrendQuery(
+        period: period ?? _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: mainBucketID ?? _mainID,
+        scope: scope ?? const AnalysisCategoryScope.all(),
+      ),
     );
 
     final first = monthRead();
@@ -718,14 +746,15 @@ void main() {
       isTrue,
     );
 
-    AnalysisQueryResult<ScopedTrend> yearRead(DateTime period) =>
-        queries.readScopedTrend(
-          period: period,
-          mode: AnalysisPeriodMode.year,
-          kind: CategoryKind.expense,
-          mainBucketID: _mainID,
-          scope: const AnalysisCategoryScope.all(),
-        );
+    AnalysisQueryResult<ScopedTrend> yearRead(DateTime period) => queries.read(
+      ScopedTrendQuery(
+        period: period,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
+    );
     final januaryAnchored = yearRead(DateTime.utc(2027, 1, 10));
     expect(januaryAnchored.state, AnalysisQueryState.ready);
     expect(januaryAnchored.value?.endMonth, _december);
@@ -748,14 +777,16 @@ void main() {
       CategoryKind? kind,
       Object? mainBucketID = useDefaultMain,
       AnalysisCategoryScope? scope,
-    }) => queries.readScopedTrend(
-      period: period ?? _may,
-      mode: mode ?? AnalysisPeriodMode.month,
-      kind: kind ?? CategoryKind.expense,
-      mainBucketID: identical(mainBucketID, useDefaultMain)
-          ? _mainID
-          : mainBucketID as String?,
-      scope: scope ?? const AnalysisCategoryScope.all(),
+    }) => queries.read(
+      ScopedTrendQuery(
+        period: period ?? _may,
+        mode: mode ?? AnalysisPeriodMode.month,
+        kind: kind ?? CategoryKind.expense,
+        mainBucketID: identical(mainBucketID, useDefaultMain)
+            ? _mainID
+            : mainBucketID as String?,
+        scope: scope ?? const AnalysisCategoryScope.all(),
+      ),
     );
 
     final first = read();
@@ -803,19 +834,23 @@ void main() {
     _populate(decemberSetup.ledger);
     await settle(decemberSetup.runner, decemberSetup.ledger);
     final decemberQueries = decemberSetup.queries;
-    final decemberMonth = decemberQueries.readScopedTrend(
-      period: _december,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final decemberMonth = decemberQueries.read(
+      ScopedTrendQuery(
+        period: _december,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
-    final decemberYear = decemberQueries.readScopedTrend(
-      period: _december,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final decemberYear = decemberQueries.read(
+      ScopedTrendQuery(
+        period: _december,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(decemberMonth.state, AnalysisQueryState.ready);
     expect(decemberYear.state, AnalysisQueryState.ready);
@@ -852,12 +887,14 @@ void main() {
     final queries = setup.queries;
     final calls = setup.runner.calls;
 
-    final before = queries.readScopedTrend(
-      period: _yearPeriod,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final before = queries.read(
+      ScopedTrendQuery(
+        period: _yearPeriod,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(before.state, AnalysisQueryState.ready);
     expect(_slotsTotal(before.value!), Decimal.parse(_yearAllTotal));
@@ -865,12 +902,14 @@ void main() {
     queries.setToday(DateTime.utc(2027, 6, 1));
     expect(setup.runner.calls, calls);
 
-    final after = queries.readScopedTrend(
-      period: _yearPeriod,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final after = queries.read(
+      ScopedTrendQuery(
+        period: _yearPeriod,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(after.state, AnalysisQueryState.ready);
     expect(after.value, before.value);
@@ -883,53 +922,63 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final valid = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final valid = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(valid.state, AnalysisQueryState.ready);
 
-    final futureMonth = queries.readScopedTrend(
-      period: _june,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final futureMonth = queries.read(
+      ScopedTrendQuery(
+        period: _june,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(futureMonth.state, AnalysisQueryState.failed);
     expect(futureMonth.value, isNull);
     expect(futureMonth.sourceRevision, isNull);
 
-    final invalidScope = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _childlessID,
-      scope: AnalysisCategoryScope.subcategory(_childAID),
+    final invalidScope = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _childlessID,
+        scope: AnalysisCategoryScope.subcategory(_childAID),
+      ),
     );
     expect(invalidScope.state, AnalysisQueryState.failed);
     expect(invalidScope.value, isNull);
     expect(invalidScope.sourceRevision, isNull);
 
-    final stillValid = queries.readScopedTrend(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: _mainID,
-      scope: const AnalysisCategoryScope.all(),
+    final stillValid = queries.read(
+      ScopedTrendQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        mainBucketID: _mainID,
+        scope: const AnalysisCategoryScope.all(),
+      ),
     );
     expect(stillValid.state, AnalysisQueryState.ready);
     expect(stillValid.value, valid.value);
     expect(stillValid.sourceRevision, valid.sourceRevision);
 
-    final breakdown = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final breakdown = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(breakdown.state, AnalysisQueryState.ready);
   });

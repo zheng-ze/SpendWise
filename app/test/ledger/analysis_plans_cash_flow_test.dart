@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/analysis/queries/plans_cash_flow_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -49,7 +50,7 @@ void main() {
   test('valueEqualsDomainPlansCashFlowForTheSameLedger', () {
     final setup = _setup();
 
-    final result = setup.queries.readPlansCashFlow();
+    final result = setup.queries.read(const PlansCashFlowQuery());
 
     final expected = plansCashFlow(ledger: setup.ledger.state, today: _may15);
     expect(result.value, expected);
@@ -57,19 +58,19 @@ void main() {
 
   test('sameRevisionAndDayReturnTheMemoizedValue', () {
     final setup = _setup();
-    final first = setup.queries.readPlansCashFlow();
+    final first = setup.queries.read(const PlansCashFlowQuery());
 
-    final second = setup.queries.readPlansCashFlow();
+    final second = setup.queries.read(const PlansCashFlowQuery());
 
     expect(identical(second, first), isTrue);
   });
 
   test('newLedgerRevisionRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readPlansCashFlow();
+    final before = setup.queries.read(const PlansCashFlowQuery());
 
     _deposit(setup.ledger, 2, testId(2), '25.00');
-    final after = setup.queries.readPlansCashFlow();
+    final after = setup.queries.read(const PlansCashFlowQuery());
 
     expect(identical(after, before), isFalse);
     expect(
@@ -80,10 +81,10 @@ void main() {
 
   test('newTodayRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readPlansCashFlow();
+    final before = setup.queries.read(const PlansCashFlowQuery());
 
     setup.queries.setToday(_may16);
-    final after = setup.queries.readPlansCashFlow();
+    final after = setup.queries.read(const PlansCashFlowQuery());
 
     expect(identical(after, before), isFalse);
     expect(after.value!.days.first.date, _may16);

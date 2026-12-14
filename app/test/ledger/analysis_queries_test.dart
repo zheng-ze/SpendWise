@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
+import 'package:spendwise/ledger/analysis/queries/today_query.dart';
+import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
+import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -136,14 +141,14 @@ void main() {
 
     runner.pending.last.completeError(error);
     await pumpEventQueue();
-    final failed = queries.readToday();
+    final failed = queries.read(const TodayQuery());
     expect(failed.failure, same(error));
 
     final retrying = queries.retry();
     runner.pending.last.complete(const []);
     await retrying;
     await pumpEventQueue();
-    expect(queries.readToday().failure, isNull);
+    expect(queries.read(const TodayQuery()).failure, isNull);
   });
 
   test(
@@ -155,9 +160,8 @@ void main() {
       runner.pending.last.complete(const []);
       await pumpEventQueue();
 
-      final result = queries.readYearSpread(
-        endYear: _today.year + 1,
-        kind: CategoryKind.expense,
+      final result = queries.read(
+        YearSpreadQuery(endYear: _today.year + 1, kind: CategoryKind.expense),
       );
 
       expect(result.state, AnalysisQueryState.failed);
@@ -172,14 +176,14 @@ void main() {
     final runner = setup.runner;
     runner.pending.last.complete(const []);
     await pumpEventQueue();
-    expect(queries.readToday().state, AnalysisQueryState.ready);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.ready);
 
     _addExpense(setup.ledger, 'ffffffff-ffff-ffff-ffff-ffffffffffff', '-1');
     final error = StateError('later');
     runner.pending.last.completeError(error);
     await pumpEventQueue();
 
-    final failed = queries.readToday();
+    final failed = queries.read(const TodayQuery());
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNotNull);
     expect(failed.failure, same(error));
@@ -195,15 +199,18 @@ void main() {
       var notifications = 0;
       queries.addListener(() => notifications++);
 
-      expect(queries.readToday().state, AnalysisQueryState.loading);
-      expect(queries.readToday().value, isNull);
-      expect(queries.readToday().sourceRevision, isNull);
+      expect(
+        queries.read(const TodayQuery()).state,
+        AnalysisQueryState.loading,
+      );
+      expect(queries.read(const TodayQuery()).value, isNull);
+      expect(queries.read(const TodayQuery()).sourceRevision, isNull);
 
       runner.pending.last.complete(const []);
       await pumpEventQueue();
       expect(notifications, 1);
 
-      final before = queries.readPeriod(window: _april());
+      final before = queries.read(PeriodQuery(window: _april()));
       expect(before.state, AnalysisQueryState.ready);
       expect(before.sourceRevision, ledger.revision);
       expect(before.value?.spent, Decimal.zero);
@@ -211,7 +218,7 @@ void main() {
       _addExpense(ledger, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '-13.50');
       expect(runner.calls, 2);
 
-      final pending = queries.readPeriod(window: _april());
+      final pending = queries.read(PeriodQuery(window: _april()));
       expect(pending.value?.spent, Decimal.zero);
       expect(pending.sourceRevision, before.sourceRevision);
       expect(pending.state, AnalysisQueryState.loading);
@@ -221,11 +228,14 @@ void main() {
       await pumpEventQueue();
 
       expect(notifications, 3);
-      final after = queries.readPeriod(window: _april());
+      final after = queries.read(PeriodQuery(window: _april()));
       expect(after.state, AnalysisQueryState.ready);
       expect(after.sourceRevision, ledger.revision);
       expect(after.value?.spent, Decimal.parse('13.50'));
-      expect(queries.readToday().value?.spent, Decimal.parse('13.50'));
+      expect(
+        queries.read(const TodayQuery()).value?.spent,
+        Decimal.parse('13.50'),
+      );
     },
   );
 
@@ -246,9 +256,12 @@ void main() {
     runner.pending.last.complete(Accounting.analysisItems(ledger.state));
     await pumpEventQueue();
 
-    expect(queries.readToday().value?.spent, Decimal.parse('13.50'));
     expect(
-      queries.readPeriod(window: _april()).value?.spent,
+      queries.read(const TodayQuery()).value?.spent,
+      Decimal.parse('13.50'),
+    );
+    expect(
+      queries.read(PeriodQuery(window: _april())).value?.spent,
       Decimal.parse('13.50'),
     );
   });
@@ -266,24 +279,27 @@ void main() {
       runner.pending.last.complete(const []);
       await pumpEventQueue();
       expect(notifications, 1);
-      expect(queries.readPeriod(window: _april()).value?.spent, Decimal.zero);
-      expect(queries.readToday().value?.spent, Decimal.zero);
+      expect(
+        queries.read(PeriodQuery(window: _april())).value?.spent,
+        Decimal.zero,
+      );
+      expect(queries.read(const TodayQuery()).value?.spent, Decimal.zero);
 
       _addExpense(ledger, 'cccccccc-cccc-cccc-cccc-cccccccccccc', '-13.50');
       runner.pending.last.completeError(StateError('boom'));
       await pumpEventQueue();
 
       expect(notifications, 3);
-      final failed = queries.readPeriod(window: _april());
+      final failed = queries.read(PeriodQuery(window: _april()));
       expect(failed.state, AnalysisQueryState.failed);
       expect(failed.value?.spent, Decimal.zero);
       expect(failed.sourceRevision, 2);
 
       expect(
-        queries.readPeriod(window: _april()).state,
+        queries.read(PeriodQuery(window: _april())).state,
         AnalysisQueryState.failed,
       );
-      expect(queries.readToday().state, AnalysisQueryState.failed);
+      expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
       await pumpEventQueue();
       expect(runner.calls, 2);
       expect(notifications, 3);
@@ -295,7 +311,7 @@ void main() {
       await pumpEventQueue();
 
       expect(notifications, 5);
-      final recovered = queries.readPeriod(window: _april());
+      final recovered = queries.read(PeriodQuery(window: _april()));
       expect(recovered.state, AnalysisQueryState.ready);
       expect(recovered.value?.spent, Decimal.parse('13.50'));
 
@@ -303,7 +319,7 @@ void main() {
       runner.pending.last.completeError(StateError('again'));
       await pumpEventQueue();
       expect(
-        queries.readPeriod(window: _april()).state,
+        queries.read(PeriodQuery(window: _april())).state,
         AnalysisQueryState.failed,
       );
 
@@ -312,7 +328,7 @@ void main() {
       runner.pending.last.complete(Accounting.analysisItems(ledger.state));
       await pumpEventQueue();
 
-      final settled = queries.readPeriod(window: _april());
+      final settled = queries.read(PeriodQuery(window: _april()));
       expect(settled.state, AnalysisQueryState.ready);
       expect(settled.value?.spent, Decimal.parse('21.50'));
     },
@@ -336,8 +352,8 @@ void main() {
     expect(runner.calls, 2);
     expect(notifications, 3);
 
-    queries.readToday();
-    queries.readPeriod(window: _april());
+    queries.read(const TodayQuery());
+    queries.read(PeriodQuery(window: _april()));
     await pumpEventQueue();
 
     expect(runner.calls, 2);
@@ -355,8 +371,8 @@ void main() {
     runner.pending[0].complete(const []);
     await pumpEventQueue();
     expect(notifications, 1);
-    final settledToday = queries.readToday();
-    final settledPeriod = queries.readPeriod(window: _april());
+    final settledToday = queries.read(const TodayQuery());
+    final settledPeriod = queries.read(PeriodQuery(window: _april()));
     expect(settledToday.state, AnalysisQueryState.ready);
     expect(settledPeriod.state, AnalysisQueryState.ready);
 
@@ -368,11 +384,11 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 4);
-    final failedToday = queries.readToday();
+    final failedToday = queries.read(const TodayQuery());
     expect(failedToday.state, AnalysisQueryState.failed);
     expect(failedToday.value, settledToday.value);
     expect(failedToday.sourceRevision, settledToday.sourceRevision);
-    final failedPeriod = queries.readPeriod(window: _april());
+    final failedPeriod = queries.read(PeriodQuery(window: _april()));
     expect(failedPeriod.state, AnalysisQueryState.failed);
     expect(failedPeriod.value, settledPeriod.value);
     expect(failedPeriod.sourceRevision, settledPeriod.sourceRevision);
@@ -381,9 +397,9 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 4);
-    expect(queries.readToday().state, AnalysisQueryState.failed);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
     expect(
-      queries.readPeriod(window: _april()).state,
+      queries.read(PeriodQuery(window: _april())).state,
       AnalysisQueryState.failed,
     );
 
@@ -395,7 +411,7 @@ void main() {
 
     expect(notifications, 6);
     expect(
-      queries.readPeriod(window: _april()).value?.spent,
+      queries.read(PeriodQuery(window: _april())).value?.spent,
       Decimal.parse('20.50'),
     );
   });
@@ -412,12 +428,12 @@ void main() {
     _addExpense(ledger, 'cccccccc-cccc-cccc-cccc-cccccccccccc', '-13.50');
     runner.pending.last.completeError(StateError('boom'));
     await pumpEventQueue();
-    expect(queries.readToday().state, AnalysisQueryState.failed);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
     final before = notifications;
 
     final retrying = queries.retry();
 
-    expect(queries.readToday().state, AnalysisQueryState.loading);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.loading);
     expect(notifications, before + 1);
     runner.pending.last.complete(Accounting.analysisItems(ledger.state));
     await retrying;
@@ -447,7 +463,7 @@ void main() {
     runner.pending[0].complete(const []);
     await pumpEventQueue();
     expect(notifications, 1);
-    final settledPeriod = queries.readPeriod(window: _april());
+    final settledPeriod = queries.read(PeriodQuery(window: _april()));
 
     _addExpense(ledger, 'cccccccc-cccc-cccc-cccc-cccccccccccc', '-13.50');
     _addExpense(ledger, 'dddddddd-dddd-dddd-dddd-dddddddddddd', '-7.00');
@@ -457,11 +473,11 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 4);
-    final failed = queries.readPeriod(window: _april());
+    final failed = queries.read(PeriodQuery(window: _april()));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, settledPeriod.value);
     expect(failed.sourceRevision, settledPeriod.sourceRevision);
-    expect(queries.readToday().state, AnalysisQueryState.failed);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
 
     final retrying = queries.retry();
     runner.pending[3].complete(Accounting.analysisItems(ledger.state));
@@ -469,7 +485,7 @@ void main() {
     await pumpEventQueue();
 
     expect(
-      queries.readPeriod(window: _april()).state,
+      queries.read(PeriodQuery(window: _april())).state,
       AnalysisQueryState.ready,
     );
   });
@@ -486,7 +502,7 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 1);
-    final failed = queries.readToday();
+    final failed = queries.read(const TodayQuery());
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
     expect(failed.sourceRevision, isNull);
@@ -496,7 +512,7 @@ void main() {
     await retrying;
     await pumpEventQueue();
 
-    final ready = queries.readToday();
+    final ready = queries.read(const TodayQuery());
     expect(ready.state, AnalysisQueryState.ready);
     expect(ready.value?.spent, Decimal.zero);
     expect(ready.sourceRevision, ledger.revision);
@@ -515,7 +531,7 @@ void main() {
       runner.pending.last.complete(const []);
       await pumpEventQueue();
       expect(notifications, 1);
-      final settledToday = queries.readToday();
+      final settledToday = queries.read(const TodayQuery());
       expect(settledToday.state, AnalysisQueryState.ready);
 
       _addExpense(
@@ -530,7 +546,7 @@ void main() {
       await pumpEventQueue();
       expect(notifications, 3);
 
-      final failedToday = queries.readToday();
+      final failedToday = queries.read(const TodayQuery());
       expect(failedToday.state, AnalysisQueryState.failed);
       expect(failedToday.value, settledToday.value);
       expect(failedToday.sourceRevision, settledToday.sourceRevision);
@@ -539,22 +555,22 @@ void main() {
         DateTime.utc(2027, 4, 7),
         DateTime.utc(2027, 4, 9),
       );
-      final upcomingBefore = queries.readUpcoming(window: window);
+      final upcomingBefore = queries.read(UpcomingQuery(window: window));
       expect(upcomingBefore.state, AnalysisQueryState.ready);
       expect(upcomingBefore.value, hasLength(1));
 
       queries.setToday(DateTime.utc(2027, 4, 8));
       expect(notifications, 4);
 
-      final upcomingAfter = queries.readUpcoming(window: window);
+      final upcomingAfter = queries.read(UpcomingQuery(window: window));
       expect(upcomingAfter.state, AnalysisQueryState.ready);
       expect(upcomingAfter.value, isEmpty);
       expect(
-        queries.readRecent().value!.single.entry.date,
+        queries.read(RecentQuery()).value!.single.entry.date,
         DateTime.utc(2027, 4, 8),
       );
 
-      final retainedToday = queries.readToday();
+      final retainedToday = queries.read(const TodayQuery());
       expect(retainedToday.state, AnalysisQueryState.failed);
       expect(retainedToday.value, settledToday.value);
       expect(retainedToday.sourceRevision, settledToday.sourceRevision);
@@ -573,17 +589,17 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
     expect(notifications, 1);
-    final settled = queries.readPeriod(window: _april());
+    final settled = queries.read(PeriodQuery(window: _april()));
     expect(settled.state, AnalysisQueryState.ready);
 
     _addExpense(ledger, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '-13.50');
     expect(notifications, 2);
 
-    final recent = queries.readRecent();
+    final recent = queries.read(RecentQuery());
     expect(recent.state, AnalysisQueryState.ready);
     expect(recent.value, hasLength(1));
 
-    final pending = queries.readPeriod(window: _april());
+    final pending = queries.read(PeriodQuery(window: _april()));
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, settled.value);
     expect(pending.sourceRevision, settled.sourceRevision);
@@ -592,7 +608,7 @@ void main() {
     await pumpEventQueue();
     expect(notifications, 3);
 
-    final updated = queries.readPeriod(window: _april());
+    final updated = queries.read(PeriodQuery(window: _april()));
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.value?.spent, Decimal.parse('13.50'));
   });

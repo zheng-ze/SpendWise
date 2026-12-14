@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -21,6 +22,7 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
@@ -567,11 +569,13 @@ void main() {
     final intent = TrendsIntent.initial(_today)
         .withMode(TrendsMode.year, context);
     final real = fixture.queries
-        .readCategoryBreakdown(
-          period: DateTime.utc(2026),
-          mode: AnalysisPeriodMode.year,
-          kind: CategoryKind.expense,
-          level: analysis.BreakdownLevel.categories,
+        .read(
+          CategoryBreakdownQuery(
+            period: DateTime.utc(2026),
+            mode: AnalysisPeriodMode.year,
+            kind: CategoryKind.expense,
+            level: analysis.BreakdownLevel.categories,
+          ),
         )
         .value;
     expect(real, isNotNull);
@@ -758,11 +762,13 @@ SectionState<TrendsBody> _project(
 
 AnalysisQueryResult<analysis.PeriodBreakdown> _readBreakdown(
   AnalysisQueries queries,
-) => queries.readCategoryBreakdown(
-  period: DateTime.utc(2026, 10),
-  mode: AnalysisPeriodMode.month,
-  kind: CategoryKind.expense,
-  level: analysis.BreakdownLevel.categories,
+) => queries.read(
+  CategoryBreakdownQuery(
+    period: DateTime.utc(2026, 10),
+    mode: AnalysisPeriodMode.month,
+    kind: CategoryKind.expense,
+    level: analysis.BreakdownLevel.categories,
+  ),
 );
 
 AnalysisQueryResult<analysis.PeriodBreakdown> _result(
@@ -798,31 +804,20 @@ analysis.BreakdownRow _rowPayload(
   sharePercent: sharePercent ?? real.sharePercent,
 );
 
-class _BreakdownQueries extends AnalysisQueries {
+class _BreakdownQueries extends AnalysisQueries with QueryStubs {
   _BreakdownQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    stub<CategoryBreakdownQuery, analysis.PeriodBreakdown>((query, real) {
+      breakdownReads.add(query.window.start);
+      return replacement ?? real();
+    });
+  }
+
   AnalysisQueryResult<analysis.PeriodBreakdown>? replacement;
   final List<DateTime> breakdownReads = [];
-
-  @override
-  AnalysisQueryResult<analysis.PeriodBreakdown> readCategoryBreakdown({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    breakdownReads.add(period);
-    return replacement ??
-        super.readCategoryBreakdown(
-          period: period,
-          mode: mode,
-          kind: kind,
-          level: level,
-        );
-  }
 }
 
 Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({

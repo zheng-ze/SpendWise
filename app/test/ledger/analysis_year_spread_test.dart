@@ -1,6 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -179,7 +182,7 @@ void _populate(Ledger ledger) {
 }
 
 YearSpread _readySpread(AnalysisQueries queries, CategoryKind kind) {
-  final read = queries.readYearSpread(endYear: _endYear, kind: kind);
+  final read = queries.read(YearSpreadQuery(endYear: _endYear, kind: kind));
   expect(read.state, AnalysisQueryState.ready);
   return read.value!;
 }
@@ -230,9 +233,8 @@ void main() {
   test('emptyAndOutOfRecordYearsStayZeroAndFutureEndsFail', () async {
     final empty = setupAnalysis();
     await settle(empty.runner, empty.ledger);
-    final emptySpread = empty.queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final emptySpread = empty.queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(emptySpread.state, AnalysisQueryState.ready);
     expect(emptySpread.value!.earliestSpreadEndYear, 2027);
@@ -245,9 +247,8 @@ void main() {
     _populate(setup.ledger);
     await settle(setup.runner, setup.ledger);
 
-    final historical = setup.queries.readYearSpread(
-      endYear: 2023,
-      kind: CategoryKind.expense,
+    final historical = setup.queries.read(
+      YearSpreadQuery(endYear: 2023, kind: CategoryKind.expense),
     );
     expect(historical.state, AnalysisQueryState.ready);
     expect(historical.value!.currentYear, 2027);
@@ -257,9 +258,8 @@ void main() {
       expect(slot.itemCount, 0);
     }
 
-    final failed = setup.queries.readYearSpread(
-      endYear: 2028,
-      kind: CategoryKind.expense,
+    final failed = setup.queries.read(
+      YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
     );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
@@ -317,24 +317,24 @@ void main() {
     final queries = setup.queries;
     final runner = setup.runner;
 
-    final loading = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final loading = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(loading.state, AnalysisQueryState.loading);
     expect(loading.value, isNull);
 
     _populate(ledger);
     await settle(runner, ledger);
-    final settled = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.sourceRevision, ledger.revision);
     expect(
       identical(
-        queries.readYearSpread(endYear: _endYear, kind: CategoryKind.income),
+        queries.read(
+          YearSpreadQuery(endYear: _endYear, kind: CategoryKind.income),
+        ),
         settled,
       ),
       isFalse,
@@ -350,18 +350,16 @@ void main() {
         date: DateTime.utc(2027, 5, 12),
       ),
     );
-    final retained = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, settled.sourceRevision);
 
     await settle(runner, ledger);
-    final updated = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final updated = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
@@ -377,9 +375,8 @@ void main() {
     await settle(runner, ledger);
 
     final revision = ledger.revision;
-    final settled = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(settled.sourceRevision, revision);
     expect(settled.value?.earliestSpreadEndYear, 2024);
@@ -387,24 +384,22 @@ void main() {
 
     ledger.commands.deleteEntry(_earliestID);
 
-    final retained = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, revision);
 
-    final freshFirst = queries.readFirstRecordMonth();
+    final freshFirst = queries.read(const FirstRecordMonthQuery());
     expect(freshFirst.state, AnalysisQueryState.ready);
     expect(freshFirst.sourceRevision, ledger.revision);
     expect(freshFirst.value, DateTime.utc(2025, 1, 1));
     expect(retained.sourceRevision, isNot(freshFirst.sourceRevision));
 
     await settle(runner, ledger);
-    final accepted = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final accepted = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(accepted.sourceRevision, ledger.revision);
     expect(accepted.value?.earliestSpreadEndYear, 2027);
@@ -424,18 +419,16 @@ void main() {
     expect(setup.runner.calls, calls);
     expect(notifications, 1);
 
-    final spread = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final spread = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
     expect(spread.value?.currentYear, 2028);
     expect(spread.value?.earliestSpreadEndYear, 2025);
     expect(_slot(spread.value!, 2027).total, Decimal.parse('52.00'));
 
-    final current = queries.readYearSpread(
-      endYear: 2028,
-      kind: CategoryKind.expense,
+    final current = queries.read(
+      YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
     );
     expect(current.state, AnalysisQueryState.ready);
     expect(_slot(current.value!, 2028).total, Decimal.zero);
@@ -448,23 +441,23 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final failed = queries.readYearSpread(
-      endYear: 2028,
-      kind: CategoryKind.expense,
+    final failed = queries.read(
+      YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
     );
     expect(failed.state, AnalysisQueryState.failed);
 
-    final period = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+      ),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('9.00'));
     expect(period.value?.income, Decimal.parse('50.00'));
 
     await queries.retry();
-    final spread = queries.readYearSpread(
-      endYear: _endYear,
-      kind: CategoryKind.expense,
+    final spread = queries.read(
+      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
   });

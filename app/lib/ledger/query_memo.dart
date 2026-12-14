@@ -1,17 +1,8 @@
-import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 
 // MARK: - Configuration
 
 const int _defaultMaxRetainedIdentities = 256;
-
-// MARK: - Scope identity
-
-String scopeIdentity(Set<String>? sourceIDs) {
-  if (sourceIDs == null) return 'all';
-  final ids = sourceIDs.map(normalizedID).toSet().toList()..sort();
-  return 'scope:${ids.join(',')}';
-}
 
 // MARK: - Memo
 
@@ -20,13 +11,13 @@ class QueryMemo {
 
   final int maxRetained;
 
-  final Map<String, _Stored> _stored = {};
+  final Map<Object, _Stored> _stored = {};
 
-  final Map<String, Object> _failures = {};
+  final Map<Object, Object> _failures = {};
 
   AnalysisQueryResult<T> read<T>({
-    required String identity,
-    required String key,
+    required Object identity,
+    required Object key,
     required int revision,
     required T Function() evaluate,
     bool cacheReady = true,
@@ -69,8 +60,8 @@ class QueryMemo {
   }
 
   AnalysisQueryResult<T>? _evaluate<T>(
-    String identity,
-    String key,
+    Object identity,
+    Object key,
     int revision,
     T Function() evaluate,
   ) {
@@ -88,13 +79,13 @@ class QueryMemo {
     }
   }
 
-  _Stored? _touch(String identity) {
+  _Stored? _touch(Object identity) {
     final stored = _stored.remove(identity);
     if (stored != null) _stored[identity] = stored;
     return stored;
   }
 
-  void _retain(String identity, _Stored stored) {
+  void _retain(Object identity, _Stored stored) {
     _stored[identity] = stored;
     while (_stored.length > maxRetained) {
       _stored.remove(_stored.keys.first);
@@ -105,7 +96,7 @@ class QueryMemo {
 class _Stored {
   _Stored(this.key, this.result);
 
-  final String key;
+  final Object key;
 
   final AnalysisQueryResult<dynamic> result;
 }

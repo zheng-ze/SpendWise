@@ -4,11 +4,12 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -22,6 +23,7 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
 import '../../support/ledger_fixtures.dart';
+import '../../support/query_stubs.dart';
 
 const _readyTimeout = Duration(seconds: 5);
 const _pollInterval = Duration(milliseconds: 1);
@@ -284,11 +286,13 @@ void main() {
       (body) => body is TopCategoriesErrorBody,
     );
     final queries = container.read(analysisQueriesProvider)!;
-    final result = queries.readCategoryBreakdown(
-      period: key.period,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final result = queries.read(
+      CategoryBreakdownQuery(
+        period: key.period,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
 
     expect(body, isA<TopCategoriesErrorBody>());
@@ -358,11 +362,13 @@ void main() {
     expect(container.read(ledgerSessionProvider), same(session));
     final queries = container.read(analysisQueriesProvider)!;
     AnalysisQueryState currentState() => queries
-        .readCategoryBreakdown(
-          period: key.period,
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        .read(
+          CategoryBreakdownQuery(
+            period: key.period,
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         )
         .state;
     final timer = Stopwatch()..start();
@@ -924,14 +930,24 @@ AnalysisQueryResult<PeriodBreakdown> _breakdown(
   );
 }
 
-class _RetainedFailureQueries extends AnalysisQueries {
+class _RetainedFailureQueries extends AnalysisQueries with QueryStubs {
   _RetainedFailureQueries({
     required super.ledger,
     required super.cache,
     required super.today,
     required this.oldBreakdown,
     required this.registerResult,
-  });
+  }) {
+    stub<CategoryBreakdownQuery, PeriodBreakdown>((query, _) {
+      requestedPeriod = query.window.start;
+      requestedMode = query.mode;
+      return oldBreakdown;
+    });
+    stub<RegisterDaysQuery, List<RegisterDay>>((query, _) {
+      requestedWindow = query.window;
+      return registerResult;
+    });
+  }
 
   final AnalysisQueryResult<PeriodBreakdown> oldBreakdown;
   final AnalysisQueryResult<List<RegisterDay>> registerResult;
@@ -939,28 +955,6 @@ class _RetainedFailureQueries extends AnalysisQueries {
   DateTime? requestedPeriod;
   AnalysisPeriodMode? requestedMode;
   DateRange? requestedWindow;
-
-  @override
-  AnalysisQueryResult<PeriodBreakdown> readCategoryBreakdown({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required BreakdownLevel level,
-  }) {
-    requestedPeriod = period;
-    requestedMode = mode;
-    return oldBreakdown;
-  }
-
-  @override
-  AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) {
-    requestedWindow = window;
-    return registerResult;
-  }
 
   @override
   Future<void> retry() async => retryCount++;

@@ -7,6 +7,8 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
@@ -60,13 +62,15 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
     final currentLedger = session.ledger;
     final revision = currentLedger.revision;
     final window = _windowFor(key);
-    final breakdown = queries.readCategoryBreakdown(
-      period: key.period,
-      mode: _queryMode(key.mode),
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final breakdown = queries.read(
+      CategoryBreakdownQuery(
+        period: key.period,
+        mode: _queryMode(key.mode),
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
-    final register = queries.readRegisterDays(window: window);
+    final register = queries.read(RegisterDaysQuery(window: window));
     final reads = [breakdown, register];
     if (readinessOf(reads, revision) == SectionReadiness.failed) {
       return _errorState;

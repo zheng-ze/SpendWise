@@ -5,6 +5,8 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
+import 'package:spendwise/ledger/analysis/queries/budget_forecasts_query.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
@@ -101,8 +103,8 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     final queries = analysisQueries;
     final month = ref.watch(budgetsMonthProvider);
     final today = ref.watch(todayProvider);
-    final result = queries.readBudgets(month: month);
-    final forecastResult = queries.readBudgetForecasts();
+    final result = queries.read(BudgetsQuery(month: month));
+    final forecastResult = queries.read(const BudgetForecastsQuery());
     final forecastValue = forecastResult.value;
     final forecastIsCurrent =
         forecastResult.sourceRevision == result.sourceRevision;

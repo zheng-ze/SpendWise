@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -102,11 +104,15 @@ void main() {
       DateTime.utc(2027, 4, 1),
       DateTime.utc(2027, 5, 1),
     );
-    final first = queries.readPeriod(window: window, sourceIDs: {holderID});
+    final first = queries.read(
+      PeriodQuery(window: window, sourceIDs: {holderID}),
+    );
     expect(first.state, AnalysisQueryState.ready);
-    final duplicate = queries.readPeriod(
-      window: window,
-      sourceIDs: {holderID, holderID.toUpperCase()},
+    final duplicate = queries.read(
+      PeriodQuery(
+        window: window,
+        sourceIDs: {holderID, holderID.toUpperCase()},
+      ),
     );
     expect(identical(duplicate, first), isTrue);
 
@@ -121,9 +127,11 @@ void main() {
       ),
     );
 
-    final retained = queries.readPeriod(
-      window: window,
-      sourceIDs: {holderID, holderID.toUpperCase()},
+    final retained = queries.read(
+      PeriodQuery(
+        window: window,
+        sourceIDs: {holderID, holderID.toUpperCase()},
+      ),
     );
     expect(retained.value, first.value);
     expect(retained.sourceRevision, first.sourceRevision);
@@ -142,28 +150,33 @@ void main() {
       DateTime.utc(2027, 4, 1),
       DateTime.utc(2027, 5, 1),
     );
-    final first = queries.readPeriod(
-      window: window,
-      sourceIDs: {_savingsID.toUpperCase(), _checkingID},
+    final first = queries.read(
+      PeriodQuery(
+        window: window,
+        sourceIDs: {_savingsID.toUpperCase(), _checkingID},
+      ),
     );
-    final second = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
-      sourceIDs: {_checkingID, _savingsID},
+    final second = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+        sourceIDs: {_checkingID, _savingsID},
+      ),
     );
     expect(identical(second, first), isTrue);
 
-    final todayFirst = queries.readToday();
-    expect(identical(queries.readToday(), todayFirst), isTrue);
+    final todayFirst = queries.read(const TodayQuery());
+    expect(identical(queries.read(const TodayQuery()), todayFirst), isTrue);
 
-    final otherWindow = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
-      sourceIDs: {_checkingID, _savingsID},
+    final otherWindow = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
+        sourceIDs: {_checkingID, _savingsID},
+      ),
     );
     expect(identical(otherWindow, first), isFalse);
 
-    final otherScope = queries.readPeriod(
-      window: window,
-      sourceIDs: {_checkingID},
+    final otherScope = queries.read(
+      PeriodQuery(window: window, sourceIDs: {_checkingID}),
     );
     expect(identical(otherScope, first), isFalse);
   });
@@ -181,14 +194,13 @@ void main() {
       DateTime.utc(2027, 5, 1),
     );
     final scope = {_checkingID, _savingsID};
-    final first = queries.readPeriod(window: window, sourceIDs: scope);
+    final first = queries.read(PeriodQuery(window: window, sourceIDs: scope));
 
     scope.remove(_savingsID);
     scope.add('99999999-9999-9999-9999-999999999999');
 
-    final second = queries.readPeriod(
-      window: window,
-      sourceIDs: {_checkingID, _savingsID},
+    final second = queries.read(
+      PeriodQuery(window: window, sourceIDs: {_checkingID, _savingsID}),
     );
     expect(identical(second, first), isTrue);
   });
@@ -208,7 +220,7 @@ void main() {
     expect(runner.calls, 1);
     expect(notifications, 2);
 
-    final today = queries.readToday();
+    final today = queries.read(const TodayQuery());
     expect(today.state, AnalysisQueryState.ready);
     expect(today.value?.day, DateTime.utc(2027, 4, 8));
 
@@ -230,7 +242,7 @@ void main() {
       DateTime.utc(2027, 4, 1),
       DateTime.utc(2027, 5, 1),
     );
-    final settled = queries.readPeriod(window: window);
+    final settled = queries.read(PeriodQuery(window: window));
     expect(settled.state, AnalysisQueryState.ready);
 
     ledger.commands.addEntry(
@@ -244,13 +256,15 @@ void main() {
       ),
     );
 
-    final retained = queries.readPeriod(window: window);
+    final retained = queries.read(PeriodQuery(window: window));
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, settled.sourceRevision);
     expect(retained.state, AnalysisQueryState.loading);
 
-    final fresh = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
+    final fresh = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
+      ),
     );
     expect(fresh.value, isNull);
     expect(fresh.sourceRevision, isNull);
@@ -259,7 +273,7 @@ void main() {
     runner.pending.last.complete(Accounting.analysisItems(ledger.state));
     await pumpEventQueue();
 
-    final updated = queries.readPeriod(window: window);
+    final updated = queries.read(PeriodQuery(window: window));
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
     expect(updated.value?.spent, Decimal.parse('13.50'));
@@ -281,8 +295,8 @@ void main() {
       DateTime.utc(2027, 4, 1),
       DateTime.utc(2027, 5, 1),
     );
-    final settledToday = queries.readToday();
-    final settledPeriod = queries.readPeriod(window: window);
+    final settledToday = queries.read(const TodayQuery());
+    final settledPeriod = queries.read(PeriodQuery(window: window));
     expect(settledToday.state, AnalysisQueryState.ready);
     expect(settledPeriod.state, AnalysisQueryState.ready);
 
@@ -300,11 +314,11 @@ void main() {
     queries.setToday(DateTime.utc(2027, 4, 8));
     expect(runner.calls, 2);
 
-    final retainedToday = queries.readToday();
+    final retainedToday = queries.read(const TodayQuery());
     expect(retainedToday.value, settledToday.value);
     expect(retainedToday.sourceRevision, settledToday.sourceRevision);
     expect(retainedToday.state, AnalysisQueryState.loading);
-    final retainedPeriod = queries.readPeriod(window: window);
+    final retainedPeriod = queries.read(PeriodQuery(window: window));
     expect(retainedPeriod.value, settledPeriod.value);
     expect(retainedPeriod.sourceRevision, settledPeriod.sourceRevision);
     expect(retainedPeriod.state, AnalysisQueryState.loading);
@@ -313,11 +327,11 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 4);
-    final updatedToday = queries.readToday();
+    final updatedToday = queries.read(const TodayQuery());
     expect(updatedToday.state, AnalysisQueryState.ready);
     expect(updatedToday.value?.day, DateTime.utc(2027, 4, 8));
     expect(updatedToday.value?.spent, Decimal.parse('13.50'));
-    final updatedPeriod = queries.readPeriod(window: window);
+    final updatedPeriod = queries.read(PeriodQuery(window: window));
     expect(updatedPeriod.state, AnalysisQueryState.ready);
     expect(updatedPeriod.value?.spent, Decimal.parse('13.50'));
   });
@@ -347,17 +361,19 @@ void main() {
       await pumpEventQueue();
     }
 
-    final today = queries.readToday();
+    final today = queries.read(const TodayQuery());
     expect(today.state, AnalysisQueryState.failed);
     expect(today.value, isNull);
 
-    final period = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+    final period = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+      ),
     );
     expect(period.state, AnalysisQueryState.ready);
 
     await queries.retry();
-    expect(queries.readToday().state, AnalysisQueryState.failed);
+    expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
 
     ledger.commands.deleteBudget(invalid.id);
     for (
@@ -368,7 +384,7 @@ void main() {
       await pumpEventQueue();
     }
 
-    final recovered = queries.readToday();
+    final recovered = queries.read(const TodayQuery());
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.value?.dailyGuide, isNotNull);
   });

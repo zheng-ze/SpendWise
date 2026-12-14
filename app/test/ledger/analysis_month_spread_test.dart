@@ -2,6 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_spread_query.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -177,7 +180,7 @@ void _populate(Ledger ledger) {
 }
 
 MonthSpread _readySpread(AnalysisQueries queries, CategoryKind kind) {
-  final read = queries.readMonthSpread(endMonth: _endMonth, kind: kind);
+  final read = queries.read(MonthSpreadQuery(endMonth: _endMonth, kind: kind));
   expect(read.state, AnalysisQueryState.ready);
   return read.value!;
 }
@@ -236,9 +239,11 @@ void main() {
   test('emptyMonthsAreZeroForBothKinds', () async {
     final juneSetup = setupAnalysis(today: DateTime.utc(2027, 6, 15));
     await settle(juneSetup.runner, juneSetup.ledger);
-    final june = juneSetup.queries.readMonthSpread(
-      endMonth: DateTime.utc(2027, 6, 1),
-      kind: CategoryKind.expense,
+    final june = juneSetup.queries.read(
+      MonthSpreadQuery(
+        endMonth: DateTime.utc(2027, 6, 1),
+        kind: CategoryKind.expense,
+      ),
     );
     expect(june.state, AnalysisQueryState.ready);
     final current = june.value!.slots.last;
@@ -254,7 +259,7 @@ void main() {
     final queries = setup.queries;
     final may = DateRange(_endMonth, DateTime.utc(2027, 6, 1));
 
-    final period = queries.readPeriod(window: may);
+    final period = queries.read(PeriodQuery(window: may));
     expect(period.state, AnalysisQueryState.ready);
     final expense = _readySpread(queries, CategoryKind.expense);
     final income = _readySpread(queries, CategoryKind.income);
@@ -268,9 +273,11 @@ void main() {
     _populate(setup.ledger);
     await settle(setup.runner, setup.ledger);
 
-    final historical = setup.queries.readMonthSpread(
-      endMonth: DateTime.utc(2026, 6, 1),
-      kind: CategoryKind.expense,
+    final historical = setup.queries.read(
+      MonthSpreadQuery(
+        endMonth: DateTime.utc(2026, 6, 1),
+        kind: CategoryKind.expense,
+      ),
     );
     expect(historical.state, AnalysisQueryState.ready);
     for (final slot in historical.value!.slots) {
@@ -292,9 +299,11 @@ void main() {
     }
     expect(futureOnly.earliestSpreadEndMonth, _endMonth);
 
-    final failed = setup.queries.readMonthSpread(
-      endMonth: DateTime.utc(2027, 6, 1),
-      kind: CategoryKind.expense,
+    final failed = setup.queries.read(
+      MonthSpreadQuery(
+        endMonth: DateTime.utc(2027, 6, 1),
+        kind: CategoryKind.expense,
+      ),
     );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
@@ -362,26 +371,26 @@ void main() {
     final queries = setup.queries;
     final runner = setup.runner;
 
-    final loading = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final loading = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(loading.state, AnalysisQueryState.loading);
     expect(loading.value, isNull);
 
     _populate(ledger);
     await settle(runner, ledger);
-    final settled = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.sourceRevision, ledger.revision);
     expect(
       identical(
-        queries.readMonthSpread(
-          endMonth: DateTime(2027, 5, 20, 14, 45),
-          kind: CategoryKind.expense,
+        queries.read(
+          MonthSpreadQuery(
+            endMonth: DateTime(2027, 5, 20, 14, 45),
+            kind: CategoryKind.expense,
+          ),
         ),
         settled,
       ),
@@ -389,7 +398,9 @@ void main() {
     );
     expect(
       identical(
-        queries.readMonthSpread(endMonth: _endMonth, kind: CategoryKind.income),
+        queries.read(
+          MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.income),
+        ),
         settled,
       ),
       isFalse,
@@ -405,18 +416,16 @@ void main() {
         date: DateTime.utc(2027, 5, 12),
       ),
     );
-    final retained = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, settled.sourceRevision);
 
     await settle(runner, ledger);
-    final updated = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final updated = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
@@ -432,9 +441,8 @@ void main() {
     await settle(runner, ledger);
 
     final revision = ledger.revision;
-    final settled = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(settled.sourceRevision, revision);
     expect(settled.value?.earliestSpreadEndMonth, _endMonth);
@@ -443,16 +451,15 @@ void main() {
 
     ledger.commands.deleteEntry('e0000000-0000-0000-0000-000000000001');
 
-    final retained = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, revision);
 
-    final freshMonth = queries.readMonthCompleteness(
-      month: DateTime.utc(2026, 12, 15),
+    final freshMonth = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2026, 12, 15)),
     );
     expect(freshMonth.state, AnalysisQueryState.ready);
     expect(freshMonth.sourceRevision, ledger.revision);
@@ -460,9 +467,8 @@ void main() {
     expect(retained.sourceRevision, isNot(freshMonth.sourceRevision));
 
     await settle(runner, ledger);
-    final accepted = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final accepted = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(accepted.sourceRevision, ledger.revision);
     expect(accepted.value?.earliestSpreadEndMonth, _endMonth);
@@ -470,7 +476,7 @@ void main() {
     expect(_slot(accepted.value!, 2026, 12).itemCount, 0);
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2026, 12, 15))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2026, 12, 15)))
           .sourceRevision,
       ledger.revision,
     );
@@ -489,18 +495,19 @@ void main() {
     expect(setup.runner.calls, calls);
     expect(notifications, 1);
 
-    final spread = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final spread = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
     expect(spread.value?.currentMonth, DateTime.utc(2027, 6, 1));
     expect(_slot(spread.value!, 2027, 5).total, Decimal.parse('12.00'));
     expect(_slot(spread.value!, 2027, 5).itemCount, 2);
 
-    final june = queries.readMonthSpread(
-      endMonth: DateTime.utc(2027, 6, 1),
-      kind: CategoryKind.income,
+    final june = queries.read(
+      MonthSpreadQuery(
+        endMonth: DateTime.utc(2027, 6, 1),
+        kind: CategoryKind.income,
+      ),
     );
     expect(june.state, AnalysisQueryState.ready);
     expect(_slot(june.value!, 2027, 6).total, Decimal.zero);
@@ -513,22 +520,23 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final failed = queries.readMonthSpread(
-      endMonth: DateTime.utc(2027, 6, 1),
-      kind: CategoryKind.expense,
+    final failed = queries.read(
+      MonthSpreadQuery(
+        endMonth: DateTime.utc(2027, 6, 1),
+        kind: CategoryKind.expense,
+      ),
     );
     expect(failed.state, AnalysisQueryState.failed);
 
-    final period = queries.readPeriod(
-      window: DateRange(_endMonth, DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(window: DateRange(_endMonth, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('12.00'));
 
     await queries.retry();
-    final spread = queries.readMonthSpread(
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
+    final spread = queries.read(
+      MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
   });

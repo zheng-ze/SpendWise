@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/fixed_vs_flexible_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -92,9 +93,9 @@ void main() {
   test('twoDatesInTheSameMonthShareTheMemoisedResult', () async {
     final setup = await _settled();
 
-    final first = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
-    final second = setup.queries.readFixedVsFlexible(
-      endMonth: DateTime.utc(2027, 5, 23),
+    final first = setup.queries.read(FixedVsFlexibleQuery(endMonth: _endMonth));
+    final second = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: DateTime.utc(2027, 5, 23)),
     );
 
     expect(first.state, AnalysisQueryState.ready);
@@ -105,7 +106,9 @@ void main() {
   test('aFutureEndpointIsAccepted', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readFixedVsFlexible(endMonth: _futureMonth);
+    final result = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _futureMonth),
+    );
 
     expect(result.state, AnalysisQueryState.ready);
     expect(result.value?.endMonth, _futureMonth);
@@ -115,7 +118,9 @@ void main() {
   test('theValueEqualsThePureCalculationOnTheSameItemsAndState', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final result = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
 
     expect(result.value, _expected(setup.ledger, _endMonth, _today));
     expect(result.value?.total, greaterThan(Decimal.zero));
@@ -126,12 +131,16 @@ void main() {
     final setup = setupAnalysis(today: _today);
     _populate(setup.ledger);
 
-    final pending = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final pending = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, isNull);
 
     await settle(setup.runner, setup.ledger);
-    final settled = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final settled = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value, isNotNull);
   });
@@ -143,7 +152,9 @@ void main() {
     setup.runner.pending.last.completeError(error);
     await pumpEventQueue();
 
-    final failed = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final failed = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
     expect(failed.failure, same(error));
@@ -151,17 +162,21 @@ void main() {
     final retrying = setup.queries.retry();
     await settle(setup.runner, setup.ledger);
     await retrying;
-    final recovered = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final recovered = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.value, isNotNull);
   });
 
   test('aDayChangeReEvaluatesTheRead', () async {
     final setup = await _settled();
-    final before = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final before = setup.queries.read(
+      FixedVsFlexibleQuery(endMonth: _endMonth),
+    );
 
     setup.queries.setToday(_nextDay);
-    final after = setup.queries.readFixedVsFlexible(endMonth: _endMonth);
+    final after = setup.queries.read(FixedVsFlexibleQuery(endMonth: _endMonth));
 
     expect(identical(after, before), isFalse);
     expect(after.state, AnalysisQueryState.ready);

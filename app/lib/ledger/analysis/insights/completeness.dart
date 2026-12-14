@@ -49,3 +49,23 @@ DateRange weekWindow(DateTime containingDay) {
   final monday = day.subtract(Duration(days: day.weekday - DateTime.monday));
   return DateRange(monday, monday.add(const Duration(days: 7)));
 }
+
+// MARK: - Evaluation
+
+PeriodCompletenessResult periodCompleteness({
+  required LedgerView ledger,
+  required DateRange window,
+  required DateTime today,
+}) {
+  final first = firstRecordMonth(ledger);
+  return PeriodCompletenessResult(
+    window: window,
+    firstRecordMonth: first,
+    today: today,
+    state: classifyPeriod(
+      window: window,
+      firstRecordMonth: first,
+      today: today,
+    ),
+  );
+}

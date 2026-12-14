@@ -1,6 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -211,7 +213,7 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final result = ready.queries.readPeriod(window: _april());
+    final result = ready.queries.read(PeriodQuery(window: _april()));
 
     expect(result.state, AnalysisQueryState.ready);
     expect(result.sourceRevision, ledger.revision);
@@ -249,7 +251,7 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final result = ready.queries.readToday();
+    final result = ready.queries.read(const TodayQuery());
 
     expect(result.state, AnalysisQueryState.ready);
     expect(result.value?.day, _today);
@@ -286,7 +288,7 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final result = ready.queries.readPeriod(window: _april());
+    final result = ready.queries.read(PeriodQuery(window: _april()));
 
     expect(result.value?.spent, Decimal.parse('41.75'));
     expect(
@@ -327,23 +329,21 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final result = ready.queries.readPeriod(window: _april());
+    final result = ready.queries.read(PeriodQuery(window: _april()));
     expect(result.value?.spent, Decimal.parse('25.25'));
     expect(result.value?.income, Decimal.parse('70.00'));
     expect(result.value?.net, Decimal.parse('44.75'));
     expect(result.value?.moved, Decimal.parse('22.00'));
 
-    final scoped = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_checkingID},
+    final scoped = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_checkingID}),
     );
     expect(scoped.value?.income, Decimal.parse('70.00'));
     expect(scoped.value?.net, Decimal.parse('44.75'));
     expect(scoped.value?.moved, Decimal.parse('22.00'));
 
-    final destinationOnly = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_savingsID},
+    final destinationOnly = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_savingsID}),
     );
     expect(destinationOnly.value?.income, Decimal.zero);
     expect(destinationOnly.value?.moved, Decimal.parse('22.00'));
@@ -365,7 +365,7 @@ void main() {
       DateTime.utc(2027, 6, 1),
       DateTime.utc(2027, 7, 1),
     );
-    final result = ready.queries.readPeriod(window: window);
+    final result = ready.queries.read(PeriodQuery(window: window));
     expect(result.state, AnalysisQueryState.ready);
     expect(result.value?.window, window);
     expect(result.value?.effectiveWindow, window);
@@ -384,8 +384,10 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final empty = ready.queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 4, 7), DateTime.utc(2027, 4, 7)),
+    final empty = ready.queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 4, 7), DateTime.utc(2027, 4, 7)),
+      ),
     );
 
     expect(empty.state, AnalysisQueryState.ready);
@@ -406,7 +408,7 @@ void main() {
       ),
       throwsArgumentError,
     );
-    final failed = ready.queries.readPeriod(window: reversed);
+    final failed = ready.queries.read(PeriodQuery(window: reversed));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
   });
@@ -439,28 +441,27 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final checkingOnly = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_checkingID},
+    final checkingOnly = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_checkingID}),
     );
     expect(checkingOnly.value?.spent, Decimal.parse('38.75'));
     expect(checkingOnly.value?.moved, Decimal.parse('22.00'));
 
-    final destinationOnly = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_savingsID},
+    final destinationOnly = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_savingsID}),
     );
     expect(destinationOnly.value?.spent, Decimal.zero);
     expect(destinationOnly.value?.moved, Decimal.parse('22.00'));
 
-    final both = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_checkingID, _savingsID},
+    final both = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_checkingID, _savingsID}),
     );
     expect(both.value?.spent, Decimal.parse('38.75'));
     expect(both.value?.moved, Decimal.parse('22.00'));
 
-    final none = ready.queries.readPeriod(window: _april(), sourceIDs: {});
+    final none = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {}),
+    );
     expect(none.value?.spent, Decimal.zero);
     expect(none.value?.income, Decimal.zero);
     expect(none.value?.moved, Decimal.zero);
@@ -506,16 +507,15 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final unscoped = ready.queries.readPeriod(window: _april());
+    final unscoped = ready.queries.read(PeriodQuery(window: _april()));
     expect(unscoped.value?.spent, Decimal.parse('25.25'));
 
-    final scoped = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_checkingID, _savingsID},
+    final scoped = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_checkingID, _savingsID}),
     );
     expect(scoped.value?.spent, Decimal.parse('25.25'));
 
-    final today = ready.queries.readToday();
+    final today = ready.queries.read(const TodayQuery());
     expect(today.value?.spent, Decimal.zero);
   });
 
@@ -559,21 +559,22 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    final result = ready.queries.readPeriod(window: _april());
+    final result = ready.queries.read(PeriodQuery(window: _april()));
     expect(result.value?.spent, Decimal.parse('65.25'));
     expect(result.value?.income, Decimal.zero);
     expect(result.value?.moved, Decimal.parse('62.00'));
 
-    final fromSourceScope = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {_checkingID},
+    final fromSourceScope = ready.queries.read(
+      PeriodQuery(window: _april(), sourceIDs: {_checkingID}),
     );
     expect(fromSourceScope.value?.spent, Decimal.parse('65.25'));
     expect(fromSourceScope.value?.moved, Decimal.parse('62.00'));
 
-    final flaggedOnly = ready.queries.readPeriod(
-      window: _april(),
-      sourceIDs: {'77777777-7777-7777-7777-777777777777'},
+    final flaggedOnly = ready.queries.read(
+      PeriodQuery(
+        window: _april(),
+        sourceIDs: {'77777777-7777-7777-7777-777777777777'},
+      ),
     );
     expect(flaggedOnly.value?.spent, Decimal.parse('40.00'));
     expect(flaggedOnly.value?.moved, Decimal.parse('40.00'));
@@ -586,13 +587,19 @@ void main() {
     final ready = _readyQueries(ledger);
     await _accept(ready.cache, ledger);
 
-    expect(ready.queries.readToday().value?.dailyGuide, Decimal.parse('11'));
+    expect(
+      ready.queries.read(const TodayQuery()).value?.dailyGuide,
+      Decimal.parse('11'),
+    );
   });
 
   test('dailyGuideIsNullWithoutABudget', () async {
     final withoutBudget = Ledger(state: _state());
     final readyWithout = _readyQueries(withoutBudget);
     await _accept(readyWithout.cache, withoutBudget);
-    expect(readyWithout.queries.readToday().value?.dailyGuide, isNull);
+    expect(
+      readyWithout.queries.read(const TodayQuery()).value?.dailyGuide,
+      isNull,
+    );
   });
 }

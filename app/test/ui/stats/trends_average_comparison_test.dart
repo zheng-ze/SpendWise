@@ -2,9 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -15,6 +13,7 @@ import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 void main() {
@@ -155,37 +154,25 @@ Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
   );
 }
 
-class _OmittedAverageQueries extends AnalysisQueries {
+class _OmittedAverageQueries extends AnalysisQueries with QueryStubs {
   _OmittedAverageQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
-
-  @override
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
   }) {
-    final result = super.readTrendsPeriod(
-      endPeriod: endPeriod,
-      mode: mode,
-      kind: kind,
-      level: level,
-    );
-    final summary = result.value;
-    final altered = switch (summary) {
-      final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
-      final YearTrendsPeriod year => _yearWithoutLastAverage(year),
-      null => null,
-    };
-    return AnalysisQueryResult(
-      value: altered,
-      state: result.state,
-      sourceRevision: result.sourceRevision,
-    );
+    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
+      final result = real();
+      final altered = switch (result.value) {
+        final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
+        final YearTrendsPeriod year => _yearWithoutLastAverage(year),
+        null => null,
+      };
+      return AnalysisQueryResult<TrendsPeriod>(
+        value: altered,
+        state: result.state,
+        sourceRevision: result.sourceRevision,
+      );
+    });
   }
 }
 

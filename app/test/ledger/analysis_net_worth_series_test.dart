@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/analysis/queries/net_worth_series_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -46,7 +47,7 @@ void main() {
   test('valueEqualsDomainNetWorthSeriesForTheSameLedger', () {
     final setup = _setup();
 
-    final result = setup.queries.readNetWorthSeries();
+    final result = setup.queries.read(const NetWorthSeriesQuery());
 
     final expected = netWorthSeries(ledger: setup.ledger.state, today: _may15);
     expect(result.value, expected);
@@ -54,19 +55,19 @@ void main() {
 
   test('sameRevisionAndDayReturnTheMemoizedValue', () {
     final setup = _setup();
-    final first = setup.queries.readNetWorthSeries();
+    final first = setup.queries.read(const NetWorthSeriesQuery());
 
-    final second = setup.queries.readNetWorthSeries();
+    final second = setup.queries.read(const NetWorthSeriesQuery());
 
     expect(identical(second, first), isTrue);
   });
 
   test('newLedgerRevisionRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readNetWorthSeries();
+    final before = setup.queries.read(const NetWorthSeriesQuery());
 
     _deposit(setup.ledger, 2, DateTime.utc(2027, 5, 1), '25.00');
-    final after = setup.queries.readNetWorthSeries();
+    final after = setup.queries.read(const NetWorthSeriesQuery());
 
     expect(identical(after, before), isFalse);
     final lastBefore = before.value!.points.last.value;
@@ -76,10 +77,10 @@ void main() {
 
   test('newTodayRecomputes', () {
     final setup = _setup();
-    final before = setup.queries.readNetWorthSeries();
+    final before = setup.queries.read(const NetWorthSeriesQuery());
 
     setup.queries.setToday(_may16);
-    final after = setup.queries.readNetWorthSeries();
+    final after = setup.queries.read(const NetWorthSeriesQuery());
 
     expect(identical(after, before), isFalse);
     expect(

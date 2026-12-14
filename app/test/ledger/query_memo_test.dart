@@ -163,16 +163,6 @@ void main() {
     });
   });
 
-  group('scopeIdentity', () {
-    test('nullScopeIsAll', () {
-      expect(scopeIdentity(null), 'all');
-    });
-
-    test('idsAreNormalizedDeduplicatedAndSorted', () {
-      expect(scopeIdentity({'b', 'a', 'B'}), 'scope:a,b');
-    });
-  });
-
   group('AnalysisQueryResult currency', () {
     const result = AnalysisQueryResult<int>(
       value: 5,

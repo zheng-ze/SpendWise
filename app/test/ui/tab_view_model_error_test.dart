@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
+import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -19,9 +20,10 @@ import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../support/query_stubs.dart';
+
 const _pastRetryDelay = Duration(milliseconds: 250);
 const _queriesYear = 2026;
-const _recentLimit = 4;
 const _buildFailure = 'boom';
 const _missingQueriesMessage = 'requires ready analysis queries';
 
@@ -61,28 +63,21 @@ class _FailingLedger extends Ledger {
   List<TransactionCategory> categories(CategoryKind kind) => _probe.fail();
 }
 
-class _FailingQueries extends AnalysisQueries {
+class _FailingQueries extends AnalysisQueries with QueryStubs {
   _FailingQueries(this._probe)
     : super(
         ledger: Ledger(),
         cache: AnalysisCache(runner: syncComputeRunner),
         today: DateTime.utc(_queriesYear),
-      );
+      ) {
+    stub<RecentQuery, List<EntryRecord>>((_, _) => _probe.fail());
+    stub<BudgetsQuery, BudgetsOverview>((_, _) => _probe.fail());
+  }
 
   final _FailureProbe _probe;
 
   @override
   void notifyListeners() {}
-
-  @override
-  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) =>
-      _probe.fail();
-
-  @override
-  AnalysisQueryResult<List<EntryRecord>> readRecent({
-    int limit = _recentLimit,
-    Set<String>? sourceIDs,
-  }) => _probe.fail();
 }
 
 LedgerSession _failingSession(_FailureProbe probe) => LedgerSession(

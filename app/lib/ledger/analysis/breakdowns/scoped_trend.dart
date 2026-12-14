@@ -22,6 +22,13 @@ DateTime scopedTrendAnchor(DateTime day, AnalysisPeriodMode mode) {
   };
 }
 
+bool isFuturePeriod(DateTime anchor, AnalysisPeriodMode mode, DateTime today) {
+  return switch (mode) {
+    AnalysisPeriodMode.month => anchor.isAfter(monthWindow(today).start),
+    AnalysisPeriodMode.year => anchor.year > today.year,
+  };
+}
+
 // MARK: - Trend
 
 class ScopedTrend extends Equatable {
@@ -66,15 +73,11 @@ ScopedTrend scopedTrend({
   final day = startOfDayUtc(period);
   final todayDay = startOfDayUtc(today);
   final anchor = scopedTrendAnchor(day, mode);
-  switch (mode) {
-    case AnalysisPeriodMode.month:
-      if (anchor.isAfter(monthWindow(todayDay).start)) {
-        throw ArgumentError.value(period, 'period', 'Month is in the future.');
-      }
-    case AnalysisPeriodMode.year:
-      if (day.year > todayDay.year) {
-        throw ArgumentError.value(period, 'period', 'Year is in the future.');
-      }
+  if (isFuturePeriod(anchor, mode, todayDay)) {
+    throw ArgumentError.value(period, 'period', switch (mode) {
+      AnalysisPeriodMode.month => 'Month is in the future.',
+      AnalysisPeriodMode.year => 'Year is in the future.',
+    });
   }
   final selected = _scopedItems(items, state, main, scope);
   final spread = monthSpread(

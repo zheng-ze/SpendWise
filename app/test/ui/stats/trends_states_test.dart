@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -20,6 +19,7 @@ import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -47,12 +47,23 @@ Future<void> _failLatest(ManualRunner runner) async {
   await pumpEventQueue();
 }
 
-class _ScriptedQueries extends AnalysisQueries {
+class _ScriptedQueries extends AnalysisQueries with QueryStubs {
   _ScriptedQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
+      reads.add('trends-period');
+      final result = real();
+      return trendsPeriod?.call(result) ?? result;
+    });
+    stub<ComparedWithUsualQuery, ComparedWithUsual>((_, real) {
+      reads.add('usual');
+      final result = real();
+      return usual?.call(result) ?? result;
+    });
+  }
 
   final List<String> reads = [];
   AnalysisQueryResult<TrendsPeriod> Function(AnalysisQueryResult<TrendsPeriod>)?
@@ -61,33 +72,6 @@ class _ScriptedQueries extends AnalysisQueries {
     AnalysisQueryResult<ComparedWithUsual>,
   )?
   usual;
-
-  @override
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    reads.add('trends-period');
-    final real = super.readTrendsPeriod(
-      endPeriod: endPeriod,
-      mode: mode,
-      kind: kind,
-      level: level,
-    );
-    return trendsPeriod?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<ComparedWithUsual> readComparedWithUsual({
-    required DateTime month,
-    required CategoryKind kind,
-  }) {
-    reads.add('usual');
-    final real = super.readComparedWithUsual(month: month, kind: kind);
-    return usual?.call(real) ?? real;
-  }
 }
 
 class _Scripted {

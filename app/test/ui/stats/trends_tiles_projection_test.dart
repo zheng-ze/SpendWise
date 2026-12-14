@@ -1,11 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
+import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
+import 'package:spendwise/ledger/analysis/queries/day_of_week_pattern_query.dart';
+import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
+import 'package:spendwise/ledger/analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:spendwise/ledger/analysis/queries/savings_rate_query.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
@@ -23,6 +26,7 @@ import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -39,12 +43,35 @@ Ledger _populated() {
   return ledger;
 }
 
-class _ScriptedQueries extends AnalysisQueries {
+class _ScriptedQueries extends AnalysisQueries with QueryStubs {
   _ScriptedQueries({
     required super.ledger,
     required super.cache,
     required super.today,
-  });
+  }) {
+    _script<CategoryMoversQuery, MatchedDayInsights>(
+      _firstReadName,
+      () => movers,
+    );
+    _script<FixedVsFlexibleQuery, FixedVsFlexible>('fixed', () => fixed);
+    _script<SavingsRateQuery, SavingsRate>('savings', () => savings);
+    _script<DayOfWeekPatternQuery, DayOfWeekPattern>(
+      'dayOfWeek',
+      () => dayOfWeek,
+    );
+    _script<TrendsPeriodQuery, TrendsPeriod>(null, () => trendsPeriod);
+  }
+
+  void _script<Q extends AnalysisQuery<R>, R>(
+    String? name,
+    _Rewrite<R>? Function() rewrite,
+  ) {
+    stub<Q, R>((_, real) {
+      if (name != null) reads.add(name);
+      final result = real();
+      return rewrite()?.call(result) ?? result;
+    });
+  }
 
   final List<String> reads = [];
   _Rewrite<MatchedDayInsights>? movers;
@@ -52,56 +79,6 @@ class _ScriptedQueries extends AnalysisQueries {
   _Rewrite<SavingsRate>? savings;
   _Rewrite<DayOfWeekPattern>? dayOfWeek;
   _Rewrite<TrendsPeriod>? trendsPeriod;
-
-  @override
-  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() {
-    reads.add(_firstReadName);
-    final real = super.readCategoryMovers();
-    return movers?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
-    required DateTime endMonth,
-  }) {
-    reads.add('fixed');
-    final real = super.readFixedVsFlexible(endMonth: endMonth);
-    return fixed?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<SavingsRate> readSavingsRate({
-    required DateTime endMonth,
-  }) {
-    reads.add('savings');
-    final real = super.readSavingsRate(endMonth: endMonth);
-    return savings?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<DayOfWeekPattern> readDayOfWeekPattern({
-    required DateTime endMonth,
-  }) {
-    reads.add('dayOfWeek');
-    final real = super.readDayOfWeekPattern(endMonth: endMonth);
-    return dayOfWeek?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    final real = super.readTrendsPeriod(
-      endPeriod: endPeriod,
-      mode: mode,
-      kind: kind,
-      level: level,
-    );
-    return trendsPeriod?.call(real) ?? real;
-  }
 }
 
 class _Scripted {
@@ -114,7 +91,7 @@ class _Scripted {
       TrendsContext(currentMonth: monthSerial(_today), bounds: _bounds());
 
   TrendsBounds _bounds() {
-    final first = queries.readFirstRecordMonth().value;
+    final first = queries.read(const FirstRecordMonthQuery()).value;
     return TrendsBounds.fromFirstRecord(first, monthSerial(_today));
   }
 

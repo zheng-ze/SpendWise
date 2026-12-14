@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_spread_query.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_projection.dart';
@@ -73,14 +75,16 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
       return categoryDetailUnreadyState(_args, intent.scope);
     }
     final revision = session.ledger.revision;
-    final periodResult = queries.readCategoryDetailPeriod(
-      mainID: _args.mainID,
-      kind: _args.kind,
-      scope: categoryDetailAnalysisScope(intent.scope),
-      period: _args.initialDate,
-      mode: _args.isYearRange
-          ? AnalysisPeriodMode.year
-          : AnalysisPeriodMode.month,
+    final periodResult = queries.read(
+      CategoryDetailPeriodQuery(
+        mainID: _args.mainID,
+        kind: _args.kind,
+        scope: categoryDetailAnalysisScope(intent.scope),
+        period: _args.initialDate,
+        mode: _args.isYearRange
+            ? AnalysisPeriodMode.year
+            : AnalysisPeriodMode.month,
+      ),
     );
     final period = periodResult.readyValueAt(revision);
     final effectiveScope =
@@ -92,13 +96,15 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
     );
     final context = TrendsContext(currentMonth: currentMonth, bounds: bounds);
     final basis = intent.trend.effective(context);
-    final spreadResult = queries.readCategoryDetailSpread(
-      mainID: _args.mainID,
-      kind: _args.kind,
-      scope: effectiveScope,
-      endPeriod: _periodFor(basis.end, intent.trend.mode),
-      mode: _analysisMode(intent.trend.mode),
-      selectedPeriod: _periodFor(basis.selected, intent.trend.mode),
+    final spreadResult = queries.read(
+      CategoryDetailSpreadQuery(
+        mainID: _args.mainID,
+        kind: _args.kind,
+        scope: effectiveScope,
+        endPeriod: _periodFor(basis.end, intent.trend.mode),
+        mode: _analysisMode(intent.trend.mode),
+        selectedPeriod: _periodFor(basis.selected, intent.trend.mode),
+      ),
     );
     return projectCategoryDetailWithTrend(
       periodResult: periodResult,

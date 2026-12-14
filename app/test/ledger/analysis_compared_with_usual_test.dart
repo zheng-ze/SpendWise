@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -96,7 +99,7 @@ ComparedWithUsual _readyUsual(
   DateTime month,
   CategoryKind kind,
 ) {
-  final read = queries.readComparedWithUsual(month: month, kind: kind);
+  final read = queries.read(ComparedWithUsualQuery(month: month, kind: kind));
   expect(read.state, AnalysisQueryState.ready);
   return read.value!;
 }
@@ -123,8 +126,8 @@ void main() {
     expect(usual.baselineTotal, Decimal.parse('60.00'));
     expect(usual.usualMean, Decimal.parse('20.00'));
 
-    final period = setup.queries.readPeriod(
-      window: DateRange(_may, DateTime.utc(2027, 6, 1)),
+    final period = setup.queries.read(
+      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('77.00'));
@@ -223,9 +226,8 @@ void main() {
     _entry(setup.ledger, '-25.00', DateTime.utc(2027, 5, 5), _foodID);
     await settle(setup.runner, setup.ledger);
 
-    final read = setup.queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final read = setup.queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     final usual = read.value;
 
@@ -393,26 +395,26 @@ void main() {
     final queries = setup.queries;
     final runner = setup.runner;
 
-    final loading = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final loading = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(loading.state, AnalysisQueryState.loading);
     expect(loading.value, isNull);
 
     _populateStandard(ledger);
     await settle(runner, ledger);
-    final settled = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.sourceRevision, ledger.revision);
     expect(
       identical(
-        queries.readComparedWithUsual(
-          month: DateTime(2027, 5, 20, 14, 45),
-          kind: CategoryKind.expense,
+        queries.read(
+          ComparedWithUsualQuery(
+            month: DateTime(2027, 5, 20, 14, 45),
+            kind: CategoryKind.expense,
+          ),
         ),
         settled,
       ),
@@ -420,7 +422,9 @@ void main() {
     );
     expect(
       identical(
-        queries.readComparedWithUsual(month: _may, kind: CategoryKind.income),
+        queries.read(
+          ComparedWithUsualQuery(month: _may, kind: CategoryKind.income),
+        ),
         settled,
       ),
       isFalse,
@@ -436,18 +440,16 @@ void main() {
         date: DateTime.utc(2027, 5, 12),
       ),
     );
-    final retained = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, settled.sourceRevision);
 
     await settle(runner, ledger);
-    final updated = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final updated = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
@@ -459,9 +461,8 @@ void main() {
     queries.setToday(DateTime.utc(2027, 5, 16));
     expect(runner.calls, calls);
     expect(notifications, 1);
-    final rolled = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final rolled = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(rolled.state, AnalysisQueryState.ready);
     expect(rolled.value?.elapsedDayCount, 16);
@@ -480,9 +481,8 @@ void main() {
     await settle(runner, ledger);
 
     final revision = ledger.revision;
-    final settled = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final settled = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(settled.sourceRevision, revision);
     expect(settled.value?.state, ComparedWithUsualState.available);
@@ -494,16 +494,15 @@ void main() {
       }
     }
 
-    final retained = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final retained = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, revision);
 
-    final freshMonth = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 1, 15),
+    final freshMonth = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)),
     );
     expect(freshMonth.state, AnalysisQueryState.ready);
     expect(freshMonth.sourceRevision, ledger.revision);
@@ -511,9 +510,8 @@ void main() {
     expect(retained.sourceRevision, isNot(freshMonth.sourceRevision));
 
     await settle(runner, ledger);
-    final accepted = queries.readComparedWithUsual(
-      month: _may,
-      kind: CategoryKind.expense,
+    final accepted = queries.read(
+      ComparedWithUsualQuery(month: _may, kind: CategoryKind.expense),
     );
     expect(accepted.sourceRevision, ledger.revision);
     expect(accepted.value?.firstRecordMonth, DateTime.utc(2027, 3, 1));
@@ -526,15 +524,17 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final future = queries.readComparedWithUsual(
-      month: DateTime.utc(2027, 6, 1),
-      kind: CategoryKind.expense,
+    final future = queries.read(
+      ComparedWithUsualQuery(
+        month: DateTime.utc(2027, 6, 1),
+        kind: CategoryKind.expense,
+      ),
     );
     expect(future.state, AnalysisQueryState.ready);
     expect(future.value?.state, ComparedWithUsualState.notEnoughData);
 
-    final period = queries.readPeriod(
-      window: DateRange(_may, DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('77.00'));

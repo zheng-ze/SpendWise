@@ -4,6 +4,11 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
+import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
@@ -35,7 +40,7 @@ const _lastMonthOfYear = 12;
 
 // MARK: - Projection
 SectionState<TrendsBody> projectTrends({
-  required TrendsReads queries,
+  required AnalysisReads queries,
   required TrendsIntent intent,
   required DateTime today,
   required int ledgerRevision,
@@ -43,14 +48,14 @@ SectionState<TrendsBody> projectTrends({
   required TrendsBreakdownPreferences preferences,
 }) {
   final currentMonth = monthSerial(today);
-  final preflight = queries.readMonthCompleteness(
-    month: monthStartOf(currentMonth),
+  final preflight = queries.read(
+    MonthCompletenessQuery(month: monthStartOf(currentMonth)),
   );
   if (readinessOf([preflight], ledgerRevision) == SectionReadiness.failed) {
     return const SectionFailed();
   }
   if (preflight.value?.today != today) return const SectionLoading();
-  final first = queries.readFirstRecordMonth();
+  final first = queries.read(const FirstRecordMonthQuery());
   final unready = unreadySectionOf<TrendsBody>([
     preflight,
     first,
@@ -96,7 +101,7 @@ class _Projection {
     required this.preferences,
   });
 
-  final TrendsReads queries;
+  final AnalysisReads queries;
   final DateTime today;
   final TrendsIntent intent;
   final TrendsContext context;
@@ -115,15 +120,16 @@ class _Projection {
   };
 
   SectionState<TrendsBody> months() {
-    final summary = queries.readTrendsPeriod(
-      endPeriod: monthStartOf(basis.end),
-      mode: AnalysisPeriodMode.month,
-      kind: _kind,
-      level: _level,
+    final summary = queries.read(
+      TrendsPeriodQuery(
+        endPeriod: monthStartOf(basis.end),
+        mode: AnalysisPeriodMode.month,
+        kind: _kind,
+        level: _level,
+      ),
     );
-    final usual = queries.readComparedWithUsual(
-      month: monthStartOf(basis.selected),
-      kind: _kind,
+    final usual = queries.read(
+      ComparedWithUsualQuery(month: monthStartOf(basis.selected), kind: _kind),
     );
     final breakdown = _readBreakdown();
     final unready = unreadySectionOf<TrendsBody>([
@@ -296,11 +302,13 @@ class _Projection {
   }
 
   SectionState<TrendsBody> years() {
-    final summary = queries.readTrendsPeriod(
-      endPeriod: DateTime.utc(basis.end),
-      mode: AnalysisPeriodMode.year,
-      kind: _kind,
-      level: _level,
+    final summary = queries.read(
+      TrendsPeriodQuery(
+        endPeriod: DateTime.utc(basis.end),
+        mode: AnalysisPeriodMode.year,
+        kind: _kind,
+        level: _level,
+      ),
     );
     final breakdown = _readBreakdown();
     final unready = unreadySectionOf<TrendsBody>([
@@ -406,11 +414,13 @@ class _Projection {
       TrendsMode.month => AnalysisPeriodMode.month,
       TrendsMode.year => AnalysisPeriodMode.year,
     };
-    return queries.readCategoryBreakdown(
-      period: _selectedPeriod,
-      mode: mode,
-      kind: _kind,
-      level: _level,
+    return queries.read(
+      CategoryBreakdownQuery(
+        period: _selectedPeriod,
+        mode: mode,
+        kind: _kind,
+        level: _level,
+      ),
     );
   }
 
