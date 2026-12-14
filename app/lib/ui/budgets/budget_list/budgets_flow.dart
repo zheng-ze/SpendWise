@@ -48,6 +48,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,
+    openSteps: _openSteps,
     onShownChanged: _onShownChanged,
   );
 
@@ -55,7 +56,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
 
   _FormSession? _formSession;
   _EditSession? _editSession;
-  void Function()? _closeDetailSteps;
 
   // MARK: - Lifecycle
 
@@ -70,11 +70,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     );
   }
 
-  void _onShownChanged(String? _) {
-    _closeDetailSteps?.call();
-    _closeDetailSteps = null;
-    _editSession?.sheet.retire();
-  }
+  void _onShownChanged(String? _) => _editSession?.sheet.retire();
 
   void _applyPendingSelection(String? budgetID) {
     if (budgetID == null) return;
@@ -90,7 +86,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   @override
   void dispose() {
     _pendingSelection.close();
-    _closeDetailSteps?.call();
     _detail.dispose();
     _editSession?.sheet.retire();
     _formSession?.sheet.end();
@@ -114,11 +109,11 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   // MARK: - List Navigation
 
   @override
-  void Function() subscribeToStep(void Function(BudgetsStep step) handle) =>
-      listenToSteps(ref, budgetsListViewModelProvider.notifier, handle);
+  StepSource<BudgetsStep> get stepNotifier =>
+      budgetsListViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, BudgetsStep step) {
+  void handleStepIn(BuildContext context, BudgetsStep step) {
     switch (step) {
       case BudgetFormRequested():
         _openBudgetForm(context);
@@ -140,11 +135,14 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     ) {
       _clearSelectionWhenMissing(budgetID, next.value?.phase);
     });
-    _closeDetailSteps?.call();
-    _closeDetailSteps = _detailViewModel(budgetID).steps
-        .listen((step) => unawaited(_handleDetailStep(budgetID, step)));
     return [context, detail];
   }
+
+  StepSubscription _openSteps(String budgetID) => listenToSteps(
+    ref,
+    budgetDetailViewModelProvider(budgetID).notifier,
+    (BudgetsStep step) => unawaited(_handleDetailStep(budgetID, step)),
+  );
 
   void _clearSelectionWhenMissing(String budgetID, BudgetDetailPhase? phase) {
     if (phase != BudgetDetailPhase.deleted) return;
@@ -225,7 +223,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       initialLimit: current,
     );
     final provider = budgetLimitEditorViewModelProvider(draftKey);
-    session.sheet.closeSteps = listenToSteps(ref, provider.notifier, (
+    session.sheet.steps = listenToSteps(ref, provider.notifier, (
       BudgetLimitEditorStep step,
     ) {
       if (session.sheet.retired) return;
@@ -275,7 +273,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     final session = _FormSession(draftKey);
     _formSession = session;
     final provider = budgetFormViewModelProvider(draftKey);
-    session.sheet.closeSteps = listenToSteps(
+    session.sheet.steps = listenToSteps(
       ref,
       provider.notifier,
       (BudgetFormStep step) => unawaited(_handleFormStep(session, step)),

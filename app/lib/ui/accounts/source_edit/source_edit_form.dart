@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:spendwise/ui/accounts/account_fields_card.dart';
 import 'package:spendwise/ui/accounts/account_form_frame.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_view_model.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
@@ -47,14 +47,9 @@ class SourceEditForm extends ConsumerStatefulWidget {
 
 // MARK: - SourceEditFormState
 class _SourceEditFormState extends ConsumerState<SourceEditForm>
-    with
-        StepListeningState<
-          SourceEditForm,
-          SourceEditFormNotifier,
-          SourceEditStep
-        > {
+    with StepListeningState<SourceEditForm, SourceEditStep> {
   @override
-  ProviderListenable<SourceEditFormNotifier> get stepNotifier =>
+  StepSource<SourceEditStep> get stepNotifier =>
       sourceEditFormViewModelProvider(widget.holderID).notifier;
 
   SourceEditFormViewModel get _viewModel =>

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:spendwise/ui/accounts/account_fields_card.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_view_model.dart';
 import 'package:spendwise/ui/accounts/account_form_frame.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
@@ -48,9 +48,9 @@ class AccountForm extends ConsumerStatefulWidget {
 
 // MARK: - AccountFormState
 class _AccountFormState extends ConsumerState<AccountForm>
-    with StepListeningState<AccountForm, AccountFormNotifier, AccountFormStep> {
+    with StepListeningState<AccountForm, AccountFormStep> {
   @override
-  ProviderListenable<AccountFormNotifier> get stepNotifier =>
+  StepSource<AccountFormStep> get stepNotifier =>
       accountFormViewModelProvider.notifier;
 
   AccountFormViewModel get _viewModel =>

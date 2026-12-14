@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
 // MARK: - Dismissal
@@ -18,12 +19,12 @@ void dismissSheetRoute(ModalRoute<Object?>? route) {
 // MARK: - SheetSession
 class SheetSession {
   AppSheetRoute<void>? route;
-  void Function()? closeSteps;
+  StepSubscription? steps;
   bool retired = false;
 
   void end() {
-    closeSteps?.call();
-    closeSteps = null;
+    steps?.close();
+    steps = null;
   }
 
   // The removal waits for the frame end so it never runs inside a provider notification or tree finalization.

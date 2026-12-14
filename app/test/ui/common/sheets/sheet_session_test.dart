@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 
@@ -124,8 +125,10 @@ void main() {
   test('retire and end close the step listener once', () {
     var retiringClosed = 0;
     var endingClosed = 0;
-    final retiring = SheetSession()..closeSteps = () => retiringClosed++;
-    final ending = SheetSession()..closeSteps = () => endingClosed++;
+    final retiring = SheetSession()
+      ..steps = StepSubscription(() => retiringClosed++);
+    final ending = SheetSession()
+      ..steps = StepSubscription(() => endingClosed++);
 
     retiring.retire();
     ending.end();
@@ -133,8 +136,8 @@ void main() {
 
     expect(retiringClosed, 1);
     expect(endingClosed, 1);
-    expect(retiring.closeSteps, isNull);
-    expect(ending.closeSteps, isNull);
+    expect(retiring.steps, isNull);
+    expect(ending.steps, isNull);
     expect(ending.retired, isFalse);
   });
 }

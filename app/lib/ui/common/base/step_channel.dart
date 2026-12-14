@@ -3,15 +3,29 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+// MARK: - StepSubscription
+class StepSubscription {
+  StepSubscription(this._onClose);
+
+  final void Function() _onClose;
+  bool _closed = false;
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _onClose();
+  }
+}
+
 // MARK: - StepChannel
 class StepChannel<S> {
   final _controller = StreamController<S>.broadcast(sync: true);
 
   void emit(S step) => _controller.add(step);
 
-  void Function() listen(void Function(S step) onStep) {
+  StepSubscription listen(void Function(S step) onStep) {
     final subscription = _controller.stream.listen(onStep);
-    return () => unawaited(subscription.cancel());
+    return StepSubscription(() => unawaited(subscription.cancel()));
   }
 }
 
@@ -28,23 +42,25 @@ mixin StepEmitter<S> {
 }
 
 // MARK: - listenToSteps
-void Function() listenToSteps<S, N extends StepEmitter<S>>(
+typedef StepSource<S> = ProviderListenable<StepEmitter<S>>;
+
+StepSubscription listenToSteps<S>(
   WidgetRef ref,
-  ProviderListenable<N> notifier,
+  StepSource<S> notifier,
   void Function(S step) onStep,
-) => listenToStepsOn<S, N>(
-  ref.listenManual<N>(notifier, (previous, next) {}),
+) => listenToStepsOn<S>(
+  ref.listenManual<StepEmitter<S>>(notifier, (previous, next) {}),
   onStep,
 );
 
-// The subscription keeps an autoDispose notifier alive; the returned closer ends both it and the channel listener.
-void Function() listenToStepsOn<S, N extends StepEmitter<S>>(
-  ProviderSubscription<N> subscription,
+// The subscription keeps an autoDispose notifier alive; closing the result ends both it and the channel listener.
+StepSubscription listenToStepsOn<S>(
+  ProviderSubscription<StepEmitter<S>> subscription,
   void Function(S step) onStep,
 ) {
-  final closeChannel = subscription.read().steps.listen(onStep);
-  return () {
-    closeChannel();
+  final channel = subscription.read().steps.listen(onStep);
+  return StepSubscription(() {
+    channel.close();
     subscription.close();
-  };
+  });
 }

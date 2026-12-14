@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
@@ -44,14 +44,9 @@ class RecycleBinScreen extends ConsumerStatefulWidget {
 // MARK: - State
 
 class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen>
-    with
-        StepListeningState<
-          RecycleBinScreen,
-          RecycleBinNotifier,
-          RecycleBinStep
-        > {
+    with StepListeningState<RecycleBinScreen, RecycleBinStep> {
   @override
-  ProviderListenable<RecycleBinNotifier> get stepNotifier =>
+  StepSource<RecycleBinStep> get stepNotifier =>
       recycleBinViewModelProvider.notifier;
 
   RecycleBinViewModel get _viewModel =>

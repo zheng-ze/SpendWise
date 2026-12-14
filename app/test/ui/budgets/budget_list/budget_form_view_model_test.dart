@@ -95,7 +95,6 @@ void main() {
     fixture.viewModel.requestPickCategory();
 
     expect(recorder.single, isA<BudgetFormPickCategoryRequested>());
-    recorder.close();
   });
 
   test('a data refresh emits no step', () async {
@@ -106,7 +105,6 @@ void main() {
     fixture.viewModel.applyPickedScope(const AllSpendingChosen());
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('emitting without a listener does not throw and a later listener '
@@ -117,7 +115,6 @@ void main() {
     final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('applyPickedScope sets the scope label', () async {
@@ -145,7 +142,6 @@ void main() {
     expect(budget.limit, Decimal.parse('250.50'));
     expect(recorder.single, isA<BudgetFormSaved>());
     expect(_read(fixture).error, isNull);
-    recorder.close();
   });
 
   test('save with All spending writes an unscoped budget', () async {
@@ -168,7 +164,6 @@ void main() {
 
     expect(ledger.state.budgets, isEmpty);
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test(
@@ -186,7 +181,6 @@ void main() {
       expect(_read(fixture).error, isA<CategoryAlreadyBudgeted>());
       expect(_read(fixture).amountText, '250.00');
       expect(recorder.steps, isEmpty);
-      recorder.close();
 
       fixture.viewModel.applyPickedScope(CategoryChosen(food.id));
       await fixture.viewModel.save();

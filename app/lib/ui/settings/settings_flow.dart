@@ -32,11 +32,11 @@ class SettingsFlow extends FlowBase<SettingsStep> {
 // MARK: - SettingsFlowState
 class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
   @override
-  void Function() subscribeToStep(void Function(SettingsStep step) handle) =>
-      listenToSteps(ref, settingsRootViewModelProvider.notifier, handle);
+  StepSource<SettingsStep> get stepNotifier =>
+      settingsRootViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, SettingsStep step) {
+  void handleStepIn(BuildContext context, SettingsStep step) {
     switch (step) {
       case CategoriesRequested():
         _pushScreen(context, const CategoryListScreen());

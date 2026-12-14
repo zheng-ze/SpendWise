@@ -485,8 +485,6 @@ void main() {
 
     expect(presentRecorder.single, isA<BudgetEditRequested>());
     expect(missingRecorder.steps, isEmpty);
-    presentRecorder.close();
-    missingRecorder.close();
   });
 
   test('a data refresh emits no step', () async {
@@ -498,7 +496,6 @@ void main() {
     await settledDetail(container);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('requestEdit without a listener does not throw and a later listener '
@@ -509,7 +506,6 @@ void main() {
     final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('deleteBudget deletes the budget once and leaves entries', () {

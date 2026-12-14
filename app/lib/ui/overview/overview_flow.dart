@@ -41,11 +41,11 @@ class OverviewFlow extends FlowBase<OverviewStep> {
 // MARK: - OverviewFlowState
 class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
   @override
-  void Function() subscribeToStep(void Function(OverviewStep step) handle) =>
-      listenToSteps(ref, overviewViewModelProvider.notifier, handle);
+  StepSource<OverviewStep> get stepNotifier =>
+      overviewViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, OverviewStep step) {
+  void handleStepIn(BuildContext context, OverviewStep step) {
     switch (step) {
       case OverviewHistoryRequested():
         widget.onHistorySelected();

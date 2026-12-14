@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
@@ -32,16 +32,11 @@ class CategoryListScreen extends ConsumerStatefulWidget {
 
 // MARK: - CategoryListScreenState
 class _CategoryListScreenState extends ConsumerState<CategoryListScreen>
-    with
-        StepListeningState<
-          CategoryListScreen,
-          CategoryListNotifier,
-          CategoryListStep
-        > {
+    with StepListeningState<CategoryListScreen, CategoryListStep> {
   SheetSession? _formSheet;
 
   @override
-  ProviderListenable<CategoryListNotifier> get stepNotifier =>
+  StepSource<CategoryListStep> get stepNotifier =>
       categoryListViewModelProvider.notifier;
 
   @override

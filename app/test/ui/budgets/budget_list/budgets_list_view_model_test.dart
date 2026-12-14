@@ -90,7 +90,6 @@ void main() {
     viewModel.requestBudgetDetail('b1');
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
     expect(container.read(selectedBudgetProvider), 'b1');
   });
 
@@ -223,7 +222,6 @@ void main() {
     viewModel.requestNewBudget();
 
     expect(recorder.single, isA<BudgetFormRequested>());
-    recorder.close();
   });
 
   test('a data refresh emits no step', () async {
@@ -237,7 +235,6 @@ void main() {
     await container.read(budgetsListViewModelProvider.future);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('requestNewBudget without a listener does not throw and a later '
@@ -250,7 +247,6 @@ void main() {
     final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test(

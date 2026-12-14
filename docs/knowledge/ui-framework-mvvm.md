@@ -16,10 +16,11 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   getter that throws if the ledger is not ready, and `updateState()` that applies a transform to the
   current `ViewState` and no-ops if the provider is disposed.
 - `app/lib/ui/common/base/step_channel.dart` - the `Step` contract: `StepChannel<S>` (a fire-and-forget
-  emitter), the `StepEmitter<S>` mixin a notifier uses to own one, and `listenToSteps`, which a consumer
-  uses to listen to it.
-- `app/lib/ui/common/base/flow_base.dart` - the Flow base that listens to a ViewModel's `StepChannel` and
-  maps each `Step` to a push/pop on its own `Navigator`.
+  emitter), the `StepEmitter<S>` mixin a notifier uses to own one, `listenToSteps`, which a consumer
+  uses to listen to it, and `StepSubscription`, the one idempotent handle every listener returns.
+- `app/lib/ui/common/base/flow_base.dart` - the Flow base: it takes its ViewModel from `stepNotifier`
+  (through `StepListeningState`) and maps each `Step` to a push/pop on its own `Navigator` in
+  `handleStepIn`.
 - `app/lib/ui/shell/app_shell.dart` - the shell: no ViewModel, only the layout
   mode (`shellLayoutModeProvider`), mounting one Flow per destination.
 - `app/lib/ui/shell/shell_binding.dart` - the root window binding:
@@ -63,8 +64,9 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `AsyncNotifier<ViewState>`, so the View renders via `AsyncValue.when(data:, loading:, error:)`. A
   view model that computes its state synchronously from `LedgerState` has no loading branch.
 - **Flow** is a `ConsumerStatefulWidget` owning one feature folder's nested `Navigator` scoped with
-  a local `GlobalKey<NavigatorState>`; it listens to a ViewModel's `StepChannel` through `listenToSteps`
-  and maps each `Step` to a push/pop. The View never touches navigation.
+  a local `GlobalKey<NavigatorState>`; it names its ViewModel with `stepNotifier`, and the base listens to
+  that `StepChannel` and maps each `Step` to a push/pop. A master/detail Flow also hands
+  `SelectedDetailController` an `openSteps` that listens to the shown detail's channel. The View never touches navigation.
 - **Step** is a sealed per-Flow type carrying only plain data (e.g. `BudgetSelected(String id)`), no
   `Widget` or `BuildContext`. A ViewModel emits it with `emitStep` on the `StepChannel` its notifier owns
   (the `StepEmitter<S>` mixin). The channel is fire-and-forget: `emit` delivers the Step synchronously
@@ -75,7 +77,9 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   rebuilds because a notifier instance does. A consumer that needs a Step to outlive the moment of
   emission owns that wait itself (see the Add session). Every form view model has its own sealed Step
   type, and the hosting Flow or sheet adapts it. `listenToSteps` also holds a subscription to the
-  notifier, so an `autoDispose` provider stays alive while its Flow listens.
+  notifier, so an `autoDispose` provider stays alive while its Flow listens. Every consumer (Flow,
+  sheet form, `SheetSession`, the Add session, the detail controller) holds a `StepSubscription` and
+  closes it once; closing twice is safe.
 - **Shared Add presenter** - `openNewEntry` (`app/lib/ui/transactions/entry/new_entry_presenter.dart`)
   is the single entry point for creating entries: it reads `shellLayoutModeProvider` from the
   caller-side ref, maps phone, open and desktop to the matching `AppSheet` presentation, and pushes

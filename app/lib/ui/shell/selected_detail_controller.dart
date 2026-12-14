@@ -5,8 +5,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
@@ -19,6 +19,7 @@ class SelectedDetailController {
     required this.navigatorContext,
     required this.mounted,
     required this.openOwners,
+    required this.openSteps,
     required this.onShownChanged,
   });
 
@@ -28,10 +29,12 @@ class SelectedDetailController {
   final BuildContext? Function() navigatorContext;
   final bool Function() mounted;
   final List<ProviderSubscription<Object?>> Function(String id) openOwners;
+  final StepSubscription Function(String id) openSteps;
   final void Function(String? shownID) onShownChanged;
 
   String? _shownID;
   List<ProviderSubscription<Object?>> _shownSubscriptions = const [];
+  StepSubscription? _shownSteps;
   bool _reconcileScheduled = false;
   ModalRoute<Object?>? _page;
   String? _pageID;
@@ -39,7 +42,7 @@ class SelectedDetailController {
   NavigatorState? _rootNavigator;
 
   late final ProviderSubscription<String?> _selectionSubscription;
-  late final ProviderSubscription<Ledger?> _ledgerSubscription;
+  late final ProviderSubscription<Object?> _ledgerSubscription;
   late final ProviderSubscription<ShellLayoutMode> _modeSubscription;
   late final ProviderSubscription<ShellSheetOccupancy> _occupancySubscription;
 
@@ -84,9 +87,11 @@ class SelectedDetailController {
     for (final subscription in _shownSubscriptions) {
       subscription.close();
     }
+    _shownSteps?.close();
     onShownChanged(id);
     _shownID = id;
     _shownSubscriptions = id == null ? const [] : openOwners(id);
+    _shownSteps = id == null ? null : openSteps(id);
   }
 
   // MARK: - Reconciliation

@@ -81,7 +81,6 @@ void main() {
     expect(ledger.state.budgets[_budgetID]!.limit, Decimal.parse('250.50'));
     expect(recorder.single, isA<BudgetLimitEditorSaved>());
     expect(_read(fixture).error, isNull);
-    recorder.close();
   });
 
   test('save does nothing while the amount cannot be saved', () {
@@ -94,7 +93,6 @@ void main() {
 
     expect(ledger.state.budgets[_budgetID]!.limit, Decimal.fromInt(100));
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('a budget deleted elsewhere keeps the amount and the error', () {
@@ -110,7 +108,6 @@ void main() {
     expect(_read(fixture).amountText, '75');
     expect(recorder.steps, isEmpty);
     expect(ledger.state.budgets, isEmpty);
-    recorder.close();
   });
 
   test('a missing ledger session becomes an error and writes nothing', () {
@@ -154,7 +151,6 @@ void main() {
     fixture.viewModel.setAmount('5');
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 
   test('save without a listener does not throw and a later listener '
@@ -165,6 +161,5 @@ void main() {
     final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
 
     expect(recorder.steps, isEmpty);
-    recorder.close();
   });
 }

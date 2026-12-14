@@ -207,7 +207,7 @@ class _AddSession {
   final _cleaned = Completer<void>();
   AppSheetRoute<void>? route;
   AppSheetRoute<ReceiptChoice>? _receiptRoute;
-  void Function()? _closeSteps;
+  StepSubscription? _steps;
   EntryFormStep? _pendingStep;
   bool retired = false;
   bool _mounted = false;
@@ -277,10 +277,7 @@ class _AddSession {
       entryFormViewModelProvider(null).notifier,
       (previous, next) {},
     );
-    _closeSteps = listenToStepsOn<EntryFormStep, EntryFormNotifier>(
-      subscription,
-      _receive,
-    );
+    _steps = listenToStepsOn<EntryFormStep>(subscription, _receive);
   }
 
   void _receive(EntryFormStep step) {
@@ -337,8 +334,8 @@ class _AddSession {
   void retire() {
     if (retired) return;
     retired = true;
-    _closeSteps?.call();
-    _closeSteps = null;
+    _steps?.close();
+    _steps = null;
     _pendingStep = null;
     scheduleMicrotask(_completeCleanup);
   }

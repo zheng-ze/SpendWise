@@ -38,6 +38,17 @@ void main() {
       expect(received, isEmpty);
     });
 
+    test('closing a subscription twice runs its cleanup once', () {
+      var closed = 0;
+      final subscription = StepSubscription(() => closed++);
+
+      subscription
+        ..close()
+        ..close();
+
+      expect(closed, 1);
+    });
+
     test('closing a listener stops its delivery only', () {
       final channel = StepChannel<String>();
       final closed = <String>[];
@@ -45,7 +56,7 @@ void main() {
       final close = channel.listen(closed.add);
       channel.listen(open.add);
 
-      close();
+      close.close();
       channel.emit('a');
 
       expect(closed, isEmpty);
@@ -105,7 +116,7 @@ void main() {
       tester,
     ) async {
       final received = <String>[];
-      late void Function() close;
+      late StepSubscription close;
       late ProviderContainer container;
       await tester.pumpWidget(
         ProviderScope(
@@ -119,18 +130,14 @@ void main() {
       );
       final element = tester.element(find.byType(Consumer));
       final ref = element as WidgetRef;
-      close = listenToSteps<String, _Emitter>(
-        ref,
-        _autoProvider.notifier,
-        received.add,
-      );
+      close = listenToSteps<String>(ref, _autoProvider.notifier, received.add);
       final first = container.read(_autoProvider.notifier);
       await tester.pump();
       await tester.pump();
 
       expect(container.read(_autoProvider.notifier), same(first));
       first.emitStep('a');
-      close();
+      close.close();
       await tester.pump();
       container.read(_autoProvider.notifier).emitStep('b');
 

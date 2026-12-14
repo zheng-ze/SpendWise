@@ -58,16 +58,11 @@ class _TransactionsFlowState
   }
 
   @override
-  void Function() subscribeToStep(
-    void Function(TransactionsStep step) handle,
-  ) => listenToSteps(
-    ref,
-    transactionsViewModelProvider(widget.initialScope).notifier,
-    handle,
-  );
+  StepSource<TransactionsStep> get stepNotifier =>
+      transactionsViewModelProvider(widget.initialScope).notifier;
 
   @override
-  void handleStep(BuildContext context, TransactionsStep step) {
+  void handleStepIn(BuildContext context, TransactionsStep step) {
     switch (step) {
       case EntryFormRequested(:final entry):
         _editEntry(context, entry.id);

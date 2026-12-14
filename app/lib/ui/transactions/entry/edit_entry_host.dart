@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
@@ -43,7 +43,7 @@ class EditEntryHost extends ConsumerStatefulWidget {
 }
 
 class _EditEntryHostState extends ConsumerState<EditEntryHost>
-    with StepListeningState<EditEntryHost, EntryFormNotifier, EntryFormStep> {
+    with StepListeningState<EditEntryHost, EntryFormStep> {
   late final EditEntryPresentationController _controller;
   late final Object _token;
   final _pickerRoutes = <ModalRoute<dynamic>>[];
@@ -77,7 +77,7 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   }
 
   @override
-  ProviderListenable<EntryFormNotifier> get stepNotifier =>
+  StepSource<EntryFormStep> get stepNotifier =>
       entryFormViewModelProvider(_entryId).notifier;
 
   @override

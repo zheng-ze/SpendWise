@@ -26,11 +26,11 @@ class AccountsFlow extends FlowBase<AccountsStep> {
 // MARK: - AccountsFlowState
 class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
   @override
-  void Function() subscribeToStep(void Function(AccountsStep step) handle) =>
-      listenToSteps(ref, accountsViewModelProvider.notifier, handle);
+  StepSource<AccountsStep> get stepNotifier =>
+      accountsViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, AccountsStep step) {
+  void handleStepIn(BuildContext context, AccountsStep step) {
     switch (step) {
       case AccountFormRequested():
         unawaited(

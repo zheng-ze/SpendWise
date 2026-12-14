@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 import 'package:spendwise/ui/shell/shell_binding.dart';
@@ -20,6 +21,7 @@ final _selectionProvider = NotifierProvider<IdSelectionNotifier, String?>(
 );
 
 final _events = <String>[];
+final _stepEvents = <String>[];
 
 final _ownerProvider = Provider.autoDispose.family<String, String>(
   (ref, id) => id,
@@ -51,12 +53,18 @@ class _HostState extends ConsumerState<_Host> {
     navigatorContext: () => context,
     mounted: () => mounted,
     openOwners: _openOwners,
+    openSteps: _openSteps,
     onShownChanged: _onShownChanged,
   );
 
   List<ProviderSubscription<Object?>> _openOwners(String id) {
     _events.add('open $id');
     return [ref.listenManual(_ownerProvider(id), (_, _) {})];
+  }
+
+  StepSubscription _openSteps(String id) {
+    _stepEvents.add('open $id');
+    return StepSubscription(() => _stepEvents.add('close $id'));
   }
 
   void _onShownChanged(String? shownID) => _events.add('shown $shownID');
@@ -91,6 +99,8 @@ class _Harness {
   final clears = <String?>[];
 
   List<String> get events => _events;
+
+  List<String> get stepEvents => _stepEvents;
 
   bool ownerOpen(String id) => container.read(_ownerProvider(id).exists);
 
@@ -127,6 +137,7 @@ class _Harness {
 
 Future<_Harness> _pump(WidgetTester tester) async {
   _events.clear();
+  _stepEvents.clear();
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = _phoneSize;
   addTearDown(tester.view.reset);
@@ -157,6 +168,17 @@ Future<_Harness> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the detail step listener follows the shown id', (tester) async {
+    final harness = await _pump(tester);
+
+    harness.select('a');
+    harness.select('b');
+    harness.clear();
+    await harness.settle();
+
+    expect(harness.stepEvents, ['open a', 'close a', 'open b', 'close b']);
+  }, timeout: uiTestTimeout);
+
   testWidgets('phone selection pushes the page on the root navigator', (
     tester,
   ) async {

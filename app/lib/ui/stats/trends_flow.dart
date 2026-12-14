@@ -23,11 +23,10 @@ class _TrendsFlowState extends FlowBaseState<TrendsStep, TrendsFlow> {
   Route<void>? _detailRoute;
 
   @override
-  void Function() subscribeToStep(void Function(TrendsStep step) handle) =>
-      listenToSteps(ref, trendsViewModelProvider.notifier, handle);
+  StepSource<TrendsStep> get stepNotifier => trendsViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, TrendsStep step) {
+  void handleStepIn(BuildContext context, TrendsStep step) {
     switch (step) {
       case TrendsCategoryDetailRequested(:final args):
         _openCategoryDetail(context, args);
