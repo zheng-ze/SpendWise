@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
-import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_coming_up_section.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_this_month_section.dart';
@@ -19,25 +19,23 @@ class SubscriptionsTray extends StatelessWidget {
     required this.viewModel,
   });
 
-  final OverviewSubscriptions? subscriptions;
+  final SectionState<OverviewSubscriptions> subscriptions;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final current = subscriptions;
-    final Widget content;
-    if (current == null) {
-      content = const LoadingSkeleton();
-    } else {
-      content = switch (current) {
-        OverviewSubscriptionsEmpty() => _SubscriptionsEmpty(
-          onAddPlan: viewModel.requestAddPlan,
-        ),
-        final OverviewSubscriptionsAvailable available => SubscriptionsContent(
-          subscriptions: available,
-        ),
-      };
-    }
+    final Widget content = switch (subscriptions) {
+      SectionFailed() => OverviewLoadError(
+        message: overviewSubscriptionsErrorTitle,
+        onRetry: viewModel.retryReads,
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(value: OverviewSubscriptionsEmpty()) => _SubscriptionsEmpty(
+        onAddPlan: viewModel.requestAddPlan,
+      ),
+      SectionReady(value: final OverviewSubscriptionsAvailable available) =>
+        SubscriptionsContent(subscriptions: available),
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(title: overviewSubscriptionsTitle, child: content),

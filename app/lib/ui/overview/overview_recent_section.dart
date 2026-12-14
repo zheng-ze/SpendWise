@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
+import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/symbol_map.dart';
@@ -11,34 +13,27 @@ import 'package:spendwise/ui/symbol_map.dart';
 // MARK: - Tray
 
 class RecentTray extends StatelessWidget {
-  const RecentTray({super.key, required this.rows, required this.viewModel});
+  const RecentTray({super.key, required this.recent, required this.viewModel});
 
-  final List<OverviewEntryRow>? rows;
+  final SectionState<List<OverviewEntryRow>> recent;
   final OverviewViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final rows = this.rows;
-    final Widget entries;
-    if (rows == null) {
-      entries = const LoadingSkeleton();
-    } else if (rows.isEmpty) {
-      entries = const OverviewEmptyCopy(overviewRecentEmpty);
-    } else {
-      entries = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (index, row) in rows.indexed)
-            OverviewRowFrame(
-              isLast: index == rows.length - 1,
-              child: InkWell(
-                onTap: () => viewModel.openEntry(row.entryId),
-                child: RecentEntryRowContent(row: row),
-              ),
-            ),
-        ],
-      );
-    }
+    final entries = switch (recent) {
+      SectionFailed() => OverviewLoadError(
+        message: overviewRecentErrorTitle,
+        onRetry: viewModel.retryReads,
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(:final value) when value.isEmpty => const OverviewEmptyCopy(
+        overviewRecentEmpty,
+      ),
+      SectionReady(:final value) => RecentRows(
+        rows: value,
+        onOpen: viewModel.openEntry,
+      ),
+    };
     return SizedBox(
       width: overviewFullWidth,
       child: Tray(
@@ -51,6 +46,32 @@ class RecentTray extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// MARK: - Rows
+
+class RecentRows extends StatelessWidget {
+  const RecentRows({super.key, required this.rows, required this.onOpen});
+
+  final List<OverviewEntryRow> rows;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, row) in rows.indexed)
+          OverviewRowFrame(
+            isLast: index == rows.length - 1,
+            child: InkWell(
+              onTap: () => onOpen(row.entryId),
+              child: RecentEntryRowContent(row: row),
+            ),
+          ),
+      ],
     );
   }
 }

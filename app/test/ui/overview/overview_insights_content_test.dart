@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:domain/domain.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
@@ -119,21 +118,18 @@ Future<ProviderContainer> _open(
   return container;
 }
 
-OverviewViewState _view(ProviderContainer container) =>
-    container.read(overviewViewModelProvider).requireValue;
+OverviewSnapshot _view(ProviderContainer container) =>
+    OverviewSnapshot(container);
 
-Future<OverviewViewState> _settled(LedgerState state, {DateTime? today}) async {
+Future<OverviewSnapshot> _settled(LedgerState state, {DateTime? today}) async {
   final container = await _open(Ledger(state: state), today: today);
   return _view(container);
 }
 
-Widget? _insightsSlot(ProviderContainer container) => overviewSlotFor(
-  OverviewWidgetKind.insights,
-  viewState: _view(container),
-  viewModel: container.read(overviewViewModelProvider.notifier),
-);
+bool _insightsVisible(ProviderContainer container) =>
+    container.read(overviewCardFor(OverviewWidgetKind.insights)!.visible!);
 
-List<_RowLine> _lines(OverviewViewState viewState) {
+List<_RowLine> _lines(OverviewSnapshot viewState) {
   final insights = viewState.insights.valueOrNull;
   if (insights is! OverviewInsightsAvailable) {
     throw StateError('Insights are not available: $insights');
@@ -144,7 +140,7 @@ List<_RowLine> _lines(OverviewViewState viewState) {
   ];
 }
 
-OverviewWeekAvailable _week(OverviewViewState viewState) {
+OverviewWeekAvailable _week(OverviewSnapshot viewState) {
   final week = viewState.weekSoFar.valueOrNull;
   if (week is! OverviewWeekAvailable) {
     throw StateError('Week so far is not available: $week');
@@ -229,7 +225,7 @@ void main() {
       expect(_lines(viewState), isEmpty);
       expect(viewState.insightsSettledEmpty, isTrue);
       expect(viewState.insights, isNot(isSectionFailed));
-      expect(_insightsSlot(container), isNull);
+      expect(_insightsVisible(container), isFalse);
     });
   });
 
@@ -286,7 +282,7 @@ void main() {
         isA<OverviewInsightsHistoryNeeded>(),
       );
       expect(viewState.insightsSettledEmpty, isFalse);
-      expect(_insightsSlot(container), isNotNull);
+      expect(_insightsVisible(container), isTrue);
       expect(viewState.weekSoFar.valueOrNull, isA<OverviewWeekHistoryNeeded>());
     });
   });
@@ -304,7 +300,7 @@ void main() {
       final viewState = _view(container);
       expect(viewState.insights, isSectionLoading);
       expect(viewState.insightsSettledEmpty, isTrue);
-      expect(_insightsSlot(container), isNull);
+      expect(_insightsVisible(container), isFalse);
     });
 
     test('is not settled-empty when nothing has ever settled', () async {
@@ -319,7 +315,7 @@ void main() {
 
       expect(viewState.insights, isSectionLoading);
       expect(viewState.insightsSettledEmpty, isFalse);
-      expect(_insightsSlot(container), isNotNull);
+      expect(_insightsVisible(container), isTrue);
     });
 
     test('a failed refresh shows failure, not settled-empty', () async {
@@ -334,7 +330,7 @@ void main() {
       final viewState = _view(container);
       expect(viewState.insights, isSectionFailed);
       expect(viewState.insightsSettledEmpty, isFalse);
-      expect(_insightsSlot(container), isNotNull);
+      expect(_insightsVisible(container), isTrue);
     });
   });
 }

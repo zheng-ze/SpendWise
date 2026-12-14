@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
-import 'package:spendwise/ui/overview/overview_view_model.dart';
+import 'package:spendwise/ui/overview/overview_row_types.dart';
 
 const _accountID = 'a0000000-0000-4000-8000-00000000000b';
 

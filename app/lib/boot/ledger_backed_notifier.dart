@@ -5,25 +5,29 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
+// MARK: - Requirements
+
+LedgerSession requireLedgerSession(Ref ref, Object owner) {
+  final current = ref.watch(ledgerSessionProvider);
+  if (current == null) {
+    throw StateError('$owner requires a ready ledger.');
+  }
+  return current;
+}
+
+AnalysisReads requireAnalysisReads(Ref ref, Object owner) {
+  final queries = ref.watch(analysisQueriesProvider);
+  if (queries == null) {
+    throw StateError('$owner requires ready analysis queries.');
+  }
+  return queries;
+}
+
 // MARK: - LedgerBackedNotifier
 mixin LedgerBackedNotifier<T> on AsyncNotifier<T> {
-  LedgerSession get _session {
-    final current = ref.watch(ledgerSessionProvider);
-    if (current == null) {
-      throw StateError('$runtimeType requires a ready ledger.');
-    }
-    return current;
-  }
+  Ledger get ledger => requireLedgerSession(ref, runtimeType).ledger;
 
-  Ledger get ledger => _session.ledger;
-
-  AnalysisReads get analysisQueries {
-    final queries = ref.watch(analysisQueriesProvider);
-    if (queries == null) {
-      throw StateError('$runtimeType requires ready analysis queries.');
-    }
-    return queries;
-  }
+  AnalysisReads get analysisQueries => requireAnalysisReads(ref, runtimeType);
 
   void updateState(T Function(T current) apply) {
     if (!ref.mounted) return;

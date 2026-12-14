@@ -33,7 +33,6 @@ _queryBackedProviders = {
 
 final Map<String, ProviderListenable<AsyncValue<Object?>>> _tabProviders = {
   'Accounts': accountsViewModelProvider,
-  'Overview': overviewViewModelProvider,
   'Category list': categoryListViewModelProvider,
   'Plan list': planListViewModelProvider,
   'Recycle bin': recycleBinViewModelProvider,
@@ -121,6 +120,37 @@ void main() {
       });
     });
   }
+
+  test('Overview view model does not retry a build without a ledger', () {
+    fakeAsync((async) {
+      var builds = 0;
+      final container = ProviderContainer(
+        overrides: [
+          ledgerSessionProvider.overrideWith((ref) {
+            builds += 1;
+            return null;
+          }),
+        ],
+      );
+      container.listen(
+        overviewViewModelProvider,
+        (previous, next) {},
+        onError: (_, _) {},
+      );
+
+      container.read(overviewViewModelProvider);
+      async.flushMicrotasks();
+      final buildsBeforeRetryDelay = builds;
+      async.elapse(_pastRetryDelay);
+      final state = container.read(overviewViewModelProvider);
+      container.dispose();
+
+      expect(buildsBeforeRetryDelay, greaterThan(0));
+      expect(builds, buildsBeforeRetryDelay);
+      expect(state, isA<AsyncError<DateTime>>());
+      expect(state.isLoading, isFalse);
+    });
+  });
 
   for (final MapEntry(:key, :value) in _queryBackedProviders.entries) {
     test('$key view model fails descriptively without analysis queries', () {

@@ -1,13 +1,26 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
+import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
+import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
+import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
+import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
+import 'package:spendwise/ui/overview/overview_row_types.dart';
+import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
+import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
+import 'package:spendwise/ui/overview/overview_section_providers.dart';
+import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
+import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
+import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 
 const checkingID = '11111111-1111-4111-8111-111111111111';
 const savingsID = '22222222-2222-4222-8222-222222222222';
@@ -189,4 +202,57 @@ ProviderContainer overviewContainer(
   );
   addTearDown(container.dispose);
   return container;
+}
+
+/// Reads every Overview section provider, for tests that assert across
+/// sections. Each section remains testable through its own provider.
+class OverviewSnapshot {
+  OverviewSnapshot(ProviderContainer container)
+    : day = container.read(todayProvider),
+      today = _read(container, overviewTodayProvider),
+      recent = _read(container, overviewRecentProvider),
+      recordedToday = _read(container, overviewRecordedTodayProvider),
+      upcoming = _read(container, overviewUpcomingProvider),
+      thisMonth = _read(container, overviewThisMonthProvider),
+      budgetWatch = _read(container, overviewBudgetWatchProvider),
+      insights = _read(container, overviewInsightsProvider),
+      insightsSettledEmpty = _read(
+        container,
+        overviewInsightsSettledEmptyProvider,
+      ),
+      weekSoFar = _read(container, overviewWeekSoFarProvider),
+      paceVsUsual = _read(container, overviewPaceProvider),
+      subscriptions = _read(container, overviewSubscriptionsProvider),
+      topCategories = _read(container, overviewTopCategoriesProvider),
+      spendingOverTime = _read(container, overviewSpendingOverTimeProvider),
+      safeToSpend = _read(container, overviewSafeToSpendProvider),
+      cardStatements = _read(container, overviewCardStatementsProvider),
+      accountBalances = _read(container, overviewAccountBalancesProvider),
+      savingsPocket = _read(container, overviewSavingsPocketProvider),
+      attention = _read(container, overviewAttentionProvider);
+
+  final DateTime day;
+  final SectionState<TodaySummary> today;
+  final SectionState<List<OverviewEntryRow>> recent;
+  final bool recordedToday;
+  final SectionState<List<OverviewUpcomingRow>> upcoming;
+  final SectionState<OverviewThisMonth> thisMonth;
+  final SectionState<OverviewBudgetWatch> budgetWatch;
+  final SectionState<OverviewInsights> insights;
+  final bool insightsSettledEmpty;
+  final SectionState<OverviewWeekSoFar> weekSoFar;
+  final SectionState<OverviewPaceVsUsual> paceVsUsual;
+  final SectionState<OverviewSubscriptions> subscriptions;
+  final SectionState<OverviewTopCategories> topCategories;
+  final SectionState<OverviewSpendingOverTime> spendingOverTime;
+  final SectionState<OverviewSafeToSpend> safeToSpend;
+  final SectionState<List<OverviewCardStatementRow>> cardStatements;
+  final SectionState<List<OverviewBalanceRow>> accountBalances;
+  final SectionState<OverviewSavingsPocket?> savingsPocket;
+  final SectionState<OverviewAttention?> attention;
+
+  static T _read<T>(
+    ProviderContainer container,
+    ProviderListenable<T> provider,
+  ) => container.listen(provider, (_, _) {}).read();
 }

@@ -1,101 +1,12 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
-import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
-import 'package:spendwise/ui/overview/overview_insights_mapping.dart';
-import 'package:spendwise/ui/overview/overview_notices.dart';
-import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
-import 'package:spendwise/ui/overview/overview_savings_pocket_section.dart';
+import 'package:spendwise/ui/overview/overview_section_providers.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
-import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
-import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
-import 'package:spendwise/ui/overview/overview_view_model.dart';
-
-class _FakeOverviewViewModel implements OverviewViewModel {
-  @override
-  void openBudget(String budgetID) {}
-
-  @override
-  void openEntry(String id) {}
-
-  @override
-  void requestBudgets() {}
-
-  @override
-  void requestTrends() {}
-
-  @override
-  void requestEditOverview() {}
-
-  @override
-  void requestHistory() {}
-
-  int accountPickerRequests = 0;
-  int pocketPickerRequests = 0;
-
-  @override
-  void requestAccountPicker() => accountPickerRequests++;
-
-  @override
-  void requestPocketPicker() => pocketPickerRequests++;
-
-  @override
-  void setSavingsPocket(String id) {}
-
-  @override
-  void requestPlans() {}
-
-  @override
-  void requestAddPlan() {}
-
-  @override
-  void setChosenAccounts(Set<String> ids) {}
-
-  @override
-  void retryReads() {}
-
-  @override
-  void runNoticeAction(OverviewNoticeAction action) {}
-}
-
-final _day = DateTime.utc(2026, 5, 20);
-
-SectionState<T> _section<T>(T? value, {bool failed = false}) {
-  if (failed) return const SectionFailed();
-  return value == null ? const SectionLoading() : SectionReady(value);
-}
-
-OverviewViewState _viewState({
-  OverviewInsights? insights,
-  OverviewWeekSoFar? weekSoFar,
-  bool insightsFailed = false,
-  bool insightsSettledEmpty = false,
-  List<OverviewCardStatementRow>? cardStatements,
-  OverviewTopCategories? topCategories,
-  OverviewSpendingOverTime? spendingOverTime,
-  bool spendingOverTimeFailed = false,
-  OverviewSavingsPocket? savingsPocket,
-  OverviewAttention? attention,
-}) => OverviewViewState(
-  day: _day,
-  today: const SectionLoading(),
-  recent: null,
-  upcoming: null,
-  thisMonth: const SectionLoading(),
-  insights: _section(insights, failed: insightsFailed),
-  weekSoFar: _section(weekSoFar),
-  insightsSettledEmpty: insightsSettledEmpty,
-  cardStatements: cardStatements,
-  topCategories: _section(topCategories),
-  spendingOverTime: _section(spendingOverTime, failed: spendingOverTimeFailed),
-  accountBalances: const [],
-  savingsPocket: savingsPocket,
-  attention: attention,
-);
 
 void main() {
   const defaultKinds = [
@@ -182,42 +93,6 @@ void main() {
     );
   });
 
-  group('overviewCardFor topCategories', () {
-    final viewModel = _FakeOverviewViewModel();
-    final card = overviewCardFor(OverviewWidgetKind.topCategories);
-
-    Widget? buildSlot(OverviewTopCategories? topCategories) =>
-        card!.build(_viewState(topCategories: topCategories), viewModel);
-
-    test('builds a widget while the read is pending', () {
-      expect(buildSlot(null), isA<Widget>());
-    });
-
-    test('builds a widget with no rows', () {
-      final empty = OverviewTopCategories(
-        caption: 'May so far',
-        rows: const [],
-      );
-      expect(buildSlot(empty), isA<Widget>());
-    });
-
-    test('builds a widget with rows', () {
-      final withRows = OverviewTopCategories(
-        caption: 'May so far',
-        rows: const [
-          OverviewTopCategoryRow(
-            name: 'Food',
-            symbolName: 'fork.knife',
-            savedHex: null,
-            amount: '10.00',
-            barRatio: 1,
-          ),
-        ],
-      );
-      expect(buildSlot(withRows), isA<Widget>());
-    });
-  });
-
   test('savingsPocket comes right after spendingOverTime', () {
     final spendingIndex = overviewCardKinds.indexOf(
       OverviewWidgetKind.spendingOverTime,
@@ -228,90 +103,22 @@ void main() {
     );
   });
 
-  group('overviewCardFor savingsPocket', () {
+  test('overviewCardFor savingsPocket carries its title and subtitle', () {
     final card = overviewCardFor(OverviewWidgetKind.savingsPocket)!;
-
-    test('carries its title and subtitle', () {
-      expect(card.title, overviewSavingsPocketTitle);
-      expect(card.subtitle, overviewSavingsPocketSubtitle);
-    });
-
-    test('passes a null pocket to the tray while none is chosen', () {
-      final built = card.build(_viewState(), _FakeOverviewViewModel());
-      expect((built as SavingsPocketTray).pocket, isNull);
-    });
-
-    test('passes the chosen pocket to the tray', () {
-      const chosen = OverviewSavingsPocket(name: 'Holiday', balance: '10.00');
-      final built = card.build(
-        _viewState(savingsPocket: chosen),
-        _FakeOverviewViewModel(),
-      );
-      expect((built as SavingsPocketTray).pocket, chosen);
-    });
-
-    test('choosing requests the pocket picker, not the account picker', () {
-      final viewModel = _FakeOverviewViewModel();
-      final built = card.build(_viewState(), viewModel) as SavingsPocketTray;
-
-      built.onChoose();
-
-      expect(viewModel.pocketPickerRequests, 1);
-      expect(viewModel.accountPickerRequests, 0);
-    });
+    expect(card.title, overviewSavingsPocketTitle);
+    expect(card.subtitle, overviewSavingsPocketSubtitle);
   });
 
-  group('overviewCardFor spendingOverTime', () {
-    final viewModel = _FakeOverviewViewModel();
+  test('overviewCardFor spendingOverTime carries its title and subtitle', () {
     final card = overviewCardFor(OverviewWidgetKind.spendingOverTime)!;
+    expect(card.title, 'Spending over time');
+    expect(card.subtitle, 'Your monthly totals for the past year');
+  });
 
-    Widget? buildSlot({
-      OverviewSpendingOverTime? spendingOverTime,
-      bool failed = false,
-    }) => card.build(
-      _viewState(
-        spendingOverTime: spendingOverTime,
-        spendingOverTimeFailed: failed,
-      ),
-      viewModel,
-    );
-
-    test('carries its title and subtitle', () {
-      expect(card.title, 'Spending over time');
-      expect(card.subtitle, 'Your monthly totals for the past year');
-    });
-
-    test('builds a widget while the read is pending', () {
-      expect(buildSlot(), isA<Widget>());
-    });
-
-    test('builds a widget when the read failed', () {
-      expect(buildSlot(failed: true), isA<Widget>());
-    });
-
-    test('builds a widget with no spending', () {
-      final empty = OverviewSpendingOverTime(
-        rangeTitle: 'Jun 2025 - May 2026',
-        months: const [],
-        isEmpty: true,
-      );
-      expect(buildSlot(spendingOverTime: empty), isA<Widget>());
-    });
-
-    test('builds a widget with months', () {
-      final withMonths = OverviewSpendingOverTime(
-        rangeTitle: 'Jun 2025 - May 2026',
-        months: const [
-          OverviewSpendingMonth(
-            label: 'May',
-            semanticLabel: 'May 2026, 10.00',
-            value: 10,
-          ),
-        ],
-        isEmpty: false,
-      );
-      expect(buildSlot(spendingOverTime: withMonths), isA<Widget>());
-    });
+  test('overviewCardFor needsAttention carries its title and subtitle', () {
+    final card = overviewCardFor(OverviewWidgetKind.needsAttention)!;
+    expect(card.title, overviewAttentionTitle);
+    expect(card.subtitle, overviewAttentionSubtitle);
   });
 
   group('overviewWidgetsOrDefault', () {
@@ -379,151 +186,58 @@ void main() {
     });
   });
 
-  group('overviewSlotFor cardStatement', () {
-    final viewModel = _FakeOverviewViewModel();
+  group('card visibility', () {
+    ProviderContainer containerWith(List<Override> overrides) {
+      final container = ProviderContainer(overrides: overrides);
+      addTearDown(container.dispose);
+      return container;
+    }
 
-    test('is present while the read is pending', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.cardStatement,
-        viewState: _viewState(),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
+    bool visible(ProviderContainer container, OverviewWidgetKind kind) =>
+        container.read(overviewCardFor(kind)!.visible!);
 
-    test('is present when no card owes anything', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.cardStatement,
-        viewState: _viewState(cardStatements: const []),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-
-    test('is present with rows', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.cardStatement,
-        viewState: _viewState(
-          cardStatements: const [
-            OverviewCardStatementRow(
-              cardName: 'Amex Card',
-              payable: 'S\$399.60',
-              daysToCut: '12 days',
-              cutDate: 'Closes 15 October',
-              cycleAmount: 'S\$285.10',
-            ),
-          ],
-        ),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-  });
-
-  group('overviewSlotFor insights', () {
-    final viewModel = _FakeOverviewViewModel();
-
-    test('is null when settled empty without a failure', () {
-      final slot = overviewSlotFor(
+    test('only insights and needsAttention can be hidden', () {
+      final hideable = [
+        for (final kind in overviewCardKinds)
+          if (overviewCardFor(kind)!.visible != null) kind,
+      ];
+      expect(hideable, [
         OverviewWidgetKind.insights,
-        viewState: _viewState(insightsSettledEmpty: true),
-        viewModel: viewModel,
-      );
-      expect(slot, isNull);
-    });
-
-    test('is present when history is needed', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.insights,
-        viewState: _viewState(insights: const OverviewInsightsHistoryNeeded()),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-
-    test('is present when the read failed', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.insights,
-        viewState: _viewState(insightsFailed: true),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-
-    test('is present while the read is pending', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.insights,
-        viewState: _viewState(),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-  });
-
-  group('overviewSlotFor weekSoFar', () {
-    final viewModel = _FakeOverviewViewModel();
-
-    test('is present when history is needed', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.weekSoFar,
-        viewState: _viewState(weekSoFar: const OverviewWeekHistoryNeeded()),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-
-    test('is present when available', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.weekSoFar,
-        viewState: _viewState(
-          weekSoFar: const OverviewWeekAvailable(
-            range: 'Mon - Wed',
-            total: '10.00',
-            comparison: null,
-            totalTone: null,
-            usualNote: 'note',
-          ),
-        ),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-
-    test('is present while the read is pending', () {
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.weekSoFar,
-        viewState: _viewState(),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
-    });
-  });
-  group('needsAttention', () {
-    final viewModel = _FakeOverviewViewModel();
-
-    test('carries its title and subtitle', () {
-      final card = overviewCardFor(OverviewWidgetKind.needsAttention)!;
-      expect(card.title, overviewAttentionTitle);
-      expect(card.subtitle, overviewAttentionSubtitle);
-    });
-
-    test('is null when nothing needs attention', () {
-      final slot = overviewSlotFor(
         OverviewWidgetKind.needsAttention,
-        viewState: _viewState(),
-        viewModel: viewModel,
-      );
-      expect(slot, isNull);
+      ]);
     });
 
-    test('is present when an item needs attention', () {
+    test('insights is hidden when settled empty', () {
+      final container = containerWith([
+        overviewInsightsSettledEmptyProvider.overrideWithValue(true),
+      ]);
+      expect(visible(container, OverviewWidgetKind.insights), isFalse);
+    });
+
+    test('insights is shown when not settled empty', () {
+      final container = containerWith([
+        overviewInsightsSettledEmptyProvider.overrideWithValue(false),
+      ]);
+      expect(visible(container, OverviewWidgetKind.insights), isTrue);
+    });
+
+    test('needsAttention is hidden when nothing needs attention', () {
+      final container = containerWith([
+        overviewAttentionProvider.overrideWithValue(
+          const SectionReady<OverviewAttention?>(null),
+        ),
+      ]);
+      expect(visible(container, OverviewWidgetKind.needsAttention), isFalse);
+    });
+
+    test('needsAttention is shown when an item needs attention', () {
       final attention = OverviewAttention(countLabel: '1 item', rows: const []);
-      final slot = overviewSlotFor(
-        OverviewWidgetKind.needsAttention,
-        viewState: _viewState(attention: attention),
-        viewModel: viewModel,
-      );
-      expect(slot, isNotNull);
+      final container = containerWith([
+        overviewAttentionProvider.overrideWithValue(
+          SectionReady<OverviewAttention?>(attention),
+        ),
+      ]);
+      expect(visible(container, OverviewWidgetKind.needsAttention), isTrue);
     });
   });
 }

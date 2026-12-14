@@ -24,11 +24,15 @@ String _wholeWhenExact(Decimal amount) =>
 class TodayTray extends StatelessWidget {
   const TodayTray({
     super.key,
-    required this.viewState,
+    required this.today,
+    required this.day,
+    required this.recorded,
     required this.viewModel,
   });
 
-  final OverviewViewState viewState;
+  final SectionState<TodaySummary> today;
+  final DateTime day;
+  final bool recorded;
   final OverviewViewModel viewModel;
 
   static const _padding = 14.0;
@@ -45,16 +49,16 @@ class TodayTray extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final content = switch (viewState.today) {
+    final content = switch (today) {
       SectionFailed() => OverviewLoadError(
         message: overviewTodayErrorTitle,
         onRetry: viewModel.retryReads,
       ),
       SectionLoading() => const LoadingSkeleton(),
       SectionReady(:final value) => TodayContent(
-        day: viewState.day,
+        day: day,
         summary: value,
-        recorded: viewState.recordedToday,
+        recorded: recorded,
         onSetMonthlyCap: viewModel.requestBudgets,
       ),
     };
