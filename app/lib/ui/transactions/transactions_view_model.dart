@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
@@ -22,28 +20,6 @@ class EntryFormRequested extends TransactionsStep {
 }
 
 class HistoryTrendsRequested extends TransactionsStep {}
-
-class PickSourceRequested extends TransactionsStep {}
-
-class PickDestinationRequested extends TransactionsStep {}
-
-class PickCategoryRequested extends TransactionsStep {}
-
-class PickRecurrenceRequested extends TransactionsStep {}
-
-class PickDateRequested extends TransactionsStep {}
-
-class PickEndDateRequested extends TransactionsStep {}
-
-class PickEndsRequested extends TransactionsStep {}
-
-class PickReceiptRequested extends TransactionsStep {}
-
-class DocumentCropRequested extends TransactionsStep {
-  DocumentCropRequested(this.imageBytes);
-
-  final Uint8List imageBytes;
-}
 
 // MARK: - TransactionsViewState
 class TransactionsViewState

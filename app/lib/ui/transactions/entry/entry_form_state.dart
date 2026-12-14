@@ -2,9 +2,9 @@ import 'package:domain/domain.dart';
 
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 // MARK: - Mode
 
@@ -12,8 +12,7 @@ enum EntryFormMode { newEntry, editing }
 
 // MARK: - State
 
-class EntryFormViewState
-    implements HasStep<EntryFormViewState, TransactionsStep> {
+class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
   const EntryFormViewState({
     required this.mode,
     required this.kind,
@@ -64,7 +63,7 @@ class EntryFormViewState
   final bool dismissed;
 
   @override
-  final TransactionsStep? step;
+  final EntryFormStep? step;
 
   // MARK: - Derived
 
@@ -104,7 +103,7 @@ class EntryFormViewState
     bool? scanning,
     ReceiptScanStop? Function()? scanStop,
     bool? dismissed,
-    TransactionsStep? Function()? step,
+    EntryFormStep? Function()? step,
   }) {
     return EntryFormViewState(
       mode: mode ?? this.mode,
@@ -133,6 +132,6 @@ class EntryFormViewState
   }
 
   @override
-  EntryFormViewState withStep(TransactionsStep? Function() step) =>
+  EntryFormViewState withStep(EntryFormStep? Function() step) =>
       copyWith(step: step);
 }

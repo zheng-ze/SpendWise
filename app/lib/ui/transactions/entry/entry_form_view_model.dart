@@ -9,11 +9,11 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_save.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 export 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 
@@ -62,7 +62,7 @@ abstract class ReceiptScanController {
 class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     with
         LedgerBackedNotifier<EntryFormViewState>,
-        StepEmitting<EntryFormViewState, TransactionsStep>
+        StepEmitting<EntryFormViewState, EntryFormStep>
     implements EntryFormViewModel, ReceiptScanController {
   EntryFormNotifier(this.entryId);
 

@@ -77,16 +77,6 @@ class _TransactionsFlowState
         _editEntry(context, entry.id);
       case HistoryTrendsRequested():
         _openTrends(context);
-      case PickSourceRequested():
-      case PickDestinationRequested():
-      case PickCategoryRequested():
-      case PickRecurrenceRequested():
-      case PickDateRequested():
-      case PickEndDateRequested():
-      case PickEndsRequested():
-      case PickReceiptRequested():
-      case DocumentCropRequested():
-        break;
     }
     _screenViewModel.clearStep();
   }

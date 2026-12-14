@@ -16,12 +16,12 @@ import 'package:spendwise/ui/common/pickers/source_picker.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/transactions/document_crop/document_crop_screen.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart'
     show EntryFormKind;
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart'
     show ReceiptScanSource;
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 // MARK: - Constants
 const _datePickerFirstYear = 2000;
@@ -33,7 +33,7 @@ void dispatchEntryFormStep(
   BuildContext context,
   WidgetRef ref,
   String? formKey,
-  TransactionsStep step, {
+  EntryFormStep step, {
   bool useRootNavigator = false,
   bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
@@ -148,9 +148,6 @@ void dispatchEntryFormStep(
           isCurrent: isCurrent,
         ),
       );
-    case EntryFormRequested():
-    case HistoryTrendsRequested():
-      break;
   }
 }
 
