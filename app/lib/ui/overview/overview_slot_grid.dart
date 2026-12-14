@@ -15,13 +15,11 @@ class OverviewSlotGrid extends ConsumerWidget {
     super.key,
     required this.layoutMode,
     required this.presentation,
-    required this.viewState,
     required this.viewModel,
   });
 
   final ShellLayoutMode layoutMode;
   final ShellPagePresentation presentation;
-  final OverviewViewState viewState;
   final OverviewViewModel viewModel;
 
   @override
@@ -35,7 +33,7 @@ class OverviewSlotGrid extends ConsumerWidget {
     );
     final slots = <OverviewWidgetKind, Widget>{};
     for (final kind in kinds) {
-      if (overviewSlotFor(kind, viewState: viewState, viewModel: viewModel)
+      if (overviewSlotFor(kind, ref: ref, viewModel: viewModel)
           case final slot?) {
         slots[kind] = slot;
       }

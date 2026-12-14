@@ -32,10 +32,10 @@ class OverviewScreen extends ConsumerWidget {
       value: asyncState,
       onRetry: () => ref.invalidate(overviewViewModelProvider),
       fullPage: true,
-      data: (viewState) => _OverviewBody(
+      data: (day) => _OverviewBody(
         layoutMode: layoutMode,
         presentation: presentation,
-        viewState: viewState,
+        day: day,
         viewModel: viewModel,
       ),
     );
@@ -46,13 +46,13 @@ class _OverviewBody extends StatelessWidget {
   const _OverviewBody({
     required this.layoutMode,
     required this.presentation,
-    required this.viewState,
+    required this.day,
     required this.viewModel,
   });
 
   final ShellLayoutMode layoutMode;
   final ShellPagePresentation presentation;
-  final OverviewViewState viewState;
+  final DateTime day;
   final OverviewViewModel viewModel;
 
   @override
@@ -65,14 +65,13 @@ class _OverviewBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _OverviewHeader(
-                day: viewState.day,
+                day: day,
                 onEditOverview: viewModel.requestEditOverview,
               ),
               OverviewNoticeSlot(viewModel: viewModel),
               OverviewSlotGrid(
                 layoutMode: layoutMode,
                 presentation: presentation,
-                viewState: viewState,
                 viewModel: viewModel,
               ),
             ],

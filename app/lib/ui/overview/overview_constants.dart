@@ -160,6 +160,14 @@ const overviewWeekSoFarSubtitle = 'This week compared with usual';
 
 const overviewWeekSoFarErrorTitle = "Couldn't load this week's spending";
 
+const overviewRecentErrorTitle = "Couldn't load your recent entries";
+
+const overviewComingUpErrorTitle = "Couldn't load what is coming up";
+
+const overviewSafeToSpendErrorTitle = "Couldn't load your safe to spend";
+
+const overviewSubscriptionsErrorTitle = "Couldn't load your subscriptions";
+
 const overviewCardStatementTitle = 'Card statement';
 
 const overviewCardStatementSubtitle = 'What you owe before each statement cut';
@@ -294,3 +302,5 @@ const overviewAttentionItemsSuffix = ' items';
 const overviewAttentionChooseCategory = 'Choose category';
 
 const overviewAttentionRowLimit = 3;
+
+const overviewCaptionSeparator = ' / ';

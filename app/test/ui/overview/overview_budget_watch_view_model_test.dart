@@ -34,14 +34,14 @@ Ledger _seedLedger() {
   return Ledger(state: state);
 }
 
-Future<OverviewViewState> _settled(Ledger ledger) async {
+Future<OverviewSnapshot> _settled(Ledger ledger) async {
   final container = overviewContainer(ledger, clock: () => paceToday);
   container.listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
-  return container.read(overviewViewModelProvider).requireValue;
+  return OverviewSnapshot(container);
 }
 
-Future<OverviewViewState> _settledWithForecastRead(
+Future<OverviewSnapshot> _settledWithForecastRead(
   ForecastReadTransform transform,
 ) {
   final ledger = _paceLedger();
@@ -54,7 +54,7 @@ Future<OverviewViewState> _settledWithForecastRead(
   return settleAnalysis(
     container,
     ledger,
-  ).then((_) => container.read(overviewViewModelProvider).requireValue);
+  ).then((_) => OverviewSnapshot(container));
 }
 
 void main() {
@@ -106,7 +106,7 @@ void main() {
       container.listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
-      final viewState = container.read(overviewViewModelProvider).requireValue;
+      final viewState = OverviewSnapshot(container);
 
       expect(viewState.budgetWatch, isSectionLoading);
       expect(viewState.budgetWatch.valueOrNull?.headline, isNull);
@@ -125,9 +125,7 @@ void main() {
         container.listen(overviewViewModelProvider, (_, _) {});
         await pumpEventQueue();
 
-        final viewState = container
-            .read(overviewViewModelProvider)
-            .requireValue;
+        final viewState = OverviewSnapshot(container);
 
         expect(viewState.budgetWatch, isSectionFailed);
         expect(viewState.budgetWatch.valueOrNull?.headline, isNull);

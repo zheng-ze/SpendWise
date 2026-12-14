@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
@@ -16,6 +17,8 @@ import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_pace_mapping.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
+import 'package:spendwise/ui/overview/overview_section_providers.dart';
+import 'package:spendwise/ui/overview/overview_steps.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
@@ -43,8 +46,8 @@ Future<ProviderContainer> _chosenContainer(
   return container;
 }
 
-OverviewViewState _viewState(ProviderContainer container) =>
-    container.read(overviewViewModelProvider).requireValue;
+OverviewSnapshot _viewState(ProviderContainer container) =>
+    OverviewSnapshot(container);
 
 StepRecorder<OverviewStep> _recordSteps(ProviderContainer container) =>
     StepRecorder(container.read(overviewViewModelProvider.notifier));
@@ -54,10 +57,11 @@ DisplayPreferencesNotifier _preferences(ProviderContainer container) =>
 
 Future<int> _rebuildsAfter(
   ProviderContainer container,
+  ProviderListenable<Object?> section,
   DisplayPreferences Function(DisplayPreferences current) change,
 ) async {
   var rebuilds = 0;
-  container.listen(overviewViewModelProvider, (_, _) => rebuilds++);
+  container.listen(section, (_, _) => rebuilds++);
   final current = container.read(displayPreferencesProvider);
   await _preferences(container).replace(change(current));
   await container.pump();
@@ -105,7 +109,7 @@ OverviewSavingsPocket? _savingsPocket(ProviderContainer container) =>
     _viewState(container).savingsPocket;
 
 OverviewSafeToSpend? _safeToSpendCard(ProviderContainer container) =>
-    _viewState(container).safeToSpend;
+    _viewState(container).safeToSpend.valueOrNull;
 
 OverviewSafeToSpendFigures _expectedFigures(LedgerView state) =>
     overviewSafeToSpend(safeToSpend(ledger: state, today: fixtureToday));
@@ -197,6 +201,7 @@ void main() {
 
       final rebuilds = await _rebuildsAfter(
         container,
+        overviewAccountBalancesProvider,
         (current) =>
             current.copyWith(overviewWidgets: [OverviewWidgetKind.today]),
       );
@@ -211,6 +216,7 @@ void main() {
 
       final rebuilds = await _rebuildsAfter(
         container,
+        overviewAccountBalancesProvider,
         (current) => current.copyWith(
           accountBalanceIDs: ChosenSourceIDs({savingsID}),
           overviewWidgets: [OverviewWidgetKind.today],
@@ -227,6 +233,7 @@ void main() {
 
       final rebuilds = await _rebuildsAfter(
         container,
+        overviewAccountBalancesProvider,
         (current) => current.copyWith(
           accountBalanceIDs: ChosenSourceIDs({savingsID, checkingID}),
         ),
@@ -347,6 +354,7 @@ void main() {
 
       final rebuilds = await _rebuildsAfter(
         container,
+        overviewSafeToSpendProvider,
         (current) =>
             current.copyWith(overviewWidgets: [OverviewWidgetKind.today]),
       );
@@ -571,11 +579,11 @@ void main() {
     );
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
-    final failed = container.read(overviewViewModelProvider).requireValue;
+    final failed = OverviewSnapshot(container);
     expect(failed.today, isSectionFailed);
     expect(failed.thisMonth, isSectionFailed);
     expect(failed.budgetWatch, isSectionFailed);
-    expect(failed.recent, isNotEmpty);
+    expect(failed.recent, isSectionReady);
     expect(failed.insights, isSectionFailed);
     expect(failed.insightsSettledEmpty, isFalse);
     expect(failed.weekSoFar, isSectionFailed);
@@ -584,7 +592,7 @@ void main() {
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
-    final viewState = container.read(overviewViewModelProvider).requireValue;
+    final viewState = OverviewSnapshot(container);
     expect(viewState.today, isNot(isSectionFailed));
     expect(viewState.thisMonth, isNot(isSectionFailed));
     expect(viewState.budgetWatch, isNot(isSectionFailed));
@@ -608,14 +616,14 @@ void main() {
     );
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
-    final failed = container.read(overviewViewModelProvider).requireValue;
+    final failed = OverviewSnapshot(container);
     expect(failed.topCategories, isSectionFailed);
 
     failing = false;
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
-    final viewState = container.read(overviewViewModelProvider).requireValue;
+    final viewState = OverviewSnapshot(container);
     expect(viewState.topCategories, isNot(isSectionFailed));
     expect(viewState.topCategories, isSectionReady);
   });
@@ -630,14 +638,14 @@ void main() {
     );
     container.listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
-    final failed = container.read(overviewViewModelProvider).requireValue;
+    final failed = OverviewSnapshot(container);
     expect(failed.spendingOverTime, isSectionFailed);
 
     failing = false;
     container.read(overviewViewModelProvider.notifier).retryReads();
     await settleAnalysis(container, ledger);
 
-    final viewState = container.read(overviewViewModelProvider).requireValue;
+    final viewState = OverviewSnapshot(container);
     expect(viewState.spendingOverTime, isNot(isSectionFailed));
     expect(viewState.spendingOverTime, isSectionReady);
   });
@@ -653,7 +661,7 @@ void main() {
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 
-    final viewState = container.read(overviewViewModelProvider).requireValue;
+    final viewState = OverviewSnapshot(container);
     expect(
       viewState.spendingOverTime.valueOrNull!.rangeTitle,
       'Dec 2025 - Nov 2026',
@@ -672,11 +680,7 @@ void main() {
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 
-    final month = container
-        .read(overviewViewModelProvider)
-        .requireValue
-        .thisMonth
-        .valueOrNull!;
+    final month = OverviewSnapshot(container).thisMonth.valueOrNull!;
     expect(month.caption, 'November');
     expect(month.figures!.spent, '-1,200.00');
     expect(month.figures!.income, '0.00');
@@ -701,7 +705,7 @@ void main() {
       ledger.commands.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
       await settleAnalysis(container, ledger);
 
-      expect(_viewState(container).recent!.first.title, 'Newest');
+      expect(_viewState(container).recent.valueOrNull!.first.title, 'Newest');
       expect(steps.steps, isEmpty);
     });
 
@@ -738,7 +742,7 @@ void main() {
       final container = await _keptContainer(Ledger(state: emptyState()));
 
       expect(
-        _viewState(container).subscriptions,
+        _viewState(container).subscriptions.valueOrNull,
         isA<OverviewSubscriptionsEmpty>(),
       );
     });
@@ -747,7 +751,7 @@ void main() {
       final ledger = Ledger(state: defaultState());
       final container = await _keptContainer(ledger);
 
-      final value = _viewState(container).subscriptions;
+      final value = _viewState(container).subscriptions.valueOrNull;
       final expected = overviewSubscriptions(
         subscriptions(ledger: ledger.state, today: fixtureToday),
         ledger.state,
@@ -903,10 +907,7 @@ void main() {
     test('recent rows carry their entry id', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
 
-      final recent = container
-          .read(overviewViewModelProvider)
-          .requireValue
-          .recent!;
+      final recent = OverviewSnapshot(container).recent.valueOrNull!;
 
       expect(
         recent.singleWhere((row) => row.title == 'Shop run').entryId,

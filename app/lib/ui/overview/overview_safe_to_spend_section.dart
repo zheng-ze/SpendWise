@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -17,20 +18,26 @@ const _noteTopGap = 4.0;
 class OverviewSafeToSpendTray extends StatelessWidget {
   const OverviewSafeToSpendTray({
     super.key,
-    required this.state,
+    required this.safeToSpend,
     required this.onViewComingUp,
+    required this.onRetry,
   });
 
-  final OverviewSafeToSpend? state;
+  final SectionState<OverviewSafeToSpend> safeToSpend;
   final VoidCallback onViewComingUp;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final Widget content = switch (state) {
-      null => const LoadingSkeleton(),
-      OverviewSafeToSpendNoAccount() =>
+    final Widget content = switch (safeToSpend) {
+      SectionFailed() => OverviewLoadError(
+        message: overviewSafeToSpendErrorTitle,
+        onRetry: onRetry,
+      ),
+      SectionLoading() => const LoadingSkeleton(),
+      SectionReady(value: OverviewSafeToSpendNoAccount()) =>
         const OverviewSafeToSpendNoAccountContent(),
-      final OverviewSafeToSpendFigures figures =>
+      SectionReady(value: final OverviewSafeToSpendFigures figures) =>
         OverviewSafeToSpendFiguresContent(
           figures: figures,
           onViewComingUp: onViewComingUp,

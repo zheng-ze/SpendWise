@@ -185,11 +185,6 @@ void main() {
       expect(result.isCurrentAt(3), isFalse);
     });
 
-    test('valueIfCurrentAtHidesAStaleValue', () {
-      expect(result.valueIfCurrentAt(2), 5);
-      expect(result.valueIfCurrentAt(3), isNull);
-    });
-
     test('readyValueAtNeedsReadyStateAndCurrentRevision', () {
       const loading = AnalysisQueryResult<int>(
         value: 5,

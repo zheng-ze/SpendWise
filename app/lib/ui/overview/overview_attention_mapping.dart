@@ -1,14 +1,14 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
-import 'package:spendwise/ui/overview/overview_view_model.dart';
+import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 // MARK: - Constants
-const _captionSeparator = ' / ';
 
 // MARK: - Types
-class OverviewAttention {
+class OverviewAttention extends Equatable {
   OverviewAttention({
     required this.countLabel,
     required List<OverviewEntryRow> rows,
@@ -16,6 +16,9 @@ class OverviewAttention {
 
   final String countLabel;
   final List<OverviewEntryRow> rows;
+
+  @override
+  List<Object?> get props => [countLabel, rows];
 }
 
 // MARK: - Mapping
@@ -52,7 +55,7 @@ OverviewEntryRow? _entryWithoutCategoryRow(
   final caption = [
     formatDayMonthShort(item.date),
     _fixLabel(item.fix),
-  ].join(_captionSeparator);
+  ].join(overviewCaptionSeparator);
   return OverviewEntryRow(
     entryId: item.entryID,
     title: item.name.isEmpty ? row.title : item.name,

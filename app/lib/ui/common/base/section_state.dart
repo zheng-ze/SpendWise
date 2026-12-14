@@ -1,17 +1,19 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 
 // MARK: - SectionState
 
-@immutable
-sealed class SectionState<T> {
+sealed class SectionState<T> extends Equatable {
   const SectionState();
 
   T? get valueOrNull => switch (this) {
     SectionReady(:final value) => value,
     _ => null,
   };
+
+  @override
+  List<Object?> get props => const [];
 }
 
 final class SectionLoading<T> extends SectionState<T> {
@@ -24,27 +26,49 @@ final class SectionReady<T> extends SectionState<T> {
   final T value;
 
   @override
-  bool operator ==(Object other) =>
-      other is SectionReady<T> && other.value == value;
-
-  @override
-  int get hashCode => Object.hash(SectionReady, value);
+  List<Object?> get props => [value];
 }
 
 final class SectionFailed<T> extends SectionState<T> {
   const SectionFailed();
 }
 
-// MARK: - Construction
+// MARK: - Readiness
 
-/// A failed read wins over any value, so a section never renders stale data
-/// beside its error.
+enum SectionReadiness { failed, loading, ready }
+
+/// The one definition of read readiness. A failed read wins over any value, so
+/// a section never renders stale data beside its error. Otherwise the section
+/// is ready only when every read is ready and current at the ledger revision.
+/// Each section is judged on its own, so sections may briefly show different
+/// revisions.
+SectionReadiness readinessOf(
+  Iterable<AnalysisQueryResult<Object?>> reads,
+  int revision,
+) {
+  final failed = reads.any((read) => read.state == AnalysisQueryState.failed);
+  if (failed) return SectionReadiness.failed;
+  final ready = reads.every((read) => read.isReadyAt(revision));
+  return ready ? SectionReadiness.ready : SectionReadiness.loading;
+}
+
+// MARK: - Combinators
+
+/// The failed or loading state for [reads], or null when every read is ready
+/// and the caller can build its ready value. Sections that combine several
+/// reads use it directly; one read goes through [sectionStateOf].
+SectionState<R>? unreadySectionOf<R>(
+  Iterable<AnalysisQueryResult<Object?>> reads,
+  int revision,
+) => switch (readinessOf(reads, revision)) {
+  SectionReadiness.failed => SectionFailed<R>(),
+  SectionReadiness.loading => SectionLoading<R>(),
+  SectionReadiness.ready => null,
+};
+
 SectionState<T> sectionStateOf<V, T>(
   AnalysisQueryResult<V> read,
   int revision,
   T Function(V value) map,
-) {
-  if (read.state == AnalysisQueryState.failed) return const SectionFailed();
-  final value = read.valueIfCurrentAt(revision);
-  return value == null ? const SectionLoading() : SectionReady(map(value));
-}
+) =>
+    unreadySectionOf<T>([read], revision) ?? SectionReady(map(read.value as V));

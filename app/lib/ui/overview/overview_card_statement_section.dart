@@ -7,8 +7,6 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _captionSeparator = ' / ';
-
 // MARK: - Tray
 
 class CardStatementTray extends StatelessWidget {
@@ -104,7 +102,7 @@ class CardStatementRow extends StatelessWidget {
       ],
     );
     final caption = OverviewEmptyCopy(
-      '${row.cutDate}$_captionSeparator'
+      '${row.cutDate}$overviewCaptionSeparator'
       '$overviewCardStatementCyclePrefix${row.cycleAmount}',
     );
     return Column(

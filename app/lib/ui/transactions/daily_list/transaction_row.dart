@@ -40,6 +40,9 @@ class TransactionRow {
   final Decimal amount;
 
   final AmountKind amountKind;
+
+  /// The note when present, otherwise the title.
+  String get displayTitle => note.isEmpty ? title : note;
 }
 
 // MARK: - Helpers
