@@ -6,6 +6,8 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 
+import '../../../support/step_recorder.dart';
+
 void main() {
   final food = TransactionCategory(
     id: 'a0000000-0000-0000-0000-000000000001',
@@ -53,12 +55,12 @@ void main() {
   test('requestNewCategory emits a bare CategoryFormRequested', () {
     final container = buildContainer(buildLedger([]));
     final viewModel = container.read(categoryListViewModelProvider.notifier);
+    final recorder = StepRecorder<CategoryListStep>(viewModel);
+    addTearDown(recorder.close);
 
     viewModel.requestNewCategory();
 
-    final step = container.read(categoryListViewModelProvider).value?.step;
-    expect(step, isA<CategoryFormRequested>());
-    final requested = step as CategoryFormRequested;
+    final requested = recorder.single as CategoryFormRequested;
     expect(requested.category, isNull);
     expect(requested.presetParentID, isNull);
   });
@@ -66,12 +68,12 @@ void main() {
   test('requestEditCategory emits CategoryFormRequested for that category', () {
     final container = buildContainer(buildLedger([food]));
     final viewModel = container.read(categoryListViewModelProvider.notifier);
+    final recorder = StepRecorder<CategoryListStep>(viewModel);
+    addTearDown(recorder.close);
 
     viewModel.requestEditCategory(food);
 
-    final step = container.read(categoryListViewModelProvider).value?.step;
-    expect(step, isA<CategoryFormRequested>());
-    final requested = step as CategoryFormRequested;
+    final requested = recorder.single as CategoryFormRequested;
     expect(requested.category, food);
     expect(requested.presetParentID, isNull);
   });
@@ -81,12 +83,12 @@ void main() {
     () {
       final container = buildContainer(buildLedger([food]));
       final viewModel = container.read(categoryListViewModelProvider.notifier);
+      final recorder = StepRecorder<CategoryListStep>(viewModel);
+      addTearDown(recorder.close);
 
       viewModel.requestNewSubcategory(food);
 
-      final step = container.read(categoryListViewModelProvider).value?.step;
-      expect(step, isA<CategoryFormRequested>());
-      final requested = step as CategoryFormRequested;
+      final requested = recorder.single as CategoryFormRequested;
       expect(requested.category, isNull);
       expect(requested.presetParentID, food.id);
     },
@@ -96,6 +98,8 @@ void main() {
     final ledger = buildLedger([food]);
     final container = buildContainer(ledger);
     final viewModel = container.read(categoryListViewModelProvider.notifier);
+    final recorder = StepRecorder<CategoryListStep>(viewModel);
+    addTearDown(recorder.close);
 
     await viewModel.deleteCategory(food.id);
 
@@ -103,21 +107,7 @@ void main() {
       ledger.state.categories[food.id]!.lifecycle,
       LifecycleState.archived,
     );
-    expect(container.read(categoryListViewModelProvider).value?.step, isNull);
-  });
-
-  test('clearStep resets the step to null', () {
-    final container = buildContainer(buildLedger([]));
-    final viewModel = container.read(categoryListViewModelProvider.notifier);
-
-    viewModel.requestNewCategory();
-    expect(
-      container.read(categoryListViewModelProvider).value?.step,
-      isNotNull,
-    );
-
-    viewModel.clearStep();
-    expect(container.read(categoryListViewModelProvider).value?.step, isNull);
+    expect(recorder.steps, isEmpty);
   });
 
   test('groups categories into income and expense lists', () {
@@ -156,17 +146,29 @@ void main() {
     expect(ledger.isListened, isFalse);
   });
 
-  test('a ledger change keeps the pending step', () {
+  test('a ledger change refreshes the lists and emits no step', () {
     final ledger = buildLedger([food]);
     final container = buildContainer(ledger);
     final viewModel = container.read(categoryListViewModelProvider.notifier);
-    viewModel.requestNewCategory();
+    final recorder = StepRecorder<CategoryListStep>(viewModel);
+    addTearDown(recorder.close);
 
     ledger.commands.deleteCategory(food.id);
 
     final state = container.read(categoryListViewModelProvider).value;
     expect(state?.expense, isEmpty);
-    expect(state?.step, isA<CategoryFormRequested>());
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('emitting with no listener is ignored and a later one gets nothing', () {
+    final container = buildContainer(buildLedger([]));
+    final viewModel = container.read(categoryListViewModelProvider.notifier);
+
+    expect(viewModel.requestNewCategory, returnsNormally);
+
+    final recorder = StepRecorder<CategoryListStep>(viewModel);
+    addTearDown(recorder.close);
+    expect(recorder.steps, isEmpty);
   });
 }
 

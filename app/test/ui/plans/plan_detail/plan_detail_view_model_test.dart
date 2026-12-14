@@ -8,6 +8,8 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 
+import '../../../support/step_recorder.dart';
+
 void main() {
   final today = DateTime.utc(2026, 3, 15);
   final anchor = DateTime.utc(2026, 1, 10);
@@ -207,41 +209,62 @@ void main() {
     test('requestEdit emits PlanEditRequested while the plan exists', () {
       final plan = buildPlan();
       final (:container, :notifier) = mount(buildLedger(plan), plan.id);
+      final recorder = StepRecorder<PlanDetailStep>(notifier);
+      addTearDown(recorder.close);
 
       notifier.requestEdit();
 
-      expect(stateOf(container, plan.id).step, isA<PlanEditRequested>());
+      expect(recorder.single, isA<PlanEditRequested>());
     });
 
     test('requestDelete emits PlanDeleteRequested while the plan exists', () {
       final plan = buildPlan();
       final (:container, :notifier) = mount(buildLedger(plan), plan.id);
+      final recorder = StepRecorder<PlanDetailStep>(notifier);
+      addTearDown(recorder.close);
 
       notifier.requestDelete();
 
-      expect(stateOf(container, plan.id).step, isA<PlanDeleteRequested>());
+      expect(recorder.single, isA<PlanDeleteRequested>());
     });
 
     test(
       'requesting edit or delete emits nothing when the plan is missing',
       () {
         final (:container, :notifier) = mount(buildLedger(null), missingID);
+        final recorder = StepRecorder<PlanDetailStep>(notifier);
+        addTearDown(recorder.close);
 
         notifier.requestEdit();
         notifier.requestDelete();
 
-        expect(stateOf(container, missingID).step, isNull);
+        expect(recorder.steps, isEmpty);
       },
     );
 
-    test('clearStep removes the emitted step', () {
+    test('a ledger change emits no step', () {
+      final plan = buildPlan();
+      final ledger = buildLedger(plan);
+      final (:container, :notifier) = mount(ledger, plan.id);
+      final recorder = StepRecorder<PlanDetailStep>(notifier);
+      addTearDown(recorder.close);
+
+      ledger.commands.addAccount(
+        Account(name: 'Extra', type: AccountType.cash),
+      );
+
+      expect(recorder.steps, isEmpty);
+    });
+
+    test('a step emitted with no listener is dropped without error', () {
       final plan = buildPlan();
       final (:container, :notifier) = mount(buildLedger(plan), plan.id);
+
       notifier.requestDelete();
+      final late = StepRecorder<PlanDetailStep>(notifier);
+      addTearDown(late.close);
 
-      notifier.clearStep();
-
-      expect(stateOf(container, plan.id).step, isNull);
+      expect(late.steps, isEmpty);
     });
 
     test('deletePlan removes only the plan and keeps its entries', () {

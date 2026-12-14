@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
@@ -19,12 +18,12 @@ void dismissSheetRoute(ModalRoute<Object?>? route) {
 // MARK: - SheetSession
 class SheetSession {
   AppSheetRoute<void>? route;
-  ProviderSubscription<Object?>? subscription;
+  void Function()? closeSteps;
   bool retired = false;
 
   void end() {
-    subscription?.close();
-    subscription = null;
+    closeSteps?.call();
+    closeSteps = null;
   }
 
   // The removal waits for the frame end so it never runs inside a provider notification or tree finalization.

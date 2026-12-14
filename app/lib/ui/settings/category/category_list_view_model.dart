@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 
 // MARK: - Steps
 sealed class CategoryListStep {}
@@ -15,34 +15,11 @@ class CategoryFormRequested extends CategoryListStep {
 }
 
 // MARK: - CategoryListViewState
-class CategoryListViewState
-    implements HasStep<CategoryListViewState, CategoryListStep> {
-  const CategoryListViewState({
-    required this.income,
-    required this.expense,
-    this.step,
-  });
+class CategoryListViewState {
+  const CategoryListViewState({required this.income, required this.expense});
 
   final List<TransactionCategory> income;
   final List<TransactionCategory> expense;
-  @override
-  final CategoryListStep? step;
-
-  CategoryListViewState copyWith({
-    List<TransactionCategory>? income,
-    List<TransactionCategory>? expense,
-    CategoryListStep? Function()? step,
-  }) {
-    return CategoryListViewState(
-      income: income ?? this.income,
-      expense: expense ?? this.expense,
-      step: step == null ? this.step : step(),
-    );
-  }
-
-  @override
-  CategoryListViewState withStep(CategoryListStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - CategoryListViewModel
@@ -51,14 +28,13 @@ abstract class CategoryListViewModel {
   void requestEditCategory(TransactionCategory category);
   void requestNewSubcategory(TransactionCategory parent);
   Future<void> deleteCategory(String id);
-  void clearStep();
 }
 
 // MARK: - CategoryListNotifier
 class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
     with
         LedgerBackedNotifier<CategoryListViewState>,
-        StepEmitting<CategoryListViewState, CategoryListStep>
+        StepEmitter<CategoryListStep>
     implements CategoryListViewModel {
   @override
   CategoryListViewState build() {
@@ -74,7 +50,6 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
     return CategoryListViewState(
       income: ledger.categories(CategoryKind.income),
       expense: ledger.categories(CategoryKind.expense),
-      step: state.value?.step,
     );
   }
 

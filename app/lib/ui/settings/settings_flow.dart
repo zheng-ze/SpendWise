@@ -6,10 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/settings/category/category_list_screen.dart';
-import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_screen.dart';
 import 'package:spendwise/ui/settings/import_errors_sheet.dart';
+import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_screen.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 
@@ -31,31 +32,11 @@ class SettingsFlow extends FlowBase<SettingsStep> {
 // MARK: - SettingsFlowState
 class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
   @override
-  void Function() subscribeToStep(void Function(SettingsStep? step) handle) =>
-      ref
-          .listenManual(
-            settingsRootViewModelProvider,
-            (previous, SettingsRootViewState next) => handle(next.step),
-          )
-          .close;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _handleHeldStep());
-  }
-
-  void _handleHeldStep() {
-    final context = navigatorContext;
-    if (!mounted || context == null) return;
-    final step = ref.read(settingsRootViewModelProvider).step;
-    if (step == null) return;
-    handleStep(context, step);
-  }
+  void Function() subscribeToStep(void Function(SettingsStep step) handle) =>
+      listenToSteps(ref, settingsRootViewModelProvider.notifier, handle);
 
   @override
   void handleStep(BuildContext context, SettingsStep step) {
-    ref.read(settingsRootViewModelProvider.notifier).clearStep();
     switch (step) {
       case CategoriesRequested():
         _pushScreen(context, const CategoryListScreen());
@@ -80,7 +61,7 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
     Uint8List? bytes;
     try {
       bytes = await picker.pick();
-    } catch (e) {
+    } on Object catch (e) {
       // A plugin failure such as PlatformException is reported to the view
       // model as a picker error.
       notifier.applyPickedFile(pickerError: e);

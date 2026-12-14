@@ -262,17 +262,15 @@ clears selection, which then reaches the same hook.
 
 ## Step ownership
 
-The list Step belongs to the list provider. `BudgetsFlow.handleStep` handles and clears form steps.
+The list Step belongs to the list provider. The budget form and the limit editor each emit their own sealed Step (`BudgetFormStep`, `BudgetLimitEditorStep`), which `BudgetsFlow` listens to while their sheet is open.
 Opening a detail is no longer a Step: a tap selects the budget, and reconciliation presents it. Detail
 Steps are handled by the Flow only for the shown budget.
 
 `BudgetEditRequested` replaces the former `BudgetLimitEditRequested`. It carries no payload, so a
-pending Step never holds a stale limit. `BudgetDetailNotifier.requestEdit` emits it only when the
+Step never holds a stale limit. `BudgetDetailNotifier.requestEdit` emits it only when the
 budget exists. When the Flow handles it, `_handleDetailStep` checks, in order, that the Step is a
-`BudgetEditRequested`, the budget is the shown one and a navigator context exists. It then clears
-the Step, drops it when an `_EditSession` is already open, and returns when the live limit or the
-ledger is missing. The limit editor reads the limit current when it opens. The list-level `handleStep` ignores `BudgetEditRequested`,
-`PickCategoryRequested`, `BudgetFormSaved` and `BudgetLimitSaved`; only `BudgetFormRequested` opens
+`BudgetEditRequested`, the budget is the shown one and a navigator context exists. It then drops it when an `_EditSession` is already open, and returns when the live limit or the
+ledger is missing. The limit editor reads the limit current when it opens. The list-level `handleStep` ignores `BudgetEditRequested`; only `BudgetFormRequested` opens
 the Add form. `BudgetsListViewModel.deleteBudget` and the former `applyLimit` hook no longer exist;
 the limit editor and the detail view model write to the ledger directly. Form Steps and
 category-picker continuations belong to the open `_FormSession`.
@@ -312,7 +310,7 @@ is true (any presentation except desktop) it renders a read-only display and the
 autofocus and no pad. The limit editor uses the same input.
 
 `_FormSession` (in `budgets_flow.dart`) holds the `BudgetDraftKey` and a `SheetSession`, which carries
-the form's exact `AppSheetRoute`, the Step subscription and the retired flag. `_openBudgetForm` returns
+the form's exact `AppSheetRoute`, the Step listener, the provider subscription and the retired flag. `_openBudgetForm` returns
 immediately when a session exists, so Add is single-flight. The session ends at `route.completed` through `_endFormSession`, which calls `SheetSession.end` to close
 the subscription and clear the field, so the Flow does not accept a second Add during the exit animation. `BudgetFormSaved` calls `SheetSession.dismiss` on the
 exact form route: `pop` when the route is current, `removeRoute` when the picker covers it, so the picker
@@ -343,8 +341,8 @@ further await, so there is no gap in which the shell uncovers the pane.
   sheet is an `AppSheetVariant.form` titled "Change limit" with a "Save" button and the shared
   `BudgetAmountInput`. `BudgetLimitEditorNotifier` formats the initial limit as plain text,
   `canSave` requires a positive amount, and `save` calls `ledger.updateBudgetLimit` and emits
-  `BudgetLimitSaved`; a `LedgerError` stays in the state as an alert. On `BudgetLimitSaved` the Flow
-  dismisses the session's exact route and clears the Step. The session ends when that route
+  `BudgetLimitEditorSaved`; a `LedgerError` stays in the state as an alert. On `BudgetLimitEditorSaved` the Flow
+  dismisses the session's exact route. The session ends when that route
   completes.
 - **Delete.** Ownership of deletion is `BudgetDetailViewModel.deleteBudget`, which does nothing
   when the notifier is unmounted or the budget is missing and otherwise calls

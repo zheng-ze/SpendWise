@@ -75,7 +75,6 @@ class CountingForm extends EntryFormNotifier {
   CountingForm(this.faults) : super(null);
 
   final EntryFaults faults;
-  int clears = 0;
 
   @override
   Future<EntryFormViewState> build() async {
@@ -84,12 +83,6 @@ class CountingForm extends EntryFormNotifier {
     if (gate != null) await gate.future;
     if (faults.failInit) throw StateError('deliberate init failure');
     return built;
-  }
-
-  @override
-  void clearStep() {
-    clears++;
-    super.clearStep();
   }
 
   @override

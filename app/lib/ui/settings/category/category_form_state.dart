@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
 
 // MARK: - Default Color
 
@@ -59,8 +58,7 @@ class CategoryFormSaved extends CategoryFormStep {}
 
 // MARK: - State
 
-class CategoryFormViewState
-    implements HasStep<CategoryFormViewState, CategoryFormStep> {
+class CategoryFormViewState {
   const CategoryFormViewState({
     required this.editedCategoryID,
     required this.hasPresetParent,
@@ -73,7 +71,6 @@ class CategoryFormViewState
     required this.parentID,
     required this.allCategories,
     this.error,
-    this.step,
   });
 
   final String? editedCategoryID;
@@ -90,8 +87,6 @@ class CategoryFormViewState
   final List<TransactionCategory> allCategories;
 
   final LedgerError? error;
-  @override
-  final CategoryFormStep? step;
 
   // MARK: - Derived
 
@@ -195,7 +190,6 @@ class CategoryFormViewState
     String? Function()? parentID,
     List<TransactionCategory>? allCategories,
     LedgerError? Function()? error,
-    CategoryFormStep? Function()? step,
   }) {
     return CategoryFormViewState(
       editedCategoryID: editedCategoryID,
@@ -209,11 +203,6 @@ class CategoryFormViewState
       parentID: parentID == null ? this.parentID : parentID(),
       allCategories: allCategories ?? this.allCategories,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  CategoryFormViewState withStep(CategoryFormStep? Function() step) =>
-      copyWith(step: step);
 }

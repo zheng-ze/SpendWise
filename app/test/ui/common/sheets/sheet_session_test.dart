@@ -9,8 +9,6 @@ import '../../../support/ui_test_timeout.dart';
 
 const _completionTimeout = Duration(seconds: 5);
 
-final _probeProvider = Provider<int>((ref) => 0);
-
 class _Harness {
   final navigator = GlobalKey<NavigatorState>();
   final session = SheetSession();
@@ -45,12 +43,6 @@ Future<_Harness> _pump(WidgetTester tester) async {
   await tester.pumpWidget(ProviderScope(child: app));
   await tester.pumpAndSettle();
   return harness;
-}
-
-ProviderSubscription<int> _listen() {
-  final container = ProviderContainer();
-  addTearDown(container.dispose);
-  return container.listen(_probeProvider, (_, _) {});
 }
 
 void main() {
@@ -129,19 +121,20 @@ void main() {
     expect(next.isActive, isTrue);
   }, timeout: uiTestTimeout);
 
-  test('retire and end close the subscription', () {
-    final retiring = SheetSession()..subscription = _listen();
-    final ending = SheetSession()..subscription = _listen();
-    final retiringSubscription = retiring.subscription!;
-    final endingSubscription = ending.subscription!;
+  test('retire and end close the step listener once', () {
+    var retiringClosed = 0;
+    var endingClosed = 0;
+    final retiring = SheetSession()..closeSteps = () => retiringClosed++;
+    final ending = SheetSession()..closeSteps = () => endingClosed++;
 
     retiring.retire();
     ending.end();
+    ending.end();
 
-    expect(retiringSubscription.closed, isTrue);
-    expect(endingSubscription.closed, isTrue);
-    expect(retiring.subscription, isNull);
-    expect(ending.subscription, isNull);
+    expect(retiringClosed, 1);
+    expect(endingClosed, 1);
+    expect(retiring.closeSteps, isNull);
+    expect(ending.closeSteps, isNull);
     expect(ending.retired, isFalse);
   });
 }

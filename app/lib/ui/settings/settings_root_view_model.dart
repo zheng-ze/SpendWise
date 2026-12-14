@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
 
 // MARK: - Steps
@@ -25,34 +25,24 @@ class ImportErrorsRequested extends SettingsStep {}
 enum ImportStatus { idle, picking, confirming, running }
 
 // MARK: - SettingsRootViewState
-class SettingsRootViewState
-    implements HasStep<SettingsRootViewState, SettingsStep> {
+class SettingsRootViewState {
   const SettingsRootViewState({
-    this.step,
     this.importStatus = ImportStatus.idle,
     this.importErrors = const [],
   });
 
-  @override
-  final SettingsStep? step;
   final ImportStatus importStatus;
   final List<String> importErrors;
 
   SettingsRootViewState copyWith({
-    SettingsStep? Function()? step,
     ImportStatus? importStatus,
     List<String>? importErrors,
   }) {
     return SettingsRootViewState(
-      step: step == null ? this.step : step(),
       importStatus: importStatus ?? this.importStatus,
       importErrors: importErrors ?? this.importErrors,
     );
   }
-
-  @override
-  SettingsRootViewState withStep(SettingsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - SettingsRootViewModel
@@ -63,12 +53,11 @@ abstract class SettingsRootViewModel {
   void applyPickedFile({Uint8List? bytes, Object? pickerError});
   Future<void> applyImportConfirmed(bool confirmed);
   void dismissImportErrors();
-  void clearStep();
 }
 
 // MARK: - SettingsRootNotifier
 class SettingsRootNotifier extends Notifier<SettingsRootViewState>
-    with StepEmitting<SettingsRootViewState, SettingsStep>
+    with StepEmitter<SettingsStep>
     implements SettingsRootViewModel {
   Uint8List? _pickedBytes;
   KeepAliveLink? _errorsKeepAlive;
@@ -76,7 +65,6 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
   @override
   SettingsRootViewState build() => const SettingsRootViewState();
 
-  @override
   void updateState(
     SettingsRootViewState Function(SettingsRootViewState current) apply,
   ) => state = apply(state);
@@ -147,7 +135,7 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
     if (importer == null) return const ImportFailedUnexpectedly();
     try {
       return await importer.run(bytes);
-    } catch (_) {
+    } on Object catch (_) {
       // A throwing importer must not leave the status stuck on running.
       return const ImportFailedUnexpectedly();
     }

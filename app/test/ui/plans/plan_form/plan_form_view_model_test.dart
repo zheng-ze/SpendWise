@@ -6,6 +6,8 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
 
+import '../../../support/step_recorder.dart';
+
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
 
@@ -48,6 +50,12 @@ void main() {
     container.listen(provider, (_, _) {});
     await container.read(provider.future);
     return container.read(provider.notifier);
+  }
+
+  StepRecorder<PlanFormStep> recordSteps(PlanFormNotifier notifier) {
+    final recorder = StepRecorder<PlanFormStep>(notifier);
+    addTearDown(recorder.close);
+    return recorder;
   }
 
   PlanFormViewState readForm(ProviderContainer container, String planID) =>
@@ -203,34 +211,27 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
+    final recorder = recordSteps(viewModel);
+
     viewModel.requestPickRecurrence();
 
-    expect(
-      container.read(planFormViewModelProvider(plan.id)).value?.step,
-      isA<PickRecurrenceRequested>(),
-    );
+    expect(recorder.single, isA<PickRecurrenceRequested>());
   });
 
-  test(
-    'applyPickedRecurrence replaces the frequency and clears the step',
-    () async {
-      final plan = buildPlan(amount: dec('-10'));
-      final container = buildContainer(buildLedger(plan));
-      await container.read(planFormViewModelProvider(plan.id).future);
-      final viewModel = container.read(
-        planFormViewModelProvider(plan.id).notifier,
-      );
+  test('applyPickedRecurrence replaces the frequency', () async {
+    final plan = buildPlan(amount: dec('-10'));
+    final container = buildContainer(buildLedger(plan));
+    await container.read(planFormViewModelProvider(plan.id).future);
+    final viewModel = container.read(
+      planFormViewModelProvider(plan.id).notifier,
+    );
 
-      viewModel.requestPickRecurrence();
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
+    viewModel.requestPickRecurrence();
+    viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
 
-      final formState = container
-          .read(planFormViewModelProvider(plan.id))
-          .value;
-      expect(formState?.frequency, RecurrenceFrequency.yearly);
-      expect(formState?.step, isNull);
-    },
-  );
+    final formState = container.read(planFormViewModelProvider(plan.id)).value;
+    expect(formState?.frequency, RecurrenceFrequency.yearly);
+  });
 
   test('applyPickedRecurrence with null keeps the current frequency', () async {
     final plan = buildPlan(amount: dec('-10'));
@@ -255,34 +256,27 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
+    final recorder = recordSteps(viewModel);
+
     viewModel.requestPickAnchor();
 
-    expect(
-      container.read(planFormViewModelProvider(plan.id)).value?.step,
-      isA<PickAnchorRequested>(),
-    );
+    expect(recorder.single, isA<PickAnchorRequested>());
   });
 
-  test(
-    'applyPickedAnchor normalizes to UTC midnight and clears the step',
-    () async {
-      final plan = buildPlan(amount: dec('-10'));
-      final container = buildContainer(buildLedger(plan));
-      await container.read(planFormViewModelProvider(plan.id).future);
-      final viewModel = container.read(
-        planFormViewModelProvider(plan.id).notifier,
-      );
+  test('applyPickedAnchor normalizes to UTC midnight', () async {
+    final plan = buildPlan(amount: dec('-10'));
+    final container = buildContainer(buildLedger(plan));
+    await container.read(planFormViewModelProvider(plan.id).future);
+    final viewModel = container.read(
+      planFormViewModelProvider(plan.id).notifier,
+    );
 
-      viewModel.requestPickAnchor();
-      viewModel.applyPickedAnchor(DateTime(2026, 3, 15, 13, 45));
+    viewModel.requestPickAnchor();
+    viewModel.applyPickedAnchor(DateTime(2026, 3, 15, 13, 45));
 
-      final formState = container
-          .read(planFormViewModelProvider(plan.id))
-          .value;
-      expect(formState?.anchor, DateTime.utc(2026, 3, 15));
-      expect(formState?.step, isNull);
-    },
-  );
+    final formState = container.read(planFormViewModelProvider(plan.id)).value;
+    expect(formState?.anchor, DateTime.utc(2026, 3, 15));
+  });
 
   test(
     'applyPickedAnchor with null (dismissed picker) keeps the anchor',
@@ -301,7 +295,6 @@ void main() {
           .read(planFormViewModelProvider(plan.id))
           .value;
       expect(formState?.anchor, DateTime.utc(2026, 1, 1));
-      expect(formState?.step, isNull);
     },
   );
 
@@ -361,35 +354,28 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
+    final recorder = recordSteps(viewModel);
+
     viewModel.requestPickEndDate();
 
-    expect(
-      container.read(planFormViewModelProvider(plan.id)).value?.step,
-      isA<PickEndDateRequested>(),
-    );
+    expect(recorder.single, isA<PickEndDateRequested>());
   });
 
-  test(
-    'applyPickedEndDate normalizes to UTC midnight and clears the step',
-    () async {
-      final plan = buildPlan(amount: dec('-10'));
-      final container = buildContainer(buildLedger(plan));
-      await container.read(planFormViewModelProvider(plan.id).future);
-      final viewModel = container.read(
-        planFormViewModelProvider(plan.id).notifier,
-      );
+  test('applyPickedEndDate normalizes to UTC midnight', () async {
+    final plan = buildPlan(amount: dec('-10'));
+    final container = buildContainer(buildLedger(plan));
+    await container.read(planFormViewModelProvider(plan.id).future);
+    final viewModel = container.read(
+      planFormViewModelProvider(plan.id).notifier,
+    );
 
-      viewModel.setHasEndDate(true);
-      viewModel.requestPickEndDate();
-      viewModel.applyPickedEndDate(DateTime(2026, 6, 1, 9, 30));
+    viewModel.setHasEndDate(true);
+    viewModel.requestPickEndDate();
+    viewModel.applyPickedEndDate(DateTime(2026, 6, 1, 9, 30));
 
-      final formState = container
-          .read(planFormViewModelProvider(plan.id))
-          .value;
-      expect(formState?.endDate, DateTime.utc(2026, 6, 1));
-      expect(formState?.step, isNull);
-    },
-  );
+    final formState = container.read(planFormViewModelProvider(plan.id)).value;
+    expect(formState?.endDate, DateTime.utc(2026, 6, 1));
+  });
 
   test(
     'editing the amount of an expense plan preserves the negative sign on save',
@@ -454,12 +440,11 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
+    final recorder = recordSteps(viewModel);
+
     await viewModel.save();
 
-    expect(
-      container.read(planFormViewModelProvider(plan.id)).value?.step,
-      isA<PlanFormSaved>(),
-    );
+    expect(recorder.single, isA<PlanFormSaved>());
   });
 
   test('saving an unrelated edit preserves the stored template note', () async {
@@ -612,7 +597,6 @@ void main() {
       final formState = readForm(container, plan.id);
       expect(formState.error, isA<StaleResolutionCursor>());
       expect(formState.frequency, RecurrenceFrequency.yearly);
-      expect(formState.step, isNull);
     },
   );
 
@@ -632,7 +616,50 @@ void main() {
     expect(formState.endDate, DateTime.utc(2025, 1, 1));
     expect(formState.name, 'Edited');
     expect(formState.amountText, '77');
-    expect(formState.step, isNull);
+  });
+
+  test('editing fields and picking values emits no step', () async {
+    final plan = buildPlan(amount: dec('-10'), categoryID: groceries.id);
+    final container = buildContainer(
+      buildCategoryLedger(plan, categories: [groceries]),
+    );
+    final viewModel = await openForm(container, plan.id);
+    final recorder = recordSteps(viewModel);
+
+    viewModel.setName('Edited');
+    viewModel.setAmount('20');
+    viewModel.setHasEndDate(true);
+    viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
+    viewModel.applyPickedAnchor(DateTime.utc(2026, 2, 1));
+    viewModel.applyPickedEndDate(DateTime.utc(2026, 9, 1));
+    viewModel.applyPickedCategory(groceries.id);
+
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('a failed save emits no step', () async {
+    final plan = buildPlan(amount: dec('-10'));
+    final container = buildContainer(buildLedger(plan));
+    final viewModel = await openForm(container, plan.id);
+    final recorder = recordSteps(viewModel);
+
+    viewModel.setHasEndDate(true);
+    viewModel.applyPickedEndDate(DateTime.utc(2025, 1, 1));
+    await viewModel.save();
+
+    expect(readForm(container, plan.id).error, isA<ExhaustedPlan>());
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('a step emitted with no listener is dropped without error', () async {
+    final plan = buildPlan(amount: dec('-10'));
+    final container = buildContainer(buildLedger(plan));
+    final viewModel = await openForm(container, plan.id);
+
+    viewModel.requestPickRecurrence();
+    final late = recordSteps(viewModel);
+
+    expect(late.steps, isEmpty);
   });
 
   group('category', () {
@@ -677,12 +704,13 @@ void main() {
       );
       final container = buildContainer(ledger);
       final viewModel = await openForm(container, plan.id);
+      final recorder = recordSteps(viewModel);
 
       viewModel.requestPickCategory();
 
       final formState = readForm(container, plan.id);
       expect(formState.hasCategory, isFalse);
-      expect(formState.step, isNull);
+      expect(recorder.steps, isEmpty);
     });
 
     test(
@@ -694,9 +722,11 @@ void main() {
         );
         final viewModel = await openForm(container, plan.id);
 
+        final recorder = recordSteps(viewModel);
+
         viewModel.requestPickCategory();
 
-        final step = readForm(container, plan.id).step as PickCategoryRequested;
+        final step = recorder.single as PickCategoryRequested;
         expect(step.kind, CategoryKind.expense);
         expect(step.categoryID, groceries.id);
       },
@@ -709,15 +739,17 @@ void main() {
         final container = buildContainer(buildCategoryLedger(plan));
         final viewModel = await openForm(container, plan.id);
 
+        final recorder = recordSteps(viewModel);
+
         viewModel.requestPickCategory();
 
-        final step = readForm(container, plan.id).step as PickCategoryRequested;
+        final step = recorder.single as PickCategoryRequested;
         expect(step.kind, CategoryKind.income);
         expect(step.categoryID, isNull);
       },
     );
 
-    test('picking a category sets it and clears the step', () async {
+    test('picking a category sets it', () async {
       final plan = buildPlan(amount: dec('-10'));
       final container = buildContainer(
         buildCategoryLedger(plan, categories: [groceries]),
@@ -730,7 +762,6 @@ void main() {
       final formState = readForm(container, plan.id);
       expect(formState.categoryID, groceries.id);
       expect(formState.categoryLabel, 'Groceries');
-      expect(formState.step, isNull);
     });
 
     test('dismissing the picker keeps the category', () async {
@@ -745,7 +776,6 @@ void main() {
 
       final formState = readForm(container, plan.id);
       expect(formState.categoryID, groceries.id);
-      expect(formState.step, isNull);
     });
 
     test(
@@ -761,12 +791,13 @@ void main() {
           DateTime.utc(2026, 3, 15),
         );
         final viewModel = await openForm(container, plan.id);
+        final recorder = recordSteps(viewModel);
 
         viewModel.applyPickedCategory(groceries.id);
         await viewModel.save();
 
         final entries = ledger.state.entries.values.toList();
-        expect(readForm(container, plan.id).step, isA<PlanFormSaved>());
+        expect(recorder.single, isA<PlanFormSaved>());
         expect(entries, isNotEmpty);
         expect(entries.map((e) => e.categoryID).toSet(), {groceries.id});
         expect(

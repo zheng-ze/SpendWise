@@ -16,6 +16,7 @@ import '../../../ledger/analysis_pace_fixture.dart';
 import '../../../ledger/analysis_test_support.dart';
 import '../../../support/forecast_read_queries.dart';
 import '../../../support/ledger_fixtures.dart';
+import '../../../support/step_recorder.dart';
 
 void main() {
   setUp(silenceDebugPrint);
@@ -84,10 +85,12 @@ void main() {
     final container = buildContainer(buildLedger());
     await container.read(budgetsListViewModelProvider.future);
     final viewModel = container.read(budgetsListViewModelProvider.notifier);
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     viewModel.requestBudgetDetail('b1');
 
-    expect(container.read(budgetsListViewModelProvider).value?.step, isNull);
+    expect(recorder.steps, isEmpty);
+    recorder.close();
     expect(container.read(selectedBudgetProvider), 'b1');
   });
 
@@ -215,25 +218,39 @@ void main() {
     final container = buildContainer(buildLedger());
     await container.read(budgetsListViewModelProvider.future);
     final viewModel = container.read(budgetsListViewModelProvider.notifier);
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     viewModel.requestNewBudget();
 
-    expect(
-      container.read(budgetsListViewModelProvider).value?.step,
-      isA<BudgetFormRequested>(),
-    );
+    expect(recorder.single, isA<BudgetFormRequested>());
+    recorder.close();
   });
 
-  test('clearStep resets the step to null', () async {
+  test('a data refresh emits no step', () async {
+    final ledger = buildLedger();
+    final container = buildContainer(ledger);
+    await container.read(budgetsListViewModelProvider.future);
+    final viewModel = container.read(budgetsListViewModelProvider.notifier);
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
+
+    ledger.commands.addBudget(null, dec('100'));
+    await container.read(budgetsListViewModelProvider.future);
+
+    expect(recorder.steps, isEmpty);
+    recorder.close();
+  });
+
+  test('requestNewBudget without a listener does not throw and a later '
+      'listener receives nothing', () async {
     final container = buildContainer(buildLedger());
     await container.read(budgetsListViewModelProvider.future);
     final viewModel = container.read(budgetsListViewModelProvider.notifier);
 
     viewModel.requestNewBudget();
-    expect(container.read(budgetsListViewModelProvider).value?.step, isNotNull);
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
 
-    viewModel.clearStep();
-    expect(container.read(budgetsListViewModelProvider).value?.step, isNull);
+    expect(recorder.steps, isEmpty);
+    recorder.close();
   });
 
   test(

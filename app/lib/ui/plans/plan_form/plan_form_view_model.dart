@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -41,7 +41,7 @@ class PickEndDateRequested extends PlanFormStep {}
 class PlanFormSaved extends PlanFormStep {}
 
 // MARK: - PlanFormViewState
-class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
+class PlanFormViewState {
   const PlanFormViewState({
     required this.name,
     required this.amountText,
@@ -54,7 +54,6 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
     required this.categoryLabel,
     required this.hasCategory,
     this.error,
-    this.step,
   });
 
   final String name;
@@ -68,8 +67,6 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
   final String categoryLabel;
   final bool hasCategory;
   final LedgerError? error;
-  @override
-  final PlanFormStep? step;
 
   Decimal? get parsedAmount => parseAmountInput(amountText);
 
@@ -86,7 +83,6 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
     String? Function()? categoryID,
     String? categoryLabel,
     LedgerError? Function()? error,
-    PlanFormStep? Function()? step,
   }) {
     return PlanFormViewState(
       name: name ?? this.name,
@@ -100,13 +96,8 @@ class PlanFormViewState implements HasStep<PlanFormViewState, PlanFormStep> {
       categoryLabel: categoryLabel ?? this.categoryLabel,
       hasCategory: hasCategory,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  PlanFormViewState withStep(PlanFormStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - PlanFormViewModel
@@ -123,14 +114,11 @@ abstract class PlanFormViewModel {
   void requestPickEndDate();
   void applyPickedEndDate(DateTime? picked);
   Future<void> save();
-  void clearStep();
 }
 
 // MARK: - PlanFormNotifier
 class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
-    with
-        LedgerBackedNotifier<PlanFormViewState>,
-        StepEmitting<PlanFormViewState, PlanFormStep>
+    with LedgerBackedNotifier<PlanFormViewState>, StepEmitter<PlanFormStep>
     implements PlanFormViewModel {
   PlanFormNotifier(this._planID);
 
@@ -178,16 +166,10 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
 
   @override
   void applyPickedCategory(String? id) {
-    if (id == null) {
-      updateState((s) => s.copyWith(step: () => null));
-      return;
-    }
+    if (id == null) return;
     updateState(
-      (s) => s.copyWith(
-        categoryID: () => id,
-        categoryLabel: _categoryLabel(id),
-        step: () => null,
-      ),
+      (s) =>
+          s.copyWith(categoryID: () => id, categoryLabel: _categoryLabel(id)),
     );
   }
 
@@ -202,7 +184,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
 
   @override
   void applyPickedRecurrence(RecurrenceFrequency? picked) {
-    updateState((s) => s.copyWith(frequency: picked, step: () => null));
+    updateState((s) => s.copyWith(frequency: picked));
   }
 
   @override
@@ -211,7 +193,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
   @override
   void applyPickedAnchor(DateTime? picked) {
     final anchor = picked == null ? null : startOfDayUtc(picked);
-    updateState((s) => s.copyWith(anchor: anchor, step: () => null));
+    updateState((s) => s.copyWith(anchor: anchor));
   }
 
   @override
@@ -230,7 +212,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
   @override
   void applyPickedEndDate(DateTime? picked) {
     final endDate = picked == null ? null : () => startOfDayUtc(picked);
-    updateState((s) => s.copyWith(endDate: endDate, step: () => null));
+    updateState((s) => s.copyWith(endDate: endDate));
   }
 
   @override
@@ -276,9 +258,8 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
       ref
           .read(planCommandsProvider)
           .updatePlanAndResolve(plan, ref.read(todayProvider));
-      updateState(
-        (s) => s.copyWith(error: () => null, step: PlanFormSaved.new),
-      );
+      updateState((s) => s.copyWith(error: () => null));
+      emitStep(PlanFormSaved());
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));
     }

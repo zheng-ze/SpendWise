@@ -9,6 +9,8 @@ import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../../support/step_recorder.dart';
+
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
 
@@ -459,48 +461,65 @@ void main() {
       expect(read(container).notices, isEmpty);
     });
 
+    StepRecorder<PlanListStep> recordSteps(ProviderContainer container) {
+      final notifier = container.read(planListViewModelProvider.notifier);
+      final recorder = StepRecorder<PlanListStep>(notifier);
+      addTearDown(recorder.close);
+      return recorder;
+    }
+
     test('changeCategory emits an edit step with the plan ID', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
       ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
+      final recorder = recordSteps(container);
 
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.changeCategory);
 
-      final step = read(container).step;
-      expect(step, isA<PlanAttentionEditRequested>());
-      expect((step! as PlanAttentionEditRequested).planID, rent.id);
+      final step = recorder.single as PlanAttentionEditRequested;
+      expect(step.planID, rent.id);
     });
 
-    test('deletePlan emits a delete step that a ledger change keeps', () {
+    test('deletePlan action emits a delete step with the plan ID', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
       ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
+      final recorder = recordSteps(container);
 
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
+
+      final step = recorder.single as PlanAttentionDeleteRequested;
+      expect(step.planID, rent.id);
+    });
+
+    test('a ledger change emits no step', () {
+      final rent = categorized('Rent plan');
+      final ledger = seededLedger([rent]);
+      final container = buildContainer(ledger, now: () => feb20);
+      final recorder = recordSteps(container);
+
       ledger.commands.addAccount(
         Account(name: 'Extra', type: AccountType.cash),
       );
 
-      final step = read(container).step;
-      expect(step, isA<PlanAttentionDeleteRequested>());
-      expect((step! as PlanAttentionDeleteRequested).planID, rent.id);
+      expect(recorder.steps, isEmpty);
     });
 
-    test('clearStep removes the pending step', () {
+    test('a step emitted with no listener is dropped without error', () {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
       ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
+
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
+      final late = recordSteps(container);
 
-      viewModel(container).clearStep();
-
-      expect(read(container).step, isNull);
+      expect(late.steps, isEmpty);
     });
 
     test('an action on a plan that is no longer blocked does nothing', () {
@@ -508,12 +527,14 @@ void main() {
       final ledger = seededLedger([rent]);
       final container = buildContainer(ledger, now: () => feb20);
 
+      final recorder = recordSteps(container);
+
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.deletePlan);
       viewModel(container)
           .runAttentionAction(rent.id, PlanAttentionAction.restore);
 
-      expect(read(container).step, isNull);
+      expect(recorder.steps, isEmpty);
       expect(ledger.state.entries, isEmpty);
     });
 
@@ -575,10 +596,11 @@ void main() {
       final rent = categorized('Rent plan');
       final ledger = seededLedger([rent]);
       final container = buildContainer(ledger, now: () => feb20);
+      final recorder = recordSteps(container);
 
       viewModel(container).deletePlan(rent.id);
 
-      expect(read(container).step, isNull);
+      expect(recorder.steps, isEmpty);
     });
 
     test('changeCategory on the second blocked plan targets that plan', () {
@@ -587,11 +609,12 @@ void main() {
       final ledger = seededLedger([rent, gym]);
       ledger.commands.deleteCategory(category.id);
       final container = buildContainer(ledger, now: () => feb20);
+      final recorder = recordSteps(container);
 
       viewModel(container)
           .runAttentionAction(gym.id, PlanAttentionAction.changeCategory);
 
-      final step = read(container).step! as PlanAttentionEditRequested;
+      final step = recorder.single as PlanAttentionEditRequested;
       expect(step.planID, gym.id);
     });
   });

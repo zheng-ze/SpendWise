@@ -42,8 +42,7 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
 The category list and recycle bin view models (`categoryListViewModelProvider`,
 `recycleBinViewModelProvider`) are `autoDispose` providers scoped to their mounted view. Each computes
 its state synchronously from `LedgerState` (e.g. `categories(of:)` ordering per `ledger_runtime.md` §1.3),
-listens to the ledger itself with the listener removed in `onDispose`, carries UI-only state (the
-pending step) across ledger changes through its previous `state.value`, and mutates through `Ledger`.
+listens to the ledger itself with the listener removed in `onDispose`, carries UI-only state across ledger changes through its previous `state.value`, and mutates through `Ledger`.
 They have no loading state; a failed build ends in `AsyncError` and shows an error state. The category
 form uses an `autoDispose` view-model family keyed by its arguments (`categoryFormViewModelProvider`),
 seeded with the initial data. It listens to the ledger and refreshes its category snapshot on every
@@ -135,8 +134,9 @@ platform. The receipt scan-strip switch stays in `AppSettings`. Source:
   `SettingsFlow` performs each (the file picker, `showDestructiveConfirmation`, and the
   `AppSheet` errors sheet) and reports the raw result back through `applyPickedFile`,
   `applyImportConfirmed` and `dismissImportErrors`. The notifier takes `ref.keepAlive()` for the run
-  and holds it until the errors are dismissed, and `SettingsFlow.initState` schedules a post-frame
-  `_handleHeldStep` that shows a step still held by the kept-alive notifier. The pipeline and
+  and holds it until the errors are dismissed. The import errors sheet shows only when `ImportErrorsRequested`
+  reaches a mounted `SettingsFlow`; a step emitted while Settings is unmounted is dropped and is not
+  shown when Settings reopens. The pipeline and
   persistence behavior are in `money-manager-import.md`.
   (`settings_root_screen.dart`: `_ImportRow`; `settings_root_view_model.dart`; `settings_flow.dart`)
 - **Currency** - a fixed row reading "Amounts display in Singapore dollars / SGD". There is no

@@ -27,7 +27,7 @@ abstract class FlowBaseState<S, T extends FlowBase<S>>
     if (!popped) widget.onEnded?.call();
   }
 
-  void Function() subscribeToStep(void Function(S? step) handle);
+  void Function() subscribeToStep(void Function(S step) handle);
 
   void handleStep(BuildContext context, S step);
 
@@ -45,8 +45,7 @@ abstract class FlowBaseState<S, T extends FlowBase<S>>
     super.dispose();
   }
 
-  void _onStep(S? step) {
-    if (step == null) return;
+  void _onStep(S step) {
     final context = _navigatorKey.currentContext;
     if (context == null) return;
     handleStep(context, step);

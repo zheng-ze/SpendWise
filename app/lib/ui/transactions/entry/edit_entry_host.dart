@@ -43,7 +43,7 @@ class EditEntryHost extends ConsumerStatefulWidget {
 }
 
 class _EditEntryHostState extends ConsumerState<EditEntryHost>
-    with StepListeningState<EditEntryHost, EntryFormViewState, EntryFormStep> {
+    with StepListeningState<EditEntryHost, EntryFormNotifier, EntryFormStep> {
   late final EditEntryPresentationController _controller;
   late final Object _token;
   final _pickerRoutes = <ModalRoute<dynamic>>[];
@@ -58,7 +58,6 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
     super.initState();
     _controller = ref.read(editEntryPresentationControllerProvider);
     _token = _controller.claim(_entryId);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _consume());
   }
 
   @override
@@ -78,24 +77,8 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   }
 
   @override
-  ProviderListenable<AsyncValue<EntryFormViewState>> get stepProvider =>
-      entryFormViewModelProvider(_entryId);
-
-  @override
-  EntryFormStep? stepOf(EntryFormViewState viewState) => viewState.step;
-
-  @override
-  void clearStep() =>
-      ref.read(entryFormViewModelProvider(_entryId).notifier).clearStep();
-
-  void _consume() {
-    if (!_active) return;
-    final state = ref.read(entryFormViewModelProvider(_entryId)).value;
-    final step = state?.step;
-    if (step == null) return;
-    clearStep();
-    handleStep(step);
-  }
+  ProviderListenable<EntryFormNotifier> get stepNotifier =>
+      entryFormViewModelProvider(_entryId).notifier;
 
   @override
   void handleStep(EntryFormStep step) {

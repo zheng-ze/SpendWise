@@ -21,7 +21,7 @@ const _itemAmount = '10';
 const _foodID = '33333333-3333-3333-3333-333333333333';
 const _travelID = '77777777-7777-7777-7777-777777777777';
 
-CategoryDetailArgs _requested(TrendsStep? step) {
+CategoryDetailArgs _requested(TrendsStep step) {
   if (step is TrendsCategoryDetailRequested) return step.args;
   throw StateError('Expected a category detail request, found $step');
 }
@@ -107,11 +107,12 @@ void main() {
   group('category detail requests', () {
     test('a ranked row requests the unchanged detail args', () async {
       final harness = await _seeded();
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
 
       expect(
-        _requested(harness.step),
+        _requested(steps.single),
         CategoryDetailArgs(
           mainID: _categoryID(harness.ledger, 'Dining'),
           kind: CategoryKind.expense,
@@ -131,6 +132,7 @@ void main() {
           harness.ready.wholePeriod.breakdown.rows.first.mainBucketID,
           _foodID,
         );
+        final steps = harness.recordSteps();
 
         harness.viewModel.requestCategoryDetail(
           0,
@@ -138,7 +140,7 @@ void main() {
         );
 
         expect(
-          _requested(harness.step),
+          _requested(steps.single),
           CategoryDetailArgs(
             mainID: _foodID,
             kind: CategoryKind.expense,
@@ -148,10 +150,9 @@ void main() {
         );
         expect(harness.intent.selected, monthSerial(_today));
 
-        harness.viewModel.clearStep();
         harness.viewModel.requestCategoryDetail(0);
 
-        expect(_requested(harness.step).mainID, _travelID);
+        expect(_requested(steps.steps.last).mainID, _travelID);
       },
     );
 
@@ -160,11 +161,12 @@ void main() {
       harness.viewModel.setKind(TrendsKind.income);
       harness.viewModel.setMode(TrendsMode.year);
       await harness.settle();
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
 
       expect(
-        _requested(harness.step),
+        _requested(steps.single),
         CategoryDetailArgs(
           mainID: _categoryID(harness.ledger, 'Salary'),
           kind: CategoryKind.income,
@@ -183,10 +185,11 @@ void main() {
       );
       harness.viewModel.selectSlot(july);
       await harness.settle();
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
 
-      expect(_requested(harness.step).initialDate, DateTime.utc(2026, 7));
+      expect(_requested(steps.single).initialDate, DateTime.utc(2026, 7));
     });
 
     test('whole-period requests use the effective selected year', () async {
@@ -194,6 +197,7 @@ void main() {
       await harness.settle();
       harness.viewModel.setMode(TrendsMode.year);
       await harness.settle();
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(
         0,
@@ -201,7 +205,7 @@ void main() {
       );
 
       expect(
-        _requested(harness.step),
+        _requested(steps.single),
         CategoryDetailArgs(
           mainID: _foodID,
           kind: CategoryKind.expense,
@@ -224,16 +228,21 @@ void main() {
           if (row.parentContext == 'Groceries') index,
       ];
 
+      final steps = harness.recordSteps();
+
       expect(children, hasLength(3));
       for (final index in children) {
         harness.viewModel.requestCategoryDetail(index);
-        expect(_requested(harness.step).mainID, groceries);
-        harness.viewModel.clearStep();
       }
+      expect(steps.steps, hasLength(children.length));
+      expect([
+        for (final step in steps.steps) _requested(step).mainID,
+      ], everyElement(groceries));
     });
 
     test('Uncategorized and synthetic buckets are inert', () async {
       final harness = await _controlled([null, _syntheticBucket]);
+      final steps = harness.recordSteps();
 
       final count = harness.ready.breakdown.rows.length;
       for (var index = 0; index < count; index++) {
@@ -245,23 +254,25 @@ void main() {
       }
 
       expect(harness.ready.breakdown.rows, hasLength(2));
-      expect(harness.step, isNull);
+      expect(steps.steps, isEmpty);
     });
 
     test('an unresolved non-null bucket stays navigable', () async {
       final harness = await _controlled([null, _unknownBucket]);
       final rows = harness.ready.breakdown.rows;
       final index = rows.indexWhere((row) => row.bucketID == _unknownBucket);
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(index);
 
       expect(rows[index].name, 'Uncategorized');
-      expect(_requested(harness.step).mainID, _unknownBucket);
+      expect(_requested(steps.single).mainID, _unknownBucket);
     });
 
     test('invalid indices are ignored', () async {
       final harness = await _seeded();
       final count = harness.ready.breakdown.rows.length;
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(-1);
       harness.viewModel.requestCategoryDetail(count);
@@ -270,7 +281,7 @@ void main() {
         source: TrendsCategoryDetailSource.wholePeriod,
       );
 
-      expect(harness.step, isNull);
+      expect(steps.steps, isEmpty);
     });
 
     test('requests outside ready data are ignored', () async {
@@ -282,6 +293,7 @@ void main() {
       );
       await harness.settle();
       expect(harness.body, isA<TrendsLoadingBody>());
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
       harness.viewModel.requestCategoryDetail(
@@ -289,7 +301,7 @@ void main() {
         source: TrendsCategoryDetailSource.wholePeriod,
       );
 
-      expect(harness.step, isNull);
+      expect(steps.steps, isEmpty);
     });
 
     test('a request after disposal is ignored', () async {
@@ -301,47 +313,44 @@ void main() {
     });
   });
 
-  group('pending step', () {
-    test(
-      'survives clock, preference and ledger rebuilds until cleared',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final harness = await _seeded();
-        harness.viewModel.requestCategoryDetail(0);
-        final pending = harness.step;
-        expect(pending, isNotNull);
-
-        await harness.setToday(DateTime.utc(2026, 10, 4));
-        expect(harness.step, same(pending));
-
-        await harness.container
-            .read(displayPreferencesProvider.notifier)
-            .replace(
-              DisplayPreferences(breakdownChart: BreakdownChart.categoryMap),
-            );
-        await harness.settle();
-        expect(harness.step, same(pending));
-
-        _addDining(harness.ledger, _today);
-        await harness.settle();
-        expect(harness.step, same(pending));
-
-        harness.viewModel.clearStep();
-        expect(harness.step, isNull);
-        await harness.setToday(DateTime.utc(2026, 10, 5));
-        expect(harness.step, isNull);
-      },
-    );
-
-    test('a repeated request publishes a new step instance', () async {
+  group('step channel', () {
+    test('a data refresh emits no step', () async {
+      SharedPreferences.setMockInitialValues({});
       final harness = await _seeded();
-      harness.viewModel.requestCategoryDetail(0);
-      final first = harness.step;
+      final steps = harness.recordSteps();
+
+      await harness.setToday(DateTime.utc(2026, 10, 4));
+      await harness.container
+          .read(displayPreferencesProvider.notifier)
+          .replace(
+            DisplayPreferences(breakdownChart: BreakdownChart.categoryMap),
+          );
+      await harness.settle();
+      _addDining(harness.ledger, _today);
+      await harness.settle();
+
+      expect(steps.steps, isEmpty);
+    });
+
+    test('emitting with no listener is dropped and not replayed', () async {
+      final harness = await _seeded();
+
+      expect(() => harness.viewModel.requestCategoryDetail(0), returnsNormally);
+      final steps = harness.recordSteps();
+      await harness.settle();
+
+      expect(steps.steps, isEmpty);
+    });
+
+    test('a repeated request emits a step each time', () async {
+      final harness = await _seeded();
+      final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
+      harness.viewModel.requestCategoryDetail(0);
 
-      expect(harness.step, isNot(same(first)));
-      expect(harness.step, isA<TrendsCategoryDetailRequested>());
+      expect(steps.steps, hasLength(2));
+      expect(steps.steps, everyElement(isA<TrendsCategoryDetailRequested>()));
     });
   });
 }

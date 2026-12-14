@@ -154,27 +154,5 @@ void main() {
       expect(find.text(_errorsSheetTitle), findsNothing);
       expect(harness.state.importErrors, isEmpty);
     }, timeout: _flowTimeout);
-
-    testWidgets('a held errors step shows once when the flow mounts', (
-      tester,
-    ) async {
-      final harness = _Harness();
-      final hold = harness.container.listen(
-        settingsRootViewModelProvider,
-        (_, _) {},
-      );
-      addTearDown(hold.close);
-      harness.notifier.requestImport();
-      harness.notifier.applyPickedFile(pickerError: StateError('no picker'));
-      expect(harness.state.step, isA<ImportErrorsRequested>());
-
-      await _pumpFlow(tester, harness);
-
-      expect(find.text(_errorsSheetTitle), findsOneWidget);
-      expect(harness.state.step, isNull);
-      await tester.tapAt(_outsideSheetTap);
-      await tester.pumpAndSettle();
-      expect(find.text(_errorsSheetTitle), findsNothing);
-    }, timeout: _flowTimeout);
   });
 }

@@ -9,6 +9,8 @@ import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/step_recorder.dart';
+
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
   final today = DateTime.now();
@@ -571,33 +573,60 @@ void main() {
           transactionsViewModelProvider(null).notifier,
         );
 
+        final recorder = StepRecorder<TransactionsStep>(viewModel);
+
         viewModel.openEntry(entry.id);
 
-        final state = container
-            .read(transactionsViewModelProvider(null))
-            .value!;
-        expect((state.step! as EntryFormRequested).entry.id, entry.id);
+        expect((recorder.single as EntryFormRequested).entry.id, entry.id);
       },
     );
 
-    test('clearStep clears a pending step', () async {
-      final entry = Entry(
-        amount: dec('-5'),
-        name: 'Coffee',
-        sourceID: account.id,
-        date: day(1),
+    test('requestTrends emits HistoryTrendsRequested', () {
+      final container = containerFor(buildLedger());
+      stateOf(container, null);
+      final viewModel = container.read(
+        transactionsViewModelProvider(null).notifier,
       );
-      final container = containerFor(buildLedger(entries: {entry.id: entry}));
+      final recorder = StepRecorder<TransactionsStep>(viewModel);
+
+      viewModel.requestTrends();
+
+      expect(recorder.single, isA<HistoryTrendsRequested>());
+    });
+
+    test('a data refresh emits no step', () {
+      final ledger = buildLedger();
+      final container = containerFor(ledger);
+      stateOf(container, null);
+      final viewModel = container.read(
+        transactionsViewModelProvider(null).notifier,
+      );
+      final recorder = StepRecorder<TransactionsStep>(viewModel);
+
+      ledger.commands.addEntry(
+        Entry(
+          amount: dec('-5'),
+          name: 'Coffee',
+          sourceID: account.id,
+          date: day(1),
+        ),
+      );
+      viewModel.setDate(day(1));
+
+      expect(recorder.steps, isEmpty);
+    });
+
+    test('emitting without a listener does not throw and is not replayed', () {
+      final container = containerFor(buildLedger());
       stateOf(container, null);
       final viewModel = container.read(
         transactionsViewModelProvider(null).notifier,
       );
 
-      viewModel.openEntry(entry.id);
-      viewModel.clearStep();
+      expect(viewModel.requestTrends, returnsNormally);
 
-      final state = container.read(transactionsViewModelProvider(null)).value!;
-      expect(state.step, isNull);
+      final recorder = StepRecorder<TransactionsStep>(viewModel);
+      expect(recorder.steps, isEmpty);
     });
   });
 }

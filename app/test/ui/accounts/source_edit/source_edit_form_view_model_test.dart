@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_view_model.dart';
+
+import '../../../support/step_recorder.dart';
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
@@ -86,7 +87,6 @@ void main() {
 
       viewModel.setBalance('150');
       await viewModel.save();
-      viewModel.clearStep();
       viewModel.setName('Daily wallet');
       await viewModel.save();
 
@@ -212,7 +212,7 @@ void main() {
     expect(stored.incomingTransfersAsExpenses, isFalse);
   });
 
-  test('save emits SourceEditFormSaved on success', () async {
+  test('save emits SourceEditSaved on success', () async {
     final account = Account(name: 'Wallet', type: AccountType.cash);
     final ledger = ledgerWithAccountBalance(account);
     final container = buildContainer(ledger);
@@ -220,12 +220,42 @@ void main() {
     final viewModel = container.read(
       sourceEditFormViewModelProvider(account.id).notifier,
     );
+    final recorder = StepRecorder<SourceEditStep>(viewModel);
 
     await viewModel.save();
 
-    expect(
-      container.read(sourceEditFormViewModelProvider(account.id)).value?.step,
-      isA<SourceEditFormSaved>(),
-    );
+    expect(recorder.single, isA<SourceEditSaved>());
   });
+
+  test('editing fields emits no step', () async {
+    final account = Account(name: 'Wallet', type: AccountType.cash);
+    final container = buildContainer(ledgerWithAccountBalance(account));
+    await container.read(sourceEditFormViewModelProvider(account.id).future);
+    final viewModel = container.read(
+      sourceEditFormViewModelProvider(account.id).notifier,
+    );
+    final recorder = StepRecorder<SourceEditStep>(viewModel);
+
+    viewModel.setName('Daily wallet');
+    viewModel.setBalance('150');
+
+    expect(recorder.steps, isEmpty);
+  });
+
+  test(
+    'saving without a listener does not throw and is not replayed',
+    () async {
+      final account = Account(name: 'Wallet', type: AccountType.cash);
+      final container = buildContainer(ledgerWithAccountBalance(account));
+      await container.read(sourceEditFormViewModelProvider(account.id).future);
+      final viewModel = container.read(
+        sourceEditFormViewModelProvider(account.id).notifier,
+      );
+
+      await expectLater(viewModel.save(), completes);
+
+      final recorder = StepRecorder<SourceEditStep>(viewModel);
+      expect(recorder.steps, isEmpty);
+    },
+  );
 }

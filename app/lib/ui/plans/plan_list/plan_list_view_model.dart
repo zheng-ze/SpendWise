@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -96,28 +96,16 @@ class PlanAttentionDeleteRequested extends PlanListStep {
 }
 
 // MARK: - PlanListViewState
-class PlanListViewState implements HasStep<PlanListViewState, PlanListStep> {
+class PlanListViewState {
   const PlanListViewState({
     required this.rows,
     required this.countLabel,
     this.notices = const [],
-    this.step,
   });
 
   final List<PlanRowView> rows;
   final String countLabel;
   final List<PlanAttentionNotice> notices;
-  @override
-  final PlanListStep? step;
-
-  @override
-  PlanListViewState withStep(PlanListStep? Function() step) =>
-      PlanListViewState(
-        rows: rows,
-        countLabel: countLabel,
-        notices: notices,
-        step: step(),
-      );
 }
 
 // MARK: - PlanListViewModel
@@ -125,14 +113,11 @@ abstract class PlanListViewModel {
   void selectPlan(String id);
   void runAttentionAction(String planID, PlanAttentionAction action);
   void deletePlan(String planID);
-  void clearStep();
 }
 
 // MARK: - PlanListNotifier
 class PlanListNotifier extends AsyncNotifier<PlanListViewState>
-    with
-        LedgerBackedNotifier<PlanListViewState>,
-        StepEmitting<PlanListViewState, PlanListStep>
+    with LedgerBackedNotifier<PlanListViewState>, StepEmitter<PlanListStep>
     implements PlanListViewModel {
   @override
   PlanListViewState build() {
@@ -158,7 +143,6 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
       ],
       countLabel: planCountLabel(plans.length),
       notices: planAttentionNotices(ledgerState, blocked),
-      step: state.value?.step,
     );
   }
 

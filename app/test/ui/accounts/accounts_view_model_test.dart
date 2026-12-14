@@ -7,6 +7,8 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 
+import '../../support/step_recorder.dart';
+
 void main() {
   final checking = Account(
     id: 'a0000000-0000-0000-0000-000000000001',
@@ -142,12 +144,11 @@ void main() {
     () async {
       final container = buildContainer(buildLedger());
       final viewModel = container.read(accountsViewModelProvider.notifier);
+      final recorder = StepRecorder<AccountsStep>(viewModel);
 
       viewModel.openAccount(checking.id);
 
-      final step = container.read(accountsViewModelProvider).value?.step;
-      expect(step, isA<AccountOpened>());
-      final opened = step as AccountOpened;
+      final opened = recorder.single as AccountOpened;
       expect(opened.title, 'Main Checking');
       expect(opened.scopeIDs, {checking.id, rentPocket.id});
     },
@@ -158,12 +159,11 @@ void main() {
     () async {
       final container = buildContainer(buildLedger());
       final viewModel = container.read(accountsViewModelProvider.notifier);
+      final recorder = StepRecorder<AccountsStep>(viewModel);
 
       viewModel.openAccountAlone(checking.id);
 
-      final step = container.read(accountsViewModelProvider).value?.step;
-      expect(step, isA<AccountAloneOpened>());
-      final opened = step as AccountAloneOpened;
+      final opened = recorder.single as AccountAloneOpened;
       expect(opened.title, 'Main Checking');
       expect(opened.scopeIDs, {checking.id});
     },
@@ -172,12 +172,11 @@ void main() {
   test('openPocket emits PocketOpened scoped to the pocket alone', () async {
     final container = buildContainer(buildLedger());
     final viewModel = container.read(accountsViewModelProvider.notifier);
+    final recorder = StepRecorder<AccountsStep>(viewModel);
 
     viewModel.openPocket(rentPocket.id);
 
-    final step = container.read(accountsViewModelProvider).value?.step;
-    expect(step, isA<PocketOpened>());
-    final opened = step as PocketOpened;
+    final opened = recorder.single as PocketOpened;
     expect(opened.title, 'Rent');
     expect(opened.scopeIDs, {rentPocket.id});
   });
@@ -185,24 +184,32 @@ void main() {
   test('requestNewAccount emits AccountFormRequested', () async {
     final container = buildContainer(buildLedger());
     final viewModel = container.read(accountsViewModelProvider.notifier);
+    final recorder = StepRecorder<AccountsStep>(viewModel);
 
     viewModel.requestNewAccount();
 
-    expect(
-      container.read(accountsViewModelProvider).value?.step,
-      isA<AccountFormRequested>(),
-    );
+    expect(recorder.single, isA<AccountFormRequested>());
   });
 
-  test('clearStep resets the step to null', () async {
+  test('requestSourceEdit emits SourceEditRequested for the holder', () {
+    final container = buildContainer(buildLedger());
+    final viewModel = container.read(accountsViewModelProvider.notifier);
+    final recorder = StepRecorder<AccountsStep>(viewModel);
+
+    viewModel.requestSourceEdit(checking.id);
+
+    final requested = recorder.single as SourceEditRequested;
+    expect(requested.holderId, checking.id);
+  });
+
+  test('emitting without a listener does not throw and is not replayed', () {
     final container = buildContainer(buildLedger());
     final viewModel = container.read(accountsViewModelProvider.notifier);
 
-    viewModel.requestNewAccount();
-    expect(container.read(accountsViewModelProvider).value?.step, isNotNull);
+    expect(viewModel.requestNewAccount, returnsNormally);
 
-    viewModel.clearStep();
-    expect(container.read(accountsViewModelProvider).value?.step, isNull);
+    final recorder = StepRecorder<AccountsStep>(viewModel);
+    expect(recorder.steps, isEmpty);
   });
 
   test('an unmounted view model resets expansion and keeps the data', () async {
@@ -266,18 +273,18 @@ void main() {
     expect(ledger.isListened, isFalse);
   });
 
-  test('a ledger change keeps the expansion and the pending step', () {
+  test('a ledger change keeps the expansion and emits no step', () {
     final ledger = buildLedger();
     final container = buildContainer(ledger);
     final viewModel = container.read(accountsViewModelProvider.notifier);
+    final recorder = StepRecorder<AccountsStep>(viewModel);
     viewModel.toggleExpanded(checking.id);
-    viewModel.requestNewAccount();
 
     ledger.commands.deletePocket(rentPocket.id);
 
     final state = container.read(accountsViewModelProvider).value;
     expect(state?.expandedAccountId, checking.id);
-    expect(state?.step, isA<AccountFormRequested>());
+    expect(recorder.steps, isEmpty);
   });
 }
 

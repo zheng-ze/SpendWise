@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 class TrendsFlow extends FlowBase<TrendsStep> {
   const TrendsFlow({super.key, super.onEnded});
@@ -21,24 +22,12 @@ class TrendsFlow extends FlowBase<TrendsStep> {
 class _TrendsFlowState extends FlowBaseState<TrendsStep, TrendsFlow> {
   Route<void>? _detailRoute;
 
-  TrendsViewModel get _viewModel => ref.read(trendsViewModelProvider.notifier);
-
   @override
-  void Function() subscribeToStep(void Function(TrendsStep? step) handle) {
-    final subscription = ref.listenManual(
-      trendsViewModelProvider,
-      (previous, next) => handle(next.value?.step),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      handle(ref.read(trendsViewModelProvider).value?.step);
-    });
-    return subscription.close;
-  }
+  void Function() subscribeToStep(void Function(TrendsStep step) handle) =>
+      listenToSteps(ref, trendsViewModelProvider.notifier, handle);
 
   @override
   void handleStep(BuildContext context, TrendsStep step) {
-    _viewModel.clearStep();
     switch (step) {
       case TrendsCategoryDetailRequested(:final args):
         _openCategoryDetail(context, args);

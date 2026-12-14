@@ -17,9 +17,6 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 class _FakeOverviewViewModel implements OverviewViewModel {
   @override
-  void clearStep() {}
-
-  @override
   void openBudget(String budgetID) {}
 
   @override

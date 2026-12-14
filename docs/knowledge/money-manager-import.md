@@ -59,11 +59,9 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
 5. **Errors sheet.** `SettingsFlow._showImportErrors` opens `showImportErrorsSheet` (an `AppSheet`
    titled "Couldn't import" with a list of messages and no Cancel) and calls
    `dismissImportErrors` when it closes.
-6. **Held step.** `SettingsFlow.initState` schedules one post-frame callback, `_handleHeldStep`,
-   that reads the current `step` of `settingsRootViewModelProvider` and passes it through
-   `handleStep`. A new Flow has no navigator context during `initState`, so without this a step
-   held by the kept-alive notifier would be skipped. `handleStep` clears the step first, so it
-   shows once.
+6. **No held step.** `ImportErrorsRequested` is fire-and-forget. A step emitted while no
+   `SettingsFlow` listens is dropped, so import errors that arrive after Settings unmounts are not
+   shown when Settings reopens.
 
 ## Import pipeline
 
@@ -169,8 +167,9 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
 - **The second Account column is validated but unused.** The export header repeats "Account" at
   the last position, and `_expectedHeaders` requires it there. Rows read only the first Account
   column (`_accountColumn`), and the SGD and Tag columns are validated but not read either.
-- **Errors survive leaving Settings.** The keep-alive link is held until `dismissImportErrors`, and
-  `applyPickedFile` returns early when `ref.mounted` is false.
+- **Errors survive leaving Settings as state only.** The keep-alive link is held until
+  `dismissImportErrors`, and `applyPickedFile` returns early when `ref.mounted` is false. The sheet
+  is not shown again on reopen.
 - **Edits made during the save-retry window are discarded** if the save then fails, because the
   rollback restores the pre-import snapshot. The Overview save notice can appear alongside
   the "Couldn't save the import" message until the timed retry commits the net result.

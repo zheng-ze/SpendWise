@@ -9,6 +9,7 @@ import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/accounts/money_navigation.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
@@ -24,18 +25,9 @@ class AccountsFlow extends FlowBase<AccountsStep> {
 
 // MARK: - AccountsFlowState
 class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
-  AccountsViewModel get _screenViewModel =>
-      ref.read(accountsViewModelProvider.notifier);
-
   @override
-  void Function() subscribeToStep(void Function(AccountsStep? step) handle) =>
-      ref
-          .listenManual(
-            accountsViewModelProvider,
-            (previous, AsyncValue<AccountsViewState> next) =>
-                handle(next.value?.step),
-          )
-          .close;
+  void Function() subscribeToStep(void Function(AccountsStep step) handle) =>
+      listenToSteps(ref, accountsViewModelProvider.notifier, handle);
 
   @override
   void handleStep(BuildContext context, AccountsStep step) {
@@ -58,13 +50,7 @@ class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
         _pushTransactions(context, title, scopeIDs);
       case PocketOpened(:final title, :final scopeIDs):
         _pushTransactions(context, title, scopeIDs);
-      case PickParentRequested():
-        break;
-      case AccountFormSaved():
-      case SourceEditFormSaved():
-        break;
     }
-    _screenViewModel.clearStep();
   }
 
   void _pushTransactions(

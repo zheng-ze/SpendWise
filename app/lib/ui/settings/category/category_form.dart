@@ -69,7 +69,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
     with
         StepListeningState<
           CategoryForm,
-          CategoryFormViewState,
+          CategoryFormNotifier,
           CategoryFormStep
         > {
   late final TextEditingController _nameController = TextEditingController();
@@ -84,14 +84,8 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
   );
 
   @override
-  ProviderListenable<AsyncValue<CategoryFormViewState>> get stepProvider =>
-      categoryFormViewModelProvider(_args);
-
-  @override
-  CategoryFormStep? stepOf(CategoryFormViewState viewState) => viewState.step;
-
-  @override
-  void clearStep() => _viewModel.clearStep();
+  ProviderListenable<CategoryFormNotifier> get stepNotifier =>
+      categoryFormViewModelProvider(_args).notifier;
 
   @override
   void didChangeDependencies() {
@@ -126,11 +120,11 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
   void handleStep(CategoryFormStep step) {
     switch (step) {
       case PickParentRequested():
-        _pickParent();
+        unawaited(_pickParent());
       case PickSymbolRequested():
-        _pickSymbol();
+        unawaited(_pickSymbol());
       case DeleteConfirmationRequested():
-        _confirmDelete();
+        unawaited(_confirmDelete());
       case CategoryFormSaved():
         dismissSheetRoute(_route);
     }
@@ -256,8 +250,8 @@ class _CategoryFormBody extends StatelessWidget {
       onPressed: formState.canSave ? viewModel.save : null,
       child: const Text(_saveLabel),
     );
-    final gap = const SizedBox(height: _fieldGap);
-    final editSectionGap = const SizedBox(height: _editSectionGap);
+    const gap = SizedBox(height: _fieldGap);
+    const editSectionGap = SizedBox(height: _editSectionGap);
     final kind = CategoryKindSelector(
       kind: formState.kind,
       onKindSelected: viewModel.setKind,

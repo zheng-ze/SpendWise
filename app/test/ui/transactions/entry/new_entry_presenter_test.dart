@@ -15,6 +15,7 @@ import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
@@ -24,6 +25,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
 import '../../../support/phone_shell.dart';
+import '../../../support/step_recorder.dart';
 import '../../../support/ui_test_timeout.dart';
 
 const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
@@ -364,6 +366,33 @@ void main() {
         .value!;
     expect(form.recurrenceRequests, 1);
     expect(state.recurrence, isNull);
+    expect(find.byType(AppSheet, skipOffstage: false), findsNWidgets(2));
+  }, timeout: uiTestTimeout);
+
+  testWidgets('a step emitted before the first mounted frame opens its picker '
+      'once after that frame', (tester) async {
+    registerSheetTearDown(tester);
+    final host = await _pumpStashedHost(
+      tester,
+      overrides: _recurrenceOverrides(buildLedger()),
+      child: const SizedBox.shrink(),
+    );
+    unawaited(
+      openNewEntry(context: host.context, ref: host.ref, pickRecurrence: true),
+    );
+    final container = ProviderScope.containerOf(host.context);
+    final form = container.read(
+      entryFormViewModelProvider(null).notifier,
+    ) as _RecurrenceCountingForm;
+    final steps = StepRecorder(form);
+    await tester.idle();
+
+    expect(steps.steps.whereType<PickRecurrenceRequested>(), hasLength(1));
+    expect(find.byType(AppSheet, skipOffstage: false), findsNothing);
+
+    await tester.pumpAndSettle();
+
+    expect(form.recurrenceRequests, 1);
     expect(find.byType(AppSheet, skipOffstage: false), findsNWidgets(2));
   }, timeout: uiTestTimeout);
 

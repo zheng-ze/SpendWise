@@ -3,17 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
-import 'package:spendwise/ui/accounts/accounts_steps.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_logic.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
+// MARK: - SourceEditStep
+sealed class SourceEditStep {}
+
+class SourceEditSaved extends SourceEditStep {}
+
 // MARK: - SourceEditFormViewState
 class SourceEditFormViewState
-    implements
-        HasStep<SourceEditFormViewState, AccountsStep>,
-        AccountFieldsState<SourceEditFormViewState> {
+    implements AccountFieldsState<SourceEditFormViewState> {
   const SourceEditFormViewState({
     required this.holderID,
     required this.isAccount,
@@ -26,7 +28,6 @@ class SourceEditFormViewState
     required this.showsTransferToggle,
     required this.currentBalance,
     this.error,
-    this.step,
   });
 
   final String holderID;
@@ -44,8 +45,6 @@ class SourceEditFormViewState
   final bool showsTransferToggle;
   final Decimal currentBalance;
   final LedgerError? error;
-  @override
-  final AccountsStep? step;
 
   Decimal? get parsedBalance => parseAmountInput(balanceText);
 
@@ -61,7 +60,6 @@ class SourceEditFormViewState
     bool? showsTransferToggle,
     Decimal? currentBalance,
     LedgerError? Function()? error,
-    AccountsStep? Function()? step,
   }) {
     return SourceEditFormViewState(
       holderID: holderID,
@@ -76,13 +74,8 @@ class SourceEditFormViewState
       showsTransferToggle: showsTransferToggle ?? this.showsTransferToggle,
       currentBalance: currentBalance ?? this.currentBalance,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  SourceEditFormViewState withStep(AccountsStep? Function() step) =>
-      copyWith(step: step);
 
   @override
   SourceEditFormViewState withFields({
@@ -107,14 +100,13 @@ abstract class SourceEditFormViewModel implements AccountFieldsActions {
   void setIncomingTransfersAsExpenses(bool value);
   void setIncludeInNetWorth(bool value);
   Future<void> save();
-  void clearStep();
 }
 
 // MARK: - SourceEditFormNotifier
 class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
     with
         LedgerBackedNotifier<SourceEditFormViewState>,
-        StepEmitting<SourceEditFormViewState, AccountsStep>,
+        StepEmitter<SourceEditStep>,
         AccountFieldsEditing<SourceEditFormViewState>
     implements SourceEditFormViewModel {
   SourceEditFormNotifier(this._holderID);
@@ -235,9 +227,9 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
           balanceText: formatPlainAmount(savedBalance),
           currentBalance: savedBalance,
           error: () => null,
-          step: SourceEditFormSaved.new,
         ),
       );
+      emitStep(SourceEditSaved());
     } on LedgerError catch (error) {
       recordError(error);
     }

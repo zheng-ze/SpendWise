@@ -1,38 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
+
 // MARK: - StepListeningState
-mixin StepListeningState<W extends ConsumerStatefulWidget, V, S extends Object>
+mixin StepListeningState<
+  W extends ConsumerStatefulWidget,
+  N extends StepEmitter<S>,
+  S extends Object
+>
     on ConsumerState<W> {
-  ProviderListenable<AsyncValue<V>> get stepProvider;
-
-  S? stepOf(V viewState);
-
-  void clearStep();
+  ProviderListenable<N> get stepNotifier;
 
   void handleStep(S step);
 
-  ProviderSubscription<AsyncValue<V>>? _stepSubscription;
+  void Function()? _closeStepSubscription;
 
   @override
   void initState() {
     super.initState();
-    _stepSubscription = ref.listenManual(stepProvider, (previous, next) {
-      final viewState = next.value;
-      if (viewState == null) return;
-      _consumeStep(stepOf(viewState));
-    });
+    _closeStepSubscription = listenToSteps<S, N>(ref, stepNotifier, handleStep);
   }
 
   @override
   void dispose() {
-    _stepSubscription?.close();
+    _closeStepSubscription?.call();
     super.dispose();
-  }
-
-  void _consumeStep(S? step) {
-    if (step == null) return;
-    clearStep();
-    handleStep(step);
   }
 }

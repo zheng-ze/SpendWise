@@ -10,6 +10,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.da
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 
 import '../../../ledger/analysis_test_support.dart';
+import '../../../support/step_recorder.dart';
 import 'budget_detail_test_support.dart';
 
 void main() {
@@ -461,7 +462,7 @@ void main() {
     expect(state.projection?.chartMaxYValue, closeTo(115.0, 1e-9));
   });
 
-  BudgetDetailViewModel keepViewModel(ProviderContainer container) {
+  BudgetDetailNotifier keepViewModel(ProviderContainer container) {
     keepDetailAlive(container);
     return container.read(
       budgetDetailViewModelProvider(detailBudgetID).notifier,
@@ -474,13 +475,41 @@ void main() {
   );
 
   test('requestEdit emits only when the budget exists', () async {
-    final present = limitContainer();
-    keepViewModel(present).requestEdit();
-    final missing = limitContainer(withBudget: false);
-    keepViewModel(missing).requestEdit();
+    final present = keepViewModel(limitContainer());
+    final presentRecorder = StepRecorder<BudgetsStep>(present);
+    final missing = keepViewModel(limitContainer(withBudget: false));
+    final missingRecorder = StepRecorder<BudgetsStep>(missing);
 
-    expect(detailState(present).step, isA<BudgetEditRequested>());
-    expect(detailState(missing).step, isNull);
+    present.requestEdit();
+    missing.requestEdit();
+
+    expect(presentRecorder.single, isA<BudgetEditRequested>());
+    expect(missingRecorder.steps, isEmpty);
+    presentRecorder.close();
+    missingRecorder.close();
+  });
+
+  test('a data refresh emits no step', () async {
+    final container = limitContainer();
+    final viewModel = keepViewModel(container);
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
+
+    viewModel.selectMonth(september);
+    await settledDetail(container);
+
+    expect(recorder.steps, isEmpty);
+    recorder.close();
+  });
+
+  test('requestEdit without a listener does not throw and a later listener '
+      'receives nothing', () async {
+    final viewModel = keepViewModel(limitContainer());
+
+    viewModel.requestEdit();
+    final recorder = StepRecorder<BudgetsStep>(viewModel);
+
+    expect(recorder.steps, isEmpty);
+    recorder.close();
   });
 
   test('deleteBudget deletes the budget once and leaves entries', () {
@@ -517,16 +546,6 @@ void main() {
 
     expect(ledger.revision, revision);
     expect(ledger.state.budgets.keys, ['b2']);
-  });
-
-  test('clearStep resets the edit step', () async {
-    final container = limitContainer();
-    final viewModel = keepViewModel(container);
-    viewModel.requestEdit();
-
-    viewModel.clearStep();
-
-    expect(detailState(container).step, isNull);
   });
 
   test('liveLimit follows the ledger and is null for a missing budget', () {

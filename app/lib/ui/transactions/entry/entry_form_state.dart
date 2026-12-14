@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart';
 
-import 'package:spendwise/ui/common/base/step_emitting.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
-import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
@@ -12,7 +10,7 @@ enum EntryFormMode { newEntry, editing }
 
 // MARK: - State
 
-class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
+class EntryFormViewState {
   const EntryFormViewState({
     required this.mode,
     required this.kind,
@@ -33,7 +31,6 @@ class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
     this.scanning = false,
     this.scanStop,
     this.dismissed = false,
-    this.step,
   });
 
   final EntryFormMode mode;
@@ -61,9 +58,6 @@ class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
   final ReceiptScanStop? scanStop;
 
   final bool dismissed;
-
-  @override
-  final EntryFormStep? step;
 
   // MARK: - Derived
 
@@ -103,7 +97,6 @@ class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
     bool? scanning,
     ReceiptScanStop? Function()? scanStop,
     bool? dismissed,
-    EntryFormStep? Function()? step,
   }) {
     return EntryFormViewState(
       mode: mode ?? this.mode,
@@ -127,11 +120,6 @@ class EntryFormViewState implements HasStep<EntryFormViewState, EntryFormStep> {
       scanning: scanning ?? this.scanning,
       scanStop: scanStop == null ? this.scanStop : scanStop(),
       dismissed: dismissed ?? this.dismissed,
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  EntryFormViewState withStep(EntryFormStep? Function() step) =>
-      copyWith(step: step);
 }

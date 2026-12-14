@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
@@ -56,19 +57,14 @@ class _TransactionsFlowState
     _schedulePickup();
   }
 
-  TransactionsViewModel get _screenViewModel =>
-      ref.read(transactionsViewModelProvider(widget.initialScope).notifier);
-
   @override
   void Function() subscribeToStep(
-    void Function(TransactionsStep? step) handle,
-  ) => ref
-      .listenManual(
-        transactionsViewModelProvider(widget.initialScope),
-        (previous, AsyncValue<TransactionsViewState> next) =>
-            handle(next.value?.step),
-      )
-      .close;
+    void Function(TransactionsStep step) handle,
+  ) => listenToSteps(
+    ref,
+    transactionsViewModelProvider(widget.initialScope).notifier,
+    handle,
+  );
 
   @override
   void handleStep(BuildContext context, TransactionsStep step) {
@@ -78,7 +74,6 @@ class _TransactionsFlowState
       case HistoryTrendsRequested():
         _openTrends(context);
     }
-    _screenViewModel.clearStep();
   }
 
   void _editEntry(BuildContext context, String entryId) {

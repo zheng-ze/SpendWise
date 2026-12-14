@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -22,8 +22,7 @@ class EntryFormRequested extends TransactionsStep {
 class HistoryTrendsRequested extends TransactionsStep {}
 
 // MARK: - TransactionsViewState
-class TransactionsViewState
-    implements HasStep<TransactionsViewState, TransactionsStep> {
+class TransactionsViewState {
   const TransactionsViewState({
     required this.title,
     required this.selectedDate,
@@ -33,7 +32,6 @@ class TransactionsViewState
     this.view = HistoryView.list,
     this.selectedDay,
     this.query = '',
-    this.step,
   });
 
   final String title;
@@ -44,8 +42,6 @@ class TransactionsViewState
   final HistoryView view;
   final DateTime? selectedDay;
   final String query;
-  @override
-  final TransactionsStep? step;
 
   Decimal get total => income - expenses;
 
@@ -57,7 +53,6 @@ class TransactionsViewState
     HistoryView? view,
     DateTime? Function()? selectedDay,
     String? query,
-    TransactionsStep? Function()? step,
   }) {
     return TransactionsViewState(
       title: title,
@@ -68,13 +63,8 @@ class TransactionsViewState
       view: view ?? this.view,
       selectedDay: selectedDay == null ? this.selectedDay : selectedDay(),
       query: query ?? this.query,
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  TransactionsViewState withStep(TransactionsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - TransactionsViewModel
@@ -88,14 +78,13 @@ abstract class TransactionsViewModel {
   Future<void> deleteEntry(String id);
   void openEntry(String id);
   void requestTrends();
-  void clearStep();
 }
 
 // MARK: - TransactionsNotifier
 class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
     with
         LedgerBackedNotifier<TransactionsViewState>,
-        StepEmitting<TransactionsViewState, TransactionsStep>
+        StepEmitter<TransactionsStep>
     implements TransactionsViewModel {
   TransactionsNotifier(this.scope);
 
@@ -157,7 +146,6 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
       view: previous?.view ?? HistoryView.list,
       selectedDay: previous?.selectedDay,
       query: previous?.query ?? '',
-      step: previous?.step,
     );
   }
 
@@ -165,10 +153,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   void setDate(DateTime date) {
     final current = state.value;
     if (current == null) return;
-    final previous = current.copyWith(
-      selectedDay: () => null,
-      step: () => null,
-    );
+    final previous = current.copyWith(selectedDay: () => null);
     updateState(
       (_) => _buildState(ledger.state, selectedDate: date, previous: previous),
     );

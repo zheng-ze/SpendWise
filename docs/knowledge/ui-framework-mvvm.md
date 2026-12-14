@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-10
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -15,9 +15,11 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 - `app/lib/boot/ledger_backed_notifier.dart` - the `LedgerBackedNotifier` mixin: a `ledger`
   getter that throws if the ledger is not ready, and `updateState()` that applies a transform to the
   current `ViewState` and no-ops if the provider is disposed.
-- `app/lib/ui/common/base/step_emitting.dart` - the `Step` emission contract.
-- `app/lib/ui/common/base/flow_base.dart` - the Flow base that watches ViewModels for `Step` and maps each
-  to a push/pop on its own `Navigator`.
+- `app/lib/ui/common/base/step_channel.dart` - the `Step` contract: `StepChannel<S>` (a fire-and-forget
+  emitter), the `StepEmitter<S>` mixin a notifier uses to own one, and `listenToSteps`, which a consumer
+  uses to listen to it.
+- `app/lib/ui/common/base/flow_base.dart` - the Flow base that listens to a ViewModel's `StepChannel` and
+  maps each `Step` to a push/pop on its own `Navigator`.
 - `app/lib/ui/shell/app_shell.dart` - the shell: no ViewModel, only the layout
   mode (`shellLayoutModeProvider`), mounting one Flow per destination.
 - `app/lib/ui/shell/shell_binding.dart` - the root window binding:
@@ -61,11 +63,19 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `AsyncNotifier<ViewState>`, so the View renders via `AsyncValue.when(data:, loading:, error:)`. A
   view model that computes its state synchronously from `LedgerState` has no loading branch.
 - **Flow** is a `ConsumerStatefulWidget` owning one feature folder's nested `Navigator` scoped with
-  a local `GlobalKey<NavigatorState>`; it watches ViewModels for a `Step` via `ref.listenManual` and
-  maps each `Step` to a push/pop. The View never touches navigation.
+  a local `GlobalKey<NavigatorState>`; it listens to a ViewModel's `StepChannel` through `listenToSteps`
+  and maps each `Step` to a push/pop. The View never touches navigation.
 - **Step** is a sealed per-Flow type carrying only plain data (e.g. `BudgetSelected(String id)`), no
-  `Widget` or `BuildContext`; consumption is single-shot - the Flow clears it via `clearStep()` after
-  acting. Replaces the earlier `NavigationIntent` field.
+  `Widget` or `BuildContext`. A ViewModel emits it with `emitStep` on the `StepChannel` its notifier owns
+  (the `StepEmitter<S>` mixin). The channel is fire-and-forget: `emit` delivers the Step synchronously
+  to the listeners attached at that moment and stores nothing. With no listener the Step is dropped; there
+  is no pending Step, no replacement rule and no clear. A consumer that ignores a Step needs no cleanup
+  and causes no repeat delivery, and a data refresh neither emits nor re-delivers a Step. View state
+  never carries a Step. An emit after the notifier is disposed is a no-op, and the channel survives
+  rebuilds because a notifier instance does. A consumer that needs a Step to outlive the moment of
+  emission owns that wait itself (see the Add session). Every form view model has its own sealed Step
+  type, and the hosting Flow or sheet adapts it. `listenToSteps` also holds a subscription to the
+  notifier, so an `autoDispose` provider stays alive while its Flow listens.
 - **Shared Add presenter** - `openNewEntry` (`app/lib/ui/transactions/entry/new_entry_presenter.dart`)
   is the single entry point for creating entries: it reads `shellLayoutModeProvider` from the
   caller-side ref, maps phone, open and desktop to the matching `AppSheet` presentation, and pushes
@@ -76,7 +86,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `newEntryPresentationControllerProvider`) owns one private Add session per accepted request.
   The session holds a unique identity, the initiating context and ref, the exact root
   `AppSheetRoute` (exposed by the optional `showAppSheet(onRouteCreated:)`), one form Step
-  subscription and one completion `Completer`. Ownership is acquired synchronously before
+  listener, at most one held Step and one completion `Completer`. Ownership is acquired synchronously before
   initialization; a duplicate request, including one made while the outgoing route is still
   animating, returns an immediate no-op `Future`, and only the accepted invocation returns the
   session completion. The controller invalidates the null-key form and receipt providers, starts an
@@ -95,7 +105,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   that route completes, keeping the sheet composition through its exit animation.
   Every exit converges on the session's idempotent `retire`: successful save
   (`onDismiss`), Back, barrier dismissal, external route removal, owner teardown and container
-  disposal. `retire` closes the Step subscription, marks the plain lifetime token retired so presenter,
+  disposal. `retire` closes the Step listener, drops the held Step, marks the plain lifetime token retired so presenter,
   picker and crop continuations stop, and schedules invalidation of
   `receiptEntryCoordinatorProvider(null)` in a microtask outside any lifecycle or tree-finalization
   callback. The controller releases ownership only after that invalidation has run, so a fresh Add
@@ -113,15 +123,14 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   microtask, and the accepted request still completes at that route's `completed` (it completes
   directly only when no route is installed). A presentation failure is reported once; a route
   created but never installed is disposed, and an installed one is removed and released at `completed`. No process-global state exists.
-  The session installs exactly one form Step subscription before pushing the route, but dispatch waits
-  for the Add route's first mounted frame. After that frame the session inspects the form's current
-  pending Step and runs the same `consumeStep` function the subscription uses. `consumeStep`
-  validates the session, reads the current Step, clears it once, rechecks eligibility, then
-  dispatches through `dispatchEntryFormStep`; clearing before dispatch means a replacement Step
-  emitted during dispatch stays pending for its own consumption, and a later identical user request
-  is a new occurrence. Add passes `isCurrent` to every source, destination, category, recurrence,
-  date, end-date and crop helper, which check it after each await before mutating; Edit passes its own ownership check. Resize replaces neither the subscription, the mount
-  pickup nor the session identity.
+  The session installs exactly one form Step listener before pushing the route, but dispatch waits
+  for the Add route's first mounted frame, because the channel stores nothing. Until that frame the
+  session holds only the latest received Step; on the first mounted frame it dispatches that Step
+  once and forgets it, and every later Step dispatches at once. Dispatch rechecks eligibility, then
+  goes through `dispatchEntryFormStep`; a Step emitted during dispatch is delivered to the same
+  listener as a new occurrence. Retirement drops the held Step. Add passes `isCurrent` to every source, destination, category, recurrence,
+  date, end-date and crop helper, which check it after each await before mutating; Edit passes its own ownership check. Resize replaces neither the listener, the held Step
+  nor the session identity.
   Add's private session controls duplicate admission and asynchronous eligibility. Shared sheet
   occupancy comes from installed `AppSheetRoute`s through `shellSheetOccupancyProvider`, rather than
   an Add-specific presentation provider. A resize neither restarts the session nor invalidates the
@@ -141,7 +150,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `EditEntryPresentationController` (`editEntryPresentationControllerProvider`) guards duplicate
   opens, invalidates `entryFormViewModelProvider(entryId)` on every open so each open starts from
   persisted values, and tracks one owner per entry through claim tokens. `EditEntryHost` claims
-  ownership, subscribes to the form view model and dispatches its Steps from its own context with
+  ownership, listens to the form view model's Steps and dispatches them from its own context with
   `sheetPresentation: shellSheetPresentation`. It removes still-active picker routes on dispose and
   shows a load alert with Retry. Callers are `EntryRow`, the budget counted row, `OverviewFlow` and
   `TransactionsFlow`; on open and desktop layouts the unscoped History hosts the same
@@ -159,7 +168,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   Each piece of state has one owner:
   1. Derived view state is an `autoDispose` provider scoped to its view. Its view model computes the
      state synchronously from `LedgerState`, listens to the ledger itself and removes that listener
-     in `onDispose`, and carries UI-only state (expanded rows, editing, the current step) across
+     in `onDispose`, and carries UI-only state (expanded rows, editing) across
      ledger changes by reading its own previous `state.value`. A view model outlives its view only
      when it holds state that cannot be rebuilt cheaply from the ledger; the exceptions are listed
      after the owners.
@@ -168,7 +177,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   3. Presentation state used by one widget lives in that widget's `State`.
   4. Navigation position belongs to whoever owns the `Navigator`. It is read on demand from that
      owner and never cached.
-  5. One-shot Steps are consumed by the Flow and never retained.
+  5. One-shot Steps are emitted on a `StepChannel`, consumed by the Flow and never retained.
 
   A synchronous view model has no loading state. A build that fails ends in `AsyncError` and the View
   shows an error state, never a spinner: `AsyncValueView` renders `LoadErrorView` with a Try again
@@ -296,8 +305,8 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   mounted, only that destination's Flow handles Back. A Flow that must refuse Back wraps `super.build`
   in its own `PopScope`. `FlowBase` reads no shell
   providers. Add drafts are scoped to their sheet, as described in [budgets.md](budgets.md).
-- **Settings teardown** - the pending navigation step is dropped when Settings unmounts, because
-  `settingsRootViewModelProvider` is `NotifierProvider.autoDispose`.
+- **Settings teardown** - a Step emitted while no Flow listens is dropped, so nothing navigates after
+  Settings unmounts.
   (`app/lib/ui/settings/settings_root_view_model.dart`)
 
 ## Notifier conventions
@@ -426,10 +435,10 @@ under the confirmation helper.
 - **`AppLinkButton`** (`app/lib/ui/common/buttons/app_link_button.dart`) is a text button with a
   trailing chevron and a caller-supplied colour. Overview's Recent section and the Trends detail action
   use it.
-- **`SheetSession`** (`app/lib/ui/common/sheets/sheet_session.dart`) holds one sheet's route, Step
-  subscription and retired flag. It provides `retire` (idempotent, closes the subscription and removes
+- **`SheetSession`** (`app/lib/ui/common/sheets/sheet_session.dart`) holds one sheet's route, provider
+  subscription, Step listener close callback and retired flag. It provides `retire` (idempotent, closes the subscription and removes
   the route after the frame), `dismiss` (delegates to the top-level `dismissSheetRoute`, which pops when
-  current and removes when covered) and `end` (closes the subscription and clears it). There is no
+  current and removes when covered) and `end` (closes the Step listener and the subscription and clears them). There is no
   `endWhenCompleted`; callers end a session in `route.completed.then(...)`. Budgets' form and edit
   sessions and Plans' edit session compose it.
 - **`SelectedDetailController`** (`app/lib/ui/shell/selected_detail_controller.dart`) keeps a feature's
@@ -591,11 +600,11 @@ under the confirmation helper.
 - One ViewModel per View; screens that load data use `AsyncNotifier<ViewState>`.
 - A Flow owns one feature folder's nested navigator scoped with a local `GlobalKey`; the View never
   navigates.
-- `Step` is sealed plain data, single-shot consumed and cleared by the Flow.
+- `Step` is sealed plain data on a fire-and-forget `StepChannel`; nothing is stored or cleared.
 - ViewModels backed by `Ledger` use the `LedgerBackedNotifier` mixin. (`ledger_backed_notifier.dart`)
 
-Sheet forms (account, source edit, category, plan) and the edit-entry host consume their one-shot Step through the
-`StepListeningState` mixin (`app/lib/ui/common/base/step_listening_state.dart`): it subscribes with
-`listenManual`, clears the Step, then passes it to `handleStep`. `showPickerAppSheet` (`app/lib/ui/common/pickers/app_picker_sheet.dart`)
+Sheet forms (account, source edit, category, plan) and the edit-entry host consume their Steps through the
+`StepListeningState` mixin (`app/lib/ui/common/base/step_listening_state.dart`): it listens to the
+form notifier's `StepChannel` with `listenToSteps` and passes each Step to `handleStep`. `showPickerAppSheet` (`app/lib/ui/common/pickers/app_picker_sheet.dart`)
 takes an optional `onRouteCreated` callback that receives the new `AppSheetRoute<T>`, which callers use
 to track the picker route.

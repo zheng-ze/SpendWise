@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_edit_actions_sheet.dart';
@@ -18,6 +17,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
@@ -48,13 +48,14 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,
-    onShownChanged: (_) => _editSession?.sheet.retire(),
+    onShownChanged: _onShownChanged,
   );
 
   late final ProviderSubscription<String?> _pendingSelection;
 
   _FormSession? _formSession;
   _EditSession? _editSession;
+  void Function()? _closeDetailSteps;
 
   // MARK: - Lifecycle
 
@@ -67,6 +68,12 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       (_, next) => _applyPendingSelection(next),
       fireImmediately: true,
     );
+  }
+
+  void _onShownChanged(String? _) {
+    _closeDetailSteps?.call();
+    _closeDetailSteps = null;
+    _editSession?.sheet.retire();
   }
 
   void _applyPendingSelection(String? budgetID) {
@@ -83,6 +90,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   @override
   void dispose() {
     _pendingSelection.close();
+    _closeDetailSteps?.call();
     _detail.dispose();
     _editSession?.sheet.retire();
     _formSession?.sheet.end();
@@ -97,10 +105,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
 
   // MARK: - View Model Contracts
 
-  BudgetsListViewModel get _listViewModel =>
-      ref.read(budgetsListViewModelProvider.notifier);
-
-  BudgetDetailViewModel _detailViewModel(String budgetID) =>
+  BudgetDetailNotifier _detailViewModel(String budgetID) =>
       ref.read(budgetDetailViewModelProvider(budgetID).notifier);
 
   BudgetFormViewModel _formViewModel(BudgetDraftKey draftKey) =>
@@ -109,14 +114,8 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   // MARK: - List Navigation
 
   @override
-  void Function() subscribeToStep(void Function(BudgetsStep? step) handle) =>
-      ref
-          .listenManual(
-            budgetsListViewModelProvider,
-            (previous, AsyncValue<BudgetsListViewState> next) =>
-                handle(next.value?.step),
-          )
-          .close;
+  void Function() subscribeToStep(void Function(BudgetsStep step) handle) =>
+      listenToSteps(ref, budgetsListViewModelProvider.notifier, handle);
 
   @override
   void handleStep(BuildContext context, BudgetsStep step) {
@@ -124,12 +123,8 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       case BudgetFormRequested():
         _openBudgetForm(context);
       case BudgetEditRequested():
-      case PickCategoryRequested():
-      case BudgetFormSaved():
-      case BudgetLimitSaved():
         break;
     }
-    _listViewModel.clearStep();
   }
 
   // MARK: - Budget Subscriptions
@@ -144,8 +139,10 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       next,
     ) {
       _clearSelectionWhenMissing(budgetID, next.value?.phase);
-      unawaited(_handleDetailStep(budgetID, next.value?.step));
     });
+    _closeDetailSteps?.call();
+    _closeDetailSteps = _detailViewModel(budgetID).steps
+        .listen((step) => unawaited(_handleDetailStep(budgetID, step)));
     return [context, detail];
   }
 
@@ -155,14 +152,13 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     ref.read(selectedBudgetProvider.notifier).clear();
   }
 
-  Future<void> _handleDetailStep(String budgetID, BudgetsStep? step) async {
+  Future<void> _handleDetailStep(String budgetID, BudgetsStep step) async {
     if (step is! BudgetEditRequested) return;
     if (_detail.shownID != budgetID) return;
     final context = navigatorContext;
     if (context == null) return;
 
     final detail = _detailViewModel(budgetID);
-    detail.clearStep();
     if (_editSession != null) return;
     final ledger = ref.read(ledgerProvider);
     if (ledger == null || detail.liveLimit == null) return;
@@ -192,7 +188,11 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   bool _editStillValid(_EditSession session) {
     if (!mounted || session.sheet.retired) return false;
     if (_detail.shownID != session.budgetID) return false;
-    if (!identical(ref.read(ledgerProvider), session.ledger)) return false;
+    final sameLedger = identical(
+      ref.read(ledgerProvider),
+      session.ledgerIdentity,
+    );
+    if (!sameLedger) return false;
     return _detailViewModel(session.budgetID).liveLimit != null;
   }
 
@@ -225,13 +225,12 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       initialLimit: current,
     );
     final provider = budgetLimitEditorViewModelProvider(draftKey);
-    final subscription = ref.listenManual(provider, (_, next) {
+    session.sheet.closeSteps = listenToSteps(ref, provider.notifier, (
+      BudgetLimitEditorStep step,
+    ) {
       if (session.sheet.retired) return;
-      if (next.value?.step is! BudgetLimitSaved) return;
       session.sheet.dismiss();
-      ref.read(provider.notifier).clearStep();
     });
-    session.sheet.subscription = subscription;
     await showBudgetLimitEditSheet(
       context: context,
       draftKey: draftKey,
@@ -275,11 +274,12 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     final draftKey = BudgetDraftKey();
     final session = _FormSession(draftKey);
     _formSession = session;
-    final subscription = ref.listenManual(
-      budgetFormViewModelProvider(draftKey),
-      (previous, next) => unawaited(_handleFormStep(session, next.value?.step)),
+    final provider = budgetFormViewModelProvider(draftKey);
+    session.sheet.closeSteps = listenToSteps(
+      ref,
+      provider.notifier,
+      (BudgetFormStep step) => unawaited(_handleFormStep(session, step)),
     );
-    session.sheet.subscription = subscription;
     unawaited(
       showBudgetFormSheet(
         context: context,
@@ -292,18 +292,15 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     );
   }
 
-  Future<void> _handleFormStep(_FormSession session, BudgetsStep? step) async {
-    if (step == null) return;
+  Future<void> _handleFormStep(
+    _FormSession session,
+    BudgetFormStep step,
+  ) async {
     switch (step) {
-      case PickCategoryRequested():
+      case BudgetFormPickCategoryRequested():
         await _pickScope(session);
       case BudgetFormSaved():
         session.sheet.dismiss();
-        _formViewModel(session.draftKey).clearStep();
-      case BudgetFormRequested():
-      case BudgetEditRequested():
-      case BudgetLimitSaved():
-        break;
     }
   }
 
@@ -313,7 +310,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
         .read(budgetFormViewModelProvider(session.draftKey))
         .value;
     if (context == null || formState == null) return;
-    _formViewModel(session.draftKey).clearStep();
 
     final chosen = await showBudgetCategoryPickerSheet(
       context: context,
@@ -341,9 +337,9 @@ class _FormSession {
 
 // MARK: - EditSession
 class _EditSession {
-  _EditSession(this.budgetID, this.ledger);
+  _EditSession(this.budgetID, this.ledgerIdentity);
 
   final String budgetID;
-  final Ledger ledger;
+  final Object ledgerIdentity;
   final sheet = SheetSession();
 }

@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_binding.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
@@ -90,7 +92,7 @@ class NewEntryPresentationController {
         pickRecurrence,
       );
       if (!presented) _release(session);
-    } catch (error, stack) {
+    } on Object catch (error, stack) {
       if (!session.retired) _report(error, stack);
       _abort(session);
     }
@@ -148,7 +150,12 @@ class NewEntryPresentationController {
 
   void _release(_AddSession session) {
     session.retire();
-    unawaited(session.cleanedUp.then((_) => _finish(session)));
+    unawaited(_finishAfterCleanup(session));
+  }
+
+  Future<void> _finishAfterCleanup(_AddSession session) async {
+    await session.cleanedUp;
+    _finish(session);
   }
 
   void _finish(_AddSession session) {
@@ -200,7 +207,8 @@ class _AddSession {
   final _cleaned = Completer<void>();
   AppSheetRoute<void>? route;
   AppSheetRoute<ReceiptChoice>? _receiptRoute;
-  ProviderSubscription<AsyncValue<EntryFormViewState>>? _subscription;
+  void Function()? _closeSteps;
+  EntryFormStep? _pendingStep;
   bool retired = false;
   bool _mounted = false;
   String? _sourceId;
@@ -251,7 +259,7 @@ class _AddSession {
     try {
       try {
         await start.future;
-      } catch (_) {
+      } on Object catch (_) {
         return;
       }
       if (!eligible || _attempt != start.attempt || _prefillApplied) return;
@@ -265,10 +273,22 @@ class _AddSession {
   }
 
   void listenForSteps() {
-    _subscription = _container.listen(
-      entryFormViewModelProvider(null),
-      (previous, next) => consumeStep(),
+    final subscription = _container.listen<EntryFormNotifier>(
+      entryFormViewModelProvider(null).notifier,
+      (previous, next) {},
     );
+    _closeSteps = listenToStepsOn<EntryFormStep, EntryFormNotifier>(
+      subscription,
+      _receive,
+    );
+  }
+
+  void _receive(EntryFormStep step) {
+    if (!_mounted) {
+      _pendingStep = step;
+      return;
+    }
+    _dispatch(step);
   }
 
   void attach(AppSheetRoute<void> created) {
@@ -289,15 +309,12 @@ class _AddSession {
 
   void markMounted() {
     _mounted = true;
-    consumeStep();
+    final step = _pendingStep;
+    _pendingStep = null;
+    if (step != null) _dispatch(step);
   }
 
-  void consumeStep() {
-    if (!_mounted || !eligible) return;
-    final formProvider = entryFormViewModelProvider(null);
-    final step = _container.read(formProvider).value?.step;
-    if (step == null) return;
-    _container.read(formProvider.notifier).clearStep();
+  void _dispatch(EntryFormStep step) {
     if (!eligible) return;
     final liveRoute = route;
     if (liveRoute == null) return;
@@ -320,8 +337,9 @@ class _AddSession {
   void retire() {
     if (retired) return;
     retired = true;
-    _subscription?.close();
-    _subscription = null;
+    _closeSteps?.call();
+    _closeSteps = null;
+    _pendingStep = null;
     scheduleMicrotask(_completeCleanup);
   }
 

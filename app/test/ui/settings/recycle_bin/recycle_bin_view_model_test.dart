@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 
 import '../../../support/ledger_fixtures.dart';
+import '../../../support/step_recorder.dart';
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
@@ -147,15 +148,17 @@ void main() {
         .accounts
         .single;
 
+    final recorder = StepRecorder<RecycleBinStep>(viewModel);
+    addTearDown(recorder.close);
+
     viewModel.requestPurge(row);
 
-    final step = container.read(recycleBinViewModelProvider).value?.step;
-    expect(step, isA<PurgeConfirmationRequested>());
-    expect((step as PurgeConfirmationRequested).row.id, acc.id);
+    final step = recorder.single as PurgeConfirmationRequested;
+    expect(step.row.id, acc.id);
     expect(step.row.name, 'Old Bank');
   });
 
-  test('applyPurgeConfirmed(true) purges the account and clears the step', () {
+  test('applyPurgeConfirmed(true) purges the account', () {
     final acc = account('a0000000-0000-0000-0000-000000000001', 'Old Bank');
     final ledger = buildLedger(
       moneySources: {acc.id: MoneySource.account(acc)},
@@ -167,16 +170,13 @@ void main() {
         .value!
         .accounts
         .single;
-    viewModel.requestPurge(row);
 
     viewModel.applyPurgeConfirmed(true, row.kind, row.id);
 
     expect(ledger.state.moneySources.containsKey(acc.id), isFalse);
-    expect(container.read(recycleBinViewModelProvider).value?.step, isNull);
   });
 
-  test('applyPurgeConfirmed(false) leaves the row untouched and clears the '
-      'step', () {
+  test('applyPurgeConfirmed(false) leaves the row untouched', () {
     final acc = account('a0000000-0000-0000-0000-000000000001', 'Old Bank');
     final ledger = buildLedger(
       moneySources: {acc.id: MoneySource.account(acc)},
@@ -188,12 +188,10 @@ void main() {
         .value!
         .accounts
         .single;
-    viewModel.requestPurge(row);
 
     viewModel.applyPurgeConfirmed(false, row.kind, row.id);
 
     expect(ledger.state.moneySources.containsKey(acc.id), isTrue);
-    expect(container.read(recycleBinViewModelProvider).value?.step, isNull);
   });
 
   test('applyPurgeConfirmed(true) purges a pocket', () {
@@ -227,26 +225,6 @@ void main() {
     viewModel.applyPurgeConfirmed(true, BinRowKind.category, cat.id);
 
     expect(ledger.state.categories.containsKey(cat.id), isFalse);
-  });
-
-  test('clearStep resets the step to null', () {
-    final acc = account('a0000000-0000-0000-0000-000000000001', 'Old Bank');
-    final ledger = buildLedger(
-      moneySources: {acc.id: MoneySource.account(acc)},
-    );
-    final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-    final row = container
-        .read(recycleBinViewModelProvider)
-        .value!
-        .accounts
-        .single;
-
-    viewModel.requestPurge(row);
-    expect(container.read(recycleBinViewModelProvider).value?.step, isNotNull);
-
-    viewModel.clearStep();
-    expect(container.read(recycleBinViewModelProvider).value?.step, isNull);
   });
 
   test('empty ledger yields empty row lists', () {
@@ -400,7 +378,24 @@ void main() {
     expect(ledger.isListened, isFalse);
   });
 
-  test('a ledger change keeps the pending step', () {
+  test('a ledger change refreshes the rows and emits no step', () {
+    final acc = account('a0000000-0000-0000-0000-000000000001', 'Old Bank');
+    final ledger = buildLedger(
+      moneySources: {acc.id: MoneySource.account(acc)},
+    );
+    final container = buildContainer(ledger);
+    final viewModel = container.read(recycleBinViewModelProvider.notifier);
+    final recorder = StepRecorder<RecycleBinStep>(viewModel);
+    addTearDown(recorder.close);
+
+    ledger.commands.restoreAccount(acc.id);
+
+    final state = container.read(recycleBinViewModelProvider).value;
+    expect(state?.accounts, isEmpty);
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('emitting with no listener is ignored and a later one gets nothing', () {
     final acc = account('a0000000-0000-0000-0000-000000000001', 'Old Bank');
     final ledger = buildLedger(
       moneySources: {acc.id: MoneySource.account(acc)},
@@ -412,13 +407,12 @@ void main() {
         .value!
         .accounts
         .single;
-    viewModel.requestPurge(row);
 
-    ledger.commands.restoreAccount(acc.id);
+    expect(() => viewModel.requestPurge(row), returnsNormally);
 
-    final state = container.read(recycleBinViewModelProvider).value;
-    expect(state?.accounts, isEmpty);
-    expect(state?.step, isA<PurgeConfirmationRequested>());
+    final recorder = StepRecorder<RecycleBinStep>(viewModel);
+    addTearDown(recorder.close);
+    expect(recorder.steps, isEmpty);
   });
 }
 

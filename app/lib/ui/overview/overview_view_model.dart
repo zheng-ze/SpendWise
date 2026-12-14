@@ -18,7 +18,7 @@ import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
@@ -117,7 +117,7 @@ class OverviewBudgetWatch {
 }
 
 // MARK: - OverviewViewState
-class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
+class OverviewViewState {
   const OverviewViewState({
     required this.day,
     required this.today,
@@ -138,7 +138,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
     this.attention,
     this.insightsSettledEmpty = false,
     this.recordedToday = false,
-    this.step,
   });
 
   final DateTime day;
@@ -161,33 +160,6 @@ class OverviewViewState implements HasStep<OverviewViewState, OverviewStep> {
 
   final bool insightsSettledEmpty;
   final bool recordedToday;
-  @override
-  final OverviewStep? step;
-
-  @override
-  OverviewViewState withStep(OverviewStep? Function() step) =>
-      OverviewViewState(
-        day: day,
-        today: today,
-        recent: recent,
-        upcoming: upcoming,
-        thisMonth: thisMonth,
-        accountBalances: accountBalances,
-        budgetWatch: budgetWatch,
-        insights: insights,
-        weekSoFar: weekSoFar,
-        paceVsUsual: paceVsUsual,
-        cardStatements: cardStatements,
-        topCategories: topCategories,
-        spendingOverTime: spendingOverTime,
-        savingsPocket: savingsPocket,
-        safeToSpend: safeToSpend,
-        subscriptions: subscriptions,
-        attention: attention,
-        insightsSettledEmpty: insightsSettledEmpty,
-        recordedToday: recordedToday,
-        step: step(),
-      );
 }
 
 // MARK: - Steps
@@ -251,14 +223,11 @@ abstract class OverviewViewModel {
   void openEntry(String id);
   void openBudget(String budgetID);
   void runNoticeAction(OverviewNoticeAction action);
-  void clearStep();
 }
 
 // MARK: - OverviewNotifier
 class OverviewNotifier extends AsyncNotifier<OverviewViewState>
-    with
-        LedgerBackedNotifier<OverviewViewState>,
-        StepEmitting<OverviewViewState, OverviewStep>
+    with LedgerBackedNotifier<OverviewViewState>, StepEmitter<OverviewStep>
     implements OverviewViewModel {
   @override
   OverviewViewState build() {
@@ -367,7 +336,6 @@ class OverviewNotifier extends AsyncNotifier<OverviewViewState>
       upcoming: upcoming == null
           ? null
           : [for (final item in upcoming) _upcomingRow(item, ledgerState)],
-      step: state.value?.step,
     );
   }
 

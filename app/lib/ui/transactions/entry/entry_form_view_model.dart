@@ -6,7 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
@@ -45,7 +45,6 @@ abstract class EntryFormViewModel {
   void requestDocumentCrop(Uint8List bytes);
 
   void prefillSource(String? id);
-  void clearStep();
 }
 
 // MARK: - Scan Contract
@@ -60,9 +59,7 @@ abstract class ReceiptScanController {
 // MARK: - Notifier
 
 class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
-    with
-        LedgerBackedNotifier<EntryFormViewState>,
-        StepEmitting<EntryFormViewState, EntryFormStep>
+    with LedgerBackedNotifier<EntryFormViewState>, StepEmitter<EntryFormStep>
     implements EntryFormViewModel, ReceiptScanController {
   EntryFormNotifier(this.entryId);
 

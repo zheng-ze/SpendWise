@@ -9,6 +9,7 @@ import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/settings/category/category_form_view_model.dart';
 
 import '../../../support/ledger_fixtures.dart';
+import '../../../support/step_recorder.dart';
 
 class ListenerCountingLedger extends Ledger {
   int listenerCount = 0;
@@ -45,6 +46,18 @@ void main() {
     );
     await container.read(categoryFormViewModelProvider(args).future);
     return subscription;
+  }
+
+  StepRecorder<CategoryFormStep> recordSteps(
+    ProviderContainer container,
+    CategoryFormArgs args,
+  ) {
+    final notifier = container.read(
+      categoryFormViewModelProvider(args).notifier,
+    );
+    final recorder = StepRecorder<CategoryFormStep>(notifier);
+    addTearDown(recorder.close);
+    return recorder;
   }
 
   TransactionCategory category({
@@ -207,6 +220,7 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
@@ -216,10 +230,7 @@ void main() {
 
       expect(ledger.state.categories.values, hasLength(1));
       expect(ledger.state.categories.values.single.name, 'Groceries');
-      expect(
-        container.read(categoryFormViewModelProvider(args)).value?.step,
-        isA<CategoryFormSaved>(),
-      );
+      expect(recorder.single, isA<CategoryFormSaved>());
     });
 
     test('turning the analysis switch off is saved', () async {
@@ -383,19 +394,17 @@ void main() {
       final container = buildContainer(Ledger());
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
 
       viewModel.requestPickParent();
 
-      expect(
-        container.read(categoryFormViewModelProvider(args)).value?.step,
-        isA<PickParentRequested>(),
-      );
+      expect(recorder.single, isA<PickParentRequested>());
     });
 
-    test('applyPickedParent sets the parent and clears the step', () async {
+    test('applyPickedParent sets the parent', () async {
       final parent = category(name: 'Food');
       final ledger = Ledger(
         state: LedgerState(categories: {parent.id: parent}),
@@ -403,6 +412,7 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
@@ -414,7 +424,7 @@ void main() {
           .read(categoryFormViewModelProvider(args))
           .value;
       expect(formState?.parentID, parent.id);
-      expect(formState?.step, isNull);
+      expect(recorder.steps, [isA<PickParentRequested>()]);
     });
 
     test('applyPickedParent ignores a parent binned while picking', () async {
@@ -425,6 +435,7 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
@@ -437,7 +448,7 @@ void main() {
           .read(categoryFormViewModelProvider(args))
           .value;
       expect(formState?.parentID, isNull);
-      expect(formState?.step, isNull);
+      expect(recorder.steps, [isA<PickParentRequested>()]);
     });
 
     test(
@@ -483,22 +494,21 @@ void main() {
       final container = buildContainer(Ledger());
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
 
       viewModel.requestPickSymbol();
 
-      expect(
-        container.read(categoryFormViewModelProvider(args)).value?.step,
-        isA<PickSymbolRequested>(),
-      );
+      expect(recorder.single, isA<PickSymbolRequested>());
     });
 
-    test('applyPickedSymbolAndColor sets both and clears the step', () async {
+    test('applyPickedSymbolAndColor sets both', () async {
       final container = buildContainer(Ledger());
       const args = CategoryFormArgs();
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
@@ -512,7 +522,7 @@ void main() {
           .value;
       expect(formState?.symbol, 'cart');
       expect(formState?.color, picked);
-      expect(formState?.step, isNull);
+      expect(recorder.steps, [isA<PickSymbolRequested>()]);
     });
 
     test('applyPickedSymbolAndColor is a no-op once disposed', () async {
@@ -565,16 +575,14 @@ void main() {
       final container = buildContainer(ledger);
       final args = CategoryFormArgs(category: existing);
       await openAlive(container, args);
+      final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
       );
 
       viewModel.requestDelete();
 
-      expect(
-        container.read(categoryFormViewModelProvider(args)).value?.step,
-        isA<DeleteConfirmationRequested>(),
-      );
+      expect(recorder.single, isA<DeleteConfirmationRequested>());
     });
 
     test(
@@ -587,6 +595,7 @@ void main() {
         final container = buildContainer(ledger);
         final args = CategoryFormArgs(category: existing);
         await openAlive(container, args);
+        final recorder = recordSteps(container, args);
         final viewModel = container.read(
           categoryFormViewModelProvider(args).notifier,
         );
@@ -598,37 +607,29 @@ void main() {
           ledger.state.categories[existing.id]?.lifecycle,
           LifecycleState.archived,
         );
-        expect(
-          container.read(categoryFormViewModelProvider(args)).value?.step,
-          isA<CategoryFormSaved>(),
-        );
+        expect(recorder.steps.last, isA<CategoryFormSaved>());
       },
     );
 
-    test(
-      'applyDeleteConfirmed(false) keeps the category and clears the step',
-      () async {
-        final existing = category(name: 'Food');
-        final ledger = Ledger(
-          state: LedgerState(categories: {existing.id: existing}),
-        );
-        final container = buildContainer(ledger);
-        final args = CategoryFormArgs(category: existing);
-        await openAlive(container, args);
-        final viewModel = container.read(
-          categoryFormViewModelProvider(args).notifier,
-        );
+    test('applyDeleteConfirmed(false) keeps the category', () async {
+      final existing = category(name: 'Food');
+      final ledger = Ledger(
+        state: LedgerState(categories: {existing.id: existing}),
+      );
+      final container = buildContainer(ledger);
+      final args = CategoryFormArgs(category: existing);
+      await openAlive(container, args);
+      final recorder = recordSteps(container, args);
+      final viewModel = container.read(
+        categoryFormViewModelProvider(args).notifier,
+      );
 
-        viewModel.requestDelete();
-        await viewModel.applyDeleteConfirmed(false);
+      viewModel.requestDelete();
+      await viewModel.applyDeleteConfirmed(false);
 
-        expect(ledger.state.categories, hasLength(1));
-        expect(
-          container.read(categoryFormViewModelProvider(args)).value?.step,
-          isNull,
-        );
-      },
-    );
+      expect(ledger.state.categories, hasLength(1));
+      expect(recorder.steps, [isA<DeleteConfirmationRequested>()]);
+    });
 
     test('kind is locked while transactions reference the category', () async {
       final existing = category(name: 'Food');
@@ -1009,40 +1010,61 @@ void main() {
   });
 
   group('ledger changes', () {
-    test('refresh allCategories and keep the draft, step and error', () async {
-      final existing = category(name: 'Food');
-      final ledger = Ledger(
-        state: LedgerState(categories: {existing.id: existing}),
-      );
-      final container = buildContainer(ledger);
-      final args = CategoryFormArgs(category: existing);
-      await openAlive(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-      viewModel.setName('Draft name');
-      viewModel.setParentID(existing.id);
-      await viewModel.save();
-      viewModel.requestPickSymbol();
+    test(
+      'refresh allCategories and keep the draft and error and emit no step',
+      () async {
+        final existing = category(name: 'Food');
+        final ledger = Ledger(
+          state: LedgerState(categories: {existing.id: existing}),
+        );
+        final container = buildContainer(ledger);
+        final args = CategoryFormArgs(category: existing);
+        await openAlive(container, args);
+        final viewModel = container.read(
+          categoryFormViewModelProvider(args).notifier,
+        );
+        viewModel.setName('Draft name');
+        viewModel.setParentID(existing.id);
+        await viewModel.save();
+        final recorder = recordSteps(container, args);
 
-      ledger.commands.addCategory(category(name: 'Transport'));
+        ledger.commands.addCategory(category(name: 'Transport'));
 
-      final formState = container
-          .read(categoryFormViewModelProvider(args))
-          .value;
-      expect(formState?.allCategories, hasLength(2));
-      expect(formState?.name, 'Draft name');
-      expect(formState?.error, isA<CategoryTooDeep>());
-      expect(formState?.step, isA<PickSymbolRequested>());
-    });
+        final formState = container
+            .read(categoryFormViewModelProvider(args))
+            .value;
+        expect(formState?.allCategories, hasLength(2));
+        expect(formState?.name, 'Draft name');
+        expect(formState?.error, isA<CategoryTooDeep>());
+        expect(recorder.steps, isEmpty);
+      },
+    );
 
     test(
-      'keep the save step when the form own save changes the ledger',
+      'emitting with no listener is ignored and a later one gets nothing',
+      () async {
+        final container = buildContainer(Ledger());
+        const args = CategoryFormArgs();
+        await openAlive(container, args);
+        final viewModel = container.read(
+          categoryFormViewModelProvider(args).notifier,
+        );
+
+        expect(viewModel.requestPickSymbol, returnsNormally);
+
+        final recorder = recordSteps(container, args);
+        expect(recorder.steps, isEmpty);
+      },
+    );
+
+    test(
+      'saving emits one save step when the form own save changes the ledger',
       () async {
         final ledger = Ledger();
         final container = buildContainer(ledger);
         const args = CategoryFormArgs();
         await openAlive(container, args);
+        final recorder = recordSteps(container, args);
         final viewModel = container.read(
           categoryFormViewModelProvider(args).notifier,
         );
@@ -1054,7 +1076,7 @@ void main() {
             .read(categoryFormViewModelProvider(args))
             .value;
         expect(formState?.allCategories, hasLength(1));
-        expect(formState?.step, isA<CategoryFormSaved>());
+        expect(recorder.single, isA<CategoryFormSaved>());
       },
     );
 

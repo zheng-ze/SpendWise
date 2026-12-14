@@ -1,18 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:spendwise/ui/accounts/account_fields_card.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
-import 'package:spendwise/ui/accounts/account_form_frame.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_view_model.dart';
-import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
-import 'package:spendwise/ui/accounts/accounts_steps.dart';
+import 'package:spendwise/ui/accounts/account_form_frame.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
-import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
-import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
+import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
+import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
+import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 // MARK: - Constants
 
@@ -47,25 +48,21 @@ class AccountForm extends ConsumerStatefulWidget {
 
 // MARK: - AccountFormState
 class _AccountFormState extends ConsumerState<AccountForm>
-    with StepListeningState<AccountForm, AccountFormViewState, AccountsStep> {
+    with StepListeningState<AccountForm, AccountFormNotifier, AccountFormStep> {
   @override
-  ProviderListenable<AsyncValue<AccountFormViewState>> get stepProvider =>
-      accountFormViewModelProvider;
-
-  @override
-  AccountsStep? stepOf(AccountFormViewState viewState) => viewState.step;
-
-  @override
-  void clearStep() => _viewModel.clearStep();
+  ProviderListenable<AccountFormNotifier> get stepNotifier =>
+      accountFormViewModelProvider.notifier;
 
   AccountFormViewModel get _viewModel =>
       ref.read(accountFormViewModelProvider.notifier);
 
   @override
-  void handleStep(AccountsStep step) {
-    if (step is PickParentRequested) _pickParent();
-    if (step is AccountFormSaved && Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
+  void handleStep(AccountFormStep step) {
+    switch (step) {
+      case AccountFormPickParentRequested():
+        unawaited(_pickParent());
+      case AccountFormSaved():
+        if (Navigator.of(context).canPop()) Navigator.of(context).pop();
     }
   }
 

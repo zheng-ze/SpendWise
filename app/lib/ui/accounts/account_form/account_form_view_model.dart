@@ -4,15 +4,18 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
-import 'package:spendwise/ui/accounts/accounts_steps.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 
+// MARK: - AccountFormStep
+sealed class AccountFormStep {}
+
+class AccountFormPickParentRequested extends AccountFormStep {}
+
+class AccountFormSaved extends AccountFormStep {}
+
 // MARK: - AccountFormViewState
-class AccountFormViewState
-    implements
-        HasStep<AccountFormViewState, AccountsStep>,
-        AccountFieldsState<AccountFormViewState> {
+class AccountFormViewState implements AccountFieldsState<AccountFormViewState> {
   const AccountFormViewState({
     required this.kind,
     required this.name,
@@ -22,7 +25,6 @@ class AccountFormViewState
     required this.balanceText,
     required this.pocketableParents,
     this.error,
-    this.step,
   });
 
   final AccountFormKind kind;
@@ -37,8 +39,6 @@ class AccountFormViewState
   final String balanceText;
   final List<Account> pocketableParents;
   final LedgerError? error;
-  @override
-  final AccountsStep? step;
 
   bool get isLockedToAccount => pocketableParents.isEmpty;
 
@@ -57,7 +57,6 @@ class AccountFormViewState
     String? balanceText,
     List<Account>? pocketableParents,
     LedgerError? Function()? error,
-    AccountsStep? Function()? step,
   }) {
     return AccountFormViewState(
       kind: kind ?? this.kind,
@@ -68,13 +67,8 @@ class AccountFormViewState
       balanceText: balanceText ?? this.balanceText,
       pocketableParents: pocketableParents ?? this.pocketableParents,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  AccountFormViewState withStep(AccountsStep? Function() step) =>
-      copyWith(step: step);
 
   @override
   AccountFormViewState withFields({
@@ -100,14 +94,13 @@ abstract class AccountFormViewModel implements AccountFieldsActions {
   void requestPickParent();
   void applyPickedParent(String? id);
   Future<void> save();
-  void clearStep();
 }
 
 // MARK: - AccountFormNotifier
 class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
     with
         LedgerBackedNotifier<AccountFormViewState>,
-        StepEmitting<AccountFormViewState, AccountsStep>,
+        StepEmitter<AccountFormStep>,
         AccountFieldsEditing<AccountFormViewState>
     implements AccountFormViewModel {
   @override
@@ -134,12 +127,12 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
   }
 
   @override
-  void requestPickParent() => emitStep(PickParentRequested());
+  void requestPickParent() => emitStep(AccountFormPickParentRequested());
 
   @override
   void applyPickedParent(String? id) {
     if (!ref.mounted) return;
-    updateState((s) => s.copyWith(parentId: () => id, step: () => null));
+    updateState((s) => s.copyWith(parentId: () => id));
   }
 
   @override
@@ -177,9 +170,8 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
               );
         }
       }
-      updateState(
-        (s) => s.copyWith(error: () => null, step: AccountFormSaved.new),
-      );
+      updateState((s) => s.copyWith(error: () => null));
+      emitStep(AccountFormSaved());
     } on LedgerError catch (error) {
       recordError(error);
     }

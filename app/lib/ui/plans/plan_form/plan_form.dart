@@ -78,7 +78,7 @@ class PlanForm extends ConsumerStatefulWidget {
 
 // MARK: - PlanFormState
 class _PlanFormState extends ConsumerState<PlanForm>
-    with StepListeningState<PlanForm, PlanFormViewState, PlanFormStep> {
+    with StepListeningState<PlanForm, PlanFormNotifier, PlanFormStep> {
   late final TextEditingController _nameController = TextEditingController();
   late final TextEditingController _amountController = TextEditingController();
 
@@ -88,14 +88,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
   final List<ModalRoute<dynamic>> _pickerRoutes = [];
 
   @override
-  ProviderListenable<AsyncValue<PlanFormViewState>> get stepProvider =>
-      _provider;
-
-  @override
-  PlanFormStep? stepOf(PlanFormViewState viewState) => viewState.step;
-
-  @override
-  void clearStep() => _viewModel.clearStep();
+  ProviderListenable<PlanFormNotifier> get stepNotifier => _provider.notifier;
 
   @override
   void didChangeDependencies() {

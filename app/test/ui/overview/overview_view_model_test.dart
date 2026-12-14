@@ -20,6 +20,7 @@ import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/step_recorder.dart';
 import 'overview_fixture.dart';
 
 Future<ProviderContainer> _keptContainer(Ledger ledger) async {
@@ -44,6 +45,9 @@ Future<ProviderContainer> _chosenContainer(
 
 OverviewViewState _viewState(ProviderContainer container) =>
     container.read(overviewViewModelProvider).requireValue;
+
+StepRecorder<OverviewStep> _recordSteps(ProviderContainer container) =>
+    StepRecorder(container.read(overviewViewModelProvider.notifier));
 
 DisplayPreferencesNotifier _preferences(ProviderContainer container) =>
     container.read(displayPreferencesProvider.notifier);
@@ -240,11 +244,11 @@ void main() {
       });
       final notifier = container.read(overviewViewModelProvider.notifier);
 
+      final steps = _recordSteps(container);
+
       notifier.requestAccountPicker();
 
-      final step = _viewState(container).step;
-      expect(step, isA<OverviewAccountPickerRequested>());
-      final requested = step! as OverviewAccountPickerRequested;
+      final requested = steps.single as OverviewAccountPickerRequested;
       expect(requested.choices, overviewAccountChoices(state));
       expect(requested.chosen, {savingsID});
     });
@@ -255,25 +259,16 @@ void main() {
       ledger.commands.deleteAccount(savingsID);
       await settleAnalysis(container, ledger);
 
+      final steps = _recordSteps(container);
+
       container.read(overviewViewModelProvider.notifier).requestAccountPicker();
 
-      final step = _viewState(container).step;
-      final requested = step! as OverviewAccountPickerRequested;
+      final requested = steps.single as OverviewAccountPickerRequested;
       expect(requested.chosen, {savingsID, checkingID});
       expect(
         requested.choices.map((choice) => choice.id),
         isNot(contains(savingsID)),
       );
-    });
-
-    test('clearStep clears a pending picker request', () async {
-      final container = await _keptContainer(Ledger(state: defaultState()));
-      final notifier = container.read(overviewViewModelProvider.notifier);
-      notifier.requestAccountPicker();
-
-      notifier.clearStep();
-
-      expect(_viewState(container).step, isNull);
     });
 
     test(
@@ -381,15 +376,14 @@ void main() {
       );
     });
 
-    test('requestPlans emits a plans request that clearStep clears', () async {
+    test('requestPlans emits a plans request', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
       final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
       notifier.requestPlans();
 
-      expect(_viewState(container).step, isA<OverviewPlansRequested>());
-      notifier.clearStep();
-      expect(_viewState(container).step, isNull);
+      expect(steps.single, isA<OverviewPlansRequested>());
     });
   });
 
@@ -462,17 +456,13 @@ void main() {
       final container = await _pocketContainer(ledger);
       final notifier = container.read(overviewViewModelProvider.notifier);
 
+      final steps = _recordSteps(container);
+
       notifier.requestPocketPicker();
 
-      final step = _viewState(container).step;
-      expect(step, isA<OverviewPocketPickerRequested>());
-      final requested = step! as OverviewPocketPickerRequested;
+      final requested = steps.single as OverviewPocketPickerRequested;
       expect(requested.groups, overviewPocketGroups(ledger.state));
       expect(requested.groups, isNotEmpty);
-
-      notifier.clearStep();
-
-      expect(_viewState(container).step, isNull);
     });
 
     test(
@@ -557,14 +547,15 @@ void main() {
       expect(_viewState(container).paceVsUsual, isSectionReady);
     });
 
-    test('a pending step leaves the state unchanged', () async {
+    test('emitting a step leaves the state unchanged', () async {
       final container = await _keptContainer(_paceHistoryLedger());
       final before = _viewState(container);
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).requestPlans();
 
       final after = _viewState(container);
-      expect(after.step, isNotNull);
+      expect(steps.steps, hasLength(1));
       expect(after.paceVsUsual, before.paceVsUsual);
       expect(after.paceVsUsual, before.paceVsUsual);
     });
@@ -695,49 +686,50 @@ void main() {
   group('History step', () {
     test('requestHistory emits an overview history request', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).requestHistory();
 
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isA<OverviewHistoryRequested>(),
-      );
+      expect(steps.single, isA<OverviewHistoryRequested>());
     });
 
-    test('clearStep clears a pending history request', () async {
-      final container = await _keptContainer(Ledger(state: defaultState()));
-      container.read(overviewViewModelProvider.notifier).requestHistory();
-
-      container.read(overviewViewModelProvider.notifier).clearStep();
-
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
-    });
-
-    test('a pending history request survives a ledger change', () async {
+    test('a ledger change emits no step', () async {
       final ledger = Ledger(state: defaultState());
       final container = await _keptContainer(ledger);
-      container.read(overviewViewModelProvider.notifier).requestHistory();
+      final steps = _recordSteps(container);
 
       ledger.commands.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
       await settleAnalysis(container, ledger);
 
-      final viewState = container.read(overviewViewModelProvider).requireValue;
-      expect(viewState.recent!.first.title, 'Newest');
-      expect(viewState.step, isA<OverviewHistoryRequested>());
+      expect(_viewState(container).recent!.first.title, 'Newest');
+      expect(steps.steps, isEmpty);
     });
 
-    test('an unmounted view model drops its pending step', () async {
+    test(
+      'a step emitted with no listener is dropped and not replayed',
+      () async {
+        final container = await _keptContainer(Ledger(state: defaultState()));
+        final notifier = container.read(overviewViewModelProvider.notifier);
+
+        expect(notifier.requestHistory, returnsNormally);
+        final steps = _recordSteps(container);
+        await container.pump();
+
+        expect(steps.steps, isEmpty);
+      },
+    );
+
+    test('an unmounted view model emits no step', () async {
       final container = overviewContainer(Ledger(state: defaultState()));
       final mounted = container.listen(overviewViewModelProvider, (_, _) {});
-      container.read(overviewViewModelProvider.notifier).requestHistory();
+      final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
       mounted.close();
       await container.pump();
+      notifier.requestHistory();
 
-      expect(container.read(overviewViewModelProvider).value?.step, isNull);
+      expect(steps.steps, isEmpty);
     });
   });
 
@@ -772,28 +764,25 @@ void main() {
       );
     });
 
-    test(
-      'requestAddPlan emits an Add a plan request that clearStep clears',
-      () async {
-        final container = await _keptContainer(Ledger(state: defaultState()));
-        final notifier = container.read(overviewViewModelProvider.notifier);
+    test('requestAddPlan emits an Add a plan request', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
-        notifier.requestAddPlan();
+      notifier.requestAddPlan();
 
-        expect(_viewState(container).step, isA<OverviewAddPlanRequested>());
-        notifier.clearStep();
-        expect(_viewState(container).step, isNull);
-      },
-    );
+      expect(steps.single, isA<OverviewAddPlanRequested>());
+    });
 
-    test('a pending step keeps the subscriptions state', () async {
+    test('emitting a step keeps the subscriptions state', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
       final before = _viewState(container);
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).requestPlans();
 
       final after = _viewState(container);
-      expect(after.step, isNotNull);
+      expect(steps.steps, hasLength(1));
       expect(before.subscriptions, isNotNull);
       expect(after.subscriptions, before.subscriptions);
     });
@@ -841,113 +830,72 @@ void main() {
   });
 
   group('Plans step', () {
-    test('reviewPlans emits a plans request that clearStep clears', () async {
+    test('reviewPlans emits a plans request', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
       final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
       notifier.runNoticeAction(OverviewNoticeAction.reviewPlans);
 
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isA<OverviewPlansRequested>(),
-      );
-      notifier.clearStep();
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      expect(steps.single, isA<OverviewPlansRequested>());
     });
   });
 
   group('Budgets step', () {
-    test(
-      'requestBudgets emits a budgets request that clearStep clears',
-      () async {
-        final container = await _keptContainer(Ledger(state: defaultState()));
-        final notifier = container.read(overviewViewModelProvider.notifier);
-
-        notifier.requestBudgets();
-        expect(
-          container.read(overviewViewModelProvider).requireValue.step,
-          isA<OverviewBudgetsRequested>(),
-        );
-
-        notifier.clearStep();
-        expect(
-          container.read(overviewViewModelProvider).requireValue.step,
-          isNull,
-        );
-      },
-    );
-
-    test(
-      'requestTrends emits a trends request that clearStep clears',
-      () async {
-        final container = await _keptContainer(Ledger(state: defaultState()));
-        final notifier = container.read(overviewViewModelProvider.notifier);
-
-        notifier.requestTrends();
-        expect(
-          container.read(overviewViewModelProvider).requireValue.step,
-          isA<OverviewTrendsRequested>(),
-        );
-
-        notifier.clearStep();
-        expect(
-          container.read(overviewViewModelProvider).requireValue.step,
-          isNull,
-        );
-      },
-    );
-
-    test('requestEditOverview emits an edit-overview request that clearStep clears', () async {
+    test('requestBudgets emits a budgets request', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
       final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
+
+      notifier.requestBudgets();
+
+      expect(steps.single, isA<OverviewBudgetsRequested>());
+    });
+
+    test('requestTrends emits a trends request', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
+
+      notifier.requestTrends();
+
+      expect(steps.single, isA<OverviewTrendsRequested>());
+    });
+
+    test('requestEditOverview emits an edit-overview request', () async {
+      final container = await _keptContainer(Ledger(state: defaultState()));
+      final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
       notifier.requestEditOverview();
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isA<OverviewEditOverviewRequested>(),
-      );
 
-      notifier.clearStep();
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      expect(steps.single, isA<OverviewEditOverviewRequested>());
     });
   });
 
   group('Budget step', () {
-    test('openBudget emits a budget request that clearStep clears', () async {
+    test('openBudget emits a budget request', () async {
       final state = defaultState();
       final budgetID = state.budgets.keys.single;
       final container = await _keptContainer(Ledger(state: state));
       final notifier = container.read(overviewViewModelProvider.notifier);
+      final steps = _recordSteps(container);
 
       notifier.openBudget(budgetID);
-      final step = container.read(overviewViewModelProvider).requireValue.step;
-      expect(step, isA<OverviewBudgetRequested>());
-      expect((step! as OverviewBudgetRequested).budgetID, budgetID);
 
-      notifier.clearStep();
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      final requested = steps.single as OverviewBudgetRequested;
+      expect(requested.budgetID, budgetID);
     });
 
     test('openBudget emits nothing for an unknown id', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
+      final steps = _recordSteps(container);
 
       container
           .read(overviewViewModelProvider.notifier)
           .openBudget('00000000-0000-4000-8000-000000000000');
 
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      expect(steps.steps, isEmpty);
     });
   });
 
@@ -968,23 +916,21 @@ void main() {
 
     test('openEntry emits an entry request for an active entry', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).openEntry(entryID(3));
 
-      final step = container.read(overviewViewModelProvider).requireValue.step;
-      expect(step, isA<OverviewEntryRequested>());
-      expect((step! as OverviewEntryRequested).entryId, entryID(3));
+      final requested = steps.single as OverviewEntryRequested;
+      expect(requested.entryId, entryID(3));
     });
 
     test('openEntry emits nothing for an unknown id', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).openEntry(entryID(99));
 
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      expect(steps.steps, isEmpty);
     });
 
     test('openEntry emits nothing for an archived entry', () async {
@@ -992,13 +938,11 @@ void main() {
       final container = await _keptContainer(ledger);
       ledger.commands.archiveEntry(entryID(3));
       await settleAnalysis(container, ledger);
+      final steps = _recordSteps(container);
 
       container.read(overviewViewModelProvider.notifier).openEntry(entryID(3));
 
-      expect(
-        container.read(overviewViewModelProvider).requireValue.step,
-        isNull,
-      );
+      expect(steps.steps, isEmpty);
     });
   });
 }
