@@ -248,7 +248,7 @@ changes and are identical under both kinds (`trends_tiles_projection.dart:trends
 `app/lib/ledger/analysis_queries.dart:readCategoryMovers`, `readFixedVsFlexible`,
 `readSavingsRate`, `readDayOfWeekPattern`).
 
-Each tile resolves independently in `_tile`. `_tile` builds the state with `sectionStateOf`. A failed read gives `SectionFailed`. A result that is
+Each tile resolves independently through `sectionStateOf`, whose `isValid` parameter fails a current value that answered the wrong window. A failed read gives `SectionFailed`. A result that is
 not ready, or whose source revision differs from the Ledger revision, gives `SectionLoading`. A
 ready read whose `endMonth` differs from the requested month, or a Savings rate read without twelve
 months, also gives `SectionFailed`. The Day-of-week pattern result has no `endMonth`, so its guard
