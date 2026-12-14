@@ -10,15 +10,11 @@ import 'package:analysis/search.dart';
 import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
 const _cardID = '55555555-5555-5555-5555-555555555555';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
-const _hiddenID = '66666666-6666-6666-6666-666666666666';
 const _diningID = '77777777-7777-7777-7777-777777777777';
 const _ramenID = '88888888-8888-8888-8888-888888888888';
 const _flaggedID = '99999999-9999-9999-9999-999999999999';
@@ -31,34 +27,18 @@ final _today = DateTime.utc(2027, 4, 7);
 DateRange _april() =>
     DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
 
-TransactionCategory _category(
-  String id,
-  String name, {
-  CategoryKind kind = CategoryKind.expense,
-  bool includeInAnalysis = true,
-  String? parentID,
-}) {
-  return TransactionCategory(
-    id: id,
-    name: name,
-    kind: kind,
-    colorHex: '#000000',
-    includeInAnalysis: includeInAnalysis,
-    parentID: parentID,
-    symbol: 'tag',
-  );
-}
-
 LedgerState _baseState() {
   return LedgerState()
     ..addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
     ..addAccount(
-      Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
     )
-    ..addCategory(_category(_foodID, 'Food'))
-    ..addCategory(_category(_payID, 'Pay', kind: CategoryKind.income));
+    ..addCategory(testCategory(id: foodID, name: 'Food'))
+    ..addCategory(
+      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
+    );
 }
 
 void _expense(
@@ -67,7 +47,7 @@ void _expense(
   String amount,
   DateTime date, {
   String? categoryID,
-  String sourceID = _checkingID,
+  String sourceID = checkingID,
   bool includeInAnalysis = true,
   String name = 'expense',
 }) {
@@ -77,7 +57,7 @@ void _expense(
       amount: Decimal.parse(amount),
       name: name,
       sourceID: sourceID,
-      categoryID: categoryID ?? _foodID,
+      categoryID: categoryID ?? foodID,
       date: date,
       includeInAnalysis: includeInAnalysis,
     ),
@@ -90,8 +70,8 @@ void _pay(LedgerState state, String id, String amount, DateTime date) {
       id: id,
       amount: Decimal.parse(amount),
       name: 'pay',
-      sourceID: _checkingID,
-      categoryID: _payID,
+      sourceID: checkingID,
+      categoryID: payID,
       date: date,
     ),
   );
@@ -102,7 +82,7 @@ void _transfer(
   String id,
   String amount,
   DateTime date, {
-  String destinationID = _savingsID,
+  String destinationID = savingsID,
   String name = 'save',
 }) {
   state.addEntry(
@@ -110,7 +90,7 @@ void _transfer(
       id: id,
       amount: Decimal.parse(amount),
       name: name,
-      sourceID: _checkingID,
+      sourceID: checkingID,
       destinationID: destinationID,
       date: date,
     ),
@@ -135,7 +115,7 @@ void _addPlan(
   required DateTime lastResolvedDate,
   DateTime? endDate,
   RecurrenceFrequency frequency = RecurrenceFrequency.weekly,
-  String sourceID = _checkingID,
+  String sourceID = checkingID,
   String amount = '-19.98',
   String name = 'plan',
 }) {
@@ -145,7 +125,7 @@ void _addPlan(
       template: EntryTemplate(
         amount: Decimal.parse(amount),
         name: name,
-        categoryID: _foodID,
+        categoryID: foodID,
         sourceID: sourceID,
       ),
       frequency: frequency,
@@ -172,8 +152,8 @@ LedgerState _withArchivedExpense(LedgerState base, String id) {
     id: id,
     amount: Decimal.parse('-99.00'),
     name: 'archived',
-    sourceID: _checkingID,
-    categoryID: _foodID,
+    sourceID: checkingID,
+    categoryID: foodID,
     date: DateTime.utc(2027, 4, 7),
   ).settingLifecycle(LifecycleState.archived);
   return LedgerState(
@@ -240,7 +220,7 @@ void main() {
     expect(future.single.expense, Decimal.parse('3.00'));
 
     final scoped = evaluate(
-      RegisterDaysQuery(window: _april(), sourceIDs: {_savingsID}),
+      RegisterDaysQuery(window: _april(), sourceIDs: {savingsID}),
       state,
       today: _today,
     );
@@ -260,20 +240,22 @@ void main() {
       DateTime.utc(2027, 4, 2),
       includeInAnalysis: false,
     );
-    state.addCategory(_category(_hiddenID, 'Hidden', includeInAnalysis: false));
+    state.addCategory(
+      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
+    );
     _expense(
       state,
       '${p}000000000003',
       '-6.00',
       DateTime.utc(2027, 4, 3),
-      categoryID: _hiddenID,
+      categoryID: hiddenID,
     );
     state.addEntry(
       Entry(
         id: '${p}000000000004',
         amount: Decimal.parse('100.00'),
         name: 'Opening balance',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         date: DateTime.utc(2027, 4, 3),
         includeInAnalysis: false,
         systemKind: SystemEntryKind.openingBalance,
@@ -409,8 +391,10 @@ void main() {
 
   test('searchMatchesNamesAcrossScopes', () {
     final state = _baseState()
-      ..addCategory(_category(_diningID, 'Dining'))
-      ..addCategory(_category(_ramenID, 'Ramen', parentID: _diningID));
+      ..addCategory(testCategory(id: _diningID, name: 'Dining'))
+      ..addCategory(
+        testCategory(id: _ramenID, name: 'Ramen', parentID: _diningID),
+      );
     const p = 'd0000000-0000-0000-0000-';
     _expense(
       state,
@@ -432,8 +416,8 @@ void main() {
         id: '${p}000000000003',
         amount: Decimal.parse('2000.00'),
         name: 'Paycheck',
-        sourceID: _checkingID,
-        categoryID: _payID,
+        sourceID: checkingID,
+        categoryID: payID,
         date: DateTime.utc(2027, 4, 7),
       ),
     );
@@ -487,7 +471,7 @@ void main() {
     );
     expect(transfers.single.matches.single.entry.name, 'rent buffer');
 
-    final none = search(SearchQuery(query: 'ramen', sourceIDs: {_savingsID}));
+    final none = search(SearchQuery(query: 'ramen', sourceIDs: {savingsID}));
     expect(none, isEmpty);
   });
 
@@ -609,7 +593,7 @@ void main() {
     ]);
 
     final scoped = evaluate(
-      UpcomingQuery(window: window, sourceIDs: {_savingsID}),
+      UpcomingQuery(window: window, sourceIDs: {savingsID}),
       state,
       today: _today,
     );
@@ -626,7 +610,7 @@ void main() {
         amount: Decimal.parse('-50.00'),
         name: 'card charge',
         sourceID: _cardID,
-        categoryID: _foodID,
+        categoryID: foodID,
         date: DateTime.utc(2027, 4, 5),
       ),
     );
@@ -644,7 +628,7 @@ void main() {
         amount: Decimal.parse('-5.00'),
         name: 'cut-day charge',
         sourceID: _cardID,
-        categoryID: _foodID,
+        categoryID: foodID,
         date: DateTime.utc(2027, 4, 10),
       ),
     );
@@ -688,10 +672,7 @@ void main() {
     expect(cardScoped.single.date, DateTime.utc(2027, 4, 10));
     expect(cardScoped.single.cycleAmount, Decimal.parse('50.00'));
     expect(statements(UpcomingQuery(sourceIDs: <String>{}), _today), isEmpty);
-    expect(
-      statements(UpcomingQuery(sourceIDs: {_checkingID}), _today),
-      isEmpty,
-    );
+    expect(statements(UpcomingQuery(sourceIDs: {checkingID}), _today), isEmpty);
   });
 
   test('registerSkipsEntriesThatAreNotActive', () {
@@ -720,7 +701,7 @@ void main() {
     );
 
     final weeks = evaluate(
-      WeeksQuery(window: _april(), sourceIDs: {_checkingID}),
+      WeeksQuery(window: _april(), sourceIDs: {checkingID}),
       ledger,
       today: _today,
     );
@@ -740,7 +721,7 @@ void main() {
       'a0000000-0000-0000-0000-000000000003',
       '-6',
       DateTime.utc(2027, 4, 8),
-      sourceID: _savingsID,
+      sourceID: savingsID,
     );
     _expense(
       state,
@@ -754,7 +735,7 @@ void main() {
     );
 
     final calendar = evaluate(
-      CalendarDaysQuery(window: _april(), sourceIDs: {_checkingID}),
+      CalendarDaysQuery(window: _april(), sourceIDs: {checkingID}),
       ledger,
       today: _today,
     );
@@ -839,7 +820,7 @@ void main() {
     expect(period.spent, Decimal.parse('64.50'));
 
     final scoped = evaluate(
-      WeeksQuery(window: _april(), sourceIDs: {_savingsID}),
+      WeeksQuery(window: _april(), sourceIDs: {savingsID}),
       state,
       today: _today,
     );
@@ -1061,14 +1042,11 @@ void main() {
       first,
     );
 
-    final scoped = RegisterDaysQuery(
-      window: _april(),
-      sourceIDs: {_checkingID},
-    );
+    final scoped = RegisterDaysQuery(window: _april(), sourceIDs: {checkingID});
     expect(
       RegisterDaysQuery(
         window: _april(),
-        sourceIDs: {_checkingID.toUpperCase(), _checkingID},
+        sourceIDs: {checkingID.toUpperCase(), checkingID},
       ),
       scoped,
     );
@@ -1077,13 +1055,13 @@ void main() {
       isNot(first),
     );
 
-    final scope = {_checkingID, _savingsID};
+    final scope = {checkingID, savingsID};
     final weeks = WeeksQuery(window: _april(), sourceIDs: scope);
     scope
-      ..remove(_savingsID)
+      ..remove(savingsID)
       ..add(_flaggedID);
     expect(
-      WeeksQuery(window: _april(), sourceIDs: {_checkingID, _savingsID}),
+      WeeksQuery(window: _april(), sourceIDs: {checkingID, savingsID}),
       weeks,
     );
 
@@ -1093,18 +1071,18 @@ void main() {
     final calendar = CalendarDaysQuery(window: _april());
     expect(CalendarDaysQuery(window: _april()), calendar);
     expect(
-      CalendarDaysQuery(window: _april(), sourceIDs: {_checkingID}),
+      CalendarDaysQuery(window: _april(), sourceIDs: {checkingID}),
       isNot(calendar),
     );
 
     final upcoming = UpcomingQuery(window: _april());
     expect(UpcomingQuery(window: _april()), upcoming);
-    expect(UpcomingQuery(sourceIDs: {_checkingID}), isNot(UpcomingQuery()));
+    expect(UpcomingQuery(sourceIDs: {checkingID}), isNot(UpcomingQuery()));
     expect(UpcomingQuery(), isNot(upcoming));
 
-    final card = CardStatementQuery(accountID: _checkingID);
-    expect(CardStatementQuery(accountID: _checkingID.toUpperCase()), card);
-    expect(CardStatementQuery(accountID: _savingsID), isNot(card));
+    final card = CardStatementQuery(accountID: checkingID);
+    expect(CardStatementQuery(accountID: checkingID.toUpperCase()), card);
+    expect(CardStatementQuery(accountID: savingsID), isNot(card));
   });
 
   test('defaultUpcomingWindowSpansFortyTwoDaysFromToday', () {
@@ -1150,8 +1128,8 @@ void main() {
         template: EntryTemplate(
           amount: Decimal.parse('-10'),
           name: 'sweep',
-          sourceID: _checkingID,
-          destinationID: _savingsID,
+          sourceID: checkingID,
+          destinationID: savingsID,
         ),
         frequency: RecurrenceFrequency.weekly,
         anchor: occurrence,
@@ -1174,8 +1152,8 @@ void main() {
               item.occurrence.date == occurrence,
         );
     final projected = upcoming.occurrence.projected.entry;
-    expect(projected.sourceID, _savingsID);
-    expect(projected.destinationID, _checkingID);
+    expect(projected.sourceID, savingsID);
+    expect(projected.destinationID, checkingID);
     expect(projected.amount, Decimal.parse('10'));
 
     final calendar = evaluate(
@@ -1199,9 +1177,9 @@ void main() {
     final state = _baseState();
     const pocketID = '33333333-3333-3333-3333-333333333333';
     final occurrence = DateTime.utc(2027, 4, 9);
-    state.addPocket(SubPocket(id: pocketID, name: 'Bills'), _checkingID);
+    state.addPocket(SubPocket(id: pocketID, name: 'Bills'), checkingID);
     for (final (id, sourceID) in [
-      (_planOneID, _checkingID),
+      (_planOneID, checkingID),
       (_planThreeID, pocketID),
     ]) {
       _addPlan(
@@ -1219,7 +1197,7 @@ void main() {
         template: EntryTemplate(
           amount: Decimal.zero,
           name: 'zero',
-          sourceID: _checkingID,
+          sourceID: checkingID,
         ),
         frequency: RecurrenceFrequency.weekly,
         anchor: occurrence,
@@ -1254,11 +1232,7 @@ void main() {
     _addCard(state, statementDay: null);
 
     expect(
-      evaluate(
-        CardStatementQuery(accountID: _checkingID),
-        state,
-        today: _today,
-      ),
+      evaluate(CardStatementQuery(accountID: checkingID), state, today: _today),
       isNull,
     );
     expect(

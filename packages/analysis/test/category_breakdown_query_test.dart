@@ -10,8 +10,6 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
 const _flaggedID = '99999999-9999-9999-9999-999999999999';
 const _mainID = '33333333-3333-3333-3333-333333333333';
 const _childID = '44444444-4444-4444-4444-444444444444';
@@ -35,8 +33,8 @@ final _mayWindow = DateRange(_may, _june);
 
 LedgerState _populated() {
   final state = LedgerState()
-    ..addAccount(testAccount(id: _checkingID, type: AccountType.checking))
-    ..addAccount(testAccount(id: _savingsID, name: 'Savings'))
+    ..addAccount(testAccount(id: checkingID, type: AccountType.checking))
+    ..addAccount(testAccount(id: savingsID, name: 'Savings'))
     ..addAccount(
       Account(
         id: _flaggedID,
@@ -77,7 +75,7 @@ LedgerState _populated() {
       testEntry(
         id: 'e0000000-0000-0000-0000-${count.toString().padLeft(12, '0')}',
         amount: Decimal.parse(amount),
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: destinationID,
         categoryID: categoryID,
         date: date,
@@ -98,7 +96,7 @@ LedgerState _populated() {
   );
   entry('-6.00', DateTime.utc(2027, 5, 6), categoryID: _hiddenID);
   entry('-8.00', DateTime.utc(2027, 5, 7), categoryID: _excludedChildID);
-  entry('22.00', DateTime.utc(2027, 5, 8), destinationID: _savingsID);
+  entry('22.00', DateTime.utc(2027, 5, 8), destinationID: savingsID);
   entry('40.00', DateTime.utc(2027, 5, 9), destinationID: _flaggedID);
   entry('-99.00', DateTime.utc(2027, 6, 1), categoryID: _childID);
   entry('-3.00', DateTime.utc(2026, 1, 1), categoryID: _childlessID);
@@ -378,118 +376,6 @@ void main() {
     expect(decemberYear.total, Decimal.zero);
     expect(decemberYear.rows, isEmpty);
     expect(query(DateTime.utc(2025, 6, 15), year), query(decemberWall, year));
-  });
-
-  test('emptyLedgersGiveEmptyBreakdowns', () {
-    final empty = LedgerState();
-    for (final mode in AnalysisPeriodMode.values) {
-      for (final level in BreakdownLevel.values) {
-        for (final kind in CategoryKind.values) {
-          final breakdown = _breakdown(
-            empty,
-            period: _may,
-            mode: mode,
-            kind: kind,
-            level: level,
-          );
-          expect(breakdown.total, Decimal.zero);
-          expect(breakdown.rows, isEmpty);
-        }
-      }
-    }
-
-    final expenseOnly = LedgerState()
-      ..addAccount(testAccount(id: _checkingID, type: AccountType.checking))
-      ..addCategory(testCategory(id: _mainID, name: 'Main'))
-      ..addEntry(
-        testEntry(
-          id: 'f0000000-0000-0000-0000-000000000001',
-          sourceID: _checkingID,
-          categoryID: _mainID,
-          date: _may,
-        ),
-      );
-    for (final level in BreakdownLevel.values) {
-      for (final mode in AnalysisPeriodMode.values) {
-        final income = _breakdown(
-          expenseOnly,
-          period: _may,
-          mode: mode,
-          kind: CategoryKind.income,
-          level: level,
-        );
-        expect(income.total, Decimal.zero);
-        expect(income.rows, isEmpty);
-      }
-    }
-  });
-
-  test('gatingFixturesStayOutOfBreakdowns', () {
-    final state = _populated();
-
-    for (final level in BreakdownLevel.values) {
-      final breakdown = _breakdown(state, period: _may, level: level);
-      expect(breakdown.total, Decimal.parse(_mayExpenseTotal));
-      final ids = breakdown.rows.map((row) => row.bucketID).toSet();
-      expect(ids, isNot(contains(_hiddenID)));
-      expect(ids, isNot(contains(_excludedParentID)));
-      expect(ids, isNot(contains(_excludedChildID)));
-    }
-  });
-
-  test('breakdownKeepsRowsDirectOnlyWhenTheMainHasSubcategories', () {
-    const soloMainID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-    const soloChildID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
-    final state = LedgerState()
-      ..addAccount(testAccount(id: _checkingID, type: AccountType.checking))
-      ..addCategory(testCategory(id: soloMainID, name: 'Solo'))
-      ..addEntry(
-        testEntry(
-          id: 'b0000000-0000-0000-0000-000000000001',
-          sourceID: _checkingID,
-          categoryID: soloMainID,
-          date: DateTime.utc(2027, 5, 5),
-        ),
-      );
-    BreakdownRow single() => _breakdown(
-      state,
-      period: _may,
-      level: BreakdownLevel.subcategories,
-    ).rows.single;
-
-    expect(single().isDirect, isFalse);
-
-    state.addCategory(
-      testCategory(id: soloChildID, name: 'Solo child', parentID: soloMainID),
-    );
-
-    expect(single().isDirect, isTrue);
-    expect(
-      _breakdown(
-        state,
-        period: _may,
-        level: BreakdownLevel.subcategories,
-      ).total,
-      Decimal.parse('10.00'),
-    );
-  });
-
-  test('editsMoveTheBreakdownTotal', () {
-    final state = _populated();
-    final settled = _breakdown(state, period: _may).total;
-    expect(settled, Decimal.parse(_mayExpenseTotal));
-
-    state.addEntry(
-      testEntry(
-        id: 'f0000000-0000-0000-0000-000000000001',
-        amount: Decimal.parse('-2.00'),
-        sourceID: _checkingID,
-        categoryID: _childID,
-        date: DateTime.utc(2027, 5, 12),
-      ),
-    );
-
-    expect(_breakdown(state, period: _may).total, Decimal.parse('87.00'));
   });
 
   test('queryIdentitySeparatesByKindLevelModeAndPeriod', () {

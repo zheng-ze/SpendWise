@@ -10,8 +10,6 @@ final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
 final _endMonth = DateTime.utc(2027, 5, 1);
 final _futureMonth = DateTime.utc(2027, 9, 1);
-final _checkingID = testId(100);
-final _foodID = testId(102);
 
 const int _monthsBeforeEnd = 11;
 
@@ -22,8 +20,8 @@ void _addExpense(LedgerState state, String amount, DateTime date) {
     testEntry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse(amount),
-      sourceID: _checkingID,
-      categoryID: _foodID,
+      sourceID: checkingID,
+      categoryID: foodID,
       date: date,
     ),
   );
@@ -32,9 +30,9 @@ void _addExpense(LedgerState state, String amount, DateTime date) {
 LedgerState _populated() {
   final state = LedgerState();
   state.addAccount(
-    testAccount(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
-  state.addCategory(testCategory(id: _foodID, name: 'Food'));
+  state.addCategory(testCategory(id: foodID, name: 'Food'));
   _addExpense(state, '-40.00', DateTime.utc(2027, 4, 9));
   _addExpense(state, '-25.00', DateTime.utc(2027, 5, 3));
   return state;

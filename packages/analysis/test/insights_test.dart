@@ -15,8 +15,6 @@ final _today = DateTime.utc(2026, 10, 3);
 final _julyFirst = DateTime.utc(2026, 7, 1);
 final _septemberFirst = DateTime.utc(2026, 9, 1);
 
-Decimal _d(String value) => Decimal.parse(value);
-
 LedgerView _state() {
   final state = LedgerState();
   for (final (id, parent) in [
@@ -44,7 +42,7 @@ LedgerView _state() {
 AnalysisItem _expense(String? bucketID, String amount, DateTime date) =>
     AnalysisItem(
       bucketID: bucketID,
-      amount: _d(amount),
+      amount: dec(amount),
       date: date,
       kind: CategoryKind.expense,
     );
@@ -150,26 +148,26 @@ void main() {
       ]);
       expect(result.changes.map((c) => c.bucketID), [_groceriesID, _diningID]);
       final groceries = result.changes[0];
-      expect(groceries.observedTotal, _d('73.50'));
+      expect(groceries.observedTotal, dec('73.50'));
       expect(groceries.observedExpenseCount, 2);
-      expect(groceries.baselineTotal, _d('135'));
+      expect(groceries.baselineTotal, dec('135'));
       expect(groceries.baselineExpenseCount, 5);
-      expect(groceries.usualMean, _d('45'));
-      expect(groceries.difference, _d('28.5'));
-      expect(groceries.relativeChangePercent, _d('63.333333333333'));
+      expect(groceries.usualMean, dec('45'));
+      expect(groceries.difference, dec('28.5'));
+      expect(groceries.relativeChangePercent, dec('63.333333333333'));
       final dining = result.changes[1];
-      expect(dining.observedTotal, _d('83.90'));
-      expect(dining.usualMean, _d('58'));
-      expect(dining.difference, _d('25.9'));
+      expect(dining.observedTotal, dec('83.90'));
+      expect(dining.usualMean, dec('58'));
+      expect(dining.difference, dec('25.9'));
     });
 
     test('evidenceHasThreeRecordsSummingToTheBaseline', () {
       final groceries = _categories(_groceriesAndDining()).changes.first;
 
       expect(groceries.baselineEvidence.map((e) => e.total), [
-        _d('40'),
-        _d('50'),
-        _d('45'),
+        dec('40'),
+        dec('50'),
+        dec('45'),
       ]);
       expect(groceries.baselineEvidence.map((e) => e.expenseItemCount), [
         2,
@@ -223,7 +221,7 @@ void main() {
 
       final change = _categories(items).changes.single;
       expect(change.bucketID, _groceriesID);
-      expect(change.observedTotal, _d('200'));
+      expect(change.observedTotal, dec('200'));
       expect(change.observedExpenseCount, 2);
       expect(change.baselineExpenseCount, 5);
     });
@@ -234,8 +232,8 @@ void main() {
       ).changes.single;
 
       expect(change.observedTotal, Decimal.zero);
-      expect(change.difference, _d('-100'));
-      expect(change.relativeChangePercent, _d('-100'));
+      expect(change.difference, dec('-100'));
+      expect(change.relativeChangePercent, dec('-100'));
     });
 
     test('aCategoryOnlyInTheCurrentWindowNeverQualifies', () {
@@ -269,7 +267,7 @@ void main() {
         _expense(_groceriesID, '30', _today),
         AnalysisItem(
           bucketID: _groceriesID,
-          amount: _d('900'),
+          amount: dec('900'),
           date: _today,
           kind: CategoryKind.income,
         ),
@@ -312,8 +310,8 @@ void main() {
         items,
         today: DateTime.utc(2026, 10, 3, 18, 30),
       ).changes.single;
-      expect(change.observedTotal, _d('100'));
-      expect(change.baselineTotal, _d('180'));
+      expect(change.observedTotal, dec('100'));
+      expect(change.baselineTotal, dec('180'));
       expect(change.baselineExpenseCount, 6);
     });
 
@@ -358,12 +356,12 @@ void main() {
   group('insightRules', () {
     final rules = InsightRules();
     bool qualifies(String observed, String baseline, [int count = 5]) =>
-        rules.qualifies(_d(observed), _d(baseline), count);
+        rules.qualifies(dec(observed), dec(baseline), count);
 
     test('defaultsMatchTheProvisionalThresholds', () {
-      expect(rules.minimumUsual, _d('10'));
-      expect(rules.minimumAbsoluteChange, _d('20'));
-      expect(rules.minimumRelativeChange, _d('0.20'));
+      expect(rules.minimumUsual, dec('10'));
+      expect(rules.minimumAbsoluteChange, dec('20'));
+      expect(rules.minimumRelativeChange, dec('0.20'));
       expect(rules.minimumExpenseCount, 5);
       expect(rules.maximumCategoryChanges, 2);
     });
@@ -402,8 +400,8 @@ void main() {
         _expense(_groceriesID, '10', _today),
       ];
 
-      expect(open.qualifies(_d('10'), _d('30'), 5), isFalse);
-      expect(open.qualifies(_d('11'), _d('30'), 5), isTrue);
+      expect(open.qualifies(dec('10'), dec('30'), 5), isFalse);
+      expect(open.qualifies(dec('11'), dec('30'), 5), isTrue);
       expect(_categories(flat, rules: open).changes.map((c) => c.bucketID), [
         _diningID,
       ]);
@@ -412,13 +410,13 @@ void main() {
 
     test('comparisonIsExactForRepeatingMeans', () {
       final strict = InsightRules(
-        minimumUsual: _d('1'),
-        minimumAbsoluteChange: _d('0.07'),
-        minimumRelativeChange: _d('0'),
+        minimumUsual: dec('1'),
+        minimumAbsoluteChange: dec('0.07'),
+        minimumRelativeChange: dec('0'),
       );
 
-      expect(strict.qualifies(_d('3.4'), _d('10'), 5), isFalse);
-      expect(strict.qualifies(_d('3.44'), _d('10'), 5), isTrue);
+      expect(strict.qualifies(dec('3.4'), dec('10'), 5), isFalse);
+      expect(strict.qualifies(dec('3.44'), dec('10'), 5), isTrue);
     });
 
     test('invalidConstructionThrows', () {
@@ -427,11 +425,11 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => InsightRules(minimumAbsoluteChange: _d('-1')),
+        () => InsightRules(minimumAbsoluteChange: dec('-1')),
         throwsArgumentError,
       );
       expect(
-        () => InsightRules(minimumRelativeChange: _d('-0.1')),
+        () => InsightRules(minimumRelativeChange: dec('-0.1')),
         throwsArgumentError,
       );
       expect(() => InsightRules(minimumExpenseCount: 0), throwsArgumentError);
@@ -485,7 +483,7 @@ void main() {
         DateRange(DateTime.utc(2026, 9, 28), DateTime.utc(2026, 10, 4)),
       );
       expect(result.elapsedDayCount, 6);
-      expect(result.observedTotal, _d('240'));
+      expect(result.observedTotal, dec('240'));
       expect(result.observedExpenseCount, 2);
       expect(result.state, InsightState.available);
       expect(result.baselineWindows, [
@@ -494,15 +492,15 @@ void main() {
         DateRange(DateTime.utc(2026, 9, 21), DateTime.utc(2026, 9, 27)),
       ]);
       expect(result.baselineEvidence.map((e) => e.total), [
-        _d('40'),
-        _d('40'),
-        _d('20'),
+        dec('40'),
+        dec('40'),
+        dec('20'),
       ]);
-      expect(result.baselineTotal, _d('100'));
+      expect(result.baselineTotal, dec('100'));
       expect(result.baselineExpenseCount, 5);
-      expect(result.usualMean, _d('33.333333333333'));
-      expect(result.difference, _d('206.666666666666'));
-      expect(result.relativeChangePercent, _d('620'));
+      expect(result.usualMean, dec('33.333333333333'));
+      expect(result.difference, dec('206.666666666666'));
+      expect(result.relativeChangePercent, dec('620'));
       expect(result.qualifies, isTrue);
     });
 
@@ -512,7 +510,7 @@ void main() {
       );
 
       expect(result.baselineEvidence.map((e) => e.expenseItemCount), [5, 0, 0]);
-      expect(result.usualMean, _d('33.333333333333'));
+      expect(result.usualMean, dec('33.333333333333'));
     });
 
     test('mondayOnlyAndPriorWeekEndingTodayAreMatched', () {
@@ -533,7 +531,7 @@ void main() {
         DateRange(DateTime.utc(2026, 9, 28), DateTime.utc(2026, 9, 29)),
       );
       expect(monday.baselineExpenseCount, 2);
-      expect(monday.observedTotal, _d('5'));
+      expect(monday.observedTotal, dec('5'));
     });
 
     test('sundayUsesWholeWeeks', () {

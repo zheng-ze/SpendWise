@@ -3,12 +3,7 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
 const _flaggedID = '77777777-7777-7777-7777-777777777777';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
-const _hiddenID = '66666666-6666-6666-6666-666666666666';
 const _saturdayAmount = '171.60';
 const _fridayAmount = '100.00';
 const _daysInWeek = 7;
@@ -53,10 +48,10 @@ final _firstWednesday = DateTime.utc(2027, 1, 6);
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     );
     state.addAccount(
-      Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
     );
     state.addAccount(
       Account(
@@ -66,12 +61,12 @@ class _Book {
         incomingTransfersAsExpenses: true,
       ),
     );
-    state.addCategory(testCategory(id: _foodID, name: 'Food'));
+    state.addCategory(testCategory(id: foodID, name: 'Food'));
     state.addCategory(
-      testCategory(id: _payID, name: 'Pay', kind: CategoryKind.income),
+      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
     );
     state.addCategory(
-      testCategory(id: _hiddenID, name: 'Hidden', includeInAnalysis: false),
+      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
     );
   }
 
@@ -79,18 +74,18 @@ class _Book {
 
   int _count = 0;
 
-  String spend(String amount, DateTime date, {String categoryID = _foodID}) {
+  String spend(String amount, DateTime date, {String categoryID = foodID}) {
     return _add('-$amount', date, categoryID: categoryID);
   }
 
   String income(String amount, DateTime date) {
-    return _add(amount, date, categoryID: _payID);
+    return _add(amount, date, categoryID: payID);
   }
 
   String transfer(
     String amount,
     DateTime date, {
-    String destinationID = _savingsID,
+    String destinationID = savingsID,
   }) {
     return _add(amount, date, destinationID: destinationID);
   }
@@ -108,7 +103,7 @@ class _Book {
         id: id,
         amount: Decimal.parse(amount),
         name: 'entry',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: destinationID,
         categoryID: categoryID,
         date: date,
@@ -158,16 +153,14 @@ WeekdayAverage _on(DayOfWeekPattern result, int weekday) {
   return result.weekdays.singleWhere((entry) => entry.weekday == weekday);
 }
 
-Decimal _dec(String value) => Decimal.parse(value);
-
 void main() {
   test('saturdayIsHighestOverTheRecordedDaysOfTheAcWindow', () {
     final result = _readAc(_acBook());
 
     final saturday = _on(result, DateTime.saturday);
     expect(saturday.dayCount, 44);
-    expect(saturday.total, _dec('1887.60'));
-    expect(saturday.average, _dec('42.90'));
+    expect(saturday.total, dec('1887.60'));
+    expect(saturday.average, dec('42.90'));
     expect(result.highestWeekday, DateTime.saturday);
   });
 
@@ -176,10 +169,10 @@ void main() {
 
     final friday = _on(result, DateTime.friday);
     expect(friday.dayCount, 44);
-    expect(friday.average, _dec('25.00'));
+    expect(friday.average, dec('25.00'));
     for (final weekday in [DateTime.monday, DateTime.sunday]) {
       expect(_on(result, weekday).dayCount, 43);
-      expect(_on(result, weekday).average, _dec('0.00'));
+      expect(_on(result, weekday).average, dec('0.00'));
     }
   });
 
@@ -207,21 +200,21 @@ void main() {
     final saturday = _on(_readAc(book), DateTime.saturday);
 
     expect(saturday.dayCount, 49);
-    expect(saturday.average, _dec('38.52'));
+    expect(saturday.average, dec('38.52'));
   });
 
   test('excludedCategoryEntryMakesItsMonthContribute', () {
-    final book = _acBook()..spend('5.00', _augustDate, categoryID: _hiddenID);
+    final book = _acBook()..spend('5.00', _augustDate, categoryID: hiddenID);
 
     final result = _readAc(book);
 
     expect(_on(result, DateTime.saturday).dayCount, 49);
-    expect(_on(result, DateTime.saturday).total, _dec('1887.60'));
+    expect(_on(result, DateTime.saturday).total, dec('1887.60'));
   });
 
   test('openingBalanceSystemEntryMakesItsMonthContribute', () {
     final book = _acBook();
-    book.state.setOpeningBalance(_dec('50'), _checkingID, date: _augustDate);
+    book.state.setOpeningBalance(dec('50'), checkingID, date: _augustDate);
 
     expect(_on(_readAc(book), DateTime.saturday).dayCount, 49);
   });
@@ -293,15 +286,15 @@ void main() {
       ..transfer('40.00', _firstFriday, destinationID: _flaggedID)
       ..transfer('22.00', _firstFriday)
       ..income('300.00', _firstFriday)
-      ..spend('7.00', _firstFriday, categoryID: _hiddenID);
+      ..spend('7.00', _firstFriday, categoryID: hiddenID);
 
     final friday = _on(
       book.read(window: _twoWeekWindow, today: _januaryEnd),
       DateTime.friday,
     );
 
-    expect(friday.total, _dec('50.00'));
-    expect(friday.average, _dec('25.00'));
+    expect(friday.total, dec('50.00'));
+    expect(friday.average, dec('25.00'));
   });
 
   test('averageRoundsToWholeCents', () {
@@ -311,8 +304,8 @@ void main() {
     final third = thirds.read(window: _threeWeekWindow, today: _januaryEnd);
     final half = halves.read(window: _twoWeekWindow, today: _januaryEnd);
 
-    expect(_on(third, DateTime.friday).average, _dec('3.33'));
-    expect(_on(half, DateTime.friday).average, _dec('0.03'));
+    expect(_on(third, DateTime.friday).average, dec('3.33'));
+    expect(_on(half, DateTime.friday).average, dec('0.03'));
   });
 
   test('tiedHighestAverageGoesToTheEarliestWeekday', () {
@@ -330,7 +323,7 @@ void main() {
 
     final result = book.read(window: _twoWeekWindow, today: _januaryEnd);
 
-    expect(_on(result, DateTime.friday).average, _dec('0.00'));
+    expect(_on(result, DateTime.friday).average, dec('0.00'));
     expect(result.highestWeekday, isNull);
   });
 

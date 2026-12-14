@@ -3,13 +3,8 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
 const _flaggedID = '55555555-5555-5555-5555-555555555555';
-const _foodID = '33333333-3333-3333-3333-333333333333';
 const _diningID = '77777777-7777-7777-7777-777777777777';
-const _payID = '44444444-4444-4444-4444-444444444444';
-const _hiddenID = '66666666-6666-6666-6666-666666666666';
 
 final _window = DateRange(DateTime.utc(2027, 3), DateTime.utc(2027, 4));
 final _day = DateTime.utc(2027, 3, 10);
@@ -17,10 +12,10 @@ final _day = DateTime.utc(2027, 3, 10);
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     );
     state.addAccount(
-      Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
     );
     state.addAccount(
       Account(
@@ -30,15 +25,15 @@ class _Book {
         incomingTransfersAsExpenses: true,
       ),
     );
-    state.addCategory(testCategory(id: _foodID, name: 'Food'));
+    state.addCategory(testCategory(id: foodID, name: 'Food'));
     state.addCategory(
-      testCategory(id: _diningID, name: 'Dining', parentID: _foodID),
+      testCategory(id: _diningID, name: 'Dining', parentID: foodID),
     );
     state.addCategory(
-      testCategory(id: _payID, name: 'Pay', kind: CategoryKind.income),
+      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
     );
     state.addCategory(
-      testCategory(id: _hiddenID, name: 'Hidden', includeInAnalysis: false),
+      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
     );
   }
 
@@ -49,8 +44,8 @@ class _Book {
   Entry spend(
     String amount,
     DateTime date, {
-    String? categoryID = _foodID,
-    String sourceID = _checkingID,
+    String? categoryID = foodID,
+    String sourceID = checkingID,
     bool includeInAnalysis = true,
     String? id,
   }) {
@@ -65,7 +60,7 @@ class _Book {
   }
 
   Entry income(String amount, DateTime date) {
-    return _add(amount, date, categoryID: _payID);
+    return _add(amount, date, categoryID: payID);
   }
 
   Entry transfer(String amount, DateTime date, String destinationID) {
@@ -77,7 +72,7 @@ class _Book {
     DateTime date, {
     String? categoryID,
     String? destinationID,
-    String sourceID = _checkingID,
+    String sourceID = checkingID,
     bool includeInAnalysis = true,
     String? id,
   }) {
@@ -152,7 +147,7 @@ void main() {
   test('incomeAndPlainTransfersAreAbsent', () {
     final book = _Book();
     book.income('900', _day);
-    book.transfer('800', _day, _savingsID);
+    book.transfer('800', _day, savingsID);
     book.spend('5', _day);
 
     expect(_amounts(book.read()), ['5']);
@@ -160,7 +155,7 @@ void main() {
 
   test('excludedCategoryAndOutOfAnalysisEntriesAreAbsent', () {
     final book = _Book();
-    book.spend('900', _day, categoryID: _hiddenID);
+    book.spend('900', _day, categoryID: hiddenID);
     book.spend('800', _day, includeInAnalysis: false);
     book.spend('5', _day);
 
@@ -230,7 +225,7 @@ void main() {
     final record = book.read().single.record;
 
     expect(record.category?.id, _diningID);
-    expect(record.parentCategory?.id, _foodID);
+    expect(record.parentCategory?.id, foodID);
     expect(record.sourceName, 'Checking');
   });
 

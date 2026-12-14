@@ -12,28 +12,13 @@ const _monthsInSpread = 12;
 final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
 final _futureMonth = DateTime.utc(2027, 7, 1);
-final _checkingID = testId(100);
-final _payID = testId(101);
-final _foodID = testId(102);
-
-TransactionCategory _category(String id, CategoryKind kind) {
-  return TransactionCategory(
-    id: id,
-    name: 'Category $id',
-    kind: kind,
-    colorHex: '#000000',
-    includeInAnalysis: true,
-    parentID: null,
-    symbol: 'tag',
-  );
-}
 
 Entry _entry(int index, String categoryID, String amount, DateTime date) {
   return Entry(
     id: testId(1000 + index),
     amount: Decimal.parse(amount),
     name: 'entry',
-    sourceID: _checkingID,
+    sourceID: checkingID,
     categoryID: categoryID,
     date: date,
   );
@@ -42,13 +27,17 @@ Entry _entry(int index, String categoryID, String amount, DateTime date) {
 LedgerState _populated() {
   final state = LedgerState();
   state.addAccount(
-    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
-  state.addCategory(_category(_payID, CategoryKind.income));
-  state.addCategory(_category(_foodID, CategoryKind.expense));
-  state.addEntry(_entry(0, _payID, '100.00', DateTime.utc(2027, 4, 2)));
-  state.addEntry(_entry(1, _foodID, '-40.00', DateTime.utc(2027, 4, 9)));
-  state.addEntry(_entry(2, _payID, '100.00', DateTime.utc(2027, 7, 2)));
+  state.addCategory(
+    testCategory(id: payID, name: 'Category', kind: CategoryKind.income),
+  );
+  state.addCategory(
+    testCategory(id: foodID, name: 'Category', kind: CategoryKind.expense),
+  );
+  state.addEntry(_entry(0, payID, '100.00', DateTime.utc(2027, 4, 2)));
+  state.addEntry(_entry(1, foodID, '-40.00', DateTime.utc(2027, 4, 9)));
+  state.addEntry(_entry(2, payID, '100.00', DateTime.utc(2027, 7, 2)));
   return state;
 }
 

@@ -4,11 +4,11 @@ import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/week_completeness_query.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
 const _accountID = '11111111-1111-1111-1111-111111111111';
-const _foodID = '33333333-3333-3333-3333-333333333333';
 const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _secondEntryID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
@@ -19,7 +19,7 @@ LedgerState _setup() {
     )
     ..addCategory(
       TransactionCategory(
-        id: _foodID,
+        id: foodID,
         name: 'Food',
         kind: CategoryKind.expense,
         colorHex: '#000000',
@@ -43,7 +43,7 @@ void _addExpense(
       amount: Decimal.parse(amount),
       name: 'lunch',
       sourceID: _accountID,
-      categoryID: _foodID,
+      categoryID: foodID,
       date: date,
       includeInAnalysis: includeInAnalysis,
     ),

@@ -7,8 +7,6 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-final _checkingID = testId(100);
-final _foodID = testId(101);
 final _queriesToday = DateTime.utc(2027, 5, 15);
 
 int _entryCounter = 0;
@@ -18,8 +16,8 @@ void _expense(LedgerState state, String amount, DateTime date) {
     testEntry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse('-$amount'),
-      sourceID: _checkingID,
-      categoryID: _foodID,
+      sourceID: checkingID,
+      categoryID: foodID,
       date: date,
     ),
   );
@@ -28,9 +26,9 @@ void _expense(LedgerState state, String amount, DateTime date) {
 LedgerState _history() {
   final state = LedgerState();
   state.addAccount(
-    testAccount(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
-  state.addCategory(testCategory(id: _foodID, name: 'Food'));
+  state.addCategory(testCategory(id: foodID, name: 'Food'));
   for (final date in [
     DateTime.utc(2027, 1, 2),
     DateTime.utc(2027, 2, 2),

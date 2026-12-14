@@ -4,11 +4,11 @@ import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
 const _accountID = '11111111-1111-1111-1111-111111111111';
-const _foodID = '33333333-3333-3333-3333-333333333333';
 const _otherID = '44444444-4444-4444-4444-444444444444';
 const _currentOnlyID = '55555555-5555-5555-5555-555555555555';
 final _today = DateTime.utc(2026, 10, 15);
@@ -60,21 +60,21 @@ LedgerState _stateWithAccount() {
 
 LedgerState _populated() {
   final state = _stateWithAccount();
-  _addCategory(state, _foodID, 'Food');
+  _addCategory(state, foodID, 'Food');
   _addCategory(state, _otherID, 'Other');
   _addEntry(
     state,
     'e0000000-0000-0000-0000-000000000001',
     '-30',
     DateTime.utc(2026, 7, 2),
-    _foodID,
+    foodID,
   );
   _addEntry(
     state,
     'e0000000-0000-0000-0000-000000000002',
     '-60',
     DateTime.utc(2026, 9, 2),
-    _foodID,
+    foodID,
   );
   _addEntry(
     state,
@@ -124,7 +124,7 @@ void main() {
   group('month mode', () {
     test('a December aggregate includes committed future entries', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'Food');
+      _addCategory(state, foodID, 'Food');
       _addCategory(state, _otherID, 'Other');
       _addCategory(state, _currentOnlyID, 'Current only');
       _addEntry(
@@ -132,14 +132,14 @@ void main() {
         'e0000000-0000-0000-0000-000000000021',
         '-30',
         DateTime.utc(2026, 7, 2),
-        _foodID,
+        foodID,
       );
       _addEntry(
         state,
         'e0000000-0000-0000-0000-000000000022',
         '-60',
         DateTime.utc(2026, 9, 2),
-        _foodID,
+        foodID,
       );
       _addEntry(
         state,
@@ -180,7 +180,7 @@ void main() {
       );
       expect(summary.averages.completePeriodCount, 3);
       final food = summary.averages.rows.singleWhere(
-        (row) => row.bucketID == _foodID,
+        (row) => row.bucketID == foodID,
       );
       expect(food.numerator, Decimal.fromInt(90));
       expect(food.mean, Decimal.fromInt(30));
@@ -204,7 +204,7 @@ void main() {
         'e0000000-0000-0000-0000-000000000026',
         '-80',
         DateTime.utc(2027, 1, 2),
-        _foodID,
+        foodID,
       );
 
       final january = _month(state, endPeriod: DateTime.utc(2027, 1, 20));
@@ -240,7 +240,7 @@ void main() {
       expect(summary.highestMonth?.month, DateTime.utc(2026, 9));
       expect(summary.averages.completePeriodCount, 3);
       final food = summary.averages.rows.singleWhere(
-        (row) => row.bucketID == _foodID,
+        (row) => row.bucketID == foodID,
       );
       expect(food.numerator, Decimal.fromInt(90));
       expect(food.mean, Decimal.fromInt(30));
@@ -263,13 +263,13 @@ void main() {
 
     test('only current month spending leaves averages unavailable', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'Food');
+      _addCategory(state, foodID, 'Food');
       _addEntry(
         state,
         'e0000000-0000-0000-0000-000000000009',
         '-10',
         _endMonth,
-        _foodID,
+        foodID,
       );
 
       final summary = _month(state);
@@ -282,14 +282,14 @@ void main() {
 
     test('the subcategory ranking preserves the Direct row identity', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'Food');
-      _addCategory(state, _otherID, 'Child', parentID: _foodID);
+      _addCategory(state, foodID, 'Food');
+      _addCategory(state, _otherID, 'Child', parentID: foodID);
       _addEntry(
         state,
         'e0000000-0000-0000-0000-000000000007',
         '-30',
         DateTime.utc(2026, 7, 2),
-        _foodID,
+        foodID,
       );
       _addEntry(
         state,
@@ -303,21 +303,21 @@ void main() {
 
       expect(
         summary.breakdown.rows.map((row) => (row.bucketID, row.isDirect)),
-        [(_otherID, false), (_foodID, true)],
+        [(_otherID, false), (foodID, true)],
       );
       expect(summary.largestRow?.sharePercent, Decimal.fromInt(70));
     });
 
     test('editing the earliest record moves the first record month', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'A');
+      _addCategory(state, foodID, 'A');
       _addCategory(state, _otherID, 'B');
       _addEntry(
         state,
         'e0000000-0000-0000-0000-000000000004',
         '-1000',
         DateTime.utc(2025, 10, 4),
-        _foodID,
+        foodID,
       );
       _addEntry(
         state,
@@ -362,7 +362,7 @@ void main() {
       expect(revised.firstRecordMonth, DateTime.utc(2026, 7));
       expect(revised.spread.earliestSpreadEndMonth, DateTime.utc(2026, 10));
       expect(revised.breakdown.total, Decimal.fromInt(1065));
-      expect(revised.largestRow?.bucketID, _foodID);
+      expect(revised.largestRow?.bucketID, foodID);
       expect(revised.highestMonth?.month, DateTime.utc(2026, 9));
       expect(revised.averages.completePeriodCount, 3);
     });
@@ -376,7 +376,7 @@ void main() {
         'e0000000-0000-0000-0000-000000000007',
         '-15',
         DateTime.utc(2025, 3, 3),
-        _foodID,
+        foodID,
       );
 
       final summary = _year(state);
@@ -394,14 +394,14 @@ void main() {
       'averages count complete empty years and exclude the incomplete year',
       () {
         final state = _stateWithAccount();
-        _addCategory(state, _foodID, 'Food');
+        _addCategory(state, foodID, 'Food');
         _addCategory(state, _otherID, 'Other');
         _addEntry(
           state,
           'e0000000-0000-0000-0000-000000000011',
           '-30',
           DateTime.utc(2024, 1, 2),
-          _foodID,
+          foodID,
         );
         _addEntry(
           state,
@@ -413,7 +413,7 @@ void main() {
 
         final summary = _year(state);
         final food = summary.averages.rows.singleWhere(
-          (row) => row.bucketID == _foodID,
+          (row) => row.bucketID == foodID,
         );
 
         expect(summary.averages.completePeriodCount, 2);
@@ -425,7 +425,7 @@ void main() {
 
     test('the highest year is the largest complete year', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'Food');
+      _addCategory(state, foodID, 'Food');
       final bookings = [
         ('-10', DateTime.utc(2023, 3, 2)),
         ('-50', DateTime.utc(2024, 3, 2)),
@@ -437,7 +437,7 @@ void main() {
           'e0000000-0000-0000-0000-0000000001${i}0',
           bookings[i].$1,
           bookings[i].$2,
-          _foodID,
+          foodID,
         );
       }
 
@@ -449,13 +449,13 @@ void main() {
 
     test('averages are unavailable when no year has a baseline', () {
       final state = _stateWithAccount();
-      _addCategory(state, _foodID, 'Food');
+      _addCategory(state, foodID, 'Food');
       _addEntry(
         state,
         'e0000000-0000-0000-0000-000000000013',
         '-30',
         DateTime.utc(2025, 7, 2),
-        _foodID,
+        foodID,
       );
 
       final summary = _year(state);

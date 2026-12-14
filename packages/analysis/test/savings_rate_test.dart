@@ -3,12 +3,8 @@ import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/savings_rate.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
-const _hiddenID = '66666666-6666-6666-6666-666666666666';
 const _entryIDPrefix = 'e0000000-0000-0000-0000-';
 const _entryIDDigits = 12;
 const _monthsInSpread = 12;
@@ -19,15 +15,34 @@ final _endMonth = DateTime.utc(2027, 5, 1);
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     );
     state.addAccount(
-      Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
     );
-    state.addCategory(_category(_foodID, 'Food', CategoryKind.expense, true));
-    state.addCategory(_category(_payID, 'Pay', CategoryKind.income, true));
     state.addCategory(
-      _category(_hiddenID, 'Hidden', CategoryKind.expense, false),
+      testCategory(
+        id: foodID,
+        name: 'Food',
+        kind: CategoryKind.expense,
+        includeInAnalysis: true,
+      ),
+    );
+    state.addCategory(
+      testCategory(
+        id: payID,
+        name: 'Pay',
+        kind: CategoryKind.income,
+        includeInAnalysis: true,
+      ),
+    );
+    state.addCategory(
+      testCategory(
+        id: hiddenID,
+        name: 'Hidden',
+        kind: CategoryKind.expense,
+        includeInAnalysis: false,
+      ),
     );
   }
 
@@ -36,15 +51,15 @@ class _Book {
   int _count = 0;
 
   void income(String amount, DateTime date) {
-    _add(amount, date, categoryID: _payID);
+    _add(amount, date, categoryID: payID);
   }
 
-  void spend(String amount, DateTime date, {String categoryID = _foodID}) {
+  void spend(String amount, DateTime date, {String categoryID = foodID}) {
     _add('-$amount', date, categoryID: categoryID);
   }
 
   void transfer(String amount, DateTime date) {
-    _add(amount, date, destinationID: _savingsID);
+    _add(amount, date, destinationID: savingsID);
   }
 
   void _add(
@@ -61,7 +76,7 @@ class _Book {
         id: id,
         amount: Decimal.parse(amount),
         name: 'entry',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: destinationID,
         categoryID: categoryID,
         date: date,
@@ -92,30 +107,11 @@ class _Book {
   }
 }
 
-TransactionCategory _category(
-  String id,
-  String name,
-  CategoryKind kind,
-  bool includeInAnalysis,
-) {
-  return TransactionCategory(
-    id: id,
-    name: name,
-    kind: kind,
-    colorHex: '#000000',
-    includeInAnalysis: includeInAnalysis,
-    parentID: null,
-    symbol: 'tag',
-  );
-}
-
 SavingsRateMonth _month(SavingsRate result, int year, int month) {
   return result.months.singleWhere(
     (entry) => entry.month == DateTime.utc(year, month, 1),
   );
 }
-
-Decimal _dec(String value) => Decimal.parse(value);
 
 void main() {
   test('rateIsIncomeMinusSpendingOverIncomeAsPercent', () {
@@ -125,16 +121,16 @@ void main() {
 
     final march = _month(book.read(), 2027, 3);
 
-    expect(march.income, _dec('200'));
-    expect(march.spending, _dec('50'));
-    expect(march.ratePercent, _dec('75'));
+    expect(march.income, dec('200'));
+    expect(march.spending, dec('50'));
+    expect(march.ratePercent, dec('75'));
   });
 
   test('rateIsOneHundredWhenThereIsNoSpending', () {
     final book = _Book();
     book.income('200', DateTime.utc(2027, 3, 2));
 
-    expect(_month(book.read(), 2027, 3).ratePercent, _dec('100'));
+    expect(_month(book.read(), 2027, 3).ratePercent, dec('100'));
   });
 
   test('rateIsNegativeWhenSpendingExceedsIncome', () {
@@ -144,7 +140,7 @@ void main() {
 
     final march = _month(book.read(), 2027, 3);
 
-    expect(march.ratePercent, _dec('-50'));
+    expect(march.ratePercent, dec('-50'));
     expect(march.completeness, PeriodCompleteness.complete);
   });
 
@@ -157,7 +153,7 @@ void main() {
 
     expect(_month(result, 2027, 3).ratePercent, isNull);
     expect(result.averagedMonthCount, 1);
-    expect(result.averageRatePercent, _dec('100'));
+    expect(result.averageRatePercent, dec('100'));
   });
 
   test('monthWithNoRecordsIsAGap', () {
@@ -195,9 +191,9 @@ void main() {
     final may = _month(result, 2027, 5);
 
     expect(may.completeness, PeriodCompleteness.incomplete);
-    expect(may.ratePercent, _dec('90'));
+    expect(may.ratePercent, dec('90'));
     expect(result.averagedMonthCount, 1);
-    expect(result.averageRatePercent, _dec('60'));
+    expect(result.averageRatePercent, dec('60'));
   });
 
   test('futureMonthWithCommittedIncomeIsIncompleteAndStaysOut', () {
@@ -209,7 +205,7 @@ void main() {
     final july = _month(result, 2027, 7);
 
     expect(july.completeness, PeriodCompleteness.incomplete);
-    expect(july.ratePercent, _dec('100'));
+    expect(july.ratePercent, dec('100'));
     expect(result.averagedMonthCount, 1);
   });
 
@@ -223,7 +219,7 @@ void main() {
     final result = book.read();
 
     expect(result.averagedMonthCount, 2);
-    expect(result.averageRatePercent, _dec('30'));
+    expect(result.averageRatePercent, dec('30'));
   });
 
   test('averageIsNullWhenNoMonthQualifies', () {
@@ -249,8 +245,8 @@ void main() {
 
     expect(result.averagedMonthCount, 3);
     expect(average, isNotNull);
-    expect(average, greaterThan(_dec('66.66')));
-    expect(average, lessThan(_dec('66.67')));
+    expect(average, greaterThan(dec('66.66')));
+    expect(average, lessThan(dec('66.67')));
   });
 
   test('monthsCoverTwelveMonthsAndAreUnmodifiable', () {
@@ -297,7 +293,7 @@ void main() {
     book.spend('40', DateTime.utc(2027, 3, 9));
     final before = book.read();
 
-    book.spend('900', DateTime.utc(2027, 3, 10), categoryID: _hiddenID);
+    book.spend('900', DateTime.utc(2027, 3, 10), categoryID: hiddenID);
 
     expect(book.read(), before);
   });

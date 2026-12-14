@@ -6,12 +6,9 @@ import 'package:analysis/queries/period_query.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
-
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _may = DateTime.utc(2027, 5, 1);
@@ -20,11 +17,11 @@ final _firstRecord = DateTime.utc(2027, 1, 1);
 LedgerState _accounts() {
   final state = LedgerState();
   state.addAccount(
-    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
   for (final category in [
     TransactionCategory(
-      id: _foodID,
+      id: foodID,
       name: 'Food',
       kind: CategoryKind.expense,
       colorHex: '#000000',
@@ -33,7 +30,7 @@ LedgerState _accounts() {
       symbol: 'tag',
     ),
     TransactionCategory(
-      id: _payID,
+      id: payID,
       name: 'Pay',
       kind: CategoryKind.income,
       colorHex: '#000000',
@@ -62,7 +59,7 @@ void _entry(
       id: 'e0000000-0000-0000-0000-$suffix',
       amount: Decimal.parse(amount),
       name: 'entry',
-      sourceID: _checkingID,
+      sourceID: checkingID,
       categoryID: categoryID,
       date: date,
     ),
@@ -71,33 +68,33 @@ void _entry(
 
 LedgerState _populateStandard() {
   final state = _accounts();
-  _entry(state, '-1.00', DateTime.utc(2027, 1, 5), _foodID);
-  _entry(state, '-1000.00', DateTime.utc(2027, 1, 31), _foodID);
-  _entry(state, '-10.00', DateTime.utc(2027, 2, 5), _foodID);
-  _entry(state, '-100.00', DateTime.utc(2027, 2, 20), _foodID);
-  _entry(state, '-20.00', DateTime.utc(2027, 3, 5), _foodID);
-  _entry(state, '-200.00', DateTime.utc(2027, 3, 20), _foodID);
-  _entry(state, '-30.00', DateTime.utc(2027, 4, 5), _foodID);
-  _entry(state, '-300.00', DateTime.utc(2027, 4, 20), _foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), _foodID);
-  _entry(state, '50.00', _may.add(const Duration(days: 3)), _payID);
-  _entry(state, '-70.00', _may.add(const Duration(days: 19)), _foodID);
+  _entry(state, '-1.00', DateTime.utc(2027, 1, 5), foodID);
+  _entry(state, '-1000.00', DateTime.utc(2027, 1, 31), foodID);
+  _entry(state, '-10.00', DateTime.utc(2027, 2, 5), foodID);
+  _entry(state, '-100.00', DateTime.utc(2027, 2, 20), foodID);
+  _entry(state, '-20.00', DateTime.utc(2027, 3, 5), foodID);
+  _entry(state, '-200.00', DateTime.utc(2027, 3, 20), foodID);
+  _entry(state, '-30.00', DateTime.utc(2027, 4, 5), foodID);
+  _entry(state, '-300.00', DateTime.utc(2027, 4, 20), foodID);
+  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
+  _entry(state, '50.00', _may.add(const Duration(days: 3)), payID);
+  _entry(state, '-70.00', _may.add(const Duration(days: 19)), foodID);
   return state;
 }
 
 LedgerState _populateSparse() {
   final state = _accounts();
-  _entry(state, '-5.00', DateTime.utc(2027, 1, 10), _foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), _foodID);
-  _entry(state, '-70.00', _may.add(const Duration(days: 19)), _foodID);
+  _entry(state, '-5.00', DateTime.utc(2027, 1, 10), foodID);
+  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
+  _entry(state, '-70.00', _may.add(const Duration(days: 19)), foodID);
   return state;
 }
 
 LedgerState _populateLateStart() {
   final state = _accounts();
-  _entry(state, '-4.00', DateTime.utc(2027, 3, 2), _foodID);
-  _entry(state, '-30.00', DateTime.utc(2027, 4, 5), _foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), _foodID);
+  _entry(state, '-4.00', DateTime.utc(2027, 3, 2), foodID);
+  _entry(state, '-30.00', DateTime.utc(2027, 4, 5), foodID);
+  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
   return state;
 }
 
@@ -227,7 +224,7 @@ void main() {
 
   test('futureSelectionReturnsReadyWithoutComparison', () {
     final state = _populateStandard();
-    _entry(state, '-25.00', DateTime.utc(2027, 5, 5), _foodID);
+    _entry(state, '-25.00', DateTime.utc(2027, 5, 5), foodID);
 
     final usual = _usual(
       state,
@@ -255,9 +252,9 @@ void main() {
       DateRange(december, DateTime.utc(-271821, 12, 16)),
     ];
     final state = _accounts();
-    _entry(state, '-10.00', DateTime.utc(-271821, 10, 5), _foodID);
-    _entry(state, '-20.00', DateTime.utc(-271821, 11, 5), _foodID);
-    _entry(state, '-30.00', DateTime.utc(-271821, 12, 5), _foodID);
+    _entry(state, '-10.00', DateTime.utc(-271821, 10, 5), foodID);
+    _entry(state, '-20.00', DateTime.utc(-271821, 11, 5), foodID);
+    _entry(state, '-30.00', DateTime.utc(-271821, 12, 5), foodID);
 
     final usual = _usual(state, january, CategoryKind.expense, today: today);
 
@@ -404,8 +401,8 @@ void main() {
         id: 'f0000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('-2.00'),
         name: 'entry',
-        sourceID: _checkingID,
-        categoryID: _foodID,
+        sourceID: checkingID,
+        categoryID: foodID,
         date: DateTime.utc(2027, 5, 12),
       ),
     );

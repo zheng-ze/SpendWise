@@ -3,12 +3,10 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-Decimal _d(String value) => Decimal.parse(value);
-
 AnalysisItem _expense(String amount, DateTime date) {
   return AnalysisItem(
     bucketID: null,
-    amount: _d(amount),
+    amount: dec(amount),
     date: date,
     kind: CategoryKind.expense,
   );
@@ -39,16 +37,16 @@ void main() {
     });
 
     test('reports spent so far without the committed 15 Oct row', () {
-      expect(pace.spentSoFar, _d('167.40'));
+      expect(pace.spentSoFar, dec('167.40'));
     });
 
     test('reports the usual month, usual by today and the gap', () {
       final usual = pace.usual!;
 
-      expect(usual.usualMonth, _d('841.32'));
-      expect(usual.usualByToday, _d('81.42'));
-      expect(usual.usualByMonthEnd, _d('841.32'));
-      expect(usual.gap, _d('85.98'));
+      expect(usual.usualMonth, dec('841.32'));
+      expect(usual.usualByToday, dec('81.42'));
+      expect(usual.usualByMonthEnd, dec('841.32'));
+      expect(usual.gap, dec('85.98'));
     });
 
     test('accumulates spend per elapsed day from the month start', () {
@@ -58,9 +56,9 @@ void main() {
         DateTime.utc(2026, 10, 3),
       ]);
       expect(_cumulativeValues(pace), [
-        _d('45.00'),
-        _d('118.50'),
-        _d('167.40'),
+        dec('45.00'),
+        dec('118.50'),
+        dec('167.40'),
       ]);
     });
   });
@@ -71,9 +69,9 @@ void main() {
       final usual = pace.usual!;
 
       expect(pace.completeMonthCount, 3);
-      expect(usual.usualMonth, _d('869.73'));
-      expect(usual.usualByToday, _d('84.17'));
-      expect(usual.gap, _d('83.23'));
+      expect(usual.usualMonth, dec('869.73'));
+      expect(usual.usualByToday, dec('84.17'));
+      expect(usual.gap, dec('83.23'));
     });
 
     test('two complete months leave the usual unavailable', () {
@@ -81,7 +79,7 @@ void main() {
 
       expect(pace.completeMonthCount, 2);
       expect(pace.usual, isNull);
-      expect(pace.spentSoFar, _d('167.40'));
+      expect(pace.spentSoFar, dec('167.40'));
     });
 
     test('no records gives no baseline, a zero series and zero spend', () {
@@ -109,7 +107,7 @@ void main() {
       );
 
       expect(pace.usual, isNull);
-      expect(pace.spentSoFar, _d('167.40'));
+      expect(pace.spentSoFar, dec('167.40'));
     });
   });
 
@@ -125,8 +123,8 @@ void main() {
       );
 
       expect(pace.completeMonthCount, 3);
-      expect(pace.usual!.usualMonth, _d('300.00'));
-      expect(pace.usual!.usualByToday, _d('29.03'));
+      expect(pace.usual!.usualMonth, dec('300.00'));
+      expect(pace.usual!.usualByToday, dec('29.03'));
     });
 
     test('looks back 11 months and drops older spending', () {
@@ -141,7 +139,7 @@ void main() {
       );
 
       expect(pace.completeMonthCount, 11);
-      expect(pace.usual!.usualMonth, _d('30.00'));
+      expect(pace.usual!.usualMonth, dec('30.00'));
     });
 
     test('crosses the year boundary from Feb to Dec of the prior year', () {
@@ -155,8 +153,8 @@ void main() {
       );
 
       expect(pace.completeMonthCount, 11);
-      expect(pace.usual!.usualMonth, _d('10.91'));
-      expect(pace.usual!.usualByToday, _d('1.06'));
+      expect(pace.usual!.usualMonth, dec('10.91'));
+      expect(pace.usual!.usualByToday, dec('1.06'));
     });
 
     test('rounds an exact half cent away from zero', () {
@@ -167,7 +165,7 @@ void main() {
       );
 
       expect(pace.completeMonthCount, 4);
-      expect(pace.usual!.usualMonth, _d('0.01'));
+      expect(pace.usual!.usualMonth, dec('0.01'));
     });
   });
 
@@ -175,10 +173,10 @@ void main() {
     test('day 1 gives a one element series', () {
       final pace = _fixturePace(today: DateTime.utc(2026, 10, 1));
 
-      expect(_cumulativeValues(pace), [_d('45.00')]);
-      expect(pace.spentSoFar, _d('45.00'));
-      expect(pace.usual!.usualByToday, _d('27.14'));
-      expect(pace.usual!.gap, _d('17.86'));
+      expect(_cumulativeValues(pace), [dec('45.00')]);
+      expect(pace.spentSoFar, dec('45.00'));
+      expect(pace.usual!.usualByToday, dec('27.14'));
+      expect(pace.usual!.gap, dec('17.86'));
     });
 
     test('last day includes the whole month and meets the usual month', () {
@@ -186,8 +184,8 @@ void main() {
 
       expect(pace.cumulativeSpend, hasLength(31));
       expect(pace.daysAfterToday, 0);
-      expect(pace.spentSoFar, _d('227.40'));
-      expect(pace.cumulativeSpend.last.cumulative, _d('227.40'));
+      expect(pace.spentSoFar, dec('227.40'));
+      expect(pace.cumulativeSpend.last.cumulative, dec('227.40'));
       expect(pace.usual!.usualByToday, pace.usual!.usualMonth);
     });
 

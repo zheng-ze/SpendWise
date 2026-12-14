@@ -8,7 +8,6 @@ import 'package:test_support/test_support.dart';
 import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
-final _checkingID = testId(100);
 final _categoryIDs = [testId(101), testId(102), testId(103)];
 
 final _baselineDates = [
@@ -31,7 +30,7 @@ void _expense(
     testEntry(
       id: testId(1000 + _entryCounter++),
       amount: Decimal.parse('-$amount'),
-      sourceID: _checkingID,
+      sourceID: checkingID,
       categoryID: categoryID,
       date: date,
     ),
@@ -41,7 +40,7 @@ void _expense(
 LedgerState _stateWithCategories() {
   final state = LedgerState();
   state.addAccount(
-    testAccount(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
   for (final id in _categoryIDs) {
     state.addCategory(testCategory(id: id, name: 'Category $id'));

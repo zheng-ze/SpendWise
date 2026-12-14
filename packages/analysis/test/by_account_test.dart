@@ -4,8 +4,6 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
 const _cardID = '33333333-3333-3333-3333-333333333333';
 const _cashID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _pocketID = '44444444-4444-4444-4444-444444444444';
@@ -15,16 +13,14 @@ const _orphanPocketID = '66666666-6666-6666-6666-666666666666';
 final _inWindow = DateTime.utc(2026, 10, 10);
 final _window = DateRange(DateTime.utc(2026, 10, 1), DateTime.utc(2026, 11, 1));
 
-Decimal _d(String value) => Decimal.parse(value);
-
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     );
     state.addAccount(
       Account(
-        id: _savingsID,
+        id: savingsID,
         name: 'Savings',
         type: AccountType.savings,
         incomingTransfersAsExpenses: true,
@@ -57,12 +53,12 @@ class _Book {
       name: 'Goal',
       incomingTransfersAsExpenses: true,
     );
-    state.addPocket(pocket, _savingsID);
+    state.addPocket(pocket, savingsID);
   }
 
   String spend(
     String amount, {
-    String from = _checkingID,
+    String from = checkingID,
     DateTime? date,
     String? categoryID,
     bool includeInAnalysis = true,
@@ -76,7 +72,7 @@ class _Book {
     );
   }
 
-  void earn(String amount, {String to = _checkingID, DateTime? date}) {
+  void earn(String amount, {String to = checkingID, DateTime? date}) {
     _add(amount, to, date ?? _inWindow);
   }
 
@@ -127,16 +123,16 @@ void _expectRow(
   required String spent,
   required String income,
 }) {
-  expect(row.spent, _d(spent));
-  expect(row.income, _d(income));
+  expect(row.spent, dec(spent));
+  expect(row.income, dec(income));
 }
 
 void main() {
   test('activeAccountWithNoActivityIsListedAtZero', () {
     final result = _Book().read();
 
-    _expectRow(_row(result, _checkingID), spent: '0', income: '0');
-    _expectRow(_row(result, _savingsID), spent: '0', income: '0');
+    _expectRow(_row(result, checkingID), spent: '0', income: '0');
+    _expectRow(_row(result, savingsID), spent: '0', income: '0');
     expect(result.totalSpent, Decimal.zero);
     expect(result.totalIncome, Decimal.zero);
   });
@@ -205,51 +201,51 @@ void main() {
 
     final result = book.read();
 
-    _expectRow(_row(result, _savingsID), spent: '7.00', income: '20.00');
+    _expectRow(_row(result, savingsID), spent: '7.00', income: '20.00');
     expect(_rowIDs(result), isNot(contains(_pocketID)));
   });
 
   test('plainTransferIsInNeitherColumn', () {
     final book = _Book();
     book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.transfer('50.00', from: _checkingID, to: _cashID);
+    book.transfer('50.00', from: checkingID, to: _cashID);
 
     final result = book.read();
 
-    _expectRow(_row(result, _checkingID), spent: '0', income: '0');
+    _expectRow(_row(result, checkingID), spent: '0', income: '0');
     _expectRow(_row(result, _cashID), spent: '0', income: '0');
   });
 
   test('transferIntoFlaggedHolderIsSpendingOnTheSourceAccount', () {
     final book = _Book();
-    book.transfer('50.00', from: _checkingID, to: _savingsID);
+    book.transfer('50.00', from: checkingID, to: savingsID);
 
     final result = book.read();
 
-    _expectRow(_row(result, _checkingID), spent: '50.00', income: '0');
-    _expectRow(_row(result, _savingsID), spent: '0', income: '0');
+    _expectRow(_row(result, checkingID), spent: '50.00', income: '0');
+    _expectRow(_row(result, savingsID), spent: '0', income: '0');
   });
 
   test('transferOutOfFlaggedHolderIsIncomeOnTheDestinationAccount', () {
     final book = _Book();
-    book.transfer('80.00', from: _savingsID, to: _checkingID);
+    book.transfer('80.00', from: savingsID, to: checkingID);
 
     final result = book.read();
 
-    _expectRow(_row(result, _checkingID), spent: '0', income: '80.00');
-    _expectRow(_row(result, _savingsID), spent: '0', income: '0');
+    _expectRow(_row(result, checkingID), spent: '0', income: '80.00');
+    _expectRow(_row(result, savingsID), spent: '0', income: '0');
   });
 
   test('flaggedPocketTransfersChargeTheSourceAndCreditTheDestination', () {
     final book = _Book();
     book.addFlaggedPocket();
-    book.transfer('30.00', from: _checkingID, to: _pocketID);
-    book.transfer('10.00', from: _pocketID, to: _checkingID);
+    book.transfer('30.00', from: checkingID, to: _pocketID);
+    book.transfer('10.00', from: _pocketID, to: checkingID);
 
     final result = book.read();
 
-    _expectRow(_row(result, _checkingID), spent: '30.00', income: '10.00');
-    _expectRow(_row(result, _savingsID), spent: '0', income: '0');
+    _expectRow(_row(result, checkingID), spent: '30.00', income: '10.00');
+    _expectRow(_row(result, savingsID), spent: '0', income: '0');
   });
 
   test('excludedAndNonAnalysisEntriesAreAbsent', () {
@@ -276,7 +272,7 @@ void main() {
     final book = _Book();
     book.spend('5.00', date: _window.start);
 
-    expect(book.read().totalSpent, _d('5.00'));
+    expect(book.read().totalSpent, dec('5.00'));
   });
 
   test('futureDatedEntryInsideTheWindowCounts', () {
@@ -284,7 +280,7 @@ void main() {
     book.spend('6.00', date: DateTime.utc(2999, 3, 31));
     final far = DateRange(DateTime.utc(2999, 3), DateTime.utc(2999, 4));
 
-    expect(book.read(window: far).totalSpent, _d('6.00'));
+    expect(book.read(window: far).totalSpent, dec('6.00'));
   });
 
   test('totalsMatchThePeriodSummary', () {
@@ -293,9 +289,9 @@ void main() {
     book.spend('12.34');
     book.spend('7.00', from: _pocketID);
     book.earn('100.00');
-    book.transfer('30.00', from: _checkingID, to: _pocketID);
-    book.transfer('10.00', from: _savingsID, to: _checkingID);
-    book.transfer('9.00', from: _checkingID, to: _checkingID);
+    book.transfer('30.00', from: checkingID, to: _pocketID);
+    book.transfer('10.00', from: savingsID, to: checkingID);
+    book.transfer('9.00', from: checkingID, to: checkingID);
 
     final result = book.read();
     final summary = periodSummary(
@@ -319,19 +315,19 @@ void main() {
   test('sharesSumToOneHundredAndFollowSpending', () {
     final book = _Book();
     book.spend('25.00');
-    book.spend('75.00', from: _savingsID);
+    book.spend('75.00', from: savingsID);
 
     final result = book.read();
 
-    expect(_row(result, _checkingID).spendingSharePercent, _d('25.0'));
-    expect(_row(result, _savingsID).spendingSharePercent, _d('75.0'));
+    expect(_row(result, checkingID).spendingSharePercent, dec('25.0'));
+    expect(_row(result, savingsID).spendingSharePercent, dec('75.0'));
   });
 
   test('remainderTieGoesToTheLowerAccountID', () {
     final book = _Book();
     book.addAccount(_cashID, 'Cash', AccountType.cash);
     book.spend('1.00');
-    book.spend('1.00', from: _savingsID);
+    book.spend('1.00', from: savingsID);
     book.spend('1.00', from: _cashID);
 
     final result = book.read();
@@ -341,11 +337,11 @@ void main() {
 
     expect(
       shares.fold(Decimal.zero, (sum, share) => sum + (share ?? Decimal.zero)),
-      _d('100.0'),
+      dec('100.0'),
     );
-    expect(_row(result, _checkingID).spendingSharePercent, _d('33.4'));
-    expect(_row(result, _savingsID).spendingSharePercent, _d('33.3'));
-    expect(_row(result, _cashID).spendingSharePercent, _d('33.3'));
+    expect(_row(result, checkingID).spendingSharePercent, dec('33.4'));
+    expect(_row(result, savingsID).spendingSharePercent, dec('33.3'));
+    expect(_row(result, _cashID).spendingSharePercent, dec('33.3'));
   });
 
   test('zeroSpendingGivesNullShares', () {
@@ -366,8 +362,8 @@ void main() {
 
     final result = book.read();
 
-    expect(_row(result, _savingsID).spendingSharePercent, _d('0.0'));
-    expect(_row(result, _checkingID).spendingSharePercent, _d('100.0'));
+    expect(_row(result, savingsID).spendingSharePercent, dec('0.0'));
+    expect(_row(result, checkingID).spendingSharePercent, dec('100.0'));
   });
 
   test('rowsAreOrderedByTypeCodeThenNameThenID', () {
@@ -380,8 +376,8 @@ void main() {
     expect(_rowIDs(book.read()), [
       _cashID,
       sameNameLowID,
-      _checkingID,
-      _savingsID,
+      checkingID,
+      savingsID,
       _cardID,
     ]);
   });
@@ -395,7 +391,7 @@ void main() {
   test('holderWithoutAnOwningAccountThrows', () {
     final orphan = SubPocket(id: _orphanPocketID, name: 'Orphan');
     final entry = Entry(
-      amount: _d('-5.00'),
+      amount: dec('-5.00'),
       name: 'entry',
       sourceID: _orphanPocketID,
       date: _inWindow,

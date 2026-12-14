@@ -4,13 +4,9 @@ import 'package:analysis/summaries/period_summary.dart';
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
-
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _savingsID = '22222222-2222-2222-2222-222222222222';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
 
 final _today = DateTime.utc(2027, 4, 7);
 
@@ -20,14 +16,14 @@ DateRange _april() =>
 LedgerState _state() {
   final state = LedgerState();
   state.addAccount(
-    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
   state.addAccount(
-    Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+    Account(id: savingsID, name: 'Savings', type: AccountType.savings),
   );
   state.addCategory(
     TransactionCategory(
-      id: _foodID,
+      id: foodID,
       name: 'Food',
       kind: CategoryKind.expense,
       colorHex: '#000000',
@@ -38,7 +34,7 @@ LedgerState _state() {
   );
   state.addCategory(
     TransactionCategory(
-      id: _payID,
+      id: payID,
       name: 'Pay',
       kind: CategoryKind.income,
       colorHex: '#000000',
@@ -63,8 +59,8 @@ void _expense(
       id: id,
       amount: Decimal.parse(amount),
       name: 'expense',
-      sourceID: _checkingID,
-      categoryID: categoryID ?? _foodID,
+      sourceID: checkingID,
+      categoryID: categoryID ?? foodID,
       date: date,
       includeInAnalysis: includeInAnalysis,
     ),
@@ -93,7 +89,7 @@ void main() {
     state.addBudget(null, Decimal.parse('300'));
     final items = [
       AnalysisItem(
-        bucketID: _foodID,
+        bucketID: foodID,
         amount: Decimal.parse('12.50'),
         date: _today,
         kind: CategoryKind.expense,
@@ -192,8 +188,8 @@ void main() {
         id: 'a0000000-0000-0000-0000-000000000005',
         amount: Decimal.parse('70.00'),
         name: 'pay',
-        sourceID: _checkingID,
-        categoryID: _payID,
+        sourceID: checkingID,
+        categoryID: payID,
         date: DateTime.utc(2027, 4, 7),
       ),
     );
@@ -202,8 +198,8 @@ void main() {
         id: 'a0000000-0000-0000-0000-000000000006',
         amount: Decimal.parse('22.00'),
         name: 'save',
-        sourceID: _checkingID,
-        destinationID: _savingsID,
+        sourceID: checkingID,
+        destinationID: savingsID,
         date: DateTime.utc(2027, 4, 7),
       ),
     );
@@ -235,8 +231,8 @@ void main() {
         id: 'b0000000-0000-0000-0000-000000000003',
         amount: Decimal.parse('70.00'),
         name: 'pay',
-        sourceID: _checkingID,
-        categoryID: _payID,
+        sourceID: checkingID,
+        categoryID: payID,
         date: DateTime.utc(2027, 4, 7),
       ),
     );
@@ -296,8 +292,8 @@ void main() {
         id: '10000000-0000-0000-0000-000000000002',
         amount: Decimal.parse('70.00'),
         name: 'pay',
-        sourceID: _checkingID,
-        categoryID: _payID,
+        sourceID: checkingID,
+        categoryID: payID,
         date: DateTime.utc(2027, 4, 8),
       ),
     );
@@ -306,8 +302,8 @@ void main() {
         id: '10000000-0000-0000-0000-000000000003',
         amount: Decimal.parse('22.00'),
         name: 'save',
-        sourceID: _checkingID,
-        destinationID: _savingsID,
+        sourceID: checkingID,
+        destinationID: savingsID,
         date: DateTime.utc(2027, 4, 8),
       ),
     );
@@ -318,12 +314,12 @@ void main() {
     expect(result.net, Decimal.parse('44.75'));
     expect(result.moved, Decimal.parse('22.00'));
 
-    final scoped = _period(state, _april(), sourceIDs: {_checkingID});
+    final scoped = _period(state, _april(), sourceIDs: {checkingID});
     expect(scoped.income, Decimal.parse('70.00'));
     expect(scoped.net, Decimal.parse('44.75'));
     expect(scoped.moved, Decimal.parse('22.00'));
 
-    final destinationOnly = _period(state, _april(), sourceIDs: {_savingsID});
+    final destinationOnly = _period(state, _april(), sourceIDs: {savingsID});
     expect(destinationOnly.income, Decimal.zero);
     expect(destinationOnly.moved, Decimal.parse('22.00'));
   });
@@ -396,21 +392,21 @@ void main() {
         id: 'e0000000-0000-0000-0000-000000000003',
         amount: Decimal.parse('22.00'),
         name: 'save',
-        sourceID: _checkingID,
-        destinationID: _savingsID,
+        sourceID: checkingID,
+        destinationID: savingsID,
         date: DateTime.utc(2027, 4, 7),
       ),
     );
 
-    final checkingOnly = _period(state, _april(), sourceIDs: {_checkingID});
+    final checkingOnly = _period(state, _april(), sourceIDs: {checkingID});
     expect(checkingOnly.spent, Decimal.parse('38.75'));
     expect(checkingOnly.moved, Decimal.parse('22.00'));
 
-    final destinationOnly = _period(state, _april(), sourceIDs: {_savingsID});
+    final destinationOnly = _period(state, _april(), sourceIDs: {savingsID});
     expect(destinationOnly.spent, Decimal.zero);
     expect(destinationOnly.moved, Decimal.parse('22.00'));
 
-    final both = _period(state, _april(), sourceIDs: {_checkingID, _savingsID});
+    final both = _period(state, _april(), sourceIDs: {checkingID, savingsID});
     expect(both.spent, Decimal.parse('38.75'));
     expect(both.moved, Decimal.parse('22.00'));
 
@@ -451,7 +447,7 @@ void main() {
         id: 'f0000000-0000-0000-0000-000000000003',
         amount: Decimal.parse('-6.00'),
         name: 'hidden',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         categoryID: 'f0000000-0000-0000-0000-000000000010',
         date: DateTime.utc(2027, 4, 3),
       ),
@@ -460,11 +456,7 @@ void main() {
     final unscoped = _period(state, _april());
     expect(unscoped.spent, Decimal.parse('25.25'));
 
-    final scoped = _period(
-      state,
-      _april(),
-      sourceIDs: {_checkingID, _savingsID},
-    );
+    final scoped = _period(state, _april(), sourceIDs: {checkingID, savingsID});
     expect(scoped.spent, Decimal.parse('25.25'));
 
     final today = _todayRead(state);
@@ -492,7 +484,7 @@ void main() {
         id: 'g0000000-0000-0000-0000-000000000002',
         amount: Decimal.parse('40.00'),
         name: 'set aside',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: '77777777-7777-7777-7777-777777777777',
         date: DateTime.utc(2027, 4, 2),
       ),
@@ -502,8 +494,8 @@ void main() {
         id: 'g0000000-0000-0000-0000-000000000003',
         amount: Decimal.parse('22.00'),
         name: 'plain',
-        sourceID: _checkingID,
-        destinationID: _savingsID,
+        sourceID: checkingID,
+        destinationID: savingsID,
         date: DateTime.utc(2027, 4, 3),
       ),
     );
@@ -513,7 +505,7 @@ void main() {
     expect(result.income, Decimal.zero);
     expect(result.moved, Decimal.parse('62.00'));
 
-    final fromSourceScope = _period(state, _april(), sourceIDs: {_checkingID});
+    final fromSourceScope = _period(state, _april(), sourceIDs: {checkingID});
     expect(fromSourceScope.spent, Decimal.parse('65.25'));
     expect(fromSourceScope.moved, Decimal.parse('62.00'));
 
@@ -539,7 +531,7 @@ void main() {
 
   test('guards skip archived and out of window entries in every scope', () {
     final account = Account(
-      id: _checkingID,
+      id: checkingID,
       name: 'Checking',
       type: AccountType.checking,
     );
@@ -547,14 +539,14 @@ void main() {
       id: 'a1000000-0000-0000-0000-000000000001',
       amount: Decimal.parse('-5.00'),
       name: 'active',
-      sourceID: _checkingID,
+      sourceID: checkingID,
       date: DateTime.utc(2027, 4, 2),
     );
     final archived = Entry(
       id: 'a1000000-0000-0000-0000-000000000002',
       amount: Decimal.parse('-7.00'),
       name: 'archived',
-      sourceID: _checkingID,
+      sourceID: checkingID,
       date: DateTime.utc(2027, 4, 3),
       lifecycle: LifecycleState.archived,
     );
@@ -562,17 +554,17 @@ void main() {
       id: 'a1000000-0000-0000-0000-000000000003',
       amount: Decimal.parse('-11.00'),
       name: 'outside',
-      sourceID: _checkingID,
+      sourceID: checkingID,
       date: DateTime.utc(2027, 6, 3),
     );
     final state = LedgerState(
-      moneySources: {_checkingID: AccountSource(account)},
+      moneySources: {checkingID: AccountSource(account)},
       entries: {
         for (final entry in [active, archived, outside]) entry.id: entry,
       },
     );
 
-    final scoped = _period(state, _april(), sourceIDs: {_checkingID});
+    final scoped = _period(state, _april(), sourceIDs: {checkingID});
 
     expect(scoped.spent, Decimal.parse('5.00'));
   });
@@ -581,7 +573,7 @@ void main() {
     'a transfer touching an unknown source is not moved without a scope',
     () {
       final account = Account(
-        id: _checkingID,
+        id: checkingID,
         name: 'Checking',
         type: AccountType.checking,
       );
@@ -589,12 +581,12 @@ void main() {
         id: 'a2000000-0000-0000-0000-000000000001',
         amount: Decimal.parse('30.00'),
         name: 'out',
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: '99999999-9999-9999-9999-999999999999',
         date: DateTime.utc(2027, 4, 2),
       );
       final state = LedgerState(
-        moneySources: {_checkingID: AccountSource(account)},
+        moneySources: {checkingID: AccountSource(account)},
         entries: {transfer.id: transfer},
       );
 
@@ -603,7 +595,7 @@ void main() {
   );
 
   test('today summary ignores category budgets when finding the cap', () {
-    final state = _state()..addBudget(_foodID, Decimal.parse('50'));
+    final state = _state()..addBudget(foodID, Decimal.parse('50'));
 
     expect(_todayRead(state).monthlyCap, isNull);
   });

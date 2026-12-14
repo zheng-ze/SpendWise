@@ -4,11 +4,10 @@ import 'package:analysis/summaries/biggest_entries.dart';
 import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
-const _foodID = '33333333-3333-3333-3333-333333333333';
 const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _secondEntryID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
@@ -23,19 +22,19 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
   id: id,
   amount: Decimal.parse(amount),
   name: 'lunch',
-  sourceID: _checkingID,
-  categoryID: _foodID,
+  sourceID: checkingID,
+  categoryID: foodID,
   date: date,
 );
 
 LedgerState _setup() {
   final state = LedgerState();
   state.addAccount(
-    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
   state.addCategory(
     TransactionCategory(
-      id: _foodID,
+      id: foodID,
       name: 'Food',
       kind: CategoryKind.expense,
       colorHex: '#000000',

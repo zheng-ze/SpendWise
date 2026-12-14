@@ -2,12 +2,9 @@ import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
-const _checkingID = '11111111-1111-1111-1111-111111111111';
 const _vaultID = '22222222-2222-2222-2222-222222222222';
-const _foodID = '33333333-3333-3333-3333-333333333333';
-const _payID = '44444444-4444-4444-4444-444444444444';
-const _hiddenID = '66666666-6666-6666-6666-666666666666';
 const _planID = '77777777-7777-4777-8777-777777777777';
 const _entryIDPrefix = 'e0000000-0000-0000-0000-';
 const _entryIDDigits = 12;
@@ -22,7 +19,7 @@ final _wholeWindow = DateRange(DateTime.utc(2026, 6, 1), DateTime.utc(2027, 6));
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     );
     state.addAccount(
       Account(
@@ -32,10 +29,29 @@ class _Book {
         incomingTransfersAsExpenses: true,
       ),
     );
-    state.addCategory(_category(_foodID, 'Food', CategoryKind.expense, true));
-    state.addCategory(_category(_payID, 'Pay', CategoryKind.income, true));
     state.addCategory(
-      _category(_hiddenID, 'Hidden', CategoryKind.expense, false),
+      testCategory(
+        id: foodID,
+        name: 'Food',
+        kind: CategoryKind.expense,
+        includeInAnalysis: true,
+      ),
+    );
+    state.addCategory(
+      testCategory(
+        id: payID,
+        name: 'Pay',
+        kind: CategoryKind.income,
+        includeInAnalysis: true,
+      ),
+    );
+    state.addCategory(
+      testCategory(
+        id: hiddenID,
+        name: 'Hidden',
+        kind: CategoryKind.expense,
+        includeInAnalysis: false,
+      ),
     );
   }
 
@@ -51,7 +67,7 @@ class _Book {
       id: id,
       amount: Decimal.parse(amount),
       name: 'manual',
-      sourceID: _checkingID,
+      sourceID: checkingID,
       categoryID: categoryID,
       date: date,
       includeInAnalysis: true,
@@ -75,7 +91,7 @@ class _Book {
         amount: Decimal.parse(amount),
         name: 'plan',
         categoryID: categoryID,
-        sourceID: _checkingID,
+        sourceID: checkingID,
         destinationID: destinationID,
         includeInAnalysis: includeInAnalysis,
       ),
@@ -103,32 +119,13 @@ class _Book {
   }
 }
 
-TransactionCategory _category(
-  String id,
-  String name,
-  CategoryKind kind,
-  bool includeInAnalysis,
-) {
-  return TransactionCategory(
-    id: id,
-    name: name,
-    kind: kind,
-    colorHex: '#000000',
-    includeInAnalysis: includeInAnalysis,
-    parentID: null,
-    symbol: 'tag',
-  );
-}
-
-Decimal _d(String value) => Decimal.parse(value);
-
 void main() {
   test('planned sums plan expense entries up to and including today', () {
     final book = _Book()..plan();
 
     final result = book.read();
 
-    expect(result.plannedRecurring, _d('100'));
+    expect(result.plannedRecurring, dec('100'));
     expect(result.window, _wholeWindow);
   });
 
@@ -138,8 +135,8 @@ void main() {
 
     final result = book.read();
 
-    expect(result.total, _d('135.5'));
-    expect(result.everyday, _d('35.5'));
+    expect(result.total, dec('135.5'));
+    expect(result.everyday, dec('35.5'));
     expect(result.everyday + result.plannedRecurring, result.total);
   });
 
@@ -171,9 +168,9 @@ void main() {
 
     final result = book.read();
 
-    expect(result.total, _d('20'));
+    expect(result.total, dec('20'));
     expect(result.plannedRecurring, Decimal.zero);
-    expect(result.everyday, _d('20'));
+    expect(result.everyday, dec('20'));
   });
 
   test('an edited plan entry counts at its edited amount', () {
@@ -183,16 +180,16 @@ void main() {
       Entry(
         id: posted.id,
         date: posted.date,
-        amount: _d('-45'),
+        amount: dec('-45'),
         name: posted.name,
-        sourceID: _checkingID,
+        sourceID: checkingID,
       ),
     );
 
     final result = book.read();
 
-    expect(result.plannedRecurring, _d('125'));
-    expect(result.total, _d('125'));
+    expect(result.plannedRecurring, dec('125'));
+    expect(result.total, dec('125'));
   });
 
   test('an entry of a plan whose first date was edited stays planned', () {
@@ -210,12 +207,12 @@ void main() {
 
     final result = book.read();
 
-    expect(result.plannedRecurring, _d('20'));
+    expect(result.plannedRecurring, dec('20'));
     expect(result.everyday, Decimal.zero);
   });
 
   test('plan entries of an excluded category are in neither figure', () {
-    final book = _Book()..plan(categoryID: _hiddenID);
+    final book = _Book()..plan(categoryID: hiddenID);
 
     final result = book.read();
 
@@ -233,7 +230,7 @@ void main() {
   });
 
   test('income plan entries are never planned', () {
-    final book = _Book()..plan(amount: '30', categoryID: _payID);
+    final book = _Book()..plan(amount: '30', categoryID: payID);
 
     final result = book.read();
 
@@ -246,9 +243,9 @@ void main() {
 
     final result = book.read();
 
-    expect(result.total, _d('250'));
+    expect(result.total, dec('250'));
     expect(result.plannedRecurring, Decimal.zero);
-    expect(result.everyday, _d('250'));
+    expect(result.everyday, dec('250'));
   });
 
   test('months outside the window are left out', () {
@@ -259,8 +256,8 @@ void main() {
 
     final result = book.read();
 
-    expect(result.total, _d('107'));
-    expect(result.plannedRecurring, _d('100'));
+    expect(result.total, dec('107'));
+    expect(result.plannedRecurring, dec('100'));
   });
 
   test('plan entries before the window are not planned', () {
@@ -268,8 +265,8 @@ void main() {
 
     final result = book.read();
 
-    expect(result.plannedRecurring, _d('240'));
-    expect(result.total, _d('240'));
+    expect(result.plannedRecurring, dec('240'));
+    expect(result.total, dec('240'));
   });
 
   test('shares add to 100.0 and round half away from zero to a tenth', () {
@@ -278,12 +275,12 @@ void main() {
 
     final result = book.read();
 
-    expect(result.plannedSharePercent, _d('58.8'));
-    expect(result.everydaySharePercent, _d('41.2'));
+    expect(result.plannedSharePercent, dec('58.8'));
+    expect(result.everydaySharePercent, dec('41.2'));
     final sum =
         (result.plannedSharePercent ?? Decimal.zero) +
         (result.everydaySharePercent ?? Decimal.zero);
-    expect(sum, _d('100'));
+    expect(sum, dec('100'));
   });
 
   test('a share exactly halfway between tenths rounds away from zero', () {
@@ -292,10 +289,10 @@ void main() {
 
     final result = book.read();
 
-    expect(result.plannedRecurring, _d('5'));
-    expect(result.total, _d('80'));
-    expect(result.plannedSharePercent, _d('6.3'));
-    expect(result.everydaySharePercent, _d('93.7'));
+    expect(result.plannedRecurring, dec('5'));
+    expect(result.total, dec('80'));
+    expect(result.plannedSharePercent, dec('6.3'));
+    expect(result.everydaySharePercent, dec('93.7'));
   });
 
   test('shares are null when the total is zero', () {

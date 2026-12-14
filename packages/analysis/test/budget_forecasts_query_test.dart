@@ -6,8 +6,6 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-Decimal _d(String value) => Decimal.parse(value);
-
 LedgerState _fixtureWithBudgets() {
   final state = LedgerState();
   addPaceHistory(state);
@@ -34,13 +32,13 @@ void main() {
       final forecasts = _forecasts(_fixtureWithBudgets());
       final cap = forecasts.allSpending!;
 
-      expect(_forecastFor(forecasts, paceDining).overBy, _d('98.15'));
+      expect(_forecastFor(forecasts, paceDining).overBy, dec('98.15'));
       expect(_forecastFor(forecasts, paceGroceries).overBy, isNull);
-      expect(_forecastFor(forecasts, paceTransport).overBy, _d('11.07'));
+      expect(_forecastFor(forecasts, paceTransport).overBy, dec('11.07'));
       expect(cap.isDerivedCap, isTrue);
-      expect(cap.limit, _d('920'));
-      expect(cap.projected, _d('927.30'));
-      expect(cap.overBy, _d('7.30'));
+      expect(cap.limit, dec('920'));
+      expect(cap.projected, dec('927.30'));
+      expect(cap.overBy, dec('7.30'));
       expect(forecasts.overCount, 3);
     });
 
@@ -54,7 +52,7 @@ void main() {
 
       expect(before.overCount, 3);
       expect(_forecastFor(after, paceDining).overBy, isNull);
-      expect(after.allSpending!.limit, _d('1170'));
+      expect(after.allSpending!.limit, dec('1170'));
       expect(after.overCount, 1);
     });
   });

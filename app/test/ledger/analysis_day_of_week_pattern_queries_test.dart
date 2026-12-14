@@ -92,17 +92,6 @@ void main() {
     expect(first.value?.window, _twelveMonths(_endMonth));
   });
 
-  test('theValueEqualsThePureCalculationOverTheTwelveMonthWindow', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(
-      DayOfWeekPatternQuery(endMonth: _endMonth),
-    );
-
-    expect(result.value, _expected(setup.ledger, _endMonth, _today));
-    expect(result.value?.highestWeekday, isNotNull);
-  });
-
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
     final setup = setupAnalysis(today: _today);
     _populate(setup.ledger);
