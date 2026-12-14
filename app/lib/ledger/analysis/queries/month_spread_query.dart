@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
+import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 
 class MonthSpreadQuery extends ItemsQuery<MonthSpread> {
@@ -13,7 +14,7 @@ class MonthSpreadQuery extends ItemsQuery<MonthSpread> {
   @override
   MonthSpread evaluate(ItemsInput input) {
     rejectFuture(
-      isFuture: endMonth.isAfter(monthWindow(input.today).start),
+      isFuture: isFuturePeriod(endMonth, AnalysisPeriodMode.month, input.today),
       value: endMonth,
       name: 'endMonth',
       message: 'Month is in the future.',

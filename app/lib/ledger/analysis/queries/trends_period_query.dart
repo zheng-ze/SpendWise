@@ -11,7 +11,7 @@ class TrendsPeriodQuery extends ItemsQuery<TrendsPeriod> {
     required this.mode,
     required this.kind,
     required this.level,
-  }) : anchor = categoryDetailWindow(endPeriod, mode).start;
+  }) : anchor = periodAnchor(endPeriod, mode);
 
   final DateTime anchor;
 
@@ -25,7 +25,8 @@ class TrendsPeriodQuery extends ItemsQuery<TrendsPeriod> {
   TrendsPeriod evaluate(ItemsInput input) {
     rejectFuture(
       isFuture:
-          mode == AnalysisPeriodMode.year && anchor.year > input.today.year,
+          mode == AnalysisPeriodMode.year &&
+          isFuturePeriod(anchor, mode, input.today),
       value: anchor,
       name: 'endPeriod',
       message: 'Period is in the future.',

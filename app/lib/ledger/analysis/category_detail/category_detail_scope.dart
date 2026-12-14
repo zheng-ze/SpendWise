@@ -14,6 +14,10 @@ DateRange categoryDetailWindow(DateTime period, AnalysisPeriodMode mode) {
   };
 }
 
+DateTime periodAnchor(DateTime period, AnalysisPeriodMode mode) {
+  return categoryDetailWindow(startOfDayUtc(period), mode).start;
+}
+
 @immutable
 class CategoryDetailScope {
   factory CategoryDetailScope({

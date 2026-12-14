@@ -147,8 +147,7 @@ CategoryDetailSpread categoryDetailSpread({
   );
   final anchor = categoryDetailWindow(endPeriod, mode).start;
   final day = startOfDayUtc(today);
-  final current = categoryDetailWindow(day, mode).start;
-  if (mode == AnalysisPeriodMode.year && anchor.isAfter(current)) {
+  if (mode == AnalysisPeriodMode.year && isFuturePeriod(anchor, mode, day)) {
     throw ArgumentError.value(
       endPeriod,
       'endPeriod',

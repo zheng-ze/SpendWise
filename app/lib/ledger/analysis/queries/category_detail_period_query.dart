@@ -11,7 +11,7 @@ class CategoryDetailPeriodQuery
     required super.scope,
     required DateTime period,
     required super.mode,
-  }) : period = categoryDetailWindow(period, mode).start;
+  }) : period = periodAnchor(period, mode);
 
   final DateTime period;
 

@@ -12,10 +12,10 @@ class CategoryDetailSpreadQuery
     required DateTime endPeriod,
     required super.mode,
     required DateTime? selectedPeriod,
-  }) : endPeriod = categoryDetailWindow(endPeriod, mode).start,
+  }) : endPeriod = periodAnchor(endPeriod, mode),
        selectedPeriod = selectedPeriod == null
            ? null
-           : categoryDetailWindow(selectedPeriod, mode).start;
+           : periodAnchor(selectedPeriod, mode);
 
   final DateTime endPeriod;
 
