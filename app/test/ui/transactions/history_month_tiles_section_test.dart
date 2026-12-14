@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
@@ -25,8 +26,8 @@ void main() {
 
       expect(result, isA<HistoryMonthTilesShown>());
       final shown = result as HistoryMonthTilesShown;
-      expect(shown.biggest, isA<HistoryTileFailed<dynamic>>());
-      expect(shown.byAccount, isA<HistoryTileFailed<dynamic>>());
+      expect(shown.biggest, isA<SectionFailed<dynamic>>());
+      expect(shown.byAccount, isA<SectionFailed<dynamic>>());
     });
 
     test('maps loading with no value to both tiles pending', () {
@@ -36,8 +37,8 @@ void main() {
 
       expect(result, isA<HistoryMonthTilesShown>());
       final shown = result as HistoryMonthTilesShown;
-      expect(shown.biggest, isA<HistoryTilePending<dynamic>>());
-      expect(shown.byAccount, isA<HistoryTilePending<dynamic>>());
+      expect(shown.biggest, isA<SectionLoading<dynamic>>());
+      expect(shown.byAccount, isA<SectionLoading<dynamic>>());
     });
   });
 }

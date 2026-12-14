@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 
@@ -108,14 +109,14 @@ ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   return container;
 }
 
-HistoryCalendarViewState _stateOf(ProviderContainer container) {
+SectionState<HistoryCalendarMonth> _stateOf(ProviderContainer container) {
   final provider = historyCalendarViewModelProvider(_juneKey);
   container.listen(provider, (_, _) {});
   return container.read(provider).requireValue;
 }
 
 HistoryCalendarMonth _monthOf(ProviderContainer container) {
-  return (_stateOf(container) as HistoryCalendarReady).month;
+  return (_stateOf(container) as SectionReady<HistoryCalendarMonth>).value;
 }
 
 AnalysisQueryResult<List<CalendarDay>> _result(
@@ -181,7 +182,7 @@ void main() {
 
       final state = container.read(provider).requireValue;
 
-      final month = (state as HistoryCalendarReady).month;
+      final month = (state as SectionReady<HistoryCalendarMonth>).value;
       expect(month.recordedDays, isEmpty);
       expect(month.planDays, {
         DateTime.utc(2027, 7, 5),
@@ -214,7 +215,7 @@ void main() {
       container.listen(provider, (_, _) {});
       expect(
         container.read(provider).requireValue,
-        isA<HistoryCalendarFailed>(),
+        isA<SectionFailed<HistoryCalendarMonth>>(),
       );
 
       container.read(provider.notifier).retry();
@@ -222,7 +223,7 @@ void main() {
       expect(queries.retryCount, 1);
       expect(
         container.read(provider).requireValue,
-        isA<HistoryCalendarReady>(),
+        isA<SectionReady<HistoryCalendarMonth>>(),
       );
     });
 
@@ -234,7 +235,7 @@ void main() {
       );
       final container = _container(ledger, queries: queries);
 
-      expect(_stateOf(container), isA<HistoryCalendarPending>());
+      expect(_stateOf(container), isA<SectionLoading<HistoryCalendarMonth>>());
     });
 
     test('loadingResultIsPending', () {
@@ -249,7 +250,7 @@ void main() {
       );
       final container = _container(ledger, queries: queries);
 
-      expect(_stateOf(container), isA<HistoryCalendarPending>());
+      expect(_stateOf(container), isA<SectionLoading<HistoryCalendarMonth>>());
     });
 
     test('missingLedgerIsPending', () {
@@ -258,7 +259,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(_stateOf(container), isA<HistoryCalendarPending>());
+      expect(_stateOf(container), isA<SectionLoading<HistoryCalendarMonth>>());
     });
 
     test('retryDelegatesWhileMountedAndIsInertAfterDisposal', () async {
@@ -298,12 +299,6 @@ void main() {
       expect(first, second);
       expect(first.hashCode, second.hashCode);
       expect(first, isNot(withoutPlans));
-      expect(const HistoryCalendarPending(), const HistoryCalendarPending());
-      expect(const HistoryCalendarFailed(), const HistoryCalendarFailed());
-      expect(
-        const HistoryCalendarPending(),
-        isNot(const HistoryCalendarFailed()),
-      );
     });
   });
 }

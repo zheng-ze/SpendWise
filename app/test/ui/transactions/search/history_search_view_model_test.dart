@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_model.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
@@ -160,7 +161,10 @@ ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   return container;
 }
 
-HistorySearchViewState _stateOf(ProviderContainer container, String query) {
+SectionState<List<HistorySearchMonthGroup>> _stateOf(
+  ProviderContainer container,
+  String query,
+) {
   final provider = historySearchViewModelProvider(query);
   container.listen(provider, (_, _) {});
   return container.read(provider).requireValue;
@@ -170,7 +174,10 @@ List<HistorySearchMonthGroup> _groupsOf(
   ProviderContainer container,
   String query,
 ) {
-  return (_stateOf(container, query) as HistorySearchReady).groups;
+  return (_stateOf(
+    container,
+    query,
+  ) as SectionReady<List<HistorySearchMonthGroup>>).value;
 }
 
 AnalysisQueryResult<List<SearchMonth>> _result(
@@ -307,8 +314,11 @@ void main() {
 
       final state = _stateOf(container, 'nothing matches this');
 
-      expect(state, isA<HistorySearchReady>());
-      expect((state as HistorySearchReady).groups, isEmpty);
+      expect(state, isA<SectionReady<List<HistorySearchMonthGroup>>>());
+      expect(
+        (state as SectionReady<List<HistorySearchMonthGroup>>).value,
+        isEmpty,
+      );
     });
 
     test('readyGroupsAreUnmodifiable', () {
@@ -333,12 +343,18 @@ void main() {
       final container = _container(ledger, queries: queries);
       final provider = historySearchViewModelProvider('coffee');
       container.listen(provider, (_, _) {});
-      expect(container.read(provider).requireValue, isA<HistorySearchFailed>());
+      expect(
+        container.read(provider).requireValue,
+        isA<SectionFailed<List<HistorySearchMonthGroup>>>(),
+      );
 
       container.read(provider.notifier).retry();
 
       expect(queries.retryCount, 1);
-      expect(container.read(provider).requireValue, isA<HistorySearchReady>());
+      expect(
+        container.read(provider).requireValue,
+        isA<SectionReady<List<HistorySearchMonthGroup>>>(),
+      );
     });
 
     test('staleRevisionIsPending', () {
@@ -350,7 +366,10 @@ void main() {
       );
       final container = _container(ledger, queries: queries);
 
-      expect(_stateOf(container, ''), isA<HistorySearchPending>());
+      expect(
+        _stateOf(container, ''),
+        isA<SectionLoading<List<HistorySearchMonthGroup>>>(),
+      );
     });
 
     test('loadingResultIsPending', () {
@@ -365,7 +384,10 @@ void main() {
       );
       final container = _container(ledger, queries: queries);
 
-      expect(_stateOf(container, ''), isA<HistorySearchPending>());
+      expect(
+        _stateOf(container, ''),
+        isA<SectionLoading<List<HistorySearchMonthGroup>>>(),
+      );
     });
 
     test('missingQueriesIsPending', () {
@@ -374,7 +396,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(_stateOf(container, ''), isA<HistorySearchPending>());
+      expect(
+        _stateOf(container, ''),
+        isA<SectionLoading<List<HistorySearchMonthGroup>>>(),
+      );
     });
 
     test('retryIsInertAfterDisposal', () async {
@@ -413,14 +438,6 @@ void main() {
 
       expect(group(), group());
       expect(group().hashCode, group().hashCode);
-      expect(HistorySearchReady([group()]), HistorySearchReady([group()]));
-      expect(
-        HistorySearchReady([group()]).hashCode,
-        HistorySearchReady([group()]).hashCode,
-      );
-      expect(const HistorySearchPending(), const HistorySearchPending());
-      expect(const HistorySearchFailed(), const HistorySearchFailed());
-      expect(const HistorySearchFailed(), isNot(const HistorySearchPending()));
     });
   });
 }

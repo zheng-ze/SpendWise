@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
@@ -80,16 +81,16 @@ class HistoryCalendarView extends ConsumerWidget {
     final today = ref.watch(todayProvider);
 
     return switch (state) {
-      null || HistoryCalendarPending() => const _CalendarTray(
+      null || SectionLoading() => const _CalendarTray(
         child: LoadingSkeleton(lines: _skeletonLines),
       ),
-      HistoryCalendarFailed() => _CalendarTray(
+      SectionFailed() => _CalendarTray(
         child: LoadErrorView.box(
           message: historyCalendarErrorMessage,
           onRetry: retry,
         ),
       ),
-      HistoryCalendarReady(month: final data) => _CalendarReady(
+      SectionReady(value: final data) => _CalendarReady(
         month: month,
         data: data,
         day: selectedCalendarDay(month, today, selectedDay),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -31,13 +32,13 @@ HistoryMonthTilesBody historyMonthTilesBodyOf(
   if (value != null) return value.body;
   if (async.hasError) {
     return const HistoryMonthTilesShown(
-      biggest: HistoryTileFailed<List<BiggestEntryRow>>(),
-      byAccount: HistoryTileFailed<List<AccountActivityRow>>(),
+      biggest: SectionFailed<List<BiggestEntryRow>>(),
+      byAccount: SectionFailed<List<AccountActivityRow>>(),
     );
   }
   return const HistoryMonthTilesShown(
-    biggest: HistoryTilePending<List<BiggestEntryRow>>(),
-    byAccount: HistoryTilePending<List<AccountActivityRow>>(),
+    biggest: SectionLoading<List<BiggestEntryRow>>(),
+    byAccount: SectionLoading<List<AccountActivityRow>>(),
   );
 }
 
@@ -86,8 +87,8 @@ class _ShownTiles extends StatelessWidget {
   });
 
   final DateTime month;
-  final HistoryTile<List<BiggestEntryRow>> biggest;
-  final HistoryTile<List<AccountActivityRow>> byAccount;
+  final SectionState<List<BiggestEntryRow>> biggest;
+  final SectionState<List<AccountActivityRow>> byAccount;
   final ValueChanged<String> onOpenEntry;
   final VoidCallback onRetry;
 
@@ -95,23 +96,23 @@ class _ShownTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final monthName = formatMonthName(month);
     final biggestBody = switch (biggest) {
-      HistoryTilePending() => const LoadingSkeleton(),
-      HistoryTileFailed() => LoadErrorView.box(
+      SectionLoading() => const LoadingSkeleton(),
+      SectionFailed() => LoadErrorView.box(
         message: historyBiggestEntriesErrorMessage,
         onRetry: onRetry,
       ),
-      HistoryTileReady(:final content) => HistoryBiggestEntriesTile(
+      SectionReady(value: final content) => HistoryBiggestEntriesTile(
         rows: content,
         onOpenEntry: onOpenEntry,
       ),
     };
     final byAccountBody = switch (byAccount) {
-      HistoryTilePending() => const LoadingSkeleton(),
-      HistoryTileFailed() => LoadErrorView.box(
+      SectionLoading() => const LoadingSkeleton(),
+      SectionFailed() => LoadErrorView.box(
         message: historyByAccountErrorMessage,
         onRetry: onRetry,
       ),
-      HistoryTileReady(:final content) => HistoryByAccountTile(rows: content),
+      SectionReady(value: final content) => HistoryByAccountTile(rows: content),
     };
     return Column(
       mainAxisSize: MainAxisSize.min,

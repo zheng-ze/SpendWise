@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 const _upperID = 'ABCDEF01-2345-6789-ABCD-EF0123456789';
@@ -61,27 +62,24 @@ void main() {
 
   group('tiles', () {
     test('ready tiles compare list content by value', () {
-      final a = HistoryTileReady<List<BiggestEntryRow>>([_entry()]);
-      final b = HistoryTileReady<List<BiggestEntryRow>>([_entry()]);
+      final a = SectionReady<List<BiggestEntryRow>>([_entry()]);
+      final b = SectionReady<List<BiggestEntryRow>>([_entry()]);
 
       expect(a, b);
       expect(a.hashCode, b.hashCode);
-      expect(a, isNot(const HistoryTileReady<List<BiggestEntryRow>>([])));
+      expect(a, isNot(const SectionReady<List<BiggestEntryRow>>([])));
     });
 
     test('pending, failed and hidden compare by kind', () {
-      expect(const HistoryTilePending<int>(), const HistoryTilePending<int>());
-      expect(
-        const HistoryTilePending<int>(),
-        isNot(const HistoryTileFailed<int>()),
-      );
+      expect(const SectionLoading<int>(), const SectionLoading<int>());
+      expect(const SectionLoading<int>(), isNot(const SectionFailed<int>()));
       expect(const HistoryMonthTilesHidden(), const HistoryMonthTilesHidden());
     });
 
     test('shown states compare their tiles', () {
-      const pending = HistoryTilePending<List<BiggestEntryRow>>();
-      const accounts = HistoryTilePending<List<AccountActivityRow>>();
-      const failed = HistoryTileFailed<List<AccountActivityRow>>();
+      const pending = SectionLoading<List<BiggestEntryRow>>();
+      const accounts = SectionLoading<List<AccountActivityRow>>();
+      const failed = SectionFailed<List<AccountActivityRow>>();
       const a = HistoryMonthTilesViewState(
         body: HistoryMonthTilesShown(biggest: pending, byAccount: accounts),
       );

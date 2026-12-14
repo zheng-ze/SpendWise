@@ -7,6 +7,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
@@ -18,8 +19,8 @@ const _hiddenState = HistoryMonthTilesViewState(
 );
 const _pendingState = HistoryMonthTilesViewState(
   body: HistoryMonthTilesShown(
-    biggest: HistoryTilePending<List<BiggestEntryRow>>(),
-    byAccount: HistoryTilePending<List<AccountActivityRow>>(),
+    biggest: SectionLoading<List<BiggestEntryRow>>(),
+    byAccount: SectionLoading<List<AccountActivityRow>>(),
   ),
 );
 
@@ -51,17 +52,16 @@ class HistoryMonthTilesNotifier
     final ledgerState = currentLedger.state;
     return HistoryMonthTilesViewState(
       body: HistoryMonthTilesShown(
-        biggest: _tile(
+        biggest: sectionStateOf(
           biggest,
           revision,
-          accepts: (_) => true,
-          map: (entries) => biggestEntryRows(entries, ledgerState),
+          (entries) => biggestEntryRows(entries, ledgerState),
         ),
-        byAccount: _tile(
+        byAccount: sectionStateOf(
           accounts,
           revision,
-          accepts: (value) => value.window == window,
-          map: accountActivityRows,
+          accountActivityRows,
+          isValid: (value) => value.window == window,
         ),
       ),
     );
@@ -87,22 +87,8 @@ bool _provesNoSpending(
   int revision,
 ) {
   final biggestEmpty = biggest.readyValueAt(revision)?.isEmpty ?? false;
-  final accountsEmpty =
-      accounts.readyValueAt(revision)?.totalSpent == Decimal.zero;
-  return biggestEmpty || accountsEmpty;
-}
-
-HistoryTile<R> _tile<T, R>(
-  AnalysisQueryResult<T> result,
-  int revision, {
-  required bool Function(T value) accepts,
-  required R Function(T value) map,
-}) {
-  if (result.state == AnalysisQueryState.failed) return HistoryTileFailed<R>();
-  final value = result.readyValueAt(revision);
-  if (value == null) return HistoryTilePending<R>();
-  if (!accepts(value)) return HistoryTileFailed<R>();
-  return HistoryTileReady<R>(map(value));
+  final noSpent = accounts.readyValueAt(revision)?.totalSpent == Decimal.zero;
+  return biggestEmpty || noSpent;
 }
 
 List<BiggestEntryRow> biggestEntryRows(

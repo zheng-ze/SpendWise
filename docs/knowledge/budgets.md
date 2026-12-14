@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-12-05
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -161,6 +161,9 @@ retained.
 
 Only the asynchronous projection (the twelve month slots and the budget's one limit) is retained. While a refresh is pending or has failed, the detail keeps the last accepted projection
 for the same budget, month and displayed year, and the chart may briefly lag the rows.
+The detail ViewModel classifies its read with the shared `readinessOf`
+(`app/lib/ui/common/base/section_state.dart`): failed, loading, or ready only when the read is ready
+and current for the Ledger revision.
 `BudgetDetailProjection.belongsTo` discards a retained projection when the displayed month or year
 changes or the ledger instance is replaced.
 

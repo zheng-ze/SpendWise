@@ -127,7 +127,6 @@ CategoryDetailViewState projectCategoryDetailWithTrend({
     return _withTrendContext(base, trendContext);
   }
   final unready = unreadySectionOf<CategoryDetailReadyBody>([
-    periodResult,
     spreadResult,
   ], ledgerRevision);
   if (unready != null) {
