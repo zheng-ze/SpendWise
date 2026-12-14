@@ -101,6 +101,7 @@ final overviewUpcomingProvider =
 final overviewThisMonthProvider =
     Provider.autoDispose<SectionState<OverviewThisMonth>>((ref) {
       final month = monthWindow(ref.watch(todayProvider));
+      final revision = _watchRevision(ref);
       final summary = _watchRead(
         ref,
         (reads) => reads.readPeriod(window: month),
@@ -109,29 +110,33 @@ final overviewThisMonthProvider =
         ref,
         (reads) => reads.readRegisterDays(window: month),
       );
-      return combine2(
+      final unready = unreadySectionOf<OverviewThisMonth>([
         summary,
         days,
-        _watchRevision(ref),
-        (summary, days) => overviewThisMonth(summary, days, month.start),
+      ], revision);
+      if (unready != null) return unready;
+      return SectionReady(
+        overviewThisMonth(summary.value!, days.value!, month.start),
       );
     });
 
 final overviewBudgetWatchProvider =
     Provider.autoDispose<SectionState<OverviewBudgetWatch>>((ref) {
       final month = monthWindow(ref.watch(todayProvider));
+      final revision = _watchRevision(ref);
       final budgets = _watchRead(
         ref,
         (reads) => reads.readBudgets(month: month.start),
       );
       final forecasts = _watchRead(ref, (reads) => reads.readBudgetForecasts());
       final ledger = _ledgerOf(ref);
-      return combine2(
+      final unready = unreadySectionOf<OverviewBudgetWatch>([
         budgets,
         forecasts,
-        _watchRevision(ref),
-        (overview, forecasts) =>
-            overviewBudgetWatch(overview, forecasts, ledger),
+      ], revision);
+      if (unready != null) return unready;
+      return SectionReady(
+        overviewBudgetWatch(budgets.value!, forecasts.value!, ledger),
       );
     });
 

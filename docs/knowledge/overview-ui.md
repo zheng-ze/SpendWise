@@ -374,8 +374,8 @@ appear. A failed build ends in `AsyncError` and shows an error state, never a sp
 Each section provider watches only its own reads and the Ledger revision
 (`analysisQueriesProvider.select`), so a change to another read neither runs this section's mapping nor
 rebuilds its widget. A section derived from the ledger alone rebuilds on a ledger change and not when a
-read settles. The readiness rule is one shared definition (`readinessOf`, `sectionStateOf`,
-`combine2`, `combine3` in `section_state.dart`): a section is failed when any of its reads failed,
+read settles. The readiness rule is one shared definition (`readinessOf`, `sectionStateOf` for one read and
+`unreadySectionOf` for several, in `section_state.dart`): a section is failed when any of its reads failed,
 loading unless every read is ready and current at the Ledger revision, and ready otherwise. Each
 section is judged on its own, so one frame can show sections at different revisions: a section whose
 reads lag shows its skeleton while the others show content. This is the decided behavior; nothing

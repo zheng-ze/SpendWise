@@ -54,25 +54,21 @@ SectionReadiness readinessOf(
 
 // MARK: - Combinators
 
+/// The failed or loading state for [reads], or null when every read is ready
+/// and the caller can build its ready value. Sections that combine several
+/// reads use it directly; one read goes through [sectionStateOf].
+SectionState<R>? unreadySectionOf<R>(
+  Iterable<AnalysisQueryResult<Object?>> reads,
+  int revision,
+) => switch (readinessOf(reads, revision)) {
+  SectionReadiness.failed => SectionFailed<R>(),
+  SectionReadiness.loading => SectionLoading<R>(),
+  SectionReadiness.ready => null,
+};
+
 SectionState<T> sectionStateOf<V, T>(
   AnalysisQueryResult<V> read,
   int revision,
   T Function(V value) map,
-) => _combine([read], revision, () => map(read.value as V));
-
-SectionState<R> combine2<A, B, R>(
-  AnalysisQueryResult<A> a,
-  AnalysisQueryResult<B> b,
-  int revision,
-  R Function(A a, B b) map,
-) => _combine([a, b], revision, () => map(a.value as A, b.value as B));
-
-SectionState<R> _combine<R>(
-  List<AnalysisQueryResult<Object?>> reads,
-  int revision,
-  R Function() build,
-) => switch (readinessOf(reads, revision)) {
-  SectionReadiness.failed => SectionFailed<R>(),
-  SectionReadiness.loading => SectionLoading<R>(),
-  SectionReadiness.ready => SectionReady<R>(build()),
-};
+) =>
+    unreadySectionOf<T>([read], revision) ?? SectionReady(map(read.value as V));

@@ -30,10 +30,10 @@ AnalysisQueryResult<int> _stale(int value) => _read(
 SectionState<String> _build(AnalysisQueryResult<int> read) =>
     sectionStateOf(read, _revision, (value) => 'v$value');
 
-SectionState<String> _build2(
+SectionState<String>? _unready(
   AnalysisQueryResult<int> a,
   AnalysisQueryResult<int> b,
-) => combine2(a, b, _revision, (a, b) => 'v$a$b');
+) => unreadySectionOf<String>([a, b], _revision);
 
 void main() {
   group('readinessOf', () {
@@ -111,19 +111,19 @@ void main() {
     });
   });
 
-  group('combine2', () {
-    test('maps both values when both reads are ready', () {
-      expect(_build2(_ready(1), _ready(2)), const SectionReady('v12'));
+  group('unreadySectionOf', () {
+    test('is null when every read is ready and current', () {
+      expect(_unready(_ready(1), _ready(2)), isNull);
     });
 
     test('is loading when either read is not current', () {
-      expect(_build2(_ready(1), _stale(2)), isA<SectionLoading<String>>());
-      expect(_build2(_loading(), _ready(2)), isA<SectionLoading<String>>());
+      expect(_unready(_ready(1), _stale(2)), isA<SectionLoading<String>>());
+      expect(_unready(_loading(), _ready(2)), isA<SectionLoading<String>>());
     });
 
     test('is failed when either read failed, even beside a loading one', () {
-      expect(_build2(_failed(), _ready(2)), isA<SectionFailed<String>>());
-      expect(_build2(_loading(), _failed()), isA<SectionFailed<String>>());
+      expect(_unready(_failed(), _ready(2)), isA<SectionFailed<String>>());
+      expect(_unready(_loading(), _failed()), isA<SectionFailed<String>>());
     });
   });
 
