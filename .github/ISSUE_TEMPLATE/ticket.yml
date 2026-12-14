@@ -1,6 +1,5 @@
 name: Ticket
-description: A ticket for work on SpendWise. It lands in Triage and needs promotion before work starts.
-labels: ["status:triage"]
+description: A ticket for work on SpendWise.
 body:
   - type: textarea
     id: problem
