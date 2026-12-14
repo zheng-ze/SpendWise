@@ -16,6 +16,7 @@ const _excludedUiSuffixes = [
   '_picker.dart',
   '_chart.dart',
   '_bar.dart',
+  '_form.dart',
 ];
 
 /// Whether a source file, given as a path inside its package such as `lib/ui/x_card.dart`, is

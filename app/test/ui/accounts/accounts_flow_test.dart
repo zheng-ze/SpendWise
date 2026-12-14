@@ -48,11 +48,16 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
+    subPocketIDs: {'a0000000-0000-0000-0000-000000000003'},
   );
   final card = Account(
     id: 'a0000000-0000-0000-0000-000000000002',
     name: 'Travel Card',
     type: AccountType.card,
+  );
+  final rentPocket = SubPocket(
+    id: 'a0000000-0000-0000-0000-000000000003',
+    name: 'Rent',
   );
 
   Ledger buildLedger() {
@@ -61,6 +66,7 @@ void main() {
         moneySources: {
           checking.id: MoneySource.account(checking),
           card.id: MoneySource.account(card),
+          rentPocket.id: MoneySource.pocket(rentPocket),
         },
       ),
     );
@@ -101,6 +107,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountsScreen), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('AccountAloneOpened pushes a register scoped to that account', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .openAccountAlone(checking.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountsScreen), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('PocketOpened pushes a register scoped to that pocket', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+    container
+        .read(accountsViewModelProvider.notifier)
+        .toggleExpanded(checking.id);
+    await tester.pumpAndSettle();
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .openPocket(rentPocket.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountsScreen), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('SourceEditRequested opens the edit sheet for that holder', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .requestSourceEdit(checking.id);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Account'), findsOneWidget);
   }, timeout: uiTestTimeout);
 
   testWidgets('a reopened scoped register starts at the current month', (
