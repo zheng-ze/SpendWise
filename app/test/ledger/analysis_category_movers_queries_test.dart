@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
+import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -115,7 +116,9 @@ void main() {
       await settle(setup.runner, setup.ledger);
 
       final movers = setup.queries.read(const CategoryMoversQuery()).value;
-      final insights = setup.queries.readMatchedDayInsights().value;
+      final insights = setup.queries
+          .read(const MatchedDayInsightsQuery())
+          .value;
 
       final cap = InsightRules.defaults.maximumCategoryChanges;
       expect(movers?.state, InsightState.available);

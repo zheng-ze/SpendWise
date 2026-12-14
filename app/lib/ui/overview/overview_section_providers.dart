@@ -9,6 +9,8 @@ import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_pace_query.dart';
 import 'package:spendwise/ledger/analysis/queries/month_spread_query.dart';
 import 'package:spendwise/ledger/analysis/queries/payable_cards_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
@@ -18,6 +20,7 @@ import 'package:spendwise/ledger/analysis/queries/safe_to_spend_query.dart';
 import 'package:spendwise/ledger/analysis/queries/subscriptions_query.dart';
 import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
+import 'package:spendwise/ledger/analysis/queries/week_so_far_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
@@ -154,7 +157,7 @@ final overviewInsightsProvider =
     Provider.autoDispose<SectionState<OverviewInsights>>((ref) {
       final insights = _watchRead(
         ref,
-        (reads) => reads.readMatchedDayInsights(),
+        (reads) => reads.read(const MatchedDayInsightsQuery()),
       );
       final ledger = _ledgerOf(ref);
       return sectionStateOf(
@@ -167,7 +170,10 @@ final overviewInsightsProvider =
 /// True when the insights read settled with nothing to show. It reads the
 /// value even when stale so the tray does not flash back to a skeleton.
 final overviewInsightsSettledEmptyProvider = Provider.autoDispose<bool>((ref) {
-  final insights = _watchRead(ref, (reads) => reads.readMatchedDayInsights());
+  final insights = _watchRead(
+    ref,
+    (reads) => reads.read(const MatchedDayInsightsQuery()),
+  );
   final settled = insights.value;
   if (insights.state == AnalysisQueryState.failed || settled == null) {
     return false;
@@ -177,13 +183,19 @@ final overviewInsightsSettledEmptyProvider = Provider.autoDispose<bool>((ref) {
 
 final overviewWeekSoFarProvider =
     Provider.autoDispose<SectionState<OverviewWeekSoFar>>((ref) {
-      final week = _watchRead(ref, (reads) => reads.readWeekSoFar());
+      final week = _watchRead(
+        ref,
+        (reads) => reads.read(const WeekSoFarQuery()),
+      );
       return sectionStateOf(week, _watchRevision(ref), overviewWeekSoFar);
     });
 
 final overviewPaceProvider =
     Provider.autoDispose<SectionState<OverviewPaceVsUsual>>((ref) {
-      final pace = _watchRead(ref, (reads) => reads.readMonthPace());
+      final pace = _watchRead(
+        ref,
+        (reads) => reads.read(const MonthPaceQuery()),
+      );
       return sectionStateOf(pace, _watchRevision(ref), overviewPaceVsUsual);
     });
 

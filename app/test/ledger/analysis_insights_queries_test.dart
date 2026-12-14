@@ -4,6 +4,8 @@ import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
+import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
+import 'package:spendwise/ledger/analysis/queries/week_so_far_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -100,8 +102,8 @@ void main() {
     });
     await pumpEventQueue();
 
-    final categories = queries.readMatchedDayInsights();
-    final week = queries.readWeekSoFar();
+    final categories = queries.read(const MatchedDayInsightsQuery());
+    final week = queries.read(const WeekSoFarQuery());
 
     expect(categories.state, AnalysisQueryState.ready);
     expect(categories.value?.state, InsightState.historyNeeded);
@@ -121,16 +123,19 @@ void main() {
     _populateHistory(setup.ledger);
     await settle(setup.runner, setup.ledger);
 
-    final categories = setup.queries.readMatchedDayInsights();
-    final week = setup.queries.readWeekSoFar();
+    final categories = setup.queries.read(const MatchedDayInsightsQuery());
+    final week = setup.queries.read(const WeekSoFarQuery());
 
     expect(categories.value?.state, InsightState.available);
     expect(week.value?.state, InsightState.available);
     expect(
-      identical(setup.queries.readMatchedDayInsights(), categories),
+      identical(
+        setup.queries.read(const MatchedDayInsightsQuery()),
+        categories,
+      ),
       isTrue,
     );
-    expect(identical(setup.queries.readWeekSoFar(), week), isTrue);
+    expect(identical(setup.queries.read(const WeekSoFarQuery()), week), isTrue);
     expect(
       categories.value?.changes.single.observedTotal,
       Decimal.parse('260'),
@@ -142,15 +147,15 @@ void main() {
     final setup = setupAnalysis(today: _queriesToday);
     _populateHistory(setup.ledger);
     await settle(setup.runner, setup.ledger);
-    final before = setup.queries.readWeekSoFar().value;
+    final before = setup.queries.read(const WeekSoFarQuery()).value;
 
     _expense(setup.ledger, '10.00', DateTime.utc(2027, 5, 12));
-    final pending = setup.queries.readWeekSoFar();
+    final pending = setup.queries.read(const WeekSoFarQuery());
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, before);
 
     await settle(setup.runner, setup.ledger);
-    final after = setup.queries.readWeekSoFar();
+    final after = setup.queries.read(const WeekSoFarQuery());
     expect(after.state, AnalysisQueryState.ready);
     expect(after.value?.observedTotal, Decimal.parse('210'));
   });
@@ -159,19 +164,19 @@ void main() {
     final setup = setupAnalysis(today: _queriesToday);
     _populateHistory(setup.ledger);
     await settle(setup.runner, setup.ledger);
-    final saturday = setup.queries.readWeekSoFar().value;
+    final saturday = setup.queries.read(const WeekSoFarQuery()).value;
 
     setup.queries.setToday(DateTime.utc(2027, 5, 16));
-    final sunday = setup.queries.readWeekSoFar().value;
+    final sunday = setup.queries.read(const WeekSoFarQuery()).value;
     expect(sunday?.elapsedDayCount, 7);
     expect(sunday, isNot(saturday));
 
     setup.queries.setToday(DateTime.utc(2027, 5, 17));
-    final monday = setup.queries.readWeekSoFar().value;
+    final monday = setup.queries.read(const WeekSoFarQuery()).value;
     expect(monday?.weekStart, DateTime.utc(2027, 5, 17));
 
     setup.queries.setToday(DateTime.utc(2027, 6, 1));
-    final june = setup.queries.readMatchedDayInsights().value;
+    final june = setup.queries.read(const MatchedDayInsightsQuery()).value;
     expect(june?.selectedMonth, DateTime.utc(2027, 6, 1));
     expect(june?.elapsedDayCount, 1);
   });
@@ -193,17 +198,20 @@ void main() {
     });
     _populateHistory(ledger);
     await settle(runner, ledger);
-    final success = queries.readMatchedDayInsights();
+    final success = queries.read(const MatchedDayInsightsQuery());
     expect(success.state, AnalysisQueryState.ready);
 
     rules.throwing = true;
     _expense(ledger, '1.00', DateTime.utc(2027, 5, 12));
     await settle(runner, ledger);
-    final failed = queries.readMatchedDayInsights();
+    final failed = queries.read(const MatchedDayInsightsQuery());
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, success.value);
     final callsAfterFailure = rules.calls;
-    expect(queries.readMatchedDayInsights().state, AnalysisQueryState.failed);
+    expect(
+      queries.read(const MatchedDayInsightsQuery()).state,
+      AnalysisQueryState.failed,
+    );
     expect(rules.calls, callsAfterFailure);
     expect(
       queries
@@ -219,8 +227,11 @@ void main() {
 
     rules.throwing = false;
     await queries.retry();
-    final recovered = queries.readMatchedDayInsights();
+    final recovered = queries.read(const MatchedDayInsightsQuery());
     expect(recovered.state, AnalysisQueryState.ready);
-    expect(queries.readWeekSoFar().state, AnalysisQueryState.ready);
+    expect(
+      queries.read(const WeekSoFarQuery()).state,
+      AnalysisQueryState.ready,
+    );
   });
 }

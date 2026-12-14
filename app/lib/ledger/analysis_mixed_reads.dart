@@ -3,51 +3,12 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
-import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
-import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ledger/analysis_queries_base.dart';
 
 // MARK: - Summaries
 
 mixin AnalysisMixedReads on AnalysisQueriesBase {
   // MARK: - Insights
-
-  AnalysisQueryResult<MatchedDayInsights> readMatchedDayInsights() {
-    return readMixed<MatchedDayInsights>(
-      'matched-day-insights',
-      () => matchedDayInsights(
-        items: cache.items,
-        state: ledger.state,
-        firstRecordMonth: firstRecordMonth(ledger.state),
-        today: today,
-        rules: rules,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<WeekSoFar> readWeekSoFar() {
-    return readMixed<WeekSoFar>(
-      'week-so-far',
-      () => weekSoFar(
-        items: cache.items,
-        firstRecordMonth: firstRecordMonth(ledger.state),
-        today: today,
-        rules: rules,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<MonthPace> readMonthPace() {
-    return readMixed<MonthPace>(
-      'month-pace',
-      () => monthPace(
-        items: cache.items,
-        firstRecordMonth: firstRecordMonth(ledger.state),
-        today: today,
-      ),
-    );
-  }
 
   // MARK: - Budgets
 
