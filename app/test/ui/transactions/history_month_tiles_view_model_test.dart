@@ -2,7 +2,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/biggest_entries_query.dart';
+import 'package:spendwise/ledger/analysis/queries/by_account_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -130,13 +133,14 @@ class _InjectedQueries extends AnalysisQueries {
   var retryCount = 0;
 
   @override
-  AnalysisQueryResult<List<BiggestEntry>> readBiggestEntries({
-    required DateRange window,
-  }) => biggest ?? super.readBiggestEntries(window: window);
-
-  @override
-  AnalysisQueryResult<ByAccount> readByAccount({required DateRange window}) =>
-      accounts ?? super.readByAccount(window: window);
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final injected = switch (query) {
+      BiggestEntriesQuery() => biggest,
+      ByAccountQuery() => accounts,
+      _ => null,
+    };
+    return injected as AnalysisQueryResult<T>? ?? super.read(query);
+  }
 
   @override
   Future<void> retry() async => retryCount++;

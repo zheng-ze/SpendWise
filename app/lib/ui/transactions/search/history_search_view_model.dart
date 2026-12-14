@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/queries/search_query.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -28,7 +28,7 @@ class HistorySearchNotifier
     final session = ref.watch(ledgerSessionProvider);
     if (queries == null || session == null) return const SectionLoading();
 
-    final result = queries.readSearch(query: query.trim());
+    final result = queries.read(SearchQuery(query: query.trim()));
     final ledger = session.ledger;
     return sectionStateOf(
       result,

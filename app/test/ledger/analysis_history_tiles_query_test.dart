@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/biggest_entries_query.dart';
+import 'package:spendwise/ledger/analysis/queries/by_account_query.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -60,8 +63,8 @@ void main() {
   test('readBiggestEntriesIsReadyWhileMixedReadsArePending', () {
     final setup = _setup();
 
-    final mixed = setup.queries.readPeriod(window: _april);
-    final result = setup.queries.readBiggestEntries(window: _april);
+    final mixed = setup.queries.read(PeriodQuery(window: _april));
+    final result = setup.queries.read(BiggestEntriesQuery(window: _april));
 
     expect(mixed.state, AnalysisQueryState.loading);
     expect(result.state, AnalysisQueryState.ready);
@@ -80,14 +83,16 @@ void main() {
       DateTime.utc(2027, 5, 1, 17),
     );
 
-    final first = setup.queries.readBiggestEntries(window: _april);
-    final equivalent = setup.queries.readBiggestEntries(window: offsetWindow);
+    final first = setup.queries.read(BiggestEntriesQuery(window: _april));
+    final equivalent = setup.queries.read(
+      BiggestEntriesQuery(window: offsetWindow),
+    );
     expect(identical(equivalent, first), isTrue);
 
     setup.ledger.commands.addEntry(
       _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
     );
-    final after = setup.queries.readBiggestEntries(window: _april);
+    final after = setup.queries.read(BiggestEntriesQuery(window: _april));
 
     expect(identical(after, first), isFalse);
     expect(after.sourceRevision, setup.ledger.revision);
@@ -97,8 +102,8 @@ void main() {
   test('readByAccountIsReadyWhileMixedReadsArePending', () {
     final setup = _setup();
 
-    final mixed = setup.queries.readPeriod(window: _april);
-    final result = setup.queries.readByAccount(window: _april);
+    final mixed = setup.queries.read(PeriodQuery(window: _april));
+    final result = setup.queries.read(ByAccountQuery(window: _april));
 
     expect(mixed.state, AnalysisQueryState.loading);
     expect(result.state, AnalysisQueryState.ready);
@@ -114,14 +119,14 @@ void main() {
       DateTime.utc(2027, 5, 1, 17),
     );
 
-    final first = setup.queries.readByAccount(window: _april);
-    final equivalent = setup.queries.readByAccount(window: offsetWindow);
+    final first = setup.queries.read(ByAccountQuery(window: _april));
+    final equivalent = setup.queries.read(ByAccountQuery(window: offsetWindow));
     expect(identical(equivalent, first), isTrue);
 
     setup.ledger.commands.addEntry(
       _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
     );
-    final after = setup.queries.readByAccount(window: _april);
+    final after = setup.queries.read(ByAccountQuery(window: _april));
 
     expect(identical(after, first), isFalse);
     expect(after.sourceRevision, setup.ledger.revision);
@@ -135,22 +140,22 @@ void main() {
       DateTime.utc(2027, 4, 1),
     );
 
-    final failed = setup.queries.readByAccount(window: reversed);
+    final failed = setup.queries.read(ByAccountQuery(window: reversed));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
     expect(
-      setup.queries.readByAccount(window: _april).state,
+      setup.queries.read(ByAccountQuery(window: _april)).state,
       AnalysisQueryState.ready,
     );
     expect(
-      setup.queries.readBiggestEntries(window: _april).state,
+      setup.queries.read(BiggestEntriesQuery(window: _april)).state,
       AnalysisQueryState.ready,
     );
 
     unawaited(setup.queries.retry());
 
     expect(
-      setup.queries.readByAccount(window: reversed).state,
+      setup.queries.read(ByAccountQuery(window: reversed)).state,
       AnalysisQueryState.failed,
     );
   });

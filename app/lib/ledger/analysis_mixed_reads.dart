@@ -14,15 +14,11 @@ import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
-import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
-import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
-import 'package:spendwise/ledger/analysis/summaries/weeks.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_queries_base.dart';
-import 'package:spendwise/ledger/query_memo.dart';
 
 // MARK: - Constants
 
@@ -31,50 +27,6 @@ const int _dayOfWeekMonthsBeforeEnd = 11;
 // MARK: - Summaries
 
 mixin AnalysisMixedReads on AnalysisQueriesBase {
-  AnalysisQueryResult<TodaySummary> readToday() {
-    return readMixed<TodaySummary>(
-      'today',
-      () =>
-          todaySummary(ledger: ledger.state, items: cache.items, today: today),
-    );
-  }
-
-  AnalysisQueryResult<PeriodSummary> readPeriod({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final scope = scopeIdentity(sourceIDs);
-    return readMixed<PeriodSummary>(
-      'period|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
-      () => periodSummary(
-        ledger: ledger.state,
-        items: cache.items,
-        window: window,
-        sourceIDs: sourceIDs,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<List<WeekTotal>> readWeeks({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final scope = scopeIdentity(sourceIDs);
-    return readMixed<List<WeekTotal>>(
-      'weeks|${start.toIso8601String()}|${end.toIso8601String()}|$scope',
-      () => weekTotals(
-        ledger: ledger.state,
-        items: cache.items,
-        window: window,
-        sourceIDs: sourceIDs,
-      ),
-    );
-  }
-
   // MARK: - Spreads
 
   AnalysisQueryResult<MonthSpread> readMonthSpread({

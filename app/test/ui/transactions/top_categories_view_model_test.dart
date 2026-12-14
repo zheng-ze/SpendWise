@@ -4,11 +4,12 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -953,13 +954,12 @@ class _RetainedFailureQueries extends AnalysisQueries {
   }
 
   @override
-  AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) {
-    requestedWindow = window;
-    return registerResult;
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    if (query case RegisterDaysQuery(:final window)) {
+      requestedWindow = window;
+      return registerResult as AnalysisQueryResult<T>;
+    }
+    return super.read(query);
   }
 
   @override

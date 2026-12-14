@@ -2,7 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/calendar_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -83,11 +85,10 @@ class _InjectedQueries extends AnalysisQueries {
   var retryCount = 0;
 
   @override
-  AnalysisQueryResult<List<CalendarDay>> readCalendarDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) =>
-      injected ?? super.readCalendarDays(window: window, sourceIDs: sourceIDs);
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final fixed = query is CalendarDaysQuery ? injected : null;
+    return fixed as AnalysisQueryResult<T>? ?? super.read(query);
+  }
 
   @override
   Future<void> retry() async {

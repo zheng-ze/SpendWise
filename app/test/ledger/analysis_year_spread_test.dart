@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -454,8 +455,10 @@ void main() {
     );
     expect(failed.state, AnalysisQueryState.failed);
 
-    final period = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+      ),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('9.00'));

@@ -8,6 +8,10 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
+import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
+import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
@@ -65,14 +69,14 @@ LedgerView _watchLedger(Ref ref) {
 final overviewTodayProvider = Provider.autoDispose<SectionState<TodaySummary>>((
   ref,
 ) {
-  final today = _watchRead(ref, (reads) => reads.readToday());
+  final today = _watchRead(ref, (reads) => reads.read(const TodayQuery()));
   return sectionStateOf(today, _watchRevision(ref), (value) => value);
 });
 
 final overviewRecentProvider =
     Provider.autoDispose<SectionState<List<OverviewEntryRow>>>((ref) {
       final day = ref.watch(todayProvider);
-      final recent = _watchRead(ref, (reads) => reads.readRecent());
+      final recent = _watchRead(ref, (reads) => reads.read(RecentQuery()));
       final ledger = _ledgerOf(ref);
       return sectionStateOf(
         recent,
@@ -83,7 +87,7 @@ final overviewRecentProvider =
 
 final overviewRecordedTodayProvider = Provider.autoDispose<bool>((ref) {
   final day = ref.watch(todayProvider);
-  final recent = _watchRead(ref, (reads) => reads.readRecent());
+  final recent = _watchRead(ref, (reads) => reads.read(RecentQuery()));
   return overviewRecordedToday(recent.value, day);
 });
 
@@ -104,11 +108,11 @@ final overviewThisMonthProvider =
       final revision = _watchRevision(ref);
       final summary = _watchRead(
         ref,
-        (reads) => reads.readPeriod(window: month),
+        (reads) => reads.read(PeriodQuery(window: month)),
       );
       final days = _watchRead(
         ref,
-        (reads) => reads.readRegisterDays(window: month),
+        (reads) => reads.read(RegisterDaysQuery(window: month)),
       );
       final unready = unreadySectionOf<OverviewThisMonth>([
         summary,

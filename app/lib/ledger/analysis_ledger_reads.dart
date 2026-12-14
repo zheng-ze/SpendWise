@@ -1,13 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/search.dart';
-import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
-import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
-import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
-import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ledger/analysis_queries_base.dart';
 import 'package:spendwise/ledger/query_memo.dart';
@@ -15,71 +9,6 @@ import 'package:spendwise/ledger/query_memo.dart';
 // MARK: - Register
 
 mixin AnalysisLedgerReads on AnalysisQueriesBase {
-  AnalysisQueryResult<List<RegisterDay>> readRegisterDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final identity =
-        'register|${start.toIso8601String()}|${end.toIso8601String()}|'
-        '${scopeIdentity(sourceIDs)}|${kind?.name ?? 'any'}';
-    return readLedgerOnly<List<RegisterDay>>(
-      identity,
-      '$identity|${ledger.revision}',
-      () => registerDays(
-        ledger: ledger.state,
-        window: window,
-        sourceIDs: sourceIDs,
-        kind: kind,
-      ),
-    );
-  }
-
-  AnalysisQueryResult<List<BiggestEntry>> readBiggestEntries({
-    required DateRange window,
-  }) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final identity =
-        'biggest-entries|${start.toIso8601String()}|${end.toIso8601String()}';
-    return readLedgerOnly<List<BiggestEntry>>(
-      identity,
-      '$identity|${ledger.revision}',
-      () => biggestEntries(ledger: ledger.state, window: window),
-    );
-  }
-
-  AnalysisQueryResult<ByAccount> readByAccount({required DateRange window}) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final identity =
-        'by-account|${start.toIso8601String()}|${end.toIso8601String()}';
-    return readLedgerOnly<ByAccount>(
-      identity,
-      '$identity|${ledger.revision}',
-      () => byAccount(ledger: ledger.state, window: window),
-    );
-  }
-
-  AnalysisQueryResult<List<EntryRecord>> readRecent({
-    int limit = 4,
-    Set<String>? sourceIDs,
-  }) {
-    final identity = 'recent|$limit|${scopeIdentity(sourceIDs)}';
-    return readLedgerOnly<List<EntryRecord>>(
-      identity,
-      '$identity|${today.toIso8601String()}|${ledger.revision}',
-      () => recentEntries(
-        ledger: ledger.state,
-        today: today,
-        limit: limit,
-        sourceIDs: sourceIDs,
-      ),
-    );
-  }
-
   AnalysisQueryResult<List<UpcomingItem>> readUpcoming({
     DateRange? window,
     Set<String>? sourceIDs,
@@ -105,55 +34,7 @@ mixin AnalysisLedgerReads on AnalysisQueriesBase {
 
   // MARK: - Search
 
-  AnalysisQueryResult<List<SearchMonth>> readSearch({
-    required String query,
-    DateRange? window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) {
-    final needle = query.trim().toLowerCase();
-    final range = window == null
-        ? 'any'
-        : '${startOfDayUtc(window.start).toIso8601String()}|'
-              '${startOfDayUtc(window.end).toIso8601String()}';
-    final identity =
-        'search|$needle|$range|${scopeIdentity(sourceIDs)}|'
-        '${kind?.name ?? 'any'}';
-    return readLedgerOnly<List<SearchMonth>>(
-      identity,
-      '$identity|${ledger.revision}',
-      () => searchEntries(
-        ledger: ledger.state,
-        query: query,
-        window: window,
-        sourceIDs: sourceIDs,
-        kind: kind,
-      ),
-    );
-  }
-
   // MARK: - Calendar
-
-  AnalysisQueryResult<List<CalendarDay>> readCalendarDays({
-    required DateRange window,
-    Set<String>? sourceIDs,
-  }) {
-    final start = startOfDayUtc(window.start);
-    final end = startOfDayUtc(window.end);
-    final identity =
-        'calendar|${start.toIso8601String()}|${end.toIso8601String()}|'
-        '${scopeIdentity(sourceIDs)}';
-    return readLedgerOnly<List<CalendarDay>>(
-      identity,
-      '$identity|${today.toIso8601String()}|${ledger.revision}',
-      () => calendarDays(
-        ledger: ledger.state,
-        today: today,
-        window: window,
-        sourceIDs: sourceIDs,
-      ),
-    );
-  }
 
   // MARK: - Statements
 

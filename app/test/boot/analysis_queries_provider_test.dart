@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 
@@ -122,7 +124,7 @@ void main() {
     );
     await pumpEventQueue();
 
-    final today = queries!.readToday();
+    final today = queries!.read(const TodayQuery());
     expect(today.state, AnalysisQueryState.ready);
     expect(today.value?.spent, Decimal.parse('10.00'));
   });
@@ -149,7 +151,10 @@ void main() {
 
       final oldQueries = container.read(analysisQueriesProvider)!;
       final oldLedger = container.read(ledgerProvider)!;
-      expect(oldQueries.readToday().value?.spent, Decimal.parse('10.00'));
+      expect(
+        oldQueries.read(const TodayQuery()).value?.spent,
+        Decimal.parse('10.00'),
+      );
 
       subscription.pause();
       now = DateTime(2027, 4, 8, 12);
@@ -177,14 +182,22 @@ void main() {
       expect(container.read(todayProvider), DateTime.utc(2027, 4, 8));
 
       await _accept(container);
-      expect(queries.readToday().value?.day, DateTime.utc(2027, 4, 8));
-      expect(queries.readToday().value?.spent, Decimal.parse('5.00'));
+      expect(
+        queries.read(const TodayQuery()).value?.day,
+        DateTime.utc(2027, 4, 8),
+      );
+      expect(
+        queries.read(const TodayQuery()).value?.spent,
+        Decimal.parse('5.00'),
+      );
       expect(
         queries
-            .readPeriod(
-              window: DateRange(
-                DateTime.utc(2027, 4, 1),
-                DateTime.utc(2027, 5, 1),
+            .read(
+              PeriodQuery(
+                window: DateRange(
+                  DateTime.utc(2027, 4, 1),
+                  DateTime.utc(2027, 5, 1),
+                ),
               ),
             )
             .value

@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
-import 'package:spendwise/ledger/analysis/entry_record.dart';
+import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -21,7 +22,6 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 const _pastRetryDelay = Duration(milliseconds: 250);
 const _queriesYear = 2026;
-const _recentLimit = 4;
 const _buildFailure = 'boom';
 const _missingQueriesMessage = 'requires ready analysis queries';
 
@@ -75,14 +75,14 @@ class _FailingQueries extends AnalysisQueries {
   void notifyListeners() {}
 
   @override
-  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) =>
-      _probe.fail();
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    if (query is RecentQuery) _probe.fail();
+    return super.read(query);
+  }
 
   @override
-  AnalysisQueryResult<List<EntryRecord>> readRecent({
-    int limit = _recentLimit,
-    Set<String>? sourceIDs,
-  }) => _probe.fail();
+  AnalysisQueryResult<BudgetsOverview> readBudgets({required DateTime month}) =>
+      _probe.fail();
 }
 
 LedgerSession _failingSession(_FailureProbe probe) => LedgerSession(

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/biggest_entries_query.dart';
+import 'package:spendwise/ledger/analysis/queries/by_account_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
 import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -45,8 +47,8 @@ class HistoryMonthTilesNotifier
     final currentLedger = session.ledger;
     final revision = currentLedger.revision;
     final window = monthWindow(key.month);
-    final biggest = queries.readBiggestEntries(window: window);
-    final accounts = queries.readByAccount(window: window);
+    final biggest = queries.read(BiggestEntriesQuery(window: window));
+    final accounts = queries.read(ByAccountQuery(window: window));
     if (_provesNoSpending(biggest, accounts, revision)) return _hiddenState;
 
     final ledgerState = currentLedger.state;

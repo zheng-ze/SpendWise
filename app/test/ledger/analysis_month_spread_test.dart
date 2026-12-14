@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -254,7 +255,7 @@ void main() {
     final queries = setup.queries;
     final may = DateRange(_endMonth, DateTime.utc(2027, 6, 1));
 
-    final period = queries.readPeriod(window: may);
+    final period = queries.read(PeriodQuery(window: may));
     expect(period.state, AnalysisQueryState.ready);
     final expense = _readySpread(queries, CategoryKind.expense);
     final income = _readySpread(queries, CategoryKind.income);
@@ -519,8 +520,8 @@ void main() {
     );
     expect(failed.state, AnalysisQueryState.failed);
 
-    final period = queries.readPeriod(
-      window: DateRange(_endMonth, DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(window: DateRange(_endMonth, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('12.00'));

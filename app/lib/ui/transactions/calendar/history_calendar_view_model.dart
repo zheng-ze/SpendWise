@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/queries/calendar_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -29,7 +29,9 @@ class HistoryCalendarNotifier
     final isMissing = queries == null || session == null;
     if (isMissing) return const SectionLoading();
 
-    final result = queries.readCalendarDays(window: monthWindow(key.month));
+    final result = queries.read(
+      CalendarDaysQuery(window: monthWindow(key.month)),
+    );
     final ledger = session.ledger;
     return sectionStateOf(
       result,

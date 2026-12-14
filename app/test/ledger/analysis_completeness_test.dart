@@ -4,6 +4,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/weeks_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -489,8 +491,10 @@ void main() {
     runner.pending.last.completeError(StateError('boom'));
     await pumpEventQueue();
 
-    final period = queries.readPeriod(
-      window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 2, 1)),
+    final period = queries.read(
+      PeriodQuery(
+        window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 2, 1)),
+      ),
     );
     expect(period.state, AnalysisQueryState.failed);
 
@@ -533,8 +537,8 @@ void main() {
       DateTime.utc(2027, 2, 1),
     );
     final revision = ledger.revision;
-    final period = queries.readPeriod(window: january);
-    final weeks = queries.readWeeks(window: january);
+    final period = queries.read(PeriodQuery(window: january));
+    final weeks = queries.read(WeeksQuery(window: january));
     final month = queries.readMonthCompleteness(
       month: DateTime.utc(2027, 1, 15),
     );
@@ -571,22 +575,22 @@ void main() {
     expect(freshWeek.sourceRevision, ledger.revision);
     expect(freshWeek.value?.state, PeriodCompleteness.preRecord);
 
-    final retainedPeriod = queries.readPeriod(window: january);
+    final retainedPeriod = queries.read(PeriodQuery(window: january));
     expect(retainedPeriod.state, AnalysisQueryState.loading);
     expect(retainedPeriod.sourceRevision, revision);
     expect(retainedPeriod.value?.spent, Decimal.parse('13.50'));
-    final retainedWeeks = queries.readWeeks(window: january);
+    final retainedWeeks = queries.read(WeeksQuery(window: january));
     expect(retainedWeeks.state, AnalysisQueryState.loading);
     expect(retainedWeeks.sourceRevision, revision);
 
     runner.pending.last.complete(Accounting.analysisItems(ledger.state));
     await pumpEventQueue();
 
-    final acceptedPeriod = queries.readPeriod(window: january);
+    final acceptedPeriod = queries.read(PeriodQuery(window: january));
     final acceptedMonth = queries.readMonthCompleteness(
       month: DateTime.utc(2027, 1, 15),
     );
-    final acceptedWeeks = queries.readWeeks(window: january);
+    final acceptedWeeks = queries.read(WeeksQuery(window: january));
     expect(acceptedPeriod.sourceRevision, ledger.revision);
     expect(acceptedMonth.sourceRevision, ledger.revision);
     expect(acceptedWeeks.sourceRevision, ledger.revision);

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -295,7 +296,7 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final period = queries.readPeriod(window: _mayWindow);
+    final period = queries.read(PeriodQuery(window: _mayWindow));
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse(_mayExpenseTotal));
     expect(period.value?.income, Decimal.parse(_mayIncomeTotal));
@@ -396,7 +397,7 @@ void main() {
     expect(spread.state, AnalysisQueryState.ready);
 
     for (final year in [2026, 2027]) {
-      final period = queries.readPeriod(window: yearWindow(year));
+      final period = queries.read(PeriodQuery(window: yearWindow(year)));
       expect(period.state, AnalysisQueryState.ready);
       final slot = spread.value!.slots.singleWhere(
         (candidate) => candidate.year == year,

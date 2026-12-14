@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/calendar_days_query.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
+import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
+import 'package:spendwise/ledger/analysis/queries/search_query.dart';
+import 'package:spendwise/ledger/analysis/queries/weeks_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -215,7 +221,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final days = queries.readRegisterDays(window: _april());
+    final days = queries.read(RegisterDaysQuery(window: _april()));
     expect(days.state, AnalysisQueryState.ready);
     expect(days.sourceRevision, setup.ledger.revision);
     expect(days.value!.map((day) => day.date), [
@@ -234,29 +240,34 @@ void main() {
     expect(seventh.net, Decimal.parse('56.50'));
     expect(seventh.moved, Decimal.parse('22.00'));
 
-    final selected = queries.readRegisterDays(
-      window: DateRange(DateTime.utc(2027, 4, 7), DateTime.utc(2027, 4, 8)),
+    final selected = queries.read(
+      RegisterDaysQuery(
+        window: DateRange(DateTime.utc(2027, 4, 7), DateTime.utc(2027, 4, 8)),
+      ),
     );
     expect(selected.state, AnalysisQueryState.ready);
     expect(selected.value, hasLength(1));
     expect(selected.value!.single.entries, seventh.entries);
     expect(selected.value!.single.net, seventh.net);
 
-    final empty = queries.readRegisterDays(
-      window: DateRange(DateTime.utc(2027, 4, 2), DateTime.utc(2027, 4, 3)),
+    final empty = queries.read(
+      RegisterDaysQuery(
+        window: DateRange(DateTime.utc(2027, 4, 2), DateTime.utc(2027, 4, 3)),
+      ),
     );
     expect(empty.state, AnalysisQueryState.ready);
     expect(empty.value, isEmpty);
 
-    final future = queries.readRegisterDays(
-      window: DateRange(DateTime.utc(2027, 4, 10), DateTime.utc(2027, 4, 11)),
+    final future = queries.read(
+      RegisterDaysQuery(
+        window: DateRange(DateTime.utc(2027, 4, 10), DateTime.utc(2027, 4, 11)),
+      ),
     );
     expect(future.value, hasLength(1));
     expect(future.value!.single.expense, Decimal.parse('3.00'));
 
-    final scoped = queries.readRegisterDays(
-      window: _april(),
-      sourceIDs: {_savingsID},
+    final scoped = queries.read(
+      RegisterDaysQuery(window: _april(), sourceIDs: {_savingsID}),
     );
     expect(scoped.value!.map((day) => day.date), [DateTime.utc(2027, 4, 7)]);
     expect(scoped.value!.single.moved, Decimal.parse('22.00'));
@@ -329,7 +340,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final days = queries.readRegisterDays(window: _april());
+    final days = queries.read(RegisterDaysQuery(window: _april()));
     final second = days.value!.firstWhere(
       (day) => day.date == DateTime.utc(2027, 4, 2),
     );
@@ -349,12 +360,11 @@ void main() {
     expect(fourth.expense, Decimal.parse('40.00'));
     expect(fourth.moved, Decimal.parse('40.00'));
 
-    final period = queries.readPeriod(window: _april());
+    final period = queries.read(PeriodQuery(window: _april()));
     expect(period.value?.spent, Decimal.parse('45.00'));
 
-    final transfers = queries.readRegisterDays(
-      window: _april(),
-      kind: EntryKind.transfer,
+    final transfers = queries.read(
+      RegisterDaysQuery(window: _april(), kind: EntryKind.transfer),
     );
     expect(transfers.value, hasLength(1));
     expect(transfers.value!.single.date, DateTime.utc(2027, 4, 4));
@@ -409,7 +419,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final recent = queries.readRecent();
+    final recent = queries.read(RecentQuery());
     expect(recent.state, AnalysisQueryState.ready);
     expect(recent.value!.map((record) => record.entry.name), [
       'pay',
@@ -418,21 +428,21 @@ void main() {
       'expense',
     ]);
 
-    final pair = queries.readRecent(limit: 2);
+    final pair = queries.read(RecentQuery(limit: 2));
     expect(pair.value!.map((record) => record.entry.name), ['pay', 'second']);
 
-    final all = queries.readRecent(limit: 10);
+    final all = queries.read(RecentQuery(limit: 10));
     expect(all.value, hasLength(5));
     expect(
       all.value!.any((record) => record.entry.name == 'tomorrow'),
       isFalse,
     );
 
-    expect(queries.readRecent(limit: 0).value, isEmpty);
+    expect(queries.read(RecentQuery(limit: 0)).value, isEmpty);
 
-    final negative = queries.readRecent(limit: -1);
+    final negative = queries.read(RecentQuery(limit: -1));
     expect(negative.state, AnalysisQueryState.failed);
-    expect(queries.readRecent().state, AnalysisQueryState.ready);
+    expect(queries.read(RecentQuery()).state, AnalysisQueryState.ready);
   });
 
   test('recentKeepsSameDayOrderAfterArchiveAndRestore', () async {
@@ -449,7 +459,7 @@ void main() {
     final setup = _ready(state);
     await _accept(setup.cache, setup.ledger);
     List<String> ids() => setup.queries
-        .readRecent()
+        .read(RecentQuery())
         .value!
         .map((record) => record.entry.id)
         .toList();
@@ -532,39 +542,43 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final ramen = queries.readSearch(query: 'ramen');
+    final ramen = queries.read(SearchQuery(query: 'ramen'));
     expect(ramen.state, AnalysisQueryState.ready);
     expect(ramen.value, hasLength(2));
     expect(ramen.value![0].month, const YearMonth(2027, 4));
     expect(ramen.value![1].month, const YearMonth(2027, 3));
     expect(ramen.value![0].expense, Decimal.parse('18.00'));
 
-    final upper = queries.readSearch(query: '  RAMEN ');
+    final upper = queries.read(SearchQuery(query: '  RAMEN '));
     expect(identical(upper, ramen), isTrue);
 
-    final parent = queries.readSearch(query: 'dining');
+    final parent = queries.read(SearchQuery(query: 'dining'));
     expect(
       parent.value!.expand((month) => month.matches).map((r) => r.entry.name),
       containsAll(['Ramen night', 'Old ramen']),
     );
 
-    final source = queries.readSearch(query: 'checking');
+    final source = queries.read(SearchQuery(query: 'checking'));
     expect(source.value!.expand((month) => month.matches), hasLength(5));
 
-    final destination = queries.readSearch(query: 'savings');
+    final destination = queries.read(SearchQuery(query: 'savings'));
     expect(destination.value!.single.matches.single.entry.name, 'rent buffer');
 
-    final blank = queries.readSearch(query: '   ');
+    final blank = queries.read(SearchQuery(query: '   '));
     expect(blank.value!.expand((month) => month.matches), hasLength(5));
 
-    final ranged = queries.readSearch(query: 'ramen', window: _april());
+    final ranged = queries.read(SearchQuery(query: 'ramen', window: _april()));
     expect(ranged.value, hasLength(1));
     expect(ranged.value!.single.month, const YearMonth(2027, 4));
 
-    final transfers = queries.readSearch(query: '  ', kind: EntryKind.transfer);
+    final transfers = queries.read(
+      SearchQuery(query: '  ', kind: EntryKind.transfer),
+    );
     expect(transfers.value!.single.matches.single.entry.name, 'rent buffer');
 
-    final none = queries.readSearch(query: 'ramen', sourceIDs: {_savingsID});
+    final none = queries.read(
+      SearchQuery(query: 'ramen', sourceIDs: {_savingsID}),
+    );
     expect(none.value, isEmpty);
   });
 
@@ -892,7 +906,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final weeks = queries.readWeeks(window: _april());
+    final weeks = queries.read(WeeksQuery(window: _april()));
     expect(weeks.state, AnalysisQueryState.ready);
     expect(weeks.sourceRevision, setup.ledger.revision);
     expect(weeks.value!.map((week) => week.range), [
@@ -935,19 +949,26 @@ void main() {
       DateRange(DateTime.utc(2027, 4, 26), DateTime.utc(2027, 5, 3)),
     );
 
-    final period = queries.readPeriod(window: _april());
+    final period = queries.read(PeriodQuery(window: _april()));
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value!.spent, Decimal.parse('64.50'));
 
-    final scoped = queries.readWeeks(window: _april(), sourceIDs: {_savingsID});
+    final scoped = queries.read(
+      WeeksQuery(window: _april(), sourceIDs: {_savingsID}),
+    );
     expect(scoped.value![0].spent, Decimal.zero);
     expect(scoped.value![0].expenseItemCount, 0);
 
-    final none = queries.readWeeks(window: _april(), sourceIDs: {});
+    final none = queries.read(WeeksQuery(window: _april(), sourceIDs: {}));
     expect(none.value!.every((week) => week.spent == Decimal.zero), isTrue);
 
-    final yearWeeks = queries.readWeeks(
-      window: DateRange(DateTime.utc(2026, 12, 28), DateTime.utc(2027, 1, 11)),
+    final yearWeeks = queries.read(
+      WeeksQuery(
+        window: DateRange(
+          DateTime.utc(2026, 12, 28),
+          DateTime.utc(2027, 1, 11),
+        ),
+      ),
     );
     expect(yearWeeks.value!.map((week) => week.range), [
       DateRange(DateTime.utc(2026, 12, 28), DateTime.utc(2027, 1, 4)),
@@ -985,7 +1006,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final april = queries.readWeeks(window: _april());
+    final april = queries.read(WeeksQuery(window: _april()));
     expect(april.state, AnalysisQueryState.ready);
     final opening = april.value!.firstWhere(
       (week) => week.range.start == DateTime.utc(2027, 3, 29),
@@ -998,8 +1019,10 @@ void main() {
     expect(closing.spent, Decimal.parse('19.00'));
     expect(closing.expenseItemCount, 2);
 
-    final march = queries.readWeeks(
-      window: DateRange(DateTime.utc(2027, 3, 1), DateTime.utc(2027, 4, 1)),
+    final march = queries.read(
+      WeeksQuery(
+        window: DateRange(DateTime.utc(2027, 3, 1), DateTime.utc(2027, 4, 1)),
+      ),
     );
     expect(march.state, AnalysisQueryState.ready);
     final marchClosing = march.value!.last;
@@ -1008,8 +1031,10 @@ void main() {
     expect(marchClosing.spent, opening.spent);
     expect(marchClosing.expenseItemCount, opening.expenseItemCount);
 
-    final may = queries.readWeeks(
-      window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+    final may = queries.read(
+      WeeksQuery(
+        window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+      ),
     );
     expect(may.state, AnalysisQueryState.ready);
     final mayOpening = may.value!.first;
@@ -1088,7 +1113,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final calendar = queries.readCalendarDays(window: _april());
+    final calendar = queries.read(CalendarDaysQuery(window: _april()));
     expect(calendar.state, AnalysisQueryState.ready);
     final dates = calendar.value!.map((day) => day.date).toList();
     expect(dates, [
@@ -1142,7 +1167,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final days = queries.readRegisterDays(window: _april());
+    final days = queries.read(RegisterDaysQuery(window: _april()));
     expect(
       () => days.value!.first.entries.add(days.value!.first.entries.single),
       throwsUnsupportedError,
@@ -1151,19 +1176,19 @@ void main() {
     expect(record.category?.name, 'Food');
     expect(record.sourceName, 'Checking');
 
-    final recent = queries.readRecent();
+    final recent = queries.read(RecentQuery());
     expect(
       () => recent.value!.add(recent.value!.first),
       throwsUnsupportedError,
     );
 
-    final search = queries.readSearch(query: 'pay');
+    final search = queries.read(SearchQuery(query: 'pay'));
     expect(search.value!.single.matches.single.destinationName, isNull);
 
-    final weeks = queries.readWeeks(window: _april());
+    final weeks = queries.read(WeeksQuery(window: _april()));
     expect(() => weeks.value!.clear(), throwsUnsupportedError);
 
-    final calendar = queries.readCalendarDays(window: _april());
+    final calendar = queries.read(CalendarDaysQuery(window: _april()));
     expect(() => calendar.value!.clear(), throwsUnsupportedError);
   });
 
@@ -1174,26 +1199,32 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final first = queries.readRegisterDays(window: _april());
+    final first = queries.read(RegisterDaysQuery(window: _april()));
     expect(
       identical(
-        queries.readRegisterDays(
-          window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+        queries.read(
+          RegisterDaysQuery(
+            window: DateRange(
+              DateTime.utc(2027, 4, 1),
+              DateTime.utc(2027, 5, 1),
+            ),
+          ),
         ),
         first,
       ),
       isTrue,
     );
 
-    final scoped = queries.readRegisterDays(
-      window: _april(),
-      sourceIDs: {_checkingID},
+    final scoped = queries.read(
+      RegisterDaysQuery(window: _april(), sourceIDs: {_checkingID}),
     );
     expect(
       identical(
-        queries.readRegisterDays(
-          window: _april(),
-          sourceIDs: {_checkingID.toUpperCase(), _checkingID},
+        queries.read(
+          RegisterDaysQuery(
+            window: _april(),
+            sourceIDs: {_checkingID.toUpperCase(), _checkingID},
+          ),
         ),
         scoped,
       ),
@@ -1201,30 +1232,36 @@ void main() {
     );
     expect(
       identical(
-        queries.readRegisterDays(window: _april(), kind: EntryKind.expense),
-        queries.readRegisterDays(window: _april()),
+        queries.read(
+          RegisterDaysQuery(window: _april(), kind: EntryKind.expense),
+        ),
+        queries.read(RegisterDaysQuery(window: _april())),
       ),
       isFalse,
     );
 
     final scope = {_checkingID, _savingsID};
-    final weeksFirst = queries.readWeeks(window: _april(), sourceIDs: scope);
+    final weeksFirst = queries.read(
+      WeeksQuery(window: _april(), sourceIDs: scope),
+    );
     scope.remove(_savingsID);
     scope.add('99999999-9999-9999-9999-999999999999');
     expect(
       identical(
-        queries.readWeeks(
-          window: _april(),
-          sourceIDs: {_checkingID, _savingsID},
+        queries.read(
+          WeeksQuery(window: _april(), sourceIDs: {_checkingID, _savingsID}),
         ),
         weeksFirst,
       ),
       isTrue,
     );
 
-    final recentFirst = queries.readRecent(limit: 2);
-    expect(identical(queries.readRecent(limit: 2), recentFirst), isTrue);
-    expect(identical(queries.readRecent(limit: 3), recentFirst), isFalse);
+    final recentFirst = queries.read(RecentQuery(limit: 2));
+    expect(identical(queries.read(RecentQuery(limit: 2)), recentFirst), isTrue);
+    expect(
+      identical(queries.read(RecentQuery(limit: 3)), recentFirst),
+      isFalse,
+    );
 
     final cardFirst = queries.readCardStatement(accountID: _checkingID);
     expect(
@@ -1276,7 +1313,7 @@ void main() {
 
     runner.pending.last.complete(const []);
     await pumpEventQueue();
-    final settled = queries.readPeriod(window: _april());
+    final settled = queries.read(PeriodQuery(window: _april()));
     expect(settled.state, AnalysisQueryState.ready);
 
     ledger.commands.addEntry(
@@ -1290,27 +1327,27 @@ void main() {
       ),
     );
 
-    final pendingPeriod = queries.readPeriod(window: _april());
+    final pendingPeriod = queries.read(PeriodQuery(window: _april()));
     expect(pendingPeriod.state, AnalysisQueryState.loading);
     expect(pendingPeriod.value, settled.value);
 
-    final pendingWeeks = queries.readWeeks(window: _april());
+    final pendingWeeks = queries.read(WeeksQuery(window: _april()));
     expect(pendingWeeks.state, AnalysisQueryState.loading);
     expect(pendingWeeks.value, isNull);
 
-    final register = queries.readRegisterDays(window: _april());
+    final register = queries.read(RegisterDaysQuery(window: _april()));
     expect(register.state, AnalysisQueryState.ready);
     expect(register.sourceRevision, ledger.revision);
     expect(register.value, hasLength(1));
     expect(register.value!.single.expense, Decimal.parse('13.50'));
 
-    expect(queries.readRecent().state, AnalysisQueryState.ready);
-    expect(queries.readRecent().value, hasLength(1));
+    expect(queries.read(RecentQuery()).state, AnalysisQueryState.ready);
+    expect(queries.read(RecentQuery()).value, hasLength(1));
 
     runner.pending.last.complete(Accounting.analysisItems(ledger.state));
     await pumpEventQueue();
 
-    final updated = queries.readPeriod(window: _april());
+    final updated = queries.read(PeriodQuery(window: _april()));
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.value?.spent, Decimal.parse('13.50'));
   });
@@ -1364,14 +1401,14 @@ void main() {
       ),
       isTrue,
     );
-    final calendarBefore = queries.readCalendarDays(window: _april());
+    final calendarBefore = queries.read(CalendarDaysQuery(window: _april()));
     expect(
       calendarBefore.value!.any(
         (day) => day.date == DateTime.utc(2027, 4, 7) && day.plans.isNotEmpty,
       ),
       isTrue,
     );
-    final weeksBefore = queries.readWeeks(window: _april());
+    final weeksBefore = queries.read(WeeksQuery(window: _april()));
     final focusBefore = weeksBefore.value!.firstWhere(
       (week) => week.range.start == DateTime.utc(2027, 4, 5),
     );
@@ -1405,7 +1442,7 @@ void main() {
       isFalse,
     );
 
-    final calendarAfter = queries.readCalendarDays(window: _april());
+    final calendarAfter = queries.read(CalendarDaysQuery(window: _april()));
     expect(
       calendarAfter.value!.any(
         (day) => day.date == DateTime.utc(2027, 4, 7) && day.plans.isNotEmpty,
@@ -1413,7 +1450,7 @@ void main() {
       isFalse,
     );
 
-    final weeksAfter = queries.readWeeks(window: _april());
+    final weeksAfter = queries.read(WeeksQuery(window: _april()));
     final focusAfter = weeksAfter.value!.firstWhere(
       (week) => week.range.start == DateTime.utc(2027, 4, 5),
     );
@@ -1424,9 +1461,9 @@ void main() {
     expect(focusAfter.spent, focusBefore.spent);
     expect(focusAfter.expenseItemCount, focusBefore.expenseItemCount);
 
-    final register = queries.readRegisterDays(window: _april());
+    final register = queries.read(RegisterDaysQuery(window: _april()));
     expect(
-      identical(register, queries.readRegisterDays(window: _april())),
+      identical(register, queries.read(RegisterDaysQuery(window: _april()))),
       isTrue,
     );
   });
@@ -1442,30 +1479,38 @@ void main() {
       DateTime.utc(2027, 5, 1),
       DateTime.utc(2027, 4, 1),
     );
-    final failed = queries.readRegisterDays(window: reversed);
+    final failed = queries.read(RegisterDaysQuery(window: reversed));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
 
     expect(
-      queries.readPeriod(window: _april()).state,
+      queries.read(PeriodQuery(window: _april())).state,
       AnalysisQueryState.ready,
     );
-    expect(queries.readRecent().state, AnalysisQueryState.ready);
-    expect(queries.readWeeks(window: _april()).state, AnalysisQueryState.ready);
+    expect(queries.read(RecentQuery()).state, AnalysisQueryState.ready);
+    expect(
+      queries.read(WeeksQuery(window: _april())).state,
+      AnalysisQueryState.ready,
+    );
 
     await queries.retry();
     expect(
-      queries.readRegisterDays(window: reversed).state,
+      queries.read(RegisterDaysQuery(window: reversed)).state,
       AnalysisQueryState.failed,
     );
 
-    final recovered = queries.readRegisterDays(window: _april());
+    final recovered = queries.read(RegisterDaysQuery(window: _april()));
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.value, hasLength(5));
 
-    final failedSearch = queries.readSearch(query: 'ramen', window: reversed);
+    final failedSearch = queries.read(
+      SearchQuery(query: 'ramen', window: reversed),
+    );
     expect(failedSearch.state, AnalysisQueryState.failed);
-    expect(queries.readSearch(query: 'ramen').state, AnalysisQueryState.ready);
+    expect(
+      queries.read(SearchQuery(query: 'ramen')).state,
+      AnalysisQueryState.ready,
+    );
   });
 
   test('negativeTransferPlanProjectsAsResolved', () async {
@@ -1508,7 +1553,7 @@ void main() {
     expect(projected.destinationID, _checkingID);
     expect(projected.amount, Decimal.parse('10'));
 
-    final calendar = queries.readCalendarDays(window: _april()).value!;
+    final calendar = queries.read(CalendarDaysQuery(window: _april())).value!;
     final day = calendar.firstWhere((item) => item.date == occurrence);
     final planned = day.plans.singleWhere((item) => item.planID == planID);
     expect(planned.projected.entry, projected);
@@ -1572,7 +1617,7 @@ void main() {
         .toSet();
     expect(upcomingIDs, {validID});
 
-    final calendar = queries.readCalendarDays(window: _april()).value!;
+    final calendar = queries.read(CalendarDaysQuery(window: _april())).value!;
     final day = calendar.firstWhere((item) => item.date == occurrence);
     expect(day.plans.map((item) => item.planID), [validID]);
   });

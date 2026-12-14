@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -123,8 +124,8 @@ void main() {
     expect(usual.baselineTotal, Decimal.parse('60.00'));
     expect(usual.usualMean, Decimal.parse('20.00'));
 
-    final period = setup.queries.readPeriod(
-      window: DateRange(_may, DateTime.utc(2027, 6, 1)),
+    final period = setup.queries.read(
+      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('77.00'));
@@ -533,8 +534,8 @@ void main() {
     expect(future.state, AnalysisQueryState.ready);
     expect(future.value?.state, ComparedWithUsualState.notEnoughData);
 
-    final period = queries.readPeriod(
-      window: DateRange(_may, DateTime.utc(2027, 6, 1)),
+    final period = queries.read(
+      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('77.00'));

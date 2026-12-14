@@ -2,7 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/search_query.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -125,20 +127,10 @@ class _InjectedQueries extends AnalysisQueries {
   var lastQuery = '';
 
   @override
-  AnalysisQueryResult<List<SearchMonth>> readSearch({
-    required String query,
-    DateRange? window,
-    Set<String>? sourceIDs,
-    EntryKind? kind,
-  }) {
-    lastQuery = query;
-    return injected ??
-        super.readSearch(
-          query: query,
-          window: window,
-          sourceIDs: sourceIDs,
-          kind: kind,
-        );
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final fixed = query is SearchQuery ? injected : null;
+    if (query case SearchQuery(query: final text)) lastQuery = text;
+    return fixed as AnalysisQueryResult<T>? ?? super.read(query);
   }
 
   @override
