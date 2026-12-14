@@ -57,7 +57,12 @@ class HistoryMonthTilesNotifier
           revision,
           (entries) => biggestEntryRows(entries, ledgerState),
         ),
-        byAccount: _accountsTile(accounts, revision, window),
+        byAccount: sectionStateOf(
+          accounts,
+          revision,
+          accountActivityRows,
+          isValid: (value) => value.window == window,
+        ),
       ),
     );
   }
@@ -92,17 +97,6 @@ bool _provesNoSpending(
     (value) => value.totalSpent,
   ).valueOrNull;
   return (biggestEmpty ?? false) || totalSpent == Decimal.zero;
-}
-
-SectionState<List<AccountActivityRow>> _accountsTile(
-  AnalysisQueryResult<ByAccount> accounts,
-  int revision,
-  DateRange window,
-) {
-  final stale =
-      accounts.isReadyAt(revision) && accounts.value?.window != window;
-  if (stale) return const SectionFailed();
-  return sectionStateOf(accounts, revision, accountActivityRows);
 }
 
 List<BiggestEntryRow> biggestEntryRows(

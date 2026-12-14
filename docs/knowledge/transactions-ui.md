@@ -136,7 +136,7 @@ The History top-categories ViewModel keys by the named UTC calendar month in Dai
 year in Monthly mode, including mode in family identity. History always builds the key with Daily
 mode (`HistoryTopCategoriesSection`), so the Monthly key branch is unused by any UI. It reads the expense/category
 `AnalysisQueries.readCategoryBreakdown` and `readRegisterDays` over the same half-open window. Both reads
-are combined with `combine2`: query failure takes precedence over retained values and stale
+are judged together with `readinessOf`: query failure takes precedence over retained values and stale
 revisions; loading, missing or mismatched revisions expose loading. A confirmed empty register or coherent zero-spend empty breakdown exposes
 compact state. Ready state keeps the breakdown's full total and the first three query-ranked rows,
 including their unchanged whole-window shares, which may sum below 100 percent. Saved category

@@ -67,16 +67,13 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
       level: BreakdownLevel.categories,
     );
     final register = queries.readRegisterDays(window: window);
-    final section = combine2(
-      breakdown,
-      register,
-      revision,
-      (value, days) => (value: value, days: days),
-    );
-    if (section is SectionFailed) return _errorState;
-    final read = section.valueOrNull;
-    if (read == null) return _loadingState;
-    final (:value, :days) = read;
+    final reads = [breakdown, register];
+    if (readinessOf(reads, revision) == SectionReadiness.failed) {
+      return _errorState;
+    }
+    final value = breakdown.readyValueAt(revision);
+    final days = register.readyValueAt(revision);
+    if (value == null || days == null) return _loadingState;
 
     if (!_matchesWindow(value, window)) return _errorState;
     if (days.isEmpty || (value.total == Decimal.zero && value.rows.isEmpty)) {
