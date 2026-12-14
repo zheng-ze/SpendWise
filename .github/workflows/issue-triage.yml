@@ -59,7 +59,7 @@ jobs:
     steps:
       # Promotion removes status:triage, so only unpromoted tickets expire.
       - name: Close issues left in triage
-        uses: actions/stale@v10
+        uses: actions/stale@v11
         with:
           only-labels: status:triage
           days-before-issue-stale: 14
