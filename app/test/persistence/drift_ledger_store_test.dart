@@ -8,8 +8,7 @@ import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
 import 'package:spendwise/persistence/mappers/mappers.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
-
-import '../support/ledger_fixtures.dart';
+import 'package:test_support/test_support.dart';
 
 class ManualClock {
   final List<_Armed> _armed = [];

@@ -1,9 +1,8 @@
+import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/insights/matched_day_insights.dart';
+import 'package:analysis/summaries/week_so_far.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
-import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
-import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';

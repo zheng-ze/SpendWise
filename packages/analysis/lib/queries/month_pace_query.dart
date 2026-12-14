@@ -1,0 +1,15 @@
+import 'package:analysis/analysis_query.dart';
+import 'package:analysis/summaries/month_pace.dart';
+
+class MonthPaceQuery extends ItemsQuery<MonthPace> {
+  const MonthPaceQuery();
+
+  @override
+  MonthPace evaluate(ItemsInput input) {
+    return monthPace(
+      items: input.items,
+      firstRecordMonth: input.firstRecord,
+      today: input.today,
+    );
+  }
+}

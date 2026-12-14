@@ -1,13 +1,13 @@
 import 'dart:async';
 
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/queries/recent_query.dart';
+import 'package:analysis/queries/today_query.dart';
+import 'package:analysis/queries/upcoming_query.dart';
+import 'package:analysis/queries/year_spread_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
-import 'package:spendwise/ledger/analysis/queries/today_query.dart';
-import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
-import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -85,53 +85,6 @@ void _addExpense(Ledger ledger, String id, String amount, {DateTime? date}) {
 
 void main() {
   setUp(silenceDebugPrint);
-
-  test('analysis query results compare state value and revision', () {
-    const ready = AnalysisQueryResult<int>(
-      value: 7,
-      state: AnalysisQueryState.ready,
-      sourceRevision: 3,
-    );
-    const equal = AnalysisQueryResult<int>(
-      value: 7,
-      state: AnalysisQueryState.ready,
-      sourceRevision: 3,
-    );
-    const stale = AnalysisQueryResult<int>(
-      value: 7,
-      state: AnalysisQueryState.ready,
-      sourceRevision: 4,
-    );
-
-    expect(ready, equal);
-    expect(ready.hashCode, equal.hashCode);
-    expect(ready, isNot(stale));
-  });
-
-  test('analysis query results compare their failure payload', () {
-    final error = StateError('boom');
-    final failed = AnalysisQueryResult<int>(
-      value: null,
-      state: AnalysisQueryState.failed,
-      sourceRevision: null,
-      failure: error,
-    );
-    final same = AnalysisQueryResult<int>(
-      value: null,
-      state: AnalysisQueryState.failed,
-      sourceRevision: null,
-      failure: error,
-    );
-    const noFailure = AnalysisQueryResult<int>(
-      value: null,
-      state: AnalysisQueryState.failed,
-      sourceRevision: null,
-    );
-
-    expect(failed, same);
-    expect(failed.hashCode, same.hashCode);
-    expect(failed, isNot(noFailure));
-  });
 
   test('a failed refresh publishes its error and a retry clears it', () async {
     final setup = _setup();

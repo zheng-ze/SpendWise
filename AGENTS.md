@@ -6,7 +6,9 @@ SpendWise is a personal finance app built in Flutter.
 
 - `packages/domain/` contains pure Dart models, `LedgerState`, and accounting. It must not depend on
   Flutter.
-- `app/` is the Flutter app and depends on `domain` by path.
+- `packages/analysis/` is pure Dart analysis (queries, summaries, budget spend math) over the ledger.
+  It depends on `domain` and `meta`, never on Flutter or `app/`.
+- `app/` is the Flutter app and depends on `domain` and `analysis` by path.
 - `docs/` contains behavior specs, architecture decisions, and working procedures.
 - `docs/knowledge/` is the feature knowledge base. One entry per feature; read the relevant entry
   before planning or changing a feature. Start at `docs/knowledge/INDEX.md`.
@@ -69,7 +71,7 @@ non-obvious constraint, invariant, or workaround reason. Full rule:
 ## Tests
 
 - Unit test every component's reachable behavior, including each error path production can trigger.
-  Money-losing or irreversible code (domain accounting, `LedgerState` invariants, ID and date
+  Money-losing or irreversible code (domain accounting, analysis spend and total math, `LedgerState` invariants, ID and date
   normalization, persistence and mappers) gets 100 percent line and branch coverage.
 - Test behavior, never visuals. Write a widget test only for behavior logic tests cannot prove
   (navigation, route lifetime, a past defect). Routing logic is tested as plain unit tests.
@@ -79,12 +81,13 @@ non-obvious constraint, invariant, or workaround reason. Full rule:
 
 ## Checks
 
-Run `cd packages/domain && dart format . && dart test`, then `cd app && flutter test`, then
+Run `cd packages/domain && dart format . && dart test`, then `cd packages/analysis && dart format . && dart test`,
+then `cd app && flutter test`, then
 `tool/analyze_changed.sh --staged` (or `--base origin/main`). Strict lint rules and source conventions
 apply to every file you edit, including violations that were already there; fix them in the same
 change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
 
-CI also requires line coverage on every edited source file: 100 percent in `packages/domain`, 80 percent
+CI also requires line coverage on every edited source file: 100 percent in `packages/domain` and `packages/analysis`, 80 percent
 in `app`. UI files, constants files and the `lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
 whole-app figure, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.

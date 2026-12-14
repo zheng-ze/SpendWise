@@ -1,14 +1,13 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:decimal/decimal.dart';
-import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';

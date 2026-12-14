@@ -11,10 +11,10 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-packages=(packages/domain packages/ocr app)
+packages=(packages/domain packages/analysis packages/test_support packages/ocr app)
 then_chain='\.then\('
 ui_boundary="^import 'package:spendwise/(ledger|settings)/"
-ui_allowed="package:spendwise/ledger/analysis/|package:spendwise/settings/display_preferences\.dart'"
+ui_allowed="package:spendwise/settings/display_preferences\.dart'"
 
 case "${1:-}" in
   --staged)
@@ -73,7 +73,7 @@ if [[ -n "$lib_files" ]]; then
   if [[ -n "$ui_files" ]]; then
     ui_hits="$(printf '%s\n' "$ui_files" | xargs grep -nE "$ui_boundary" 2>/dev/null | grep -vE "$ui_allowed" || true)"
     if [[ -n "$ui_hits" ]]; then
-      echo "app/lib/ui must not import from ledger/ or settings/ (except ledger/analysis result types and settings/display_preferences.dart) in edited files:" >&2
+      echo "app/lib/ui must not import from ledger/ or settings/ (except settings/display_preferences.dart) in edited files:" >&2
       printf '%s\n' "$ui_hits" >&2
       failed=1
     fi

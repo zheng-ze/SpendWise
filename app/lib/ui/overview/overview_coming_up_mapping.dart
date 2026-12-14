@@ -1,5 +1,5 @@
+import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';

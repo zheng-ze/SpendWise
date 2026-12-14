@@ -11,11 +11,11 @@ import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
+import 'package:test_support/test_support.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
 import '../../../ledger/analysis_test_support.dart';
 import '../../../support/forecast_read_queries.dart';
-import '../../../support/ledger_fixtures.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -400,7 +400,7 @@ void main() {
 
   Ledger paceLedger() {
     final ledger = Ledger();
-    addPaceHistory(ledger);
+    addPaceHistoryToLedger(ledger);
     ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
     ledger.commands.addBudget(
       paceCategoryIDs[paceGroceries],

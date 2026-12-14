@@ -43,6 +43,10 @@ jobs:
         working-directory: packages/domain
         run: dart pub get
 
+      - name: Get analysis dependencies
+        working-directory: packages/analysis
+        run: dart pub get
+
       - name: Get OCR dependencies
         working-directory: packages/ocr
         run: flutter pub get
@@ -53,6 +57,14 @@ jobs:
 
       - name: Check domain formatting
         working-directory: packages/domain
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Check test support formatting
+        working-directory: packages/test_support
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Check analysis formatting
+        working-directory: packages/analysis
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Check OCR formatting
@@ -88,6 +100,14 @@ jobs:
         working-directory: packages/domain
         run: dart pub get
 
+      - name: Get analysis dependencies
+        working-directory: packages/analysis
+        run: dart pub get
+
+      - name: Get test support dependencies
+        working-directory: packages/test_support
+        run: dart pub get
+
       - name: Get OCR dependencies
         working-directory: packages/ocr
         run: flutter pub get
@@ -110,7 +130,7 @@ jobs:
         shell: bash
         run: |
           count=0
-          for package in packages/domain packages/ocr app; do
+          for package in packages/domain packages/analysis packages/test_support packages/ocr app; do
             hits="$(cd "$package" && dart analyze --format=machine 2>&1 | grep -c '^INFO|' || true)"
             count=$((count + hits))
           done
@@ -124,6 +144,7 @@ jobs:
     outputs:
       code: ${{ steps.paths.outputs.code }}
       domain: ${{ steps.paths.outputs.domain }}
+      analysis: ${{ steps.paths.outputs.analysis }}
       ocr: ${{ steps.paths.outputs.ocr }}
       app_coverage: ${{ steps.paths.outputs.app_coverage }}
 
@@ -154,6 +175,7 @@ jobs:
 
           echo "code=$(flag not_docs)" >> "$GITHUB_OUTPUT"
           echo "domain=$(flag changed "^packages/domain/|$shared")" >> "$GITHUB_OUTPUT"
+          echo "analysis=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")" >> "$GITHUB_OUTPUT"
           echo "ocr=$(flag changed "^packages/ocr/|$shared")" >> "$GITHUB_OUTPUT"
 
           # Coverage is only gated on edited app files, so skip the instrumentation cost when no
@@ -200,6 +222,48 @@ jobs:
           dart run tool/coverage_changed.dart \
             --package packages/domain \
             --lcov packages/domain/coverage/lcov.info \
+            --min 100 \
+            --base "$base"
+
+  analysis-tests:
+    name: Tests (analysis)
+    needs: changes
+    if: needs.changes.outputs.analysis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+          pub-cache: true
+
+      - name: Get dependencies
+        working-directory: packages/analysis
+        run: dart pub get
+
+      - name: Run tests
+        working-directory: packages/analysis
+        run: dart run coverage:test_with_coverage
+
+      - name: Require coverage on edited files
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
+          dart run tool/coverage_changed.dart \
+            --package packages/analysis \
+            --lcov packages/analysis/coverage/lcov.info \
             --min 100 \
             --base "$base"
 

@@ -1,6 +1,6 @@
+import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 
 import 'overview_fixture.dart';

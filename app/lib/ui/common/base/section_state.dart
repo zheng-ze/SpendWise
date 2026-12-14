@@ -1,6 +1,5 @@
+import 'package:analysis/analysis_query_result.dart';
 import 'package:equatable/equatable.dart';
-
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 
 // MARK: - SectionState
 

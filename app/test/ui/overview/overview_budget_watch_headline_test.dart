@@ -1,7 +1,7 @@
+import 'package:analysis/budgets/budget_forecast.dart';
+import 'package:analysis/insights/usual_baseline.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
-import 'package:spendwise/ledger/analysis/insights/usual_baseline.dart';
 import 'package:spendwise/ui/overview/overview_budget_watch_headline.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 

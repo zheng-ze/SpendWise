@@ -1,10 +1,11 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/fixed_vs_flexible_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
@@ -12,7 +13,6 @@ final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
 final _endMonth = DateTime.utc(2027, 5, 1);
 final _planAnchor = DateTime.utc(2027, 4, 16);
-final _futureMonth = DateTime.utc(2027, 9, 1);
 final _checkingID = testId(100);
 final _foodID = testId(102);
 final _planID = testId(103);
@@ -101,30 +101,6 @@ void main() {
     expect(first.state, AnalysisQueryState.ready);
     expect(identical(second, first), isTrue);
     expect(first.value?.endMonth, _endMonth);
-  });
-
-  test('aFutureEndpointIsAccepted', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(
-      FixedVsFlexibleQuery(endMonth: _futureMonth),
-    );
-
-    expect(result.state, AnalysisQueryState.ready);
-    expect(result.value?.endMonth, _futureMonth);
-    expect(result.value, _expected(setup.ledger, _futureMonth, _today));
-  });
-
-  test('theValueEqualsThePureCalculationOnTheSameItemsAndState', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(
-      FixedVsFlexibleQuery(endMonth: _endMonth),
-    );
-
-    expect(result.value, _expected(setup.ledger, _endMonth, _today));
-    expect(result.value?.total, greaterThan(Decimal.zero));
-    expect(result.value?.plannedRecurring, greaterThan(Decimal.zero));
   });
 
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {

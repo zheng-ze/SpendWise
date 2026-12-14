@@ -1,6 +1,6 @@
+import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
 // MARK: - Constants

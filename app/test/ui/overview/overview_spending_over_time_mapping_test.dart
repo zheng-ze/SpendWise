@@ -1,6 +1,6 @@
+import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 
 const _monthCount = 12;

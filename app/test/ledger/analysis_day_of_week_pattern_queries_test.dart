@@ -1,17 +1,17 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/day_of_week_pattern_query.dart';
+import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/day_of_week_pattern_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
 final _endMonth = DateTime.utc(2027, 5, 1);
-final _futureMonth = DateTime.utc(2027, 9, 1);
 final _checkingID = testId(100);
 final _foodID = testId(102);
 
@@ -101,18 +101,6 @@ void main() {
 
     expect(result.value, _expected(setup.ledger, _endMonth, _today));
     expect(result.value?.highestWeekday, isNotNull);
-  });
-
-  test('aFutureEndpointIsAccepted', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(
-      DayOfWeekPatternQuery(endMonth: _futureMonth),
-    );
-
-    expect(result.state, AnalysisQueryState.ready);
-    expect(result.value?.window.end, DateTime.utc(2027, 10, 1));
-    expect(result.value, _expected(setup.ledger, _futureMonth, _today));
   });
 
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {

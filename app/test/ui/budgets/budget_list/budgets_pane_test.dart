@@ -19,8 +19,8 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../../support/ledger_fixtures.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/shell_sheet_harness.dart';

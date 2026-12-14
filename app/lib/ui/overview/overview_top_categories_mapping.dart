@@ -1,6 +1,6 @@
+import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';

@@ -145,7 +145,7 @@ its left padding, so the gap is the split's 10px. On phone, folded, with a sheet
 the tile is hidden, `NetWorthTrendSection` sits inline after the summary card and adds its bottom gap
 only when it shows. (`net_worth_trend_view_model.dart`, `net_worth_trend_mapping.dart`,
 `net_worth_trend_tile.dart`, `net_worth_trend_constants.dart`, `accounts_screen.dart`,
-`app/lib/ledger/analysis/queries/net_worth_series_query.dart`)
+`packages/analysis/lib/queries/net_worth_series_query.dart`)
 
 ## Key files
 

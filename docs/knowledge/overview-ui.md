@@ -278,7 +278,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `BootChrome` supplies the budget, history, trends, plans and add-plan callbacks (`app/lib/ui/shell/boot_chrome.dart`). It supplies its page
   through `ShellPaneHost`. Its page builder
   passes the layout mode from `ShellPaneScope` and the page presentation to `OverviewScreen`.
-- `app/lib/ledger/analysis/summaries/today_summary.dart` - `TodaySummary` carries `spent`, `dailyGuide` and
+- `packages/analysis/lib/summaries/today_summary.dart` - `TodaySummary` carries `spent`, `dailyGuide` and
   `monthlyCap`.
 - `app/lib/ui/transactions/daily_list/transaction_row.dart` - `transactionRow` supplies titles,
   account lines, symbols and amount kinds for entries and projected plan occurrences.
@@ -435,7 +435,7 @@ that calls `OverviewViewModel.retryReads`, the same path as the other Retry butt
 from `todayProvider`, so the card never follows the month chosen on another screen.
 Its section provider also calls `AnalysisQueries.readMonthSpread` with `endMonth` the month start of
 today and `kind` `CategoryKind.expense`. The read always holds twelve months ending in that month
-(`app/lib/ledger/analysis/summaries/month_spread.dart`). `spendingOverTime` follows the same
+(`packages/analysis/lib/summaries/month_spread.dart`). `spendingOverTime` follows the same
 current-revision gate as `today`: it is null, which renders a skeleton, until the read is current for the
 Ledger revision. A failed read sets a `SectionFailed` `spendingOverTime`, and the tray renders 'Couldn't load your
 monthly totals' and a filled Retry that calls `OverviewViewModel.retryReads`. The 'Open Trends' link calls

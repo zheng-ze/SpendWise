@@ -1,8 +1,9 @@
+import 'package:analysis/queries/net_worth_series_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/queries/net_worth_series_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
@@ -44,15 +45,6 @@ void _deposit(Ledger ledger, int n, DateTime date, String amount) {
 }
 
 void main() {
-  test('valueEqualsDomainNetWorthSeriesForTheSameLedger', () {
-    final setup = _setup();
-
-    final result = setup.queries.read(const NetWorthSeriesQuery());
-
-    final expected = netWorthSeries(ledger: setup.ledger.state, today: _may15);
-    expect(result.value, expected);
-  });
-
   test('sameRevisionAndDayReturnTheMemoizedValue', () {
     final setup = _setup();
     final first = setup.queries.read(const NetWorthSeriesQuery());

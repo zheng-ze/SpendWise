@@ -5,10 +5,10 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:test_support/test_support.dart';
 
 import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
-import '../support/ledger_fixtures.dart';
 
 ProviderContainer _containerFor(InMemoryLedgerStore store) {
   TestWidgetsFlutterBinding.ensureInitialized();

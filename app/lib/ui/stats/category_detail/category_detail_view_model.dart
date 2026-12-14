@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_detail_period_query.dart';
+import 'package:analysis/queries/category_detail_spread_query.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_detail_period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/category_detail_spread_query.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_projection.dart';

@@ -1,12 +1,11 @@
+import 'package:analysis/budgets/budget_detail.dart';
+import 'package:analysis/budgets/budget_overview.dart';
+import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/queries/budget_detail_query.dart';
+import 'package:analysis/queries/budgets_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/seed_data.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
-import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';

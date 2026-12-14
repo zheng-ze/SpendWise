@@ -1,9 +1,10 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/queries/search_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/search_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 

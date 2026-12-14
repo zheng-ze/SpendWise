@@ -1,5 +1,5 @@
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:analysis/analysis_query.dart';
+import 'package:analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 
 typedef QueryStub<Q extends AnalysisQuery<R>, R> =

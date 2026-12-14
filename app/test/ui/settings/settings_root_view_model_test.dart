@@ -9,8 +9,8 @@ import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../support/ledger_fixtures.dart';
 import '../../support/step_recorder.dart';
 import '../../support/xlsx_fixture.dart';
 

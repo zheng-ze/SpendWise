@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:analysis/breakdowns/category_breakdown.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/queries/register_days_query.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
-import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';

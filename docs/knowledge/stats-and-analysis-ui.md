@@ -69,7 +69,7 @@ failed replaces financial content, and Retry delegates to `AnalysisQueries.retry
 `readCategoryDetailSpread`). Month-mode spread endpoints may be in the future and include committed
 scoped totals and selected entries; future year-mode endpoints fail. The spread query remains a
 rolling endpoint read; the UI requests December to obtain January through December
-(`app/lib/ledger/analysis/category_detail/category_detail.dart:categoryDetailSpread`,
+(`packages/analysis/lib/category_detail/category_detail.dart:categoryDetailSpread`,
 `app/test/ledger/analysis_category_detail_query_test.dart`:
 `future month endpoints are ready while future year endpoints fail`).
 
@@ -142,7 +142,7 @@ inputs, spread bounds and shape, whole-window
 breakdown, and average-row identity before rendering (`app/lib/ui/stats/trends/trends_projection.dart:months`,
 `years`, `_monthSummaryMatches`, `_yearSummaryMatches`, `_averagesMatchBreakdown`,
 `app/lib/ui/stats/trends/trends_body.dart:TrendsReadyBody`,
-`app/lib/ledger/analysis/summaries/trends_period.dart:MonthTrendsPeriod`,
+`packages/analysis/lib/summaries/trends_period.dart:MonthTrendsPeriod`,
 `YearTrendsPeriod`, `CategoryPeriodAverages`).
 
 Only `TrendsReadyBody` carries the required `wholePeriod` payload (`TrendsWholePeriod`). Both month

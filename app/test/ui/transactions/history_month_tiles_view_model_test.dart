@@ -1,12 +1,12 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/biggest_entries_query.dart';
+import 'package:analysis/queries/by_account_query.dart';
+import 'package:analysis/summaries/biggest_entries.dart';
+import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/biggest_entries_query.dart';
-import 'package:spendwise/ledger/analysis/queries/by_account_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/biggest_entries.dart';
-import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';

@@ -1,9 +1,8 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/category_detail/category_detail.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
-
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';

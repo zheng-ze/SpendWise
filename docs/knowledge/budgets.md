@@ -7,7 +7,7 @@ Last reconciled: 2026-12-14
 A monthly spending cap the user sets against one category or, if unscoped, against every category.
 A budget has exactly one `Decimal` limit that applies to every month, past, current and future.
 Editing the limit replaces it. Budgets are pure configuration; they produce facts (entries) only
-indirectly, via the spend math the app layer runs against analysis.
+indirectly, via the spend math `packages/analysis` runs against analysis items.
 
 ## Key files
 
@@ -51,29 +51,29 @@ indirectly, via the spend math the app layer runs against analysis.
   `app/lib/ui/common/feedback/destructive_confirmation.dart` (`showDestructiveConfirmation`), and
   `app/lib/ui/common/sheets/form_sheet_load_states.dart` (`FormSheetAsyncHost`, composed of `FormSheetLoading` and `FormSheetLoadError`), and
   `app/lib/ui/common/inputs/form_sheet_row.dart` (`FormSheetRow`, the labelled row in the Add form).
-- `app/lib/ledger/analysis/budgets/budget_spend.dart` - the app-layer spend math: `budgetItems`,
+- `packages/analysis/lib/budgets/budget_spend.dart` - the spend math: `budgetItems`,
   `budgetSpend`, `monthExpenseSpend`, the shared `budgetCountsItem` predicate, and
   `derivedAllSpendingCap`, the derived All spending cap used by both the overview and the forecast.
-- `app/lib/ledger/analysis/budgets/budget_counted_entries.dart` - `BudgetCountedEntry`,
+- `packages/analysis/lib/budgets/budget_counted_entries.dart` - `BudgetCountedEntry`,
   `budgetCountedEntries`, and `budgetCountedTotal` associate counted expense contributions with
   their original entries.
 - `app/lib/ui/budgets/budget_detail/budget_counted_entry_list.dart` - the day-grouped list of
   counted entries and its expense day totals.
-- `app/lib/ledger/analysis/budgets/budget_overview.dart` - pure `budgetsOverview` projection (All
+- `packages/analysis/lib/budgets/budget_overview.dart` - pure `budgetsOverview` projection (All
   spending cap, ranked category budgets, and a per-row `BudgetAllowance`: `DailyAllowance` or
   `OverBudget`).
-- `app/lib/ledger/analysis/budgets/budget_forecast.dart` - pure `budgetForecasts` projection (month-end
+- `packages/analysis/lib/budgets/budget_forecast.dart` - pure `budgetForecasts` projection (month-end
   forecast per budget, the All spending representation and the over-pace count).
-- `app/lib/ledger/analysis/budgets/budget_detail.dart` - pure `budgetDetail` projection with twelve
+- `packages/analysis/lib/budgets/budget_detail.dart` - pure `budgetDetail` projection with twelve
   month slots.
-- `app/lib/ledger/analysis/queries/budgets_query.dart`, `budget_detail_query.dart` - the `BudgetsQuery`
+- `packages/analysis/lib/queries/budgets_query.dart`, `budget_detail_query.dart` - the `BudgetsQuery`
   and `BudgetDetailQuery` reads.
 
 ## Module interactions
 
 Budgets live in the domain as config and are mutated through `Ledger` like any other row, so they
 participate in the normal change stream and persistence. Spend math is **not** in the domain; it
-lives in the app layer under `app/lib/ledger/analysis/budgets/`, as pure functions over `LedgerState`
+lives in `packages/analysis` under `lib/budgets/` (ADR-0042 as amended: out of the domain, in the pure Dart analysis package rather than the app layer), as pure functions over `LedgerState`
 and `AnalysisItem`s.
 
 `AnalysisQueries.readBudgets(month:)` supplies the Budgets overview, and
@@ -128,7 +128,7 @@ have `limit > 0` and fails with "budget <id> has a nonpositive limit". `LedgerSt
 the invariants, so load rejects a nonpositive limit. Clause 18 (`_assertBudgetScopeUnique`) requires at
 most one budget per scope, including one overall budget; replay rejects a second budget for a scope.
 
-## Spend math (app layer)
+## Spend math (packages/analysis)
 
 `budgetCountsItem` is the shared predicate for analysis items that count against a budget for a month:
 items dated in the month's half-open window whose kind is expense. An unscoped budget matches every
@@ -144,12 +144,12 @@ with no matching items, and returns one `BudgetCountedEntry` per contributing en
 the original entry and the sum of its matching expense contributions as a `Decimal`.
 `budgetCountedTotal` folds those row amounts. Classification supplies the analysis inclusion gates
 and transfer reclassification; the budget projection shares the same month and category predicate
-as `budgetSpend`. (`app/lib/ledger/analysis/budgets/budget_counted_entries.dart`, `budget_spend.dart`)
+as `budgetSpend`. (`packages/analysis/lib/budgets/budget_counted_entries.dart`, `budget_spend.dart`)
 
 Transfers treated as expenses count toward an unscoped budget through their uncategorized expense
 items. A transfer that produces only income contributes no row; a transfer between two flagged
 accounts appears once with its expense contribution. Category-scoped budgets exclude these
-uncategorized transfer items. (`app/test/ledger/analysis_budget_counted_entries_test.dart`)
+uncategorized transfer items. (`packages/analysis/test/budget_counted_entries_test.dart`)
 
 ## Detail rows and totals
 
@@ -553,7 +553,7 @@ The shared controller adds no timer or pane ownership to hide an asynchronous ga
   (`ledger_state_budgets.dart`)
 - A budget has one limit that applies to every month, past, current and future; editing it replaces
   the value.
-- Spend math stays in the app layer.
+- Spend math stays out of the domain, in `packages/analysis` (ADR-0042 as amended).
 - Budget delete is a hard delete with no tombstone.
 - `addBudget` rejects `CategoryAlreadyBudgeted`/`UnknownCategory`/`InactiveReference`/`ZeroAmount`;
   `updateBudgetLimit` throws `UnknownBudget` or `ZeroAmount`. (`ledger_state_budgets.dart`)

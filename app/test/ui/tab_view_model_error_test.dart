@@ -1,13 +1,13 @@
+import 'package:analysis/budgets/budget_overview.dart';
+import 'package:analysis/entry_record.dart';
+import 'package:analysis/queries/budgets_query.dart';
+import 'package:analysis/queries/recent_query.dart';
 import 'package:domain/domain.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
-import 'package:spendwise/ledger/analysis/entry_record.dart';
-import 'package:spendwise/ledger/analysis/queries/budgets_query.dart';
-import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';

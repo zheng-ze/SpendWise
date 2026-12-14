@@ -2,8 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
-
-import '../../../support/ledger_fixtures.dart';
+import 'package:test_support/test_support.dart';
 
 TransactionCategory _category(
   String name, {

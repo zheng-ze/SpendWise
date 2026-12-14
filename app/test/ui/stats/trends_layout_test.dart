@@ -13,6 +13,7 @@ import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
+import 'package:test_support/test_support.dart';
 
 import '../../ledger/analysis_test_support.dart';
 import '../../support/ui_test_timeout.dart';

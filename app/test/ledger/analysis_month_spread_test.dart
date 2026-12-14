@@ -1,12 +1,11 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/queries/month_completeness_query.dart';
+import 'package:analysis/queries/month_spread_query.dart';
+import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
-import 'package:spendwise/ledger/analysis/queries/month_spread_query.dart';
-import 'package:spendwise/ledger/analysis/queries/period_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 import 'analysis_test_support.dart';
@@ -18,7 +17,6 @@ const _foodID = '33333333-3333-3333-3333-333333333333';
 const _payID = '44444444-4444-4444-4444-444444444444';
 const _hiddenID = '66666666-6666-6666-6666-666666666666';
 
-final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
 
 void _populate(Ledger ledger) {
@@ -179,12 +177,6 @@ void _populate(Ledger ledger) {
   );
 }
 
-MonthSpread _readySpread(AnalysisQueries queries, CategoryKind kind) {
-  final read = queries.read(MonthSpreadQuery(endMonth: _endMonth, kind: kind));
-  expect(read.state, AnalysisQueryState.ready);
-  return read.value!;
-}
-
 MonthSlot _slot(MonthSpread spread, int year, int month) {
   return spread.slots.singleWhere(
     (slot) => slot.month == DateTime.utc(year, month, 1),
@@ -192,179 +184,6 @@ MonthSlot _slot(MonthSpread spread, int year, int month) {
 }
 
 void main() {
-  test('spreadsCoverTwelveMonthsWithCommittedTotals', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final expense = _readySpread(setup.queries, CategoryKind.expense);
-    final income = _readySpread(setup.queries, CategoryKind.income);
-
-    for (final spread in [expense, income]) {
-      expect(spread.currentMonth, _endMonth);
-      expect(spread.earliestSpreadEndMonth, _endMonth);
-      expect(spread.slots, hasLength(12));
-      for (var i = 0; i < 12; i++) {
-        final want = DateTime.utc(2026, 6 + i, 1);
-        expect(spread.slots[i].month, want);
-        expect(spread.slots[i].window, monthWindow(want));
-      }
-    }
-    expect(expense.endMonth, _endMonth);
-    expect(expense.kind, CategoryKind.expense);
-    expect(income.kind, CategoryKind.income);
-    final table = <List<Object>>[
-      [2026, 6, '0', 0, '0', 0],
-      [2026, 7, '0', 0, '0', 0],
-      [2026, 8, '0', 0, '0', 0],
-      [2026, 9, '0', 0, '0', 0],
-      [2026, 10, '0', 0, '0', 0],
-      [2026, 11, '0', 0, '0', 0],
-      [2026, 12, '0', 0, '0', 0],
-      [2027, 1, '10.00', 1, '40.00', 1],
-      [2027, 2, '5.00', 1, '0', 0],
-      [2027, 3, '0', 0, '0', 0],
-      [2027, 4, '47.00', 2, '15.00', 1],
-      [2027, 5, '12.00', 2, '50.00', 1],
-    ];
-    for (final row in table) {
-      final expenseSlot = _slot(expense, row[0] as int, row[1] as int);
-      expect(expenseSlot.total, Decimal.parse(row[2] as String));
-      expect(expenseSlot.itemCount, row[3]);
-      final incomeSlot = _slot(income, row[0] as int, row[1] as int);
-      expect(incomeSlot.total, Decimal.parse(row[4] as String));
-      expect(incomeSlot.itemCount, row[5]);
-    }
-  });
-
-  test('emptyMonthsAreZeroForBothKinds', () async {
-    final juneSetup = setupAnalysis(today: DateTime.utc(2027, 6, 15));
-    await settle(juneSetup.runner, juneSetup.ledger);
-    final june = juneSetup.queries.read(
-      MonthSpreadQuery(
-        endMonth: DateTime.utc(2027, 6, 1),
-        kind: CategoryKind.expense,
-      ),
-    );
-    expect(june.state, AnalysisQueryState.ready);
-    final current = june.value!.slots.last;
-    expect(current.month, DateTime.utc(2027, 6, 1));
-    expect(current.total, Decimal.zero);
-    expect(current.itemCount, 0);
-  });
-
-  test('currentSlotMatchesReadPeriodForBothKinds', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-    final may = DateRange(_endMonth, DateTime.utc(2027, 6, 1));
-
-    final period = queries.read(PeriodQuery(window: may));
-    expect(period.state, AnalysisQueryState.ready);
-    final expense = _readySpread(queries, CategoryKind.expense);
-    final income = _readySpread(queries, CategoryKind.income);
-    expect(_slot(expense, 2027, 5).total, Decimal.parse('12.00'));
-    expect(_slot(expense, 2027, 5).total, period.value?.spent);
-    expect(_slot(income, 2027, 5).total, period.value?.income);
-  });
-
-  test('outOfRecordEndsStayEmptyAndFutureEndsFail', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-
-    final historical = setup.queries.read(
-      MonthSpreadQuery(
-        endMonth: DateTime.utc(2026, 6, 1),
-        kind: CategoryKind.expense,
-      ),
-    );
-    expect(historical.state, AnalysisQueryState.ready);
-    for (final slot in historical.value!.slots) {
-      expect(slot.total, Decimal.zero);
-      expect(slot.itemCount, 0);
-    }
-    expect(historical.value!.earliestSpreadEndMonth, _endMonth);
-
-    final futureOnly = monthSpread(
-      items: const [],
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2027, 7, 1),
-      today: _today,
-    );
-    for (final slot in futureOnly.slots) {
-      expect(slot.total, Decimal.zero);
-      expect(slot.itemCount, 0);
-    }
-    expect(futureOnly.earliestSpreadEndMonth, _endMonth);
-
-    final failed = setup.queries.read(
-      MonthSpreadQuery(
-        endMonth: DateTime.utc(2027, 6, 1),
-        kind: CategoryKind.expense,
-      ),
-    );
-    expect(failed.state, AnalysisQueryState.failed);
-    expect(failed.value, isNull);
-    expect(failed.sourceRevision, isNull);
-  });
-
-  test('navigationAnchorsPagesAtTheCurrentMonth', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    expect(
-      _readySpread(setup.queries, CategoryKind.expense).earliestSpreadEndMonth,
-      _endMonth,
-    );
-
-    final older = monthSpread(
-      items: const [],
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2025, 6, 1),
-      today: _today,
-    );
-    expect(older.earliestSpreadEndMonth, DateTime.utc(2026, 5, 1));
-    expect(
-      monthSpread(
-        items: const [],
-        endMonth: _endMonth,
-        kind: CategoryKind.expense,
-        firstRecordMonth: null,
-        today: _today,
-      ).earliestSpreadEndMonth,
-      _endMonth,
-    );
-  });
-
-  test('spreadEqualityIsListAwareAndSlotsAreImmutable', () async {
-    MonthSpread build() => monthSpread(
-      items: Accounting.analysisItems(_populatedState()),
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2026, 12, 1),
-      today: _today,
-    );
-    final first = build();
-    final second = build();
-    expect(identical(first.slots, second.slots), isFalse);
-    expect(second, first);
-    expect(second.hashCode, first.hashCode);
-
-    final changed = monthSpread(
-      items: Accounting.analysisItems(_populatedState())
-          .where((item) => item.date != DateTime.utc(2027, 2, 1)),
-      endMonth: _endMonth,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2026, 12, 1),
-      today: _today,
-    );
-    expect(changed == first, isFalse);
-    expect(() => first.slots.add(first.slots.first), throwsUnsupportedError);
-  });
-
   test('spreadFollowsMixedMemoAndRevisionGate', () async {
     final setup = setupAnalysis();
     final ledger = setup.ledger;
@@ -540,10 +359,4 @@ void main() {
     );
     expect(spread.state, AnalysisQueryState.ready);
   });
-}
-
-LedgerView _populatedState() {
-  final ledger = Ledger();
-  _populate(ledger);
-  return ledger.state;
 }

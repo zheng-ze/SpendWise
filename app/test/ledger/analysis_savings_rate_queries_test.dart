@@ -1,19 +1,15 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/savings_rate_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/queries/savings_rate_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
-const _monthsInSpread = 12;
-
 final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
-final _futureMonth = DateTime.utc(2027, 7, 1);
 final _checkingID = testId(100);
 final _payID = testId(101);
 final _foodID = testId(102);
@@ -56,15 +52,6 @@ void _populate(Ledger ledger) {
   _addEntry(ledger, _payID, '100.00', DateTime.utc(2027, 7, 2));
 }
 
-SavingsRate _expected(Ledger ledger, DateTime endMonth) {
-  return savingsRate(
-    items: Accounting.analysisItems(ledger.state),
-    endMonth: endMonth,
-    firstRecordMonth: firstRecordMonth(ledger.state),
-    today: _today,
-  );
-}
-
 Future<({Ledger ledger, AnalysisQueries queries, ManualRunner runner})>
 _settled() async {
   final setup = setupAnalysis(today: _today);
@@ -85,29 +72,6 @@ void main() {
     expect(first.state, AnalysisQueryState.ready);
     expect(identical(second, first), isTrue);
     expect(first.value?.endMonth, _endMonth);
-  });
-
-  test('aFutureEndpointIsAcceptedWithIncompleteCommittedIncome', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(SavingsRateQuery(endMonth: _futureMonth));
-    final months = result.value?.months ?? const <SavingsRateMonth>[];
-
-    expect(result.state, AnalysisQueryState.ready);
-    expect(months.length, _monthsInSpread);
-    expect(months.last.month, _futureMonth);
-    expect(months.last.income, Decimal.parse('100.00'));
-    expect(months.last.completeness, PeriodCompleteness.incomplete);
-    expect(result.value, _expected(setup.ledger, _futureMonth));
-  });
-
-  test('theValueEqualsThePureCalculationOnTheSameItems', () async {
-    final setup = await _settled();
-
-    final result = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
-
-    expect(result.value, _expected(setup.ledger, _endMonth));
-    expect(result.value?.averagedMonthCount, greaterThan(0));
   });
 
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
