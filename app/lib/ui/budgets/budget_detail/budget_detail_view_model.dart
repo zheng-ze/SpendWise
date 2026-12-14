@@ -8,7 +8,6 @@ import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
-import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/stats/helpers/trend.dart';
 
@@ -248,8 +247,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
     required BudgetDetailContext context,
     required DateTime today,
   }) {
-    final readiness = readinessOf([result], revision);
-    final detail = readiness == SectionReadiness.ready ? result.value : null;
+    final detail = result.readyValueAt(revision);
     if (detail != null) {
       try {
         final accepted = _captureProjection(
@@ -274,7 +272,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
     }
 
     final retained = _retainedFor(context, ledgerState);
-    if (readiness == SectionReadiness.failed) {
+    if (result.state == AnalysisQueryState.failed) {
       return (
         phase: BudgetDetailPhase.failed,
         projection: retained,

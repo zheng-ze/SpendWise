@@ -86,17 +86,9 @@ bool _provesNoSpending(
   AnalysisQueryResult<ByAccount> accounts,
   int revision,
 ) {
-  final biggestEmpty = sectionStateOf(
-    biggest,
-    revision,
-    (entries) => entries.isEmpty,
-  ).valueOrNull;
-  final totalSpent = sectionStateOf(
-    accounts,
-    revision,
-    (value) => value.totalSpent,
-  ).valueOrNull;
-  return (biggestEmpty ?? false) || totalSpent == Decimal.zero;
+  final biggestEmpty = biggest.readyValueAt(revision)?.isEmpty ?? false;
+  final noSpent = accounts.readyValueAt(revision)?.totalSpent == Decimal.zero;
+  return biggestEmpty || noSpent;
 }
 
 List<BiggestEntryRow> biggestEntryRows(
