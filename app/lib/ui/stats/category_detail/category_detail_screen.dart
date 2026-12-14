@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_sections.dart';
@@ -29,12 +30,11 @@ class CategoryDetailScreen extends ConsumerWidget {
     final provider = categoryDetailViewModelProvider(args);
     final CategoryDetailViewModel viewModel = ref.read(provider.notifier);
     final viewState = ref.watch(provider).asData?.value;
-    final body = viewState?.body ?? const CategoryDetailLoadingBody();
+    final SectionState<CategoryDetailReadyBody> body =
+        viewState?.body ?? const SectionLoading();
     final ledger = ref.watch(ledgerProvider);
     final category = ledger?.state.categories[args.mainID];
-    final title = body is CategoryDetailReadyBody
-        ? body.title
-        : category?.name ?? 'Uncategorized';
+    final title = body.valueOrNull?.title ?? category?.name ?? 'Uncategorized';
     final subtitle = viewState?.subtitle ?? '';
     final header = PageHeader(
       title: title,
@@ -42,15 +42,14 @@ class CategoryDetailScreen extends ConsumerWidget {
       onBack: onBackPressed,
     );
     final content = switch (body) {
-      CategoryDetailReadyBody() when ledger != null => _CategoryDetailReadyView(
-        body: body,
-        viewModel: viewModel,
-        state: ledger.state,
-        onDeleteEntry: ref.read(entryCommandsProvider).deleteEntry,
-      ),
-      CategoryDetailErrorBody() => _CategoryDetailErrorView(
-        onRetry: viewModel.retry,
-      ),
+      SectionReady(:final value) when ledger != null =>
+        _CategoryDetailReadyView(
+          body: value,
+          viewModel: viewModel,
+          state: ledger.state,
+          onDeleteEntry: ref.read(entryCommandsProvider).deleteEntry,
+        ),
+      SectionFailed() => _CategoryDetailErrorView(onRetry: viewModel.retry),
       _ => const Center(child: CircularProgressIndicator()),
     };
     final page = Column(

@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
-import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 
 // MARK: - Presentation
 @immutable
@@ -64,15 +64,7 @@ class TrendsUsual {
 sealed class TrendsBody {
   const TrendsBody();
 
-  TrendsBounds? get bounds => null;
-}
-
-final class TrendsLoadingBody extends TrendsBody {
-  const TrendsLoadingBody();
-}
-
-final class TrendsErrorBody extends TrendsBody {
-  const TrendsErrorBody();
+  TrendsBounds get bounds;
 }
 
 final class TrendsEmptyBody extends TrendsBody {

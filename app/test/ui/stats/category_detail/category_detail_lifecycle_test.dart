@@ -115,7 +115,7 @@ void main() {
       final reopened = container
           .read(categoryDetailViewModelProvider(args))
           .value!;
-      final body = reopened.body as CategoryDetailReadyBody;
+      final body = reopened.body.valueOrNull!;
       expect(reopened.scope, const AllScope());
       expect(body.sourceRevision, env.ledger.revision);
       expect(body.totals.scopeTotal, Decimal.fromInt(12));

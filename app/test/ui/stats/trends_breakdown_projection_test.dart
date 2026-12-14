@@ -12,6 +12,7 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -430,8 +431,9 @@ void main() {
         _item(synthetic, '5'),
       ];
       await settle(setup.runner, ledger, items: items);
-      final body = _project(setup.queries, ledger);
-      expect(body, isA<TrendsReadyBody>());
+      final state = _project(setup.queries, ledger);
+      expect(state, isTrendsReady);
+      final body = state.valueOrNull;
       if (body is! TrendsReadyBody) return;
       final rows = body.breakdown.rows;
       final bucketIDValues = rows.map((row) => row.bucketID);
@@ -463,7 +465,7 @@ void main() {
       runner: runner.call,
     );
     await harness.settle();
-    expect(harness.body, isA<TrendsLoadingBody>());
+    expect(harness.body, const SectionLoading<TrendsBody>());
     await settle(runner, ledger);
     expect(harness.ready.breakdown.total, Decimal.fromInt(10));
     final intent = harness.intent;
@@ -472,13 +474,13 @@ void main() {
     addTrendsEntry(ledger, '-20', _today);
     await harness.settle();
     expect(_readBreakdown(queries).value, previous.value);
-    expect(harness.body, isA<TrendsLoadingBody>());
+    expect(harness.body, const SectionLoading<TrendsBody>());
     runner.pending.last.completeError(StateError('failed'));
     await harness.settle();
-    expect(harness.body, isA<TrendsErrorBody>());
+    expect(harness.body, const SectionFailed<TrendsBody>());
     harness.viewModel.retry();
     await harness.settle();
-    expect(harness.body, isA<TrendsLoadingBody>());
+    expect(harness.body, const SectionLoading<TrendsBody>());
     await settle(runner, ledger);
     expect(harness.ready.breakdown.total, Decimal.fromInt(30));
     expect(harness.intent, intent);
@@ -494,7 +496,7 @@ void main() {
       expect(_project(fixture.queries, fixture.ledger), matcher);
     }
     fixture.queries.replacement = null;
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsReadyBody>());
+    expect(_project(fixture.queries, fixture.ledger), isTrendsReady);
   });
 
   test(
@@ -511,7 +513,7 @@ void main() {
         );
         expect(
           _project(fixture.queries, fixture.ledger),
-          isA<TrendsErrorBody>(),
+          const SectionFailed<TrendsBody>(),
         );
       }
     },
@@ -531,7 +533,10 @@ void main() {
         AnalysisQueryState.ready,
         fixture.ledger.revision,
       );
-      expect(_project(fixture.queries, fixture.ledger), isA<TrendsErrorBody>());
+      expect(
+        _project(fixture.queries, fixture.ledger),
+        const SectionFailed<TrendsBody>(),
+      );
     },
   );
 
@@ -550,7 +555,10 @@ void main() {
       AnalysisQueryState.ready,
       fixture.ledger.revision,
     );
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsErrorBody>());
+    expect(
+      _project(fixture.queries, fixture.ledger),
+      const SectionFailed<TrendsBody>(),
+    );
   });
 
   test('year breakdown window mismatch produces an error', () async {
@@ -576,7 +584,7 @@ void main() {
       fixture.ledger.revision,
     );
     final body = _project(fixture.queries, fixture.ledger, intent: intent);
-    expect(body, isA<TrendsErrorBody>());
+    expect(body, const SectionFailed<TrendsBody>());
   });
 
   test(
@@ -586,7 +594,7 @@ void main() {
       final tomorrow = DateTime.utc(2026, 10, 4);
       expect(
         _project(fixture.queries, fixture.ledger, today: tomorrow),
-        isA<TrendsLoadingBody>(),
+        const SectionLoading<TrendsBody>(),
       );
       expect(fixture.queries.breakdownReads, isEmpty);
       fixture.queries.setToday(tomorrow);
@@ -605,38 +613,48 @@ void main() {
         today: tomorrow,
         intent: intent,
       );
-      expect(body, isA<TrendsReadyBody>());
-      if (body is! TrendsReadyBody) return;
+      expect(body, isTrendsReady);
+      final ready = body.valueOrNull;
+      if (ready is! TrendsReadyBody) return;
       final effective = DateTime.utc(2020, 1);
       expect(fixture.queries.breakdownReads, [effective]);
-      expect(body.breakdown.period, effective);
-      expect(body.breakdown.total, Decimal.zero);
+      expect(ready.breakdown.period, effective);
+      expect(ready.breakdown.total, Decimal.zero);
       expect(intent.selected, oldMonth);
     },
   );
 
   test('empty ledger still requires a coherent non-null breakdown', () async {
     final fixture = await _scripted(empty: true);
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsEmptyBody>());
+    expect(_project(fixture.queries, fixture.ledger), isTrendsEmpty);
     final real = _readBreakdown(fixture.queries);
     fixture.queries.replacement = _result(
       null,
       AnalysisQueryState.ready,
       fixture.ledger.revision,
     );
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsErrorBody>());
+    expect(
+      _project(fixture.queries, fixture.ledger),
+      const SectionFailed<TrendsBody>(),
+    );
     fixture.queries.replacement = _result(
       real.value,
       AnalysisQueryState.failed,
       fixture.ledger.revision,
     );
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsErrorBody>());
+    expect(
+      _project(fixture.queries, fixture.ledger),
+      const SectionFailed<TrendsBody>(),
+    );
     fixture.queries.replacement = _result(
       real.value,
       AnalysisQueryState.ready,
       null,
     );
-    expect(_project(fixture.queries, fixture.ledger), isA<TrendsLoadingBody>());
+    expect(
+      _project(fixture.queries, fixture.ledger),
+      const SectionLoading<TrendsBody>(),
+    );
   });
 
   test(
@@ -656,12 +674,12 @@ void main() {
       ledger.commands.deleteEntry(id);
       final emptyItems = Accounting.analysisItems(ledger.state);
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
       addTrendsEntry(ledger, '-20', _today);
       await harness.settle();
       runner.pending[beforeDelete].complete(emptyItems);
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
       await settle(runner, ledger);
       expect(harness.ready.breakdown.total, Decimal.fromInt(20));
       final next = runner.pending.length;
@@ -699,7 +717,7 @@ void main() {
           .read(displayPreferencesProvider.notifier)
           .replace(preferences);
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
       await settle(runner, ledger);
       final breakdown = harness.ready.breakdown;
       expect(breakdown.kind, CategoryKind.income);
@@ -724,7 +742,7 @@ const _preferences = (
   colours: settings.ChartColours.categoryColours,
 );
 
-TrendsBody _project(
+SectionState<TrendsBody> _project(
   AnalysisQueries queries,
   Ledger ledger, {
   DateTime? today,
@@ -826,25 +844,31 @@ Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({
   return (ledger: ledger, queries: queries);
 }
 
-List<(AnalysisQueryResult<analysis.PeriodBreakdown>, Matcher)> _gateCases(
-  analysis.PeriodBreakdown? value,
-  int revision,
-) {
-  return <(AnalysisQueryResult<analysis.PeriodBreakdown>, Matcher)>[
+List<(AnalysisQueryResult<analysis.PeriodBreakdown>, SectionState<TrendsBody>)>
+_gateCases(analysis.PeriodBreakdown? value, int revision) {
+  return <
+    (AnalysisQueryResult<analysis.PeriodBreakdown>, SectionState<TrendsBody>)
+  >[
     (
       _result(value, AnalysisQueryState.failed, revision),
-      isA<TrendsErrorBody>(),
+      const SectionFailed<TrendsBody>(),
     ),
     (
       _result(value, AnalysisQueryState.loading, revision),
-      isA<TrendsLoadingBody>(),
+      const SectionLoading<TrendsBody>(),
     ),
-    (_result(value, AnalysisQueryState.ready, null), isA<TrendsLoadingBody>()),
+    (
+      _result(value, AnalysisQueryState.ready, null),
+      const SectionLoading<TrendsBody>(),
+    ),
     (
       _result(value, AnalysisQueryState.ready, revision - 1),
-      isA<TrendsLoadingBody>(),
+      const SectionLoading<TrendsBody>(),
     ),
-    (_result(null, AnalysisQueryState.ready, revision), isA<TrendsErrorBody>()),
+    (
+      _result(null, AnalysisQueryState.ready, revision),
+      const SectionFailed<TrendsBody>(),
+    ),
   ];
 }
 

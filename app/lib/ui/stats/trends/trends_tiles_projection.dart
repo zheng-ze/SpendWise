@@ -1,9 +1,9 @@
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
@@ -43,25 +43,25 @@ TrendsTiles projectTrendsTiles({
 }) {
   final requested = monthStartOf(monthSerial(endMonth));
   return TrendsTiles(
-    categoryMovers: _tile(
+    categoryMovers: sectionStateOf(
       queries.readCategoryMovers(),
       revision,
       (insights) => mapCategoryMovers(insights, categories: categories),
     ),
-    fixedVsFlexible: _tile<FixedVsFlexible, TrendsFixedVsFlexible>(
+    fixedVsFlexible: sectionStateOf<FixedVsFlexible, TrendsFixedVsFlexible>(
       queries.readFixedVsFlexible(endMonth: requested),
       revision,
       mapFixedVsFlexible,
       isValid: (read) => read.endMonth == requested,
     ),
-    savingsRate: _tile<SavingsRate, TrendsSavingsRate>(
+    savingsRate: sectionStateOf<SavingsRate, TrendsSavingsRate>(
       queries.readSavingsRate(endMonth: requested),
       revision,
       (read) => mapSavingsRate(read, today: today),
       isValid: (read) =>
           read.endMonth == requested && read.months.length == _monthsPerYear,
     ),
-    dayOfWeek: _tile<DayOfWeekPattern, TrendsDayOfWeek>(
+    dayOfWeek: sectionStateOf<DayOfWeekPattern, TrendsDayOfWeek>(
       queries.readDayOfWeekPattern(endMonth: requested),
       revision,
       mapDayOfWeekPattern,
@@ -76,17 +76,4 @@ DateRange _twelveMonthWindow(DateTime requested) {
     monthStartOf(serial - _windowMonthsBack),
     monthStartOf(serial + 1),
   );
-}
-
-TrendsTile<C> _tile<T, C>(
-  AnalysisQueryResult<T> result,
-  int revision,
-  C Function(T) map, {
-  bool Function(T)? isValid,
-}) {
-  if (result.state == AnalysisQueryState.failed) return TrendsTileFailed<C>();
-  final value = result.readyValueAt(revision);
-  if (value == null) return TrendsTilePending<C>();
-  if (isValid != null && !isValid(value)) return TrendsTileFailed<C>();
-  return TrendsTileReady<C>(map(value));
 }

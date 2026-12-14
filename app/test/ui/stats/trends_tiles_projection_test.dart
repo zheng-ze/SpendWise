@@ -14,6 +14,7 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -121,7 +122,7 @@ class _Scripted {
 
   TrendsIntent get yearIntent => initial.withMode(TrendsMode.year, context);
 
-  TrendsBody project(TrendsIntent intent) {
+  SectionState<TrendsBody> project(TrendsIntent intent) {
     return projectTrends(
       queries: queries,
       intent: intent,
@@ -138,8 +139,8 @@ class _Scripted {
 
   TrendsTiles tiles(TrendsIntent intent) {
     final body = project(intent);
-    expect(body, isA<TrendsReadyBody>());
-    return (body as TrendsReadyBody).tiles;
+    expect(body, isTrendsReady);
+    return (body.valueOrNull! as TrendsReadyBody).tiles;
   }
 }
 
@@ -241,10 +242,10 @@ TrendsIntent _kindIntent(_Scripted scripted, TrendsIntent from) {
 }
 
 void _expectReady(TrendsTiles tiles) {
-  expect(tiles.categoryMovers, isA<TrendsTileReady<TrendsCategoryMovers>>());
-  expect(tiles.fixedVsFlexible, isA<TrendsTileReady<TrendsFixedVsFlexible>>());
-  expect(tiles.savingsRate, isA<TrendsTileReady<TrendsSavingsRate>>());
-  expect(tiles.dayOfWeek, isA<TrendsTileReady<TrendsDayOfWeek>>());
+  expect(tiles.categoryMovers, isA<SectionReady<TrendsCategoryMovers>>());
+  expect(tiles.fixedVsFlexible, isA<SectionReady<TrendsFixedVsFlexible>>());
+  expect(tiles.savingsRate, isA<SectionReady<TrendsSavingsRate>>());
+  expect(tiles.dayOfWeek, isA<SectionReady<TrendsDayOfWeek>>());
 }
 
 void _expectNoTileReads(_Scripted scripted) {
@@ -394,15 +395,9 @@ void main() {
 
       final tiles = scripted.tiles(scripted.initial);
 
-      expect(
-        tiles.categoryMovers,
-        isA<TrendsTileFailed<TrendsCategoryMovers>>(),
-      );
-      expect(
-        tiles.fixedVsFlexible,
-        isA<TrendsTileReady<TrendsFixedVsFlexible>>(),
-      );
-      expect(tiles.savingsRate, isA<TrendsTileReady<TrendsSavingsRate>>());
+      expect(tiles.categoryMovers, isA<SectionFailed<TrendsCategoryMovers>>());
+      expect(tiles.fixedVsFlexible, isA<SectionReady<TrendsFixedVsFlexible>>());
+      expect(tiles.savingsRate, isA<SectionReady<TrendsSavingsRate>>());
     });
 
     test('a failed Fixed vs flexible read fails only that tile', () async {
@@ -413,12 +408,9 @@ void main() {
 
       expect(
         tiles.fixedVsFlexible,
-        isA<TrendsTileFailed<TrendsFixedVsFlexible>>(),
+        isA<SectionFailed<TrendsFixedVsFlexible>>(),
       );
-      expect(
-        tiles.categoryMovers,
-        isA<TrendsTileReady<TrendsCategoryMovers>>(),
-      );
+      expect(tiles.categoryMovers, isA<SectionReady<TrendsCategoryMovers>>());
     });
 
     test('a failed Savings rate read fails only that tile', () async {
@@ -427,11 +419,8 @@ void main() {
 
       final tiles = scripted.tiles(scripted.initial);
 
-      expect(tiles.savingsRate, isA<TrendsTileFailed<TrendsSavingsRate>>());
-      expect(
-        tiles.categoryMovers,
-        isA<TrendsTileReady<TrendsCategoryMovers>>(),
-      );
+      expect(tiles.savingsRate, isA<SectionFailed<TrendsSavingsRate>>());
+      expect(tiles.categoryMovers, isA<SectionReady<TrendsCategoryMovers>>());
     });
 
     test('a failed Day-of-week pattern read fails only that tile', () async {
@@ -440,11 +429,8 @@ void main() {
 
       final tiles = scripted.tiles(scripted.initial);
 
-      expect(tiles.dayOfWeek, isA<TrendsTileFailed<TrendsDayOfWeek>>());
-      expect(
-        tiles.categoryMovers,
-        isA<TrendsTileReady<TrendsCategoryMovers>>(),
-      );
+      expect(tiles.dayOfWeek, isA<SectionFailed<TrendsDayOfWeek>>());
+      expect(tiles.categoryMovers, isA<SectionReady<TrendsCategoryMovers>>());
     });
   });
 
@@ -457,7 +443,7 @@ void main() {
 
         final tiles = scripted.tiles(scripted.initial);
 
-        expect(tiles.dayOfWeek, isA<TrendsTileFailed<TrendsDayOfWeek>>());
+        expect(tiles.dayOfWeek, isA<SectionFailed<TrendsDayOfWeek>>());
       },
     );
 
@@ -467,10 +453,7 @@ void main() {
 
       final tiles = scripted.tiles(scripted.initial);
 
-      expect(
-        tiles.categoryMovers,
-        isA<TrendsTilePending<TrendsCategoryMovers>>(),
-      );
+      expect(tiles.categoryMovers, isA<SectionLoading<TrendsCategoryMovers>>());
     });
 
     test('a Savings rate read for another end month fails the tile', () async {
@@ -479,7 +462,7 @@ void main() {
 
       final tiles = scripted.tiles(scripted.initial);
 
-      expect(tiles.savingsRate, isA<TrendsTileFailed<TrendsSavingsRate>>());
+      expect(tiles.savingsRate, isA<SectionFailed<TrendsSavingsRate>>());
     });
 
     test(
@@ -492,7 +475,7 @@ void main() {
 
         expect(
           tiles.fixedVsFlexible,
-          isA<TrendsTileFailed<TrendsFixedVsFlexible>>(),
+          isA<SectionFailed<TrendsFixedVsFlexible>>(),
         );
       },
     );
@@ -504,7 +487,7 @@ void main() {
 
       final body = scripted.project(scripted.initial);
 
-      expect(body, isA<TrendsEmptyBody>());
+      expect(body, isTrendsEmpty);
       _expectNoTileReads(scripted);
     });
 
@@ -513,7 +496,7 @@ void main() {
 
       final body = scripted.project(scripted.initial);
 
-      expect(body, isA<TrendsLoadingBody>());
+      expect(body, const SectionLoading<TrendsBody>());
       _expectNoTileReads(scripted);
     });
 
@@ -523,7 +506,7 @@ void main() {
 
       final body = scripted.project(scripted.initial);
 
-      expect(body, isA<TrendsErrorBody>());
+      expect(body, const SectionFailed<TrendsBody>());
       _expectNoTileReads(scripted);
     });
   });

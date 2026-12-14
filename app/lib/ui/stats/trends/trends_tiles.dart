@@ -1,38 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Tile state
-@immutable
-sealed class TrendsTile<T> {
-  const TrendsTile();
-}
-
-class TrendsTilePending<T> extends TrendsTile<T> with Equatable {
-  const TrendsTilePending();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class TrendsTileFailed<T> extends TrendsTile<T> with Equatable {
-  const TrendsTileFailed();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class TrendsTileReady<T> extends TrendsTile<T> with Equatable {
-  const TrendsTileReady(this.content);
-
-  final T content;
-
-  @override
-  List<Object?> get props => [content];
-}
-
+// MARK: - Tiles
 class TrendsTiles extends Equatable {
   const TrendsTiles({
     required this.categoryMovers,
@@ -41,10 +13,10 @@ class TrendsTiles extends Equatable {
     required this.dayOfWeek,
   });
 
-  final TrendsTile<TrendsCategoryMovers> categoryMovers;
-  final TrendsTile<TrendsFixedVsFlexible> fixedVsFlexible;
-  final TrendsTile<TrendsSavingsRate> savingsRate;
-  final TrendsTile<TrendsDayOfWeek> dayOfWeek;
+  final SectionState<TrendsCategoryMovers> categoryMovers;
+  final SectionState<TrendsFixedVsFlexible> fixedVsFlexible;
+  final SectionState<TrendsSavingsRate> savingsRate;
+  final SectionState<TrendsDayOfWeek> dayOfWeek;
 
   @override
   List<Object?> get props => [

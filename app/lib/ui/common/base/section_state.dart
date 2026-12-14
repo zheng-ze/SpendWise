@@ -66,9 +66,18 @@ SectionState<R>? unreadySectionOf<R>(
   SectionReadiness.ready => null,
 };
 
+/// Maps one read once it is ready. A current value that fails [isValid]
+/// answered the wrong window or period, so the section is failed rather than
+/// loading.
 SectionState<T> sectionStateOf<V, T>(
   AnalysisQueryResult<V> read,
   int revision,
-  T Function(V value) map,
-) =>
-    unreadySectionOf<T>([read], revision) ?? SectionReady(map(read.value as V));
+  T Function(V value) map, {
+  bool Function(V value)? isValid,
+}) {
+  final unready = unreadySectionOf<T>([read], revision);
+  if (unready != null) return unready;
+  final value = read.value as V;
+  if (isValid != null && !isValid(value)) return SectionFailed<T>();
+  return SectionReady(map(value));
+}

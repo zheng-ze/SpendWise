@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
@@ -33,14 +34,16 @@ class TrendsScreen extends ConsumerWidget {
     final TrendsViewModel viewModel = ref.read(
       trendsViewModelProvider.notifier,
     );
-    final body = switch (ref.watch(trendsViewModelProvider)) {
+    final SectionState<TrendsBody> body = switch (ref.watch(
+      trendsViewModelProvider,
+    )) {
       AsyncData(:final value) => value.body,
-      AsyncError() => const TrendsErrorBody(),
-      AsyncLoading() => const TrendsLoadingBody(),
+      AsyncError() => const SectionFailed(),
+      AsyncLoading() => const SectionLoading(),
     };
     final onBackPressed = this.onBackPressed;
     final showStandaloneKindControl =
-        !useOpenComposition || body is! TrendsReadyBody;
+        !useOpenComposition || body.valueOrNull is! TrendsReadyBody;
     final kindControl = showStandaloneKindControl
         ? TrendsKindControl(value: intent.kind, onChanged: viewModel.setKind)
         : null;
@@ -85,7 +88,7 @@ class _TrendsBodyView extends StatelessWidget {
     required this.viewModel,
   });
 
-  final TrendsBody body;
+  final SectionState<TrendsBody> body;
   final TrendsKind kind;
   final TrendsMode mode;
   final TrendsBreakdownScope scope;
@@ -99,23 +102,23 @@ class _TrendsBodyView extends StatelessWidget {
       onChanged: viewModel.setMode,
     );
     return switch (body) {
-      TrendsLoadingBody() => Column(
+      SectionLoading() => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [modeControl, const TrendsLoadingView()],
       ),
-      TrendsErrorBody() => Column(
+      SectionFailed() => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           modeControl,
           TrendsErrorView(onRetry: viewModel.retry),
         ],
       ),
-      final TrendsEmptyBody empty => _EmptyView(
+      SectionReady(value: final TrendsEmptyBody empty) => _EmptyView(
         body: empty,
         modeControl: modeControl,
         viewModel: viewModel,
       ),
-      final TrendsReadyBody ready => _ReadyView(
+      SectionReady(value: final TrendsReadyBody ready) => _ReadyView(
         body: ready,
         kind: kind,
         modeControl: modeControl,

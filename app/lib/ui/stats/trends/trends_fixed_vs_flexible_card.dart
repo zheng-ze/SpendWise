@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -31,19 +32,19 @@ class TrendsFixedVsFlexibleCard extends StatelessWidget {
     required this.onRetry,
   });
 
-  final TrendsTile<TrendsFixedVsFlexible> tile;
+  final SectionState<TrendsFixedVsFlexible> tile;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final body = switch (tile) {
-      TrendsTilePending() => const LoadingSkeleton(),
-      TrendsTileFailed() => LoadErrorView.box(
+      SectionLoading() => const LoadingSkeleton(),
+      SectionFailed() => LoadErrorView.box(
         title: _errorTitle,
         message: _errorBody,
         onRetry: onRetry,
       ),
-      TrendsTileReady(:final content) => _ReadyCard(content: content),
+      SectionReady(value: final content) => _ReadyCard(content: content),
     };
     return Padding(
       padding: const EdgeInsets.only(top: _sectionGap),

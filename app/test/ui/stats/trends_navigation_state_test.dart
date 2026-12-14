@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -292,7 +293,7 @@ void main() {
         runner: runner.call,
       );
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
       final steps = harness.recordSteps();
 
       harness.viewModel.requestCategoryDetail(0);
