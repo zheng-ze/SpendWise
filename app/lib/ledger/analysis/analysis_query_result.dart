@@ -24,8 +24,6 @@ class AnalysisQueryResult<T> extends Equatable {
 
   bool isCurrentAt(int revision) => sourceRevision == revision;
 
-  T? valueIfCurrentAt(int revision) => isCurrentAt(revision) ? value : null;
-
   bool isReadyAt(int revision) =>
       state == AnalysisQueryState.ready && isCurrentAt(revision);
 

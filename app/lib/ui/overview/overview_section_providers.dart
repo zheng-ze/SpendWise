@@ -32,13 +32,6 @@ const _owner = 'Overview sections';
 
 typedef _Read<R> = AnalysisQueryResult<R> Function(AnalysisReads reads);
 
-AnalysisReads _reads(AnalysisReads? queries) {
-  if (queries == null) {
-    throw StateError('Overview sections require ready analysis queries.');
-  }
-  return queries;
-}
-
 /// Watches only the given reads and the ledger revision, so a change to any
 /// other read neither reruns this section's mapping nor rebuilds its widget.
 ({AnalysisQueryResult<A> a, int revision, LedgerView ledger}) _watch<A>(
@@ -48,7 +41,7 @@ AnalysisReads _reads(AnalysisReads? queries) {
   final session = requireLedgerSession(ref, _owner);
   final (result, revision) = ref.watch(
     analysisQueriesProvider.select(
-      (queries) => (a(_reads(queries)), session.ledger.revision),
+      (queries) => (a(requireReads(queries, _owner)), session.ledger.revision),
     ),
   );
   return (a: result, revision: revision, ledger: session.ledger.state);
@@ -64,7 +57,7 @@ _watch2<A, B>(Ref ref, _Read<A> a, _Read<B> b) {
   final session = requireLedgerSession(ref, _owner);
   final (first, second, revision) = ref.watch(
     analysisQueriesProvider.select((queries) {
-      final reads = _reads(queries);
+      final reads = requireReads(queries, _owner);
       return (a(reads), b(reads), session.ledger.revision);
     }),
   );

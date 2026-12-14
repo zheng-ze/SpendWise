@@ -127,29 +127,6 @@ void main() {
     });
   });
 
-  group('combine3', () {
-    String build3(
-      AnalysisQueryResult<int> a,
-      AnalysisQueryResult<int> b,
-      AnalysisQueryResult<int> c,
-    ) => combine3(
-      a,
-      b,
-      c,
-      _revision,
-      (a, b, c) => 'v$a$b$c',
-    ).valueOrNull.toString();
-
-    test('maps all three values when every read is ready', () {
-      expect(build3(_ready(1), _ready(2), _ready(3)), 'v123');
-    });
-
-    test('is not ready when any read is not ready', () {
-      expect(build3(_ready(1), _ready(2), _loading()), 'null');
-      expect(build3(_ready(1), _failed(), _ready(3)), 'null');
-    });
-  });
-
   group('SectionState equality', () {
     test('equal values are equal and hash alike', () {
       expect(const SectionReady(1), const SectionReady(1));

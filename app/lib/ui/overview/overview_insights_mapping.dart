@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
@@ -25,8 +26,11 @@ const _usualNoteSuffix = ' over the same days of the last three weeks.';
 const _mondayDayCount = 1;
 
 // MARK: - Types
-sealed class OverviewInsights {
+sealed class OverviewInsights extends Equatable {
   const OverviewInsights();
+
+  @override
+  List<Object?> get props => const [];
 }
 
 class OverviewInsightsHistoryNeeded extends OverviewInsights {
@@ -37,9 +41,12 @@ class OverviewInsightsAvailable extends OverviewInsights {
   const OverviewInsightsAvailable({required this.rows});
 
   final List<OverviewInsightRow> rows;
+
+  @override
+  List<Object?> get props => [rows];
 }
 
-class OverviewInsightRow {
+class OverviewInsightRow extends Equatable {
   const OverviewInsightRow({
     required this.lead,
     required this.amount,
@@ -51,10 +58,16 @@ class OverviewInsightRow {
   final String amount;
   final String tail;
   final AmountKind amountKind;
+
+  @override
+  List<Object?> get props => [lead, amount, tail, amountKind];
 }
 
-sealed class OverviewWeekSoFar {
+sealed class OverviewWeekSoFar extends Equatable {
   const OverviewWeekSoFar();
+
+  @override
+  List<Object?> get props => const [];
 }
 
 class OverviewWeekHistoryNeeded extends OverviewWeekSoFar {
@@ -75,6 +88,9 @@ class OverviewWeekAvailable extends OverviewWeekSoFar {
   final String? comparison;
   final AmountKind? totalTone;
   final String usualNote;
+
+  @override
+  List<Object?> get props => [range, total, comparison, totalTone, usualNote];
 }
 
 // MARK: - Insights

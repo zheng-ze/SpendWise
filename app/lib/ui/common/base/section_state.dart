@@ -67,18 +67,6 @@ SectionState<R> combine2<A, B, R>(
   R Function(A a, B b) map,
 ) => _combine([a, b], revision, () => map(a.value as A, b.value as B));
 
-SectionState<R> combine3<A, B, C, R>(
-  AnalysisQueryResult<A> a,
-  AnalysisQueryResult<B> b,
-  AnalysisQueryResult<C> c,
-  int revision,
-  R Function(A a, B b, C c) map,
-) => _combine(
-  [a, b, c],
-  revision,
-  () => map(a.value as A, b.value as B, c.value as C),
-);
-
 SectionState<R> _combine<R>(
   List<AnalysisQueryResult<Object?>> reads,
   int revision,

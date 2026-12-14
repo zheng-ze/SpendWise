@@ -24,7 +24,8 @@ class OverviewSubscriptionsEmpty extends OverviewSubscriptions with Equatable {
 }
 
 @immutable
-class OverviewSubscriptionsAvailable extends OverviewSubscriptions {
+class OverviewSubscriptionsAvailable extends OverviewSubscriptions
+    with Equatable {
   OverviewSubscriptionsAvailable({
     required this.monthlyTotal,
     required this.planCountLabel,
@@ -34,6 +35,9 @@ class OverviewSubscriptionsAvailable extends OverviewSubscriptions {
   final String monthlyTotal;
   final String planCountLabel;
   final List<OverviewUpcomingRow> rows;
+
+  @override
+  List<Object?> get props => [monthlyTotal, planCountLabel, rows];
 }
 
 // MARK: - Mapping

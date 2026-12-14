@@ -15,13 +15,15 @@ LedgerSession requireLedgerSession(Ref ref, Object owner) {
   return current;
 }
 
-AnalysisReads requireAnalysisReads(Ref ref, Object owner) {
-  final queries = ref.watch(analysisQueriesProvider);
+AnalysisReads requireReads(AnalysisReads? queries, Object owner) {
   if (queries == null) {
     throw StateError('$owner requires ready analysis queries.');
   }
   return queries;
 }
+
+AnalysisReads requireAnalysisReads(Ref ref, Object owner) =>
+    requireReads(ref.watch(analysisQueriesProvider), owner);
 
 // MARK: - LedgerBackedNotifier
 mixin LedgerBackedNotifier<T> on AsyncNotifier<T> {

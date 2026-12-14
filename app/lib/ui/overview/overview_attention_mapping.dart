@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
@@ -8,7 +9,7 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 const _captionSeparator = ' / ';
 
 // MARK: - Types
-class OverviewAttention {
+class OverviewAttention extends Equatable {
   OverviewAttention({
     required this.countLabel,
     required List<OverviewEntryRow> rows,
@@ -16,6 +17,9 @@ class OverviewAttention {
 
   final String countLabel;
   final List<OverviewEntryRow> rows;
+
+  @override
+  List<Object?> get props => [countLabel, rows];
 }
 
 // MARK: - Mapping
