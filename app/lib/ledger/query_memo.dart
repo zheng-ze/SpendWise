@@ -1,17 +1,8 @@
-import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 
 // MARK: - Configuration
 
 const int _defaultMaxRetainedIdentities = 256;
-
-// MARK: - Scope identity
-
-String scopeIdentity(Set<String>? sourceIDs) {
-  if (sourceIDs == null) return 'all';
-  final ids = sourceIDs.map(normalizedID).toSet().toList()..sort();
-  return 'scope:${ids.join(',')}';
-}
 
 // MARK: - Memo
 

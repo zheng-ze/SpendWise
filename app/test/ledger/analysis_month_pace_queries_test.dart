@@ -15,7 +15,7 @@ Future<void> _loadFixture(Ledger ledger, ManualRunner runner) async {
 }
 
 void main() {
-  group('readMonthPace', () {
+  group('MonthPaceQuery', () {
     test('the seed at its pinned day has spend and no usual yet', () async {
       final queries = await setupSeededAnalysis(today: paceToday);
 

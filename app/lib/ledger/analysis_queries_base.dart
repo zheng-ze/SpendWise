@@ -4,7 +4,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -17,7 +16,7 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
     required DateTime today,
     InsightRules? rules,
   }) : _today = startOfDayUtc(today),
-       rules = rules ?? InsightRules.defaults {
+       _rules = rules ?? InsightRules.defaults {
     ledger.addListener(_onLedgerChanged);
     cache.addListener(_onCacheChanged);
     unawaited(_requestRefresh());
@@ -29,13 +28,9 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
   @protected
   final AnalysisCache cache;
 
-  @protected
-  final InsightRules rules;
+  final InsightRules _rules;
 
   DateTime _today;
-
-  @protected
-  DateTime get today => _today;
 
   bool _disposed = false;
 
@@ -88,7 +83,7 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
             ledger: ledger.state,
             items: cache.items,
             today: _today,
-            rules: rules,
+            rules: _rules,
           ),
         ),
         cacheReady: cache.itemsSourceRevision == revision,
@@ -98,35 +93,6 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
     };
   }
 
-  @protected
-  AnalysisQueryResult<T> readLedgerOnly<T>(
-    String identity,
-    String key,
-    T Function() evaluate,
-  ) {
-    return _memo.read<T>(
-      identity: identity,
-      key: key,
-      revision: ledger.revision,
-      evaluate: evaluate,
-    );
-  }
-
-  @protected
-  AnalysisQueryResult<T> readMixed<T>(String identity, T Function() evaluate) {
-    final revision = ledger.revision;
-    final key = '$identity|${_today.toIso8601String()}|$revision';
-    return _memo.read<T>(
-      identity: identity,
-      key: key,
-      revision: revision,
-      evaluate: evaluate,
-      cacheReady: cache.itemsSourceRevision == revision,
-      pendingState: () => _pendingState(revision),
-      cacheFailure: () => cache.lastFailure?.error,
-    );
-  }
-
   AnalysisQueryState _pendingState(int revision) {
     if (cache.isRefreshing(revision)) return AnalysisQueryState.loading;
     final failure = cache.lastFailure;
@@ -134,23 +100,6 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
       return AnalysisQueryState.failed;
     }
     return AnalysisQueryState.loading;
-  }
-
-  // MARK: - Helpers
-
-  @protected
-  PeriodCompletenessResult completeness(DateRange window) {
-    final first = firstRecordMonth(ledger.state);
-    return PeriodCompletenessResult(
-      window: window,
-      firstRecordMonth: first,
-      today: _today,
-      state: classifyPeriod(
-        window: window,
-        firstRecordMonth: first,
-        today: _today,
-      ),
-    );
   }
 
   // MARK: - Refresh

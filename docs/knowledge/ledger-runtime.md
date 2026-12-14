@@ -34,19 +34,27 @@ and its Overview notice, and first-launch seeding. These live in `app/lib/ledger
   accepted result and each newest failure.
 - `app/lib/ledger/ledger_session.dart` - pairs a ready Ledger with its non-null analysis cache.
 - `app/lib/ledger/analysis_queries_base.dart` - `AnalysisQueriesBase`, the ledger listener, refresh
-  owner and memo engine; its protected `ledger`, `cache`, `today`, `rules`, `readLedgerOnly`, `readMixed`
-  and `completeness` are the seam the two read mixins use.
-- `app/lib/ledger/analysis_queries.dart` - observable query results, refresh ownership, retry,
-  and per-query memoization, including the mixed `readScopedTrend` and `readTrendsPeriod` reads.
-- `app/lib/ledger/analysis/analysis_reads.dart` - `AnalysisReads`, the read contract (every `read*` plus
-  `retry`) that `AnalysisQueries` implements. It is the union of five area interfaces (`HistoryReads`,
-  `OutlookReads`, `TrendsReads`, `InsightReads`, `BudgetReads`), and `projectTrends` and the Trends tile
-  projection depend on `TrendsReads` alone. Each query is declared once here and implemented once in
-  the `AnalysisLedgerReads` (`analysis_ledger_reads.dart`) and `AnalysisMixedReads` (`analysis_mixed_reads.dart`) mixins on `AnalysisQueriesBase` (`analysis_queries_base.dart`), so a test overrides a `read*` method
-  directly.
+  owner and memo engine. Its one read entry point is `read<T>(AnalysisQuery<T>)`, which picks the memo key
+  and the evaluation input from the query's base class.
+- `app/lib/ledger/analysis_queries.dart` - `AnalysisQueries`, the observable query service that
+  implements `AnalysisReads`.
+- `app/lib/ledger/analysis/analysis_query.dart` - `AnalysisQuery<T>`, the sealed, value-equal query type,
+  and its three base classes. `LedgerQuery` evaluates from the ledger view and keys on the Ledger
+  revision. `DatedLedgerQuery` evaluates from the ledger view and today and keys on revision and today.
+  `ItemsQuery` evaluates from an `ItemsInput` (ledger view, cached analysis items, today, insight rules),
+  is gated on cache readiness and keys on revision and today. `evaluate` is pure, so a test calls it with
+  a ledger view and items, with no engine, cache or clock.
+- `app/lib/ledger/analysis/queries/` - one file and one class per read, such as `PeriodQuery` and
+  `RecentQuery`. A query normalizes its windows (`startOfDayUtc`), month and year anchors, IDs and source
+  scope (`normalizedScope`) in its constructor and lists the canonical values in `props`, so equality is
+  the cache identity. Adding a read is one new query class.
+- `app/lib/ledger/analysis/analysis_reads.dart` - `AnalysisReads`, the read contract: `read<T>` and
+  `retry`. `projectTrends` and the Trends tile projection depend on it, and a test fake overrides `read`
+  once.
 - `app/lib/ledger/query_memo.dart` - `QueryMemo`, the Flutter-free memo behind `AnalysisQueries`: one
   per-identity LRU of results, one failure map, and one evaluation path for ledger-only and cache-gated
-  reads (`app/test/ledger/query_memo_test.dart`). `scopeIdentity` builds the scope part of every key.
+  reads (`app/test/ledger/query_memo_test.dart`). Its identity and key are any value-equal objects; the
+  engine uses the query as identity and a record of the query, revision and, where relevant, today as key.
   `AnalysisQueryResult.isCurrentAt` and `valueIfCurrentAt` replace hand-written `sourceRevision`
   comparisons in view models.
 - `app/lib/ledger/analysis/` - app-owned query result types and pure helpers for summaries,
@@ -163,7 +171,7 @@ a failure at or below its revision (`analysis_cache.dart:_run`;
 live under `app/lib/ledger/analysis/`; `CardStatement` and `cardStatement` are domain-owned
 (`packages/domain/lib/src/analysis/card_statement.dart`). It requests refresh on
 construction and every Ledger notification, independently of ViewModels. Failed evaluations are a
-set of memo keys that each embed the Ledger revision they failed at; every Ledger notification
+set of memo keys that each embed the query and the Ledger revision they failed at; every Ledger notification
 clears the set (`_onLedgerChanged`), so it only ever holds keys of the current revision. `retry()` clears the failed
 evaluations, requests refresh at the current revision, and notifies listeners once when it cleared a
 memo failure or started new compute work. It does not notify when the cache is already current and
@@ -180,6 +188,9 @@ updates the existing query object without a cache computation
 (`app/lib/boot/providers.dart:analysisQueriesProvider`;
 `app/test/boot/analysis_queries_provider_test.dart`).
 
+Every read is a query class passed to `read`; the names below such as `readPeriod(window:, sourceIDs:)`
+stand for `read(PeriodQuery(window:, sourceIDs:))`, and `readX` for `XQuery`
+(`app/test/ledger/analysis_query_test.dart`). The reads
 `readToday()`, `readPeriod(window:, sourceIDs:)`, `readWeeks(window:, sourceIDs:)`,
 `readCategoryBreakdown(period:, mode:, kind:, level:)`,
 `readScopedTrend(period:, mode:, kind:, mainBucketID:, scope:)`, `readBudgets(month:)`, and
@@ -199,13 +210,16 @@ only that query. The service notifies on every Ledger notification and day chang
 do not wait for the cache update at once, and notifies again when the cache accepts the current
 Ledger revision or that revision's refresh fails. Interim publications and older completions emit
 no query notification
-(`app/lib/ledger/analysis_queries.dart:_readMixed`, `_onLedgerChanged`, `_onCacheChanged`,
+(`app/lib/ledger/analysis/queries/mixed_query.dart:MixedQuery`, `_onLedgerChanged`, `_onCacheChanged`,
 `_requestRefresh`;
 `app/test/ledger/analysis_queries_test.dart`, `app/test/ledger/analysis_queries_memo_test.dart`).
 
-Successful mixed results are memoized by query identity, normalized today, Ledger revision, and
-accepted cache source revision. Period identity uses normalized window endpoints and a normalized,
-deduplicated, sorted source-ID set; null scope and empty scope are distinct. `setToday` normalizes
+Successful mixed results are memoized by query value, normalized today and Ledger revision, and are
+evaluated only at the accepted cache source revision. A period query holds normalized window endpoints and
+a normalized, deduplicated source-ID set; null scope and empty scope are distinct. A query with no
+window equals no other query with an explicit window, so a default and an explicit window each hold their own
+memo entry. A category-detail query keeps the scope it was given, so a stale subcategory scope and the
+all-categories scope hold separate entries that evaluate to the same value. `setToday` normalizes
 the calendar day, ignores same-day changes, and notifies on every day change. For mixed reads, a day
 change during pending work retains the old value until coherent evaluation can resume.
 
@@ -243,7 +257,7 @@ treat-as-expense transfers can contribute to both spending and moved volume
 evaluate against the current Ledger without waiting for analysis items.
 Successful results carry `Ledger.revision`; memo keys include normalized query parameters and
 revision, plus today for day-dependent reads. Exceptions fail only the affected query and retain
-its previous successful value if it is still retained (`analysis_queries.dart:_readLedgerOnly`;
+its previous successful value if it is still retained (`app/lib/ledger/analysis/queries/ledger_only_query.dart:LedgerOnlyQuery`;
 `app/test/ledger/analysis_service_test.dart`: `ledgerOnlyReadsComputeWhileMixedReadsStayPending`,
 `equivalentReadsReuseAcrossNormalizedScopes`, `queryFailuresAreIsolatedAndRetryRecovers`).
 
@@ -281,7 +295,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   crosses a month boundary has the same range and amount when read through either month, so a
   month's week rows can add up to more than its period total. Spending and counts use expense
   analysis items; scoped reads classify touching active entries against all source IDs. Every
-  scope uses the same cache-revision gate (`app/lib/ledger/analysis/summaries/weeks.dart`, `analysis_queries.dart:readWeeks`;
+  scope uses the same cache-revision gate (`app/lib/ledger/analysis/summaries/weeks.dart`, `app/lib/ledger/analysis/queries/weeks_query.dart:WeeksQuery`;
   `analysis_service_test.dart`: `weeksTotalAcrossMonthBoundaryWithCounts`).
 - `readFirstRecordMonth()` returns the domain `firstRecordMonth`
   (`packages/domain/lib/src/analysis/first_record_month.dart`; defined in
@@ -325,14 +339,14 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   period with a positive total, or null. `CategoryPeriodAverages.completePeriodCount` counts complete
   month windows in month mode and D8-complete calendar years in year mode; a year beginning before
   `firstRecordMonth` is excluded in full. Each average row has a null mean when no periods are
-  complete. The query uses `_readMixed` for revision gating and retry
-  (`app/lib/ledger/analysis_queries.dart:readTrendsPeriod`,
-  `app/lib/ledger/analysis_mixed_reads.dart:_readTrendsPeriod`,
+  complete. The query is an `ItemsQuery`, so it gets revision gating and retry
+  (`app/lib/ledger/analysis/queries/trends_period_query.dart:TrendsPeriodQuery`,
+  `app/lib/ledger/analysis/queries/trends_period_query.dart:TrendsPeriodQuery`,
   `app/lib/ledger/analysis/summaries/trends_period.dart:trendsPeriod`, `yearTrendsPeriod`;
   `app/test/ledger/analysis_trends_period_test.dart`: `December Trends aggregate includes committed
   future entries`, `future Trends month identities normalize and stay revision-gated`).
 - `readCategoryBreakdown(period:, mode:, kind:, level:)` is a mixed read returning
-  `AnalysisQueryResult<PeriodBreakdown>` through `_readMixed`, using the pure `categoryBreakdown`
+  `AnalysisQueryResult<PeriodBreakdown>` as an `ItemsQuery`, using the pure `categoryBreakdown`
   helper to group `AnalysisItem`s of one kind within one window into ranked `BreakdownRow`s.
   It normalizes `period` with `startOfDayUtc`; month mode covers its calendar month and year mode
   covers `[1 January, next 1 January)`. Both use committed amounts without clipping to today,
@@ -341,7 +355,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `readPeriod` for that window and the matching month or year spread slot when available.
   Query identity includes mode, window start, kind and level; revision gating, retained values
   and retry follow the shared mixed-read pattern
-  (`app/lib/ledger/analysis_queries.dart:readCategoryBreakdown`;
+  (`app/lib/ledger/analysis/queries/category_breakdown_query.dart:CategoryBreakdownQuery`;
   `app/test/ledger/analysis_category_breakdown_query_test.dart`:
   `mayBreakdownMatchesPeriodAndMonthSlotAtBothLevels`,
   `yearBreakdownCoversCalendarYearAndCountsFutureDecember`, `periodInputsNormaliseToUtcMidnight`,
@@ -360,7 +374,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   and remains present; an empty breakdown has no rows (`app/lib/ledger/analysis/breakdowns/category_breakdown.dart`;
   `analysis_category_breakdown_test.dart`).
 - `readScopedTrend(period:, mode:, kind:, mainBucketID:, scope:)` is a mixed read returning
-  `AnalysisQueryResult<ScopedTrend>` through `_readMixed` around the pure `scopedTrend` helper.
+  `AnalysisQueryResult<ScopedTrend>` as an `ItemsQuery` around the pure `scopedTrend` helper.
   It normalizes `period` with `startOfDayUtc`; month mode anchors at the period's month start,
   and year mode anchors at December 1 of the period's year. Memo identity includes mode, anchor,
   kind, main (`bucket:<id>` or `uncategorized` for null), and scope (`all`, `direct`, or `sub:<id>`).
@@ -368,7 +382,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `SubCategoryScope` normalizes its ID on construction. Revision gating, retained values, and
   retry follow the shared mixed-read pattern. A future month or year, or a subcategory scope that
   is not a child of the main, returns a failed result only for its own identity
-  (`app/lib/ledger/analysis_queries.dart:readScopedTrend`, `_readMixed`;
+  (`app/lib/ledger/analysis/queries/scoped_trend_query.dart:ScopedTrendQuery`;
   `app/test/ledger/analysis_scoped_trend_query_test.dart`:
   `memoIdentitySharesEquivalentInputs`, `memoIdentitySeparatesByKindModePeriodMainAndScope`,
   `trendFollowsMixedMemoAndRevisionGate`, `failedRefreshRetainsTrendAndRetryRecovers`,
@@ -417,7 +431,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   thirds at scale 12 and `relativeChangePercent` is null for a zero baseline
   (`app/lib/ledger/analysis/insights/insight_rules.dart`, `matched_day_insights.dart`, `week_so_far.dart`;
   `analysis_insights_test.dart`, `analysis_insights_queries_test.dart`).
-- `readCategoryMovers()` is a parameterless mixed read (identity `category-movers`) that returns the
+- `readCategoryMovers()` is a parameterless mixed read that returns the
   same `MatchedDayInsights` shape as `readMatchedDayInsights()` with the same `InsightRules` gates,
   but its `changes` hold every qualifying category, rises and falls, sorted by absolute scaled
   change. `readMatchedDayInsights()` is the prefix of that list capped at
@@ -425,13 +439,13 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   (`app/lib/ledger/analysis/insights/matched_day_insights.dart`). Trends is a consumer: the Category
   movers tile reads it with no period, through `projectTrendsTiles`
   (`app/lib/ui/stats/trends/trends_tiles_projection.dart`).
-- `readSavingsRate({endMonth})` is a mixed read (identity `savings-rate|<iso>`) that returns a
+- `readSavingsRate({endMonth})` is a mixed read that returns a
   `SavingsRate`: 12 months ending at `endMonth` built from the income and expense `monthSpread`
   slots. Each month's rate is `100 * (income - spending) / income` at scale 12; a month with zero
   income has no rate and counts as a gap. `averageRatePercent` is the mean of the monthly rates over
   complete, non-gap months, and `averagedMonthCount` reports how many months it covers
   (`app/lib/ledger/analysis/summaries/savings_rate.dart`).
-- `readFixedVsFlexible({endMonth})` is a mixed read (identity `fixed-vs-flexible|<iso>`) that returns
+- `readFixedVsFlexible({endMonth})` is a mixed read that returns
   a `FixedVsFlexible` for the 12-month window ending at `endMonth`. `total` is the expense total,
   `plannedRecurring` is the part made by plans (the expense entries recognised by
   `planGeneratedEntryIDs`, classified the same way as the total), and `everyday` is the total minus
@@ -447,15 +461,15 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   tile failing leaves the other three unaffected.
 - `readSavingsRate`, `readFixedVsFlexible` and `readDayOfWeekPattern` normalise `endMonth` to the first of
   its month, accept future endpoints, and are gated by the cache revision like every other mixed read
-  (`app/lib/ledger/analysis_mixed_reads.dart`).
-- `readDayOfWeekPattern({endMonth})` is a mixed read (identity `day-of-week-pattern|<iso>`) that returns a
+  (`app/lib/ledger/analysis/queries/`).
+- `readDayOfWeekPattern({endMonth})` is a mixed read that returns a
   `DayOfWeekPattern` for the 12 months ending at `endMonth`. The window starts on the first day of the month
   eleven months before the end month and ends at the end of the end month. Future endpoints are accepted:
   the window extends past today, the pure helper counts days only through today, and a window that starts
-  after today has all-null averages. The read goes through `_readMixed`, so its memo key holds today, the
+  after today has all-null averages. The read is an `ItemsQuery`, so its memo key holds today, the
   Ledger revision and the cache stamp, and a failed evaluation is recovered by `retry()` like the other
-  mixed reads (`app/lib/ledger/analysis_queries.dart:readDayOfWeekPattern`,
-  `app/lib/ledger/analysis_mixed_reads.dart:_readDayOfWeekPattern`).
+  mixed reads (`app/lib/ledger/analysis/queries/day_of_week_pattern_query.dart:DayOfWeekPatternQuery`,
+  `app/lib/ledger/analysis/queries/day_of_week_pattern_query.dart:DayOfWeekPatternQuery`).
 - `readMonthPace()` is a parameterless mixed read at today that returns a `MonthPace`. Its
   `cumulativeSpend` holds one entry per day from the first of the month through today, with zero
   days included, and its last entry equals `spentSoFar`. `spentSoFar` covers `[first of the month,
@@ -469,14 +483,14 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   to cents, half away from zero, from exact decimal totals
   (`app/lib/ledger/analysis/summaries/month_pace.dart:monthPace`,
   `app/lib/ledger/analysis/insights/usual_baseline.dart`,
-  `app/lib/ledger/analysis_mixed_reads.dart:_readMonthPace`).
+  `app/lib/ledger/analysis/queries/month_pace_query.dart:MonthPaceQuery`).
 - `readBudgetForecasts()` is a parameterless mixed read at today that returns a `BudgetForecasts`: the
   month-end projection per budget, with the All spending cap (unscoped budget or derived cap), and the
-  over-pace count. Its identity is `budget-forecasts`. It reads `firstRecordMonth` inside the gated
+  over-pace count. It reads `firstRecordMonth` inside the gated
   evaluation, so the baseline and totals share one revision. Below the three-month minimum it returns
   no forecasts, with `completeMonthCount` reporting how many months were complete. The formula is in
   [budgets.md](budgets.md) (`app/lib/ledger/analysis/budgets/budget_forecast.dart:budgetForecasts`,
-  `app/lib/ledger/analysis_mixed_reads.dart:_readBudgetForecasts`).
+  `app/lib/ledger/analysis/queries/budget_forecasts_query.dart:BudgetForecastsQuery`).
 - `biggestEntries(ledger:, window:)` returns the three largest expense entries of the window as
   `BiggestEntry` values holding the `EntryRecord` and a positive amount. Amounts are committed, so an
   in-window entry dated after today counts, and a treat-as-expense transfer counts as an expense.
@@ -510,11 +524,9 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   `app/test/ledger/analysis_day_of_week_pattern_test.dart`).
 - `readBiggestEntries({window})` and `readByAccount({window})` are ledger-only reads that wrap
   `biggestEntries` and `byAccount` over the Ledger state with no today. Both normalize the window
-  endpoints with `startOfDayUtc`. Their identities are `biggest-entries|<start>|<end>` and
-  `by-account|<start>|<end>` (ISO-8601 endpoints), and each memo key is the identity plus
-  `Ledger.revision`. They return `AnalysisQueryResult<List<BiggestEntry>>` and
+  endpoints with `startOfDayUtc`. Their memo key is the query plus `Ledger.revision`. They return `AnalysisQueryResult<List<BiggestEntry>>` and
   `AnalysisQueryResult<ByAccount>`
-  (`app/lib/ledger/analysis_ledger_reads.dart:_readBiggestEntries`, `_readByAccount`;
+  (`app/lib/ledger/analysis/queries/biggest_entries_query.dart:BiggestEntriesQuery`, `ByAccountQuery`;
   `app/test/ledger/analysis_history_tiles_query_test.dart`).
 - `readCardStatement(accountID:)` wraps the domain query at today. An ineligible account returns
   a ready result with null value and the current Ledger revision (`analysis_queries.dart`;
@@ -523,9 +535,9 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   with a statement day and a Payable above zero, in `payableCards` order (next cut, then account name,
   then account ID). Each `PayableCard` holds the account name, the domain `CardStatement` that
   `readCardStatement` returns for that account, and `daysToCut`, the whole days from today to `nextCut`.
-  The list has no cap. Its identity is `payable-cards`, its memo key holds today and `Ledger.revision`,
+  The list has no cap. Its memo key holds today and `Ledger.revision`,
   and it is ready immediately and carries the current Ledger revision
-  (`app/lib/ledger/analysis_ledger_reads.dart:_readPayableCards`;
+  (`app/lib/ledger/analysis/queries/payable_cards_query.dart:PayableCardsQuery`;
   `app/test/ledger/analysis_payable_cards_test.dart`).
 
 ## Boot order

@@ -25,7 +25,7 @@ BudgetForecast _forecastFor(BudgetForecasts forecasts, String categoryKey) {
 }
 
 void main() {
-  group('readBudgetForecasts', () {
+  group('BudgetForecastsQuery', () {
     test('the seed at its pinned day has no forecasts yet', () async {
       final queries = await setupSeededAnalysis(today: paceToday);
 

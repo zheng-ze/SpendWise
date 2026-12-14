@@ -47,7 +47,7 @@ void main() {
   }
 
   test(
-    'readBudgets stays pending until the cache accepts the revision',
+    'BudgetsQuery stays pending until the cache accepts the revision',
     () async {
       addDiningBudget();
 
@@ -78,7 +78,7 @@ void main() {
   });
 
   test(
-    'readBudgetDetail normalises the id and dates before memo identity',
+    'BudgetDetailQuery normalises the id and dates before memo identity',
     () async {
       final id = addDiningBudget();
       await settle(fixture.runner, fixture.ledger);
