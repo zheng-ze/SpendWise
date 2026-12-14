@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart';
@@ -39,32 +43,20 @@ class RecycleBinScreen extends ConsumerStatefulWidget {
 
 // MARK: - State
 
-class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
-  ProviderSubscription<AsyncValue<RecycleBinViewState>>? _subscription;
-
+class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen>
+    with StepListeningState<RecycleBinScreen, RecycleBinStep> {
   @override
-  void initState() {
-    super.initState();
-    _subscription = ref.listenManual(
-      recycleBinViewModelProvider,
-      (previous, next) => _handleStep(next.value?.step),
-    );
-  }
-
-  @override
-  void dispose() {
-    _subscription?.close();
-    super.dispose();
-  }
+  StepSource<RecycleBinStep> get stepNotifier =>
+      recycleBinViewModelProvider.notifier;
 
   RecycleBinViewModel get _viewModel =>
       ref.read(recycleBinViewModelProvider.notifier);
 
-  void _handleStep(RecycleBinStep? step) {
-    if (step == null) return;
+  @override
+  void handleStep(RecycleBinStep step) {
     switch (step) {
       case PurgeConfirmationRequested(:final row):
-        _confirmPurge(row);
+        unawaited(_confirmPurge(row));
     }
   }
 

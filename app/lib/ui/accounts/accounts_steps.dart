@@ -10,12 +10,6 @@ class SourceEditRequested extends AccountsStep {
   final String holderId;
 }
 
-class PickParentRequested extends AccountsStep {}
-
-class AccountFormSaved extends AccountsStep {}
-
-class SourceEditFormSaved extends AccountsStep {}
-
 // MARK: - Navigation Steps
 class AccountOpened extends AccountsStep {
   AccountOpened(this.title, this.scopeIDs);

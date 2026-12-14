@@ -2,24 +2,21 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
+// MARK: - Steps
+sealed class BudgetLimitEditorStep {}
+
+class BudgetLimitEditorSaved extends BudgetLimitEditorStep {}
+
 // MARK: - BudgetLimitEditorState
-class BudgetLimitEditorState
-    implements HasStep<BudgetLimitEditorState, BudgetsStep> {
-  const BudgetLimitEditorState({
-    required this.amountText,
-    this.error,
-    this.step,
-  });
+class BudgetLimitEditorState {
+  const BudgetLimitEditorState({required this.amountText, this.error});
 
   final String amountText;
   final LedgerError? error;
-  @override
-  final BudgetsStep? step;
 
   Decimal? get parsedAmount => parseAmountInput(amountText);
 
@@ -31,18 +28,12 @@ class BudgetLimitEditorState
   BudgetLimitEditorState copyWith({
     String? amountText,
     LedgerError? Function()? error,
-    BudgetsStep? Function()? step,
   }) {
     return BudgetLimitEditorState(
       amountText: amountText ?? this.amountText,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  BudgetLimitEditorState withStep(BudgetsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - BudgetLimitDraftKey
@@ -57,14 +48,13 @@ class BudgetLimitDraftKey {
 abstract class BudgetLimitEditorViewModel {
   void setAmount(String raw);
   void save();
-  void clearStep();
 }
 
 // MARK: - BudgetLimitEditorNotifier
 class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
     with
         LedgerBackedNotifier<BudgetLimitEditorState>,
-        StepEmitting<BudgetLimitEditorState, BudgetsStep>
+        StepEmitter<BudgetLimitEditorStep>
     implements BudgetLimitEditorViewModel {
   BudgetLimitEditorNotifier(this.draftKey);
 
@@ -91,9 +81,8 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
       ref
           .read(budgetCommandsProvider)
           .updateBudgetLimit(draftKey.budgetID, amount);
-      updateState(
-        (s) => s.copyWith(error: () => null, step: BudgetLimitSaved.new),
-      );
+      updateState((s) => s.copyWith(error: () => null));
+      emitStep(BudgetLimitEditorSaved());
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));
     }

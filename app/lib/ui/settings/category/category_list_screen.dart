@@ -4,6 +4,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
@@ -29,22 +31,16 @@ class CategoryListScreen extends ConsumerStatefulWidget {
 }
 
 // MARK: - CategoryListScreenState
-class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
-  ProviderSubscription<AsyncValue<CategoryListViewState>>? _stepSubscription;
+class _CategoryListScreenState extends ConsumerState<CategoryListScreen>
+    with StepListeningState<CategoryListScreen, CategoryListStep> {
   SheetSession? _formSheet;
 
   @override
-  void initState() {
-    super.initState();
-    _stepSubscription = ref.listenManual(
-      categoryListViewModelProvider,
-      (previous, next) => _handleStep(next.value?.step),
-    );
-  }
+  StepSource<CategoryListStep> get stepNotifier =>
+      categoryListViewModelProvider.notifier;
 
   @override
   void dispose() {
-    _stepSubscription?.close();
     _formSheet?.retire();
     _formSheet = null;
     super.dispose();
@@ -53,8 +49,8 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
   CategoryListViewModel get _viewModel =>
       ref.read(categoryListViewModelProvider.notifier);
 
-  void _handleStep(CategoryListStep? step) {
-    if (step == null) return;
+  @override
+  void handleStep(CategoryListStep step) {
     switch (step) {
       case CategoryFormRequested(:final category, :final presetParentID):
         _openForm(category: category, presetParentID: presetParentID);
@@ -62,7 +58,6 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
   }
 
   void _openForm({TransactionCategory? category, String? presetParentID}) {
-    _viewModel.clearStep();
     if (_formSheet != null) return;
     final sheet = SheetSession();
     _formSheet = sheet;

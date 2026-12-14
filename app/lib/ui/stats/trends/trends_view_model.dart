@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
@@ -26,16 +26,10 @@ enum TrendsCategoryDetailSource { selectedPeriod, wholePeriod }
 
 // MARK: - ViewState
 @immutable
-class TrendsViewState implements HasStep<TrendsViewState, TrendsStep> {
-  const TrendsViewState({required this.body, this.step});
+class TrendsViewState {
+  const TrendsViewState({required this.body});
 
   final TrendsBody body;
-  @override
-  final TrendsStep? step;
-
-  @override
-  TrendsViewState withStep(TrendsStep? Function() step) =>
-      TrendsViewState(body: body, step: step());
 }
 
 // MARK: - ViewModel
@@ -52,17 +46,12 @@ abstract class TrendsViewModel {
     TrendsCategoryDetailSource source =
         TrendsCategoryDetailSource.selectedPeriod,
   });
-  void clearStep();
 }
 
 // MARK: - Notifier
 class TrendsNotifier extends AsyncNotifier<TrendsViewState>
-    with
-        LedgerBackedNotifier<TrendsViewState>,
-        StepEmitting<TrendsViewState, TrendsStep>
+    with LedgerBackedNotifier<TrendsViewState>, StepEmitter<TrendsStep>
     implements TrendsViewModel {
-  TrendsStep? _step;
-
   @override
   TrendsViewState build() {
     final readyLedger = ledger;
@@ -96,7 +85,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
       categories: categories,
       preferences: preferences,
     );
-    return TrendsViewState(body: body, step: _step);
+    return TrendsViewState(body: body);
   }
 
   @override
@@ -140,15 +129,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
     if (rowIndex < 0 || rowIndex >= rows.length) return;
     final target = rows[rowIndex].navigationTarget;
     if (target == null) return;
-    final step = TrendsCategoryDetailRequested(target);
-    _step = step;
-    emitStep(step);
-  }
-
-  @override
-  void clearStep() {
-    _step = null;
-    super.clearStep();
+    emitStep(TrendsCategoryDetailRequested(target));
   }
 
   TrendsIntentNotifier get _intent => ref.read(trendsIntentProvider.notifier);

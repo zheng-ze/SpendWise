@@ -59,7 +59,7 @@ void main() {
   });
 
   test(
-    'scope actions leave intent and pending navigation steps unchanged',
+    'scope actions leave intent unchanged and emit no navigation step',
     () async {
       final harness = await readyHarness(
         ledger: seededTrendsLedger(_today),
@@ -69,15 +69,16 @@ void main() {
         trendsBreakdownScopeProvider,
         (_, _) {},
       );
+      final steps = harness.recordSteps();
       harness.viewModel.requestCategoryDetail(0);
       final intent = harness.intent;
-      final step = harness.step;
+      final emitted = steps.steps.length;
 
       harness.viewModel.setBreakdownScope(TrendsBreakdownScope.selectedPeriod);
 
       expect(harness.intent, same(intent));
       expect(harness.intent.followsCurrent, isTrue);
-      expect(harness.step, same(step));
+      expect(steps.steps, hasLength(emitted));
       scopeSubscription.close();
     },
   );

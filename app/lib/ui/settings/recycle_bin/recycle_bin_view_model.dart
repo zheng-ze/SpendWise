@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -128,42 +128,18 @@ class PurgeConfirmationRequested extends RecycleBinStep {
 }
 
 // MARK: - RecycleBinViewState
-class RecycleBinViewState
-    implements HasStep<RecycleBinViewState, RecycleBinStep> {
+class RecycleBinViewState {
   const RecycleBinViewState({
     required this.entries,
     required this.accounts,
     required this.pockets,
     required this.categories,
-    this.step,
   });
 
   final List<BinEntryRow> entries;
   final List<BinRow> accounts;
   final List<BinRow> pockets;
   final List<BinRow> categories;
-  @override
-  final RecycleBinStep? step;
-
-  RecycleBinViewState copyWith({
-    List<BinEntryRow>? entries,
-    List<BinRow>? accounts,
-    List<BinRow>? pockets,
-    List<BinRow>? categories,
-    RecycleBinStep? Function()? step,
-  }) {
-    return RecycleBinViewState(
-      entries: entries ?? this.entries,
-      accounts: accounts ?? this.accounts,
-      pockets: pockets ?? this.pockets,
-      categories: categories ?? this.categories,
-      step: step == null ? this.step : step(),
-    );
-  }
-
-  @override
-  RecycleBinViewState withStep(RecycleBinStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - RecycleBinViewModel
@@ -171,14 +147,11 @@ abstract class RecycleBinViewModel {
   void restore(BinRowKind kind, String id);
   void requestPurge(BinRow row);
   void applyPurgeConfirmed(bool confirmed, BinRowKind kind, String id);
-  void clearStep();
 }
 
 // MARK: - RecycleBinNotifier
 class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
-    with
-        LedgerBackedNotifier<RecycleBinViewState>,
-        StepEmitting<RecycleBinViewState, RecycleBinStep>
+    with LedgerBackedNotifier<RecycleBinViewState>, StepEmitter<RecycleBinStep>
     implements RecycleBinViewModel {
   @override
   RecycleBinViewState build() {
@@ -197,7 +170,6 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
       accounts: _accountRows(ledgerState),
       pockets: _pocketRows(ledgerState),
       categories: _categoryRows(ledgerState),
-      step: state.value?.step,
     );
   }
 
@@ -232,7 +204,6 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
           ref.read(categoryCommandsProvider).purgeCategory(id);
       }
     }
-    clearStep();
   }
 }
 

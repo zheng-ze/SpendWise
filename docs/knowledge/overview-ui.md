@@ -80,15 +80,15 @@ changes, the save state changes, the day changes or the plan dismissals change.
   and `netKind`). The read-backed sections `today`, `thisMonth`, `budgetWatch`, `insights`, `weekSoFar`, `paceVsUsual`, `topCategories` and `spendingOverTime` are each a `SectionState<T>` (`app/lib/ui/common/base/section_state.dart`): `SectionLoading` renders the skeleton, `SectionReady(value)` the content and `SectionFailed` the failed copy with Retry. `sectionStateOf` builds one from an `AnalysisQueryResult`: a failed read gives `SectionFailed`, a value current for the Ledger revision gives `SectionReady`, anything else gives `SectionLoading`. `budgetWatch` holds an `OverviewBudgetWatch` (the rows and the optional headline above them) and fails when either the budgets or their forecasts read fails. `insightsSettledEmpty` stays a separate flag. `cardStatements` (`List<OverviewCardStatementRow>?`) holds the Card statement rows,
   and null renders the skeleton. `accountBalances` (`List<OverviewBalanceRow>`, never null) holds the
   Account balances rows. `savingsPocket` (`OverviewSavingsPocket?`, null means the Choose state) holds the
-  Savings pocket card. The view state carries an
-  `OverviewStep` (`HasStep`/`StepEmitting`); `requestHistory` emits `OverviewHistoryRequested`,
+  Savings pocket card. The view model owns a
+  `StepChannel<OverviewStep>` (`StepEmitter`) and the view state carries no step; `requestHistory` emits `OverviewHistoryRequested`,
   `requestBudgets` emits `OverviewBudgetsRequested`, `requestTrends` emits `OverviewTrendsRequested`,
   `requestAccountPicker` emits `OverviewAccountPickerRequested`, `setChosenAccounts` saves the chosen set,
   `requestPocketPicker` emits `OverviewPocketPickerRequested`, `setSavingsPocket` saves the chosen pocket ID,
   `requestEditOverview` emits
   `OverviewEditOverviewRequested`, `openEntry` emits `OverviewEntryRequested`, `openBudget` emits
-  `OverviewBudgetRequested` and `clearStep` clears it. `OverviewEntryRow.entryId`
-  identifies the entry a Recent row opens. Rebuilds preserve a pending step. `runNoticeAction` routes a
+  `OverviewBudgetRequested`. `OverviewEntryRow.entryId`
+  identifies the entry a Recent row opens. A rebuild neither emits nor re-delivers a step. `runNoticeAction` routes a
   notice button: `reviewPlans` emits `OverviewPlansRequested`, and `dismissPlans` records the dismissal
   of the plans blocked at that moment. `requestPlans` emits `OverviewPlansRequested` (shared with the
   notice), `requestAddPlan` emits `OverviewAddPlanRequested`. Safe to spend has no picker request and no
@@ -282,7 +282,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
 ## Edit Overview
 
 The header's 'Edit Overview' action calls `OverviewViewModel.requestEditOverview`, which emits
-`OverviewEditOverviewRequested`. `OverviewFlow` consumes the step once, clears it and calls
+`OverviewEditOverviewRequested`. `OverviewFlow` receives the step once and calls
 `openEditOverview` (`overview_edit_sheet.dart`). That function calls `showAppSheet` with
 `shellSheetPresentation`, so the sheet is a bottom sheet on phone and docked on open and desktop. It
 is the only entry point. The view state and the notifier do not read the widget list. While the sheet
@@ -409,17 +409,16 @@ Ledger revision. A failed read sets a `SectionFailed` `spendingOverTime`, and th
 monthly totals' and a filled Retry that calls `OverviewNotifier.retryReads`. The 'Open Trends' link calls
 `OverviewViewModel.requestTrends`, the same path as the Top categories link.
 The 'Open Trends' link calls `OverviewViewModel.requestTrends`, which emits `OverviewTrendsRequested`.
-`OverviewFlow` consumes it once, clears it and calls `onTrendsSelected`, and `BootChrome` wires that to
+`OverviewFlow` receives it once and calls `onTrendsSelected`, and `BootChrome` wires that to
 `shellNavigationProvider.notifier.openHistoryTrends()` (`app/lib/ui/shell/shell_navigation.dart`).
 Overview does not know about History or Trends.
-Tapping 'View History' calls `OverviewViewModel.requestHistory`; `OverviewFlow` consumes the
-resulting `OverviewHistoryRequested` exactly once and clears it, including requests made before its
-Navigator mounts. On every layout `BootChrome` supplies a callback that selects the
+Tapping 'View History' calls `OverviewViewModel.requestHistory`; `OverviewFlow` receives the
+resulting `OverviewHistoryRequested` exactly once. On every layout `BootChrome` supplies a callback that selects the
 `ShellDestination.history` slot (`app/lib/ui/shell/boot_chrome.dart`); the flow pushes no route and
 History mounts fresh at the current month with an empty stack, and nothing is carried over from Overview before it mounts.
 History has no back-to-Overview control.
 The 'Set a monthly cap' link in the Today tray calls `OverviewViewModel.requestBudgets`, which emits
-`OverviewBudgetsRequested`. `OverviewFlow` consumes it once, clears it and calls `onBudgetsSelected`.
+`OverviewBudgetsRequested`. `OverviewFlow` receives it once and calls `onBudgetsSelected`.
 `BootChrome` wires that callback to `moneySegmentProvider.notifier.openAt(MoneySegment.budgets)`.
 `openAt` sets the segment to Budgets and selects the Money destination. The segment is kept while Money
 is unmounted, so Money mounts at Budgets with no budget preselected, whichever segment it showed last. Overview does not know about
@@ -445,7 +444,7 @@ Overview tab and does not change the shell selection.
 The save notice and the plan notice read the save state (`saveStateProvider`, written by the app boot,
 see `ledger-runtime.md`), the ready Ledger and `todayProvider`. They do not read any other view model.
 The plan notice's Review button calls `OverviewViewModel.runNoticeAction(reviewPlans)`, which emits
-`OverviewPlansRequested`. `OverviewFlow` consumes that step once, clears it and calls `onPlansSelected`.
+`OverviewPlansRequested`. `OverviewFlow` receives that step once and calls `onPlansSelected`.
 `BootChrome` wires the callback to `moneySegmentProvider.notifier.openAt(MoneySegment.plans)`
 (`app/lib/ui/shell/boot_chrome.dart`), which selects the Money destination on the Plans segment. Overview
 does not know about Money or Plans. The Dismiss button calls `runNoticeAction(dismissPlans)`, which emits
@@ -587,7 +586,7 @@ an existing session (`new_entry_presenter.dart`).
   'Balances of the accounts you choose'.
 - Choose accounts picker: `requestAccountPicker` builds the choices with `overviewAccountChoices` and
   emits `OverviewAccountPickerRequested` with the choices and the stored chosen set. `OverviewFlow`
-  consumes the step once, clears it and calls `openAccountPicker`, a `showAppSheet` presentation like
+  receives the step once and calls `openAccountPicker`, a `showAppSheet` presentation like
   Edit Overview, with the title 'Choose accounts' and a header Done button. The body is a checkbox
   list of every active account of the types the Accounts screen lists (`accountsInMoneyListOrder`), in the same order, with its name and signed total, and each active
   account's active pockets as indented rows with their balances. Loan and overdraft accounts are not listed anywhere today, the same pre-existing gap as the
@@ -631,7 +630,7 @@ an existing session (`new_entry_presenter.dart`).
   a target to see your progress.' and a 'Change pocket' link. There is no target button, editor or
   storage. Both links call `OverviewViewModel.requestPocketPicker`.
 - Pocket picker: `requestPocketPicker` builds the groups with `overviewPocketGroups` and emits
-  `OverviewPocketPickerRequested` with them. `OverviewFlow` consumes the step once, clears it and calls
+  `OverviewPocketPickerRequested` with them. `OverviewFlow` receives the step once and calls
   `openPocketPicker`, a `showAppSheet` presentation like the account picker, with the title 'Choose a
   pocket'. The header has no leading or trailing action: no Cancel, Done or clear. The body groups the
   active pockets under their active parent account, one section per account with at least one active
@@ -864,9 +863,9 @@ an existing session (`new_entry_presenter.dart`).
   and purging with the stored ID unchanged, the picker step and `setSavingsPocket`) and
   `app/test/ui/overview/overview_slots_test.dart` (the card, its place after `spendingOverTime` in the
   defaults and a saved list that does not gain it). The card and picker have no widget test.
-- `requestEditOverview` emits `OverviewEditOverviewRequested`, and `clearStep` clears it
+- `requestEditOverview` emits `OverviewEditOverviewRequested`
   (`app/test/ui/overview/overview_view_model_test.dart`: 'requestEditOverview emits an edit-overview
-  request that clearStep clears').
+  request').
 - On phone, dragging a grip reorders the list without dismissing the sheet, and Done saves the new
   order to `overviewWidgets`. Dragging a card into Hidden and then tapping outside discards the draft
   and leaves `overviewWidgets` unchanged
@@ -886,7 +885,7 @@ an existing session (`new_entry_presenter.dart`).
   read alone (pending, from an older revision, failed) through `forecastReadOverride`
   (`app/test/support/forecast_read_queries.dart`). The headline wording (singular, plural, none and no baseline) is covered by
   `app/test/ui/overview/overview_budget_watch_headline_test.dart`. The track, chip and headline
-  layout have no widget test. `openBudget` emits `OverviewBudgetRequested` for an existing budget and `clearStep` clears it
+  layout have no widget test. `openBudget` emits `OverviewBudgetRequested` for an existing budget
   (`app/test/ui/overview/overview_view_model_test.dart`, group 'Budget step').
 - A Budget watch row opens that budget in Money on a phone, 'View budgets' opens the Budgets list
   without a selection, and a row tap selects the budget in the open layout pane
@@ -918,7 +917,7 @@ an existing session (`new_entry_presenter.dart`).
   changes (`app/test/ui/overview/overview_content_test.dart`, group 'Top categories'). A failed
   breakdown read sets a `SectionFailed` `topCategories`, and Retry recomputes it
   (`app/test/ui/overview/overview_view_model_test.dart`: 'a failed breakdown read is flagged and Retry
-  recomputes'). `requestTrends` emits `OverviewTrendsRequested`, and `clearStep` clears it (same file).
+  recomputes'). `requestTrends` emits `OverviewTrendsRequested` (same file).
   The zero-net-month empty copy follows from the read's positive-amount filter and has no Overview
   test, and neither do the failure copy and the Retry button.
 - The Spending over time mapping keeps the twelve slots in order, labels each month with its initial and
@@ -954,8 +953,7 @@ an existing session (`new_entry_presenter.dart`).
   Dismiss labels and actions, the dismissal that survives disposing the notices provider, the re-show on
   a new missed date and a plan that blocks after a dismissal showing only itself are covered by the two
   notice test files.
-  `reviewPlans` emits `OverviewPlansRequested`, and `clearStep` clears it
-  (`app/test/ui/overview/overview_view_model_test.dart`, 'reviewPlans emits a plans request that clearStep
-  clears'). `openAt(MoneySegment.plans)` selects Money on Plans (`app/test/ui/accounts/money_segment_test.dart`).
+  `reviewPlans` emits `OverviewPlansRequested`
+  (`app/test/ui/overview/overview_view_model_test.dart`, 'reviewPlans emits a plans request'). `openAt(MoneySegment.plans)` selects Money on Plans (`app/test/ui/accounts/money_segment_test.dart`).
 - No test covers the slot widget, the card rendering, a tap on Review or Dismiss, or the `BootChrome`
   route from Review to Money on Plans as one path. Each piece above is covered alone.

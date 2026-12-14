@@ -178,7 +178,7 @@ only when it shows. (`net_worth_trend_view_model.dart`, `net_worth_trend_mapping
 synchronous, so the screen has no loading state, and a failed build ends in `AsyncError` and shows an
 error state. It derives sections and net-worth as pure functions of `LedgerState`, listens to the
 ledger itself (the listener is removed in `onDispose`) and recomputes on each change, carrying the
-expanded account and any pending step across recomputations through its previous `state.value`. Card
+expanded account across recomputations through its previous `state.value`. Card
 figures come from the domain `cardStatement` with an injected `now`, so they are testable without the
 system clock. Delete = archive to the recycle bin; the dialog shows the referencing-entry count.
 

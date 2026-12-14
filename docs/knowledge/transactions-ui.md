@@ -81,7 +81,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   stores it in `beginOpening` and, after the prefill applies, calls `requestPickRecurrence` once, so the
   Repeat picker opens with no frequency preset. `open` returns early while a session exists, so a
   request made while Add entry is open is dropped. Its private Add session owns the duplicate guard, the exact
-  `AppSheetRoute`, the only null-form Step subscription, a mount-gated pending Step pickup and one
+  `AppSheetRoute`, the only null-form Step listener, one held Step dispatched on the first mounted frame and one
   completion that settles at `route.completed`. `EntryForm.onDismiss` is supplied only by Add and
   closes exactly that route even under a picker; Edit dismisses through `EditEntryHost.onDismiss`.
   Save, Back, drag or barrier dismissal, route removal, `AppShell` disposal and container
@@ -99,7 +99,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   `showsOwnBackButton` is set. `transactionsViewModelProvider`
   is an autoDispose family keyed by the optional `TransactionsScope`, so History and each scoped list
   keep separate state that lasts while their Flow is mounted. `TransactionsFlow`
-  handles and clears its screen `Step`s directly. `HistoryTrendsRequested` pushes one tracked
+  handles its screen `Step`s directly. `HistoryTrendsRequested` pushes one tracked
   `MaterialPageRoute` holding `TrendsFlow(onEnded: ...)` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at
   `route.completed`. The push seeds nothing from History's selected date. The route and
   History's state survive resizes while History is selected, and are discarded when another
@@ -414,7 +414,7 @@ and focus node beside Name's; Note focus alone does not change the phone sheet h
 - `TransactionsViewModel` `view`, `selectedDay` and `query` live in `TransactionsViewState`.
   `showView`, `selectDay` and `setQuery` use `copyWith` and do not rerun `_buildState`; a ledger
   change or `setDate` rebuilds and carries them forward via `previous`. A month change
-  (`setDate`, so also `previousMonth` and `nextMonth`) resets `selectedDay` and the pending Step.
+  (`setDate`, so also `previousMonth` and `nextMonth`) resets `selectedDay`.
 - Plans are projected only from today forward (`calendarDays` uses `upcomingPlanOccurrences`), so
   past months show no plan outlines and no Next plan line.
 - The Money calendar card appears only for unscoped History on open and desktop with List content,

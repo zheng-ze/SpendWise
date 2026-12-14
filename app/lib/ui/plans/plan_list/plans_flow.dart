@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
@@ -20,7 +21,7 @@ import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 const _deleteBodyText = 'Entries it already added stay in History.';
 
 // MARK: - PlansFlow
-class PlansFlow extends FlowBase<PlanDetailStep> {
+class PlansFlow extends FlowBase<PlanListStep> {
   const PlansFlow({super.key, required this.header});
 
   final Widget header;
@@ -30,7 +31,7 @@ class PlansFlow extends FlowBase<PlanDetailStep> {
 }
 
 // MARK: - PlansFlowState
-class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
+class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
     selection: selectedPlanProvider,
@@ -38,14 +39,11 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,
-    onShownChanged: (_) => _editSheet?.retire(),
+    openSteps: _openSteps,
+    onShownChanged: _onShownChanged,
   );
 
   SheetSession? _editSheet;
-
-  void Function(PlanDetailStep? step)? _forwardStep;
-
-  ProviderSubscription<AsyncValue<PlanListViewState>>? _listSteps;
 
   // MARK: - Lifecycle
 
@@ -53,16 +51,10 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
   void initState() {
     super.initState();
     _detail.start();
-    _listSteps = ref.listenManual(planListViewModelProvider, (_, next) {
-      final step = next.value?.step;
-      if (step != null) _handleListStep(step);
-    });
   }
 
   @override
   void dispose() {
-    _listSteps?.close();
-    _listSteps = null;
     _detail.dispose();
     _editSheet?.retire();
     _editSheet = null;
@@ -76,16 +68,21 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
 
   // MARK: - Plan Subscriptions
 
+  void _onShownChanged(String? shownID) => _editSheet?.retire();
+
   List<ProviderSubscription<Object?>> _openOwners(String planID) {
-    final detail = ref.listenManual(planDetailViewModelProvider(planID), (
-      _,
-      next,
-    ) {
+    final provider = planDetailViewModelProvider(planID);
+    final detail = ref.listenManual(provider, (_, next) {
       _clearSelectionWhenMissing(planID, next.value?.phase);
-      _forwardStep?.call(next.value?.step);
     });
     return [detail];
   }
+
+  StepSubscription _openSteps(String planID) => listenToSteps(
+    ref,
+    planDetailViewModelProvider(planID).notifier,
+    (PlanDetailStep step) => _handleDetailStep(planID, step),
+  );
 
   void _clearSelectionWhenMissing(String planID, PlanDetailPhase? phase) {
     if (phase != PlanDetailPhase.deleted) return;
@@ -96,16 +93,12 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
   // MARK: - Steps
 
   @override
-  void Function() subscribeToStep(void Function(PlanDetailStep? step) handle) {
-    _forwardStep = handle;
-    return () => _forwardStep = null;
-  }
+  StepSource<PlanListStep> get stepNotifier =>
+      planListViewModelProvider.notifier;
 
-  @override
-  void handleStep(BuildContext context, PlanDetailStep step) {
-    final planID = _detail.shownID;
-    if (planID == null) return;
-    ref.read(planDetailViewModelProvider(planID).notifier).clearStep();
+  void _handleDetailStep(String planID, PlanDetailStep step) {
+    final context = navigatorContext;
+    if (context == null) return;
     switch (step) {
       case PlanEditRequested():
         _openEditSession(context, planID);
@@ -114,11 +107,8 @@ class _PlansFlowState extends FlowBaseState<PlanDetailStep, PlansFlow> {
     }
   }
 
-  void _handleListStep(PlanListStep step) {
-    final context = navigatorContext;
-    if (context == null) return;
-    final listViewModel = ref.read(planListViewModelProvider.notifier);
-    listViewModel.clearStep();
+  @override
+  void handleStepIn(BuildContext context, PlanListStep step) {
     switch (step) {
       case PlanAttentionEditRequested(:final planID):
         _openEditSession(context, planID);

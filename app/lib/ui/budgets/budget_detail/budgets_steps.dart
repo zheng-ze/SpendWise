@@ -7,11 +7,3 @@ sealed class BudgetsStep {}
 class BudgetEditRequested extends BudgetsStep {}
 
 class BudgetFormRequested extends BudgetsStep {}
-
-// MARK: - Picker Steps
-
-class PickCategoryRequested extends BudgetsStep {}
-
-class BudgetFormSaved extends BudgetsStep {}
-
-class BudgetLimitSaved extends BudgetsStep {}

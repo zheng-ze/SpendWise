@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/settings/category/category_form_state.dart';
 
@@ -23,7 +23,6 @@ abstract class CategoryFormViewModel {
   void requestDelete();
   Future<void> applyDeleteConfirmed(bool confirmed);
   Future<void> save();
-  void clearStep();
 }
 
 // MARK: - Notifier
@@ -31,7 +30,7 @@ abstract class CategoryFormViewModel {
 class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
     with
         LedgerBackedNotifier<CategoryFormViewState>,
-        StepEmitting<CategoryFormViewState, CategoryFormStep>
+        StepEmitter<CategoryFormStep>
     implements CategoryFormViewModel {
   CategoryFormNotifier(this._args);
 
@@ -133,10 +132,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
       final stillEligible =
           id == null ||
           s.eligibleParentsList.any((category) => category.id == id);
-      return s.copyWith(
-        parentID: stillEligible ? () => id : null,
-        step: () => null,
-      );
+      return s.copyWith(parentID: stillEligible ? () => id : null);
     });
   }
 
@@ -146,9 +142,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
   @override
   void applyPickedSymbolAndColor(String symbol, Color color) {
     if (!ref.mounted) return;
-    updateState(
-      (s) => s.copyWith(symbol: symbol, color: color, step: () => null),
-    );
+    updateState((s) => s.copyWith(symbol: symbol, color: color));
   }
 
   // MARK: - Delete and Save
@@ -158,10 +152,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
 
   @override
   Future<void> applyDeleteConfirmed(bool confirmed) async {
-    if (!confirmed) {
-      clearStep();
-      return;
-    }
+    if (!confirmed) return;
     final category = _category;
     if (category == null) return;
     ref.read(categoryCommandsProvider).deleteCategory(category.id);
@@ -193,9 +184,8 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
         ref.read(categoryCommandsProvider).addCategory(category);
       }
 
-      updateState(
-        (s) => s.copyWith(error: () => null, step: CategoryFormSaved.new),
-      );
+      updateState((s) => s.copyWith(error: () => null));
+      emitStep(CategoryFormSaved());
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));
     }

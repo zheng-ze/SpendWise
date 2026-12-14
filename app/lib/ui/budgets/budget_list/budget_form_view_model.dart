@@ -2,32 +2,34 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart'
-    show BudgetFormSaved, BudgetsStep, PickCategoryRequested;
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 
 // MARK: - Constants
 const _scopePlaceholder = 'Choose';
 const _deletedCategoryLabel = '(category deleted)';
 
+// MARK: - Steps
+sealed class BudgetFormStep {}
+
+class BudgetFormPickCategoryRequested extends BudgetFormStep {}
+
+class BudgetFormSaved extends BudgetFormStep {}
+
 // MARK: - BudgetFormViewState
-class BudgetFormViewState implements HasStep<BudgetFormViewState, BudgetsStep> {
+class BudgetFormViewState {
   const BudgetFormViewState({
     required this.scope,
     required this.amountText,
     required this.ledgerState,
     this.error,
-    this.step,
   });
 
   final BudgetScopeChoice? scope;
   final String amountText;
   final LedgerView ledgerState;
   final LedgerError? error;
-  @override
-  final BudgetsStep? step;
 
   Decimal? get parsedAmount => parseAmountInput(amountText);
 
@@ -47,20 +49,14 @@ class BudgetFormViewState implements HasStep<BudgetFormViewState, BudgetsStep> {
     BudgetScopeChoice? scope,
     String? amountText,
     LedgerError? Function()? error,
-    BudgetsStep? Function()? step,
   }) {
     return BudgetFormViewState(
       scope: scope ?? this.scope,
       amountText: amountText ?? this.amountText,
       ledgerState: ledgerState,
       error: error == null ? this.error : error(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  BudgetFormViewState withStep(BudgetsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - BudgetDraftKey
@@ -75,14 +71,11 @@ abstract class BudgetFormViewModel {
   void applyPickedScope(BudgetScopeChoice scope);
   void retry();
   Future<void> save();
-  void clearStep();
 }
 
 // MARK: - BudgetFormNotifier
 class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
-    with
-        LedgerBackedNotifier<BudgetFormViewState>,
-        StepEmitting<BudgetFormViewState, BudgetsStep>
+    with LedgerBackedNotifier<BudgetFormViewState>, StepEmitter<BudgetFormStep>
     implements BudgetFormViewModel {
   BudgetFormNotifier(this.draftKey);
 
@@ -105,11 +98,11 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
   void setAmount(String raw) => updateState((s) => s.copyWith(amountText: raw));
 
   @override
-  void requestPickCategory() => emitStep(PickCategoryRequested());
+  void requestPickCategory() => emitStep(BudgetFormPickCategoryRequested());
 
   @override
   void applyPickedScope(BudgetScopeChoice scope) {
-    updateState((s) => s.copyWith(scope: scope, step: () => null));
+    updateState((s) => s.copyWith(scope: scope));
   }
 
   @override
@@ -125,9 +118,8 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
 
     try {
       ref.read(budgetCommandsProvider).addBudget(scope.categoryID, amount);
-      updateState(
-        (s) => s.copyWith(error: () => null, step: BudgetFormSaved.new),
-      );
+      updateState((s) => s.copyWith(error: () => null));
+      emitStep(BudgetFormSaved());
     } on LedgerError catch (error) {
       updateState((s) => s.copyWith(error: () => error));
     }

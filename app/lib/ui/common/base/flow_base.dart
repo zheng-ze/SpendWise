@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/step_listening_state.dart';
+
 // MARK: - FlowBase
-abstract class FlowBase<S> extends ConsumerStatefulWidget {
+abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
   const FlowBase({super.key, this.onEnded, this.navigatorKey});
 
   final VoidCallback? onEnded;
@@ -12,11 +14,10 @@ abstract class FlowBase<S> extends ConsumerStatefulWidget {
 }
 
 // MARK: - FlowBaseState
-abstract class FlowBaseState<S, T extends FlowBase<S>>
-    extends ConsumerState<T> {
+abstract class FlowBaseState<S extends Object, T extends FlowBase<S>>
+    extends ConsumerState<T>
+    with StepListeningState<T, S> {
   late final _navigatorKey = widget.navigatorKey ?? GlobalKey<NavigatorState>();
-
-  void Function()? _closeStepSubscription;
 
   BuildContext? get navigatorContext => _navigatorKey.currentContext;
 
@@ -27,29 +28,15 @@ abstract class FlowBaseState<S, T extends FlowBase<S>>
     if (!popped) widget.onEnded?.call();
   }
 
-  void Function() subscribeToStep(void Function(S? step) handle);
-
-  void handleStep(BuildContext context, S step);
+  void handleStepIn(BuildContext navigatorContext, S step);
 
   Widget buildRoot(BuildContext context);
 
   @override
-  void initState() {
-    super.initState();
-    _closeStepSubscription = subscribeToStep(_onStep);
-  }
-
-  @override
-  void dispose() {
-    _closeStepSubscription?.call();
-    super.dispose();
-  }
-
-  void _onStep(S? step) {
-    if (step == null) return;
+  void handleStep(S step) {
     final context = _navigatorKey.currentContext;
     if (context == null) return;
-    handleStep(context, step);
+    handleStepIn(context, step);
   }
 
   @override

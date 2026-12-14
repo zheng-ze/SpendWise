@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_account_picker_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_sheet.dart';
@@ -40,17 +41,11 @@ class OverviewFlow extends FlowBase<OverviewStep> {
 // MARK: - OverviewFlowState
 class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
   @override
-  void Function() subscribeToStep(void Function(OverviewStep? step) handle) =>
-      ref
-          .listenManual(
-            overviewViewModelProvider,
-            (previous, AsyncValue<OverviewViewState> next) =>
-                handle(next.value?.step),
-          )
-          .close;
+  StepSource<OverviewStep> get stepNotifier =>
+      overviewViewModelProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, OverviewStep step) {
+  void handleStepIn(BuildContext context, OverviewStep step) {
     switch (step) {
       case OverviewHistoryRequested():
         widget.onHistorySelected();
@@ -73,7 +68,6 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
       case OverviewPocketPickerRequested(:final groups):
         unawaited(_choosePocket(context, groups));
     }
-    ref.read(overviewViewModelProvider.notifier).clearStep();
   }
 
   Future<void> _chooseAccounts(

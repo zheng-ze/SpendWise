@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
+
+import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
   _ImmediateScanCoordinator() : super(null);
@@ -381,13 +383,16 @@ void main() {
       final ledger = buildLedger(entries: {entry.id: entry});
       final container = containerFor(ledger);
       final viewModel = await openedFor(container, entry);
+      final steps = StepRecorder(
+        container.read(entryFormViewModelProvider(entry.id).notifier),
+      );
 
       await viewModel.delete();
 
       expect(ledger.state.entries.containsKey(entry.id), isFalse);
       expect(ledger.state.binnedEntries.containsKey(entry.id), isTrue);
       expect(stateFor(container, entry).dismissed, isTrue);
-      expect(stateFor(container, entry).step, isNull);
+      expect(steps.steps, isEmpty);
       ledger.commands.restoreEntry(entry.id);
       expect(ledger.state.entries.containsKey(entry.id), isTrue);
     });
@@ -584,6 +589,9 @@ void main() {
 
       opened.viewModel.setName('Renamed');
       opened.viewModel.setIncludeInAnalysis(true);
+      final steps = StepRecorder(
+        opened.container.read(entryFormViewModelProvider(entry.id).notifier),
+      );
       opened.viewModel.requestPickCategory();
 
       final state = opened.container
@@ -591,7 +599,7 @@ void main() {
           .value!;
       expect(state.nameText, 'Opening balance');
       expect(state.includeInAnalysis, isFalse);
-      expect(state.step, isNull);
+      expect(steps.steps, isEmpty);
     });
 
     test('canDelete is false', () async {
@@ -724,12 +732,43 @@ void main() {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
 
-      container
-          .read(entryFormViewModelProvider(null).notifier)
-          .requestPickEnds();
+      final notifier = container.read(
+        entryFormViewModelProvider(null).notifier,
+      );
+      final steps = StepRecorder(notifier);
 
-      final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.step, isA<PickEndsRequested>());
+      notifier.requestPickEnds();
+
+      expect(steps.single, isA<PickEndsRequested>());
+    });
+
+    test('a data refresh emits no step', () async {
+      final ledger = buildLedger();
+      final container = containerFor(ledger);
+      await stateOf(container, null);
+      final notifier = container.read(
+        entryFormViewModelProvider(null).notifier,
+      );
+      final steps = StepRecorder(notifier);
+
+      notifier.setName('Coffee');
+      container.invalidate(entryFormViewModelProvider(null));
+      await stateOf(container, null);
+
+      expect(steps.steps, isEmpty);
+    });
+
+    test('a step emitted with no listener is dropped, not replayed', () async {
+      final container = containerFor(buildLedger());
+      await stateOf(container, null);
+      final notifier = container.read(
+        entryFormViewModelProvider(null).notifier,
+      );
+
+      notifier.requestPickDate();
+      final steps = StepRecorder(notifier);
+
+      expect(steps.steps, isEmpty);
     });
 
     test('applying a late picker result after the provider is disposed is a no-op, not a throw', () async {

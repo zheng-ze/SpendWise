@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
+
+import '../../../support/step_recorder.dart';
 
 const _budgetID = 'b1';
 
@@ -48,7 +49,6 @@ void main() {
 
     expect(_read(fixture).amountText, '100.00');
     expect(_read(fixture).error, isNull);
-    expect(_read(fixture).step, isNull);
     expect(_read(fixture).canSave, isTrue);
   });
 
@@ -68,9 +68,10 @@ void main() {
     });
   }
 
-  test('save writes the limit once and emits BudgetLimitSaved', () {
+  test('save writes the limit once and emits BudgetLimitEditorSaved', () {
     final ledger = _ledger();
     final fixture = _open(ledger);
+    final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
     final revision = ledger.revision;
 
     fixture.viewModel.setAmount('250.50');
@@ -78,24 +79,26 @@ void main() {
 
     expect(ledger.revision, revision + 1);
     expect(ledger.state.budgets[_budgetID]!.limit, Decimal.parse('250.50'));
-    expect(_read(fixture).step, isA<BudgetLimitSaved>());
+    expect(recorder.single, isA<BudgetLimitEditorSaved>());
     expect(_read(fixture).error, isNull);
   });
 
   test('save does nothing while the amount cannot be saved', () {
     final ledger = _ledger();
     final fixture = _open(ledger);
+    final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
 
     fixture.viewModel.setAmount('0');
     fixture.viewModel.save();
 
     expect(ledger.state.budgets[_budgetID]!.limit, Decimal.fromInt(100));
-    expect(_read(fixture).step, isNull);
+    expect(recorder.steps, isEmpty);
   });
 
   test('a budget deleted elsewhere keeps the amount and the error', () {
     final ledger = _ledger();
     final fixture = _open(ledger);
+    final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
     fixture.viewModel.setAmount('75');
     ledger.commands.deleteBudget(_budgetID);
 
@@ -103,7 +106,7 @@ void main() {
 
     expect(_read(fixture).error, isA<UnknownBudget>());
     expect(_read(fixture).amountText, '75');
-    expect(_read(fixture).step, isNull);
+    expect(recorder.steps, isEmpty);
     expect(ledger.state.budgets, isEmpty);
   });
 
@@ -141,12 +144,22 @@ void main() {
     expect(other.requireValue.amountText, '100.00');
   });
 
-  test('clearStep resets the step to null', () {
+  test('a data refresh emits no step', () {
     final fixture = _open(_ledger());
+    final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
+
+    fixture.viewModel.setAmount('5');
+
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('save without a listener does not throw and a later listener '
+      'receives nothing', () {
+    final fixture = _open(_ledger());
+
     fixture.viewModel.save();
+    final recorder = StepRecorder<BudgetLimitEditorStep>(fixture.viewModel);
 
-    fixture.viewModel.clearStep();
-
-    expect(_read(fixture).step, isNull);
+    expect(recorder.steps, isEmpty);
   });
 }

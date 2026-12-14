@@ -8,7 +8,7 @@ import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
 import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/stats/helpers/trend.dart';
 
 export 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
@@ -127,8 +127,7 @@ BudgetDetailProjection _captureProjection({
 // MARK: - BudgetDetailViewState
 enum BudgetDetailPhase { loading, ready, failed, deleted }
 
-class BudgetDetailViewState
-    implements HasStep<BudgetDetailViewState, BudgetsStep> {
+class BudgetDetailViewState {
   const BudgetDetailViewState({
     required this.phase,
     required this.title,
@@ -140,7 +139,6 @@ class BudgetDetailViewState
     required this.selectedMonth,
     this.projection,
     this.error,
-    this.step,
   });
 
   final BudgetDetailPhase phase;
@@ -153,30 +151,8 @@ class BudgetDetailViewState
   final DateTime selectedMonth;
   final BudgetDetailProjection? projection;
   final Object? error;
-  @override
-  final BudgetsStep? step;
 
   Decimal get spent => budgetCountedTotal(countedEntries);
-
-  BudgetDetailViewState copyWith({BudgetsStep? Function()? step}) {
-    return BudgetDetailViewState(
-      phase: phase,
-      title: title,
-      categoryName: categoryName,
-      deleteEntry: deleteEntry,
-      ledgerState: ledgerState,
-      countedEntries: countedEntries,
-      displayedYear: displayedYear,
-      selectedMonth: selectedMonth,
-      projection: projection,
-      error: error,
-      step: step == null ? this.step : step(),
-    );
-  }
-
-  @override
-  BudgetDetailViewState withStep(BudgetsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - BudgetDetailViewModel
@@ -187,7 +163,6 @@ abstract class BudgetDetailViewModel {
   void requestEdit();
   void deleteBudget();
   void retry();
-  void clearStep();
 }
 
 typedef _ProjectionOutcome = ({
@@ -198,15 +173,11 @@ typedef _ProjectionOutcome = ({
 
 // MARK: - BudgetDetailNotifier
 class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
-    with
-        LedgerBackedNotifier<BudgetDetailViewState>,
-        StepEmitting<BudgetDetailViewState, BudgetsStep>
+    with LedgerBackedNotifier<BudgetDetailViewState>, StepEmitter<BudgetsStep>
     implements BudgetDetailViewModel {
   BudgetDetailNotifier(this._budgetID);
 
   final String _budgetID;
-
-  BudgetsStep? _step;
 
   BudgetDetailProjection? _accepted;
 
@@ -232,7 +203,6 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
         countedEntries: const [],
         displayedYear: context.displayedYear,
         selectedMonth: context.selectedMonth,
-        step: _step,
       );
     }
 
@@ -266,7 +236,6 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       selectedMonth: context.selectedMonth,
       projection: outcome.projection,
       error: outcome.error,
-      step: _step,
     );
   }
 
@@ -345,7 +314,6 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   @override
   void requestEdit() {
     if (liveLimit == null) return;
-    _step = BudgetEditRequested();
     emitStep(BudgetEditRequested());
   }
 
@@ -353,12 +321,6 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   void deleteBudget() {
     if (!ref.mounted || liveLimit == null) return;
     ref.read(budgetCommandsProvider).deleteBudget(_budgetID);
-  }
-
-  @override
-  void clearStep() {
-    _step = null;
-    super.clearStep();
   }
 }
 

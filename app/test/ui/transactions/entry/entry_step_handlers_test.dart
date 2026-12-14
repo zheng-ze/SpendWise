@@ -6,8 +6,8 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 import '../../../support/picker_sheet_harness.dart';
 import '../../../support/sheet_contract.dart';

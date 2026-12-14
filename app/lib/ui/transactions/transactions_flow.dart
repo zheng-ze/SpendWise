@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
@@ -56,39 +57,18 @@ class _TransactionsFlowState
     _schedulePickup();
   }
 
-  TransactionsViewModel get _screenViewModel =>
-      ref.read(transactionsViewModelProvider(widget.initialScope).notifier);
+  @override
+  StepSource<TransactionsStep> get stepNotifier =>
+      transactionsViewModelProvider(widget.initialScope).notifier;
 
   @override
-  void Function() subscribeToStep(
-    void Function(TransactionsStep? step) handle,
-  ) => ref
-      .listenManual(
-        transactionsViewModelProvider(widget.initialScope),
-        (previous, AsyncValue<TransactionsViewState> next) =>
-            handle(next.value?.step),
-      )
-      .close;
-
-  @override
-  void handleStep(BuildContext context, TransactionsStep step) {
+  void handleStepIn(BuildContext context, TransactionsStep step) {
     switch (step) {
       case EntryFormRequested(:final entry):
         _editEntry(context, entry.id);
       case HistoryTrendsRequested():
         _openTrends(context);
-      case PickSourceRequested():
-      case PickDestinationRequested():
-      case PickCategoryRequested():
-      case PickRecurrenceRequested():
-      case PickDateRequested():
-      case PickEndDateRequested():
-      case PickEndsRequested():
-      case PickReceiptRequested():
-      case DocumentCropRequested():
-        break;
     }
-    _screenViewModel.clearStep();
   }
 
   void _editEntry(BuildContext context, String entryId) {

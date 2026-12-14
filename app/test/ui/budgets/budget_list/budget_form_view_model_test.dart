@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 
 import '../../../support/ledger_fixtures.dart';
+import '../../../support/step_recorder.dart';
 
 TransactionCategory _category(String name) =>
     testCategory(name: name, colorHex: '#00AA00', symbol: 'restaurant');
@@ -88,30 +88,50 @@ void main() {
     expect(_read(fixture).canSave, isFalse);
   });
 
-  test('requestPickCategory emits PickCategoryRequested', () async {
+  test('requestPickCategory emits BudgetFormPickCategoryRequested', () async {
     final fixture = await _open(Ledger(state: LedgerState()));
+    final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
 
     fixture.viewModel.requestPickCategory();
 
-    expect(_read(fixture).step, isA<PickCategoryRequested>());
+    expect(recorder.single, isA<BudgetFormPickCategoryRequested>());
   });
 
-  test('applyPickedScope sets the scope label and clears the step', () async {
+  test('a data refresh emits no step', () async {
+    final fixture = await _open(Ledger(state: LedgerState()));
+    final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
+
+    fixture.viewModel.setAmount('5');
+    fixture.viewModel.applyPickedScope(const AllSpendingChosen());
+
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('emitting without a listener does not throw and a later listener '
+      'receives nothing', () async {
+    final fixture = await _open(Ledger(state: LedgerState()));
+
+    fixture.viewModel.requestPickCategory();
+    final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
+
+    expect(recorder.steps, isEmpty);
+  });
+
+  test('applyPickedScope sets the scope label', () async {
     final food = _category('Food');
     final ledger = Ledger(state: LedgerState(categories: {food.id: food}));
     final fixture = await _open(ledger);
 
-    fixture.viewModel.requestPickCategory();
     fixture.viewModel.applyPickedScope(CategoryChosen(food.id));
 
     expect(_read(fixture).scopeLabel, 'Food');
-    expect(_read(fixture).step, isNull);
   });
 
   test('save writes exactly one budget with the chosen category', () async {
     final food = _category('Food');
     final ledger = Ledger(state: LedgerState(categories: {food.id: food}));
     final fixture = await _open(ledger);
+    final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
 
     fixture.viewModel.applyPickedScope(CategoryChosen(food.id));
     fixture.viewModel.setAmount('250.50');
@@ -120,7 +140,7 @@ void main() {
     final budget = ledger.state.budgets.values.single;
     expect(budget.categoryID, food.id);
     expect(budget.limit, Decimal.parse('250.50'));
-    expect(_read(fixture).step, isA<BudgetFormSaved>());
+    expect(recorder.single, isA<BudgetFormSaved>());
     expect(_read(fixture).error, isNull);
   });
 
@@ -137,12 +157,13 @@ void main() {
   test('save does nothing while the draft cannot be saved', () async {
     final ledger = Ledger(state: LedgerState());
     final fixture = await _open(ledger);
+    final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
 
     fixture.viewModel.setAmount('-5');
     await fixture.viewModel.save();
 
     expect(ledger.state.budgets, isEmpty);
-    expect(_read(fixture).step, isNull);
+    expect(recorder.steps, isEmpty);
   });
 
   test(
@@ -151,6 +172,7 @@ void main() {
       final food = _category('Food');
       final ledger = Ledger(state: LedgerState(categories: {food.id: food}));
       final fixture = await _open(ledger);
+      final recorder = StepRecorder<BudgetFormStep>(fixture.viewModel);
       fixture.viewModel.setAmount('250.00');
       ledger.commands.addBudget(null, Decimal.fromInt(10));
 
@@ -158,7 +180,7 @@ void main() {
 
       expect(_read(fixture).error, isA<CategoryAlreadyBudgeted>());
       expect(_read(fixture).amountText, '250.00');
-      expect(_read(fixture).step, isNull);
+      expect(recorder.steps, isEmpty);
 
       fixture.viewModel.applyPickedScope(CategoryChosen(food.id));
       await fixture.viewModel.save();
@@ -208,13 +230,4 @@ void main() {
       expect(container.read(provider).error, isA<StateError>());
     },
   );
-
-  test('clearStep resets the step to null', () async {
-    final fixture = await _open(Ledger(state: LedgerState()));
-    fixture.viewModel.requestPickCategory();
-
-    fixture.viewModel.clearStep();
-
-    expect(_read(fixture).step, isNull);
-  });
 }

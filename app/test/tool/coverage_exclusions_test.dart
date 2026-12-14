@@ -41,6 +41,14 @@ void main() {
       expect(isCoverageExcluded('lib/main.dart'), isTrue);
     });
 
+    test('excludes a UI form but not a form outside lib/ui', () {
+      expect(
+        isCoverageExcluded('lib/ui/accounts/source_edit_form.dart'),
+        isTrue,
+      );
+      expect(isCoverageExcluded('lib/ledger/import_form.dart'), isFalse);
+    });
+
     test('keeps other root-level sources', () {
       expect(isCoverageExcluded('lib/other/main.dart'), isFalse);
     });

@@ -6,14 +6,14 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_save.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 export 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 
@@ -45,7 +45,6 @@ abstract class EntryFormViewModel {
   void requestDocumentCrop(Uint8List bytes);
 
   void prefillSource(String? id);
-  void clearStep();
 }
 
 // MARK: - Scan Contract
@@ -60,9 +59,7 @@ abstract class ReceiptScanController {
 // MARK: - Notifier
 
 class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
-    with
-        LedgerBackedNotifier<EntryFormViewState>,
-        StepEmitting<EntryFormViewState, TransactionsStep>
+    with LedgerBackedNotifier<EntryFormViewState>, StepEmitter<EntryFormStep>
     implements EntryFormViewModel, ReceiptScanController {
   EntryFormNotifier(this.entryId);
 

@@ -4,30 +4,26 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 
 export 'package:spendwise/ui/accounts/accounts_steps.dart';
 
 // MARK: - AccountsViewState
-class AccountsViewState implements HasStep<AccountsViewState, AccountsStep> {
+class AccountsViewState {
   const AccountsViewState({
     required this.sections,
     required this.netWorth,
     required this.expandedAccountId,
-    this.step,
   });
 
   final List<AccountSection> sections;
   final NetWorth netWorth;
   final String? expandedAccountId;
-  @override
-  final AccountsStep? step;
 
   AccountsViewState copyWith({
     List<AccountSection>? sections,
     NetWorth? netWorth,
     String? Function()? expandedAccountId,
-    AccountsStep? Function()? step,
   }) {
     return AccountsViewState(
       sections: sections ?? this.sections,
@@ -35,13 +31,8 @@ class AccountsViewState implements HasStep<AccountsViewState, AccountsStep> {
       expandedAccountId: expandedAccountId == null
           ? this.expandedAccountId
           : expandedAccountId(),
-      step: step == null ? this.step : step(),
     );
   }
-
-  @override
-  AccountsViewState withStep(AccountsStep? Function() step) =>
-      copyWith(step: step);
 }
 
 // MARK: - AccountsViewModel
@@ -55,14 +46,11 @@ abstract class AccountsViewModel {
   void requestNewAccount();
 
   void requestSourceEdit(String holderId);
-  void clearStep();
 }
 
 // MARK: - AccountsNotifier
 class AccountsNotifier extends AsyncNotifier<AccountsViewState>
-    with
-        LedgerBackedNotifier<AccountsViewState>,
-        StepEmitting<AccountsViewState, AccountsStep>
+    with LedgerBackedNotifier<AccountsViewState>, StepEmitter<AccountsStep>
     implements AccountsViewModel {
   @override
   AccountsViewState build() {
@@ -88,7 +76,6 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
       sections: accountSections(ledgerState, now: today),
       netWorth: Accounting.netWorth(ledgerState),
       expandedAccountId: current?.expandedAccountId,
-      step: current?.step,
     );
   }
 

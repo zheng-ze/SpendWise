@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
-import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 // MARK: - Constants
 const _loadAlert = SheetAlertData(
@@ -43,12 +43,7 @@ class EditEntryHost extends ConsumerStatefulWidget {
 }
 
 class _EditEntryHostState extends ConsumerState<EditEntryHost>
-    with
-        StepListeningState<
-          EditEntryHost,
-          EntryFormViewState,
-          TransactionsStep
-        > {
+    with StepListeningState<EditEntryHost, EntryFormStep> {
   late final EditEntryPresentationController _controller;
   late final Object _token;
   final _pickerRoutes = <ModalRoute<dynamic>>[];
@@ -63,7 +58,6 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
     super.initState();
     _controller = ref.read(editEntryPresentationControllerProvider);
     _token = _controller.claim(_entryId);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _consume());
   }
 
   @override
@@ -83,27 +77,11 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   }
 
   @override
-  ProviderListenable<AsyncValue<EntryFormViewState>> get stepProvider =>
-      entryFormViewModelProvider(_entryId);
+  StepSource<EntryFormStep> get stepNotifier =>
+      entryFormViewModelProvider(_entryId).notifier;
 
   @override
-  TransactionsStep? stepOf(EntryFormViewState viewState) => viewState.step;
-
-  @override
-  void clearStep() =>
-      ref.read(entryFormViewModelProvider(_entryId).notifier).clearStep();
-
-  void _consume() {
-    if (!_active) return;
-    final state = ref.read(entryFormViewModelProvider(_entryId)).value;
-    final step = state?.step;
-    if (step == null) return;
-    clearStep();
-    handleStep(step);
-  }
-
-  @override
-  void handleStep(TransactionsStep step) {
+  void handleStep(EntryFormStep step) {
     if (!_active) return;
     dispatchEntryFormStep(
       context,

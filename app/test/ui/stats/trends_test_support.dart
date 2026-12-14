@@ -16,6 +16,7 @@ import 'package:spendwise/ui/stats/trends_screen.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import '../../support/ledger_fixtures.dart';
+import '../../support/step_recorder.dart';
 
 const checkingSourceID = '11111111-1111-1111-1111-111111111111';
 const foodCategoryID = '33333333-3333-3333-3333-333333333333';
@@ -116,8 +117,8 @@ class TrendsHarness {
   TrendsBody get body =>
       container.read(trendsViewModelProvider).requireValue.body;
 
-  TrendsStep? get step =>
-      container.read(trendsViewModelProvider).requireValue.step;
+  StepRecorder<TrendsStep> recordSteps() =>
+      StepRecorder(container.read(trendsViewModelProvider.notifier));
 
   TrendsReadyBody get ready => body as TrendsReadyBody;
 

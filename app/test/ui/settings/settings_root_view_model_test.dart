@@ -11,6 +11,7 @@ import 'package:spendwise/ui/settings/import_error_text.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 
 import '../../support/ledger_fixtures.dart';
+import '../../support/step_recorder.dart';
 import '../../support/xlsx_fixture.dart';
 
 const _invalidCurrency = 'USD';
@@ -52,11 +53,8 @@ base class _DisposalObserver extends ProviderObserver {
 
 class _Harness {
   _Harness._(this.ledger, this.flush, this.container, this.disposals) {
-    subscription = container.listen(
-      settingsRootViewModelProvider,
-      _recordStep,
-      fireImmediately: false,
-    );
+    subscription = container.listen(settingsRootViewModelProvider, (_, _) {});
+    recorder = StepRecorder<SettingsStep>(notifier);
   }
 
   factory _Harness({
@@ -86,22 +84,15 @@ class _Harness {
   final _FlushProbe flush;
   final ProviderContainer container;
   final _DisposalObserver disposals;
-  final List<SettingsStep> steps = [];
-  late ProviderSubscription<SettingsRootViewState> subscription;
+  late final StepRecorder<SettingsStep> recorder;
+  late final ProviderSubscription<SettingsRootViewState> subscription;
+
+  List<SettingsStep> get steps => recorder.steps;
 
   SettingsRootNotifier get notifier =>
       container.read(settingsRootViewModelProvider.notifier);
   SettingsRootViewState get state =>
       container.read(settingsRootViewModelProvider);
-
-  void _recordStep(
-    SettingsRootViewState? previous,
-    SettingsRootViewState next,
-  ) {
-    final step = next.step;
-    if (step == null || identical(previous?.step, step)) return;
-    steps.add(step);
-  }
 
   Future<void> confirmFile(Uint8List bytes) async {
     notifier.requestImport();
@@ -143,6 +134,28 @@ void _expectLedgerUnchanged(_Harness harness, int revision) {
 }
 
 void main() {
+  test('a state change emits no step', () {
+    final harness = _Harness();
+
+    harness.notifier.updateState(
+      (current) => current.copyWith(importErrors: const ['x']),
+    );
+
+    expect(harness.steps, isEmpty);
+  });
+
+  test('emitting with no listener is ignored and a later one gets nothing', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(settingsRootViewModelProvider.notifier);
+
+    expect(notifier.requestCategories, returnsNormally);
+
+    final recorder = StepRecorder<SettingsStep>(notifier);
+    addTearDown(recorder.close);
+    expect(recorder.steps, isEmpty);
+  });
+
   test('requestImport emits ImportFileRequested and starts picking', () {
     final harness = _Harness();
 
@@ -280,7 +293,7 @@ void main() {
 
     expect(await harness.providerExists(), isTrue);
     expect(harness.state.importErrors, [importSaveFailedMessage]);
-    expect(harness.state.step, isA<ImportErrorsRequested>());
+    expect(harness.steps.last, isA<ImportErrorsRequested>());
   });
 
   test('dismissing the errors releases the kept-alive provider', () async {

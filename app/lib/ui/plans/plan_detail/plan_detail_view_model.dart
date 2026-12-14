@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/common/base/step_emitting.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -28,8 +28,7 @@ enum PlanDetailPhase { shown, deleted }
 
 typedef PlanDetailRow = ({String label, String value});
 
-class PlanDetailViewState
-    implements HasStep<PlanDetailViewState, PlanDetailStep> {
+class PlanDetailViewState {
   const PlanDetailViewState({
     required this.phase,
     required this.name,
@@ -42,7 +41,6 @@ class PlanDetailViewState
     required this.started,
     required this.lastAdded,
     required this.ends,
-    this.step,
   });
 
   factory PlanDetailViewState.deleted() {
@@ -72,26 +70,6 @@ class PlanDetailViewState
   final String started;
   final String lastAdded;
   final String ends;
-  @override
-  final PlanDetailStep? step;
-
-  @override
-  PlanDetailViewState withStep(PlanDetailStep? Function() step) {
-    return PlanDetailViewState(
-      phase: phase,
-      name: name,
-      amount: amount,
-      kind: kind,
-      frequencyLabel: frequencyLabel,
-      next: next,
-      account: account,
-      relationRow: relationRow,
-      started: started,
-      lastAdded: lastAdded,
-      ends: ends,
-      step: step(),
-    );
-  }
 }
 
 PlanDetailRow _relationRow(EntryTemplate template, LedgerView ledgerState) {
@@ -135,7 +113,7 @@ PlanDetailViewState _shownState(
 class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
     with
         LedgerBackedNotifier<PlanDetailViewState>,
-        StepEmitting<PlanDetailViewState, PlanDetailStep> {
+        StepEmitter<PlanDetailStep> {
   PlanDetailNotifier(this._planID);
 
   final String _planID;

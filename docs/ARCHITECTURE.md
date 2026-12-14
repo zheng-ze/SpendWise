@@ -271,7 +271,7 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   transparent dismissible barrier. A phone/open resize changes only sheet geometry, alignment and
   chrome, keeping the route, draft, focus and auxiliary picker routes.
   A container-local presentation controller owns one private Add session per request: identity,
-  duplicate guard, the exact route, one mount-gated Step subscription and one completion that
+  duplicate guard, the exact route, one mount-gated Step listener and one completion that
   settles at `route.completed`. Add-only `EntryForm.onDismiss` closes exactly that route even
   beneath a picker, and retired sessions reject late picker and crop results.
   Every exit (cancel, save, Back, barrier, route removal, `AppShell` disposal, container disposal)

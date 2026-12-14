@@ -2,21 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
+import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/delete_confirmation.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/settings/category/confirm_move_category_to_bin.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/shell/shell_confirmation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
 const _openSize = Size(960, 720);
 const _phoneSize = Size(400, 800);
+
+class _ProbeSteps extends Notifier<int> with StepEmitter<String> {
+  @override
+  int build() => 0;
+}
+
+final _probeStepsProvider = NotifierProvider<_ProbeSteps, int>(_ProbeSteps.new);
 
 class _ProbeFlow extends FlowBase<String> {
   const _ProbeFlow({required this.label});
@@ -29,10 +37,10 @@ class _ProbeFlow extends FlowBase<String> {
 
 class _ProbeFlowState extends FlowBaseState<String, _ProbeFlow> {
   @override
-  void Function() subscribeToStep(void Function(String? step) handle) => () {};
+  StepSource<String> get stepNotifier => _probeStepsProvider.notifier;
 
   @override
-  void handleStep(BuildContext context, String step) {}
+  void handleStepIn(BuildContext context, String step) {}
 
   @override
   Widget buildRoot(BuildContext context) => Text(widget.label);

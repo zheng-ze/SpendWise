@@ -94,7 +94,7 @@ projections; Category Detail uses the pure evaluators behind `AnalysisQueries` i
 requested spread end, requested selected period, remembered month and `followsCurrent`. It starts on
 expense, month mode and the current month, ignoring History's selected month, and survives analysis
 notifications, failures and Retry within one route lifetime. `trendsViewModelProvider` is an
-auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitting`; it watches the intent,
+auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitter`; it watches the intent,
 `analysisQueriesProvider` and `todayProvider` and returns a `TrendsViewState` whose `body` is a
 `TrendsBody`: loading, error, empty (ledger has no records) or ready, and whose `step` is the pending
 `TrendsStep`.
@@ -308,9 +308,9 @@ target, then emits `TrendsCategoryDetailRequested` carrying the unchanged `Categ
 `mainID` is the row's `mainBucketID`, `kind` the selected kind, `isYearRange` follows the mode and
 `initialDate` is the effective selected UTC period. Null (Uncategorized) and synthetic transfer buckets
 have no target and are inert; an unresolved non-null bucket ID stays navigable and displays as
-Uncategorized. The notifier keeps the pending step in a private field so clock, preference, query and
-Ledger rebuilds preserve it until `clearStep`. `TrendsFlow` listens with `ref.listenManual`, also picks
-up a step pending at mount after the first frame, clears the step before dispatching, and pushes
+Uncategorized. The notifier emits the step on its `StepChannel`, so clock, preference, query and
+Ledger rebuilds neither emit nor re-deliver it. `TrendsFlow` listens with `listenToSteps`, drops a step
+emitted while it does not listen, and pushes
 `CategoryDetailScreen` on its own nested navigator. It holds a single-route
 guard until that route's `completed` future, so repeated taps and taps during the reverse transition
 open no second route. Returning performs no intent update or invalidation.

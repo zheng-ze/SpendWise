@@ -4,15 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
+import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_view_model.dart';
 import 'package:spendwise/ui/accounts/accounts_flow.dart';
 import 'package:spendwise/ui/accounts/accounts_screen.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -48,11 +48,16 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
+    subPocketIDs: {'a0000000-0000-0000-0000-000000000003'},
   );
   final card = Account(
     id: 'a0000000-0000-0000-0000-000000000002',
     name: 'Travel Card',
     type: AccountType.card,
+  );
+  final rentPocket = SubPocket(
+    id: 'a0000000-0000-0000-0000-000000000003',
+    name: 'Rent',
   );
 
   Ledger buildLedger() {
@@ -61,6 +66,7 @@ void main() {
         moneySources: {
           checking.id: MoneySource.account(checking),
           card.id: MoneySource.account(card),
+          rentPocket.id: MoneySource.pocket(rentPocket),
         },
       ),
     );
@@ -101,6 +107,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountsScreen), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('AccountAloneOpened pushes a register scoped to that account', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .openAccountAlone(checking.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountsScreen), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('PocketOpened pushes a register scoped to that pocket', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+    container
+        .read(accountsViewModelProvider.notifier)
+        .toggleExpanded(checking.id);
+    await tester.pumpAndSettle();
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .openPocket(rentPocket.id);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountsScreen), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('SourceEditRequested opens the edit sheet for that holder', (
+    tester,
+  ) async {
+    final container = await pumpFlow(tester, buildLedger());
+
+    container
+        .read(accountsViewModelProvider.notifier)
+        .requestSourceEdit(checking.id);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Account'), findsOneWidget);
   }, timeout: uiTestTimeout);
 
   testWidgets('a reopened scoped register starts at the current month', (
