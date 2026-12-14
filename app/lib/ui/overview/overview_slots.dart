@@ -50,7 +50,13 @@ final _attentionVisible = Provider.autoDispose<bool>(
   (ref) => ref.watch(overviewAttentionProvider) != null,
 );
 
-OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
+final _cards = {
+  for (final kind in OverviewWidgetKind.values) kind: _cardFor(kind),
+};
+
+OverviewCard? overviewCardFor(OverviewWidgetKind kind) => _cards[kind];
+
+OverviewCard _cardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.today => OverviewCard(
     title: overviewTodayTitle,
     subtitle: overviewTodaySubtitle,

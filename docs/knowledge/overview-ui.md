@@ -26,7 +26,8 @@ the shortest column, leftmost on a tie, so no empty space is left above a card. 
 card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Needs attention, Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
 Insights, Spending over time, Savings pocket, Week so far, Safe to spend, Pace vs usual and
 Subscriptions. `overviewCardFor` (`overview_slots.dart`) is the single kind-to-card
-mapping, an exhaustive switch with no default. Each `OverviewCard` carries a `title`, a `subtitle`
+mapping: `_cardFor` is an exhaustive switch with no default, and the cards are built once into a map that
+`overviewCardFor` reads, so a grid rebuild allocates no cards. Each `OverviewCard` carries a `title`, a `subtitle`
 and the `build` function that creates the widget; `OverviewSlotBuilder` returns a nullable `Widget`.
 Sixteen kinds map to a card: `today`, `thisMonth`, `recentEntries`, `topCategories`, `cardStatement`,
 `comingUp`, `accountBalances`, `budgetWatch`, `insights`, `spendingOverTime`, `savingsPocket`,
@@ -484,9 +485,9 @@ no step. It writes the keys of every plan that `blockedPlans` reports at that mo
 notices and is not affected by that dismissal.
 
 Three newer cards have their own providers. Safe to spend is built by `overviewSafeToSpendProvider`: it asks the domain `spendableAccountIDs(ledger)` (exported from `domain.dart`)
-for the automatic spendable set and returns `OverviewSafeToSpendNoAccount` when the set is empty,
-otherwise it calls the parameterless, ledger-only `AnalysisQueries.readSafeToSpend()`; a null
-value renders a skeleton and there is no failed state. The card reads no display preference, so no
+for the automatic spendable set and, once the parameterless, ledger-only
+`AnalysisQueries.readSafeToSpend()` is ready, maps to `OverviewSafeToSpendNoAccount` when the set is
+empty; the set is not computed while the read is loading or failed, so those states render the skeleton or Retry as for any section. The card reads no display preference, so no
 preference change rebuilds it. Pace vs usual calls `readMonthPace()` and follows the current-revision gate
 of `today`: `SectionLoading` renders a skeleton, and a failed read sets a `SectionFailed` `paceVsUsual` with a Retry that
 calls `retryReads`. Subscriptions calls the ledger-only `readSubscriptions()`, which has no failed

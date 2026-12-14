@@ -41,10 +41,9 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
     implements OverviewViewModel {
   @override
   DateTime build() {
-    final day = ref.watch(todayProvider);
-    ledger;
-    analysisQueries;
-    return day;
+    requireLedgerSession(ref, runtimeType);
+    requireAnalysisReads(ref, runtimeType);
+    return ref.watch(todayProvider);
   }
 
   @override
