@@ -1,0 +1,55 @@
+name: Ticket
+description: A ticket for work on SpendWise. It lands in Triage and needs promotion before work starts.
+labels: ["status:triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing, in two to four sentences.
+    validations:
+      required: true
+  - type: input
+    id: targets
+    attributes:
+      label: Target files and symbols
+      description: Paths and symbol names the change touches.
+    validations:
+      required: true
+  - type: input
+    id: verification
+    attributes:
+      label: Verification command
+      description: A test or repro command that shows the problem now and passes after the fix.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Blast radius
+      options:
+        - bug
+        - tech-debt
+        - refactor
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - high
+        - medium
+        - low
+    validations:
+      required: true
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Confidence that this is a real problem
+      options:
+        - high
+        - medium
+        - low
+    validations:
+      required: true

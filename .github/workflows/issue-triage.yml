@@ -1,0 +1,73 @@
+name: Issue triage
+
+on:
+  issues:
+    types: [opened, labeled]
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  quarantine:
+    name: Enforce the label scheme
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # Issue forms apply labels only in the web UI. A ticket filed through the CLI or API
+      # bypasses the form, so this job enforces the scheme for every path: only the labels in
+      # `allowed` survive, a ready ticket drops triage, and a ticket with no status gets triage.
+      - name: Remove unknown labels and default the status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          allowed=",status:triage,status:ready,status:stale,dart,dependencies,github_actions,"
+          has_status=false
+          has_ready=false
+          IFS=',' read -ra current <<< "$LABELS"
+          for label in "${current[@]}"; do
+            [ -n "$label" ] || continue
+            case "$allowed" in
+              *",$label,"*) ;;
+              *) gh issue edit "$ISSUE" --repo "$REPO" --remove-label "$label"; continue ;;
+            esac
+            case "$label" in
+              status:ready) has_ready=true; has_status=true ;;
+              status:*) has_status=true ;;
+            esac
+          done
+          if [ "$has_ready" = true ]; then
+            gh issue edit "$ISSUE" --repo "$REPO" --remove-label status:triage || true
+          elif [ "$has_status" = false ]; then
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label status:triage
+          fi
+
+  expire:
+    name: Close stale triage tickets
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # Promotion removes status:triage, so only unpromoted tickets expire.
+      - name: Close issues left in triage
+        uses: actions/stale@v10
+        with:
+          only-labels: status:triage
+          days-before-issue-stale: 14
+          days-before-issue-close: 7
+          stale-issue-label: status:stale
+          stale-issue-message: >
+            This ticket has been in triage for 14 days. It closes in 7 days unless it is
+            promoted to Ready.
+          close-issue-message: Closed after 21 days in triage without promotion.
+          days-before-pr-stale: -1
+          days-before-pr-close: -1

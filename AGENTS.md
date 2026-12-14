@@ -17,8 +17,14 @@ SpendWise is a personal finance app built in Flutter.
 - For a feature change, open `docs/knowledge/INDEX.md`, read that feature's entry, then check its
   `Last reconciled:` marker for possible staleness.
 - Read `docs/NAVIGATION.md` for the required reading order and the greenfield-design boundary.
-- Work is tracked as GitHub issues. The assignee is the claim. Record decisions on
-  the issue; the PR body closes it with `Closes #<n>`.
+- Work is tracked as GitHub issues on the project board "SpendWise Work Map"
+  (`https://github.com/users/zheng-ze/projects/1`). Pick work only from the board's Ready column
+  (label `status:ready`), one ticket at a time, and never start a Triage ticket. The assignee is
+  the claim. Record decisions on the issue; the PR body closes it with `Closes #<n>`.
+- File every new ticket with `gh issue create --label status:triage` and the body sections of
+  `.github/ISSUE_TEMPLATE/ticket.yml` (problem, target files and symbols, verification command,
+  blast radius, severity, confidence). Use no other labels except the dependabot ones; a workflow
+  strips them. Never put a new ticket straight into Ready: only the owner promotes it.
 - Read `docs/DOMAIN.md` before changing `LedgerState` or its invariants.
 
 ## Domain conventions
