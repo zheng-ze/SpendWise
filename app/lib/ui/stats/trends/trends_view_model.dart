@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -29,7 +30,7 @@ enum TrendsCategoryDetailSource { selectedPeriod, wholePeriod }
 class TrendsViewState {
   const TrendsViewState({required this.body});
 
-  final TrendsBody body;
+  final SectionState<TrendsBody> body;
 }
 
 // MARK: - ViewModel
@@ -118,7 +119,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
   }) {
     if (!ref.mounted) return;
     final body = switch (state) {
-      AsyncData(:final value) => value.body,
+      AsyncData(:final value) => value.body.valueOrNull,
       _ => null,
     };
     if (body is! TrendsReadyBody) return;
@@ -136,7 +137,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
 
   TrendsContext _context() {
     final bounds = switch (state) {
-      AsyncData(:final value) => value.body.bounds,
+      AsyncData(:final value) => value.body.valueOrNull?.bounds,
       _ => null,
     };
     return TrendsContext(

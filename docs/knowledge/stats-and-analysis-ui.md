@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-06
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -25,8 +25,8 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   `trends_open_layout.dart` (shared open/desktop composition), `trends_shared_breakdown_card.dart`,
   `trends_category_averages.dart`, and the `trends_controls`, `trends_period_card`,
   `trends_state_views` widgets.
-- `app/lib/ui/stats/trends/trends_tiles.dart` (the `TrendsTile` pending, failed and ready states,
-  `TrendsTiles` and the four tile content types), `trends_tiles_projection.dart`
+- `app/lib/ui/stats/trends/trends_tiles.dart` (`TrendsTiles`, whose four tiles are
+  `SectionState`s, and the four tile content types), `trends_tiles_projection.dart`
   (`trendsTilesEndMonth` and `projectTrendsTiles`), the mappers `trends_movers_mapping.dart`
   (`mapCategoryMovers`), `trends_fixed_mapping.dart` (`mapFixedVsFlexible`),
   `trends_savings_mapping.dart` (`mapSavingsRate`) and `trends_day_of_week_mapping.dart`
@@ -60,7 +60,9 @@ the incoming-period result first, derives `TrendsBounds` from its current effect
 `firstRecord`, then reads the spread and its effective selected-period amount and entries using that
 scope and trend basis. The projection publishes financial content only when both reads are ready,
 non-null, and match the current Ledger revision; the spread's `today` must also match `todayProvider`.
-Loading or error replaces financial content, and Retry delegates to `AnalysisQueries.retry()`
+The `CategoryDetailViewState.body` is a `SectionState<CategoryDetailReadyBody>` built with `unreadySectionOf`:
+the incoming-period read is judged first, then both reads together once the period is ready. Loading or
+failed replaces financial content, and Retry delegates to `AnalysisQueries.retry()`
 (`app/lib/ui/stats/category_detail/category_detail_view_model.dart:CategoryDetailNotifier.build`,
 `app/lib/ui/stats/category_detail/category_detail_projection.dart:projectCategoryDetailWithTrend`,
 `app/lib/ledger/analysis_queries.dart:readCategoryDetailPeriod`,
@@ -96,7 +98,8 @@ expense, month mode and the current month, ignoring History's selected month, an
 notifications, failures and Retry within one route lifetime. `trendsViewModelProvider` is an
 auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitter`; it watches the intent,
 `analysisQueriesProvider` and `todayProvider` and returns a `TrendsViewState` whose `body` is a
-`TrendsBody`: loading, error, empty (ledger has no records) or ready, and whose `step` is the pending
+`SectionState<TrendsBody>`: `SectionLoading`, `SectionFailed`, or `SectionReady` holding
+`TrendsEmptyBody` (ledger has no records) or `TrendsReadyBody`, and whose `step` is the pending
 `TrendsStep`.
 It reactively watches `breakdownChart`, `breakdownLevel` and `chartColours` through a selection of
 `displayPreferencesProvider`. Each build copies category names, parent IDs and saved hex colours
@@ -115,9 +118,13 @@ effective selected year. Invalid slots and blocked paging preserve the saved bas
 for the current month and requires its `today` to equal `todayProvider` (otherwise loading), then
 requires the first-record and category-breakdown reads plus the `readTrendsPeriod` aggregate in both
 modes to share the Ledger revision; month mode also gates on its separate usual read
-(`app/lib/ui/stats/trends/trends_projection.dart:months`, `years`, `_unready`,
+(`app/lib/ui/stats/trends/trends_projection.dart:months`, `years`,
 `app/lib/ledger/analysis_queries.dart:readTrendsPeriod`).
-Failed reads give the error body, pending or mismatched ones the skeleton. Compared with usual copy
+Every gate uses the shared readiness rule (`app/lib/ui/common/base/section_state.dart:readinessOf`,
+`unreadySectionOf`): a failed read gives `SectionFailed` and wins over any value, and a read that is
+not ready, or not current at the Ledger revision, gives `SectionLoading`, which shows the skeleton.
+The chain keeps its order: the completeness preflight (failed gives failed, a `today` that differs
+from `todayProvider` gives loading), then the first-record read, then the mode reads. Compared with usual copy
 (higher, lower, same, zero baseline, elapsed-day and cross-year wording) is built in `trends_usual.dart`.
 Retry calls `AnalysisQueries.retry()` only. (`app/lib/ui/stats/trends/`,
 `app/test/ui/stats/trends_period_test.dart`, `trends_states_test.dart`, `trends_usual_test.dart`)
@@ -200,7 +207,7 @@ Transactions UI ViewModel (`transactions-ui.md`,
 `TrendsReadyBody.averageComparison` joins selected-period breakdown rows to
 `periodSummary.averages.rows` by `(bucketID, mainBucketID, isDirect)`, preserving selected-row order.
 A missing selected identity or duplicate identity in either input makes the projection return
-`TrendsErrorBody`. The header is `Monthly average` or `Yearly average`; a null mean displays as
+`SectionFailed`. The header is `Monthly average` or `Yearly average`; a null mean displays as
 `Unavailable`, a genuine zero as plain `0.00`, and other means as signed amounts
 (`app/lib/ui/stats/trends/trends_average_comparison.dart`, `trends_projection.dart`).
 
@@ -224,9 +231,9 @@ replace financial totals rather than displaying stale values (`trends_screen.dar
 ## Trends tiles
 
 `TrendsReadyBody.tiles` is a required `TrendsTiles` holding `categoryMovers`, `fixedVsFlexible`,
-`savingsRate` and `dayOfWeek`, each a `TrendsTile` that is `TrendsTilePending`, `TrendsTileFailed` or
-`TrendsTileReady` with its mapped content. Both the month and the year projection call
-`_tiles()`, which runs `projectTrendsTiles` only when the body is ready; empty, loading and error
+`savingsRate` and `dayOfWeek`, each a `SectionState` that is `SectionLoading`, `SectionFailed` or
+`SectionReady` with its mapped content. Both the month and the year projection call
+`_tiles()`, which runs `projectTrendsTiles` only when the body is ready; empty, loading and failed
 bodies make no tile reads (`app/lib/ui/stats/trends/trends_body.dart:TrendsReadyBody`,
 `trends_projection.dart:_tiles`, `trends_tiles_projection.dart:projectTrendsTiles`,
 `app/test/ui/stats/trends_tiles_projection_test.dart`: `bodies without tiles make no tile reads`).
@@ -241,12 +248,12 @@ changes and are identical under both kinds (`trends_tiles_projection.dart:trends
 `app/lib/ledger/analysis_queries.dart:readCategoryMovers`, `readFixedVsFlexible`,
 `readSavingsRate`, `readDayOfWeekPattern`).
 
-Each tile resolves independently in `_tile`. A failed read gives `TrendsTileFailed`. A result that is
-not ready, or whose source revision differs from the Ledger revision, gives `TrendsTilePending`. A
+Each tile resolves independently in `_tile`. `_tile` builds the state with `sectionStateOf`. A failed read gives `SectionFailed`. A result that is
+not ready, or whose source revision differs from the Ledger revision, gives `SectionLoading`. A
 ready read whose `endMonth` differs from the requested month, or a Savings rate read without twelve
-months, also gives `TrendsTileFailed`. The Day-of-week pattern result has no `endMonth`, so its guard
+months, also gives `SectionFailed`. The Day-of-week pattern result has no `endMonth`, so its guard
 is the window: it must equal the twelve months ending at the requested month (`_twelveMonthWindow`),
-and any other window gives `TrendsTileFailed`. A failed tile therefore never replaces the rest of the
+and any other window gives `SectionFailed`. A failed tile therefore never replaces the rest of the
 ready body. Each card shows a `LoadingSkeleton` while pending, a `LoadErrorView.box` with Retry while
 failed, and its content when ready. Retry from any failed tile calls `TrendsViewModel.retry`, which
 calls `AnalysisQueries.retry()` (`trends_view_model.dart:TrendsNotifier.retry`,

@@ -130,9 +130,8 @@ Future<CategoryDetailReadyBody> readyDetail(
   for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
     final state = container.read(categoryDetailViewModelProvider(args)).value;
     final session = container.read(ledgerSessionProvider);
-    final body = state?.body;
-    if (body is CategoryDetailReadyBody &&
-        body.sourceRevision == session?.ledger.revision) {
+    final body = state?.body.valueOrNull;
+    if (body != null && body.sourceRevision == session?.ledger.revision) {
       return body;
     }
     await Future<void>.delayed(Duration.zero);

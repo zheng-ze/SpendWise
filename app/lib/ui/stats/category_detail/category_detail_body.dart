@@ -9,20 +9,7 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
-@immutable
-sealed class CategoryDetailBody {
-  const CategoryDetailBody();
-}
-
-class CategoryDetailLoadingBody extends CategoryDetailBody {
-  const CategoryDetailLoadingBody();
-}
-
-class CategoryDetailErrorBody extends CategoryDetailBody {
-  const CategoryDetailErrorBody();
-}
-
-class CategoryDetailReadyBody extends CategoryDetailBody {
+class CategoryDetailReadyBody {
   CategoryDetailReadyBody({
     required this.sourceRevision,
     required this.mainCategory,

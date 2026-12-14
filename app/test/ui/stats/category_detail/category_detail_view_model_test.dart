@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -95,7 +96,7 @@ void main() {
     expect(state.detailDate, DateTime.utc(2026, 3));
     expect(state.scope, const AllScope());
     expect(state.kind, CategoryKind.expense);
-    final body = state.body as CategoryDetailReadyBody;
+    final body = state.body.valueOrNull!;
     expect(state.subtitle, 'March 2026');
     expect(body.mainCategory?.id, food.id);
     expect(body.children.map((c) => c.id), [hawker.id]);
@@ -135,7 +136,7 @@ void main() {
         TrendsMode.year,
         '2026',
       );
-      final yearTrend = (yearState.body as CategoryDetailReadyBody).trend!;
+      final yearTrend = (yearState.body.valueOrNull!).trend!;
 
       expect(yearState.detailDate, DateTime.utc(2026, 3));
       expect(yearTrend.bars[yearTrend.selectedIndex].semanticLabel, '2026');
@@ -150,7 +151,7 @@ void main() {
         TrendsMode.month,
         'March 2026',
       );
-      final monthTrend = (monthState.body as CategoryDetailReadyBody).trend!;
+      final monthTrend = (monthState.body.valueOrNull!).trend!;
 
       expect(monthState.detailDate, DateTime.utc(2026, 3));
       expect(
@@ -194,7 +195,7 @@ void main() {
     viewModel.retry();
     final state = await waitForDetail(container, args).timeout(_readyTimeout);
 
-    expect(state.body, isA<CategoryDetailReadyBody>());
+    expect(state.body, isA<SectionReady<CategoryDetailReadyBody>>());
   });
 
   test(
@@ -209,7 +210,7 @@ void main() {
       viewModel.setScope(const DirectScope());
 
       final state = await waitForDetail(container, args);
-      final body = state.body as CategoryDetailReadyBody;
+      final body = state.body.valueOrNull!;
       expect(state.detailDate, DateTime.utc(2026, 3));
       expect(state.scope, const DirectScope());
       expect(body.totals.scopeTotal, Decimal.zero);
@@ -244,12 +245,12 @@ void main() {
     );
 
     final allState = await waitForDetail(container, args);
-    final allBody = allState.body as CategoryDetailReadyBody;
+    final allBody = allState.body.valueOrNull!;
     expect(allBody.totals.scopeTotal, dec('14'));
 
     viewModel.setScope(SubScope(hawker.id));
     final scopedState = await waitForDetail(container, args);
-    final scopedBody = scopedState.body as CategoryDetailReadyBody;
+    final scopedBody = scopedState.body.valueOrNull!;
     expect(scopedBody.totals.scopeTotal, dec('10'));
     expect(scopedBody.sections.single.rows.single.id, hawkerEntry.id);
     expect(scopedBody.sections.single.rows.single.title, 'Noodles');
@@ -262,7 +263,7 @@ void main() {
 
     viewModel.setScope(const DirectScope());
     final directState = await waitForDetail(container, args);
-    final directBody = directState.body as CategoryDetailReadyBody;
+    final directBody = directState.body.valueOrNull!;
     expect(directBody.totals.scopeTotal, dec('4'));
     expect(directBody.sections.single.rows.single.id, directEntry.id);
   });
@@ -291,7 +292,7 @@ void main() {
     final viewModel = container.read(provider.notifier);
     viewModel.setScope(SubScope(hawker.id));
 
-    final loading = await waitForBody<CategoryDetailLoadingBody>(
+    final loading = await waitForBody<SectionLoading<CategoryDetailReadyBody>>(
       container,
       args,
     );
@@ -300,11 +301,14 @@ void main() {
     expect(calls, 1);
     first.completeError(StateError('analysis unavailable'));
 
-    final failed = await waitForBody<CategoryDetailErrorBody>(container, args);
+    final failed = await waitForBody<SectionFailed<CategoryDetailReadyBody>>(
+      container,
+      args,
+    );
     expect((failed.scope as SubScope).subID, hawker.id);
     viewModel.retry();
 
-    final retrying = await waitForBody<CategoryDetailLoadingBody>(
+    final retrying = await waitForBody<SectionLoading<CategoryDetailReadyBody>>(
       container,
       args,
     );
@@ -314,7 +318,7 @@ void main() {
     replacement.complete(Accounting.analysisItems(ledger.state));
 
     final ready = await waitForDetail(container, args);
-    final body = ready.body as CategoryDetailReadyBody;
+    final body = ready.body.valueOrNull!;
     expect((ready.scope as SubScope).subID, hawker.id);
     expect(ready.detailDate, DateTime.utc(2026, 3));
     expect(body.totals.scopeTotal, dec('8'));
@@ -323,10 +327,9 @@ void main() {
   }, timeout: const Timeout(_readyTimeout));
 }
 
-Future<CategoryDetailViewState> waitForBody<T extends CategoryDetailBody>(
-  ProviderContainer container,
-  CategoryDetailArgs args,
-) async {
+Future<CategoryDetailViewState> waitForBody<
+  T extends SectionState<CategoryDetailReadyBody>
+>(ProviderContainer container, CategoryDetailArgs args) async {
   for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
     final state = container.read(categoryDetailViewModelProvider(args)).value;
     if (state != null && state.body is T) return state;
@@ -342,8 +345,8 @@ Future<CategoryDetailViewState> waitForDetail(
   for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
     final state = container.read(categoryDetailViewModelProvider(args)).value;
     final revision = container.read(ledgerSessionProvider)?.ledger.revision;
-    final body = state?.body;
-    if (body is CategoryDetailReadyBody && body.sourceRevision == revision) {
+    final body = state?.body.valueOrNull;
+    if (body != null && body.sourceRevision == revision) {
       return state!;
     }
     await Future<void>.delayed(Duration.zero);
@@ -362,8 +365,7 @@ Future<CategoryDetailViewState> waitForTrend(
 ) async {
   for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
     final state = container.read(categoryDetailViewModelProvider(args)).value;
-    final body = state?.body;
-    final trend = body is CategoryDetailReadyBody ? body.trend : null;
+    final trend = state?.body.valueOrNull?.trend;
     final index = trend?.selectedIndex ?? -1;
     final highlightMatches =
         trend != null &&

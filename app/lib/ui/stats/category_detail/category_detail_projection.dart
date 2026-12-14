@@ -4,6 +4,7 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
@@ -36,7 +37,7 @@ class CategoryDetailViewState {
   final CategoryKind kind;
   final bool isYearRange;
   final String subtitle;
-  final CategoryDetailBody body;
+  final SectionState<CategoryDetailReadyBody> body;
   final TrendsContext? trendContext;
 }
 
@@ -60,7 +61,7 @@ CategoryScope _presentationScope(AnalysisCategoryScope scope) {
 CategoryDetailViewState categoryDetailUnreadyState(
   CategoryDetailArgs args,
   CategoryScope scope, {
-  CategoryDetailBody body = const CategoryDetailLoadingBody(),
+  SectionState<CategoryDetailReadyBody> body = const SectionLoading(),
 }) {
   final date = args.isYearRange
       ? DateTime.utc(args.initialDate.year)
@@ -84,17 +85,14 @@ CategoryDetailViewState projectCategoryDetail({
   required CategoryDetailArgs args,
   CategoryScope scope = const AllScope(),
 }) {
-  if (result.state == AnalysisQueryState.failed) {
-    return categoryDetailUnreadyState(
-      args,
-      scope,
-      body: const CategoryDetailErrorBody(),
-    );
+  final unready = unreadySectionOf<CategoryDetailReadyBody>([
+    result,
+  ], ledgerRevision);
+  if (unready != null) {
+    return categoryDetailUnreadyState(args, scope, body: unready);
   }
-  final period = result.readyValueAt(ledgerRevision);
-  if (period == null) {
-    return categoryDetailUnreadyState(args, scope);
-  }
+  final period = result.value;
+  if (period == null) return categoryDetailUnreadyState(args, scope);
   final effectiveScope = _presentationScope(period.scope);
   final base = categoryDetailUnreadyState(args, effectiveScope);
   final body = _readyBody(period, ledgerState, ledgerRevision);
@@ -104,7 +102,7 @@ CategoryDetailViewState projectCategoryDetail({
     kind: args.kind,
     isYearRange: args.isYearRange,
     subtitle: base.subtitle,
-    body: body,
+    body: SectionReady(body),
   );
 }
 
@@ -126,18 +124,17 @@ CategoryDetailViewState projectCategoryDetailWithTrend({
     args: args,
     scope: intent.scope,
   );
-  if (base.body is! CategoryDetailReadyBody) {
+  if (base.body is! SectionReady) {
     return _withTrendContext(base, trendContext);
   }
-  if (spreadResult.state == AnalysisQueryState.failed) {
-    return _unreadyWithScope(
-      args,
-      base.scope,
-      trendContext,
-      const CategoryDetailErrorBody(),
-    );
+  final unready = unreadySectionOf<CategoryDetailReadyBody>([
+    periodResult,
+    spreadResult,
+  ], ledgerRevision);
+  if (unready != null) {
+    return _unreadyWithScope(args, base.scope, trendContext, unready);
   }
-  final spread = spreadResult.readyValueAt(ledgerRevision);
+  final spread = spreadResult.value;
   if (spread == null || spread.today != today) {
     return _unreadyWithScope(args, base.scope, trendContext);
   }
@@ -156,7 +153,9 @@ CategoryDetailViewState projectCategoryDetailWithTrend({
     kind: base.kind,
     isYearRange: base.isYearRange,
     subtitle: base.subtitle,
-    body: _readyBody(period, ledgerState, ledgerRevision, trend: trend),
+    body: SectionReady(
+      _readyBody(period, ledgerState, ledgerRevision, trend: trend),
+    ),
     trendContext: trendContext,
   );
 }
@@ -180,7 +179,7 @@ CategoryDetailViewState _unreadyWithScope(
   CategoryDetailArgs args,
   CategoryScope scope,
   TrendsContext context, [
-  CategoryDetailBody body = const CategoryDetailLoadingBody(),
+  SectionState<CategoryDetailReadyBody> body = const SectionLoading(),
 ]) {
   final unready = categoryDetailUnreadyState(args, scope, body: body);
   return _withTrendContext(unready, context);

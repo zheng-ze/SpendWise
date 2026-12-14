@@ -443,7 +443,7 @@ its previous successful value if it is still retained (`analysis_queries.dart:_r
   (`app/lib/ui/stats/trends/trends_tiles_projection.dart`): the selected month in Month by month, and
   December of the selected year clamped to the current month in Year by year. `_tiles` in
   `app/lib/ui/stats/trends/trends_projection.dart` requests all four tile reads only while building a
-  ready body, and `projectTrendsTiles` maps each result to its own pending, failed or ready tile, so one
+  ready body, and `projectTrendsTiles` maps each result to its own loading, failed or ready `SectionState`, so one
   tile failing leaves the other three unaffected.
 - `readSavingsRate`, `readFixedVsFlexible` and `readDayOfWeekPattern` normalise `endMonth` to the first of
   its month, accept future endpoints, and are gated by the cache revision like every other mixed read

@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
@@ -568,7 +569,7 @@ void main() {
       expect(pending.sourceRevision, acceptedResult.sourceRevision);
       expect(
         _project(fixture.queries, fixture.ledger),
-        isA<TrendsLoadingBody>(),
+        const SectionLoading<TrendsBody>(),
       );
 
       await settle(fixture.runner, fixture.ledger);
@@ -587,11 +588,13 @@ void main() {
         rememberedMonth: 10,
         followsCurrent: false,
       );
-      final ready = _project(
-        fixture.queries,
-        fixture.ledger,
-        intent: projectionIntent,
-      ) as TrendsReadyBody;
+      final ready =
+          _project(
+                fixture.queries,
+                fixture.ledger,
+                intent: projectionIntent,
+              ).valueOrNull!
+              as TrendsReadyBody;
       expect(revised.firstRecordMonth, DateTime.utc(2026, 7));
       expect(revised.spread.earliestSpreadEndMonth, DateTime.utc(2026, 10));
       expect(revised.breakdown.total, Decimal.fromInt(1065));
@@ -604,7 +607,7 @@ void main() {
   );
 }
 
-TrendsBody _project(
+SectionState<TrendsBody> _project(
   AnalysisQueries queries,
   Ledger ledger, {
   TrendsIntent? intent,

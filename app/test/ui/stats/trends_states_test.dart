@@ -13,6 +13,7 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
@@ -95,7 +96,7 @@ class _Scripted {
   final Ledger ledger;
   final _ScriptedQueries queries;
 
-  TrendsBody project(DateTime today, {TrendsIntent? intent}) {
+  SectionState<TrendsBody> project(DateTime today, {TrendsIntent? intent}) {
     return projectTrends(
       queries: queries,
       intent: intent ?? TrendsIntent.initial(today),
@@ -179,7 +180,7 @@ void main() {
       final harness = _held(_populated(), runner);
       await harness.settle();
 
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
     });
 
     test('a mutation drops the previous content until the new revision is computed', () async {
@@ -187,11 +188,11 @@ void main() {
       final ledger = _populated();
       final harness = _held(ledger, runner);
       await _finish(runner, ledger);
-      expect(harness.body, isA<TrendsReadyBody>());
+      expect(harness.body, isTrendsReady);
 
       addTrendsEntry(ledger, '-10', DateTime.utc(2026, 10, 3));
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
 
       await _finish(runner, ledger);
       expect(harness.ready.headline.amount, '-S\$35.00');
@@ -203,14 +204,14 @@ void main() {
       final id = addTrendsEntry(ledger, '-10', DateTime.utc(2026, 10, 3));
       final harness = _held(ledger, runner);
       await _finish(runner, ledger);
-      expect(harness.body, isA<TrendsReadyBody>());
+      expect(harness.body, isTrendsReady);
 
       ledger.commands.archiveEntry(id);
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
 
       await _finish(runner, ledger);
-      expect(harness.body, isA<TrendsEmptyBody>());
+      expect(harness.body, isTrendsEmpty);
     });
 
     test('a newer result is not overwritten by an older completion', () async {
@@ -241,14 +242,14 @@ void main() {
       harness.viewModel.setKind(TrendsKind.income);
       await _failLatest(runner);
       final before = harness.intent;
-      expect(harness.body, isA<TrendsErrorBody>());
+      expect(harness.body, const SectionFailed<TrendsBody>());
 
       harness.viewModel.retry();
       await harness.settle();
-      expect(harness.body, isA<TrendsLoadingBody>());
+      expect(harness.body, const SectionLoading<TrendsBody>());
       await _finish(runner, ledger);
 
-      expect(harness.body, isA<TrendsReadyBody>());
+      expect(harness.body, isTrendsReady);
       expect(harness.intent, before);
     });
   });
@@ -314,9 +315,9 @@ void main() {
         );
         await pumpEventQueue();
 
-        expect(current.body, isA<TrendsLoadingBody>());
+        expect(current.body, const SectionLoading<TrendsBody>());
         await _finish(newRunner, newLedger);
-        expect(current.body, isA<TrendsReadyBody>());
+        expect(current.body, isTrendsReady);
       },
     );
   });
@@ -349,13 +350,10 @@ void main() {
 
       final body = scripted.project(DateTime.utc(2026, 10, 1));
 
-      expect(body, isA<TrendsLoadingBody>());
+      expect(body, const SectionLoading<TrendsBody>());
       expect(scripted.queries.reads, isEmpty);
       scripted.queries.setToday(DateTime.utc(2026, 10, 1));
-      expect(
-        scripted.project(DateTime.utc(2026, 10, 1)),
-        isA<TrendsReadyBody>(),
-      );
+      expect(scripted.project(DateTime.utc(2026, 10, 1)), isTrendsReady);
     });
 
     test('a year boundary mismatch is loading, not an error', () async {
@@ -363,7 +361,7 @@ void main() {
 
       final body = scripted.project(DateTime.utc(2027, 1, 1));
 
-      expect(body, isA<TrendsLoadingBody>());
+      expect(body, const SectionLoading<TrendsBody>());
     });
   });
 
@@ -372,7 +370,7 @@ void main() {
       final scripted = await _scripted(_today);
       scripted.queries.usual = (real) => _with(real, value: null);
 
-      expect(scripted.project(_today), isA<TrendsErrorBody>());
+      expect(scripted.project(_today), const SectionFailed<TrendsBody>());
     });
 
     test('a year spread built for another current year is loading', () async {
@@ -381,7 +379,7 @@ void main() {
 
       final body = scripted.project(_today, intent: _yearIntent());
 
-      expect(body, isA<TrendsLoadingBody>());
+      expect(body, const SectionLoading<TrendsBody>());
     });
 
     test('year mode does not read the monthly usual', () async {
@@ -401,7 +399,7 @@ void main() {
           today: _today,
         );
 
-        final body = harness.body as TrendsEmptyBody;
+        final body = harness.body.valueOrNull! as TrendsEmptyBody;
         expect(body.bars, hasLength(12));
         expect(body.selectedIndex, 9);
         expect(body.headline?.title, 'October 2026');
@@ -412,7 +410,7 @@ void main() {
 
         harness.viewModel.selectSlot(11);
         await harness.settle();
-        final selectedBody = harness.body as TrendsEmptyBody;
+        final selectedBody = harness.body.valueOrNull! as TrendsEmptyBody;
         expect(harness.intent.selected, monthSerial(DateTime.utc(2026, 12)));
         expect(selectedBody.headline?.emptyMessage, 'No expenses recorded');
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
@@ -30,7 +31,7 @@ void main() {
     _book(state, _thirdID, '-10');
     _book(state, _mainID, '-20');
 
-    final body = _project(state).body as CategoryDetailReadyBody;
+    final body = _project(state).body.valueOrNull!;
 
     expect(body.children.map((child) => child.id), [
       _secondID,
@@ -56,15 +57,15 @@ void main() {
       'Zulu',
       'Direct to Food',
     ]);
-    expect(() => body.chips.clear(), throwsUnsupportedError);
-    expect(() => body.breakdown.clear(), throwsUnsupportedError);
+    expect(body.chips.clear, throwsUnsupportedError);
+    expect(body.breakdown.clear, throwsUnsupportedError);
   });
 
   test('zero children remain reachable and zero Direct is a chip without a breakdown row', () {
     final state = _state();
     state.addCategory(_category(_firstID, 'Empty', parent: _mainID));
 
-    final body = _project(state).body as CategoryDetailReadyBody;
+    final body = _project(state).body.valueOrNull!;
 
     expect(body.showSubcategories, isTrue);
     expect(body.breakdown.single.id, _firstID);
@@ -77,7 +78,7 @@ void main() {
   });
 
   test('childless detail exposes no scope controls or Subcategories', () {
-    final body = _project(_state()).body as CategoryDetailReadyBody;
+    final body = _project(_state()).body.valueOrNull!;
 
     expect(body.chips, isEmpty);
     expect(body.showSubcategories, isFalse);
@@ -90,7 +91,7 @@ void main() {
       final direct = _book(state, _mainID, '-9');
 
       final projected = _project(state, scope: SubScope(_firstID));
-      final body = projected.body as CategoryDetailReadyBody;
+      final body = projected.body.valueOrNull!;
 
       expect(projected.scope, const AllScope());
       expect(body.totals.scopeTotal, Decimal.fromInt(9));
@@ -104,7 +105,7 @@ void main() {
       final state = _state(kind: CategoryKind.income);
       final income = _book(state, _mainID, '25');
       final projected = _project(state, kind: CategoryKind.income, year: true);
-      final body = projected.body as CategoryDetailReadyBody;
+      final body = projected.body.valueOrNull!;
       final row = body.sections.single.rows.single;
 
       expect(projected.detailDate, DateTime.utc(2026));
@@ -172,7 +173,7 @@ void main() {
       basis: basis,
       today: today,
     );
-    final body = projected.body as CategoryDetailReadyBody;
+    final body = projected.body.valueOrNull!;
     final selection = body.trend!.selection!;
 
     expect(body.trend!.bars[body.trend!.selectedIndex].value, 0);
@@ -193,7 +194,7 @@ void main() {
       },
     );
 
-    final body = _project(state).body as CategoryDetailReadyBody;
+    final body = _project(state).body.valueOrNull!;
 
     expect(body.title, 'Uncategorized');
     expect(body.sections.single.rows.single.id, entry.id);
@@ -226,12 +227,12 @@ void main() {
     );
     final absent = _projectResult(state, null, AnalysisQueryState.ready);
 
-    expect(loading.body, isA<CategoryDetailLoadingBody>());
+    expect(loading.body, const SectionLoading<CategoryDetailReadyBody>());
     expect(loading.scope, scope);
-    expect(failed.body, isA<CategoryDetailErrorBody>());
+    expect(failed.body, const SectionFailed<CategoryDetailReadyBody>());
     expect(failed.scope, scope);
-    expect(stale.body, isA<CategoryDetailLoadingBody>());
-    expect(absent.body, isA<CategoryDetailLoadingBody>());
+    expect(stale.body, const SectionLoading<CategoryDetailReadyBody>());
+    expect(absent.body, const SectionLoading<CategoryDetailReadyBody>());
   });
 }
 

@@ -9,6 +9,7 @@ import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
@@ -117,10 +118,10 @@ void main() {
       today: today,
     );
 
-    expect(harness.body, isA<TrendsEmptyBody>());
+    expect(harness.body, isTrendsEmpty);
     harness.viewModel.setMode(TrendsMode.year);
     await harness.settle();
-    expect(harness.body, isA<TrendsEmptyBody>());
+    expect(harness.body, isTrendsEmpty);
   });
 
   test('month and year projection reject missing selected averages', () async {
@@ -128,10 +129,10 @@ void main() {
     final harness = await _harnessWithOmittedAverages(today);
     await harness.settle();
 
-    expect(harness.body, isA<TrendsErrorBody>());
+    expect(harness.body, const SectionFailed<TrendsBody>());
     harness.viewModel.setMode(TrendsMode.year);
     await harness.settle();
-    expect(harness.body, isA<TrendsErrorBody>());
+    expect(harness.body, const SectionFailed<TrendsBody>());
   });
 }
 

@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
@@ -81,13 +82,10 @@ void main() {
   });
 
   test('trends tiles compare by state and content', () {
-    expect(const TrendsTilePending<int>(), const TrendsTilePending<int>());
-    expect(
-      const TrendsTilePending<int>(),
-      isNot(const TrendsTileFailed<int>()),
-    );
-    expect(const TrendsTileReady<int>(1), const TrendsTileReady<int>(1));
-    expect(const TrendsTileReady<int>(1), isNot(const TrendsTileReady<int>(2)));
+    expect(const SectionLoading<int>(), const SectionLoading<int>());
+    expect(const SectionLoading<int>(), isNot(const SectionFailed<int>()));
+    expect(const SectionReady<int>(1), const SectionReady<int>(1));
+    expect(const SectionReady<int>(1), isNot(const SectionReady<int>(2)));
   });
 
   test('trends mover rows compare by every field', () {
@@ -97,16 +95,16 @@ void main() {
 
   test('the trends tile bundle compares its four tiles', () {
     const bundle = TrendsTiles(
-      categoryMovers: TrendsTilePending<TrendsCategoryMovers>(),
-      fixedVsFlexible: TrendsTilePending<TrendsFixedVsFlexible>(),
-      savingsRate: TrendsTilePending<TrendsSavingsRate>(),
-      dayOfWeek: TrendsTilePending<TrendsDayOfWeek>(),
+      categoryMovers: SectionLoading<TrendsCategoryMovers>(),
+      fixedVsFlexible: SectionLoading<TrendsFixedVsFlexible>(),
+      savingsRate: SectionLoading<TrendsSavingsRate>(),
+      dayOfWeek: SectionLoading<TrendsDayOfWeek>(),
     );
     const failed = TrendsTiles(
-      categoryMovers: TrendsTileFailed<TrendsCategoryMovers>(),
-      fixedVsFlexible: TrendsTilePending<TrendsFixedVsFlexible>(),
-      savingsRate: TrendsTilePending<TrendsSavingsRate>(),
-      dayOfWeek: TrendsTilePending<TrendsDayOfWeek>(),
+      categoryMovers: SectionFailed<TrendsCategoryMovers>(),
+      fixedVsFlexible: SectionLoading<TrendsFixedVsFlexible>(),
+      savingsRate: SectionLoading<TrendsSavingsRate>(),
+      dayOfWeek: SectionLoading<TrendsDayOfWeek>(),
     );
 
     expect(bundle, bundle);

@@ -4,6 +4,7 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
@@ -78,15 +79,20 @@ DateRange _twelveMonthWindow(DateTime requested) {
   );
 }
 
-TrendsTile<C> _tile<T, C>(
+/// A current value that fails [isValid] answered the wrong window, so it is
+/// failed rather than loading.
+SectionState<C> _tile<T, C>(
   AnalysisQueryResult<T> result,
   int revision,
   C Function(T) map, {
   bool Function(T)? isValid,
 }) {
-  if (result.state == AnalysisQueryState.failed) return TrendsTileFailed<C>();
-  final value = result.readyValueAt(revision);
-  if (value == null) return TrendsTilePending<C>();
-  if (isValid != null && !isValid(value)) return TrendsTileFailed<C>();
-  return TrendsTileReady<C>(map(value));
+  final state = sectionStateOf(result, revision, (T value) => value);
+  return switch (state) {
+    SectionLoading() => SectionLoading<C>(),
+    SectionFailed() => SectionFailed<C>(),
+    SectionReady(:final value) when isValid != null && !isValid(value) =>
+      SectionFailed<C>(),
+    SectionReady(:final value) => SectionReady<C>(map(value)),
+  };
 }

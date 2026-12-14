@@ -197,7 +197,7 @@ class _TrendsSubscriptions {
   final ProviderSubscription<AsyncValue<TrendsViewState>> _body;
 
   TrendsReadyBody get value =>
-      _body.read().requireValue.body as TrendsReadyBody;
+      _body.read().requireValue.body.valueOrNull! as TrendsReadyBody;
 
   Future<void> close() async {
     _intent.close();

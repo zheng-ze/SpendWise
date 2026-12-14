@@ -6,6 +6,7 @@ import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
@@ -32,7 +33,7 @@ const _firstMonthOfYear = 1;
 const _lastMonthOfYear = 12;
 
 // MARK: - Projection
-TrendsBody projectTrends({
+SectionState<TrendsBody> projectTrends({
   required TrendsReads queries,
   required TrendsIntent intent,
   required DateTime today,
@@ -44,12 +45,15 @@ TrendsBody projectTrends({
   final preflight = queries.readMonthCompleteness(
     month: monthStartOf(currentMonth),
   );
-  if (preflight.state == AnalysisQueryState.failed) {
-    return const TrendsErrorBody();
+  if (readinessOf([preflight], ledgerRevision) == SectionReadiness.failed) {
+    return const SectionFailed();
   }
-  if (preflight.value?.today != today) return const TrendsLoadingBody();
+  if (preflight.value?.today != today) return const SectionLoading();
   final first = queries.readFirstRecordMonth();
-  final unready = _unready([preflight, first], ledgerRevision);
+  final unready = unreadySectionOf<TrendsBody>([
+    preflight,
+    first,
+  ], ledgerRevision);
   if (unready != null) return unready;
 
   final bounds = TrendsBounds.fromFirstRecord(first.value, currentMonth);
@@ -72,17 +76,6 @@ TrendsBody projectTrends({
     TrendsMode.month => projection.months(),
     TrendsMode.year => projection.years(),
   };
-}
-
-TrendsBody? _unready(List<AnalysisQueryResult<Object?>> reads, int revision) {
-  final failed = reads.any((read) => read.state == AnalysisQueryState.failed);
-  if (failed) return const TrendsErrorBody();
-  final coherent = reads.every(
-    (read) =>
-        read.state == AnalysisQueryState.ready &&
-        read.sourceRevision == revision,
-  );
-  return coherent ? null : const TrendsLoadingBody();
 }
 
 // MARK: - Modes
@@ -120,7 +113,7 @@ class _Projection {
     TrendsKind.income => CategoryKind.income,
   };
 
-  TrendsBody months() {
+  SectionState<TrendsBody> months() {
     final summary = queries.readTrendsPeriod(
       endPeriod: monthStartOf(basis.end),
       mode: AnalysisPeriodMode.month,
@@ -132,16 +125,21 @@ class _Projection {
       kind: _kind,
     );
     final breakdown = _readBreakdown();
-    final unready = _unready([...reads, summary, usual, breakdown], revision);
+    final unready = unreadySectionOf<TrendsBody>([
+      ...reads,
+      summary,
+      usual,
+      breakdown,
+    ], revision);
     if (unready != null) return unready;
     final value = summary.value;
     final usualValue = usual.value;
     if (value is! MonthTrendsPeriod || usualValue == null) {
-      return const TrendsErrorBody();
+      return const SectionFailed();
     }
     final current = monthStartOf(context.currentMonth);
     if (value.today != today || value.spread.currentMonth != current) {
-      return const TrendsLoadingBody();
+      return const SectionLoading();
     }
     if (!_monthSummaryMatches(
       value,
@@ -151,7 +149,7 @@ class _Projection {
       _kind,
       _level,
     )) {
-      return const TrendsErrorBody();
+      return const SectionFailed();
     }
 
     final slots = value.spread.slots;
@@ -162,14 +160,14 @@ class _Projection {
     final index = basis.selected - (basis.end - (slots.length - 1));
     final selected = slots[index];
     final projected = _breakdown(breakdown.value, selected.total);
-    if (projected == null) return const TrendsErrorBody();
+    if (projected == null) return const SectionFailed();
     final averageComparison = projectTrendsAverageComparison(
       breakdown: projected,
       averages: value.averages.rows,
       mode: intent.mode,
       kind: _kind,
     );
-    if (averageComparison == null) return const TrendsErrorBody();
+    if (averageComparison == null) return const SectionFailed();
     final bars = [
       for (final slot in slots)
         TrendsBar(
@@ -188,28 +186,32 @@ class _Projection {
       currentMonth: usualValue.selectedMonth == current,
     );
     if (isEmpty) {
-      return TrendsEmptyBody(
-        period: period,
-        bounds: bounds,
-        bars: bars,
-        selectedIndex: index,
-        headline: headline,
-        usual: usualBody,
+      return SectionReady(
+        TrendsEmptyBody(
+          period: period,
+          bounds: bounds,
+          bars: bars,
+          selectedIndex: index,
+          headline: headline,
+          usual: usualBody,
+        ),
       );
     }
     final tiles = _tiles();
-    return TrendsReadyBody(
-      period: period,
-      bars: bars,
-      breakdown: projected,
-      selectedIndex: index,
-      headline: headline,
-      usual: usualBody,
-      bounds: bounds,
-      periodSummary: value,
-      wholePeriod: _wholePeriod(value, period.rangeLabel),
-      averageComparison: averageComparison,
-      tiles: tiles,
+    return SectionReady(
+      TrendsReadyBody(
+        period: period,
+        bars: bars,
+        breakdown: projected,
+        selectedIndex: index,
+        headline: headline,
+        usual: usualBody,
+        bounds: bounds,
+        periodSummary: value,
+        wholePeriod: _wholePeriod(value, period.rangeLabel),
+        averageComparison: averageComparison,
+        tiles: tiles,
+      ),
     );
   }
 
@@ -290,7 +292,7 @@ class _Projection {
     return true;
   }
 
-  TrendsBody years() {
+  SectionState<TrendsBody> years() {
     final summary = queries.readTrendsPeriod(
       endPeriod: DateTime.utc(basis.end),
       mode: AnalysisPeriodMode.year,
@@ -298,15 +300,19 @@ class _Projection {
       level: _level,
     );
     final breakdown = _readBreakdown();
-    final unready = _unready([...reads, summary, breakdown], revision);
+    final unready = unreadySectionOf<TrendsBody>([
+      ...reads,
+      summary,
+      breakdown,
+    ], revision);
     if (unready != null) return unready;
     final value = summary.value;
-    if (value is! YearTrendsPeriod) return const TrendsErrorBody();
+    if (value is! YearTrendsPeriod) return const SectionFailed();
     if (value.today != today ||
         value.spread.currentYear != yearOfMonth(context.currentMonth)) {
-      return const TrendsLoadingBody();
+      return const SectionLoading();
     }
-    if (!_yearSummaryMatches(value)) return const TrendsErrorBody();
+    if (!_yearSummaryMatches(value)) return const SectionFailed();
 
     final slots = value.spread.slots;
     final period = _periodRow(
@@ -315,15 +321,17 @@ class _Projection {
     final index = basis.selected - (basis.end - (slots.length - 1));
     final selected = slots[index];
     final projected = _breakdown(breakdown.value, selected.total);
-    if (projected == null) return const TrendsErrorBody();
+    if (projected == null) return const SectionFailed();
     final averageComparison = projectTrendsAverageComparison(
       breakdown: projected,
       averages: value.averages.rows,
       mode: intent.mode,
       kind: _kind,
     );
-    if (averageComparison == null) return const TrendsErrorBody();
-    if (isEmpty) return TrendsEmptyBody(period: period, bounds: bounds);
+    if (averageComparison == null) return const SectionFailed();
+    if (isEmpty) {
+      return SectionReady(TrendsEmptyBody(period: period, bounds: bounds));
+    }
     final bars = [
       for (final slot in slots)
         TrendsBar(
@@ -333,22 +341,25 @@ class _Projection {
         ),
     ];
     final tiles = _tiles();
-    return TrendsReadyBody(
-      period: period,
-      bars: bars,
-      breakdown: projected,
-      selectedIndex: index,
-      headline: _headline(
-        '${selected.year}',
-        selected.total,
-        selected.itemCount,
+    final headline = _headline(
+      '${selected.year}',
+      selected.total,
+      selected.itemCount,
+    );
+    return SectionReady(
+      TrendsReadyBody(
+        period: period,
+        bars: bars,
+        breakdown: projected,
+        selectedIndex: index,
+        headline: headline,
+        usual: null,
+        bounds: bounds,
+        periodSummary: value,
+        wholePeriod: _wholePeriod(value, period.rangeLabel),
+        averageComparison: averageComparison,
+        tiles: tiles,
       ),
-      usual: null,
-      bounds: bounds,
-      periodSummary: value,
-      wholePeriod: _wholePeriod(value, period.rangeLabel),
-      averageComparison: averageComparison,
-      tiles: tiles,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/month_bar_chart.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
@@ -26,19 +27,19 @@ class TrendsSavingsRateCard extends StatelessWidget {
     required this.onRetry,
   });
 
-  final TrendsTile<TrendsSavingsRate> tile;
+  final SectionState<TrendsSavingsRate> tile;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final body = switch (tile) {
-      TrendsTilePending() => const LoadingSkeleton(),
-      TrendsTileFailed() => LoadErrorView.box(
+      SectionLoading() => const LoadingSkeleton(),
+      SectionFailed() => LoadErrorView.box(
         title: _errorTitle,
         message: _errorBody,
         onRetry: onRetry,
       ),
-      TrendsTileReady(:final content) => _ReadySavingsRate(savings: content),
+      SectionReady(value: final content) => _ReadySavingsRate(savings: content),
     };
     return Padding(
       padding: const EdgeInsets.only(top: _sectionGap),

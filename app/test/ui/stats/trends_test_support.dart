@@ -9,6 +9,7 @@ import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
@@ -114,13 +115,13 @@ class TrendsHarness {
 
   TrendsIntent get intent => container.read(trendsIntentProvider);
 
-  TrendsBody get body =>
+  SectionState<TrendsBody> get body =>
       container.read(trendsViewModelProvider).requireValue.body;
 
   StepRecorder<TrendsStep> recordSteps() =>
       StepRecorder(container.read(trendsViewModelProvider.notifier));
 
-  TrendsReadyBody get ready => body as TrendsReadyBody;
+  TrendsReadyBody get ready => body.valueOrNull! as TrendsReadyBody;
 
   bool _disposed = false;
 
@@ -205,3 +206,9 @@ Future<void> pumpTrendsApp(
     await tester.pump();
   }
 }
+
+Matcher _readyTrends<T extends TrendsBody>() => isA<SectionReady<TrendsBody>>()
+    .having((state) => state.value, 'value', isA<T>());
+
+final isTrendsReady = _readyTrends<TrendsReadyBody>();
+final isTrendsEmpty = _readyTrends<TrendsEmptyBody>();
