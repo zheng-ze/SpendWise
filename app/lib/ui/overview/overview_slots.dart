@@ -47,7 +47,7 @@ final _insightsVisible = Provider.autoDispose<bool>(
 );
 
 final _attentionVisible = Provider.autoDispose<bool>(
-  (ref) => ref.watch(overviewAttentionProvider).valueOrNull != null,
+  (ref) => ref.watch(overviewAttentionProvider) != null,
 );
 
 OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
@@ -141,10 +141,9 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.accountBalances => OverviewCard(
     title: overviewAccountBalancesTitle,
     subtitle: overviewAccountBalancesSubtitle,
-    build: (viewModel) => SectionBinding(
-      provider: overviewAccountBalancesProvider,
-      builder: (rows) => AccountBalancesTray(
-        rows: rows.valueOrNull ?? const [],
+    build: (viewModel) => Consumer(
+      builder: (context, ref, _) => AccountBalancesTray(
+        rows: ref.watch(overviewAccountBalancesProvider),
         onChoose: viewModel.requestAccountPicker,
       ),
     ),
@@ -152,10 +151,9 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.savingsPocket => OverviewCard(
     title: overviewSavingsPocketTitle,
     subtitle: overviewSavingsPocketSubtitle,
-    build: (viewModel) => SectionBinding(
-      provider: overviewSavingsPocketProvider,
-      builder: (pocket) => SavingsPocketTray(
-        pocket: pocket.valueOrNull,
+    build: (viewModel) => Consumer(
+      builder: (context, ref, _) => SavingsPocketTray(
+        pocket: ref.watch(overviewSavingsPocketProvider),
         onChoose: viewModel.requestPocketPicker,
       ),
     ),
@@ -193,14 +191,11 @@ OverviewCard? overviewCardFor(OverviewWidgetKind kind) => switch (kind) {
     title: overviewAttentionTitle,
     subtitle: overviewAttentionSubtitle,
     visible: _attentionVisible,
-    build: (viewModel) => SectionBinding(
-      provider: overviewAttentionProvider,
-      builder: (attention) => switch (attention.valueOrNull) {
-        final attention? => AttentionTray(
-          attention: attention,
-          viewModel: viewModel,
-        ),
-        null => const SizedBox.shrink(),
+    build: (viewModel) => Consumer(
+      builder: (context, ref, _) {
+        final attention = ref.watch(overviewAttentionProvider);
+        if (attention == null) return const SizedBox.shrink();
+        return AttentionTray(attention: attention, viewModel: viewModel);
       },
     ),
   ),

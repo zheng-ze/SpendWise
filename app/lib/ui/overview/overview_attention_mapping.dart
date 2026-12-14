@@ -6,7 +6,6 @@ import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 // MARK: - Constants
-const _captionSeparator = ' / ';
 
 // MARK: - Types
 class OverviewAttention extends Equatable {
@@ -56,7 +55,7 @@ OverviewEntryRow? _entryWithoutCategoryRow(
   final caption = [
     formatDayMonthShort(item.date),
     _fixLabel(item.fix),
-  ].join(_captionSeparator);
+  ].join(overviewCaptionSeparator);
   return OverviewEntryRow(
     entryId: item.entryID,
     title: item.name.isEmpty ? row.title : item.name,

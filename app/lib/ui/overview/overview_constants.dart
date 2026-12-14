@@ -302,3 +302,5 @@ const overviewAttentionItemsSuffix = ' items';
 const overviewAttentionChooseCategory = 'Choose category';
 
 const overviewAttentionRowLimit = 3;
+
+const overviewCaptionSeparator = ' / ';

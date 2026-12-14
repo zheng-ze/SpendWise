@@ -228,30 +228,29 @@ final overviewSafeToSpendProvider =
       return sectionStateOf(basis.a, basis.revision, overviewSafeToSpend);
     });
 
-// MARK: - Ledger-only sections
-
 final overviewCardStatementsProvider =
     Provider.autoDispose<SectionState<List<OverviewCardStatementRow>>>((ref) {
       final basis = _watch(ref, (reads) => reads.readPayableCards());
       return sectionStateOf(basis.a, basis.revision, overviewCardStatements);
     });
 
+// MARK: - Sections derived from the ledger alone
+
 final overviewAccountBalancesProvider =
-    Provider.autoDispose<SectionState<List<OverviewBalanceRow>>>((ref) {
+    Provider.autoDispose<List<OverviewBalanceRow>>((ref) {
       final chosen = ref.watch(chosenAccountIDsProvider);
-      final ledger = _watchLedger(ref);
-      return SectionReady(overviewAccountBalanceRows(ledger, chosen));
+      return overviewAccountBalanceRows(_watchLedger(ref), chosen);
     });
 
 final overviewSavingsPocketProvider =
-    Provider.autoDispose<SectionState<OverviewSavingsPocket?>>((ref) {
+    Provider.autoDispose<OverviewSavingsPocket?>((ref) {
       final pocketID = ref.watch(savingsPocketIDProvider);
-      final ledger = _watchLedger(ref);
-      return SectionReady(overviewSavingsPocket(ledger, pocketID));
+      return overviewSavingsPocket(_watchLedger(ref), pocketID);
     });
 
-final overviewAttentionProvider =
-    Provider.autoDispose<SectionState<OverviewAttention?>>((ref) {
-      final ledger = _watchLedger(ref);
-      return SectionReady(overviewAttention(ledger.attentionItems(), ledger));
-    });
+final overviewAttentionProvider = Provider.autoDispose<OverviewAttention?>((
+  ref,
+) {
+  final ledger = _watchLedger(ref);
+  return overviewAttention(ledger.attentionItems(), ledger);
+});

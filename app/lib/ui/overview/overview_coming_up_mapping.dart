@@ -2,11 +2,11 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 // MARK: - Constants
-const _captionSeparator = ' / ';
 const _planCaption = 'Plan';
 const _datedAheadCaption = 'Dated ahead';
 const _statementTitleSuffix = 'statement closes';
@@ -57,8 +57,8 @@ OverviewUpcomingRow _datedRow(
   return OverviewUpcomingRow(
     day: day,
     month: month,
-    title: row.note.isEmpty ? row.title : row.note,
-    caption: '$origin$_captionSeparator${row.accountLine}',
+    title: row.displayTitle,
+    caption: '$origin$overviewCaptionSeparator${row.accountLine}',
     amount: row.amount,
     amountKind: row.amountKind,
   );

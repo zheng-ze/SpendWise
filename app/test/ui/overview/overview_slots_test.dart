@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_section_providers.dart';
@@ -223,9 +222,7 @@ void main() {
 
     test('needsAttention is hidden when nothing needs attention', () {
       final container = containerWith([
-        overviewAttentionProvider.overrideWithValue(
-          const SectionReady<OverviewAttention?>(null),
-        ),
+        overviewAttentionProvider.overrideWithValue(null),
       ]);
       expect(visible(container, OverviewWidgetKind.needsAttention), isFalse);
     });
@@ -233,9 +230,7 @@ void main() {
     test('needsAttention is shown when an item needs attention', () {
       final attention = OverviewAttention(countLabel: '1 item', rows: const []);
       final container = containerWith([
-        overviewAttentionProvider.overrideWithValue(
-          SectionReady<OverviewAttention?>(attention),
-        ),
+        overviewAttentionProvider.overrideWithValue(attention),
       ]);
       expect(visible(container, OverviewWidgetKind.needsAttention), isTrue);
     });

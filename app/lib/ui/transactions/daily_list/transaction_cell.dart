@@ -104,7 +104,7 @@ class _RegisterTransactionCell extends StatelessWidget {
       fontWeight: SpendWiseText.semibold,
       color: colors.text,
     );
-    final primaryText = row.note.isEmpty ? row.title : row.note;
+    final primaryText = row.displayTitle;
     final secondaryText = row.note.isEmpty
         ? row.accountLine
         : '${row.title} / ${row.accountLine}';

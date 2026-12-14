@@ -106,7 +106,7 @@ Future<ProviderContainer> _pocketContainer(
 }
 
 OverviewSavingsPocket? _savingsPocket(ProviderContainer container) =>
-    _viewState(container).savingsPocket.valueOrNull;
+    _viewState(container).savingsPocket;
 
 OverviewSafeToSpend? _safeToSpendCard(ProviderContainer container) =>
     _viewState(container).safeToSpend.valueOrNull;
@@ -153,7 +153,7 @@ void main() {
         savingsID,
       });
 
-      final rows = _viewState(container).accountBalances.valueOrNull!;
+      final rows = _viewState(container).accountBalances;
 
       expect(rows.map((row) => row.id), [savingsID]);
       expect(rows.single.total, '500.00');
@@ -162,7 +162,7 @@ void main() {
     test('nothing chosen gives no rows', () async {
       final container = await _keptContainer(Ledger(state: defaultState()));
 
-      expect(_viewState(container).accountBalances.valueOrNull, isEmpty);
+      expect(_viewState(container).accountBalances, isEmpty);
     });
 
     test('binning the chosen account empties the rows', () async {
@@ -172,7 +172,7 @@ void main() {
       ledger.commands.deleteAccount(savingsID);
       await settleAnalysis(container, ledger);
 
-      expect(_viewState(container).accountBalances.valueOrNull, isEmpty);
+      expect(_viewState(container).accountBalances, isEmpty);
     });
 
     test(
@@ -189,7 +189,7 @@ void main() {
         );
         await container.pump();
 
-        final rows = _viewState(container).accountBalances.valueOrNull!;
+        final rows = _viewState(container).accountBalances;
         expect(rows.map((row) => row.id), [checkingID]);
       },
     );
@@ -303,11 +303,10 @@ void main() {
           after,
           before.copyWith(accountBalanceIDs: after.accountBalanceIDs),
         );
-        expect(
-          _viewState(container).accountBalances.valueOrNull!
-              .map((row) => row.id),
-          [savingsID, cardID],
-        );
+        expect(_viewState(container).accountBalances.map((row) => row.id), [
+          savingsID,
+          cardID,
+        ]);
       },
     );
   });
@@ -376,8 +375,8 @@ void main() {
       expect(after.savingsPocket, before.savingsPocket);
       expect(after.cardStatements, before.cardStatements);
       expect(
-        after.accountBalances.valueOrNull!.map((row) => row.id),
-        before.accountBalances.valueOrNull!.map((row) => row.id),
+        after.accountBalances.map((row) => row.id),
+        before.accountBalances.map((row) => row.id),
       );
       expect(
         after.thisMonth.valueOrNull?.caption,
@@ -801,7 +800,7 @@ void main() {
       );
       final container = await _keptContainer(Ledger(state: state));
 
-      expect(_viewState(container).attention.valueOrNull, isNull);
+      expect(_viewState(container).attention, isNull);
     });
 
     test('an uncategorized entry gives the mapped attention', () async {
@@ -812,7 +811,7 @@ void main() {
       final ledger = Ledger(state: state);
       final container = await _keptContainer(ledger);
 
-      final attention = _viewState(container).attention.valueOrNull!;
+      final attention = _viewState(container).attention!;
 
       expect(attention.countLabel, overviewAttentionOneItem);
       expect(attention.rows.single.entryId, entryID(1));
@@ -830,7 +829,7 @@ void main() {
       );
       await settleAnalysis(container, ledger);
 
-      expect(_viewState(container).attention.valueOrNull, isNull);
+      expect(_viewState(container).attention, isNull);
     });
   });
 

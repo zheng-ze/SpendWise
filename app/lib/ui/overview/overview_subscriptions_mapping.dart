@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
 // MARK: - Constants
-const _captionSeparator = ' / ';
 
 // MARK: - Types
 sealed class OverviewSubscriptions {
@@ -71,7 +71,7 @@ OverviewUpcomingRow _chargeRow(
     day: '${charge.date.day}',
     month: formatMonthShort(charge.date),
     title: charge.name,
-    caption: '$frequency$_captionSeparator$account',
+    caption: '$frequency$overviewCaptionSeparator$account',
     amount: -charge.amount,
     amountKind: AmountKind.expense,
   );

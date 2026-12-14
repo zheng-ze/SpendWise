@@ -247,9 +247,9 @@ class OverviewSnapshot {
   final SectionState<OverviewSpendingOverTime> spendingOverTime;
   final SectionState<OverviewSafeToSpend> safeToSpend;
   final SectionState<List<OverviewCardStatementRow>> cardStatements;
-  final SectionState<List<OverviewBalanceRow>> accountBalances;
-  final SectionState<OverviewSavingsPocket?> savingsPocket;
-  final SectionState<OverviewAttention?> attention;
+  final List<OverviewBalanceRow> accountBalances;
+  final OverviewSavingsPocket? savingsPocket;
+  final OverviewAttention? attention;
 
   static T _read<T>(
     ProviderContainer container,

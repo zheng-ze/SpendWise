@@ -1,12 +1,12 @@
 import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ui/format/date_format.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 // MARK: - Constants
 const _todayLabel = 'Today';
-const _captionSeparator = ' / ';
 
 // MARK: - Mapping
 List<OverviewEntryRow> overviewRecentRows(
@@ -25,8 +25,8 @@ OverviewEntryRow _entryRow(Entry entry, LedgerView ledger, DateTime today) {
   final date = isToday ? _todayLabel : formatDayMonthShort(entry.date);
   return OverviewEntryRow(
     entryId: entry.id,
-    title: row.note.isEmpty ? row.title : row.note,
-    caption: [date, row.title, row.accountLine].join(_captionSeparator),
+    title: row.displayTitle,
+    caption: [date, row.title, row.accountLine].join(overviewCaptionSeparator),
     symbolName: row.symbolName,
     color: row.color,
     amount: row.amount,

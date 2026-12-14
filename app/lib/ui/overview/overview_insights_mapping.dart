@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/analysis/summaries/week_so_far.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/overview/overview_constants.dart';
 
 // MARK: - Constants
 const _higherTail = ' higher than your usual start.';
@@ -15,7 +16,6 @@ const _moreThanUsual = ' more than usual';
 const _lessThanUsual = ' less than usual';
 const _singularVerb = ' is ';
 const _pluralVerb = ' are ';
-const _captionSeparator = ' / ';
 const _dayUnit = 'day';
 const _daysUnit = 'days';
 const _usualNotePrefix = 'Usual is ';
@@ -143,10 +143,10 @@ AmountKind? _weekTotalTone(WeekSoFar week) {
 String _weekRange(WeekSoFar week) {
   final days = week.elapsedDayCount;
   if (days == _mondayDayCount) {
-    return '${formatDayMonthShort(week.weekStart)}$_captionSeparator'
+    return '${formatDayMonthShort(week.weekStart)}$overviewCaptionSeparator'
         '$days $_dayUnit';
   }
-  return '${formatWeekRange(week.observedWindow)}$_captionSeparator'
+  return '${formatWeekRange(week.observedWindow)}$overviewCaptionSeparator'
       '$days $_daysUnit';
 }
 
