@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
@@ -62,6 +63,40 @@ abstract class AnalysisQueriesBase extends ChangeNotifier {
   }
 
   // MARK: - Engine
+
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final revision = ledger.revision;
+    return switch (query) {
+      LedgerQuery<T>() => _memo.read<T>(
+        identity: query,
+        key: (query, revision),
+        revision: revision,
+        evaluate: () => query.evaluate(ledger.state),
+      ),
+      DatedLedgerQuery<T>() => _memo.read<T>(
+        identity: query,
+        key: (query, revision, _today),
+        revision: revision,
+        evaluate: () => query.evaluate(ledger.state, _today),
+      ),
+      ItemsQuery<T>() => _memo.read<T>(
+        identity: query,
+        key: (query, revision, _today),
+        revision: revision,
+        evaluate: () => query.evaluate(
+          ItemsInput(
+            ledger: ledger.state,
+            items: cache.items,
+            today: _today,
+            rules: rules,
+          ),
+        ),
+        cacheReady: cache.itemsSourceRevision == revision,
+        pendingState: () => _pendingState(revision),
+        cacheFailure: () => cache.lastFailure?.error,
+      ),
+    };
+  }
 
   @protected
   AnalysisQueryResult<T> readLedgerOnly<T>(
