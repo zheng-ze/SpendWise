@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/analysis/summaries/by_account.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_model.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
@@ -167,7 +168,7 @@ _Shown _shownOf(ProviderContainer container, HistoryMonthTilesKey key) {
 }
 
 List<BiggestEntryRow> _readyBiggest(_Shown shown) {
-  return (shown.biggest as HistoryTileReady<List<BiggestEntryRow>>).content;
+  return (shown.biggest as SectionReady<List<BiggestEntryRow>>).value;
 }
 
 _InjectedQueries _injected(
@@ -222,7 +223,7 @@ void main() {
 
       expect(
         shown.byAccount,
-        HistoryTileReady<List<AccountActivityRow>>(_accountRows(ledger)),
+        SectionReady<List<AccountActivityRow>>(_accountRows(ledger)),
       );
     });
 
@@ -290,11 +291,8 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(
-        shown.byAccount,
-        isA<HistoryTileFailed<List<AccountActivityRow>>>(),
-      );
-      expect(shown.biggest, isA<HistoryTileReady<List<BiggestEntryRow>>>());
+      expect(shown.byAccount, isA<SectionFailed<List<AccountActivityRow>>>());
+      expect(shown.biggest, isA<SectionReady<List<BiggestEntryRow>>>());
     });
 
     test('failedBiggestBesideNonzeroCurrentByAccountIsFailedAndReady', () {
@@ -311,11 +309,8 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(shown.biggest, isA<HistoryTileFailed<List<BiggestEntryRow>>>());
-      expect(
-        shown.byAccount,
-        isA<HistoryTileReady<List<AccountActivityRow>>>(),
-      );
+      expect(shown.biggest, isA<SectionFailed<List<BiggestEntryRow>>>());
+      expect(shown.byAccount, isA<SectionReady<List<AccountActivityRow>>>());
     });
 
     test('failedResultWithRetainedOldRevisionValueIsFailed', () {
@@ -332,7 +327,7 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(shown.biggest, isA<HistoryTileFailed<List<BiggestEntryRow>>>());
+      expect(shown.biggest, isA<SectionFailed<List<BiggestEntryRow>>>());
     });
 
     test('staleRevisionIsPending', () {
@@ -353,11 +348,8 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(shown.biggest, isA<HistoryTilePending<List<BiggestEntryRow>>>());
-      expect(
-        shown.byAccount,
-        isA<HistoryTilePending<List<AccountActivityRow>>>(),
-      );
+      expect(shown.biggest, isA<SectionLoading<List<BiggestEntryRow>>>());
+      expect(shown.byAccount, isA<SectionLoading<List<AccountActivityRow>>>());
     });
 
     test('byAccountForAnotherWindowIsFailed', () {
@@ -373,10 +365,7 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(
-        shown.byAccount,
-        isA<HistoryTileFailed<List<AccountActivityRow>>>(),
-      );
+      expect(shown.byAccount, isA<SectionFailed<List<AccountActivityRow>>>());
     });
 
     test('failedBiggestBesideZeroSpendingByAccountIsHidden', () {
@@ -405,11 +394,8 @@ void main() {
 
       final shown = _shownOf(container, _aprilKey);
 
-      expect(shown.biggest, isA<HistoryTilePending<List<BiggestEntryRow>>>());
-      expect(
-        shown.byAccount,
-        isA<HistoryTilePending<List<AccountActivityRow>>>(),
-      );
+      expect(shown.biggest, isA<SectionLoading<List<BiggestEntryRow>>>());
+      expect(shown.byAccount, isA<SectionLoading<List<AccountActivityRow>>>());
     });
 
     test('retryDelegatesWhileMountedAndIsInertAfterDisposal', () async {

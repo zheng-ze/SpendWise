@@ -7,7 +7,6 @@ import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/transactions/document_crop/document_crop_geometry.dart';
-import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
 
 OverviewCardStatementRow _statementRow({String payable = '10.00'}) =>
     OverviewCardStatementRow(
@@ -120,15 +119,5 @@ void main() {
     expect(moved.bottomRight, corners.bottomRight);
     expect(moved, isNot(corners));
     expect(corners.copyWith(), corners);
-  });
-
-  test('history search states compare by kind', () {
-    const pending = HistorySearchPending.new;
-    const failed = HistorySearchFailed.new;
-
-    expect(pending(), pending());
-    expect(failed(), failed());
-    expect(pending(), isNot(failed()));
-    expect(HistorySearchReady(const []), HistorySearchReady(const []));
   });
 }

@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 
 class HistoryMonthTilesKey extends Equatable {
   const HistoryMonthTilesKey._({required this.month});
@@ -42,38 +43,11 @@ final class HistoryMonthTilesShown extends HistoryMonthTilesBody
     required this.byAccount,
   });
 
-  final HistoryTile<List<BiggestEntryRow>> biggest;
-  final HistoryTile<List<AccountActivityRow>> byAccount;
+  final SectionState<List<BiggestEntryRow>> biggest;
+  final SectionState<List<AccountActivityRow>> byAccount;
 
   @override
   List<Object?> get props => [biggest, byAccount];
-}
-
-sealed class HistoryTile<T> {
-  const HistoryTile();
-}
-
-final class HistoryTilePending<T> extends HistoryTile<T> with Equatable {
-  const HistoryTilePending();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistoryTileFailed<T> extends HistoryTile<T> with Equatable {
-  const HistoryTileFailed();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistoryTileReady<T> extends HistoryTile<T> with Equatable {
-  const HistoryTileReady(this.content);
-
-  final T content;
-
-  @override
-  List<Object?> get props => [content];
 }
 
 @immutable

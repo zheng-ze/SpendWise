@@ -4,8 +4,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/search.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
@@ -15,26 +15,26 @@ abstract class HistorySearchViewModel {
   void retry();
 }
 
-class HistorySearchNotifier extends AsyncNotifier<HistorySearchViewState>
+class HistorySearchNotifier
+    extends AsyncNotifier<SectionState<List<HistorySearchMonthGroup>>>
     implements HistorySearchViewModel {
   HistorySearchNotifier(this.query);
 
   final String query;
 
   @override
-  HistorySearchViewState build() {
+  SectionState<List<HistorySearchMonthGroup>> build() {
     final queries = ref.watch(analysisQueriesProvider);
     final session = ref.watch(ledgerSessionProvider);
-    if (queries == null || session == null) return const HistorySearchPending();
+    if (queries == null || session == null) return const SectionLoading();
 
     final result = queries.readSearch(query: query.trim());
-    if (result.state == AnalysisQueryState.failed) {
-      return const HistorySearchFailed();
-    }
     final ledger = session.ledger;
-    final months = result.readyValueAt(ledger.revision);
-    if (months == null) return const HistorySearchPending();
-    return HistorySearchReady(searchMonthGroups(months, ledger.state));
+    return sectionStateOf(
+      result,
+      ledger.revision,
+      (months) => searchMonthGroups(months, ledger.state),
+    );
   }
 
   @override
@@ -45,10 +45,11 @@ class HistorySearchNotifier extends AsyncNotifier<HistorySearchViewState>
 }
 
 final historySearchViewModelProvider = AsyncNotifierProvider.autoDispose
-    .family<HistorySearchNotifier, HistorySearchViewState, String>(
-      HistorySearchNotifier.new,
-      retry: (_, _) => null,
-    );
+    .family<
+      HistorySearchNotifier,
+      SectionState<List<HistorySearchMonthGroup>>,
+      String
+    >(HistorySearchNotifier.new, retry: (_, _) => null);
 
 List<HistorySearchMonthGroup> searchMonthGroups(
   List<SearchMonth> months,

@@ -2,34 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-sealed class HistorySearchViewState {
-  const HistorySearchViewState();
-}
-
-final class HistorySearchPending extends HistorySearchViewState with Equatable {
-  const HistorySearchPending();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistorySearchFailed extends HistorySearchViewState with Equatable {
-  const HistorySearchFailed();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistorySearchReady extends HistorySearchViewState with Equatable {
-  HistorySearchReady(List<HistorySearchMonthGroup> groups)
-    : groups = List.unmodifiable(groups);
-
-  final List<HistorySearchMonthGroup> groups;
-
-  @override
-  List<Object?> get props => [groups];
-}
-
 class HistorySearchMonthGroup extends Equatable {
   HistorySearchMonthGroup({
     required this.monthLabel,

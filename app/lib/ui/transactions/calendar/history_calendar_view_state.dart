@@ -14,36 +14,6 @@ class HistoryCalendarKey extends Equatable {
   List<Object?> get props => [month];
 }
 
-sealed class HistoryCalendarViewState {
-  const HistoryCalendarViewState();
-}
-
-final class HistoryCalendarPending extends HistoryCalendarViewState
-    with Equatable {
-  const HistoryCalendarPending();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistoryCalendarFailed extends HistoryCalendarViewState
-    with Equatable {
-  const HistoryCalendarFailed();
-
-  @override
-  List<Object?> get props => [];
-}
-
-final class HistoryCalendarReady extends HistoryCalendarViewState
-    with Equatable {
-  const HistoryCalendarReady(this.month);
-
-  final HistoryCalendarMonth month;
-
-  @override
-  List<Object?> get props => [month];
-}
-
 @immutable
 class HistoryCalendarMonth extends Equatable {
   HistoryCalendarMonth({

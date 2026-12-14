@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-12
+Last reconciled: 2026-12-14
 
 ## Feature overview
 
@@ -43,7 +43,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
 - `app/lib/ui/transactions/history_month_tiles_view_state.dart` and
   `history_month_tiles_view_model.dart` - the History month tiles key (`HistoryMonthTilesKey`, the
   UTC month), the body variants (`HistoryMonthTilesHidden`, `HistoryMonthTilesShown`), the per-tile
-  `HistoryTilePending`, `HistoryTileFailed` and `HistoryTileReady` states, the autoDispose family
+  `SectionState` tiles (`app/lib/ui/common/base/section_state.dart`), the autoDispose family
   provider and the mapping functions `biggestEntryRows` and `accountActivityRows`.
 - `app/lib/ui/transactions/history_month_tiles_section.dart` - `HistoryMonthTilesSection`, which
   renders the Biggest entries and By account `Tray`s, and `historyMonthTilesBodyOf` (maps the
@@ -135,9 +135,9 @@ contribute equally to both expense totals, as covered by
 The History top-categories ViewModel keys by the named UTC calendar month in Daily mode or calendar
 year in Monthly mode, including mode in family identity. History always builds the key with Daily
 mode (`HistoryTopCategoriesSection`), so the Monthly key branch is unused by any UI. It reads the expense/category
-`AnalysisQueries.readCategoryBreakdown` and `readRegisterDays` over the same half-open window. Query
-failure takes precedence over retained values and stale revisions; pending, missing or mismatched
-revisions expose loading. A confirmed empty register or coherent zero-spend empty breakdown exposes
+`AnalysisQueries.readCategoryBreakdown` and `readRegisterDays` over the same half-open window. Both reads
+are combined with `combine2`: query failure takes precedence over retained values and stale
+revisions; loading, missing or mismatched revisions expose loading. A confirmed empty register or coherent zero-spend empty breakdown exposes
 compact state. Ready state keeps the breakdown's full total and the first three query-ranked rows,
 including their unchanged whole-window shares, which may sum below 100 percent. Saved category
 metadata comes from the current ready Ledger; the shared bucket-name, color and symbol helpers
@@ -148,9 +148,10 @@ resolve synthetic, uncategorized, unresolved and malformed metadata fallbacks. R
 The History month tiles ViewModel is an autoDispose family keyed by `HistoryMonthTilesKey` (the
 named UTC month). It reads `AnalysisQueries.readBiggestEntries` and `readByAccount` over the month
 window and exposes `HistoryMonthTilesHidden` or `HistoryMonthTilesShown`, whose two tiles are each
-pending, failed or ready. The body is hidden when either read proves, at the current Ledger revision,
-that the month has no spending (no biggest entries, or a zero `totalSpent`). A failed read gives a
-failed tile, a pending, missing or stale-revision read gives a pending tile, and a By account value
+a `SectionState` (loading, failed or ready). The body is hidden when either read proves, at the current Ledger revision,
+that the month has no spending (no biggest entries, or a zero `totalSpent`). The shared
+`readinessOf` rule decides each tile: a failed read gives a failed tile, a loading, missing or
+stale-revision read gives a loading tile, and a By account value
 whose window differs from the key's gives a failed tile. Biggest entry rows take the entry name as
 the title, else the resolved row title, with the category and account line as caption. Account rows
 carry spent, income and the share percent, zero when the share is null. Retry delegates to
@@ -159,8 +160,8 @@ carry spent, income and the share percent, zero when the share is null. Retry de
 
 The History Calendar and Search view models follow the month tiles pattern. Calendar reads
 `AnalysisQueries.readCalendarDays` for the selected month's window; Search reads `readSearch` with
-the trimmed query and no window, so results span all months. Each exposes pending, failed or ready.
-A failed read gives failed, and a pending, missing or stale-revision read gives pending. Retry
+the trimmed query and no window, so results span all months. Each exposes a `SectionState` (loading, failed or ready) built by `sectionStateOf`.
+A failed read gives failed, and a loading, missing or stale-revision read gives loading. Retry
 delegates to `AnalysisQueries.retry()`. Both providers set `retry: (_, _) => null`. Entry and plan
 rows resolve titles through `transactionRow`: the entry name is the title with the category and
 account line as caption, else the resolved row title with the account line as caption

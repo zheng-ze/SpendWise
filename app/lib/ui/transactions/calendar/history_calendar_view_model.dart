@@ -4,9 +4,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/summaries/calendar.dart';
 import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
@@ -15,27 +15,27 @@ abstract class HistoryCalendarViewModel {
   void retry();
 }
 
-class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
+class HistoryCalendarNotifier
+    extends AsyncNotifier<SectionState<HistoryCalendarMonth>>
     implements HistoryCalendarViewModel {
   HistoryCalendarNotifier(this.key);
 
   final HistoryCalendarKey key;
 
   @override
-  HistoryCalendarViewState build() {
+  SectionState<HistoryCalendarMonth> build() {
     final queries = ref.watch(analysisQueriesProvider);
     final session = ref.watch(ledgerSessionProvider);
     final isMissing = queries == null || session == null;
-    if (isMissing) return const HistoryCalendarPending();
+    if (isMissing) return const SectionLoading();
 
     final result = queries.readCalendarDays(window: monthWindow(key.month));
-    if (result.state == AnalysisQueryState.failed) {
-      return const HistoryCalendarFailed();
-    }
     final ledger = session.ledger;
-    final days = result.readyValueAt(ledger.revision);
-    if (days == null) return const HistoryCalendarPending();
-    return HistoryCalendarReady(historyCalendarMonth(days, ledger.state));
+    return sectionStateOf(
+      result,
+      ledger.revision,
+      (days) => historyCalendarMonth(days, ledger.state),
+    );
   }
 
   @override
@@ -48,7 +48,7 @@ class HistoryCalendarNotifier extends AsyncNotifier<HistoryCalendarViewState>
 final historyCalendarViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       HistoryCalendarNotifier,
-      HistoryCalendarViewState,
+      SectionState<HistoryCalendarMonth>,
       HistoryCalendarKey
     >(HistoryCalendarNotifier.new, retry: (_, _) => null);
 

@@ -5,10 +5,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/summaries/register.dart';
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/stats/helpers/stats_window.dart';
@@ -68,10 +67,16 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
       level: BreakdownLevel.categories,
     );
     final register = queries.readRegisterDays(window: window);
-    if (_isFailed(breakdown, register)) return _errorState;
-    final value = breakdown.readyValueAt(revision);
-    final days = register.readyValueAt(revision);
-    if (value == null || days == null) return _loadingState;
+    final section = combine2(
+      breakdown,
+      register,
+      revision,
+      (value, days) => (value: value, days: days),
+    );
+    if (section is SectionFailed) return _errorState;
+    final read = section.valueOrNull;
+    if (read == null) return _loadingState;
+    final (:value, :days) = read;
 
     if (!_matchesWindow(value, window)) return _errorState;
     if (days.isEmpty || (value.total == Decimal.zero && value.rows.isEmpty)) {
@@ -130,13 +135,6 @@ TopCategoryRow _projectRow(
     savedHex: category?.colorHex,
   );
 }
-
-bool _isFailed(
-  AnalysisQueryResult<PeriodBreakdown> breakdown,
-  AnalysisQueryResult<List<RegisterDay>> register,
-) =>
-    breakdown.state == AnalysisQueryState.failed ||
-    register.state == AnalysisQueryState.failed;
 
 bool _matchesWindow(PeriodBreakdown breakdown, DateRange window) =>
     breakdown.kind == CategoryKind.expense &&

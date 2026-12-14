@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
@@ -74,10 +75,10 @@ class HistorySearchResultsSliver extends ConsumerWidget {
     final retry = ref.read(provider.notifier).retry;
 
     return switch (state) {
-      null || HistorySearchPending() => const SliverToBoxAdapter(
+      null || SectionLoading() => const SliverToBoxAdapter(
         child: _SearchTray(child: LoadingSkeleton(lines: _skeletonLines)),
       ),
-      HistorySearchFailed() => SliverToBoxAdapter(
+      SectionFailed() => SliverToBoxAdapter(
         child: _SearchTray(
           child: LoadErrorView.box(
             message: historySearchErrorMessage,
@@ -85,14 +86,14 @@ class HistorySearchResultsSliver extends ConsumerWidget {
           ),
         ),
       ),
-      HistorySearchReady(:final groups) when groups.isEmpty =>
+      SectionReady(value: final groups) when groups.isEmpty =>
         const SliverToBoxAdapter(
           child: EmptyState(
             icon: _emptyIcon,
             title: historySearchNoMatchesTitle,
           ),
         ),
-      HistorySearchReady(:final groups) => SliverMainAxisGroup(
+      SectionReady(value: final groups) => SliverMainAxisGroup(
         slivers: [
           for (final group in groups)
             _MonthSliver(group: group, onOpenEntry: onOpenEntry),
