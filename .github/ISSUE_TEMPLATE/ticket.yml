@@ -6,9 +6,39 @@ body:
     id: problem
     attributes:
       label: Problem
-      description: What is wrong or missing, in two to four sentences.
+      description: What is wrong or missing, in two to four sentences. State the cost of leaving it.
     validations:
       required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Read first
+      description: Knowledge entries under docs/knowledge, ADRs and past issues or PRs an implementer must read before planning.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed approach
+      description: The intended shape of the change, in a few steps. Say what is a decision and what is open.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: One checkbox per observable behaviour, written as "when X, then Y". No sample-dataset or mockup figures; tests build their own small ledgers.
+      placeholder: "- [ ] When ..., then ..."
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: Adjacent work this ticket must not absorb.
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and decisions needed
+      description: Tickets this one waits on or unblocks, and any choice that belongs to the owner before work starts.
   - type: input
     id: targets
     attributes:
@@ -20,7 +50,7 @@ body:
     id: verification
     attributes:
       label: Verification command
-      description: A test or repro command that shows the problem now and passes after the fix.
+      description: A test or repro command that shows the problem now and passes after the change.
     validations:
       required: true
   - type: dropdown
