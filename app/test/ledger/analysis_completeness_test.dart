@@ -4,7 +4,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/week_completeness_query.dart';
 import 'package:spendwise/ledger/analysis/queries/weeks_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -207,20 +210,20 @@ void main() {
     final setup = _setup();
     final queries = setup.queries;
 
-    final first = queries.readFirstRecordMonth();
+    final first = queries.read(const FirstRecordMonthQuery());
     expect(first.state, AnalysisQueryState.ready);
     expect(first.value, isNull);
     expect(first.sourceRevision, isNotNull);
 
-    final month = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 4, 1),
+    final month = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
     );
     expect(month.state, AnalysisQueryState.ready);
     expect(month.value?.state, PeriodCompleteness.preRecord);
     expect(month.value?.firstRecordMonth, isNull);
 
-    final week = queries.readWeekCompleteness(
-      containingDay: DateTime.utc(2027, 4, 7),
+    final week = queries.read(
+      WeekCompletenessQuery(containingDay: DateTime.utc(2027, 4, 7)),
     );
     expect(week.state, AnalysisQueryState.ready);
     expect(week.value?.state, PeriodCompleteness.preRecord);
@@ -250,7 +253,7 @@ void main() {
       date: DateTime.utc(2027, 3, 5),
     );
 
-    final first = queries.readFirstRecordMonth();
+    final first = queries.read(const FirstRecordMonthQuery());
     expect(first.state, AnalysisQueryState.ready);
     expect(first.value, DateTime.utc(2027, 1, 1));
     expect(first.sourceRevision, ledger.revision);
@@ -268,8 +271,8 @@ void main() {
       date: DateTime.utc(2027, 1, 20),
     );
 
-    final april = queries.readMonthCompleteness(
-      month: DateTime(2027, 4, 15, 10, 30),
+    final april = queries.read(
+      MonthCompletenessQuery(month: DateTime(2027, 4, 15, 10, 30)),
     );
     expect(april.state, AnalysisQueryState.ready);
     expect(
@@ -283,14 +286,14 @@ void main() {
 
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2027, 5, 2))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 5, 2)))
           .value
           ?.state,
       PeriodCompleteness.incomplete,
     );
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2026, 12, 25))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2026, 12, 25)))
           .value
           ?.state,
       PeriodCompleteness.preRecord,
@@ -309,8 +312,8 @@ void main() {
       date: DateTime.utc(2027, 1, 20),
     );
 
-    final past = queries.readWeekCompleteness(
-      containingDay: DateTime(2027, 5, 5, 15, 30),
+    final past = queries.read(
+      WeekCompletenessQuery(containingDay: DateTime(2027, 5, 5, 15, 30)),
     );
     expect(past.state, AnalysisQueryState.ready);
     expect(
@@ -322,21 +325,21 @@ void main() {
 
     expect(
       queries
-          .readWeekCompleteness(containingDay: DateTime.utc(2027, 5, 12))
+          .read(WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 12)))
           .value
           ?.state,
       PeriodCompleteness.incomplete,
     );
     expect(
       queries
-          .readWeekCompleteness(containingDay: DateTime.utc(2027, 1, 1))
+          .read(WeekCompletenessQuery(containingDay: DateTime.utc(2027, 1, 1)))
           .value
           ?.state,
       PeriodCompleteness.preRecord,
     );
     expect(
       queries
-          .readWeekCompleteness(containingDay: DateTime.utc(2027, 1, 1))
+          .read(WeekCompletenessQuery(containingDay: DateTime.utc(2027, 1, 1)))
           .value
           ?.window,
       DateRange(DateTime.utc(2026, 12, 28), DateTime.utc(2027, 1, 4)),
@@ -356,7 +359,7 @@ void main() {
 
     expect(
       queries
-          .readWeekCompleteness(containingDay: DateTime.utc(2027, 5, 5))
+          .read(WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 5)))
           .value
           ?.state,
       PeriodCompleteness.complete,
@@ -380,15 +383,24 @@ void main() {
       '-7.00',
       date: DateTime.utc(2027, 4, 1),
     );
-    expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 1, 1));
+    expect(
+      queries.read(const FirstRecordMonthQuery()).value,
+      DateTime.utc(2027, 1, 1),
+    );
 
     ledger.commands.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
-    expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 4, 1));
-    expect(queries.readFirstRecordMonth().sourceRevision, ledger.revision);
+    expect(
+      queries.read(const FirstRecordMonthQuery()).value,
+      DateTime.utc(2027, 4, 1),
+    );
+    expect(
+      queries.read(const FirstRecordMonthQuery()).sourceRevision,
+      ledger.revision,
+    );
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2027, 1, 15))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)))
           .value
           ?.state,
       PeriodCompleteness.preRecord,
@@ -403,26 +415,26 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
 
-    final first = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 4, 1),
+    final first = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
     );
-    final second = queries.readMonthCompleteness(
-      month: DateTime(2027, 4, 15, 10, 30),
+    final second = queries.read(
+      MonthCompletenessQuery(month: DateTime(2027, 4, 15, 10, 30)),
     );
     expect(identical(second, first), isTrue);
 
-    final otherMonth = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 5, 1),
+    final otherMonth = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 5, 1)),
     );
     expect(identical(otherMonth, first), isFalse);
 
-    final firstWeek = queries.readWeekCompleteness(
-      containingDay: DateTime.utc(2027, 5, 5),
+    final firstWeek = queries.read(
+      WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 5)),
     );
     expect(
       identical(
-        queries.readWeekCompleteness(
-          containingDay: DateTime(2027, 5, 6, 23, 45),
+        queries.read(
+          WeekCompletenessQuery(containingDay: DateTime(2027, 5, 6, 23, 45)),
         ),
         firstWeek,
       ),
@@ -451,7 +463,7 @@ void main() {
 
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2027, 4, 1))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)))
           .value
           ?.state,
       PeriodCompleteness.incomplete,
@@ -463,7 +475,7 @@ void main() {
 
     expect(
       queries
-          .readMonthCompleteness(month: DateTime.utc(2027, 4, 1))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)))
           .value
           ?.state,
       PeriodCompleteness.complete,
@@ -498,8 +510,8 @@ void main() {
     );
     expect(period.state, AnalysisQueryState.failed);
 
-    final month = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 1, 15),
+    final month = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)),
     );
     expect(month.state, AnalysisQueryState.ready);
     expect(month.sourceRevision, ledger.revision);
@@ -539,11 +551,11 @@ void main() {
     final revision = ledger.revision;
     final period = queries.read(PeriodQuery(window: january));
     final weeks = queries.read(WeeksQuery(window: january));
-    final month = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 1, 15),
+    final month = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)),
     );
-    final week = queries.readWeekCompleteness(
-      containingDay: DateTime.utc(2027, 1, 4),
+    final week = queries.read(
+      WeekCompletenessQuery(containingDay: DateTime.utc(2027, 1, 4)),
     );
     for (final read in [period, weeks, month, week]) {
       expect(read.state, AnalysisQueryState.ready);
@@ -557,19 +569,22 @@ void main() {
       DateRange(DateTime.utc(2027, 1, 4), DateTime.utc(2027, 1, 11)),
     );
     expect(week.value?.state, PeriodCompleteness.complete);
-    expect(queries.readFirstRecordMonth().value, DateTime.utc(2027, 1, 1));
+    expect(
+      queries.read(const FirstRecordMonthQuery()).value,
+      DateTime.utc(2027, 1, 1),
+    );
 
     ledger.commands.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
-    final freshMonth = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 1, 15),
+    final freshMonth = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)),
     );
     expect(freshMonth.state, AnalysisQueryState.ready);
     expect(freshMonth.sourceRevision, ledger.revision);
     expect(freshMonth.value?.state, PeriodCompleteness.preRecord);
     expect(freshMonth.value?.firstRecordMonth, DateTime.utc(2027, 4, 1));
-    final freshWeek = queries.readWeekCompleteness(
-      containingDay: DateTime.utc(2027, 1, 4),
+    final freshWeek = queries.read(
+      WeekCompletenessQuery(containingDay: DateTime.utc(2027, 1, 4)),
     );
     expect(freshWeek.state, AnalysisQueryState.ready);
     expect(freshWeek.sourceRevision, ledger.revision);
@@ -587,8 +602,8 @@ void main() {
     await pumpEventQueue();
 
     final acceptedPeriod = queries.read(PeriodQuery(window: january));
-    final acceptedMonth = queries.readMonthCompleteness(
-      month: DateTime.utc(2027, 1, 15),
+    final acceptedMonth = queries.read(
+      MonthCompletenessQuery(month: DateTime.utc(2027, 1, 15)),
     );
     final acceptedWeeks = queries.read(WeeksQuery(window: january));
     expect(acceptedPeriod.sourceRevision, ledger.revision);

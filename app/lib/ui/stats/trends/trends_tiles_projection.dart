@@ -1,5 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:spendwise/ledger/analysis/analysis_reads.dart';
+import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
+import 'package:spendwise/ledger/analysis/queries/day_of_week_pattern_query.dart';
+import 'package:spendwise/ledger/analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:spendwise/ledger/analysis/queries/savings_rate_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
@@ -35,7 +39,7 @@ DateTime trendsTilesEndMonth({
 
 // MARK: - Projection
 TrendsTiles projectTrendsTiles({
-  required TrendsReads queries,
+  required AnalysisReads queries,
   required DateTime endMonth,
   required int revision,
   required Map<String, TrendsCategory> categories,
@@ -44,25 +48,25 @@ TrendsTiles projectTrendsTiles({
   final requested = monthStartOf(monthSerial(endMonth));
   return TrendsTiles(
     categoryMovers: sectionStateOf(
-      queries.readCategoryMovers(),
+      queries.read(const CategoryMoversQuery()),
       revision,
       (insights) => mapCategoryMovers(insights, categories: categories),
     ),
     fixedVsFlexible: sectionStateOf<FixedVsFlexible, TrendsFixedVsFlexible>(
-      queries.readFixedVsFlexible(endMonth: requested),
+      queries.read(FixedVsFlexibleQuery(endMonth: requested)),
       revision,
       mapFixedVsFlexible,
       isValid: (read) => read.endMonth == requested,
     ),
     savingsRate: sectionStateOf<SavingsRate, TrendsSavingsRate>(
-      queries.readSavingsRate(endMonth: requested),
+      queries.read(SavingsRateQuery(endMonth: requested)),
       revision,
       (read) => mapSavingsRate(read, today: today),
       isValid: (read) =>
           read.endMonth == requested && read.months.length == _monthsPerYear,
     ),
     dayOfWeek: sectionStateOf<DayOfWeekPattern, TrendsDayOfWeek>(
-      queries.readDayOfWeekPattern(endMonth: requested),
+      queries.read(DayOfWeekPatternQuery(endMonth: requested)),
       revision,
       mapDayOfWeekPattern,
       isValid: (read) => read.window == _twelveMonthWindow(requested),

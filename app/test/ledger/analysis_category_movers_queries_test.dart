@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -113,7 +114,7 @@ void main() {
       _populateThreeMovers(setup.ledger);
       await settle(setup.runner, setup.ledger);
 
-      final movers = setup.queries.readCategoryMovers().value;
+      final movers = setup.queries.read(const CategoryMoversQuery()).value;
       final insights = setup.queries.readMatchedDayInsights().value;
 
       final cap = InsightRules.defaults.maximumCategoryChanges;
@@ -135,12 +136,12 @@ void main() {
     final setup = _setup();
     _populateThreeMovers(setup.ledger);
 
-    final pending = setup.queries.readCategoryMovers();
+    final pending = setup.queries.read(const CategoryMoversQuery());
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, isNull);
 
     await settle(setup.runner, setup.ledger);
-    final settled = setup.queries.readCategoryMovers();
+    final settled = setup.queries.read(const CategoryMoversQuery());
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value, isNotNull);
   });
@@ -149,7 +150,7 @@ void main() {
     final setup = _setup();
     _populateThreeMovers(setup.ledger);
     await settle(setup.runner, setup.ledger);
-    final before = setup.queries.readCategoryMovers().value;
+    final before = setup.queries.read(const CategoryMoversQuery()).value;
 
     _expense(
       setup.ledger,
@@ -157,7 +158,7 @@ void main() {
       '1.00',
       DateTime.utc(2027, 5, 5),
     );
-    final pending = setup.queries.readCategoryMovers();
+    final pending = setup.queries.read(const CategoryMoversQuery());
 
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, before);
@@ -168,9 +169,12 @@ void main() {
     _populateThreeMovers(setup.ledger);
     await settle(setup.runner, setup.ledger);
 
-    final first = setup.queries.readCategoryMovers();
+    final first = setup.queries.read(const CategoryMoversQuery());
 
-    expect(identical(setup.queries.readCategoryMovers(), first), isTrue);
+    expect(
+      identical(setup.queries.read(const CategoryMoversQuery()), first),
+      isTrue,
+    );
   });
 
   test('aFailingRuleFailsOnlyItsKeyAndRetryRecovers', () async {
@@ -178,7 +182,7 @@ void main() {
     final setup = _setup(rules: rules);
     _populateThreeMovers(setup.ledger);
     await settle(setup.runner, setup.ledger);
-    final success = setup.queries.readCategoryMovers();
+    final success = setup.queries.read(const CategoryMoversQuery());
     expect(success.state, AnalysisQueryState.ready);
 
     rules.throwing = true;
@@ -189,16 +193,22 @@ void main() {
       DateTime.utc(2027, 5, 5),
     );
     await settle(setup.runner, setup.ledger);
-    final failed = setup.queries.readCategoryMovers();
+    final failed = setup.queries.read(const CategoryMoversQuery());
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, success.value);
     final callsAfterFailure = rules.calls;
-    expect(setup.queries.readCategoryMovers().state, AnalysisQueryState.failed);
+    expect(
+      setup.queries.read(const CategoryMoversQuery()).state,
+      AnalysisQueryState.failed,
+    );
     expect(rules.calls, callsAfterFailure);
 
     rules.throwing = false;
     await setup.queries.retry();
-    expect(setup.queries.readCategoryMovers().state, AnalysisQueryState.ready);
+    expect(
+      setup.queries.read(const CategoryMoversQuery()).state,
+      AnalysisQueryState.ready,
+    );
   });
 
   test('anInjectedRulesInstanceDecidesWhichCategoriesQualify', () async {
@@ -206,7 +216,7 @@ void main() {
     _populateThreeMovers(strict.ledger);
     await settle(strict.runner, strict.ledger);
 
-    final value = strict.queries.readCategoryMovers().value;
+    final value = strict.queries.read(const CategoryMoversQuery()).value;
 
     expect(value?.state, InsightState.available);
     expect(value?.changes, isEmpty);
@@ -223,7 +233,7 @@ void main() {
     );
     await settle(setup.runner, setup.ledger);
 
-    final value = setup.queries.readCategoryMovers().value;
+    final value = setup.queries.read(const CategoryMoversQuery()).value;
 
     expect(value?.state, InsightState.historyNeeded);
     expect(value?.changes, isEmpty);

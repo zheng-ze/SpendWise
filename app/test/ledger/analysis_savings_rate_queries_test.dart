@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/insights/completeness.dart';
+import 'package:spendwise/ledger/analysis/queries/savings_rate_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -76,9 +77,9 @@ void main() {
   test('twoDatesInTheSameMonthShareTheMemoisedResult', () async {
     final setup = await _settled();
 
-    final first = setup.queries.readSavingsRate(endMonth: _endMonth);
-    final second = setup.queries.readSavingsRate(
-      endMonth: DateTime.utc(2027, 5, 23),
+    final first = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
+    final second = setup.queries.read(
+      SavingsRateQuery(endMonth: DateTime.utc(2027, 5, 23)),
     );
 
     expect(first.state, AnalysisQueryState.ready);
@@ -89,7 +90,7 @@ void main() {
   test('aFutureEndpointIsAcceptedWithIncompleteCommittedIncome', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readSavingsRate(endMonth: _futureMonth);
+    final result = setup.queries.read(SavingsRateQuery(endMonth: _futureMonth));
     final months = result.value?.months ?? const <SavingsRateMonth>[];
 
     expect(result.state, AnalysisQueryState.ready);
@@ -103,7 +104,7 @@ void main() {
   test('theValueEqualsThePureCalculationOnTheSameItems', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readSavingsRate(endMonth: _endMonth);
+    final result = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
 
     expect(result.value, _expected(setup.ledger, _endMonth));
     expect(result.value?.averagedMonthCount, greaterThan(0));
@@ -113,12 +114,12 @@ void main() {
     final setup = setupAnalysis(today: _today);
     _populate(setup.ledger);
 
-    final pending = setup.queries.readSavingsRate(endMonth: _endMonth);
+    final pending = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, isNull);
 
     await settle(setup.runner, setup.ledger);
-    final settled = setup.queries.readSavingsRate(endMonth: _endMonth);
+    final settled = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value, isNotNull);
   });
@@ -130,7 +131,7 @@ void main() {
     setup.runner.pending.last.completeError(error);
     await pumpEventQueue();
 
-    final failed = setup.queries.readSavingsRate(endMonth: _endMonth);
+    final failed = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
     expect(failed.failure, same(error));
@@ -138,7 +139,7 @@ void main() {
     final retrying = setup.queries.retry();
     await settle(setup.runner, setup.ledger);
     await retrying;
-    final recovered = setup.queries.readSavingsRate(endMonth: _endMonth);
+    final recovered = setup.queries.read(SavingsRateQuery(endMonth: _endMonth));
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.value, isNotNull);
   });

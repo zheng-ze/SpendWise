@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_spread_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -241,11 +244,13 @@ PeriodBreakdown _readyBreakdown(
   required CategoryKind kind,
   required BreakdownLevel level,
 }) {
-  final read = queries.readCategoryBreakdown(
-    period: period,
-    mode: mode,
-    kind: kind,
-    level: level,
+  final read = queries.read(
+    CategoryBreakdownQuery(
+      period: period,
+      mode: mode,
+      kind: kind,
+      level: level,
+    ),
   );
   expect(read.state, AnalysisQueryState.ready);
   return read.value!;
@@ -302,7 +307,7 @@ void main() {
     expect(period.value?.income, Decimal.parse(_mayIncomeTotal));
 
     for (final kind in CategoryKind.values) {
-      final spread = queries.readMonthSpread(endMonth: _may, kind: kind);
+      final spread = queries.read(MonthSpreadQuery(endMonth: _may, kind: kind));
       expect(spread.state, AnalysisQueryState.ready);
       final slot = spread.value!.slots.singleWhere(
         (candidate) => candidate.month == _may,
@@ -390,9 +395,8 @@ void main() {
 
     DateRange yearWindow(int year) =>
         DateRange(DateTime.utc(year, 1, 1), DateTime.utc(year + 1, 1, 1));
-    final spread = queries.readYearSpread(
-      endYear: 2027,
-      kind: CategoryKind.expense,
+    final spread = queries.read(
+      YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
 
@@ -437,20 +441,21 @@ void main() {
       Decimal.parse(_year2027ExpenseTotal),
     );
 
-    final futureYear = queries.readCategoryBreakdown(
-      period: DateTime.utc(2028, 7, 4),
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final futureYear = queries.read(
+      CategoryBreakdownQuery(
+        period: DateTime.utc(2028, 7, 4),
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(futureYear.state, AnalysisQueryState.ready);
     expect(futureYear.value?.total, Decimal.parse(_futureDecemberTotal));
     expect(futureYear.value?.window, yearWindow(2028));
     expect(futureYear.value?.rows.map((row) => row.bucketID), [_mainID]);
 
-    final futureSpread = queries.readYearSpread(
-      endYear: 2028,
-      kind: CategoryKind.expense,
+    final futureSpread = queries.read(
+      YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
     );
     expect(futureSpread.state, AnalysisQueryState.failed);
   });
@@ -461,21 +466,25 @@ void main() {
     await settle(setup.runner, setup.ledger);
     final queries = setup.queries;
 
-    final canonical = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final canonical = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(canonical.state, AnalysisQueryState.ready);
     expect(canonical.value?.window, monthWindow(_may));
     expect(
       identical(
-        queries.readCategoryBreakdown(
-          period: DateTime.utc(2027, 5, 20, 14, 45),
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        queries.read(
+          CategoryBreakdownQuery(
+            period: DateTime.utc(2027, 5, 20, 14, 45),
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         ),
         canonical,
       ),
@@ -483,30 +492,36 @@ void main() {
     );
     expect(
       identical(
-        queries.readCategoryBreakdown(
-          period: DateTime(2027, 5, 20, 14, 45),
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        queries.read(
+          CategoryBreakdownQuery(
+            period: DateTime(2027, 5, 20, 14, 45),
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         ),
         canonical,
       ),
       isTrue,
     );
 
-    final yearCanonical = queries.readCategoryBreakdown(
-      period: DateTime.utc(2027, 1, 1),
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final yearCanonical = queries.read(
+      CategoryBreakdownQuery(
+        period: DateTime.utc(2027, 1, 1),
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(
       identical(
-        queries.readCategoryBreakdown(
-          period: DateTime(2027, 12, 31, 23, 59),
-          mode: AnalysisPeriodMode.year,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        queries.read(
+          CategoryBreakdownQuery(
+            period: DateTime(2027, 12, 31, 23, 59),
+            mode: AnalysisPeriodMode.year,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         ),
         yearCanonical,
       ),
@@ -521,17 +536,21 @@ void main() {
     final queries = setup.queries;
 
     final january = DateTime.utc(2027, 1, 15);
-    final monthRead = queries.readCategoryBreakdown(
-      period: january,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final monthRead = queries.read(
+      CategoryBreakdownQuery(
+        period: january,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
-    final yearRead = queries.readCategoryBreakdown(
-      period: january,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final yearRead = queries.read(
+      CategoryBreakdownQuery(
+        period: january,
+        mode: AnalysisPeriodMode.year,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(monthRead.state, AnalysisQueryState.ready);
     expect(yearRead.state, AnalysisQueryState.ready);
@@ -558,11 +577,13 @@ void main() {
     AnalysisQueryResult<PeriodBreakdown> query(
       DateTime period,
       AnalysisPeriodMode mode,
-    ) => queries.readCategoryBreakdown(
-      period: period,
-      mode: mode,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    ) => queries.read(
+      CategoryBreakdownQuery(
+        period: period,
+        mode: mode,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
 
     final januaryWall = DateTime(2026, 1, 1, 0, 30);
@@ -726,11 +747,13 @@ void main() {
     final queries = setup.queries;
     final runner = setup.runner;
 
-    final loading = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final loading = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(loading.state, AnalysisQueryState.loading);
     expect(loading.value, isNull);
@@ -738,11 +761,13 @@ void main() {
 
     _populate(ledger);
     await settle(runner, ledger);
-    final settled = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final settled = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.sourceRevision, ledger.revision);
@@ -758,22 +783,26 @@ void main() {
         date: DateTime.utc(2027, 5, 12),
       ),
     );
-    final retained = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final retained = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
     expect(retained.sourceRevision, settled.sourceRevision);
 
     await settle(runner, ledger);
-    final updated = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final updated = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
@@ -811,11 +840,13 @@ void main() {
     );
     await settle(runner, ledger);
 
-    final settled = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.subcategories,
+    final settled = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.subcategories,
+      ),
     );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value?.rows.single.isDirect, isFalse);
@@ -831,11 +862,13 @@ void main() {
         symbol: 'tag',
       ),
     );
-    final retained = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.subcategories,
+    final retained = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.subcategories,
+      ),
     );
     expect(retained.state, AnalysisQueryState.loading);
     expect(retained.value, settled.value);
@@ -843,11 +876,13 @@ void main() {
     expect(retained.value?.rows.single.isDirect, isFalse);
 
     await settle(runner, ledger);
-    final updated = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.subcategories,
+    final updated = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.subcategories,
+      ),
     );
     expect(updated.state, AnalysisQueryState.ready);
     expect(updated.sourceRevision, ledger.revision);
@@ -898,11 +933,13 @@ void main() {
 
     runner.pending[base + 1].complete(itemsAfterBoth);
     await pumpEventQueue();
-    final newest = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final newest = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(newest.state, AnalysisQueryState.ready);
     expect(newest.sourceRevision, ledger.revision);
@@ -910,11 +947,13 @@ void main() {
 
     runner.pending[base].complete(itemsAfterFirst);
     await pumpEventQueue();
-    final afterStale = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final afterStale = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(afterStale.state, AnalysisQueryState.ready);
     expect(afterStale.sourceRevision, ledger.revision);
@@ -934,13 +973,14 @@ void main() {
       await settle(runner, ledger);
       final settledRevision = ledger.revision;
 
-      AnalysisQueryResult<PeriodBreakdown> read() =>
-          queries.readCategoryBreakdown(
-            period: _may,
-            mode: AnalysisPeriodMode.month,
-            kind: CategoryKind.expense,
-            level: BreakdownLevel.categories,
-          );
+      AnalysisQueryResult<PeriodBreakdown> read() => queries.read(
+        CategoryBreakdownQuery(
+          period: _may,
+          mode: AnalysisPeriodMode.month,
+          kind: CategoryKind.expense,
+          level: BreakdownLevel.categories,
+        ),
+      );
       final settled = read();
       expect(settled.state, AnalysisQueryState.ready);
       expect(settled.sourceRevision, settledRevision);
@@ -979,13 +1019,14 @@ void main() {
       await settle(runner, ledger);
       final settledRevision = ledger.revision;
 
-      AnalysisQueryResult<PeriodBreakdown> read() =>
-          queries.readCategoryBreakdown(
-            period: _may,
-            mode: AnalysisPeriodMode.month,
-            kind: CategoryKind.expense,
-            level: BreakdownLevel.categories,
-          );
+      AnalysisQueryResult<PeriodBreakdown> read() => queries.read(
+        CategoryBreakdownQuery(
+          period: _may,
+          mode: AnalysisPeriodMode.month,
+          kind: CategoryKind.expense,
+          level: BreakdownLevel.categories,
+        ),
+      );
 
       final base = await _editTwiceAndAcceptFirst(
         ledger,
@@ -1015,11 +1056,13 @@ void main() {
     _populate(ledger);
     await settle(runner, ledger);
 
-    final settled = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final settled = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(settled.state, AnalysisQueryState.ready);
 
@@ -1037,21 +1080,25 @@ void main() {
     await pumpEventQueue();
     await pumpEventQueue();
 
-    final failed = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final failed = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, settled.value);
     expect(failed.sourceRevision, settled.sourceRevision);
 
-    final fresh = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.subcategories,
+    final fresh = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.subcategories,
+      ),
     );
     expect(fresh.state, AnalysisQueryState.failed);
     expect(fresh.value, isNull);
@@ -1062,11 +1109,13 @@ void main() {
     await retrying;
     await pumpEventQueue();
 
-    final recovered = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final recovered = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.sourceRevision, ledger.revision);
@@ -1084,11 +1133,13 @@ void main() {
       AnalysisPeriodMode? mode,
       CategoryKind? kind,
       BreakdownLevel? level,
-    }) => queries.readCategoryBreakdown(
-      period: period ?? _may,
-      mode: mode ?? AnalysisPeriodMode.month,
-      kind: kind ?? CategoryKind.expense,
-      level: level ?? BreakdownLevel.categories,
+    }) => queries.read(
+      CategoryBreakdownQuery(
+        period: period ?? _may,
+        mode: mode ?? AnalysisPeriodMode.month,
+        kind: kind ?? CategoryKind.expense,
+        level: level ?? BreakdownLevel.categories,
+      ),
     );
 
     final first = read();
@@ -1096,11 +1147,13 @@ void main() {
     expect(identical(read(), first), isTrue);
     expect(
       identical(
-        queries.readCategoryBreakdown(
-          period: DateTime(2027, 5, 20, 14, 45),
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        queries.read(
+          CategoryBreakdownQuery(
+            period: DateTime(2027, 5, 20, 14, 45),
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         ),
         first,
       ),
@@ -1123,22 +1176,26 @@ void main() {
     final queries = setup.queries;
     final calls = setup.runner.calls;
 
-    final before = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final before = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(before.state, AnalysisQueryState.ready);
 
     queries.setToday(DateTime.utc(2027, 6, 1));
     expect(setup.runner.calls, calls);
 
-    final after = queries.readCategoryBreakdown(
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final after = queries.read(
+      CategoryBreakdownQuery(
+        period: _may,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
     expect(after.state, AnalysisQueryState.ready);
     expect(after.value, before.value);
@@ -1160,9 +1217,8 @@ void main() {
     );
     expect(june.total, Decimal.parse(_juneExpenseTotal));
     expect(june.rows.map((row) => row.bucketID), [_mainID]);
-    final failedSpread = queries.readMonthSpread(
-      endMonth: _june,
-      kind: CategoryKind.expense,
+    final failedSpread = queries.read(
+      MonthSpreadQuery(endMonth: _june, kind: CategoryKind.expense),
     );
     expect(failedSpread.state, AnalysisQueryState.failed);
 

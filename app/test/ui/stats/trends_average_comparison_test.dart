@@ -1,10 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -163,29 +162,20 @@ class _OmittedAverageQueries extends AnalysisQueries {
   });
 
   @override
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    final result = super.readTrendsPeriod(
-      endPeriod: endPeriod,
-      mode: mode,
-      kind: kind,
-      level: level,
-    );
-    final summary = result.value;
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final result = super.read(query);
+    if (query is! TrendsPeriodQuery) return result;
+    final summary = result.value as TrendsPeriod?;
     final altered = switch (summary) {
       final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
       final YearTrendsPeriod year => _yearWithoutLastAverage(year),
       null => null,
     };
-    return AnalysisQueryResult(
+    return AnalysisQueryResult<TrendsPeriod>(
       value: altered,
       state: result.state,
       sourceRevision: result.sourceRevision,
-    );
+    ) as AnalysisQueryResult<T>;
   }
 }
 

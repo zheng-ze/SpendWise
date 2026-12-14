@@ -1,11 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/matched_day_insights.dart';
+import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
+import 'package:spendwise/ledger/analysis/queries/day_of_week_pattern_query.dart';
+import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
+import 'package:spendwise/ledger/analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:spendwise/ledger/analysis/queries/savings_rate_query.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
@@ -54,53 +57,33 @@ class _ScriptedQueries extends AnalysisQueries {
   _Rewrite<TrendsPeriod>? trendsPeriod;
 
   @override
-  AnalysisQueryResult<MatchedDayInsights> readCategoryMovers() {
-    reads.add(_firstReadName);
-    final real = super.readCategoryMovers();
-    return movers?.call(real) ?? real;
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    final real = super.read(query);
+    return switch (query) {
+      CategoryMoversQuery() => _apply(_firstReadName, movers, real),
+      FixedVsFlexibleQuery() => _apply('fixed', fixed, real),
+      SavingsRateQuery() => _apply('savings', savings, real),
+      DayOfWeekPatternQuery() => _apply('dayOfWeek', dayOfWeek, real),
+      TrendsPeriodQuery() => _rewritten(trendsPeriod, real),
+      _ => real,
+    };
   }
 
-  @override
-  AnalysisQueryResult<FixedVsFlexible> readFixedVsFlexible({
-    required DateTime endMonth,
-  }) {
-    reads.add('fixed');
-    final real = super.readFixedVsFlexible(endMonth: endMonth);
-    return fixed?.call(real) ?? real;
+  AnalysisQueryResult<T> _apply<T, R>(
+    String name,
+    _Rewrite<R>? rewrite,
+    AnalysisQueryResult<T> real,
+  ) {
+    reads.add(name);
+    return _rewritten(rewrite, real);
   }
 
-  @override
-  AnalysisQueryResult<SavingsRate> readSavingsRate({
-    required DateTime endMonth,
-  }) {
-    reads.add('savings');
-    final real = super.readSavingsRate(endMonth: endMonth);
-    return savings?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<DayOfWeekPattern> readDayOfWeekPattern({
-    required DateTime endMonth,
-  }) {
-    reads.add('dayOfWeek');
-    final real = super.readDayOfWeekPattern(endMonth: endMonth);
-    return dayOfWeek?.call(real) ?? real;
-  }
-
-  @override
-  AnalysisQueryResult<TrendsPeriod> readTrendsPeriod({
-    required DateTime endPeriod,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    final real = super.readTrendsPeriod(
-      endPeriod: endPeriod,
-      mode: mode,
-      kind: kind,
-      level: level,
-    );
-    return trendsPeriod?.call(real) ?? real;
+  AnalysisQueryResult<T> _rewritten<T, R>(
+    _Rewrite<R>? rewrite,
+    AnalysisQueryResult<T> real,
+  ) {
+    if (rewrite == null) return real;
+    return rewrite(real as AnalysisQueryResult<R>) as AnalysisQueryResult<T>;
   }
 }
 
@@ -114,7 +97,7 @@ class _Scripted {
       TrendsContext(currentMonth: monthSerial(_today), bounds: _bounds());
 
   TrendsBounds _bounds() {
-    final first = queries.readFirstRecordMonth().value;
+    final first = queries.read(const FirstRecordMonthQuery()).value;
     return TrendsBounds.fromFirstRecord(first, monthSerial(_today));
   }
 

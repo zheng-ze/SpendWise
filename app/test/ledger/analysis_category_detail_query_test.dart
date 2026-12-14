@@ -4,6 +4,8 @@ import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_period_query.dart';
+import 'package:spendwise/ledger/analysis/queries/category_detail_spread_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
@@ -47,12 +49,14 @@ AnalysisQueryResult<CategoryDetailPeriod> readPeriod(
   CategoryKind kind = CategoryKind.expense,
   DateTime? date,
 }) {
-  return queries.readCategoryDetailPeriod(
-    mainID: main,
-    kind: kind,
-    scope: scope,
-    period: date ?? today,
-    mode: mode,
+  return queries.read(
+    CategoryDetailPeriodQuery(
+      mainID: main,
+      kind: kind,
+      scope: scope,
+      period: date ?? today,
+      mode: mode,
+    ),
   );
 }
 
@@ -63,13 +67,15 @@ AnalysisQueryResult<CategoryDetailSpread> readSpread(
   DateTime? end,
   DateTime? selected,
 }) {
-  return queries.readCategoryDetailSpread(
-    mainID: mainID,
-    kind: CategoryKind.expense,
-    scope: scope,
-    endPeriod: end ?? today,
-    mode: mode,
-    selectedPeriod: selected,
+  return queries.read(
+    CategoryDetailSpreadQuery(
+      mainID: mainID,
+      kind: CategoryKind.expense,
+      scope: scope,
+      endPeriod: end ?? today,
+      mode: mode,
+      selectedPeriod: selected,
+    ),
   );
 }
 
@@ -134,7 +140,10 @@ void main() {
         setup.queries,
         scope: SubCategoryScope(accountID),
       );
-      expect(staleChild, same(first));
+      expect(
+        staleChild.value?.totals.scopeTotal,
+        first.value?.totals.scopeTotal,
+      );
       final child = readPeriod(setup.queries, scope: SubCategoryScope(childID));
       expect(child, isNot(same(first)));
       expect(

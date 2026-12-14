@@ -9,6 +9,7 @@ import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
 import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -285,11 +286,13 @@ void main() {
       (body) => body is TopCategoriesErrorBody,
     );
     final queries = container.read(analysisQueriesProvider)!;
-    final result = queries.readCategoryBreakdown(
-      period: key.period,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      level: BreakdownLevel.categories,
+    final result = queries.read(
+      CategoryBreakdownQuery(
+        period: key.period,
+        mode: AnalysisPeriodMode.month,
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ),
     );
 
     expect(body, isA<TopCategoriesErrorBody>());
@@ -359,11 +362,13 @@ void main() {
     expect(container.read(ledgerSessionProvider), same(session));
     final queries = container.read(analysisQueriesProvider)!;
     AnalysisQueryState currentState() => queries
-        .readCategoryBreakdown(
-          period: key.period,
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        .read(
+          CategoryBreakdownQuery(
+            period: key.period,
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         )
         .state;
     final timer = Stopwatch()..start();
@@ -942,19 +947,12 @@ class _RetainedFailureQueries extends AnalysisQueries {
   DateRange? requestedWindow;
 
   @override
-  AnalysisQueryResult<PeriodBreakdown> readCategoryBreakdown({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required BreakdownLevel level,
-  }) {
-    requestedPeriod = period;
-    requestedMode = mode;
-    return oldBreakdown;
-  }
-
-  @override
   AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    if (query case CategoryBreakdownQuery(:final window, :final mode)) {
+      requestedPeriod = window.start;
+      requestedMode = mode;
+      return oldBreakdown as AnalysisQueryResult<T>;
+    }
     if (query case RegisterDaysQuery(:final window)) {
       requestedWindow = window;
       return registerResult as AnalysisQueryResult<T>;

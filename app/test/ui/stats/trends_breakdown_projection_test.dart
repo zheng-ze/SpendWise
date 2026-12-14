@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ledger/analysis/analysis_query.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
     as analysis;
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -567,11 +569,13 @@ void main() {
     final intent = TrendsIntent.initial(_today)
         .withMode(TrendsMode.year, context);
     final real = fixture.queries
-        .readCategoryBreakdown(
-          period: DateTime.utc(2026),
-          mode: AnalysisPeriodMode.year,
-          kind: CategoryKind.expense,
-          level: analysis.BreakdownLevel.categories,
+        .read(
+          CategoryBreakdownQuery(
+            period: DateTime.utc(2026),
+            mode: AnalysisPeriodMode.year,
+            kind: CategoryKind.expense,
+            level: analysis.BreakdownLevel.categories,
+          ),
         )
         .value;
     expect(real, isNotNull);
@@ -758,11 +762,13 @@ SectionState<TrendsBody> _project(
 
 AnalysisQueryResult<analysis.PeriodBreakdown> _readBreakdown(
   AnalysisQueries queries,
-) => queries.readCategoryBreakdown(
-  period: DateTime.utc(2026, 10),
-  mode: AnalysisPeriodMode.month,
-  kind: CategoryKind.expense,
-  level: analysis.BreakdownLevel.categories,
+) => queries.read(
+  CategoryBreakdownQuery(
+    period: DateTime.utc(2026, 10),
+    mode: AnalysisPeriodMode.month,
+    kind: CategoryKind.expense,
+    level: analysis.BreakdownLevel.categories,
+  ),
 );
 
 AnalysisQueryResult<analysis.PeriodBreakdown> _result(
@@ -808,20 +814,13 @@ class _BreakdownQueries extends AnalysisQueries {
   final List<DateTime> breakdownReads = [];
 
   @override
-  AnalysisQueryResult<analysis.PeriodBreakdown> readCategoryBreakdown({
-    required DateTime period,
-    required AnalysisPeriodMode mode,
-    required CategoryKind kind,
-    required analysis.BreakdownLevel level,
-  }) {
-    breakdownReads.add(period);
-    return replacement ??
-        super.readCategoryBreakdown(
-          period: period,
-          mode: mode,
-          kind: kind,
-          level: level,
-        );
+  AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
+    if (query case CategoryBreakdownQuery(:final window)) {
+      breakdownReads.add(window.start);
+      final fixed = replacement as AnalysisQueryResult<T>?;
+      if (fixed != null) return fixed;
+    }
+    return super.read(query);
   }
 }
 

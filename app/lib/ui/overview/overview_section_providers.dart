@@ -8,6 +8,8 @@ import 'package:spendwise/ledger/analysis/analysis_reads.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
 import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
+import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
+import 'package:spendwise/ledger/analysis/queries/month_spread_query.dart';
 import 'package:spendwise/ledger/analysis/queries/payable_cards_query.dart';
 import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
@@ -204,11 +206,13 @@ final overviewTopCategoriesProvider =
       final month = monthWindow(ref.watch(todayProvider)).start;
       final breakdown = _watchRead(
         ref,
-        (reads) => reads.readCategoryBreakdown(
-          period: month,
-          mode: AnalysisPeriodMode.month,
-          kind: CategoryKind.expense,
-          level: BreakdownLevel.categories,
+        (reads) => reads.read(
+          CategoryBreakdownQuery(
+            period: month,
+            mode: AnalysisPeriodMode.month,
+            kind: CategoryKind.expense,
+            level: BreakdownLevel.categories,
+          ),
         ),
       );
       final ledger = _ledgerOf(ref);
@@ -224,8 +228,9 @@ final overviewSpendingOverTimeProvider =
       final month = monthWindow(ref.watch(todayProvider)).start;
       final spread = _watchRead(
         ref,
-        (reads) =>
-            reads.readMonthSpread(endMonth: month, kind: CategoryKind.expense),
+        (reads) => reads.read(
+          MonthSpreadQuery(endMonth: month, kind: CategoryKind.expense),
+        ),
       );
       return sectionStateOf(
         spread,

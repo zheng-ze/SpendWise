@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:spendwise/ledger/analysis/queries/day_of_week_pattern_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -79,9 +80,11 @@ void main() {
   test('twoDatesInTheSameMonthShareTheMemoisedResult', () async {
     final setup = await _settled();
 
-    final first = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
-    final second = setup.queries.readDayOfWeekPattern(
-      endMonth: DateTime.utc(2027, 5, 23),
+    final first = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
+    final second = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: DateTime.utc(2027, 5, 23)),
     );
 
     expect(first.state, AnalysisQueryState.ready);
@@ -92,7 +95,9 @@ void main() {
   test('theValueEqualsThePureCalculationOverTheTwelveMonthWindow', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final result = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
 
     expect(result.value, _expected(setup.ledger, _endMonth, _today));
     expect(result.value?.highestWeekday, isNotNull);
@@ -101,7 +106,9 @@ void main() {
   test('aFutureEndpointIsAccepted', () async {
     final setup = await _settled();
 
-    final result = setup.queries.readDayOfWeekPattern(endMonth: _futureMonth);
+    final result = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _futureMonth),
+    );
 
     expect(result.state, AnalysisQueryState.ready);
     expect(result.value?.window.end, DateTime.utc(2027, 10, 1));
@@ -112,12 +119,16 @@ void main() {
     final setup = setupAnalysis(today: _today);
     _populate(setup.ledger);
 
-    final pending = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final pending = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
     expect(pending.state, AnalysisQueryState.loading);
     expect(pending.value, isNull);
 
     await settle(setup.runner, setup.ledger);
-    final settled = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final settled = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
     expect(settled.state, AnalysisQueryState.ready);
     expect(settled.value, isNotNull);
   });
@@ -129,7 +140,9 @@ void main() {
     setup.runner.pending.last.completeError(error);
     await pumpEventQueue();
 
-    final failed = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final failed = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);
     expect(failed.failure, same(error));
@@ -137,17 +150,23 @@ void main() {
     final retrying = setup.queries.retry();
     await settle(setup.runner, setup.ledger);
     await retrying;
-    final recovered = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final recovered = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.value, isNotNull);
   });
 
   test('aDayChangeReEvaluatesTheRead', () async {
     final setup = await _settled();
-    final before = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final before = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
 
     setup.queries.setToday(_nextDay);
-    final after = setup.queries.readDayOfWeekPattern(endMonth: _endMonth);
+    final after = setup.queries.read(
+      DayOfWeekPatternQuery(endMonth: _endMonth),
+    );
 
     expect(identical(after, before), isFalse);
     expect(after.state, AnalysisQueryState.ready);

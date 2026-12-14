@@ -7,6 +7,7 @@ import 'package:spendwise/ledger/analysis/queries/period_query.dart';
 import 'package:spendwise/ledger/analysis/queries/recent_query.dart';
 import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis/queries/upcoming_query.dart';
+import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -159,9 +160,8 @@ void main() {
       runner.pending.last.complete(const []);
       await pumpEventQueue();
 
-      final result = queries.readYearSpread(
-        endYear: _today.year + 1,
-        kind: CategoryKind.expense,
+      final result = queries.read(
+        YearSpreadQuery(endYear: _today.year + 1, kind: CategoryKind.expense),
       );
 
       expect(result.state, AnalysisQueryState.failed);

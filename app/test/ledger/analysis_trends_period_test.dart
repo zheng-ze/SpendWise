@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
 import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
+import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
 import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -127,11 +128,13 @@ AnalysisQueryResult<MonthTrendsPeriod> _read(
   BreakdownLevel level = BreakdownLevel.categories,
   DateTime? endPeriod,
 }) {
-  final result = queries.readTrendsPeriod(
-    endPeriod: endPeriod ?? _endMonth,
-    mode: AnalysisPeriodMode.month,
-    kind: CategoryKind.expense,
-    level: level,
+  final result = queries.read(
+    TrendsPeriodQuery(
+      endPeriod: endPeriod ?? _endMonth,
+      mode: AnalysisPeriodMode.month,
+      kind: CategoryKind.expense,
+      level: level,
+    ),
   );
   return AnalysisQueryResult<MonthTrendsPeriod>(
     value: result.value as MonthTrendsPeriod?,
@@ -141,11 +144,13 @@ AnalysisQueryResult<MonthTrendsPeriod> _read(
 }
 
 AnalysisQueryResult<YearTrendsPeriod> _readYear(AnalysisQueries queries) {
-  final result = queries.readTrendsPeriod(
-    endPeriod: DateTime.utc(2026),
-    mode: AnalysisPeriodMode.year,
-    kind: CategoryKind.expense,
-    level: BreakdownLevel.categories,
+  final result = queries.read(
+    TrendsPeriodQuery(
+      endPeriod: DateTime.utc(2026),
+      mode: AnalysisPeriodMode.year,
+      kind: CategoryKind.expense,
+      level: BreakdownLevel.categories,
+    ),
   );
   return AnalysisQueryResult<YearTrendsPeriod>(
     value: result.value as YearTrendsPeriod?,
@@ -158,11 +163,13 @@ AnalysisQueryResult<TrendsPeriod> _readAt(
   AnalysisQueries queries, {
   required DateTime endPeriod,
   AnalysisPeriodMode mode = AnalysisPeriodMode.month,
-}) => queries.readTrendsPeriod(
-  endPeriod: endPeriod,
-  mode: mode,
-  kind: CategoryKind.expense,
-  level: BreakdownLevel.categories,
+}) => queries.read(
+  TrendsPeriodQuery(
+    endPeriod: endPeriod,
+    mode: mode,
+    kind: CategoryKind.expense,
+    level: BreakdownLevel.categories,
+  ),
 );
 
 void main() {
