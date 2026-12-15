@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 EntryTemplate notedTemplate({String? note}) => EntryTemplate(
   amount: Decimal.fromInt(-25),

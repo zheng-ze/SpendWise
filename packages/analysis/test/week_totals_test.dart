@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/weeks.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -49,7 +50,7 @@ void main() {
           date: DateTime.utc(2026, 10, 12),
         ),
       );
-    final items = Accounting.analysisItems(ledger);
+    final items = analysisItems(ledger);
 
     final totals = weekTotals(ledger: ledger, items: items, window: _window);
     final repeated = weekTotals(ledger: ledger, items: items, window: _window);

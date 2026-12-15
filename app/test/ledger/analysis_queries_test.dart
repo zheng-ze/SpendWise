@@ -6,6 +6,8 @@ import 'package:analysis/queries/recent_query.dart';
 import 'package:analysis/queries/today_query.dart';
 import 'package:analysis/queries/upcoming_query.dart';
 import 'package:analysis/queries/year_spread_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -177,7 +179,7 @@ void main() {
       expect(pending.state, AnalysisQueryState.loading);
       expect(notifications, 2);
 
-      runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+      runner.pending.last.complete(analysisItems(ledger.state));
       await pumpEventQueue();
 
       expect(notifications, 3);
@@ -206,7 +208,7 @@ void main() {
     _addExpense(ledger, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '-13.50');
 
     expect(runner.calls, 2);
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     expect(
@@ -259,7 +261,7 @@ void main() {
 
       final retrying = queries.retry();
       expect(runner.calls, 3);
-      runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+      runner.pending.last.complete(analysisItems(ledger.state));
       await retrying;
       await pumpEventQueue();
 
@@ -278,7 +280,7 @@ void main() {
 
       _addExpense(ledger, 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', '-1.00');
       expect(runner.calls, 5);
-      runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+      runner.pending.last.complete(analysisItems(ledger.state));
       await pumpEventQueue();
 
       final settled = queries.read(PeriodQuery(window: _april()));
@@ -358,7 +360,7 @@ void main() {
 
     final retrying = queries.retry();
     expect(runner.calls, 4);
-    runner.pending[3].complete(Accounting.analysisItems(ledger.state));
+    runner.pending[3].complete(analysisItems(ledger.state));
     await retrying;
     await pumpEventQueue();
 
@@ -388,7 +390,7 @@ void main() {
 
     expect(queries.read(const TodayQuery()).state, AnalysisQueryState.loading);
     expect(notifications, before + 1);
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await retrying;
   });
 
@@ -433,7 +435,7 @@ void main() {
     expect(queries.read(const TodayQuery()).state, AnalysisQueryState.failed);
 
     final retrying = queries.retry();
-    runner.pending[3].complete(Accounting.analysisItems(ledger.state));
+    runner.pending[3].complete(analysisItems(ledger.state));
     await retrying;
     await pumpEventQueue();
 
@@ -557,7 +559,7 @@ void main() {
     expect(pending.value, settled.value);
     expect(pending.sourceRevision, settled.sourceRevision);
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
     expect(notifications, 3);
 

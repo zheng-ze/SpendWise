@@ -1,5 +1,6 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/day_of_week_pattern_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,7 +62,7 @@ DateRange _twelveMonths(DateTime endMonth) {
 
 DayOfWeekPattern _expected(Ledger ledger, DateTime endMonth, DateTime today) {
   return dayOfWeekPattern(
-    items: Accounting.analysisItems(ledger.state),
+    items: analysisItems(ledger.state),
     ledger: ledger.state,
     window: _twelveMonths(endMonth),
     today: today,

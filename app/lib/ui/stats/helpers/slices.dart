@@ -1,12 +1,14 @@
 import 'dart:ui' show Color;
 
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 
-// MARK: - Constants
 const _uncategorizedSymbol = 'help_outline';
 const _syntheticTransferSymbol = 'swap_horiz';
 
@@ -49,7 +51,7 @@ List<Slice> slices(
   final filtered = items.where(
     (item) => item.kind == kind && window.contains(item.date),
   );
-  final sums = Accounting.rollUp(filtered.toList(), state);
+  final sums = rollUp(filtered.toList(), state);
 
   final total = sums.values.fold(Decimal.zero, (sum, amount) => sum + amount);
 

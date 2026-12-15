@@ -138,7 +138,7 @@ sums every expense item in the month. There is no carry-over between months and 
 The budget form is create-only: an existing limit is edited from the budget detail through the
 limit editor.
 
-`budgetCountedEntries(budget, month, state)` calls `Accounting.classify` once for each ledger entry,
+`budgetCountedEntries(budget, month, state)` calls `classify` once for each ledger entry,
 using all money-source ids. It filters the resulting items through `budgetCountsItem`, omits entries
 with no matching items, and returns one `BudgetCountedEntry` per contributing entry. Each row holds
 the original entry and the sum of its matching expense contributions as a `Decimal`.

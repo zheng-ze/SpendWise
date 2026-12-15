@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';

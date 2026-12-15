@@ -18,6 +18,7 @@ import 'package:analysis/queries/subscriptions_query.dart';
 import 'package:analysis/queries/today_query.dart';
 import 'package:analysis/queries/upcoming_query.dart';
 import 'package:analysis/queries/week_so_far_query.dart';
+import 'package:analysis/read_models/safe_to_spend.dart';
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,8 +41,6 @@ import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_this_month_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
-
-// MARK: - Reads
 
 const _owner = 'Overview sections';
 

@@ -1,4 +1,4 @@
-import 'package:domain/src/accounts/account_type.dart';
+import 'package:domain/domain.dart';
 
 String syntheticTransferExpenseBucketID(AccountType type) {
   if (!type.allowsTransfersAsExpense) {

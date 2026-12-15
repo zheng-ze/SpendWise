@@ -1,13 +1,12 @@
+import 'package:analysis/read_models/net_worth_series.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - NetWorthTrendChart
 class NetWorthTrendChart extends Equatable {
   NetWorthTrendChart({
     required List<double> values,

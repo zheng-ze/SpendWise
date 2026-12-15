@@ -1,7 +1,4 @@
-import 'package:decimal/decimal.dart';
-import 'package:domain/src/ids.dart';
-import 'package:domain/src/plans/plan_scheduling.dart';
-import 'package:domain/src/time/calendar_day.dart';
+import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
 // MARK: - Model

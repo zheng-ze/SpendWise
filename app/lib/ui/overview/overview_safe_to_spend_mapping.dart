@@ -1,10 +1,9 @@
-import 'package:domain/domain.dart';
+import 'package:analysis/read_models/safe_to_spend.dart';
 import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
-// MARK: - Types
 sealed class OverviewSafeToSpend {
   const OverviewSafeToSpend();
 }

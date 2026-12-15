@@ -1,6 +1,7 @@
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -71,7 +72,7 @@ void main() {
       );
       final result = categoryDetailPeriod(
         state: ledger.state,
-        items: Accounting.analysisItems(ledger.state),
+        items: analysisItems(ledger.state),
         mainID: foodID,
         kind: CategoryKind.expense,
         scope: const AllCategoryScope(),

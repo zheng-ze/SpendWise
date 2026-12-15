@@ -1,4 +1,5 @@
 import 'package:analysis/queries/day_of_week_pattern_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -52,7 +53,7 @@ DayOfWeekPattern _expected(
   DateTime today,
 ) {
   return dayOfWeekPattern(
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     ledger: state,
     window: _twelveMonths(endMonth),
     today: today,

@@ -1,9 +1,8 @@
 import 'package:analysis/entry_record.dart';
+import 'package:analysis/read_models/card_statement_computation.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Items
 
 class PlanOccurrence extends Equatable {
   const PlanOccurrence({

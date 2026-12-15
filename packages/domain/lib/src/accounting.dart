@@ -1,21 +1,12 @@
-import 'dart:collection';
-
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/accounting/net_worth.dart';
 import 'package:domain/src/accounts/account.dart';
-import 'package:domain/src/accounts/account_type.dart';
-import 'package:domain/src/accounts/money_source.dart';
-import 'package:domain/src/analysis/analysis_item.dart';
-import 'package:domain/src/analysis/net_worth.dart';
-import 'package:domain/src/analysis/synthetic_buckets.dart';
-import 'package:domain/src/entries/category_kind.dart';
 import 'package:domain/src/entries/category_resolution.dart';
 import 'package:domain/src/entries/entry.dart';
 import 'package:domain/src/entries/holder_referencing.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/ledger_state/ledger_state.dart';
 import 'package:domain/src/time/calendar_day.dart';
-
-export 'package:domain/src/accounting/analysis_item_list.dart';
 
 abstract final class Accounting {
   // MARK: - Scope
@@ -102,76 +93,6 @@ abstract final class Accounting {
     return NetWorth(asset, liability);
   }
 
-  // MARK: - Classification
-
-  static List<AnalysisItem> analysisItems(LedgerView ledger) {
-    final sourceIDs = ledger.moneySources.keys.toSet();
-    return UnmodifiableListView([
-      for (final entry in ledger.entries.values)
-        ...classify(entry, sourceIDs, ledger),
-    ]);
-  }
-
-  static List<AnalysisItem> classify(
-    Entry entry,
-    Set<String> sourceIDs,
-    LedgerView ledger,
-  ) {
-    if (!applies(entry, sourceIDs) || !entry.includeInAnalysis) {
-      return const [];
-    }
-
-    switch (entry.kind) {
-      case EntryKind.transfer:
-        final destination = entry.destinationID;
-        if (destination == null) return const [];
-
-        final sources = ledger.moneySources;
-        return [
-          if (sources[destination]?.incomingTransfersAsExpenses == true)
-            AnalysisItem(
-              bucketID: syntheticTransferExpenseBucketID(
-                _destinationAccountType(sources[destination]!, ledger),
-              ),
-              amount: entry.amount,
-              date: entry.date,
-              kind: CategoryKind.expense,
-            ),
-          if (sources[entry.sourceID]?.incomingTransfersAsExpenses == true)
-            AnalysisItem(
-              bucketID: null,
-              amount: entry.amount,
-              date: entry.date,
-              kind: CategoryKind.income,
-            ),
-        ];
-
-      case EntryKind.income:
-      case EntryKind.expense:
-        final String? bucketID;
-        switch (resolveCategory(entry, ledger)) {
-          case Excluded():
-            return const [];
-          case Uncategorized():
-            bucketID = null;
-          case InCategory(:final id):
-            bucketID = id;
-        }
-
-        final kind = entry.expectedCategoryKind;
-        if (kind == null) return const [];
-
-        return [
-          AnalysisItem(
-            bucketID: bucketID,
-            amount: entry.amount.abs(),
-            date: entry.date,
-            kind: kind,
-          ),
-        ];
-    }
-  }
-
   static ({Decimal income, Decimal expense}) totals(
     Entry entry,
     LedgerView ledger, {
@@ -202,15 +123,6 @@ abstract final class Accounting {
     }
   }
 
-  static AccountType _destinationAccountType(
-    MoneySource destination,
-    LedgerView ledger,
-  ) {
-    final account =
-        destination.asAccount ?? ledger.owningAccount(destination.id);
-    return account!.type;
-  }
-
   // MARK: - Category resolution
 
   static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) {
@@ -233,29 +145,5 @@ abstract final class Accounting {
   static bool includedInAnalysis(Entry entry, LedgerView ledger) {
     if (!entry.includeInAnalysis) return false;
     return resolveCategory(entry, ledger) is! Excluded;
-  }
-
-  // MARK: - Buckets
-
-  static String? mainBucketID(String? rawLeafID, LedgerView state) {
-    final leafID = normalizedOptionalID(rawLeafID);
-    if (leafID == null) return null;
-
-    final category = state.categories[leafID];
-    if (category == null) return leafID;
-
-    return category.parentID ?? category.id;
-  }
-
-  static Map<String?, Decimal> rollUp(
-    List<AnalysisItem> items,
-    LedgerView state,
-  ) {
-    final sums = <String?, Decimal>{};
-    for (final item in items) {
-      final bucketID = mainBucketID(item.bucketID, state);
-      sums[bucketID] = (sums[bucketID] ?? Decimal.zero) + item.amount;
-    }
-    return UnmodifiableMapView(sums);
   }
 }

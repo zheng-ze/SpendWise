@@ -1,9 +1,9 @@
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
 import '../percent_shares.dart';
-
-// MARK: - Level
 
 enum BreakdownLevel { categories, subcategories }
 
@@ -112,7 +112,7 @@ List<_SizedBucket> _categoryAmounts(
   List<AnalysisItem> items,
   LedgerView state,
 ) => [
-  for (final entry in Accounting.rollUp(items, state).entries)
+  for (final entry in rollUp(items, state).entries)
     (
       bucketID: entry.key,
       mainBucketID: entry.key,
@@ -137,7 +137,7 @@ List<_SizedBucket> _subcategoryAmounts(
     for (final entry in sums.entries)
       (
         bucketID: entry.key,
-        mainBucketID: Accounting.mainBucketID(entry.key, state),
+        mainBucketID: mainBucketID(entry.key, state),
         isDirect: entry.key != null && parentIDs.contains(entry.key),
         amount: entry.value,
       ),

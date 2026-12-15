@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/budget_detail_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -200,7 +202,7 @@ void main() {
     Future<List<AnalysisItem>> failingRefresh(LedgerView state) async {
       calls += 1;
       if (calls > 1) throw StateError('refresh unavailable');
-      return Accounting.analysisItems(state);
+      return analysisItems(state);
     }
 
     final second = lunch(DateTime.utc(2026, 10, 2), amount: '-25');
@@ -399,7 +401,7 @@ void main() {
     Future<List<AnalysisItem>> flakyRunner(LedgerView state) async {
       calls += 1;
       if (calls == 1) throw StateError('compute unavailable');
-      return Accounting.analysisItems(state);
+      return analysisItems(state);
     }
 
     final container = detailContainer(
@@ -627,7 +629,7 @@ void main() {
       analysisComputeRunnerProvider.overrideWithValue(runner),
     ]);
     final before = await settledDetail(container);
-    oldWork.complete(Accounting.analysisItems(oldLedger.state));
+    oldWork.complete(analysisItems(oldLedger.state));
     final after = await settledDetail(container);
     expect(identical(after.ledgerState, replacement.state), isTrue);
     expect(after.spent, Decimal.zero);
@@ -668,7 +670,7 @@ void main() {
       );
       keepDetailAlive(newContainer);
       final before = await settledDetail(newContainer);
-      oldWork.complete(Accounting.analysisItems(ledger.state));
+      oldWork.complete(analysisItems(ledger.state));
       final after = await settledDetail(newContainer);
       expect(after.spent, dec('7'));
       expect(after.projection, same(before.projection));

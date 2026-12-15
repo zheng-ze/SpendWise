@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';

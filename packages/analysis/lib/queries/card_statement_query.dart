@@ -1,4 +1,6 @@
 import 'package:analysis/analysis_query.dart';
+import 'package:analysis/read_models/card_statement.dart';
+import 'package:analysis/read_models/card_statement_computation.dart';
 import 'package:domain/domain.dart';
 
 class CardStatementQuery extends DatedLedgerQuery<CardStatement?> {

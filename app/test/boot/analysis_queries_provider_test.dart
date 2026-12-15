@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/today_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,9 +121,7 @@ void main() {
     expect(runner.pending, hasLength(1));
 
     final session = container.read(ledgerSessionProvider)!;
-    runner.pending.last.complete(
-      Accounting.analysisItems(session.ledger.state),
-    );
+    runner.pending.last.complete(analysisItems(session.ledger.state));
     await pumpEventQueue();
 
     final today = queries!.read(const TodayQuery());

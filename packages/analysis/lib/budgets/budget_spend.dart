@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 
 bool _isMonthExpense(AnalysisItem item, DateRange window) =>

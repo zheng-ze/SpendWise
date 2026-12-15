@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/by_account.dart';
 import 'package:analysis/summaries/period_summary.dart';
 import 'package:domain/domain.dart';
@@ -296,7 +297,7 @@ void main() {
     final result = book.read();
     final summary = periodSummary(
       ledger: book.state,
-      items: Accounting.analysisItems(book.state),
+      items: analysisItems(book.state),
       window: _window,
     );
 

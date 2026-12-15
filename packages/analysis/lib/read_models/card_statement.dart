@@ -1,6 +1,4 @@
-import 'package:decimal/decimal.dart';
-import 'package:domain/src/ids.dart';
-import 'package:domain/src/time/date_range.dart';
+import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
 // MARK: - Model

@@ -1,9 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import 'support/builders.dart';
-
-Decimal money(int value) => Decimal.fromInt(value);
+import 'package:test_support/builders.dart';
 
 void main() {
   final a = uuid(1);
@@ -258,6 +256,15 @@ void main() {
       expect(
         NetWorth(money(10), money(2)).hashCode,
         isNot(NetWorth(money(10), money(3)).hashCode),
+      );
+    });
+  });
+
+  group('NetWorth description', () {
+    test('describes its asset and liability', () {
+      expect(
+        NetWorth(money(10), money(3)).toString(),
+        'NetWorth(asset: 10, liability: 3)',
       );
     });
   });

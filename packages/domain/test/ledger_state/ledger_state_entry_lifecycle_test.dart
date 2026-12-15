@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 LedgerState _stateWithEntry({String? categoryID}) {
   final state = LedgerState();
@@ -37,17 +37,14 @@ void main() {
 
   test('restoreEntry returns the entry to the books', () {
     final state = _stateWithEntry();
-    final before = Accounting.analysisItems(state);
     final worthBefore = Accounting.netWorth(state);
     state.archiveEntry(uuid(3));
-    expect(Accounting.analysisItems(state), isEmpty);
 
     final changes = state.restoreEntry(uuid(3));
 
     expect(state.binnedEntries, isEmpty);
     expect(changes, [UpsertEntry(state.entries[uuid(3)]!)]);
     expect(state.entries[uuid(3)]!.lifecycle, LifecycleState.active);
-    expect(Accounting.analysisItems(state), before);
     expect(Accounting.netWorth(state), worthBefore);
     expect(state.restoreEntry(uuid(3)), isEmpty);
   });

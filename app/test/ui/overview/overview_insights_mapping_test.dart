@@ -1,5 +1,6 @@
 import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/insights/matched_day_insights.dart';
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:analysis/summaries/week_so_far.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';

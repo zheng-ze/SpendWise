@@ -2,6 +2,7 @@ import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/month_spread_query.dart';
 import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -243,7 +244,7 @@ void main() {
 
   test('spreadEqualityIsListAwareAndSlotsAreImmutable', () {
     MonthSpread build() => monthSpread(
-      items: Accounting.analysisItems(_populate()),
+      items: analysisItems(_populate()),
       endMonth: _endMonth,
       kind: CategoryKind.expense,
       firstRecordMonth: DateTime.utc(2026, 12, 1),
@@ -256,7 +257,7 @@ void main() {
     expect(second.hashCode, first.hashCode);
 
     final changed = monthSpread(
-      items: Accounting.analysisItems(
+      items: analysisItems(
         _populate(),
       ).where((item) => item.date != DateTime.utc(2027, 2, 1)),
       endMonth: _endMonth,

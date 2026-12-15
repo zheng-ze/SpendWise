@@ -1,10 +1,9 @@
 import 'package:analysis/budgets/budget_spend.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
-
-// MARK: - Constants
 
 const _divisionScale = 12;
 

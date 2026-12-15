@@ -1,5 +1,6 @@
 import 'package:analysis/queries/first_record_month_query.dart';
 import 'package:analysis/queries/year_spread_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/year_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -234,7 +235,7 @@ void main() {
 
   test('spreadEqualityIsListAwareAndSlotsAreImmutable', () {
     YearSpread build() => yearSpread(
-      items: Accounting.analysisItems(_populate()),
+      items: analysisItems(_populate()),
       endYear: _endYear,
       kind: CategoryKind.expense,
       firstRecordMonth: DateTime.utc(2024, 12, 1),
@@ -247,7 +248,7 @@ void main() {
     expect(second.hashCode, first.hashCode);
 
     final changed = yearSpread(
-      items: Accounting.analysisItems(
+      items: analysisItems(
         _populate(),
       ).where((item) => item.date != DateTime.utc(2025, 12, 31)),
       endYear: _endYear,

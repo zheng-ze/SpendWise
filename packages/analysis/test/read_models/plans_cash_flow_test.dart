@@ -1,7 +1,9 @@
+import 'package:analysis/read_models/plans_cash_flow.dart';
+import 'package:analysis/read_models/plans_cash_flow_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
 final _dbs = uuid(1);

@@ -1,5 +1,6 @@
 import 'package:analysis/budgets/budget_counted_entries.dart';
 import 'package:analysis/budgets/budget_spend.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
@@ -168,7 +169,7 @@ void main() {
       transfer('into flagged'),
       transfer('both', from: otherFlaggedID),
     ]);
-    final items = Accounting.analysisItems(state);
+    final items = analysisItems(state);
     final unscoped = budget(null);
 
     final counted = budgetCountedEntries(unscoped, month, state);

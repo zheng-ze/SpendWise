@@ -1,12 +1,14 @@
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/analysis_item_list.dart';
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import 'support/builders.dart';
-
-Decimal money(int value) => Decimal.fromInt(value);
+import 'package:test_support/builders.dart';
 
 List<AnalysisItem> itemsOfKind(LedgerState ledger, CategoryKind kind) =>
-    Accounting.analysisItems(ledger).where((i) => i.kind == kind).toList();
+    analysisItems(ledger).where((i) => i.kind == kind).toList();
 
 List<AnalysisItem> expenseItems(LedgerState ledger) =>
     itemsOfKind(ledger, CategoryKind.expense);
@@ -72,7 +74,7 @@ void main() {
       ledger.addAccount(account(b));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
-      final items = Accounting.analysisItems(ledger);
+      final items = analysisItems(ledger);
 
       expect(items, hasLength(1));
       expect(items.single.kind, CategoryKind.income);
@@ -86,7 +88,7 @@ void main() {
       ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
-      final items = Accounting.analysisItems(ledger);
+      final items = analysisItems(ledger);
 
       expect(items, hasLength(2));
       expect(expenseItems(ledger).single.amount, money(300));
@@ -171,7 +173,7 @@ void main() {
       ledger.addAccount(account(b));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
-      expect(Accounting.analysisItems(ledger), isEmpty);
+      expect(analysisItems(ledger), isEmpty);
     });
 
     test('a self transfer on a flagged holder nets to zero', () {
@@ -179,7 +181,7 @@ void main() {
       ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: a));
 
-      final items = Accounting.analysisItems(ledger);
+      final items = analysisItems(ledger);
 
       expect(items, hasLength(2));
       expect(items.total(kind: CategoryKind.expense), money(300));
@@ -198,7 +200,7 @@ void main() {
         entry(amount: money(-100), sourceID: a, includeInAnalysis: false),
       );
 
-      expect(Accounting.analysisItems(ledger), isEmpty);
+      expect(analysisItems(ledger), isEmpty);
     });
 
     test('an entry whose holder is gone produces no item', () {
@@ -209,7 +211,7 @@ void main() {
         },
       );
 
-      expect(Accounting.analysisItems(ledger), isEmpty);
+      expect(analysisItems(ledger), isEmpty);
     });
   });
 
@@ -267,7 +269,7 @@ void main() {
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
       ledger.deleteAccount(a);
 
-      final items = Accounting.analysisItems(ledger);
+      final items = analysisItems(ledger);
 
       expect(items, hasLength(1));
       expect(items.single.kind, CategoryKind.income);
@@ -378,37 +380,6 @@ void main() {
   });
 
   group('category resolution', () {
-    test('includedInAnalysis honors entry and category exclusions', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat, includeInAnalysis: false));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
-
-      expect(Accounting.includedInAnalysis(entry(sourceID: a), ledger), isTrue);
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, includeInAnalysis: false),
-          ledger,
-        ),
-        isFalse,
-      );
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, categoryID: cat),
-          ledger,
-        ),
-        isFalse,
-      );
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, categoryID: child),
-          ledger,
-        ),
-        isFalse,
-      );
-    });
-
     test('a category excluded from analysis hides its expenses', () {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
@@ -469,44 +440,6 @@ void main() {
       expect(items.first.bucketID, isNull);
       expect(items.first.amount, money(70));
     });
-
-    test('resolveCategory reports each outcome as its own case', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
-
-      expect(
-        Accounting.resolveCategory(entry(sourceID: a), ledger),
-        isA<Uncategorized>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: uuid(9)),
-          ledger,
-        ),
-        isA<Uncategorized>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: parent),
-          ledger,
-        ),
-        isA<Excluded>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: child),
-          ledger,
-        ),
-        isA<Excluded>(),
-      );
-      expect(
-        Accounting.resolveCategory(entry(sourceID: a, categoryID: cat), ledger),
-        InCategory(cat),
-      );
-    });
   });
 
   group('kind tagging', () {
@@ -543,7 +476,7 @@ void main() {
       ledger.addAccount(account(a));
       ledger.addEntry(entry(amount: money(500), sourceID: a));
 
-      final items = Accounting.analysisItems(ledger);
+      final items = analysisItems(ledger);
 
       expect(items, hasLength(1));
       expect(items.single.kind, CategoryKind.income);
@@ -560,7 +493,7 @@ void main() {
       ledger.addEntry(entry(amount: money(-200), sourceID: a));
 
       expect(
-        Accounting.analysisItems(ledger).total(kind: CategoryKind.income),
+        analysisItems(ledger).total(kind: CategoryKind.income),
         money(1500),
       );
     });
@@ -575,7 +508,7 @@ void main() {
       );
 
       expect(
-        Accounting.analysisItems(ledger).total(kind: CategoryKind.income),
+        analysisItems(ledger).total(kind: CategoryKind.income),
         Decimal.zero,
       );
     });
@@ -585,10 +518,7 @@ void main() {
       ledger.addAccount(account(a));
       ledger.addEntry(entry(amount: money(-40), sourceID: a));
 
-      expect(
-        Accounting.analysisItems(ledger).total(buckets: {cat}),
-        Decimal.zero,
-      );
+      expect(analysisItems(ledger).total(buckets: {cat}), Decimal.zero);
     });
 
     test('the null bucket selects uncategorized items', () {
@@ -598,10 +528,7 @@ void main() {
       ledger.addEntry(entry(amount: money(-40), sourceID: a));
       ledger.addEntry(entry(amount: money(-25), categoryID: cat, sourceID: a));
 
-      expect(
-        Accounting.analysisItems(ledger).total(buckets: {null}),
-        money(40),
-      );
+      expect(analysisItems(ledger).total(buckets: {null}), money(40));
     });
   });
 
@@ -618,8 +545,8 @@ void main() {
         entry(amount: money(-70), categoryID: child, sourceID: a),
       );
 
-      final sums = Accounting.rollUp(
-        Accounting.analysisItems(ledger).filtered(kind: CategoryKind.expense),
+      final sums = rollUp(
+        analysisItems(ledger).filtered(kind: CategoryKind.expense),
         ledger,
       );
 
@@ -638,9 +565,7 @@ void main() {
         entry(amount: money(-70), categoryID: child, sourceID: a),
       );
 
-      final items = Accounting.analysisItems(
-        ledger,
-      ).filtered(kind: CategoryKind.expense);
+      final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
       final mainTotal = items.total(buckets: {parent, child});
       final childTotal = items.total(buckets: {child});
 
@@ -654,8 +579,8 @@ void main() {
       ledger.addAccount(account(a));
       ledger.addEntry(entry(amount: money(-45), sourceID: a));
 
-      final sums = Accounting.rollUp(
-        Accounting.analysisItems(ledger).filtered(kind: CategoryKind.expense),
+      final sums = rollUp(
+        analysisItems(ledger).filtered(kind: CategoryKind.expense),
         ledger,
       );
 
@@ -666,8 +591,8 @@ void main() {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
 
-      expect(Accounting.mainBucketID(cat, ledger), cat);
-      expect(Accounting.mainBucketID(null, ledger), isNull);
+      expect(mainBucketID(cat, ledger), cat);
+      expect(mainBucketID(null, ledger), isNull);
     });
 
     test(
@@ -679,7 +604,7 @@ void main() {
           AccountType.savings,
         );
 
-        expect(Accounting.mainBucketID(syntheticID, ledger), syntheticID);
+        expect(mainBucketID(syntheticID, ledger), syntheticID);
       },
     );
 
@@ -703,10 +628,7 @@ void main() {
         ),
       ];
 
-      expect(Accounting.rollUp(items, ledger), {
-        syntheticID: money(30),
-        null: money(10),
-      });
+      expect(rollUp(items, ledger), {syntheticID: money(30), null: money(10)});
     });
   });
 
@@ -730,20 +652,14 @@ void main() {
       ledger.addCategory(category(hexParent));
       ledger.addCategory(category(hexChild, parent: hexParent));
 
-      expect(
-        Accounting.mainBucketID(hexChild.toUpperCase(), ledger),
-        hexParent,
-      );
+      expect(mainBucketID(hexChild.toUpperCase(), ledger), hexParent);
     });
 
     test('mainBucketID returns a normalized id for a mixed-case main', () {
       final ledger = LedgerState();
       ledger.addCategory(category(hexParent));
 
-      expect(
-        Accounting.mainBucketID(hexParent.toUpperCase(), ledger),
-        hexParent,
-      );
+      expect(mainBucketID(hexParent.toUpperCase(), ledger), hexParent);
     });
 
     test('rollUp files a mixed-case bucket under its parent', () {
@@ -761,7 +677,7 @@ void main() {
         ),
       ];
 
-      expect(Accounting.rollUp(items, ledger), {hexParent: money(80)});
+      expect(rollUp(items, ledger), {hexParent: money(80)});
     });
 
     test('balance accepts a mixed-case holder id', () {
@@ -816,9 +732,7 @@ void main() {
       );
       ledger.addEntry(entry(amount: money(-15), sourceID: hexSource));
 
-      final items = Accounting.analysisItems(
-        ledger,
-      ).filtered(kind: CategoryKind.expense);
+      final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
 
       expect(items.filtered(buckets: {hexChild.toUpperCase()}), hasLength(1));
       expect(items.total(buckets: {hexChild.toUpperCase()}), money(60));
@@ -833,9 +747,7 @@ void main() {
       );
       ledger.addEntry(entry(amount: money(-15), sourceID: hexSource));
 
-      final items = Accounting.analysisItems(
-        ledger,
-      ).filtered(kind: CategoryKind.expense);
+      final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
 
       expect(items.total(buckets: {hexChild.toUpperCase(), null}), money(75));
     });
@@ -888,6 +800,19 @@ void main() {
 
   group('AnalysisItem value equality', () {
     final when = DateTime.utc(2026, 3, 4);
+
+    test('describes its fields', () {
+      expect(
+        AnalysisItem(
+          bucketID: 'food',
+          amount: money(5),
+          date: when,
+          kind: CategoryKind.expense,
+        ).toString(),
+        'AnalysisItem(bucketID: food, amount: 5, date: $when, '
+        'kind: ${CategoryKind.expense})',
+      );
+    });
 
     test('holds by field', () {
       expect(
@@ -1020,38 +945,6 @@ void main() {
     });
   });
 
-  group('CategoryResolution value equality', () {
-    test('holds by case and id', () {
-      expect(const Uncategorized(), const Uncategorized());
-      expect(const Excluded(), const Excluded());
-      expect(const Excluded(), isNot(const Uncategorized()));
-      expect(InCategory(cat), InCategory(cat));
-      expect(InCategory(cat), isNot(InCategory(parent)));
-      expect(InCategory(cat).hashCode, InCategory(cat).hashCode);
-    });
-
-    test('each case rejects the others from the left', () {
-      expect(const Excluded(), isNot(const Uncategorized()));
-      expect(const Excluded(), isNot(InCategory(cat)));
-      expect(const Uncategorized(), isNot(const Excluded()));
-      expect(const Uncategorized(), isNot(InCategory(cat)));
-      expect(InCategory(cat), isNot(const Excluded()));
-      expect(InCategory(cat), isNot(const Uncategorized()));
-    });
-
-    test('InCategory hashCode separates different ids', () {
-      expect(InCategory(cat).hashCode, isNot(InCategory(parent).hashCode));
-    });
-
-    test('InCategory normalizes its id', () {
-      const upper = '6F1A2B3C-4D5E-6F70-8192-A3B4C5D6E7F8';
-      const lower = '6f1a2b3c-4d5e-6f70-8192-a3b4c5d6e7f8';
-
-      expect(InCategory(upper).id, lower);
-      expect(InCategory(upper), InCategory(lower));
-    });
-  });
-
   group('returned collections are unmodifiable', () {
     LedgerState seeded() {
       final ledger = LedgerState();
@@ -1075,7 +968,7 @@ void main() {
     );
 
     test('analysisItems rejects add, remove, sort and clear', () {
-      final items = Accounting.analysisItems(seeded());
+      final items = analysisItems(seeded());
 
       expect(() => items.add(spare), throwsUnsupportedError);
       expect(() => items.removeAt(0), throwsUnsupportedError);
@@ -1085,7 +978,7 @@ void main() {
     });
 
     test('filtered rejects mutation', () {
-      final items = Accounting.analysisItems(
+      final items = analysisItems(
         seeded(),
       ).filtered(kind: CategoryKind.expense);
 
@@ -1096,8 +989,8 @@ void main() {
 
     test('rollUp rejects mutation', () {
       final ledger = seeded();
-      final sums = Accounting.rollUp(
-        Accounting.analysisItems(ledger).filtered(kind: CategoryKind.expense),
+      final sums = rollUp(
+        analysisItems(ledger).filtered(kind: CategoryKind.expense),
         ledger,
       );
 
@@ -1108,22 +1001,20 @@ void main() {
 
     test('a filtered result still filters and totals', () {
       final ledger = seeded();
-      final items = Accounting.analysisItems(
-        ledger,
-      ).filtered(kind: CategoryKind.expense);
+      final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
 
       expect(items.filtered(buckets: {child}), hasLength(1));
       expect(items.filtered(buckets: {child}).total(), money(70));
       expect(items.total(buckets: {parent, child}), money(100));
-      expect(Accounting.rollUp(items.filtered(buckets: {child}), ledger), {
+      expect(rollUp(items.filtered(buckets: {child}), ledger), {
         parent: money(70),
       });
     });
 
     test('a rollUp result is independent of the list it was built from', () {
       final ledger = seeded();
-      final items = Accounting.analysisItems(ledger).toList();
-      final sums = Accounting.rollUp(items, ledger);
+      final items = analysisItems(ledger).toList();
+      final sums = rollUp(items, ledger);
 
       items.clear();
 

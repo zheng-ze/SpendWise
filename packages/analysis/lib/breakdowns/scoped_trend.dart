@@ -1,9 +1,9 @@
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Mode
 
 enum AnalysisPeriodMode { month, year }
 
@@ -108,7 +108,7 @@ List<AnalysisItem> _scopedItems(
   return switch (scope) {
     AllCategoryScope() => [
       for (final item in items)
-        if (Accounting.mainBucketID(item.bucketID, state) == main) item,
+        if (mainBucketID(item.bucketID, state) == main) item,
     ],
     DirectCategoryScope() => [
       for (final item in items)

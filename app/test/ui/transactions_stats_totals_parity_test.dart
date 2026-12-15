@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/stats/helpers/slices.dart';
@@ -21,7 +22,7 @@ void main() {
   );
 
   Decimal statsExpenseTotal(LedgerView state, DateTime month) {
-    final items = Accounting.analysisItems(state);
+    final items = analysisItems(state);
     final categorySlices = slices(
       items,
       CategoryKind.expense,

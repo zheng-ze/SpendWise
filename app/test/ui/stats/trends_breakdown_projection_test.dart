@@ -2,6 +2,8 @@ import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -675,7 +677,7 @@ void main() {
       await settle(runner, ledger);
       final beforeDelete = runner.pending.length;
       ledger.commands.deleteEntry(id);
-      final emptyItems = Accounting.analysisItems(ledger.state);
+      final emptyItems = analysisItems(ledger.state);
       await harness.settle();
       expect(harness.body, const SectionLoading<TrendsBody>());
       addTrendsEntry(ledger, '-20', _today);
@@ -687,7 +689,7 @@ void main() {
       expect(harness.ready.breakdown.total, Decimal.fromInt(20));
       final next = runner.pending.length;
       addTrendsEntry(ledger, '-30', _today);
-      final olderItems = Accounting.analysisItems(ledger.state);
+      final olderItems = analysisItems(ledger.state);
       addTrendsEntry(ledger, '-40', _today);
       await settle(runner, ledger);
       expect(harness.ready.breakdown.total, Decimal.fromInt(90));

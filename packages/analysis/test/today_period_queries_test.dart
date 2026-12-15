@@ -1,5 +1,6 @@
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/today_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/summaries/period_summary.dart';
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';

@@ -1,6 +1,7 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -131,7 +132,7 @@ void main() {
     );
     final intent = CategoryDetailIntent.initial(args).selectSlot(11, context);
     final basis = intent.trend.effective(context);
-    final items = Accounting.analysisItems(state);
+    final items = analysisItems(state);
     final period = categoryDetailPeriod(
       state: state,
       items: items,
@@ -290,7 +291,7 @@ CategoryDetailPeriod _period(
 }) {
   return categoryDetailPeriod(
     state: state,
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     mainID: _mainID,
     kind: kind,
     scope: categoryDetailAnalysisScope(scope),

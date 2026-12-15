@@ -1,7 +1,6 @@
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Completeness
 
 enum PeriodCompleteness { preRecord, complete, incomplete }
 

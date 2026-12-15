@@ -2,9 +2,10 @@ import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:analysis/summaries/year_spread.dart';
-import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -206,7 +207,7 @@ void main() {
       addTrendsEntry(ledger, '-10', DateTime.utc(2026, 10, 3));
       await harness.settle();
 
-      runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+      runner.pending.last.complete(analysisItems(ledger.state));
       await harness.settle();
       final newer = harness.ready.headline.amount;
       runner.pending.first.complete(const <AnalysisItem>[]);
@@ -294,9 +295,7 @@ void main() {
         final newLedger = _populated();
         final current = _held(newLedger, newRunner);
         await current.settle();
-        oldRunner.pending.last.complete(
-          Accounting.analysisItems(oldLedger.state),
-        );
+        oldRunner.pending.last.complete(analysisItems(oldLedger.state));
         await pumpEventQueue();
 
         expect(current.body, const SectionLoading<TrendsBody>());

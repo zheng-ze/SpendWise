@@ -75,10 +75,10 @@ validation or cascade (`ledger_state_replay.dart`).
 `Accounting` reads `LedgerState` as pure functions — balances, net
 worth, and analysis classification — and never mutates it.
 
-`cardStatement` is a separate pure-domain read over `LedgerState`, exported with `CardStatement`
+`cardStatement` is a separate pure read over `LedgerState`, exported with `CardStatement`
 from `packages/domain/lib/domain.dart`. Statement-cycle and payable contracts live in
 [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md#card-statements)
-(`packages/domain/lib/src/analysis/card_statement.dart`).
+(`packages/analysis/lib/read_models/card_statement.dart`).
 
 ## Lifecycle machine
 

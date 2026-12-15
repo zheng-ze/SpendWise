@@ -1,8 +1,8 @@
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Total
 
 class WeekTotal extends Equatable {
   const WeekTotal({
@@ -53,7 +53,7 @@ List<WeekTotal> weekTotals({
         if (!entry.lifecycle.isActive) continue;
         if (!effective.contains(entry.date)) continue;
         if (!entry.touches(scope)) continue;
-        for (final item in Accounting.classify(entry, complete, ledger)) {
+        for (final item in classify(entry, complete, ledger)) {
           if (item.kind == CategoryKind.expense) {
             spent += item.amount;
             count++;

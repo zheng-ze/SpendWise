@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/card_statement.dart';
 import 'package:analysis/summaries/payable_cards.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';

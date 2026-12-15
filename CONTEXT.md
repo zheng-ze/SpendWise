@@ -67,7 +67,7 @@ row, zero amount, category kind mismatch, inactive reference, and so on). See AD
 
 **Analysis item** (`AnalysisItem`) — one entry's contribution to income/expense analysis, after
 resolving its category and applying transfer/treat-as-expense reclassification. Computed by
-`Accounting.analysisItems`, never stored.
+`analysisItems`, never stored.
 
 **First record month** - the UTC first day of the month holding the earliest entry in
 `LedgerState.entries`, of any kind, or null for an empty ledger. Computed by `firstRecordMonth`, never

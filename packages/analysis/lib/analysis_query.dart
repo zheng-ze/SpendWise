@@ -1,8 +1,8 @@
 import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Items input
 
 class ItemsInput {
   ItemsInput({

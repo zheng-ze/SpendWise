@@ -1,5 +1,6 @@
 import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/insights/matched_day_insights.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';

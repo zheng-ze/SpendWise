@@ -174,7 +174,7 @@ jobs:
           shared='^tool/|^\.github/workflows/quality\.yml$'
 
           echo "code=$(flag not_docs)" >> "$GITHUB_OUTPUT"
-          echo "domain=$(flag changed "^packages/domain/|$shared")" >> "$GITHUB_OUTPUT"
+          echo "domain=$(flag changed "^packages/(domain|test_support)/|$shared")" >> "$GITHUB_OUTPUT"
           echo "analysis=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")" >> "$GITHUB_OUTPUT"
           echo "ocr=$(flag changed "^packages/ocr/|$shared")" >> "$GITHUB_OUTPUT"
 

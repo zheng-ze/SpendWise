@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -106,7 +107,7 @@ class _Book {
     LedgerView? ledger,
   }) {
     return dayOfWeekPattern(
-      items: Accounting.analysisItems(state),
+      items: analysisItems(state),
       ledger: ledger ?? state,
       window: window,
       today: today,
@@ -257,7 +258,7 @@ void main() {
     final ledgerBook = _Book()..spend('9.00', DateTime.utc(2027, 2, 5));
 
     final result = dayOfWeekPattern(
-      items: Accounting.analysisItems(spendingBook.state),
+      items: analysisItems(spendingBook.state),
       ledger: ledgerBook.state,
       window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 3, 1)),
       today: _januaryEnd.add(const Duration(days: 60)),

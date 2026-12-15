@@ -1,7 +1,7 @@
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Summary
 
 class PeriodSummary extends Equatable {
   const PeriodSummary({
@@ -70,7 +70,7 @@ PeriodSummary periodSummary({
       if (!entry.lifecycle.isActive) continue;
       if (!effectiveWindow.contains(entry.date)) continue;
       if (!entry.touches(scope)) continue;
-      for (final item in Accounting.classify(entry, complete, ledger)) {
+      for (final item in classify(entry, complete, ledger)) {
         switch (item.kind) {
           case CategoryKind.expense:
             spent += item.amount;

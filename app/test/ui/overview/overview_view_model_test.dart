@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/first_record_month.dart';
+import 'package:analysis/read_models/safe_to_spend_computation.dart';
+import 'package:analysis/read_models/subscriptions_computation.dart';
 import 'package:analysis/summaries/month_pace.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,7 +140,7 @@ Ledger _paceHistoryLedger() {
 
 OverviewPaceVsUsual _expectedPace(LedgerView state) => overviewPaceVsUsual(
   monthPace(
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     firstRecordMonth: firstRecordMonth(state),
     today: fixtureToday,
   ),

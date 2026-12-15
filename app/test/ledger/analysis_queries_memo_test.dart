@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/today_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -270,7 +272,7 @@ void main() {
     expect(fresh.sourceRevision, isNull);
     expect(fresh.state, AnalysisQueryState.loading);
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     final updated = queries.read(PeriodQuery(window: window));
@@ -323,7 +325,7 @@ void main() {
     expect(retainedPeriod.sourceRevision, settledPeriod.sourceRevision);
     expect(retainedPeriod.state, AnalysisQueryState.loading);
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     expect(notifications, 4);

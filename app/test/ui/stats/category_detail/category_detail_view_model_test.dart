@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -315,7 +316,7 @@ void main() {
     expect((retrying.scope as SubScope).subID, hawker.id);
     expect(retrying.detailDate, DateTime.utc(2026, 3));
     expect(calls, 2);
-    replacement.complete(Accounting.analysisItems(ledger.state));
+    replacement.complete(analysisItems(ledger.state));
 
     final ready = await waitForDetail(container, args);
     final body = ready.body.valueOrNull!;

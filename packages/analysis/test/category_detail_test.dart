@@ -1,6 +1,7 @@
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
@@ -69,7 +70,7 @@ CategoryDetailPeriod period(
 }) {
   return categoryDetailPeriod(
     state: state,
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     mainID: mainID.toUpperCase(),
     kind: CategoryKind.expense,
     scope: scope,
@@ -247,7 +248,7 @@ void main() {
       expect(expenses.firstRecord, DateTime.utc(2026, 10));
       final incomes = categoryDetailPeriod(
         state: state,
-        items: Accounting.analysisItems(state),
+        items: analysisItems(state),
         mainID: incomeID,
         kind: CategoryKind.income,
         scope: const AllCategoryScope(),
@@ -265,7 +266,7 @@ void main() {
     final latest = book(state, 81, childID, '-7', DateTime.utc(2026, 12, 20));
     final future = categoryDetailSpread(
       state: state,
-      items: Accounting.analysisItems(state),
+      items: analysisItems(state),
       mainID: mainID,
       kind: CategoryKind.expense,
       scope: SubCategoryScope(childID),
@@ -285,7 +286,7 @@ void main() {
 
     final emptyScope = categoryDetailSpread(
       state: state,
-      items: Accounting.analysisItems(state),
+      items: analysisItems(state),
       mainID: mainID,
       kind: CategoryKind.expense,
       scope: SubCategoryScope(emptyID),
@@ -353,7 +354,7 @@ CategoryDetailSpread spread(
 }) {
   return categoryDetailSpread(
     state: state,
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     mainID: mainID,
     kind: CategoryKind.expense,
     scope: SubCategoryScope(childID),

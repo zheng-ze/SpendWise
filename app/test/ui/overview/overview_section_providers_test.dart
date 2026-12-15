@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';

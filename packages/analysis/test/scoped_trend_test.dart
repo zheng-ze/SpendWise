@@ -1,5 +1,6 @@
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -111,7 +112,7 @@ ScopedTrend _trend(
   mode: mode,
   today: _today,
   state: state,
-  items: Accounting.analysisItems(state),
+  items: analysisItems(state),
 );
 
 MonthSlot _slot(ScopedTrend trend, int year, int month) => trend.slots
@@ -312,7 +313,7 @@ void main() {
         mode: AnalysisPeriodMode.year,
         today: _today,
         state: state,
-        items: Accounting.analysisItems(state),
+        items: analysisItems(state),
       );
 
       final all = trend(const AnalysisCategoryScope.all());
@@ -494,7 +495,7 @@ void main() {
         mode: AnalysisPeriodMode.month,
         today: _today,
         state: state,
-        items: Accounting.analysisItems(state),
+        items: analysisItems(state),
       );
 
       final all = trend(const AnalysisCategoryScope.all());
@@ -522,7 +523,7 @@ void main() {
         mode: AnalysisPeriodMode.year,
         today: _today,
         state: state,
-        items: Accounting.analysisItems(state),
+        items: analysisItems(state),
       );
 
       expect(
@@ -719,7 +720,7 @@ void main() {
             mode: AnalysisPeriodMode.month,
             today: _today,
             state: state,
-            items: Accounting.analysisItems(state),
+            items: analysisItems(state),
           );
 
       final lowerMain = upperMain.toLowerCase();

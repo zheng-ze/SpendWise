@@ -1,8 +1,7 @@
 import 'package:analysis/budgets/budget_spend.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
-
-// MARK: - Results
 
 @immutable
 class BudgetCountedEntry {
@@ -24,7 +23,7 @@ List<BudgetCountedEntry> budgetCountedEntries(
   final counted = <BudgetCountedEntry>[];
 
   for (final entry in state.entries.values) {
-    final matching = Accounting.classify(
+    final matching = classify(
       entry,
       sourceIDs,
       state,
