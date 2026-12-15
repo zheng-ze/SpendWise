@@ -1,6 +1,5 @@
+import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:domain/domain.dart';
-
-import 'package:spendwise/ledger/analysis/summaries/fixed_vs_flexible.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';

@@ -1,7 +1,6 @@
+import 'package:analysis/summaries/today_summary.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-
-import 'package:spendwise/ledger/analysis/summaries/today_summary.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/format/date_format.dart';

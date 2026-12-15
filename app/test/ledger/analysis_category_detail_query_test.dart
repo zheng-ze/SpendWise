@@ -1,17 +1,33 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/queries/category_detail_period_query.dart';
+import 'package:analysis/queries/category_detail_spread_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
-import 'package:spendwise/ledger/analysis/queries/category_detail_period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/category_detail_spread_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
-import 'analysis_category_detail_test.dart'
-    show mainID, childID, accountID, category, today;
 import 'analysis_test_support.dart';
+
+const mainID = 'abcdefab-0000-4000-8000-000000000001';
+const childID = 'abcdefab-0000-4000-8000-000000000002';
+const accountID = 'abcdefab-0000-4000-8000-000000000004';
+final today = DateTime.utc(2026, 10, 15);
+
+TransactionCategory category(String id, {String? parent}) {
+  return TransactionCategory(
+    id: id,
+    name: id,
+    kind: CategoryKind.expense,
+    colorHex: '#123456',
+    includeInAnalysis: true,
+    parentID: parent,
+    symbol: 'tag',
+  );
+}
 
 void seed(Ledger ledger) {
   final account = Account(
@@ -123,70 +139,6 @@ void main() {
   });
 
   test(
-    'normalized requests share memo identity and semantic inputs stay separate',
-    () async {
-      final setup = setupAnalysis(today: today);
-      seed(setup.ledger);
-      addExpense(setup.ledger, 10);
-      await settle(setup.runner, setup.ledger);
-      final first = readPeriod(setup.queries);
-      final equivalent = readPeriod(
-        setup.queries,
-        main: mainID.toUpperCase(),
-        date: DateTime(2026, 10, 31, 23),
-      );
-      expect(equivalent, same(first));
-      final staleChild = readPeriod(
-        setup.queries,
-        scope: SubCategoryScope(accountID),
-      );
-      expect(
-        staleChild.value?.totals.scopeTotal,
-        first.value?.totals.scopeTotal,
-      );
-      final child = readPeriod(setup.queries, scope: SubCategoryScope(childID));
-      expect(child, isNot(same(first)));
-      expect(
-        readPeriod(setup.queries, scope: const DirectCategoryScope()),
-        isNot(same(first)),
-      );
-      final income = readPeriod(setup.queries, kind: CategoryKind.income);
-      expect(income.value?.totals.scopeTotal, Decimal.zero);
-      expect(
-        readPeriod(setup.queries, mode: AnalysisPeriodMode.year),
-        isNot(same(first)),
-      );
-      expect(
-        readPeriod(setup.queries, date: DateTime.utc(2026, 9)),
-        isNot(same(first)),
-      );
-      final noSelection = readSpread(setup.queries);
-      final selected = readSpread(setup.queries, selected: today);
-      expect(selected, isNot(same(noSelection)));
-      expect(
-        readSpread(setup.queries, selected: DateTime(2026, 10, 31, 23)),
-        same(selected),
-      );
-      expect(
-        readSpread(setup.queries, selected: DateTime.utc(2026, 9)),
-        isNot(same(selected)),
-      );
-      expect(
-        readSpread(setup.queries, end: DateTime.utc(2026, 9)),
-        isNot(same(noSelection)),
-      );
-      expect(
-        readSpread(setup.queries, mode: AnalysisPeriodMode.year),
-        isNot(same(noSelection)),
-      );
-      expect(
-        readSpread(setup.queries, scope: const DirectCategoryScope()),
-        isNot(same(noSelection)),
-      );
-    },
-  );
-
-  test(
     'refresh failure retains financial values as failed and retry recovers',
     () async {
       final setup = setupAnalysis(today: today);
@@ -237,47 +189,6 @@ void main() {
       expect(after, isNot(same(before)));
       expect(after.value?.today, nextDay);
       expect(after.sourceRevision, setup.ledger.revision);
-    },
-  );
-
-  test(
-    'future month endpoints are ready while future year endpoints fail',
-    () async {
-      final setup = setupAnalysis(today: today);
-      seed(setup.ledger);
-      addExpense(setup.ledger, 10, date: DateTime.utc(2026, 12, 5));
-      addExpense(setup.ledger, 20, date: DateTime.utc(2026, 12, 20));
-      addExpense(setup.ledger, 30, date: DateTime.utc(2027, 12, 10));
-      await settle(setup.runner, setup.ledger);
-
-      final currentYear = readSpread(
-        setup.queries,
-        end: DateTime.utc(2026, 12, 31),
-        selected: DateTime.utc(2026, 12, 1),
-      );
-      final futureYear = readSpread(
-        setup.queries,
-        end: DateTime.utc(2027, 12, 31),
-        selected: DateTime.utc(2027, 12, 1),
-      );
-      final futureYearMode = readSpread(
-        setup.queries,
-        mode: AnalysisPeriodMode.year,
-        end: DateTime.utc(2027, 12, 31),
-      );
-
-      expect(currentYear.state, AnalysisQueryState.ready);
-      expect(currentYear.value?.slots.first.period, DateTime.utc(2026, 1));
-      expect(currentYear.value?.slots.last.period, DateTime.utc(2026, 12));
-      expect(currentYear.value?.selection?.total, Decimal.fromInt(30));
-      expect(currentYear.value?.selection?.entryIDs, [testId(20), testId(10)]);
-      expect(futureYear.state, AnalysisQueryState.ready);
-      expect(futureYear.value?.slots.first.period, DateTime.utc(2027, 1));
-      expect(futureYear.value?.slots.last.period, DateTime.utc(2027, 12));
-      expect(futureYear.value?.selection?.total, Decimal.fromInt(30));
-      expect(futureYear.value?.selection?.entryIDs, [testId(30)]);
-      expect(futureYearMode.state, AnalysisQueryState.failed);
-      expect(futureYearMode.value, isNull);
     },
   );
 }

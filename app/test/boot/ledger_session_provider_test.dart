@@ -10,10 +10,10 @@ import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
+import 'package:test_support/test_support.dart';
 
 import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
-import '../support/ledger_fixtures.dart';
 
 LedgerState _stateWithExpense() {
   final state = LedgerState();

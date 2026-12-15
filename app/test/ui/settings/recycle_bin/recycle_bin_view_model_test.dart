@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../../support/ledger_fixtures.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {

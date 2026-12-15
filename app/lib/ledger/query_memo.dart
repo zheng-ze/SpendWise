@@ -1,4 +1,4 @@
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
+import 'package:analysis/analysis_query_result.dart';
 
 // MARK: - Configuration
 

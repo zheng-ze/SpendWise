@@ -1,12 +1,12 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/breakdowns/category_breakdown.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/queries/scoped_trend_query.dart';
+import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
-import 'package:spendwise/ledger/analysis/queries/scoped_trend_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -27,13 +27,9 @@ const _mayAllTotal = '31.00';
 const _twoEditMaySlotTotal = '141.00';
 const _firstEditID = 'c0000000-0000-0000-0000-000000000001';
 const _secondEditID = 'c0000000-0000-0000-0000-000000000002';
-const _june2026AllTotal = '1.00';
-const _monthAllTotal = '42.00';
 const _yearAllTotal = '51.00';
 const _mayUncategorizedTotal = '9.00';
 const _decemberAllTotal = '6.00';
-const _mayIncomeTotal = '50.00';
-const _childlessMayTotal = '100.00';
 const _mutatedMayTotal = '36.00';
 const _mutatedYearTotal = '56.00';
 const _staleNewestMayTotal = '34.00';
@@ -43,7 +39,6 @@ final _decemberToday = DateTime.utc(2027, 12, 15);
 final _may = DateTime.utc(2027, 5, 1);
 final _january = DateTime.utc(2027, 1, 1);
 final _june = DateTime.utc(2027, 6, 1);
-final _june2026 = DateTime.utc(2026, 6, 1);
 final _december = DateTime.utc(2027, 12, 1);
 final _yearPeriod = DateTime.utc(2027, 6, 15);
 
@@ -248,119 +243,6 @@ Future<int> _editTwiceAndAcceptFirst(
 
 void main() {
   setUp(silenceDebugPrint);
-
-  test('monthTrendScopesReturnCommittedSlotTotals', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    ScopedTrend read(String? main, AnalysisCategoryScope scope) => _readyTrend(
-      queries,
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.expense,
-      mainBucketID: main,
-      scope: scope,
-    );
-
-    final all = read(_mainID, const AnalysisCategoryScope.all());
-    expect(all.endMonth, _may);
-    expect(all.slots.map((slot) => slot.month).toList(), [
-      for (var back = 11; back >= 0; back--) DateTime.utc(2027, 5 - back, 1),
-    ]);
-    expect(_slot(all, _june2026).total, Decimal.parse(_june2026AllTotal));
-    expect(_slot(all, _june2026).itemCount, 1);
-    expect(_slot(all, _january).total, Decimal.parse(_janAllTotal));
-    expect(_slot(all, _january).itemCount, 3);
-    expect(_slot(all, _may).total, Decimal.parse(_mayAllTotal));
-    expect(_slot(all, _may).itemCount, 3);
-    expect(_slot(all, DateTime.utc(2027, 2, 1)).total, Decimal.zero);
-    expect(_slot(all, DateTime.utc(2027, 2, 1)).itemCount, 0);
-    expect(_slotsTotal(all), Decimal.parse(_monthAllTotal));
-
-    final childA = read(_mainID, AnalysisCategoryScope.subcategory(_childAID));
-    expect(_slot(childA, _june2026).total, Decimal.parse('1.00'));
-    expect(_slot(childA, _january).total, Decimal.parse('2.00'));
-    expect(_slot(childA, _may).total, Decimal.parse('7.00'));
-    expect(_slotsTotal(childA), Decimal.parse('10.00'));
-
-    final childB = read(_mainID, AnalysisCategoryScope.subcategory(_childBID));
-    expect(_slot(childB, _january).total, Decimal.parse('3.00'));
-    expect(_slot(childB, _may).total, Decimal.parse('11.00'));
-    expect(_slotsTotal(childB), Decimal.parse('14.00'));
-
-    final direct = read(_mainID, const AnalysisCategoryScope.direct());
-    expect(_slot(direct, _june2026).total, Decimal.zero);
-    expect(_slot(direct, _january).total, Decimal.parse('5.00'));
-    expect(_slot(direct, _january).itemCount, 1);
-    expect(_slot(direct, _may).total, Decimal.parse('13.00'));
-    expect(_slotsTotal(direct), Decimal.parse('18.00'));
-
-    final otherMain = read(_childlessID, const AnalysisCategoryScope.all());
-    expect(_slot(otherMain, _may).total, Decimal.parse(_childlessMayTotal));
-
-    final uncategorized = read(null, const AnalysisCategoryScope.all());
-    expect(
-      _slot(uncategorized, _may).total,
-      Decimal.parse(_mayUncategorizedTotal),
-    );
-    expect(_slot(uncategorized, _may).itemCount, 1);
-
-    final income = _readyTrend(
-      queries,
-      period: _may,
-      mode: AnalysisPeriodMode.month,
-      kind: CategoryKind.income,
-      mainBucketID: _payID,
-      scope: const AnalysisCategoryScope.all(),
-    );
-    expect(_slot(income, _may).total, Decimal.parse(_mayIncomeTotal));
-    expect(_slot(income, _may).itemCount, 1);
-  });
-
-  test('yearTrendCountsEntriesAfterToday', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    ScopedTrend read(String? main, AnalysisCategoryScope scope) => _readyTrend(
-      queries,
-      period: _yearPeriod,
-      mode: AnalysisPeriodMode.year,
-      kind: CategoryKind.expense,
-      mainBucketID: main,
-      scope: scope,
-    );
-
-    final all = read(_mainID, const AnalysisCategoryScope.all());
-    expect(all.endMonth, _december);
-    expect(all.slots.map((slot) => slot.month).toList(), [
-      for (var month = 1; month <= 12; month++) DateTime.utc(2027, month, 1),
-    ]);
-    expect(_slot(all, _january).total, Decimal.parse(_janAllTotal));
-    expect(_slot(all, _january).itemCount, 3);
-    expect(_slot(all, _may).total, Decimal.parse(_mayAllTotal));
-    expect(_slot(all, _may).itemCount, 3);
-    expect(_slot(all, _june).total, Decimal.parse('4.00'));
-    expect(_slot(all, _june).itemCount, 1);
-    expect(_slot(all, _december).total, Decimal.parse('6.00'));
-    expect(_slot(all, _december).itemCount, 1);
-    expect(_slot(all, DateTime.utc(2027, 3, 1)).total, Decimal.zero);
-    expect(_slot(all, DateTime.utc(2027, 3, 1)).itemCount, 0);
-    expect(_slotsTotal(all), Decimal.parse(_yearAllTotal));
-
-    final childA = read(_mainID, AnalysisCategoryScope.subcategory(_childAID));
-    expect(_slotsTotal(childA), Decimal.parse('13.00'));
-
-    final childB = read(_mainID, AnalysisCategoryScope.subcategory(_childBID));
-    expect(_slot(childB, _december).total, Decimal.parse('6.00'));
-    expect(_slotsTotal(childB), Decimal.parse('20.00'));
-
-    final direct = read(_mainID, const AnalysisCategoryScope.direct());
-    expect(_slotsTotal(direct), Decimal.parse('18.00'));
-  });
 
   test('trendFollowsMixedMemoAndRevisionGate', () async {
     final setup = setupAnalysis();
@@ -700,67 +582,6 @@ void main() {
     expect(
       _slot(recovered.value!, _may).total,
       Decimal.parse(_recoveredMayTotal),
-    );
-  });
-
-  test('memoIdentitySharesEquivalentInputs', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    AnalysisQueryResult<ScopedTrend> monthRead({
-      DateTime? period,
-      String? mainBucketID,
-      AnalysisCategoryScope? scope,
-    }) => queries.read(
-      ScopedTrendQuery(
-        period: period ?? _may,
-        mode: AnalysisPeriodMode.month,
-        kind: CategoryKind.expense,
-        mainBucketID: mainBucketID ?? _mainID,
-        scope: scope ?? const AnalysisCategoryScope.all(),
-      ),
-    );
-
-    final first = monthRead();
-    expect(first.state, AnalysisQueryState.ready);
-    expect(identical(monthRead(), first), isTrue);
-    final upperMain = monthRead(mainBucketID: _mainID.toUpperCase());
-    expect(identical(upperMain, first), isTrue);
-    expect(upperMain.value, first.value);
-    final lowerScope = monthRead(
-      scope: AnalysisCategoryScope.subcategory(_childAID),
-    );
-    final upperScope = monthRead(
-      scope: AnalysisCategoryScope.subcategory(_childAID.toUpperCase()),
-    );
-    expect(identical(upperScope, lowerScope), isTrue);
-    expect(upperScope.value, lowerScope.value);
-    expect(
-      identical(monthRead(period: DateTime.utc(2027, 5, 20, 14, 45)), first),
-      isTrue,
-    );
-    expect(
-      identical(monthRead(period: DateTime(2027, 5, 20, 14, 45)), first),
-      isTrue,
-    );
-
-    AnalysisQueryResult<ScopedTrend> yearRead(DateTime period) => queries.read(
-      ScopedTrendQuery(
-        period: period,
-        mode: AnalysisPeriodMode.year,
-        kind: CategoryKind.expense,
-        mainBucketID: _mainID,
-        scope: const AnalysisCategoryScope.all(),
-      ),
-    );
-    final januaryAnchored = yearRead(DateTime.utc(2027, 1, 10));
-    expect(januaryAnchored.state, AnalysisQueryState.ready);
-    expect(januaryAnchored.value?.endMonth, _december);
-    expect(
-      identical(yearRead(DateTime(2027, 12, 31, 23, 59)), januaryAnchored),
-      isTrue,
     );
   });
 

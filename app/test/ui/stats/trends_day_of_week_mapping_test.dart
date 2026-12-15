@@ -1,6 +1,6 @@
+import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/summaries/day_of_week_pattern.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';

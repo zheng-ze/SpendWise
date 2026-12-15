@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:test_support/test_support.dart';
 
 import 'in_memory_ledger_store.dart';
-import 'ledger_fixtures.dart';
 
 Account _account(String id, String name) =>
     testAccount(id: id, name: name, type: AccountType.cash);

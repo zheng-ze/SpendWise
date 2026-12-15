@@ -1,17 +1,15 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/category_detail/category_detail.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
-
-import '../../../support/ledger_fixtures.dart';
+import 'package:test_support/test_support.dart';
 
 const _mainID = 'abcdefab-0000-4000-8000-000000000001';
 const _firstID = 'abcdefab-0000-4000-8000-000000000002';

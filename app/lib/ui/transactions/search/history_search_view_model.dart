@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:analysis/queries/search_query.dart';
+import 'package:analysis/search.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/queries/search_query.dart';
-import 'package:spendwise/ledger/analysis/search.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';

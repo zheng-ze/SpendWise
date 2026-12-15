@@ -66,9 +66,6 @@ Future<void> settle(
   await pumpEventQueue();
 }
 
-String testId(int n) =>
-    '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
-
 void silenceDebugPrint() {
   final original = debugPrint;
   debugPrint = (String? message, {int? wrapWidth}) {};

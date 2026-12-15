@@ -1,5 +1,5 @@
+import 'package:analysis/analysis_query_result.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 
 const _revision = 3;

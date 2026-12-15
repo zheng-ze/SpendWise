@@ -1,9 +1,8 @@
+import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/category_detail/category_detail.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/ledger/analysis/breakdowns/analysis_category_scope.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/category_detail/category_detail.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 void main() {

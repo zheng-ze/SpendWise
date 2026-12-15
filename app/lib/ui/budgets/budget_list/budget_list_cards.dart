@@ -1,7 +1,7 @@
+import 'package:analysis/budgets/budget_forecast.dart';
+import 'package:analysis/budgets/budget_overview.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_overview.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 typedef BudgetListCard = ({

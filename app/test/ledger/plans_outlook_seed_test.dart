@@ -1,7 +1,7 @@
+import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
-import 'package:spendwise/ledger/analysis/summaries/upcoming.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
 

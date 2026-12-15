@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/queries/today_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/today_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';

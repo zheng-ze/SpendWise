@@ -30,6 +30,8 @@ format() {
 }
 
 format domain packages/domain
+format analysis packages/analysis
+format test_support packages/test_support
 format ocr packages/ocr
 format app app
 

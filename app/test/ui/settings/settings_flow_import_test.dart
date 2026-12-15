@@ -12,8 +12,8 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../support/ledger_fixtures.dart';
 import '../../support/phone_shell.dart';
 import '../../support/xlsx_fixture.dart';
 

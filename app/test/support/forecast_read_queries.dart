@@ -1,8 +1,8 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/budgets/budget_forecast.dart';
+import 'package:analysis/queries/budget_forecasts_query.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
-import 'package:spendwise/ledger/analysis/queries/budget_forecasts_query.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 
 import 'query_stubs.dart';

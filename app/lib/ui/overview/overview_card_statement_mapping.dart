@@ -1,5 +1,5 @@
+import 'package:analysis/summaries/payable_cards.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 

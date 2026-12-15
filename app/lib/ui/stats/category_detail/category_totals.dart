@@ -1,1 +1,1 @@
-export 'package:spendwise/ledger/analysis/category_detail/category_totals.dart';
+export 'package:analysis/category_detail/category_totals.dart';

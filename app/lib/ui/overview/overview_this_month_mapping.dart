@@ -1,5 +1,5 @@
-import 'package:spendwise/ledger/analysis/summaries/period_summary.dart';
-import 'package:spendwise/ledger/analysis/summaries/register.dart';
+import 'package:analysis/summaries/period_summary.dart';
+import 'package:analysis/summaries/register.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';

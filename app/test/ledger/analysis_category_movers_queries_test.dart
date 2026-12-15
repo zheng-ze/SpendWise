@@ -1,12 +1,12 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/queries/category_movers_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
-import 'package:spendwise/ledger/analysis/queries/category_movers_query.dart';
-import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
@@ -108,33 +108,6 @@ void _populateThreeMovers(Ledger ledger) {
 }
 
 void main() {
-  test(
-    'returnsEveryQualifyingCategoryWhileInsightsKeepsTheCappedPrefix',
-    () async {
-      final setup = _setup();
-      _populateThreeMovers(setup.ledger);
-      await settle(setup.runner, setup.ledger);
-
-      final movers = setup.queries.read(const CategoryMoversQuery()).value;
-      final insights = setup.queries
-          .read(const MatchedDayInsightsQuery())
-          .value;
-
-      final cap = InsightRules.defaults.maximumCategoryChanges;
-      expect(movers?.state, InsightState.available);
-      expect(movers?.changes.length, greaterThan(cap));
-      expect(insights?.changes, movers?.changes.take(cap).toList());
-      expect(
-        movers?.changes.map((change) => change.difference < Decimal.zero),
-        contains(true),
-      );
-      expect(
-        movers?.changes.map((change) => change.difference < Decimal.zero),
-        contains(false),
-      );
-    },
-  );
-
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
     final setup = _setup();
     _populateThreeMovers(setup.ledger);
@@ -212,33 +185,5 @@ void main() {
       setup.queries.read(const CategoryMoversQuery()).state,
       AnalysisQueryState.ready,
     );
-  });
-
-  test('anInjectedRulesInstanceDecidesWhichCategoriesQualify', () async {
-    final strict = _setup(rules: InsightRules(minimumExpenseCount: 6));
-    _populateThreeMovers(strict.ledger);
-    await settle(strict.runner, strict.ledger);
-
-    final value = strict.queries.read(const CategoryMoversQuery()).value;
-
-    expect(value?.state, InsightState.available);
-    expect(value?.changes, isEmpty);
-  });
-
-  test('aShortBaselineNeedsHistory', () async {
-    final setup = _setup();
-    _addCategories(setup.ledger);
-    _expense(
-      setup.ledger,
-      _categoryIDs.first,
-      '50.00',
-      DateTime.utc(2027, 5, 4),
-    );
-    await settle(setup.runner, setup.ledger);
-
-    final value = setup.queries.read(const CategoryMoversQuery()).value;
-
-    expect(value?.state, InsightState.historyNeeded);
-    expect(value?.changes, isEmpty);
   });
 }

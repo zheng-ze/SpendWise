@@ -8,8 +8,8 @@ import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../support/ledger_fixtures.dart';
 import 'overview_fixture.dart';
 
 void main() {

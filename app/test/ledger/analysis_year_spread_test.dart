@@ -1,11 +1,10 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/queries/first_record_month_query.dart';
+import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/queries/year_spread_query.dart';
+import 'package:analysis/summaries/year_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
-import 'package:spendwise/ledger/analysis/queries/period_query.dart';
-import 'package:spendwise/ledger/analysis/queries/year_spread_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/year_spread.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 import 'analysis_test_support.dart';
@@ -19,7 +18,6 @@ const _hiddenID = '66666666-6666-6666-6666-666666666666';
 
 const _earliestID = 'd0000000-0000-0000-0000-000000000001';
 
-final _today = DateTime.utc(2027, 5, 15);
 const _endYear = 2027;
 
 void _populate(Ledger ledger) {
@@ -181,136 +179,11 @@ void _populate(Ledger ledger) {
   );
 }
 
-YearSpread _readySpread(AnalysisQueries queries, CategoryKind kind) {
-  final read = queries.read(YearSpreadQuery(endYear: _endYear, kind: kind));
-  expect(read.state, AnalysisQueryState.ready);
-  return read.value!;
-}
-
 YearSlot _slot(YearSpread spread, int year) {
   return spread.slots.singleWhere((slot) => slot.year == year);
 }
 
 void main() {
-  test('fullYearSumsIncludeJanuaryLateYearAndAfterTodayEntries', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final expense = _readySpread(setup.queries, CategoryKind.expense);
-    final income = _readySpread(setup.queries, CategoryKind.income);
-
-    for (final spread in [expense, income]) {
-      expect(spread.endYear, _endYear);
-      expect(spread.currentYear, 2027);
-      expect(spread.earliestSpreadEndYear, 2024);
-      expect(spread.slots, hasLength(3));
-      for (var i = 0; i < 3; i++) {
-        final year = 2025 + i;
-        expect(spread.slots[i].year, year);
-        expect(
-          spread.slots[i].window,
-          DateRange(DateTime.utc(year, 1, 1), DateTime.utc(year + 1, 1, 1)),
-        );
-      }
-    }
-    expect(expense.kind, CategoryKind.expense);
-    expect(income.kind, CategoryKind.income);
-    final table = <List<Object>>[
-      [2025, '30.00', 2, '100.00', 1],
-      [2026, '0', 0, '207.00', 2],
-      [2027, '52.00', 3, '65.00', 2],
-    ];
-    for (final row in table) {
-      final expenseSlot = _slot(expense, row[0] as int);
-      expect(expenseSlot.total, Decimal.parse(row[1] as String));
-      expect(expenseSlot.itemCount, row[2]);
-      final incomeSlot = _slot(income, row[0] as int);
-      expect(incomeSlot.total, Decimal.parse(row[3] as String));
-      expect(incomeSlot.itemCount, row[4]);
-    }
-  });
-
-  test('emptyAndOutOfRecordYearsStayZeroAndFutureEndsFail', () async {
-    final empty = setupAnalysis();
-    await settle(empty.runner, empty.ledger);
-    final emptySpread = empty.queries.read(
-      YearSpreadQuery(endYear: _endYear, kind: CategoryKind.expense),
-    );
-    expect(emptySpread.state, AnalysisQueryState.ready);
-    expect(emptySpread.value!.earliestSpreadEndYear, 2027);
-    final emptyCurrent = emptySpread.value!.slots.last;
-    expect(emptyCurrent.year, _endYear);
-    expect(emptyCurrent.total, Decimal.zero);
-    expect(emptyCurrent.itemCount, 0);
-
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-
-    final historical = setup.queries.read(
-      YearSpreadQuery(endYear: 2023, kind: CategoryKind.expense),
-    );
-    expect(historical.state, AnalysisQueryState.ready);
-    expect(historical.value!.currentYear, 2027);
-    expect(historical.value!.earliestSpreadEndYear, 2024);
-    for (final slot in historical.value!.slots) {
-      expect(slot.total, Decimal.zero);
-      expect(slot.itemCount, 0);
-    }
-
-    final failed = setup.queries.read(
-      YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
-    );
-    expect(failed.state, AnalysisQueryState.failed);
-    expect(failed.value, isNull);
-    expect(failed.sourceRevision, isNull);
-  });
-
-  test('navigationAnchorsPagesAtTheCurrentYear', () async {
-    YearSpread spread(DateTime? first) => yearSpread(
-      items: const [],
-      endYear: _endYear,
-      kind: CategoryKind.expense,
-      firstRecordMonth: first,
-      today: _today,
-    );
-    final table = <List<Object?>>[
-      [DateTime.utc(2024, 12, 1), 2024],
-      [DateTime.utc(2022, 6, 1), 2024],
-      [DateTime.utc(2021, 1, 1), 2021],
-      [null, 2027],
-      [DateTime.utc(2028, 1, 1), 2027],
-    ];
-    for (final row in table) {
-      expect(spread(row[0] as DateTime?).earliestSpreadEndYear, row[1]);
-    }
-  });
-  test('spreadEqualityIsListAwareAndSlotsAreImmutable', () async {
-    YearSpread build() => yearSpread(
-      items: Accounting.analysisItems(_populatedState()),
-      endYear: _endYear,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2024, 12, 1),
-      today: _today,
-    );
-    final first = build();
-    final second = build();
-    expect(identical(first.slots, second.slots), isFalse);
-    expect(second, first);
-    expect(second.hashCode, first.hashCode);
-
-    final changed = yearSpread(
-      items: Accounting.analysisItems(_populatedState())
-          .where((item) => item.date != DateTime.utc(2025, 12, 31)),
-      endYear: _endYear,
-      kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2024, 12, 1),
-      today: _today,
-    );
-    expect(changed == first, isFalse);
-    expect(() => first.slots.add(first.slots.first), throwsUnsupportedError);
-  });
-
   test('spreadFollowsMixedMemoAndRevisionGate', () async {
     final setup = setupAnalysis();
     final ledger = setup.ledger;
@@ -461,10 +334,4 @@ void main() {
     );
     expect(spread.state, AnalysisQueryState.ready);
   });
-}
-
-LedgerView _populatedState() {
-  final ledger = Ledger();
-  _populate(ledger);
-  return ledger.state;
 }

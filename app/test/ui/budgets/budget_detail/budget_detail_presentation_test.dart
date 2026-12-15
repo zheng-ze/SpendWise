@@ -1,7 +1,7 @@
+import 'package:analysis/budgets/budget_detail.dart';
+import 'package:analysis/insights/completeness.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';

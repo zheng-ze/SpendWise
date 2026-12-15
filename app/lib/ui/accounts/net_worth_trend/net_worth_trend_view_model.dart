@@ -1,7 +1,7 @@
+import 'package:analysis/queries/net_worth_series_query.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/queries/net_worth_series_query.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_mapping.dart';
 
 // MARK: - NetWorthTrendNotifier

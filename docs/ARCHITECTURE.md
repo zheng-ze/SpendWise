@@ -57,7 +57,8 @@ document is the wide-angle view that ties those entries together.
 - **Budgets** - a monthly spending cap hosted by the Money Budgets segment. A budget attaches to at most one
   category (a null category means "overall", spanning every category); it holds one `Decimal` limit that applies to every month, and editing it replaces the value
   (`updateBudgetLimit`). Budget spend math lives
-  in the app layer, not the domain (ADR-0042). A budget is created only from its form (ADR-0046),
+  in `packages/analysis`, not the domain (ADR-0042, amended: spend math stays out of the domain, and
+  it now lives in the pure Dart analysis package instead of the app layer; see section 4.2). A budget is created only from its form (ADR-0046),
   hard-deletes without a tombstone (ADR-0041), and its category rolls up to its parent (ADR-0039).
   See `docs/knowledge/budgets.md` and ADR-0038 onward for the full behavior contract.
 - **Receipt scan** — on-device OCR receipt entry, mediated by a `ReceiptEntryCoordinator` that
@@ -97,13 +98,18 @@ SpendWise/
     domain/                   # pure Dart: models, LedgerState, LedgerChange, Accounting, budgets, invariants
       lib/
       test/
+    analysis/                 # pure Dart: analysis queries and summaries (budget spend math included) over the ledger; depends on domain
+      lib/
+      test/
+    test_support/             # pure Dart, dev-dependency only: shared test fixtures (ledger builders, ids, pace fixture)
+      lib/
     ocr/                      # pure Dart: on-device receipt recognition behind a platform seam
       lib/
       test/
   app/                         # the Flutter app
     lib/
       boot/                   # boot phase machine (loading / ready / failed), seeding, save state
-      ledger/                 # Ledger (mutation hub), EventBus, AnalysisCache
+      ledger/                 # Ledger (mutation hub), EventBus, AnalysisCache, AnalysisQueries (query engine)
       ocr/                    # scan/crop orchestration, delegating recognition to packages/ocr
       persistence/            # LedgerStore, InMemoryLedgerStore, PersistenceProcessor, Drift store
       settings/               # app settings providers
@@ -213,6 +219,14 @@ separator input is a recorded non-goal until localization work begins.
   `Isolate.run`, guarded by a generation counter captured before the compute starts; a result is
   discarded if the generation has moved on by the time it finishes. It exposes `items` and
   `itemsRevision`.
+
+Analysis queries, summaries and result types live in `packages/analysis`, a pure Dart package that
+depends on `domain` and `meta`, never on Flutter, so the compiler enforces that the code stays
+presentation-free and safe to run in an isolate. The app keeps the engine around it: `Ledger`,
+`AnalysisCache`, `AnalysisQueries` and `QueryMemo`. Budget spend math moved there from the app layer;
+ADR-0042 still holds in substance (the domain exposes only `effectiveLimit` and owns no spend
+aggregation) and only its "app layer" location changed. `packages/analysis` carries the same 100
+percent line coverage gate as `packages/domain`.
 
 ### 4.3 Persistence (`app/lib/persistence/`)
 

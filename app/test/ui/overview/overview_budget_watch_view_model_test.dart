@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
+import 'package:test_support/test_support.dart';
 
 import '../../ledger/analysis_pace_fixture.dart';
 import '../../support/forecast_read_queries.dart';
@@ -18,7 +19,7 @@ const _onPaceChip = 'On pace';
 
 Ledger _paceLedger({bool unscoped = true}) {
   final ledger = Ledger();
-  addPaceHistory(ledger);
+  addPaceHistoryToLedger(ledger);
   ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
   ledger.commands.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
   ledger.commands.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);

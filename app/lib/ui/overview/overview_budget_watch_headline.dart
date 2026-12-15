@@ -1,4 +1,4 @@
-import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
+import 'package:analysis/budgets/budget_forecast.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
 String? budgetWatchHeadline(BudgetForecasts forecasts) {

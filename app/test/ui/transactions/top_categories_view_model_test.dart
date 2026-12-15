@@ -1,16 +1,16 @@
 import 'dart:async';
 
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/category_breakdown.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/queries/register_days_query.dart';
+import 'package:analysis/summaries/register.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
-import 'package:spendwise/ledger/analysis/queries/register_days_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/register.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -20,9 +20,9 @@ import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_state.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
+import 'package:test_support/test_support.dart';
 
 import '../../ledger/analysis_test_support.dart';
-import '../../support/ledger_fixtures.dart';
 import '../../support/query_stubs.dart';
 
 const _readyTimeout = Duration(seconds: 5);

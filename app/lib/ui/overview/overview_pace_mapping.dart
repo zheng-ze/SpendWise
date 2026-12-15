@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:analysis/summaries/month_pace.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_pace.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';

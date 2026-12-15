@@ -11,8 +11,8 @@ import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../../support/ledger_fixtures.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';

@@ -1,12 +1,12 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/budgets/budget_counted_entries.dart';
+import 'package:analysis/budgets/budget_detail.dart';
+import 'package:analysis/queries/budget_detail_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_counted_entries.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_detail.dart';
-import 'package:spendwise/ledger/analysis/queries/budget_detail_query.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';

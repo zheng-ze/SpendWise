@@ -1,5 +1,5 @@
+import 'package:analysis/entry_record.dart';
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/entry_record.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';

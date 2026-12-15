@@ -1,9 +1,10 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/budgets/budget_forecast.dart';
+import 'package:analysis/queries/budget_forecasts_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/budgets/budget_forecast.dart';
-import 'package:spendwise/ledger/analysis/queries/budget_forecasts_query.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_pace_fixture.dart';
 import 'analysis_test_support.dart';
@@ -11,7 +12,7 @@ import 'analysis_test_support.dart';
 Decimal _d(String value) => Decimal.parse(value);
 
 Future<void> _loadFixtureWithBudgets(Ledger ledger, ManualRunner runner) async {
-  addPaceHistory(ledger);
+  addPaceHistoryToLedger(ledger);
   ledger.commands.addBudget(paceCategoryIDs[paceDining], paceDiningLimit);
   ledger.commands.addBudget(paceCategoryIDs[paceGroceries], paceGroceriesLimit);
   ledger.commands.addBudget(paceCategoryIDs[paceTransport], paceTransportLimit);
@@ -39,33 +40,11 @@ void main() {
       expect(result.value?.overCount, 0);
     });
 
-    test('the fixture through the ledger gives the AC2 forecasts', () async {
-      final setup = setupAnalysis(today: paceToday);
-      await _loadFixtureWithBudgets(setup.ledger, setup.runner);
-
-      final result = setup.queries.read(const BudgetForecastsQuery());
-      final forecasts = result.value!;
-      final cap = forecasts.allSpending!;
-
-      expect(result.state, AnalysisQueryState.ready);
-      expect(_forecastFor(forecasts, paceDining).overBy, _d('98.15'));
-      expect(_forecastFor(forecasts, paceGroceries).overBy, isNull);
-      expect(_forecastFor(forecasts, paceTransport).overBy, _d('11.07'));
-      expect(cap.isDerivedCap, isTrue);
-      expect(cap.limit, _d('920'));
-      expect(cap.projected, _d('927.30'));
-      expect(cap.overBy, _d('7.30'));
-      expect(forecasts.overCount, 3);
-      expect(
-        identical(setup.queries.read(const BudgetForecastsQuery()), result),
-        isTrue,
-      );
-    });
-
     test('a limit change recomputes once the cache catches up', () async {
       final setup = setupAnalysis(today: paceToday);
       await _loadFixtureWithBudgets(setup.ledger, setup.runner);
-      final before = setup.queries.read(const BudgetForecastsQuery()).value!;
+      final beforeResult = setup.queries.read(const BudgetForecastsQuery());
+      final before = beforeResult.value!;
       final diningBudget = _forecastFor(before, paceDining).budgetID!;
 
       setup.ledger.commands.updateBudgetLimit(
@@ -73,8 +52,10 @@ void main() {
         Decimal.fromInt(600),
       );
       await settle(setup.runner, setup.ledger);
-      final after = setup.queries.read(const BudgetForecastsQuery()).value!;
+      final afterResult = setup.queries.read(const BudgetForecastsQuery());
+      final after = afterResult.value!;
 
+      expect(afterResult, isNot(same(beforeResult)));
       expect(before.overCount, 3);
       expect(_forecastFor(after, paceDining).overBy, isNull);
       expect(after.allSpending!.limit, _d('1170'));

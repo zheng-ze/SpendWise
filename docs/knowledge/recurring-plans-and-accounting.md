@@ -183,12 +183,12 @@ account type. A flagged source emits an income item with `bucketID: null`
 ## Read-only plan projection
 
 The shared app-layer `AnalysisQueries` service owns upcoming and calendar reads. Its helpers and
-result types stay under `app/lib/ledger/analysis/`. The domain additions to the shared analysis service
+result types stay under `packages/analysis/lib/`. The domain additions to the shared analysis service
 are `CardStatement` and `cardStatement`
 (`packages/domain/lib/src/analysis/card_statement.dart`) and the public
 `LedgerView.resolvedEntryOrNull`
 (`packages/domain/lib/src/ledger_state/mutators/ledger_state_entry_validation.dart`); everything else lives in
-`app/lib/ledger/analysis_queries.dart` and `app/lib/ledger/analysis/`.
+`app/lib/ledger/analysis_queries.dart` and `packages/analysis/lib/`.
 
 `upcomingPlanOccurrences` starts strictly after `lastResolvedDate`, bounded by today and the
 requested `[start, end)` window. It delegates anchor-based generation and end-date clamping to
@@ -202,8 +202,8 @@ A negative-amount transfer is projected with the swapped endpoints and positive 
 resolution stores, because `resolvedEntryOrNull` applies the swap through `_validated`. It constructs
 temporary entry records from the resolved entries without inserting entries, advancing cursors, or
 resolving plans.
-Upcoming and calendar share this helper (`app/lib/ledger/analysis/summaries/upcoming.dart`,
-`app/lib/ledger/analysis/summaries/calendar.dart`; `app/test/ledger/analysis_service_test.dart`:
+Upcoming and calendar share this helper (`packages/analysis/lib/summaries/upcoming.dart`,
+`packages/analysis/lib/summaries/calendar.dart`; `packages/analysis/test/ledger_view_queries_test.dart`:
 `upcomingMergesKindsWithTieOrderAndCursorRules`, `calendarMarksRecordedAndPlannedDays`,
 `negativeTransferPlanProjectsAsResolved`, `unresolvablePlansAreAbsentFromUpcomingAndCalendar`;
 `packages/domain/test/ledger_state/ledger_state_plans_test.dart`: the group `negative-amount transfer plan normalization`, whose test `a resolved
@@ -216,8 +216,8 @@ without changing `state.entries`).
 selected-day totals.
 Its `registerTotals` calls `Accounting.totals`, which applies entry-level analysis gates while
 retaining excluded-category amounts. `Accounting.classify` excludes those categories, so register
-and analysis totals intentionally differ (`app/lib/ledger/analysis/summaries/register.dart`,
-`packages/domain/lib/src/accounting.dart`; `analysis_service_test.dart`:
+and analysis totals intentionally differ (`packages/analysis/lib/summaries/register.dart`,
+`packages/domain/lib/src/accounting.dart`; `packages/analysis/test/ledger_view_queries_test.dart`:
 `registerPreservesDaySectionsAccounting`).
 
 ### Plans outlook
@@ -388,7 +388,7 @@ not recognised. An entry with an unedited date is still recognised after its pla
 shortened before that date, because the date check has no `endDate` bound. An entry whose own date was
 edited is not recognised once its plan's schedule no longer produces that date, either because the
 schedule was edited or because the `endDate` was shortened before the original occurrence day. Fixed vs flexible spending
-(`app/lib/ledger/analysis/summaries/fixed_vs_flexible.dart`) is the consumer; its figures inherit these
+(`packages/analysis/lib/summaries/fixed_vs_flexible.dart`) is the consumer; its figures inherit these
 limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 
 ## Gotchas and invariants

@@ -1,7 +1,6 @@
+import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';

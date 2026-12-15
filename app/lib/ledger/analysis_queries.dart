@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:analysis/analysis_query.dart';
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/analysis_reads.dart';
+import 'package:analysis/insights/insight_rules.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-import 'package:spendwise/ledger/analysis/analysis_query.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/analysis_reads.dart';
-import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/query_memo.dart';

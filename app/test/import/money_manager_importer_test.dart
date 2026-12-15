@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/import/money_manager/money_manager_records.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
-import '../support/ledger_fixtures.dart';
 import '../support/xlsx_fixture.dart';
 
 const _missingHolderID = '4f2c1b90-3e5d-4a18-9c7b-6d0e2a1f8b43';

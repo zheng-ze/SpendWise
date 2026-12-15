@@ -1,6 +1,6 @@
+import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/summaries/savings_rate.dart';
 import 'package:decimal/decimal.dart';
-import 'package:spendwise/ledger/analysis/insights/completeness.dart';
-import 'package:spendwise/ledger/analysis/summaries/savings_rate.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -132,11 +132,7 @@ String _qualifier(
 
 String? _incompleteSentence(List<SavingsRateMonth> months) {
   if (months.isEmpty) return null;
-  final items = [
-    for (final month in months)
-      '${formatMonthName(month.month)}$_wordSeparator'
-          '${_formatRate(month.ratePercent ?? Decimal.zero)}',
-  ];
+  final items = [for (final month in months) _monthRateLabel(month)];
   final verb = months.length == 1 ? _oneIncompleteVerb : _manyIncompleteVerb;
   return '${_joinList(items)}$_wordSeparator$verb';
 }
@@ -156,4 +152,10 @@ String _joinList(List<String> items) {
   if (items.length == 1) return items.single;
   final head = items.sublist(0, items.length - 1).join(_listSeparator);
   return '$head$_listLastSeparator${items.last}';
+}
+
+String _monthRateLabel(SavingsRateMonth month) {
+  final name = formatMonthName(month.month);
+  final rate = _formatRate(month.ratePercent ?? Decimal.zero);
+  return '$name$_wordSeparator$rate';
 }

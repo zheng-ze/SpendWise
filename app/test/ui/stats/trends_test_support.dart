@@ -15,8 +15,8 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
+import 'package:test_support/test_support.dart';
 
-import '../../support/ledger_fixtures.dart';
 import '../../support/step_recorder.dart';
 
 const checkingSourceID = '11111111-1111-1111-1111-111111111111';

@@ -1,7 +1,7 @@
+import 'package:analysis/queries/plans_cash_flow_query.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/analysis/queries/plans_cash_flow_query.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 
 // MARK: - PlansCashFlowNotifier

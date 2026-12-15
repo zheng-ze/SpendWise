@@ -1,16 +1,15 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/analysis_reads.dart';
+import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/queries/compared_with_usual_query.dart';
+import 'package:analysis/queries/first_record_month_query.dart';
+import 'package:analysis/queries/month_completeness_query.dart';
+import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/summaries/month_spread.dart';
+import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/analysis_reads.dart';
-import 'package:spendwise/ledger/analysis/breakdowns/category_breakdown.dart'
-    as analysis;
-import 'package:spendwise/ledger/analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/ledger/analysis/queries/category_breakdown_query.dart';
-import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
-import 'package:spendwise/ledger/analysis/queries/first_record_month_query.dart';
-import 'package:spendwise/ledger/analysis/queries/month_completeness_query.dart';
-import 'package:spendwise/ledger/analysis/queries/trends_period_query.dart';
-import 'package:spendwise/ledger/analysis/summaries/month_spread.dart';
-import 'package:spendwise/ledger/analysis/summaries/trends_period.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';

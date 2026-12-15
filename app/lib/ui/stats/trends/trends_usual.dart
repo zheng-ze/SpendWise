@@ -1,6 +1,5 @@
+import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:decimal/decimal.dart';
-
-import 'package:spendwise/ledger/analysis/breakdowns/compared_with_usual.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';

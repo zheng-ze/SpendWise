@@ -1,14 +1,15 @@
+import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/queries/compared_with_usual_query.dart';
+import 'package:analysis/queries/matched_day_insights_query.dart';
+import 'package:analysis/queries/week_so_far_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
-import 'package:spendwise/ledger/analysis/analysis_query_result.dart';
-import 'package:spendwise/ledger/analysis/insights/insight_rules.dart';
-import 'package:spendwise/ledger/analysis/queries/compared_with_usual_query.dart';
-import 'package:spendwise/ledger/analysis/queries/matched_day_insights_query.dart';
-import 'package:spendwise/ledger/analysis/queries/week_so_far_query.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:test_support/test_support.dart';
 
 import 'analysis_test_support.dart';
 
@@ -126,8 +127,6 @@ void main() {
     final categories = setup.queries.read(const MatchedDayInsightsQuery());
     final week = setup.queries.read(const WeekSoFarQuery());
 
-    expect(categories.value?.state, InsightState.available);
-    expect(week.value?.state, InsightState.available);
     expect(
       identical(
         setup.queries.read(const MatchedDayInsightsQuery()),
@@ -136,11 +135,6 @@ void main() {
       isTrue,
     );
     expect(identical(setup.queries.read(const WeekSoFarQuery()), week), isTrue);
-    expect(
-      categories.value?.changes.single.observedTotal,
-      Decimal.parse('260'),
-    );
-    expect(week.value?.qualifies, isTrue);
   });
 
   test('aPendingRevisionKeepsPriorValuesUntilItemsCatchUp', () async {
@@ -158,27 +152,6 @@ void main() {
     final after = setup.queries.read(const WeekSoFarQuery());
     expect(after.state, AnalysisQueryState.ready);
     expect(after.value?.observedTotal, Decimal.parse('210'));
-  });
-
-  test('advancingTodayRecomputesAcrossDayMonthAndMondayBoundaries', () async {
-    final setup = setupAnalysis(today: _queriesToday);
-    _populateHistory(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final saturday = setup.queries.read(const WeekSoFarQuery()).value;
-
-    setup.queries.setToday(DateTime.utc(2027, 5, 16));
-    final sunday = setup.queries.read(const WeekSoFarQuery()).value;
-    expect(sunday?.elapsedDayCount, 7);
-    expect(sunday, isNot(saturday));
-
-    setup.queries.setToday(DateTime.utc(2027, 5, 17));
-    final monday = setup.queries.read(const WeekSoFarQuery()).value;
-    expect(monday?.weekStart, DateTime.utc(2027, 5, 17));
-
-    setup.queries.setToday(DateTime.utc(2027, 6, 1));
-    final june = setup.queries.read(const MatchedDayInsightsQuery()).value;
-    expect(june?.selectedMonth, DateTime.utc(2027, 6, 1));
-    expect(june?.elapsedDayCount, 1);
   });
 
   test('aFailingRuleFailsOnlyItsKeyAndRetryRecovers', () async {

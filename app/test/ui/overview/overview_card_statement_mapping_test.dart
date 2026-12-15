@@ -1,6 +1,6 @@
+import 'package:analysis/summaries/payable_cards.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis/summaries/payable_cards.dart';
 import 'package:spendwise/ui/overview/overview_card_statement_mapping.dart';
 
 const _firstCardID = '11111111-1111-4111-8111-111111111111';

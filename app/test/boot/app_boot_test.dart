@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:test_support/test_support.dart';
 
-import '../support/ledger_fixtures.dart';
 import '../support/recording_ledger_store.dart';
 
 List<LedgerChange> _seed(Account account) => [UpsertAccount(account)];
