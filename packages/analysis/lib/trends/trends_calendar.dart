@@ -27,6 +27,13 @@ int monthNumberOf(int serial) => serial % monthsPerYear + 1;
 
 int yearOfMonth(int serial) => _floorDivide(serial, monthsPerYear);
 
+/// The first day of the month with serial [value] in month mode, or of the
+/// year [value] in year mode.
+DateTime periodStartOf(AnalysisPeriodMode mode, int value) => switch (mode) {
+  AnalysisPeriodMode.month => monthStartOf(value),
+  AnalysisPeriodMode.year => DateTime.utc(value),
+};
+
 // MARK: - Grid
 @immutable
 class TrendsGrid {

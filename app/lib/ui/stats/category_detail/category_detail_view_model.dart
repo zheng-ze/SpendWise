@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/queries/category_detail_period_query.dart';
-import 'package:analysis/queries/category_detail_spread_query.dart';
+import 'package:analysis/queries/category_detail_page_query.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -73,47 +72,23 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
     if (queries == null || session == null) {
       return categoryDetailUnreadyState(_args, intent.scope);
     }
-    final revision = session.ledger.revision;
-    final periodResult = queries.read(
-      CategoryDetailPeriodQuery(
+    final result = queries.read(
+      CategoryDetailPageQuery(
         mainID: _args.mainID,
-        kind: _args.kind,
         scope: categoryDetailAnalysisScope(intent.scope),
         period: _args.initialDate,
-        mode: _args.isYearRange
+        periodMode: _args.isYearRange
             ? AnalysisPeriodMode.year
             : AnalysisPeriodMode.month,
+        trend: intent.trend,
       ),
     );
-    final period = periodResult.readyValueAt(revision);
-    final effectiveScope =
-        period?.scope ?? categoryDetailAnalysisScope(intent.scope);
-    final currentMonth = monthSerial(today);
-    final bounds = TrendsBounds.fromFirstRecord(
-      period?.firstRecord,
-      currentMonth,
-    );
-    final context = TrendsContext(currentMonth: currentMonth, bounds: bounds);
-    final basis = intent.trend.effective(context);
-    final spreadResult = queries.read(
-      CategoryDetailSpreadQuery(
-        mainID: _args.mainID,
-        kind: _args.kind,
-        scope: effectiveScope,
-        endPeriod: _periodFor(basis.end, intent.trend.mode),
-        mode: intent.trend.mode,
-        selectedPeriod: _periodFor(basis.selected, intent.trend.mode),
-      ),
-    );
-    return projectCategoryDetailWithTrend(
-      periodResult: periodResult,
-      spreadResult: spreadResult,
-      ledgerRevision: revision,
+    return projectCategoryDetailPage(
+      result: result,
+      ledgerRevision: session.ledger.revision,
       ledgerState: session.ledger.state,
       args: _args,
       intent: intent,
-      trendContext: context,
-      basis: basis,
       today: today,
     );
   }
@@ -168,11 +143,6 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
         TrendsContext(currentMonth: monthSerial(ref.read(todayProvider)));
   }
 }
-
-DateTime _periodFor(int period, AnalysisPeriodMode mode) => switch (mode) {
-  AnalysisPeriodMode.month => monthStartOf(period),
-  AnalysisPeriodMode.year => DateTime.utc(period),
-};
 
 final categoryDetailViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<

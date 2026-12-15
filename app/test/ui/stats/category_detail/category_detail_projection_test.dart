@@ -1,6 +1,6 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/category_detail/category_detail_page.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
@@ -18,6 +18,7 @@ const _secondID = 'abcdefab-0000-4000-8000-000000000003';
 const _thirdID = 'abcdefab-0000-4000-8000-000000000004';
 const _accountID = 'abcdefab-0000-4000-8000-000000000005';
 const _revision = 7;
+final _today = DateTime.utc(2026, 10, 23);
 
 void main() {
   test('breakdown shares use parent totals and equal children rank by name then ID', () {
@@ -123,56 +124,14 @@ void main() {
 
   test('selected empty trend period keeps zero total and empty rows', () {
     final state = _state();
-    final args = _args();
-    final today = DateTime.utc(2026, 10, 23);
-    final currentMonth = monthSerial(today);
     final context = TrendsContext(
-      currentMonth: currentMonth,
-      bounds: TrendsBounds.fromFirstRecord(null, currentMonth),
+      currentMonth: monthSerial(_today),
+      bounds: TrendsBounds.fromFirstRecord(null, monthSerial(_today)),
     );
-    final intent = CategoryDetailIntent.initial(args).selectSlot(11, context);
-    final basis = intent.trend.effective(context);
-    final items = analysisItems(state);
-    final period = categoryDetailPeriod(
-      state: state,
-      items: items,
-      mainID: _mainID,
-      kind: CategoryKind.expense,
-      scope: categoryDetailAnalysisScope(intent.scope),
-      period: args.initialDate,
-      mode: AnalysisPeriodMode.month,
-    );
-    final spread = categoryDetailSpread(
-      state: state,
-      items: items,
-      mainID: _mainID,
-      kind: CategoryKind.expense,
-      scope: categoryDetailAnalysisScope(intent.scope),
-      endPeriod: monthStartOf(basis.end),
-      mode: AnalysisPeriodMode.month,
-      selectedPeriod: monthStartOf(basis.selected),
-      today: today,
-    );
-    final projected = projectCategoryDetailWithTrend(
-      periodResult: AnalysisQueryResult(
-        value: period,
-        state: AnalysisQueryState.ready,
-        sourceRevision: _revision,
-      ),
-      spreadResult: AnalysisQueryResult(
-        value: spread,
-        state: AnalysisQueryState.ready,
-        sourceRevision: _revision,
-      ),
-      ledgerRevision: _revision,
-      ledgerState: state,
-      args: args,
-      intent: intent,
-      trendContext: context,
-      basis: basis,
-      today: today,
-    );
-    final body = projected.body.valueOrNull!;
+    final intent = CategoryDetailIntent.initial(_args())
+        .selectSlot(11, context);
+
+    final body = _project(state, intent: intent).body.valueOrNull!;
     final selection = body.trend!.selection!;
 
     expect(body.trend!.bars[body.trend!.selectedIndex].value, 0);
@@ -204,23 +163,23 @@ void main() {
   test('pending and failed retained values and stale revisions never become ready content', () {
     final state = _state();
     _book(state, _mainID, '-10');
-    final period = _period(state);
+    final page = _page(state, CategoryDetailIntent.initial(_args()));
     const scope = DirectScope();
     final loading = _projectResult(
       state,
-      period,
+      page,
       AnalysisQueryState.loading,
       scope: scope,
     );
     final failed = _projectResult(
       state,
-      period,
+      page,
       AnalysisQueryState.failed,
       scope: scope,
     );
     final stale = _projectResult(
       state,
-      period,
+      page,
       AnalysisQueryState.ready,
       revision: _revision - 1,
     );
@@ -283,20 +242,23 @@ CategoryDetailArgs _args({
   );
 }
 
-CategoryDetailPeriod _period(
-  LedgerState state, {
-  CategoryScope scope = const AllScope(),
-  CategoryKind kind = CategoryKind.expense,
-  bool year = false,
+CategoryDetailPage _page(
+  LedgerState state,
+  CategoryDetailIntent intent, {
+  CategoryDetailArgs? args,
 }) {
-  return categoryDetailPeriod(
+  final incoming = args ?? _args();
+  return categoryDetailPage(
     state: state,
     items: analysisItems(state),
     mainID: _mainID,
-    kind: kind,
-    scope: categoryDetailAnalysisScope(scope),
-    period: _args().initialDate,
-    mode: year ? AnalysisPeriodMode.year : AnalysisPeriodMode.month,
+    scope: categoryDetailAnalysisScope(intent.scope),
+    period: incoming.initialDate,
+    periodMode: incoming.isYearRange
+        ? AnalysisPeriodMode.year
+        : AnalysisPeriodMode.month,
+    trend: intent.trend,
+    today: _today,
   );
 }
 
@@ -305,39 +267,43 @@ CategoryDetailViewState _project(
   CategoryScope scope = const AllScope(),
   CategoryKind kind = CategoryKind.expense,
   bool year = false,
+  CategoryDetailIntent? intent,
 }) {
-  final period = _period(state, scope: scope, kind: kind, year: year);
-  final result = AnalysisQueryResult<CategoryDetailPeriod>(
-    value: period,
-    state: AnalysisQueryState.ready,
-    sourceRevision: _revision,
-  );
-  return projectCategoryDetail(
-    result: result,
+  final args = _args(kind: kind, year: year);
+  final resolved =
+      intent ?? CategoryDetailIntent.initial(args).withScope(scope);
+  final page = _page(state, resolved, args: args);
+  return projectCategoryDetailPage(
+    result: AnalysisQueryResult<CategoryDetailPage>(
+      value: page,
+      state: AnalysisQueryState.ready,
+      sourceRevision: _revision,
+    ),
     ledgerRevision: _revision,
     ledgerState: state,
-    args: _args(kind: kind, year: year),
-    scope: scope,
+    args: args,
+    intent: resolved,
+    today: _today,
   );
 }
 
 CategoryDetailViewState _projectResult(
   LedgerState state,
-  CategoryDetailPeriod? period,
+  CategoryDetailPage? page,
   AnalysisQueryState queryState, {
   int revision = _revision,
   CategoryScope scope = const AllScope(),
 }) {
-  final result = AnalysisQueryResult<CategoryDetailPeriod>(
-    value: period,
-    state: queryState,
-    sourceRevision: revision,
-  );
-  return projectCategoryDetail(
-    result: result,
+  return projectCategoryDetailPage(
+    result: AnalysisQueryResult<CategoryDetailPage>(
+      value: page,
+      state: queryState,
+      sourceRevision: revision,
+    ),
     ledgerRevision: _revision,
     ledgerState: state,
     args: _args(),
-    scope: scope,
+    intent: CategoryDetailIntent.initial(_args()).withScope(scope),
+    today: _today,
   );
 }

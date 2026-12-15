@@ -111,10 +111,7 @@ TrendsPage trendsPage({
     TrendsContext(currentMonth: currentMonth, bounds: bounds),
   );
   final mode = intent.mode;
-  final selectedPeriod = switch (mode) {
-    AnalysisPeriodMode.month => monthStartOf(basis.selected),
-    AnalysisPeriodMode.year => DateTime.utc(basis.selected),
-  };
+  final selectedPeriod = periodStartOf(mode, basis.selected);
   final breakdown = categoryBreakdown(
     items: items,
     state: state,
