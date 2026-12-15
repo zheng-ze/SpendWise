@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 Entry notedEntry({String? note, String? id, String? sourceID}) => Entry(
   id: id,

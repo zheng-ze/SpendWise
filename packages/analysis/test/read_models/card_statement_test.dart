@@ -3,7 +3,7 @@ import 'package:analysis/read_models/card_statement_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 LedgerState ledger({
   required List<MoneySource> sources,

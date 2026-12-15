@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 String hexID(int n) =>
     'abcdef00-0000-4abc-8abc-${n.toRadixString(16).padLeft(12, 'a')}';

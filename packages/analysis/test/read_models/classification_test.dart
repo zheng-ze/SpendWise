@@ -5,9 +5,7 @@ import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
-
-Decimal money(int value) => Decimal.fromInt(value);
+import 'package:test_support/builders.dart';
 
 List<AnalysisItem> itemsOfKind(LedgerState ledger, CategoryKind kind) =>
     analysisItems(ledger).where((i) => i.kind == kind).toList();

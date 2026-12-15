@@ -2,7 +2,7 @@ import 'package:analysis/read_models/first_record_month.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 final _checking = uuid(1);
 final _hidden = uuid(2);

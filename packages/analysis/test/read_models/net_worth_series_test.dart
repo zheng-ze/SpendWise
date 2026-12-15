@@ -3,7 +3,7 @@ import 'package:analysis/read_models/net_worth_series_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 final _checking = uuid(1);
 final _card = uuid(2);

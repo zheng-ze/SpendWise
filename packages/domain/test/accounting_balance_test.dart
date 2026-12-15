@@ -1,9 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import 'support/builders.dart';
-
-Decimal money(int value) => Decimal.fromInt(value);
+import 'package:test_support/builders.dart';
 
 Entry txn(int amount, String source) =>
     entry(amount: money(amount), sourceID: source);

@@ -4,7 +4,7 @@ import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import '../support/builders.dart';
+import 'package:test_support/builders.dart';
 
 void main() {
   final a = uuid(1);

@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:test_support/src/test_ids.dart';
 
 Account account(
   String id, {
@@ -72,5 +73,6 @@ Entry entry({
   includeInAnalysis: includeInAnalysis,
 );
 
-String uuid(int n) =>
-    '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+String uuid(int n) => testId(n);
+
+Decimal money(int value) => Decimal.fromInt(value);
