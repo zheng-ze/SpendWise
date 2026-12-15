@@ -10,45 +10,36 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-const _accountID = '11111111-1111-1111-1111-111111111111';
 final _today = DateTime.utc(2026, 10, 15);
+
+LedgerState _populated() {
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
+  _addExpense(state, 1, '30', DateTime.utc(2024, 3, 2));
+  _addExpense(state, 2, '60', DateTime.utc(2026, 7, 2));
+  _addExpense(state, 3, '90', DateTime.utc(2026, 10, 2));
+  return state;
+}
 
 LedgerState _emptyLedger() {
   return LedgerState()..addAccount(
-    Account(id: _accountID, name: 'Checking', type: AccountType.checking),
+    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
 }
 
 void _addExpense(LedgerState state, int index, String amount, DateTime date) {
   state.addEntry(
-    Entry(
-      id: 'e0000000-0000-0000-0000-${index.toString().padLeft(12, '0')}',
+    testEntry(
+      id: testId(index),
+      sourceID: checkingID,
       amount: Decimal.parse('-$amount'),
-      name: 'entry',
-      sourceID: _accountID,
       categoryID: foodID,
       date: date,
     ),
   );
-}
-
-LedgerState _populated() {
-  final state = _emptyLedger();
-  state.addCategory(
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      parentID: null,
-      includeInAnalysis: true,
-      symbol: 'tag',
-    ),
-  );
-  _addExpense(state, 1, '30', DateTime.utc(2024, 3, 2));
-  _addExpense(state, 2, '60', DateTime.utc(2026, 7, 2));
-  _addExpense(state, 3, '90', DateTime.utc(2026, 10, 2));
-  return state;
 }
 
 TrendsPage _page(

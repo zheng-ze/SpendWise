@@ -22,6 +22,7 @@ sealed class TrendsPage {
     required this.firstRecordMonth,
     required this.bounds,
     required this.basis,
+    required this.selectedPeriod,
     required this.selectedBreakdown,
   });
 
@@ -35,6 +36,9 @@ sealed class TrendsPage {
   final TrendsBounds bounds;
 
   final TrendsBasis basis;
+
+  /// The start of the selected month or year.
+  final DateTime selectedPeriod;
 
   final PeriodBreakdown selectedBreakdown;
 
@@ -58,6 +62,7 @@ final class MonthTrendsPage extends TrendsPage {
     required super.firstRecordMonth,
     required super.bounds,
     required super.basis,
+    required super.selectedPeriod,
     required super.selectedBreakdown,
     required this.period,
     required this.usual,
@@ -79,6 +84,7 @@ final class YearTrendsPage extends TrendsPage {
     required super.firstRecordMonth,
     required super.bounds,
     required super.basis,
+    required super.selectedPeriod,
     required super.selectedBreakdown,
     required this.period,
   });
@@ -123,6 +129,7 @@ TrendsPage trendsPage({
       firstRecordMonth: first,
       bounds: bounds,
       basis: basis,
+      selectedPeriod: selectedPeriod,
       selectedBreakdown: breakdown,
       period: trendsPeriod(
         items: items,
@@ -146,6 +153,7 @@ TrendsPage trendsPage({
       firstRecordMonth: first,
       bounds: bounds,
       basis: basis,
+      selectedPeriod: selectedPeriod,
       selectedBreakdown: breakdown,
       period: yearTrendsPeriod(
         items: items,

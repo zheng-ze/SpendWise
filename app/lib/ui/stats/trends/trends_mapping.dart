@@ -1,6 +1,5 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_page.dart';
-import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -17,6 +16,7 @@ const _noExpensesMessage = 'No expenses recorded';
 const _noIncomeMessage = 'No income recorded';
 const _pagePrevious = -1;
 const _pageNext = 1;
+const _rangeSeparator = ' - ';
 
 // MARK: - Mapping
 /// The inputs both mode mappers share, with the labels and rows they build
@@ -43,15 +43,11 @@ class TrendsMapping {
 
   AnalysisPeriodMode get mode => intent.mode;
 
-  DateTime get selectedPeriod => switch (mode) {
-    AnalysisPeriodMode.month => monthStartOf(page.basis.selected),
-    AnalysisPeriodMode.year => DateTime.utc(page.basis.selected),
-  };
+  String rangeLabel(String first, String last) => '$first$_rangeSeparator$last';
 
   TrendsPeriodRow periodRow(String rangeLabel) {
     final grid = page.context.grid(mode);
-    final allowsEmptyNavigation = mode == AnalysisPeriodMode.month;
-    final pageable = allowsEmptyNavigation || !page.isEmptyLedger;
+    final pageable = mode == AnalysisPeriodMode.month || !page.isEmptyLedger;
     return TrendsPeriodRow(
       rangeLabel: rangeLabel,
       previousEnabled: pageable && grid.canPage(page.basis.end, _pagePrevious),
@@ -84,7 +80,7 @@ class TrendsMapping {
     if (source.rows.isEmpty) {
       return TrendsEmptyBreakdown(
         sourceRevision: revision,
-        period: selectedPeriod,
+        period: page.selectedPeriod,
         kind: kind,
         mode: mode,
         preferences: preferences,
@@ -95,14 +91,14 @@ class TrendsMapping {
         projectBreakdownRow(
           row,
           categories: categories,
-          period: selectedPeriod,
+          period: page.selectedPeriod,
           mode: mode,
           kind: kind,
         ),
     ];
     return TrendsBreakdown(
       sourceRevision: revision,
-      period: selectedPeriod,
+      period: page.selectedPeriod,
       kind: kind,
       mode: mode,
       preferences: preferences,
@@ -125,7 +121,7 @@ class TrendsMapping {
       page.period,
       categories: categories,
       preferences: preferences,
-      period: selectedPeriod,
+      period: page.selectedPeriod,
       mode: mode,
       kind: kind,
       revision: revision,

@@ -3,8 +3,6 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_mapping.dart';
 
-const _rangeSeparator = ' - ';
-
 SectionState<TrendsBody> mapYearPage(
   TrendsMapping mapping,
   YearTrendsPage page,
@@ -14,7 +12,10 @@ SectionState<TrendsBody> mapYearPage(
   final breakdown = mapping.breakdown();
   final averageComparison = mapping.averageComparison(breakdown);
   if (averageComparison == null) return const SectionFailed();
-  final rangeLabel = '${slots.first.year}$_rangeSeparator${slots.last.year}';
+  final rangeLabel = mapping.rangeLabel(
+    '${slots.first.year}',
+    '${slots.last.year}',
+  );
   final period = mapping.periodRow(rangeLabel);
   if (page.isEmptyLedger) {
     return SectionReady(TrendsEmptyBody(period: period, bounds: page.bounds));

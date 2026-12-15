@@ -185,6 +185,7 @@ MonthTrendsPage _monthWithoutLastAverage(MonthTrendsPage page) {
     firstRecordMonth: page.firstRecordMonth,
     bounds: page.bounds,
     basis: page.basis,
+    selectedPeriod: page.selectedPeriod,
     selectedBreakdown: page.selectedBreakdown,
     usual: page.usual,
     period: MonthTrendsPeriod(
@@ -206,6 +207,7 @@ YearTrendsPage _yearWithoutLastAverage(YearTrendsPage page) {
     firstRecordMonth: page.firstRecordMonth,
     bounds: page.bounds,
     basis: page.basis,
+    selectedPeriod: page.selectedPeriod,
     selectedBreakdown: page.selectedBreakdown,
     period: YearTrendsPeriod(
       today: summary.today,
