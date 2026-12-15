@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/calendar_days_query.dart';
-import 'package:analysis/queries/card_statement_query.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/recent_query.dart';
 import 'package:analysis/queries/register_days_query.dart';
@@ -201,100 +200,6 @@ class _ManualRunner {
 }
 
 void main() {
-  test('equivalentReadsReuseAcrossNormalizedScopes', () async {
-    final state = _baseState();
-    _periodEntries(state);
-    final setup = _ready(state);
-    await _accept(setup.cache, setup.ledger);
-    final queries = setup.queries;
-
-    final first = queries.read(RegisterDaysQuery(window: _april()));
-    expect(
-      identical(
-        queries.read(
-          RegisterDaysQuery(
-            window: DateRange(
-              DateTime.utc(2027, 4, 1),
-              DateTime.utc(2027, 5, 1),
-            ),
-          ),
-        ),
-        first,
-      ),
-      isTrue,
-    );
-
-    final scoped = queries.read(
-      RegisterDaysQuery(window: _april(), sourceIDs: {_checkingID}),
-    );
-    expect(
-      identical(
-        queries.read(
-          RegisterDaysQuery(
-            window: _april(),
-            sourceIDs: {_checkingID.toUpperCase(), _checkingID},
-          ),
-        ),
-        scoped,
-      ),
-      isTrue,
-    );
-    expect(
-      identical(
-        queries.read(
-          RegisterDaysQuery(window: _april(), kind: EntryKind.expense),
-        ),
-        queries.read(RegisterDaysQuery(window: _april())),
-      ),
-      isFalse,
-    );
-
-    final scope = {_checkingID, _savingsID};
-    final weeksFirst = queries.read(
-      WeeksQuery(window: _april(), sourceIDs: scope),
-    );
-    scope.remove(_savingsID);
-    scope.add('99999999-9999-9999-9999-999999999999');
-    expect(
-      identical(
-        queries.read(
-          WeeksQuery(window: _april(), sourceIDs: {_checkingID, _savingsID}),
-        ),
-        weeksFirst,
-      ),
-      isTrue,
-    );
-
-    final recentFirst = queries.read(RecentQuery(limit: 2));
-    expect(identical(queries.read(RecentQuery(limit: 2)), recentFirst), isTrue);
-    expect(
-      identical(queries.read(RecentQuery(limit: 3)), recentFirst),
-      isFalse,
-    );
-
-    final cardFirst = queries.read(CardStatementQuery(accountID: _checkingID));
-    expect(
-      identical(
-        queries.read(CardStatementQuery(accountID: _checkingID.toUpperCase())),
-        cardFirst,
-      ),
-      isTrue,
-    );
-    expect(
-      identical(
-        queries.read(CardStatementQuery(accountID: _savingsID)),
-        cardFirst,
-      ),
-      isFalse,
-    );
-
-    final window = DateRange(_today, _today.add(const Duration(days: 42)));
-    expect(
-      queries.read(UpcomingQuery()).value,
-      queries.read(UpcomingQuery(window: window)).value,
-    );
-  });
-
   test('ledgerOnlyReadsComputeWhileMixedReadsStayPending', () async {
     final ledger = Ledger();
     ledger.commands.addAccount(

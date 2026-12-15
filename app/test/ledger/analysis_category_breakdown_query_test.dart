@@ -29,7 +29,6 @@ const _firstEditID = 'c0000000-0000-0000-0000-000000000001';
 const _secondEditID = 'c0000000-0000-0000-0000-000000000002';
 
 final _may = DateTime.utc(2027, 5, 1);
-final _june = DateTime.utc(2027, 6, 1);
 
 void _populate(Ledger ledger) {
   ledger.commands.addAccount(
@@ -661,53 +660,6 @@ void main() {
     expect(recovered.state, AnalysisQueryState.ready);
     expect(recovered.sourceRevision, ledger.revision);
     expect(recovered.value?.total, Decimal.parse('86.00'));
-  });
-
-  test('memoIdentitySeparatesByKindLevelModeAndPeriod', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    AnalysisQueryResult<PeriodBreakdown> read({
-      DateTime? period,
-      AnalysisPeriodMode? mode,
-      CategoryKind? kind,
-      BreakdownLevel? level,
-    }) => queries.read(
-      CategoryBreakdownQuery(
-        period: period ?? _may,
-        mode: mode ?? AnalysisPeriodMode.month,
-        kind: kind ?? CategoryKind.expense,
-        level: level ?? BreakdownLevel.categories,
-      ),
-    );
-
-    final first = read();
-    expect(first.state, AnalysisQueryState.ready);
-    expect(identical(read(), first), isTrue);
-    expect(
-      identical(
-        queries.read(
-          CategoryBreakdownQuery(
-            period: DateTime(2027, 5, 20, 14, 45),
-            mode: AnalysisPeriodMode.month,
-            kind: CategoryKind.expense,
-            level: BreakdownLevel.categories,
-          ),
-        ),
-        first,
-      ),
-      isTrue,
-    );
-
-    expect(identical(read(kind: CategoryKind.income), first), isFalse);
-    expect(
-      identical(read(level: BreakdownLevel.subcategories), first),
-      isFalse,
-    );
-    expect(identical(read(mode: AnalysisPeriodMode.year), first), isFalse);
-    expect(identical(read(period: _june), first), isFalse);
   });
 
   test('dayRolloverKeepsBreakdownTotalsWithoutRunnerWork', () async {

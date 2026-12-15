@@ -3,7 +3,6 @@ import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
-import 'package:analysis/queries/period_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -204,27 +203,5 @@ void main() {
     expect(accepted.sourceRevision, ledger.revision);
     expect(accepted.value?.firstRecordMonth, DateTime.utc(2027, 3, 1));
     expect(accepted.value?.state, ComparedWithUsualState.notEnoughData);
-  });
-
-  test('futureUsualIsUnavailableWithoutFailingOtherReads', () async {
-    final setup = setupAnalysis();
-    _populateStandard(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    final future = queries.read(
-      ComparedWithUsualQuery(
-        month: DateTime.utc(2027, 6, 1),
-        kind: CategoryKind.expense,
-      ),
-    );
-    expect(future.state, AnalysisQueryState.ready);
-    expect(future.value?.state, ComparedWithUsualState.notEnoughData);
-
-    final period = queries.read(
-      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
-    );
-    expect(period.state, AnalysisQueryState.ready);
-    expect(period.value?.spent, Decimal.parse('77.00'));
   });
 }

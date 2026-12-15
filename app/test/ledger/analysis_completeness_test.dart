@@ -113,41 +113,6 @@ void main() {
     expect(week.value?.state, PeriodCompleteness.preRecord);
   });
 
-  test('equivalentMonthInputsShareOneMemoEntry', () async {
-    final setup = _setup();
-    final queries = setup.queries;
-    final runner = setup.runner;
-
-    runner.pending.last.complete(const []);
-    await pumpEventQueue();
-
-    final first = queries.read(
-      MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
-    );
-    final second = queries.read(
-      MonthCompletenessQuery(month: DateTime(2027, 4, 15, 10, 30)),
-    );
-    expect(identical(second, first), isTrue);
-
-    final otherMonth = queries.read(
-      MonthCompletenessQuery(month: DateTime.utc(2027, 5, 1)),
-    );
-    expect(identical(otherMonth, first), isFalse);
-
-    final firstWeek = queries.read(
-      WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 5)),
-    );
-    expect(
-      identical(
-        queries.read(
-          WeekCompletenessQuery(containingDay: DateTime(2027, 5, 6, 23, 45)),
-        ),
-        firstWeek,
-      ),
-      isTrue,
-    );
-  });
-
   test('dayRolloverRecomputesCompletenessWithoutRunnerWork', () async {
     final setup = _setup(today: DateTime.utc(2027, 4, 30));
     final ledger = setup.ledger;

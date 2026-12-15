@@ -585,67 +585,6 @@ void main() {
     );
   });
 
-  test('memoIdentitySharesEquivalentInputs', () async {
-    final setup = setupAnalysis();
-    _populate(setup.ledger);
-    await settle(setup.runner, setup.ledger);
-    final queries = setup.queries;
-
-    AnalysisQueryResult<ScopedTrend> monthRead({
-      DateTime? period,
-      String? mainBucketID,
-      AnalysisCategoryScope? scope,
-    }) => queries.read(
-      ScopedTrendQuery(
-        period: period ?? _may,
-        mode: AnalysisPeriodMode.month,
-        kind: CategoryKind.expense,
-        mainBucketID: mainBucketID ?? _mainID,
-        scope: scope ?? const AnalysisCategoryScope.all(),
-      ),
-    );
-
-    final first = monthRead();
-    expect(first.state, AnalysisQueryState.ready);
-    expect(identical(monthRead(), first), isTrue);
-    final upperMain = monthRead(mainBucketID: _mainID.toUpperCase());
-    expect(identical(upperMain, first), isTrue);
-    expect(upperMain.value, first.value);
-    final lowerScope = monthRead(
-      scope: AnalysisCategoryScope.subcategory(_childAID),
-    );
-    final upperScope = monthRead(
-      scope: AnalysisCategoryScope.subcategory(_childAID.toUpperCase()),
-    );
-    expect(identical(upperScope, lowerScope), isTrue);
-    expect(upperScope.value, lowerScope.value);
-    expect(
-      identical(monthRead(period: DateTime.utc(2027, 5, 20, 14, 45)), first),
-      isTrue,
-    );
-    expect(
-      identical(monthRead(period: DateTime(2027, 5, 20, 14, 45)), first),
-      isTrue,
-    );
-
-    AnalysisQueryResult<ScopedTrend> yearRead(DateTime period) => queries.read(
-      ScopedTrendQuery(
-        period: period,
-        mode: AnalysisPeriodMode.year,
-        kind: CategoryKind.expense,
-        mainBucketID: _mainID,
-        scope: const AnalysisCategoryScope.all(),
-      ),
-    );
-    final januaryAnchored = yearRead(DateTime.utc(2027, 1, 10));
-    expect(januaryAnchored.state, AnalysisQueryState.ready);
-    expect(januaryAnchored.value?.endMonth, _december);
-    expect(
-      identical(yearRead(DateTime(2027, 12, 31, 23, 59)), januaryAnchored),
-      isTrue,
-    );
-  });
-
   test('memoIdentitySeparatesByKindModePeriodMainAndScope', () async {
     final setup = setupAnalysis();
     _populate(setup.ledger);

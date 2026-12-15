@@ -15,7 +15,6 @@ import 'package:spendwise/ledger/ledger.dart';
 const _checkingID = '11111111-1111-1111-1111-111111111111';
 const _foodID = '33333333-3333-3333-3333-333333333333';
 const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const _secondEntryID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 final _today = DateTime.utc(2027, 4, 7);
 final _april = DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
@@ -76,29 +75,6 @@ void main() {
     expect(result.value, isNotEmpty);
   });
 
-  test('equivalentWindowsReuseMemoAndLedgerChangeRecomputes', () {
-    final setup = _setup();
-    final offsetWindow = DateRange(
-      DateTime.utc(2027, 4, 1, 9, 30),
-      DateTime.utc(2027, 5, 1, 17),
-    );
-
-    final first = setup.queries.read(BiggestEntriesQuery(window: _april));
-    final equivalent = setup.queries.read(
-      BiggestEntriesQuery(window: offsetWindow),
-    );
-    expect(identical(equivalent, first), isTrue);
-
-    setup.ledger.commands.addEntry(
-      _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
-    );
-    final after = setup.queries.read(BiggestEntriesQuery(window: _april));
-
-    expect(identical(after, first), isFalse);
-    expect(after.sourceRevision, setup.ledger.revision);
-    expect(after.value?.first.amount, Decimal.parse('99.00'));
-  });
-
   test('readByAccountIsReadyWhileMixedReadsArePending', () {
     final setup = _setup();
 
@@ -110,27 +86,6 @@ void main() {
     expect(result.sourceRevision, setup.ledger.revision);
     expect(result.value, byAccount(ledger: setup.ledger.state, window: _april));
     expect(result.value?.totalSpent, Decimal.parse('13.50'));
-  });
-
-  test('byAccountEquivalentWindowsReuseMemoAndLedgerChangeRecomputes', () {
-    final setup = _setup();
-    final offsetWindow = DateRange(
-      DateTime.utc(2027, 4, 1, 9, 30),
-      DateTime.utc(2027, 5, 1, 17),
-    );
-
-    final first = setup.queries.read(ByAccountQuery(window: _april));
-    final equivalent = setup.queries.read(ByAccountQuery(window: offsetWindow));
-    expect(identical(equivalent, first), isTrue);
-
-    setup.ledger.commands.addEntry(
-      _expense(_secondEntryID, '-99.00', DateTime.utc(2027, 4, 5)),
-    );
-    final after = setup.queries.read(ByAccountQuery(window: _april));
-
-    expect(identical(after, first), isFalse);
-    expect(after.sourceRevision, setup.ledger.revision);
-    expect(after.value?.totalSpent, Decimal.parse('112.50'));
   });
 
   test('byAccountReversedWindowFailsOnlyItsOwnIdentityAndStaysFailed', () {

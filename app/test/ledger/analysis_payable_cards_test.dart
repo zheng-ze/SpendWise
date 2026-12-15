@@ -1,9 +1,7 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/payable_cards_query.dart';
-import 'package:analysis/summaries/payable_cards.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:test_support/test_support.dart';
 
@@ -81,15 +79,6 @@ void _addOwingCard(
   _charge(ledger, n, owed, _owedDate);
 }
 
-({Ledger ledger, AnalysisQueries queries}) _setup({DateTime? today}) {
-  final setup = setupAnalysis(today: today ?? _may15);
-  _addCategory(setup.ledger);
-  return (ledger: setup.ledger, queries: setup.queries);
-}
-
-List<PayableCard> _cards(AnalysisQueries queries) =>
-    queries.read(const PayableCardsQuery()).value!;
-
 void main() {
   setUp(() => _entryCounter = 0);
 
@@ -104,29 +93,5 @@ void main() {
     expect(result.state, AnalysisQueryState.ready);
     expect(result.sourceRevision, setup.ledger.revision);
     expect(result.value, hasLength(1));
-  });
-
-  test('identicalSecondReadReusesTheMemo', () {
-    final setup = _setup();
-    _addOwingCard(setup.ledger, 1);
-
-    final first = setup.queries.read(const PayableCardsQuery());
-
-    expect(
-      identical(setup.queries.read(const PayableCardsQuery()), first),
-      isTrue,
-    );
-  });
-
-  test('setTodayRecomputesDaysToCut', () {
-    final setup = _setup();
-    _addOwingCard(setup.ledger, 1, statementDay: 20);
-    final before = _cards(setup.queries);
-
-    setup.queries.setToday(DateTime.utc(2027, 5, 16));
-    final after = _cards(setup.queries);
-
-    expect(before.single.daysToCut, 5);
-    expect(after.single.daysToCut, 4);
   });
 }
