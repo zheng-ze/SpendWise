@@ -7,11 +7,11 @@ import 'package:analysis/queries/day_of_week_pattern_query.dart';
 import 'package:analysis/queries/first_record_month_query.dart';
 import 'package:analysis/queries/fixed_vs_flexible_query.dart';
 import 'package:analysis/queries/savings_rate_query.dart';
-import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/queries/trends_page_query.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:analysis/summaries/savings_rate.dart';
-import 'package:analysis/summaries/trends_period.dart';
+import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
@@ -61,7 +61,7 @@ class _ScriptedQueries extends AnalysisQueries with QueryStubs {
       'dayOfWeek',
       () => dayOfWeek,
     );
-    _script<TrendsPeriodQuery, TrendsPeriod>(null, () => trendsPeriod);
+    _script<TrendsPageQuery, TrendsPage>(null, () => page);
   }
 
   void _script<Q extends AnalysisQuery<R>, R>(
@@ -80,7 +80,7 @@ class _ScriptedQueries extends AnalysisQueries with QueryStubs {
   _Rewrite<FixedVsFlexible>? fixed;
   _Rewrite<SavingsRate>? savings;
   _Rewrite<DayOfWeekPattern>? dayOfWeek;
-  _Rewrite<TrendsPeriod>? trendsPeriod;
+  _Rewrite<TrendsPage>? page;
 }
 
 class _Scripted {
@@ -482,7 +482,7 @@ void main() {
 
     test('an error body', () async {
       final scripted = await _scripted();
-      scripted.queries.trendsPeriod = _failed;
+      scripted.queries.page = _failed;
 
       final body = scripted.project(scripted.initial);
 

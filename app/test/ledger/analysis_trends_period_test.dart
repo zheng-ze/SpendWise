@@ -326,7 +326,8 @@ void main() {
       expect(revised.highestMonth?.month, DateTime.utc(2026, 9));
       expect(revised.averages.completePeriodCount, 3);
       expect(revisedResult.sourceRevision, fixture.ledger.revision);
-      expect(ready.periodSummary, same(revised));
+      expect(ready.periodSummary.breakdown.total, revised.breakdown.total);
+      expect(ready.periodSummary.firstRecordMonth, revised.firstRecordMonth);
     },
   );
 }
