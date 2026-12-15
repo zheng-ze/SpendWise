@@ -27,20 +27,6 @@ final _today = DateTime.utc(2027, 4, 7);
 DateRange _april() =>
     DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
 
-LedgerState _baseState() {
-  return LedgerState()
-    ..addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    )
-    ..addAccount(
-      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-    )
-    ..addCategory(testCategory(id: foodID, name: 'Food'))
-    ..addCategory(
-      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
-    );
-}
-
 void _expense(
   LedgerState state,
   String id,
@@ -165,7 +151,7 @@ LedgerState _withArchivedExpense(LedgerState base, String id) {
 
 void main() {
   test('registerTotalsMatchPeriodFixtureAndHistoryEqualsSelectedDay', () {
-    final state = _baseState();
+    final state = standardBook();
     _periodEntries(state);
 
     final days = evaluate(
@@ -230,7 +216,7 @@ void main() {
   });
 
   test('registerPreservesDaySectionsAccounting', () {
-    final state = _baseState();
+    final state = standardBook();
     const p = 'b0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-5.00', DateTime.utc(2027, 4, 2));
     _expense(
@@ -239,9 +225,6 @@ void main() {
       '-10.00',
       DateTime.utc(2027, 4, 2),
       includeInAnalysis: false,
-    );
-    state.addCategory(
-      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
     );
     _expense(
       state,
@@ -314,7 +297,7 @@ void main() {
   });
 
   test('recentOrdersNewestFirstAndAppliesLimit', () {
-    final state = _baseState();
+    final state = standardBook();
     const p = 'c0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4, 1));
     _expense(state, '${p}000000000002', '-7.00', DateTime.utc(2027, 4, 5));
@@ -366,7 +349,7 @@ void main() {
   });
 
   test('recentKeepsSameDayOrderAfterArchiveAndRestore', () {
-    final state = _baseState();
+    final state = standardBook();
     for (final n in [1, 2]) {
       _expense(
         state,
@@ -390,7 +373,7 @@ void main() {
   });
 
   test('searchMatchesNamesAcrossScopes', () {
-    final state = _baseState()
+    final state = standardBook()
       ..addCategory(testCategory(id: _diningID, name: 'Dining'))
       ..addCategory(
         testCategory(id: _ramenID, name: 'Ramen', parentID: _diningID),
@@ -476,7 +459,7 @@ void main() {
   });
 
   test('upcomingMergesKindsWithTieOrderAndCursorRules', () {
-    final state = _baseState();
+    final state = standardBook();
     _addCard(state);
     const p = 'e0000000-0000-0000-0000-';
     _expense(
@@ -601,7 +584,7 @@ void main() {
   });
 
   test('upcomingStatementUsesClosingCycleOnCutDay', () {
-    final state = _baseState();
+    final state = standardBook();
     _addCard(state);
     const p = 'f0000000-0000-0000-0000-';
     state.addEntry(
@@ -676,7 +659,7 @@ void main() {
   });
 
   test('registerSkipsEntriesThatAreNotActive', () {
-    final state = _baseState();
+    final state = standardBook();
     _expense(state, 'a0000000-0000-0000-0000-000000000001', '-5', _today);
     final ledger = _withArchivedExpense(
       state,
@@ -693,7 +676,7 @@ void main() {
   });
 
   test('weeksScopedReadSkipsEntriesThatAreNotActive', () {
-    final state = _baseState();
+    final state = standardBook();
     _expense(state, 'a0000000-0000-0000-0000-000000000001', '-5', _today);
     final ledger = _withArchivedExpense(
       state,
@@ -714,7 +697,7 @@ void main() {
   });
 
   test('calendarSkipsInactiveOutOfScopeAndOutOfRangeEntries', () {
-    final state = _baseState();
+    final state = standardBook();
     _expense(state, 'a0000000-0000-0000-0000-000000000001', '-5', _today);
     _expense(
       state,
@@ -745,7 +728,7 @@ void main() {
   });
 
   test('upcomingOmitsStatementsCuttingOutsideTheWindow', () {
-    final state = _baseState();
+    final state = standardBook();
     _addCard(state);
 
     final items = evaluate(
@@ -760,7 +743,7 @@ void main() {
   });
 
   test('weeksTotalAcrossMonthBoundaryWithCounts', () {
-    final state = _baseState();
+    final state = standardBook();
     const p = 'a0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-4.50', DateTime.utc(2027, 3, 31));
     _expense(state, '${p}000000000002', '-25.25', DateTime.utc(2027, 4, 1));
@@ -851,7 +834,7 @@ void main() {
   });
 
   test('boundaryWeeksMatchAcrossAdjacentMonthReads', () {
-    final state = _baseState();
+    final state = standardBook();
     const p = 'b0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-4.50', DateTime.utc(2027, 3, 31));
     _expense(state, '${p}000000000002', '-5.00', DateTime.utc(2027, 4, 2));
@@ -898,7 +881,7 @@ void main() {
   });
 
   test('calendarMarksRecordedAndPlannedDays', () {
-    final state = _baseState();
+    final state = standardBook();
     const p = 'a0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4, 1));
     _expense(
@@ -997,7 +980,7 @@ void main() {
   });
 
   test('resultsAreImmutableAndResolveMetadata', () {
-    final state = _baseState();
+    final state = standardBook();
     _periodEntries(state);
 
     final days = evaluate(
@@ -1086,7 +1069,7 @@ void main() {
   });
 
   test('defaultUpcomingWindowSpansFortyTwoDaysFromToday', () {
-    final state = _baseState();
+    final state = standardBook();
     _periodEntries(state);
     final window = DateRange(_today, _today.add(const Duration(days: 42)));
 
@@ -1097,7 +1080,7 @@ void main() {
   });
 
   test('queriesOverReversedWindowsThrow', () {
-    final state = _baseState();
+    final state = standardBook();
     _periodEntries(state);
     final reversed = DateRange(
       DateTime.utc(2027, 5, 1),
@@ -1119,7 +1102,7 @@ void main() {
   });
 
   test('negativeTransferPlanProjectsAsResolved', () {
-    final state = _baseState();
+    final state = standardBook();
     const planID = '99999999-aaaa-4444-aaaa-aaaaaaaaaaaa';
     final occurrence = DateTime.utc(2027, 4, 9);
     state.addPlan(
@@ -1174,7 +1157,7 @@ void main() {
   });
 
   test('unresolvablePlansAreAbsentFromUpcomingAndCalendar', () {
-    final state = _baseState();
+    final state = standardBook();
     const pocketID = '33333333-3333-3333-3333-333333333333';
     final occurrence = DateTime.utc(2027, 4, 9);
     state.addPocket(SubPocket(id: pocketID, name: 'Bills'), checkingID);
@@ -1227,7 +1210,7 @@ void main() {
   });
 
   test('ineligibleCardIsNull', () {
-    final state = _baseState();
+    final state = standardBook();
     _periodEntries(state);
     _addCard(state, statementDay: null);
 

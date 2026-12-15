@@ -29,30 +29,7 @@ class _Book {
         incomingTransfersAsExpenses: true,
       ),
     );
-    state.addCategory(
-      testCategory(
-        id: foodID,
-        name: 'Food',
-        kind: CategoryKind.expense,
-        includeInAnalysis: true,
-      ),
-    );
-    state.addCategory(
-      testCategory(
-        id: payID,
-        name: 'Pay',
-        kind: CategoryKind.income,
-        includeInAnalysis: true,
-      ),
-    );
-    state.addCategory(
-      testCategory(
-        id: hiddenID,
-        name: 'Hidden',
-        kind: CategoryKind.expense,
-        includeInAnalysis: false,
-      ),
-    );
+    addStandardCategories(state);
   }
 
   final LedgerState state = LedgerState();

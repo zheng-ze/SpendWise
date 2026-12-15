@@ -13,40 +13,7 @@ final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
 
 class _Book {
-  _Book() {
-    state.addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addAccount(
-      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-    );
-    state.addCategory(
-      testCategory(
-        id: foodID,
-        name: 'Food',
-        kind: CategoryKind.expense,
-        includeInAnalysis: true,
-      ),
-    );
-    state.addCategory(
-      testCategory(
-        id: payID,
-        name: 'Pay',
-        kind: CategoryKind.income,
-        includeInAnalysis: true,
-      ),
-    );
-    state.addCategory(
-      testCategory(
-        id: hiddenID,
-        name: 'Hidden',
-        kind: CategoryKind.expense,
-        includeInAnalysis: false,
-      ),
-    );
-  }
-
-  final LedgerState state = LedgerState();
+  final LedgerState state = standardBook();
 
   int _count = 0;
 

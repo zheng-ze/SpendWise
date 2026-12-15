@@ -14,36 +14,6 @@ final _today = DateTime.utc(2027, 5, 15);
 final _may = DateTime.utc(2027, 5, 1);
 final _firstRecord = DateTime.utc(2027, 1, 1);
 
-LedgerState _accounts() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  for (final category in [
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-    TransactionCategory(
-      id: payID,
-      name: 'Pay',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  ]) {
-    state.addCategory(category);
-  }
-  return state;
-}
-
 int _entryCounter = 0;
 
 void _entry(
@@ -67,7 +37,7 @@ void _entry(
 }
 
 LedgerState _populateStandard() {
-  final state = _accounts();
+  final state = standardBook();
   _entry(state, '-1.00', DateTime.utc(2027, 1, 5), foodID);
   _entry(state, '-1000.00', DateTime.utc(2027, 1, 31), foodID);
   _entry(state, '-10.00', DateTime.utc(2027, 2, 5), foodID);
@@ -83,7 +53,7 @@ LedgerState _populateStandard() {
 }
 
 LedgerState _populateSparse() {
-  final state = _accounts();
+  final state = standardBook();
   _entry(state, '-5.00', DateTime.utc(2027, 1, 10), foodID);
   _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
   _entry(state, '-70.00', _may.add(const Duration(days: 19)), foodID);
@@ -91,7 +61,7 @@ LedgerState _populateSparse() {
 }
 
 LedgerState _populateLateStart() {
-  final state = _accounts();
+  final state = standardBook();
   _entry(state, '-4.00', DateTime.utc(2027, 3, 2), foodID);
   _entry(state, '-30.00', DateTime.utc(2027, 4, 5), foodID);
   _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
@@ -251,7 +221,7 @@ void main() {
       DateRange(november, DateTime.utc(-271821, 11, 16)),
       DateRange(december, DateTime.utc(-271821, 12, 16)),
     ];
-    final state = _accounts();
+    final state = standardBook();
     _entry(state, '-10.00', DateTime.utc(-271821, 10, 5), foodID);
     _entry(state, '-20.00', DateTime.utc(-271821, 11, 5), foodID);
     _entry(state, '-30.00', DateTime.utc(-271821, 12, 5), foodID);
