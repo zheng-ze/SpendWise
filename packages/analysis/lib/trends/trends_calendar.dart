@@ -5,19 +5,14 @@ import 'package:meta/meta.dart';
 
 // MARK: - Constants
 const monthsPerYear = 12;
-const _monthSpan = 12;
 const _yearSpan = 3;
-const _maximumDateTimeMilliseconds = 8640000000000000;
-final _minimumDateTime = DateTime.fromMillisecondsSinceEpoch(
-  -_maximumDateTimeMilliseconds,
-  isUtc: true,
-);
-final _maximumDateTime = DateTime.fromMillisecondsSinceEpoch(
-  _maximumDateTimeMilliseconds,
-  isUtc: true,
-);
-final _minimumCompleteYear = _minimumDateTime.year + 1;
-final _maximumCompleteYear = _maximumDateTime.year - 1;
+// The complete calendar years inside DateTime's range of -271821 through 275760.
+const _minimumCompleteYear = -271820;
+const _maximumCompleteYear = 275759;
+const _firstCompleteYearEnd =
+    _minimumCompleteYear * monthsPerYear + monthsPerYear - 1;
+const _lastCompleteYearEnd =
+    _maximumCompleteYear * monthsPerYear + monthsPerYear - 1;
 
 // MARK: - Calendar
 int monthSerial(DateTime day) => day.year * monthsPerYear + day.month - 1;
@@ -25,13 +20,10 @@ int monthSerial(DateTime day) => day.year * monthsPerYear + day.month - 1;
 int _floorDivide(int value, int divisor) =>
     value >= 0 ? value ~/ divisor : -((-value + divisor - 1) ~/ divisor);
 
-int _positiveModulo(int value, int divisor) =>
-    ((value % divisor) + divisor) % divisor;
-
 DateTime monthStartOf(int serial) =>
     DateTime.utc(yearOfMonth(serial), monthNumberOf(serial), 1);
 
-int monthNumberOf(int serial) => _positiveModulo(serial, monthsPerYear) + 1;
+int monthNumberOf(int serial) => serial % monthsPerYear + 1;
 
 int yearOfMonth(int serial) => _floorDivide(serial, monthsPerYear);
 
@@ -91,7 +83,7 @@ class TrendsBounds {
     final firstMonth = first == null ? null : monthSerial(first);
     final monthBack = firstMonth == null || firstMonth > currentMonth
         ? 0
-        : _monthSpan * ((currentMonth - firstMonth) ~/ _monthSpan);
+        : monthsPerYear * ((currentMonth - firstMonth) ~/ monthsPerYear);
     final firstYear = first?.year;
     final yearBack = firstYear == null || firstYear > currentYear
         ? 0
@@ -116,7 +108,7 @@ class TrendsContext {
 
   TrendsGrid grid(AnalysisPeriodMode mode) => switch (mode) {
     AnalysisPeriodMode.month => TrendsGrid(
-      span: _monthSpan,
+      span: monthsPerYear,
       alignmentAnchor:
           yearOfMonth(currentMonth) * monthsPerYear + monthsPerYear - 1,
       currentSelection: currentMonth,
@@ -131,12 +123,6 @@ class TrendsContext {
       earliestEnd: bounds?.earliestYearEnd,
     ),
   };
-
-  int get _firstCompleteYearEnd =>
-      _minimumCompleteYear * monthsPerYear + monthsPerYear - 1;
-
-  int get _lastCompleteYearEnd =>
-      _maximumCompleteYear * monthsPerYear + monthsPerYear - 1;
 }
 
 // MARK: - Basis

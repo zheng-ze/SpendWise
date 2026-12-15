@@ -16,6 +16,9 @@ TrendsIntent _initial() => TrendsIntent.initial(_today);
 TrendsIntent _inYear() =>
     _initial().withMode(AnalysisPeriodMode.year, _context);
 
+void _expectSame(TrendsIntent actual, TrendsIntent expected) =>
+    expect(identical(actual, expected), isTrue);
+
 void main() {
   group('opening', () {
     test('starts on expense and the current month, following the clock', () {
@@ -44,10 +47,7 @@ void main() {
     test('the same kind returns the same intent', () {
       final intent = _initial();
 
-      expect(
-        identical(intent.withKind(CategoryKind.expense, _context), intent),
-        isTrue,
-      );
+      _expectSame(intent.withKind(CategoryKind.expense, _context), intent);
     });
 
     test('a new kind adopts the displayed basis and keeps following', () {
@@ -72,10 +72,7 @@ void main() {
     test('the same mode returns the same intent', () {
       final intent = _initial();
 
-      expect(
-        identical(intent.withMode(AnalysisPeriodMode.month, _context), intent),
-        isTrue,
-      );
+      _expectSame(intent.withMode(AnalysisPeriodMode.month, _context), intent);
     });
 
     test('month to year saves the month basis and selects its year', () {
@@ -108,8 +105,8 @@ void main() {
     test('an invalid slot index returns the same intent', () {
       final intent = _initial();
 
-      expect(identical(intent.withSlot(-1, _context), intent), isTrue);
-      expect(identical(intent.withSlot(12, _context), intent), isTrue);
+      _expectSame(intent.withSlot(-1, _context), intent);
+      _expectSame(intent.withSlot(12, _context), intent);
     });
 
     test('a month slot keeps the saved basis and a year slot consumes it', () {
@@ -135,8 +132,8 @@ void main() {
       final intent = _inYear();
       final oldest = _inYear().pagedPrevious(_context).pagedPrevious(_context);
 
-      expect(identical(intent.pagedNext(_context), intent), isTrue);
-      expect(identical(oldest.pagedPrevious(_context), oldest), isTrue);
+      _expectSame(intent.pagedNext(_context), intent);
+      _expectSame(oldest.pagedPrevious(_context), oldest);
     });
 
     test('year paging steps three years and consumes the saved basis', () {

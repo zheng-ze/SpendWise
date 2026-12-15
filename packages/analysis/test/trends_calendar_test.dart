@@ -4,6 +4,13 @@ import 'package:test/test.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
 final _currentMonth = monthSerial(_today);
+final _monthGrid = TrendsContext(
+  currentMonth: _currentMonth,
+).grid(AnalysisPeriodMode.month);
+final _bounds = TrendsBounds.fromFirstRecord(
+  DateTime.utc(2020, 3),
+  _currentMonth,
+);
 
 void main() {
   test('month serials round trip across year zero', () {
@@ -31,10 +38,7 @@ void main() {
     });
 
     test('pages back in whole twelve-month and three-year spans', () {
-      final bounds = TrendsBounds.fromFirstRecord(
-        DateTime.utc(2020, 3),
-        _currentMonth,
-      );
+      final bounds = _bounds;
 
       expect(bounds.earliestMonthEnd, _currentMonth - 72);
       expect(bounds.earliestYearEnd, 2020);
@@ -43,9 +47,7 @@ void main() {
 
   group('grid', () {
     test('month grid aligns to the calendar year and clamps the selection', () {
-      final grid = TrendsContext(
-        currentMonth: _currentMonth,
-      ).grid(AnalysisPeriodMode.month);
+      final grid = _monthGrid;
       final basis = grid.basis(_currentMonth + 30, _currentMonth + 30);
 
       expect(monthStartOf(basis.end), DateTime.utc(2029, 12));
@@ -54,9 +56,7 @@ void main() {
     });
 
     test('month grid stops only at complete runtime calendar years', () {
-      final grid = TrendsContext(
-        currentMonth: _currentMonth,
-      ).grid(AnalysisPeriodMode.month);
+      final grid = _monthGrid;
       final firstJanuary = monthSerial(DateTime.utc(-271820, 1));
       final lastDecember = monthSerial(DateTime.utc(275759, 12));
       final firstPage = grid.basis(firstJanuary, firstJanuary);
@@ -74,10 +74,7 @@ void main() {
     });
 
     test('year grid pages three years between the bounds', () {
-      final bounds = TrendsBounds.fromFirstRecord(
-        DateTime.utc(2020, 3),
-        _currentMonth,
-      );
+      final bounds = _bounds;
       final grid = TrendsContext(
         currentMonth: _currentMonth,
         bounds: bounds,

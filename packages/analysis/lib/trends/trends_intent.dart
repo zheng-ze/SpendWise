@@ -49,7 +49,7 @@ class TrendsIntent extends Equatable {
 
   TrendsIntent withKind(CategoryKind next, TrendsContext context) {
     if (next == kind) return this;
-    return _adopting(context, kind: next, followsCurrent: followsCurrent);
+    return _adopting(context, kind: next);
   }
 
   TrendsIntent withMode(AnalysisPeriodMode next, TrendsContext context) {
@@ -66,11 +66,7 @@ class TrendsIntent extends Equatable {
     if (index < 0 || index >= span) return this;
     final basis = effective(context);
     final selected = basis.end - (span - 1) + index;
-    return _placed(
-      basis.end,
-      selected,
-      rememberedBasis: mode == AnalysisPeriodMode.year ? null : rememberedBasis,
-    );
+    return _placed(basis.end, selected, rememberedBasis: _basisAfterNavigation);
   }
 
   TrendsIntent pagedPrevious(TrendsContext context) =>
@@ -86,7 +82,7 @@ class TrendsIntent extends Equatable {
     return _placed(
       basis.end + shift,
       basis.selected + shift,
-      rememberedBasis: mode == AnalysisPeriodMode.year ? null : rememberedBasis,
+      rememberedBasis: _basisAfterNavigation,
     );
   }
 
@@ -108,19 +104,10 @@ class TrendsIntent extends Equatable {
   TrendsIntent _toMonth(TrendsBasis basis, TrendsContext context) {
     final saved = rememberedBasis;
     final grid = context.grid(AnalysisPeriodMode.month);
-    if (saved != null) {
-      final placed = grid.basis(saved.end, saved.selected);
-      return TrendsIntent(
-        kind: kind,
-        mode: AnalysisPeriodMode.month,
-        spreadEnd: placed.end,
-        selected: placed.selected,
-        rememberedMonth: monthNumberOf(placed.selected),
-        followsCurrent: false,
-      );
-    }
     final month = basis.selected * monthsPerYear + rememberedMonth - 1;
-    final placed = grid.basis(month, month);
+    final placed = saved == null
+        ? grid.basis(month, month)
+        : grid.basis(saved.end, saved.selected);
     return TrendsIntent(
       kind: kind,
       mode: AnalysisPeriodMode.month,
@@ -130,6 +117,10 @@ class TrendsIntent extends Equatable {
       followsCurrent: false,
     );
   }
+
+  // A year-mode slot or page action consumes the saved month basis.
+  TrendsBasis? get _basisAfterNavigation =>
+      mode == AnalysisPeriodMode.year ? null : rememberedBasis;
 
   TrendsIntent _placed(int end, int selected, {TrendsBasis? rememberedBasis}) =>
       TrendsIntent(
@@ -144,11 +135,7 @@ class TrendsIntent extends Equatable {
         rememberedBasis: rememberedBasis,
       );
 
-  TrendsIntent _adopting(
-    TrendsContext context, {
-    required CategoryKind kind,
-    required bool followsCurrent,
-  }) {
+  TrendsIntent _adopting(TrendsContext context, {required CategoryKind kind}) {
     final basis = effective(context);
     return TrendsIntent(
       kind: kind,

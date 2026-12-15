@@ -17,9 +17,8 @@ import 'package:spendwise/ui/stats/trends/trends_movers_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_savings_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-const _monthsPerYear = 12;
 const _lastMonthOfYearOffset = 11;
-const _windowMonthsBack = _monthsPerYear - 1;
+const _windowMonthsBack = monthsPerYear - 1;
 
 // MARK: - End month
 DateTime trendsTilesEndMonth({
@@ -31,7 +30,7 @@ DateTime trendsTilesEndMonth({
     case AnalysisPeriodMode.month:
       return monthStartOf(selected);
     case AnalysisPeriodMode.year:
-      final decemberSerial = selected * _monthsPerYear + _lastMonthOfYearOffset;
+      final decemberSerial = selected * monthsPerYear + _lastMonthOfYearOffset;
       return monthStartOf(
         decemberSerial < currentMonth ? decemberSerial : currentMonth,
       );
@@ -64,7 +63,7 @@ TrendsTiles projectTrendsTiles({
       revision,
       (read) => mapSavingsRate(read, today: today),
       isValid: (read) =>
-          read.endMonth == requested && read.months.length == _monthsPerYear,
+          read.endMonth == requested && read.months.length == monthsPerYear,
     ),
     dayOfWeek: sectionStateOf<DayOfWeekPattern, TrendsDayOfWeek>(
       queries.read(DayOfWeekPatternQuery(endMonth: requested)),

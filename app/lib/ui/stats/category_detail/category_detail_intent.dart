@@ -21,9 +21,7 @@ class CategoryDetailIntent {
     return CategoryDetailIntent(
       scope: const AllScope(),
       trend: TrendsIntent(
-        kind: args.kind == CategoryKind.income
-            ? CategoryKind.income
-            : CategoryKind.expense,
+        kind: args.kind,
         mode: mode,
         spreadEnd: selected,
         selected: selected,
@@ -44,25 +42,18 @@ class CategoryDetailIntent {
   CategoryDetailIntent withMode(
     AnalysisPeriodMode mode,
     TrendsContext context,
-  ) {
-    final next = trend.withMode(mode, context);
-    if (identical(next, trend)) return this;
-    return CategoryDetailIntent(scope: scope, trend: next);
-  }
+  ) => _withTrend(trend.withMode(mode, context));
 
   CategoryDetailIntent previousPage(TrendsContext context) =>
-      _page(trend.pagedPrevious(context));
+      _withTrend(trend.pagedPrevious(context));
 
   CategoryDetailIntent nextPage(TrendsContext context) =>
-      _page(trend.pagedNext(context));
+      _withTrend(trend.pagedNext(context));
 
-  CategoryDetailIntent selectSlot(int index, TrendsContext context) {
-    final next = trend.withSlot(index, context);
-    if (identical(next, trend)) return this;
-    return CategoryDetailIntent(scope: scope, trend: next);
-  }
+  CategoryDetailIntent selectSlot(int index, TrendsContext context) =>
+      _withTrend(trend.withSlot(index, context));
 
-  CategoryDetailIntent _page(TrendsIntent next) {
+  CategoryDetailIntent _withTrend(TrendsIntent next) {
     if (identical(next, trend)) return this;
     return CategoryDetailIntent(scope: scope, trend: next);
   }

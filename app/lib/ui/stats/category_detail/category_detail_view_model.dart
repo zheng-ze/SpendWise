@@ -101,7 +101,7 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
         kind: _args.kind,
         scope: effectiveScope,
         endPeriod: _periodFor(basis.end, intent.trend.mode),
-        mode: _analysisMode(intent.trend.mode),
+        mode: intent.trend.mode,
         selectedPeriod: _periodFor(basis.selected, intent.trend.mode),
       ),
     );
@@ -172,11 +172,6 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
 DateTime _periodFor(int period, AnalysisPeriodMode mode) => switch (mode) {
   AnalysisPeriodMode.month => monthStartOf(period),
   AnalysisPeriodMode.year => DateTime.utc(period),
-};
-
-AnalysisPeriodMode _analysisMode(AnalysisPeriodMode mode) => switch (mode) {
-  AnalysisPeriodMode.month => AnalysisPeriodMode.month,
-  AnalysisPeriodMode.year => AnalysisPeriodMode.year,
 };
 
 final categoryDetailViewModelProvider = AsyncNotifierProvider.autoDispose
