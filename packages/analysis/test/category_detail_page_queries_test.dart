@@ -7,8 +7,8 @@ import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-import 'category_detail_queries_test.dart' show addExpense, seed;
 import 'category_detail_test.dart' show childID, emptyID, mainID, today;
+import 'support/category_detail_ledger.dart';
 import 'support/evaluate.dart';
 
 TrendsIntent _trend({

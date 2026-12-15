@@ -1,12 +1,9 @@
 import 'package:analysis/breakdowns/category_breakdown.dart';
-import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
-
-import 'support/evaluate.dart';
 
 const _accountID = '11111111-1111-1111-1111-111111111111';
 const _otherID = '44444444-4444-4444-4444-444444444444';
@@ -86,35 +83,30 @@ LedgerState _populated() {
   return state;
 }
 
-TrendsPeriodQuery _monthQuery({
-  DateTime? endPeriod,
-  BreakdownLevel level = BreakdownLevel.categories,
-}) {
-  return TrendsPeriodQuery(
-    endPeriod: endPeriod ?? _endMonth,
-    mode: AnalysisPeriodMode.month,
-    kind: CategoryKind.expense,
-    level: level,
-  );
-}
-
 MonthTrendsPeriod _month(
   LedgerState state, {
   DateTime? endPeriod,
   BreakdownLevel level = BreakdownLevel.categories,
 }) {
-  final query = _monthQuery(endPeriod: endPeriod, level: level);
-  return evaluate(query, state, today: _today) as MonthTrendsPeriod;
+  return trendsPeriod(
+    items: analysisItems(state),
+    state: state,
+    endMonth: endPeriod ?? _endMonth,
+    kind: CategoryKind.expense,
+    level: level,
+    today: _today,
+  );
 }
 
 YearTrendsPeriod _year(LedgerState state) {
-  final query = TrendsPeriodQuery(
-    endPeriod: DateTime.utc(2026),
-    mode: AnalysisPeriodMode.year,
+  return yearTrendsPeriod(
+    items: analysisItems(state),
+    state: state,
+    endYear: 2026,
     kind: CategoryKind.expense,
     level: BreakdownLevel.categories,
+    today: _today,
   );
-  return evaluate(query, state, today: _today) as YearTrendsPeriod;
 }
 
 Decimal _sum(Iterable<Decimal> totals) =>
@@ -215,17 +207,6 @@ void main() {
       expect(futureYearEnd.breakdown.total, Decimal.fromInt(80));
       expect(futureYearEnd.averages.completePeriodCount, 0);
       expect(futureYearEnd.averages.rows.single.mean, isNull);
-    });
-
-    test('equivalent periods in one month build equal queries', () {
-      expect(
-        _monthQuery(endPeriod: DateTime.utc(2026, 12, 1)),
-        _monthQuery(endPeriod: DateTime.utc(2026, 12, 24)),
-      );
-      expect(
-        _monthQuery(endPeriod: DateTime.utc(2026, 12, 1)),
-        isNot(_monthQuery(endPeriod: DateTime.utc(2026, 11, 1))),
-      );
     });
 
     test('separates whole spread, complete observations and averages', () {
@@ -464,20 +445,6 @@ void main() {
       expect(summary.averages.available, isFalse);
       expect(summary.averages.rows.single.mean, isNull);
       expect(summary.highestYear, isNull);
-    });
-
-    test('a future year throws', () {
-      final query = TrendsPeriodQuery(
-        endPeriod: DateTime.utc(2027),
-        mode: AnalysisPeriodMode.year,
-        kind: CategoryKind.expense,
-        level: BreakdownLevel.categories,
-      );
-
-      expect(
-        () => evaluate(query, _populated(), today: _today),
-        throwsArgumentError,
-      );
     });
   });
 }

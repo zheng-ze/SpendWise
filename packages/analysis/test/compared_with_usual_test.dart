@@ -1,10 +1,10 @@
 import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/insights/completeness.dart';
-import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -75,8 +75,13 @@ ComparedWithUsual _usual(
   CategoryKind kind, {
   DateTime? today,
 }) {
-  final query = ComparedWithUsualQuery(month: month, kind: kind);
-  return evaluate(query, state, today: today ?? _today);
+  return comparedWithUsual(
+    items: analysisItems(state),
+    selectedMonth: month,
+    kind: kind,
+    firstRecordMonth: firstRecordMonth(state),
+    today: today ?? _today,
+  );
 }
 
 void main() {
@@ -251,7 +256,7 @@ void main() {
     expect(windows, expectedWindows);
   });
 
-  test('preRecordBaselineIsUnavailableThroughQueryAndHelper', () {
+  test('preRecordBaselineIsUnavailable', () {
     expect(
       previousCompleteMonthWindows(
         selectedMonth: _may,
@@ -421,24 +426,5 @@ void main() {
     );
 
     expect(future.state, ComparedWithUsualState.notEnoughData);
-  });
-
-  test('queriesCompareByNormalizedMonthAndKind', () {
-    final first = ComparedWithUsualQuery(
-      month: DateTime(2027, 5, 20, 14, 45),
-      kind: CategoryKind.expense,
-    );
-    final same = ComparedWithUsualQuery(
-      month: _may,
-      kind: CategoryKind.expense,
-    );
-    final other = ComparedWithUsualQuery(
-      month: _may,
-      kind: CategoryKind.income,
-    );
-
-    expect(first, same);
-    expect(first.hashCode, same.hashCode);
-    expect(first, isNot(other));
   });
 }

@@ -57,12 +57,6 @@ class CategoryDetailScope {
   final AnalysisCategoryScope scope;
   final Set<String> buckets;
 
-  String get identity => switch (scope) {
-    AllCategoryScope() => '$mainID|all',
-    DirectCategoryScope() => '$mainID|direct',
-    SubCategoryScope(:final subID) => '$mainID|sub:$subID',
-  };
-
   List<AnalysisItem> filter(Iterable<AnalysisItem> items, CategoryKind kind) {
     return items.where((item) => matches(item, kind)).toList();
   }

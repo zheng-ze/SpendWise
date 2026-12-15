@@ -1,7 +1,7 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/insights/insight_rules.dart';
-import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/matched_day_insights_query.dart';
+import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/week_so_far_query.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
@@ -186,14 +186,7 @@ void main() {
     );
     expect(rules.calls, callsAfterFailure);
     expect(
-      queries
-          .read(
-            ComparedWithUsualQuery(
-              month: _queriesToday,
-              kind: CategoryKind.expense,
-            ),
-          )
-          .state,
+      queries.read(PeriodQuery(window: monthWindow(_queriesToday))).state,
       AnalysisQueryState.ready,
     );
 
