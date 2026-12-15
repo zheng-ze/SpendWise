@@ -1,16 +1,15 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 enum TrendsBreakdownScope {
   wholePeriod,
   selectedPeriod;
 
-  String label(TrendsMode mode) => switch (this) {
+  String label(AnalysisPeriodMode mode) => switch (this) {
     TrendsBreakdownScope.wholePeriod => 'Whole period',
     TrendsBreakdownScope.selectedPeriod => switch (mode) {
-      TrendsMode.month => 'Selected month',
-      TrendsMode.year => 'Selected year',
+      AnalysisPeriodMode.month => 'Selected month',
+      AnalysisPeriodMode.year => 'Selected year',
     },
   };
 }

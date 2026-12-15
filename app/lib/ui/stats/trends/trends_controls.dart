@@ -1,9 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 // MARK: - Constants
 const _expenseLabel = 'Expense';
@@ -20,18 +21,18 @@ class TrendsKindControl extends StatelessWidget {
     required this.onChanged,
   });
 
-  final TrendsKind value;
-  final ValueChanged<TrendsKind> onChanged;
+  final CategoryKind value;
+  final ValueChanged<CategoryKind> onChanged;
 
   @override
   Widget build(BuildContext context) {
     const options = [
-      SegmentedOption(value: TrendsKind.expense, label: _expenseLabel),
-      SegmentedOption(value: TrendsKind.income, label: _incomeLabel),
+      SegmentedOption(value: CategoryKind.expense, label: _expenseLabel),
+      SegmentedOption(value: CategoryKind.income, label: _incomeLabel),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: _controlGap),
-      child: SegmentedControl<TrendsKind>(
+      child: SegmentedControl<CategoryKind>(
         options: options,
         value: value,
         onChanged: onChanged,
@@ -48,18 +49,18 @@ class TrendsModeControl extends StatelessWidget {
     required this.onChanged,
   });
 
-  final TrendsMode value;
-  final ValueChanged<TrendsMode> onChanged;
+  final AnalysisPeriodMode value;
+  final ValueChanged<AnalysisPeriodMode> onChanged;
 
   @override
   Widget build(BuildContext context) {
     const options = [
-      SegmentedOption(value: TrendsMode.month, label: _monthLabel),
-      SegmentedOption(value: TrendsMode.year, label: _yearLabel),
+      SegmentedOption(value: AnalysisPeriodMode.month, label: _monthLabel),
+      SegmentedOption(value: AnalysisPeriodMode.year, label: _yearLabel),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: _controlGap),
-      child: SegmentedControl<TrendsMode>(
+      child: SegmentedControl<AnalysisPeriodMode>(
         options: options,
         value: value,
         onChanged: onChanged,

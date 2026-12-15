@@ -1,9 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import 'trends_test_support.dart';
 
@@ -103,8 +104,8 @@ void main() {
       expect(harness.intent.spreadEnd, lessThan(beforePaging));
       harness.viewModel.nextPage();
       expect(harness.intent.spreadEnd, beforePaging);
-      harness.viewModel.setKind(TrendsKind.income);
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setKind(CategoryKind.income);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       harness.viewModel.retry();
       await harness.container
           .read(displayPreferencesProvider.notifier)
@@ -147,15 +148,15 @@ void main() {
 
   test('scope labels follow the selected month or year mode', () {
     expect(
-      TrendsBreakdownScope.wholePeriod.label(TrendsMode.year),
+      TrendsBreakdownScope.wholePeriod.label(AnalysisPeriodMode.year),
       'Whole period',
     );
     expect(
-      TrendsBreakdownScope.selectedPeriod.label(TrendsMode.month),
+      TrendsBreakdownScope.selectedPeriod.label(AnalysisPeriodMode.month),
       'Selected month',
     );
     expect(
-      TrendsBreakdownScope.selectedPeriod.label(TrendsMode.year),
+      TrendsBreakdownScope.selectedPeriod.label(AnalysisPeriodMode.year),
       'Selected year',
     );
   });

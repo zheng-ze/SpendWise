@@ -1,11 +1,15 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/compared_with_usual.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:analysis/summaries/year_spread.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -15,7 +19,6 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
@@ -151,9 +154,10 @@ AnalysisQueryResult<TrendsPeriod> _summaryForOtherYear(
 }
 
 TrendsIntent _yearIntent() {
-  return TrendsIntent.initial(
-    _today,
-  ).withMode(TrendsMode.year, TrendsContext(currentMonth: monthSerial(_today)));
+  return TrendsIntent.initial(_today).withMode(
+    AnalysisPeriodMode.year,
+    TrendsContext(currentMonth: monthSerial(_today)),
+  );
 }
 
 void main() {
@@ -224,7 +228,7 @@ void main() {
       final ledger = _populated();
       final harness = _held(ledger, runner);
       await harness.settle();
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await _failLatest(runner);
       final before = harness.intent;
       expect(harness.body, const SectionFailed<TrendsBody>());
@@ -249,8 +253,8 @@ void main() {
         await _finish(runner, ledger);
         harness.viewModel.selectSlot(8);
         harness.viewModel.previousPage();
-        harness.viewModel.setKind(TrendsKind.income);
-        harness.viewModel.setMode(TrendsMode.year);
+        harness.viewModel.setKind(CategoryKind.income);
+        harness.viewModel.setMode(AnalysisPeriodMode.year);
         await harness.settle();
         final snapshot = harness.intent;
 
@@ -271,10 +275,10 @@ void main() {
         final harness = _held(ledger, runner);
         await harness.settle();
 
-        harness.viewModel.setMode(TrendsMode.year);
-        harness.viewModel.setKind(TrendsKind.income);
+        harness.viewModel.setMode(AnalysisPeriodMode.year);
+        harness.viewModel.setKind(CategoryKind.income);
         await harness.settle();
-        harness.viewModel.setKind(TrendsKind.expense);
+        harness.viewModel.setKind(CategoryKind.expense);
         await _finish(runner, ledger);
 
         expect(harness.ready.headline.title, '2026');
@@ -406,7 +410,7 @@ void main() {
     test('a selected kind with no records is a normal period view', () async {
       final harness = await readyHarness(ledger: _populated(), today: _today);
 
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await harness.settle();
 
       expect(harness.ready.headline.emptyMessage, 'No income recorded');

@@ -1,4 +1,5 @@
 import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
@@ -11,7 +12,6 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
@@ -28,7 +28,7 @@ void main() {
         _average('shared', 'main', true, Decimal.fromInt(20)),
         _average('shared', 'main', false, Decimal.fromInt(10)),
       ],
-      mode: TrendsMode.month,
+      mode: AnalysisPeriodMode.month,
       kind: CategoryKind.expense,
     );
 
@@ -47,7 +47,7 @@ void main() {
         _average('a', 'a', false, Decimal.zero),
         _average('b', 'b', false, null),
       ],
-      mode: TrendsMode.year,
+      mode: AnalysisPeriodMode.year,
       kind: CategoryKind.expense,
     );
 
@@ -59,7 +59,7 @@ void main() {
     final incomeComparison = projectTrendsAverageComparison(
       breakdown: _breakdown([_row('a', 'a', false)]),
       averages: [_average('a', 'a', false, Decimal.zero)],
-      mode: TrendsMode.month,
+      mode: AnalysisPeriodMode.month,
       kind: CategoryKind.income,
     );
     expect(incomeComparison?.rows.single.formattedMean, '0.00');
@@ -69,7 +69,7 @@ void main() {
     final comparison = projectTrendsAverageComparison(
       breakdown: _breakdown([_row('missing', 'missing', false)]),
       averages: [],
-      mode: TrendsMode.month,
+      mode: AnalysisPeriodMode.month,
       kind: CategoryKind.expense,
     );
 
@@ -83,7 +83,7 @@ void main() {
         _average('a', 'a', false, Decimal.one),
         _average('a', 'a', false, Decimal.one),
       ],
-      mode: TrendsMode.month,
+      mode: AnalysisPeriodMode.month,
       kind: CategoryKind.expense,
     );
 
@@ -102,7 +102,7 @@ void main() {
       expect(harness.ready.averageComparison.header, 'Monthly average');
       expect(harness.ready.usual, isNotNull);
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
 
       expect(harness.ready.averageComparison.header, 'Yearly average');
@@ -118,7 +118,7 @@ void main() {
     );
 
     expect(harness.body, isTrendsEmpty);
-    harness.viewModel.setMode(TrendsMode.year);
+    harness.viewModel.setMode(AnalysisPeriodMode.year);
     await harness.settle();
     expect(harness.body, isTrendsEmpty);
   });
@@ -129,7 +129,7 @@ void main() {
     await harness.settle();
 
     expect(harness.body, const SectionFailed<TrendsBody>());
-    harness.viewModel.setMode(TrendsMode.year);
+    harness.viewModel.setMode(AnalysisPeriodMode.year);
     await harness.settle();
     expect(harness.body, const SectionFailed<TrendsBody>());
   });
@@ -208,7 +208,7 @@ TrendsBreakdown _breakdown(List<TrendsBreakdownRow> rows) => TrendsBreakdown(
   sourceRevision: 1,
   period: DateTime.utc(2026, 10),
   kind: CategoryKind.expense,
-  mode: TrendsMode.month,
+  mode: AnalysisPeriodMode.month,
   preferences: (
     chart: settings.BreakdownChart.donut,
     level: settings.BreakdownLevel.categories,

@@ -1,4 +1,5 @@
 import 'package:analysis/analysis_reads.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_movers_query.dart';
 import 'package:analysis/queries/day_of_week_pattern_query.dart';
 import 'package:analysis/queries/fixed_vs_flexible_query.dart';
@@ -6,31 +7,30 @@ import 'package:analysis/queries/savings_rate_query.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:analysis/summaries/savings_rate.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_movers_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_savings_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-const _monthsPerYear = 12;
 const _lastMonthOfYearOffset = 11;
-const _windowMonthsBack = _monthsPerYear - 1;
+const _windowMonthsBack = monthsPerYear - 1;
 
 // MARK: - End month
 DateTime trendsTilesEndMonth({
-  required TrendsMode mode,
+  required AnalysisPeriodMode mode,
   required int selected,
   required int currentMonth,
 }) {
   switch (mode) {
-    case TrendsMode.month:
+    case AnalysisPeriodMode.month:
       return monthStartOf(selected);
-    case TrendsMode.year:
-      final decemberSerial = selected * _monthsPerYear + _lastMonthOfYearOffset;
+    case AnalysisPeriodMode.year:
+      final decemberSerial = selected * monthsPerYear + _lastMonthOfYearOffset;
       return monthStartOf(
         decemberSerial < currentMonth ? decemberSerial : currentMonth,
       );
@@ -63,7 +63,7 @@ TrendsTiles projectTrendsTiles({
       revision,
       (read) => mapSavingsRate(read, today: today),
       isValid: (read) =>
-          read.endMonth == requested && read.months.length == _monthsPerYear,
+          read.endMonth == requested && read.months.length == monthsPerYear,
     ),
     dayOfWeek: sectionStateOf<DayOfWeekPattern, TrendsDayOfWeek>(
       queries.read(DayOfWeekPatternQuery(endMonth: requested)),

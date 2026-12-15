@@ -1,3 +1,5 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -319,7 +321,10 @@ void main() {
       await tester.ensureVisible(yearMode);
       await tester.tap(yearMode);
       await tester.pumpAndSettle();
-      expect(container.read(trendsIntentProvider).mode, TrendsMode.year);
+      expect(
+        container.read(trendsIntentProvider).mode,
+        AnalysisPeriodMode.year,
+      );
     },
     timeout: uiTestTimeout,
   );

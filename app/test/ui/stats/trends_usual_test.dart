@@ -1,7 +1,8 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import 'trends_test_support.dart';
 
@@ -56,7 +57,7 @@ void main() {
         expect(harness.ready.headline.amount, '-S\$167.40');
         expect(harness.ready.usual?.title, _usualTitle);
         expect(harness.ready.usual?.body, 'Not enough data');
-        harness.viewModel.setKind(TrendsKind.income);
+        harness.viewModel.setKind(CategoryKind.income);
         await harness.settle();
         expect(harness.ready.headline.amount, '+S\$3,200.00');
         expect(harness.ready.usual?.body, 'Not enough data');
@@ -156,7 +157,7 @@ void main() {
         );
         expect(
           harness.ready.usual?.body,
-          "Usual is S\$100.00, the day 1 to 15 average for July to September, "
+          'Usual is S\$100.00, the day 1 to 15 average for July to September, '
           "clipped to each month's length.",
         );
       },
@@ -175,7 +176,7 @@ void main() {
     test('has no usual row', () async {
       final harness = await _open(const [], today: _october);
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
 
       expect(harness.ready.usual, isNull);

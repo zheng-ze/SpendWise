@@ -9,6 +9,8 @@ import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/trends_period.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -17,7 +19,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_usual.dart';
@@ -78,8 +79,8 @@ SectionState<TrendsBody> projectTrends({
     preferences: preferences,
   );
   return switch (intent.mode) {
-    TrendsMode.month => projection.months(),
-    TrendsMode.year => projection.years(),
+    AnalysisPeriodMode.month => projection.months(),
+    AnalysisPeriodMode.year => projection.years(),
   };
 }
 
@@ -113,22 +114,20 @@ class _Projection {
   final Map<String, TrendsCategory> categories;
   final TrendsBreakdownPreferences preferences;
 
-  CategoryKind get _kind => switch (intent.kind) {
-    TrendsKind.expense => CategoryKind.expense,
-    TrendsKind.income => CategoryKind.income,
-  };
-
   SectionState<TrendsBody> months() {
     final summary = queries.read(
       TrendsPeriodQuery(
         endPeriod: monthStartOf(basis.end),
         mode: AnalysisPeriodMode.month,
-        kind: _kind,
+        kind: intent.kind,
         level: _level,
       ),
     );
     final usual = queries.read(
-      ComparedWithUsualQuery(month: monthStartOf(basis.selected), kind: _kind),
+      ComparedWithUsualQuery(
+        month: monthStartOf(basis.selected),
+        kind: intent.kind,
+      ),
     );
     final breakdown = _readBreakdown();
     final unready = unreadySectionOf<TrendsBody>([
@@ -152,7 +151,7 @@ class _Projection {
       basis,
       monthStartOf(bounds.earliestMonthEnd),
       firstRecordMonth,
-      _kind,
+      intent.kind,
       _level,
     )) {
       return const SectionFailed();
@@ -171,7 +170,7 @@ class _Projection {
       breakdown: projected,
       averages: value.averages.rows,
       mode: intent.mode,
-      kind: _kind,
+      kind: intent.kind,
     );
     if (averageComparison == null) return const SectionFailed();
     final bars = _bars(slots);
@@ -245,7 +244,7 @@ class _Projection {
       preferences: preferences,
       period: _selectedPeriod,
       mode: intent.mode,
-      kind: _kind,
+      kind: intent.kind,
       revision: revision,
       rangeLabel: rangeLabel,
     );
@@ -305,7 +304,7 @@ class _Projection {
       TrendsPeriodQuery(
         endPeriod: DateTime.utc(basis.end),
         mode: AnalysisPeriodMode.year,
-        kind: _kind,
+        kind: intent.kind,
         level: _level,
       ),
     );
@@ -336,7 +335,7 @@ class _Projection {
       breakdown: projected,
       averages: value.averages.rows,
       mode: intent.mode,
-      kind: _kind,
+      kind: intent.kind,
     );
     if (averageComparison == null) return const SectionFailed();
     if (isEmpty) {
@@ -387,19 +386,19 @@ class _Projection {
         summary.averages.completePeriodCount <= slots.length &&
         _averagesMatchBreakdown(summary) &&
         summary.spread.endYear == endYear &&
-        summary.spread.kind == _kind &&
+        summary.spread.kind == intent.kind &&
         summary.spread.earliestSpreadEndYear == bounds.earliestYearEnd &&
         summary.firstRecordMonth == firstRecordMonth &&
         summary.breakdown.window ==
             DateRange(slots.first.window.start, slots.last.window.end) &&
-        summary.breakdown.kind == _kind &&
+        summary.breakdown.kind == intent.kind &&
         summary.breakdown.level == _level &&
         summary.breakdown.total == spreadTotal;
   }
 
   DateTime get _selectedPeriod => switch (intent.mode) {
-    TrendsMode.month => monthStartOf(basis.selected),
-    TrendsMode.year => DateTime.utc(basis.selected),
+    AnalysisPeriodMode.month => monthStartOf(basis.selected),
+    AnalysisPeriodMode.year => DateTime.utc(basis.selected),
   };
 
   analysis.BreakdownLevel get _level => switch (preferences.level) {
@@ -409,15 +408,11 @@ class _Projection {
   };
 
   AnalysisQueryResult<analysis.PeriodBreakdown> _readBreakdown() {
-    final mode = switch (intent.mode) {
-      TrendsMode.month => AnalysisPeriodMode.month,
-      TrendsMode.year => AnalysisPeriodMode.year,
-    };
     return queries.read(
       CategoryBreakdownQuery(
         period: _selectedPeriod,
-        mode: mode,
-        kind: _kind,
+        mode: intent.mode,
+        kind: intent.kind,
         level: _level,
       ),
     );
@@ -426,15 +421,17 @@ class _Projection {
   TrendsBreakdown? _breakdown(analysis.PeriodBreakdown? value, Decimal total) {
     final period = _selectedPeriod;
     final end = switch (intent.mode) {
-      TrendsMode.month => DateTime.utc(
+      AnalysisPeriodMode.month => DateTime.utc(
         period.year,
         period.month + _nextCalendarPeriod,
       ),
-      TrendsMode.year => DateTime.utc(period.year + _nextCalendarPeriod),
+      AnalysisPeriodMode.year => DateTime.utc(
+        period.year + _nextCalendarPeriod,
+      ),
     };
     if (value == null ||
         value.window != DateRange(period, end) ||
-        value.kind != _kind ||
+        value.kind != intent.kind ||
         value.level != _level ||
         value.total != total) {
       return null;
@@ -455,7 +452,7 @@ class _Projection {
       return TrendsEmptyBreakdown(
         sourceRevision: revision,
         period: period,
-        kind: _kind,
+        kind: intent.kind,
         mode: intent.mode,
         preferences: preferences,
       );
@@ -467,14 +464,14 @@ class _Projection {
             categories: categories,
             period: period,
             mode: intent.mode,
-            kind: _kind,
+            kind: intent.kind,
           ),
         )
         .toList();
     return TrendsBreakdown(
       sourceRevision: revision,
       period: period,
-      kind: _kind,
+      kind: intent.kind,
       mode: intent.mode,
       preferences: preferences,
       total: total,
@@ -484,7 +481,7 @@ class _Projection {
 
   TrendsPeriodRow _periodRow(String rangeLabel) {
     final grid = context.grid(intent.mode);
-    final allowsEmptyNavigation = intent.mode == TrendsMode.month;
+    final allowsEmptyNavigation = intent.mode == AnalysisPeriodMode.month;
     return TrendsPeriodRow(
       rangeLabel: rangeLabel,
       previousEnabled:
@@ -497,7 +494,7 @@ class _Projection {
   }
 
   TrendsHeadline _headline(String title, Decimal total, int itemCount) {
-    final expense = intent.kind == TrendsKind.expense;
+    final expense = intent.kind == CategoryKind.expense;
     final kind = expense ? AmountKind.expense : AmountKind.income;
     final sublabel = expense ? _spentLabel : _earnedLabel;
     if (itemCount == 0) {

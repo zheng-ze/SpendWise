@@ -1,4 +1,5 @@
 import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,6 @@ import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 const _shareDigits = 1;
 const _directPrefix = 'Direct to ';
@@ -46,7 +46,7 @@ class TrendsBreakdown {
   final int sourceRevision;
   final DateTime period;
   final CategoryKind kind;
-  final TrendsMode mode;
+  final AnalysisPeriodMode mode;
   final TrendsBreakdownPreferences preferences;
   final Decimal total;
   final List<TrendsBreakdownRow> rows;
@@ -71,7 +71,7 @@ TrendsBreakdownRow projectBreakdownRow(
   analysis.BreakdownRow row, {
   required Map<String, TrendsCategory> categories,
   required DateTime period,
-  required TrendsMode mode,
+  required AnalysisPeriodMode mode,
   required CategoryKind kind,
 }) {
   final id = row.isDirect ? row.mainBucketID : row.bucketID;
@@ -90,7 +90,7 @@ TrendsBreakdownRow projectBreakdownRow(
       ? CategoryDetailArgs(
           mainID: mainID,
           kind: kind,
-          isYearRange: mode == TrendsMode.year,
+          isYearRange: mode == AnalysisPeriodMode.year,
           initialDate: period,
         )
       : null;

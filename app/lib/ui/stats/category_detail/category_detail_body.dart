@@ -1,3 +1,4 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -5,7 +6,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ui/stats/category_detail/category_totals.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -52,7 +52,7 @@ class CategoryDetailTrendBody {
     required this.selection,
   });
 
-  final TrendsMode mode;
+  final AnalysisPeriodMode mode;
   final TrendsPeriodRow period;
   final List<TrendsBar> bars;
   final int selectedIndex;

@@ -1,6 +1,8 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -11,7 +13,6 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -191,15 +192,15 @@ CategoryDetailTrendBody _trendBody({
   required TrendsContext context,
 }) {
   final mode = intent.trend.mode;
-  final selectedPeriod = mode == TrendsMode.month
+  final selectedPeriod = mode == AnalysisPeriodMode.month
       ? monthStartOf(basis.selected)
       : DateTime.utc(basis.selected);
   final selectedIndex = _slotIndex(spread.slots, basis.selected, mode);
   final bars = spread.slots.map((slot) {
-    final label = mode == TrendsMode.month
+    final label = mode == AnalysisPeriodMode.month
         ? formatMonthInitial(slot.period)
         : formatYearLabel(slot.period);
-    final semanticLabel = mode == TrendsMode.month
+    final semanticLabel = mode == AnalysisPeriodMode.month
         ? formatMonthNameYear(slot.period)
         : formatYearLabel(slot.period);
     return TrendsBar(
@@ -228,8 +229,12 @@ CategoryDetailTrendBody _trendBody({
   );
 }
 
-int _slotIndex(List<CategoryDetailSlot> slots, int selected, TrendsMode mode) {
-  final target = mode == TrendsMode.month
+int _slotIndex(
+  List<CategoryDetailSlot> slots,
+  int selected,
+  AnalysisPeriodMode mode,
+) {
+  final target = mode == AnalysisPeriodMode.month
       ? monthStartOf(selected)
       : DateTime.utc(selected);
   return slots.indexWhere((slot) => slot.period == target);
@@ -237,16 +242,16 @@ int _slotIndex(List<CategoryDetailSlot> slots, int selected, TrendsMode mode) {
 
 TrendsPeriodRow _trendPeriodRow(
   List<CategoryDetailSlot> slots,
-  TrendsMode mode,
+  AnalysisPeriodMode mode,
   TrendsBasis basis,
   TrendsContext context,
 ) {
   final first = slots.first.period;
   final last = slots.last.period;
-  final startLabel = mode == TrendsMode.month
+  final startLabel = mode == AnalysisPeriodMode.month
       ? formatMonthLabel(first)
       : formatYearLabel(first);
-  final endLabel = mode == TrendsMode.month
+  final endLabel = mode == AnalysisPeriodMode.month
       ? formatMonthLabel(last)
       : formatYearLabel(last);
   final grid = context.grid(mode);
@@ -259,13 +264,13 @@ TrendsPeriodRow _trendPeriodRow(
 
 CategoryDetailTrendSelection _trendSelection({
   required DateTime period,
-  required TrendsMode mode,
+  required AnalysisPeriodMode mode,
   required CategoryDetailPeriod categoryPeriod,
   required CategoryDetailSelection selection,
   required CategoryScope scope,
   required LedgerView state,
 }) {
-  final title = mode == TrendsMode.month
+  final title = mode == AnalysisPeriodMode.month
       ? formatMonthNameYear(period)
       : formatYearLabel(period);
   final scopeName = _scopeName(categoryPeriod, scope, state);

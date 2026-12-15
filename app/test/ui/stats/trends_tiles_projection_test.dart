@@ -1,5 +1,6 @@
 import 'package:analysis/analysis_query.dart';
 import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/insights/matched_day_insights.dart';
 import 'package:analysis/queries/category_movers_query.dart';
 import 'package:analysis/queries/day_of_week_pattern_query.dart';
@@ -11,6 +12,8 @@ import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:analysis/summaries/savings_rate.dart';
 import 'package:analysis/summaries/trends_period.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -20,7 +23,6 @@ import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
@@ -97,7 +99,8 @@ class _Scripted {
 
   TrendsIntent get initial => TrendsIntent.initial(_today);
 
-  TrendsIntent get yearIntent => initial.withMode(TrendsMode.year, context);
+  TrendsIntent get yearIntent =>
+      initial.withMode(AnalysisPeriodMode.year, context);
 
   SectionState<TrendsBody> project(TrendsIntent intent) {
     return projectTrends(
@@ -215,7 +218,7 @@ Ledger _twoYears() {
 }
 
 TrendsIntent _kindIntent(_Scripted scripted, TrendsIntent from) {
-  return from.withKind(TrendsKind.income, scripted.context);
+  return from.withKind(CategoryKind.income, scripted.context);
 }
 
 void _expectReady(TrendsTiles tiles) {
@@ -242,7 +245,7 @@ void main() {
       final future = monthSerial(DateTime.utc(2027, 3));
 
       final end = trendsTilesEndMonth(
-        mode: TrendsMode.month,
+        mode: AnalysisPeriodMode.month,
         selected: future,
         currentMonth: current,
       );
@@ -252,7 +255,7 @@ void main() {
 
     test('year mode in a past year gives December', () {
       final end = trendsTilesEndMonth(
-        mode: TrendsMode.year,
+        mode: AnalysisPeriodMode.year,
         selected: 2025,
         currentMonth: current,
       );
@@ -262,7 +265,7 @@ void main() {
 
     test('year mode in the current year clamps to the current month', () {
       final end = trendsTilesEndMonth(
-        mode: TrendsMode.year,
+        mode: AnalysisPeriodMode.year,
         selected: 2026,
         currentMonth: current,
       );

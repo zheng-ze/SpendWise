@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
@@ -11,7 +12,6 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import '../../../ledger/analysis_test_support.dart';
 
@@ -130,11 +130,11 @@ void main() {
         categoryDetailViewModelProvider(args).notifier,
       );
 
-      viewModel.setTrendMode(TrendsMode.year);
+      viewModel.setTrendMode(AnalysisPeriodMode.year);
       final yearState = await waitForTrend(
         container,
         args,
-        TrendsMode.year,
+        AnalysisPeriodMode.year,
         '2026',
       );
       final yearTrend = (yearState.body.valueOrNull!).trend!;
@@ -145,11 +145,11 @@ void main() {
       expect(yearTrend.selection!.headline.amount, '-S\$8.00');
       expect(yearTrend.selection!.rows.single.id, incoming.id);
 
-      viewModel.setTrendMode(TrendsMode.month);
+      viewModel.setTrendMode(AnalysisPeriodMode.month);
       final monthState = await waitForTrend(
         container,
         args,
-        TrendsMode.month,
+        AnalysisPeriodMode.month,
         'March 2026',
       );
       final monthTrend = (monthState.body.valueOrNull!).trend!;
@@ -361,7 +361,7 @@ Future<CategoryDetailViewState> waitForDetail(
 Future<CategoryDetailViewState> waitForTrend(
   ProviderContainer container,
   CategoryDetailArgs args,
-  TrendsMode mode,
+  AnalysisPeriodMode mode,
   String highlightedPeriod,
 ) async {
   for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
