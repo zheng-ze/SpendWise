@@ -1,4 +1,4 @@
-import 'package:decimal/decimal.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/format/money_format.dart';
@@ -35,6 +35,9 @@ class AmountStyle {
 
   final Color color;
 }
+
+AmountKind amountKindOf(CategoryKind kind) =>
+    kind == CategoryKind.income ? AmountKind.income : AmountKind.expense;
 
 AmountKind amountKindOfSign(Decimal value) {
   if (value < Decimal.zero) return AmountKind.expense;

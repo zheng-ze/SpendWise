@@ -2,6 +2,8 @@ import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/category_detail/category_detail.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
@@ -20,7 +22,7 @@ CategoryDetailReadyBody mapCategoryDetailBody(
   int revision, {
   CategoryDetailTrendBody? trend,
 }) {
-  final title = period.mainCategory?.name ?? 'Uncategorized';
+  final title = period.mainCategory?.name ?? uncategorizedName;
   final children = period.children.toList();
   children.sort((a, b) => _compareChildren(a, b, period));
   final rows = children
@@ -35,9 +37,7 @@ CategoryDetailReadyBody mapCategoryDetailBody(
     sourceRevision: revision,
     mainCategory: period.mainCategory,
     title: title,
-    amountKind: period.kind == CategoryKind.income
-        ? AmountKind.income
-        : AmountKind.expense,
+    amountKind: amountKindOf(period.kind),
     children: children,
     totals: period.totals,
     chips: _chips(period, children, title),
@@ -183,7 +183,7 @@ TransactionRow categoryDetailEntryRow(
   final category = state.categories[entry.categoryID];
   final categoryLabel = entry.categoryID == mainID
       ? 'Direct to $title'
-      : category?.name ?? 'Uncategorized';
+      : category?.name ?? uncategorizedName;
   final categoryAccount = '$categoryLabel / ${base.accountLine}';
   final accountLine = dated
       ? '${formatDayMonthShort(entry.date)}$_entryDateSeparator$categoryAccount'

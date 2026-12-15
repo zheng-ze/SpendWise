@@ -16,8 +16,7 @@ import 'package:meta/meta.dart';
 class CategoryDetailPage {
   const CategoryDetailPage({
     required this.today,
-    required this.currentMonth,
-    required this.bounds,
+    required this.context,
     required this.basis,
     required this.selectedPeriod,
     required this.period,
@@ -26,10 +25,8 @@ class CategoryDetailPage {
 
   final DateTime today;
 
-  /// The month serial of [today].
-  final int currentMonth;
-
-  final TrendsBounds bounds;
+  /// The calendar context, with the bounds from the first record in scope.
+  final TrendsContext context;
 
   final TrendsBasis basis;
 
@@ -40,9 +37,6 @@ class CategoryDetailPage {
   final CategoryDetailPeriod period;
 
   final CategoryDetailSpread spread;
-
-  TrendsContext get context =>
-      TrendsContext(currentMonth: currentMonth, bounds: bounds);
 
   /// The index of the selected period among the spread's slots.
   int get selectedIndex =>
@@ -74,9 +68,8 @@ CategoryDetailPage categoryDetailPage({
     incoming.firstRecord,
     currentMonth,
   );
-  final basis = trend.effective(
-    TrendsContext(currentMonth: currentMonth, bounds: bounds),
-  );
+  final context = TrendsContext(currentMonth: currentMonth, bounds: bounds);
+  final basis = trend.effective(context);
   final selectedPeriod = periodStartOf(trend.mode, basis.selected);
   final spread = categoryDetailSpread(
     state: state,
@@ -91,8 +84,7 @@ CategoryDetailPage categoryDetailPage({
   );
   return CategoryDetailPage(
     today: day,
-    currentMonth: currentMonth,
-    bounds: bounds,
+    context: context,
     basis: basis,
     selectedPeriod: selectedPeriod,
     period: incoming,

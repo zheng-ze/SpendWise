@@ -3,6 +3,8 @@ import 'package:analysis/category_detail/category_detail.dart';
 import 'package:analysis/category_detail/category_detail_page.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
@@ -90,9 +92,7 @@ CategoryDetailTrendSelection _trendSelection({
       ? formatMonthNameYear(period)
       : formatYearLabel(period);
   final scopeName = _scopeName(categoryPeriod, scope, state);
-  final amountKind = categoryPeriod.kind == CategoryKind.income
-      ? AmountKind.income
-      : AmountKind.expense;
+  final amountKind = amountKindOf(categoryPeriod.kind);
   final headline = TrendsHeadline(
     title: title,
     sublabel: scopeName,
@@ -108,7 +108,7 @@ CategoryDetailTrendSelection _trendSelection({
         entry,
         state,
         categoryPeriod.mainID,
-        categoryPeriod.mainCategory?.name ?? 'Uncategorized',
+        categoryPeriod.mainCategory?.name ?? uncategorizedName,
         dated: true,
       ),
     );
@@ -122,7 +122,9 @@ String _scopeName(
   LedgerView state,
 ) {
   return switch (scope) {
-    AllScope() || DirectScope() => period.mainCategory?.name ?? 'Uncategorized',
-    SubScope(:final subID) => state.categories[subID]?.name ?? 'Uncategorized',
+    AllScope() ||
+    DirectScope() => period.mainCategory?.name ?? uncategorizedName,
+    SubScope(:final subID) =>
+      state.categories[subID]?.name ?? uncategorizedName,
   };
 }

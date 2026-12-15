@@ -2,6 +2,7 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
@@ -65,7 +66,7 @@ TrendsWholePeriod projectWholePeriod(
   required String rangeLabel,
 }) {
   final source = summary.breakdown;
-  final amountKind = _amountKind(kind);
+  final amountKind = amountKindOf(kind);
   final rows = [
     for (final row in source.rows)
       projectBreakdownRow(
@@ -110,9 +111,6 @@ TrendsWholePeriod projectWholePeriod(
   );
 }
 
-AmountKind _amountKind(CategoryKind kind) =>
-    kind == CategoryKind.income ? AmountKind.income : AmountKind.expense;
-
 TrendsInsight _largestInsight(TrendsBreakdownRow row, CategoryKind kind) {
   final noun = kind == CategoryKind.income ? 'income' : 'expense';
   return TrendsInsight(
@@ -123,7 +121,7 @@ TrendsInsight _largestInsight(TrendsBreakdownRow row, CategoryKind kind) {
 
 TrendsInsight? _highestInsight(TrendsPeriod summary, CategoryKind kind) {
   final noun = kind == CategoryKind.income ? 'income' : 'spending';
-  final amountKind = _amountKind(kind);
+  final amountKind = amountKindOf(kind);
   switch (summary) {
     case MonthTrendsPeriod(:final highestMonth?):
       return TrendsInsight(

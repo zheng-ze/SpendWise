@@ -104,8 +104,8 @@ void main() {
     test('an empty scope pages back no further than the current year', () {
       final page = _page(seed());
 
-      expect(page.bounds.earliestYearEnd, today.year);
-      expect(page.bounds.earliestMonthEnd, monthSerial(today));
+      expect(page.context.bounds!.earliestYearEnd, today.year);
+      expect(page.context.bounds!.earliestMonthEnd, monthSerial(today));
     });
 
     test('the first record in the scope sets the earliest year page', () {
@@ -114,7 +114,7 @@ void main() {
 
       final page = _page(state);
 
-      expect(page.bounds.earliestYearEnd - 2, lessThanOrEqualTo(2018));
+      expect(page.context.bounds!.earliestYearEnd - 2, lessThanOrEqualTo(2018));
       expect(page.period.firstRecord, DateTime.utc(2018, 2, 3));
     });
   });

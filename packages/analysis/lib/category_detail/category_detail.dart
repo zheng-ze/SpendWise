@@ -5,6 +5,7 @@ import 'package:analysis/category_detail/category_totals.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/year_spread.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart' show immutable;
 
@@ -213,7 +214,7 @@ List<CategoryDetailSlot> _slots(
   );
   return spread.slots.map((slot) {
     return CategoryDetailSlot(
-      period: DateTime.utc(slot.year),
+      period: periodStartOf(AnalysisPeriodMode.year, slot.year),
       window: slot.window,
       total: slot.total,
       itemCount: slot.itemCount,

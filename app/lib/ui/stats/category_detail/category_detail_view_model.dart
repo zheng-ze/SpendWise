@@ -139,8 +139,7 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
 
   TrendsContext _context() {
     final current = state.value?.trendContext;
-    return current ??
-        TrendsContext(currentMonth: monthSerial(ref.read(todayProvider)));
+    return current ?? TrendsContext.forToday(ref.read(todayProvider));
   }
 }
 

@@ -110,6 +110,9 @@ class TrendsBounds {
 class TrendsContext {
   const TrendsContext({required this.currentMonth, this.bounds});
 
+  factory TrendsContext.forToday(DateTime today, {TrendsBounds? bounds}) =>
+      TrendsContext(currentMonth: monthSerial(today), bounds: bounds);
+
   final int currentMonth;
   final TrendsBounds? bounds;
 

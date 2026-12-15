@@ -80,7 +80,7 @@ CategoryDetailViewState projectCategoryDetailPage({
   final unready = unreadySectionOf<CategoryDetailReadyBody>([
     result,
   ], ledgerRevision);
-  final fallbackContext = TrendsContext(currentMonth: monthSerial(today));
+  final fallbackContext = TrendsContext.forToday(today);
   if (unready != null) {
     return _unreadyState(args, intent.scope, fallbackContext, unready);
   }
