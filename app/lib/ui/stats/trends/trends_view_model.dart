@@ -143,10 +143,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
       AsyncData(:final value) => value.body.valueOrNull?.bounds,
       _ => null,
     };
-    return TrendsContext(
-      currentMonth: monthSerial(ref.read(todayProvider)),
-      bounds: bounds,
-    );
+    return TrendsContext.forToday(ref.read(todayProvider), bounds: bounds);
   }
 }
 

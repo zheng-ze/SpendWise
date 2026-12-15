@@ -13,6 +13,14 @@ final _bounds = TrendsBounds.fromFirstRecord(
 );
 
 void main() {
+  test('a context for today carries the month serial of that day', () {
+    final context = TrendsContext.forToday(_today, bounds: _bounds);
+
+    expect(context.currentMonth, _currentMonth);
+    expect(context.bounds, _bounds);
+    expect(TrendsContext.forToday(_today).bounds, isNull);
+  });
+
   test('month serials round trip across year zero', () {
     for (final serial in [-13, -12, -1, 0, 11, 12]) {
       final month = monthStartOf(serial);

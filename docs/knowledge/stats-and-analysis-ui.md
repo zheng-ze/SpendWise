@@ -57,19 +57,23 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
 
 `CategoryDetailNotifier.build` synchronously watches `analysisQueriesProvider`,
 `ledgerSessionProvider`, `todayProvider`, and the route-keyed `categoryDetailIntentProvider`. It reads
-the incoming-period result first, derives `TrendsBounds` from its current effective scope's
-`firstRecord`, then reads the spread and its effective selected-period amount and entries using that
-scope and trend basis. The projection publishes financial content only when both reads are ready,
-non-null, and match the current Ledger revision; the spread's `today` must also match `todayProvider`.
-The `CategoryDetailViewState.body` is a `SectionState<CategoryDetailReadyBody>` built with `unreadySectionOf`:
-the incoming-period read is judged first, then both reads together once the period is ready. Loading or
-failed replaces financial content, and Retry delegates to `AnalysisQueries.retry()`
+one composite query, `CategoryDetailPageQuery`, built from the route's main ID, current scope,
+incoming period and mode, and the trend intent. One evaluation resolves the incoming period, derives
+`TrendsBounds` from its effective scope's `firstRecord`, takes the trend basis from them, and reads
+the spread with its selected-period amount and entries in that effective scope. The result is a
+`CategoryDetailPage` of domain values. The projection judges the one read with `unreadySectionOf`:
+financial content appears only when it is ready at the current Ledger revision and its `today` matches
+`todayProvider`. The `CategoryDetailViewState.body` is a `SectionState<CategoryDetailReadyBody>`.
+Loading or failed replaces financial content, and Retry delegates to `AnalysisQueries.retry()`
 (`app/lib/ui/stats/category_detail/category_detail_view_model.dart:CategoryDetailNotifier.build`,
-`app/lib/ui/stats/category_detail/category_detail_projection.dart:projectCategoryDetailWithTrend`,
-`app/lib/ledger/analysis_queries.dart:readCategoryDetailPeriod`,
-`readCategoryDetailSpread`). Month-mode spread endpoints may be in the future and include committed
-scoped totals and selected entries; future year-mode endpoints fail. The spread query remains a
-rolling endpoint read; the UI requests December to obtain January through December
+`app/lib/ui/stats/category_detail/category_detail_projection.dart:projectCategoryDetailPage`,
+`category_detail_trend_mapping.dart:mapCategoryDetailTrend`, `category_detail_body_mapping.dart:mapCategoryDetailBody`,
+`packages/analysis/lib/queries/category_detail_page_query.dart`,
+`packages/analysis/lib/category_detail/category_detail_page.dart:categoryDetailPage`,
+`packages/analysis/test/category_detail_page_queries_test.dart`). Month-mode spread endpoints may be in
+the future and include committed scoped totals and selected entries; the trend grid never places a
+year-mode end after the current year, and `categoryDetailSpread` rejects one. The spread remains a
+rolling endpoint read; the page requests December to obtain January through December
 (`packages/analysis/lib/category_detail/category_detail.dart:categoryDetailSpread`,
 `app/test/ledger/analysis_category_detail_query_test.dart`:
 `future month endpoints are ready while future year endpoints fail`).
@@ -355,7 +359,7 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   Direct breakdown row appears only for a positive direct total. Rows rank by descending total, name,
   then ID. The page headline uses `context.text.headline` and the expense or income `AmountStyle`;
   category color and icon do not style that amount (`category_detail_sections.dart:CategoryDetailHeadline`,
-  `category_detail_projection.dart:_chips`, `_directRow`, `_share`).
+  `category_detail_body_mapping.dart:_chips`, `_directRow`, `_share`).
   The trend tray always presents the effective selected period's signed amount and entries on initial
   load and after mode changes. Its entries use a flat lazy list, newest first, with short
   date/category/account captions and no day headers. Tapping an entry opens Edit entry through `EntryRow`. An empty selected period displays
@@ -370,7 +374,7 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   entries follow the effective selected period on initial load, mode changes, paging and slot selection. Selecting any valid slot
   opens its signed total and entries, including a zero-total slot; the incoming page period remains
   fixed (`category_detail_intent.dart:CategoryDetailIntent`,
-  `category_detail_projection.dart:_trendBody`,
+  `category_detail_trend_mapping.dart:mapCategoryDetailTrend`,
   `category_detail_trend.dart:CategoryDetailTrend`).
 
 ## Gotchas and invariants
@@ -396,9 +400,9 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 
 ## Requirements
 
-- Category Detail reads only through the shared `AnalysisQueries`; both mixed results must match the
+- Category Detail reads only through the shared `AnalysisQueries`; its one composite result must match the
   current Ledger revision, and the spread evaluation day must match `todayProvider` before financial
-  content appears (`CategoryDetailNotifier.build`, `projectCategoryDetailWithTrend`).
+  content appears (`CategoryDetailNotifier.build`, `projectCategoryDetailPage`).
 - Slices roll categories up to main buckets, preserve synthetic transfer buckets, and sort by
   amount descending (`rollUp`, `app/lib/ui/stats/helpers/slices.dart:slices`).
 - The Trends tiles are covered by logic tests of the mappers and the projection:

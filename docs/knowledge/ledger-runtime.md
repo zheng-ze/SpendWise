@@ -338,18 +338,17 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   breakdown level. Month mode accepts past, current, and future endpoints and combines a rolling
   12-slot month spread ending at that endpoint with a category breakdown over its whole 12-month
   window. A December endpoint yields January through December; totals include committed future
-  entries within the window. Year mode rejects future years and combines the
+  entries within the window. Year mode never places an end after the current year (the trend grid bounds it) and combines the
   three-calendar-year spread with a category breakdown over its whole three-year window. `largestRow`
   is the first ranked row or null; `highestMonth` or `highestYear` is the highest-total complete
   period with a positive total, or null. `CategoryPeriodAverages.completePeriodCount` counts complete
   month windows in month mode and D8-complete calendar years in year mode; a year beginning before
   `firstRecordMonth` is excluded in full. Each average row has a null mean when no periods are
-  complete. The query is an `ItemsQuery`, so it gets revision gating and retry
-  (`packages/analysis/lib/queries/trends_period_query.dart:TrendsPeriodQuery`,
-  `packages/analysis/lib/queries/trends_period_query.dart:TrendsPeriodQuery`,
+  complete. The Trends page reads it through `TrendsPageQuery`, an `ItemsQuery`, so it gets revision gating and retry
+  (`packages/analysis/lib/queries/trends_page_query.dart:TrendsPageQuery`,
   `packages/analysis/lib/summaries/trends_period.dart:trendsPeriod`, `yearTrendsPeriod`;
-  `app/test/ledger/analysis_trends_period_test.dart`: `December Trends aggregate includes committed
-  future entries`, `future Trends month identities normalize and stay revision-gated`).
+  `packages/analysis/test/trends_period_test.dart`: `a December aggregate includes committed future
+  entries`).
 - `readCategoryBreakdown(period:, mode:, kind:, level:)` is a mixed read returning
   `AnalysisQueryResult<PeriodBreakdown>` as an `ItemsQuery`, using the pure `categoryBreakdown`
   helper to group `AnalysisItem`s of one kind within one window into ranked `BreakdownRow`s.
