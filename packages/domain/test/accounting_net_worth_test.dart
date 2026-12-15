@@ -262,10 +262,12 @@ void main() {
     });
   });
 
-  test('NetWorth describes its asset and liability', () {
-    expect(
-      NetWorth(money(10), money(3)).toString(),
-      'NetWorth(asset: 10, liability: 3)',
-    );
+  group('NetWorth description', () {
+    test('describes its asset and liability', () {
+      expect(
+        NetWorth(money(10), money(3)).toString(),
+        'NetWorth(asset: 10, liability: 3)',
+      );
+    });
   });
 }

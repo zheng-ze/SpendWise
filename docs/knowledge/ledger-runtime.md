@@ -14,7 +14,7 @@ The queries, summaries and result types the engine evaluates live in `packages/a
 package that depends on `domain` and `meta` and never on Flutter, so they run unchanged in the
 `AnalysisCache` isolate and cannot import `ui/`. The package has its own tests and a 100 percent
 line coverage gate; engine behavior (states, memoization, retention, cache generations) stays tested
-in the app. `analysis_compute.dart` stays in the app: it only wraps `Accounting.analysisItems` in
+in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisItems` in
 `Isolate.run`.
 
 ## Key files
@@ -34,7 +34,7 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `Accounting.
   `updatePlanAndResolve` save a plan and resolve it in one commit inside `LedgerState.transaction`, which restores the earlier contents if resolution throws. `LedgerView.snapshot()` is the one copy of the six tables (analysis refresh and the Money Manager import rollback use it).
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
   `publish(List<LedgerChange>)` and `subscribe()` returning `Stream<List<LedgerChange>>`.
-- `app/lib/ledger/analysis_cache.dart` - cache of `Accounting.analysisItems`, refreshed by
+- `app/lib/ledger/analysis_cache.dart` - cache of `analysisItems`, refreshed by
   `AnalysisQueries` with the ledger revision as its source revision (`refresh(state, sourceRevision:)`).
   It does not listen to the bus and keeps no revision of its own. It exposes a publication counter, the
   accepted source revision, `isRefreshing(sourceRevision)` and the last failure, and notifies on each
@@ -67,7 +67,7 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `Accounting.
   period completeness, month and year spreads, category breakdowns, scoped trends,
   monthly and yearly Trends periods, and compared with usual. `summaries/trends_period.dart` owns
   the sealed `TrendsPeriod` variants and their category-average result types.
-  The pure-domain card query lives in `packages/domain/lib/src/analysis/card_statement.dart`.
+  The pure card query lives in `packages/analysis/lib/read_models/card_statement.dart`.
 - `packages/analysis/lib/summaries/payable_cards.dart` - `PayableCard` and `payableCards`, the pure
   helper behind `readPayableCards`: the active card accounts with a statement day and a Payable above
   zero, each paired with its domain `CardStatement` and days to the cut, ordered by next cut, then
@@ -149,7 +149,7 @@ compute from `LedgerState` alone (Accounts, Category list, Plan list, Recycle bi
 
 `refresh(state, sourceRevision: ...)` takes the source revision from its caller; the cache keeps no
 revision counter of its own and does not listen to the bus. It captures all six LedgerState tables,
-including `binnedEntries`, with `LedgerView.snapshot()` before running `Accounting.analysisItems` through `isolateComputeRunner`; `syncComputeRunner` is an injectable
+including `binnedEntries`, with `LedgerView.snapshot()` before running `analysisItems` through `isolateComputeRunner`; `syncComputeRunner` is an injectable
 test seam (`app/lib/ledger/analysis_cache.dart:refresh`, `isolateComputeRunner`,
 `syncComputeRunner`). Requests for the same pending source revision share one Future, and a request
 for the accepted source revision does no work. A completion replaces `items` only when its source
@@ -174,7 +174,7 @@ a failure at or below its revision (`analysis_cache.dart:_run`;
 `AnalysisQueries` is the single shared read service, exposed by
 `analysisQueriesProvider` and bound to one Ledger and its cache. Its pure helpers and result types
 live under `packages/analysis/lib/`; `CardStatement` and `cardStatement` are domain-owned
-(`packages/domain/lib/src/analysis/card_statement.dart`). It requests refresh on
+(`packages/analysis/lib/read_models/card_statement.dart`). It requests refresh on
 construction and every Ledger notification, independently of ViewModels. Failed evaluations are a
 set of memo keys that each embed the query and the Ledger revision they failed at; every Ledger notification
 clears the set (`_onLedgerChanged`), so it only ever holds keys of the current revision. `retry()` clears the failed
@@ -303,7 +303,7 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   scope uses the same cache-revision gate (`packages/analysis/lib/summaries/weeks.dart`, `packages/analysis/lib/queries/weeks_query.dart:WeeksQuery`;
   `packages/analysis/test/ledger_view_queries_test.dart`: `weeksTotalAcrossMonthBoundaryWithCounts`).
 - `readFirstRecordMonth()` returns the domain `firstRecordMonth`
-  (`packages/domain/lib/src/analysis/first_record_month.dart`; defined in
+  (`packages/analysis/lib/read_models/first_record_month.dart`; defined in
   `recurring-plans-and-accounting.md`). `readMonthCompleteness(month:)` and `readWeekCompleteness(containingDay:)`
   normalize to the month or Monday-start week and classify it with `classifyPeriod`: preRecord
   before firstRecordMonth (always on an empty ledger), complete once the window ends on or before
@@ -366,7 +366,7 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   `yearBreakdownCoversCalendarYearAndCountsFutureDecember`, `periodInputsNormaliseToUtcMidnight`,
   `memoIdentitySeparatesByKindLevelModeAndPeriod`, `breakdownFollowsMixedMemoAndRevisionGate`,
   `failedRefreshRetainsBreakdownAndRetryRecovers`, `futurePeriodsAreReadyAndEmptyUnlessBooked`).
-  `BreakdownLevel.categories` uses `Accounting.rollUp`; `subcategories` keeps leaf rows and marks
+  `BreakdownLevel.categories` uses `rollUp`; `subcategories` keeps leaf rows and marks
   a main's directly booked items as an `isDirect` 'Direct to <Main>' row when any child exists in
   `state.categories`, regardless of that child's lifecycle or `includeInAnalysis` flag. A childless
   main remains an ordinary row, as do synthetic transfer, uncategorized and unresolved buckets.
@@ -392,7 +392,7 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   `memoIdentitySharesEquivalentInputs`, `memoIdentitySeparatesByKindModePeriodMainAndScope`,
   `trendFollowsMixedMemoAndRevisionGate`, `failedRefreshRetainsTrendAndRetryRecovers`,
   `invalidTrendFailsOnlyItsIdentity`). The helper filters items for a nullable,
-  normalized main bucket using `AnalysisCategoryScope`: `all` matches `Accounting.mainBucketID`,
+  normalized main bucket using `AnalysisCategoryScope`: `all` matches `mainBucketID`,
   `direct` matches the raw normalized bucket, and `subcategory` matches its raw normalized bucket
   after checking that it names a real child of the supplied main; invalid child/main pairs throw
   `ArgumentError`. Unknown, synthetic and null mains yield zero when unmatched. It computes no first record month

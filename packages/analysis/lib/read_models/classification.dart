@@ -23,53 +23,62 @@ List<AnalysisItem> classify(
 
   switch (entry.kind) {
     case EntryKind.transfer:
-      final destination = entry.destinationID;
-      if (destination == null) return const [];
-
-      final sources = ledger.moneySources;
-      return [
-        if (sources[destination]?.incomingTransfersAsExpenses == true)
-          AnalysisItem(
-            bucketID: syntheticTransferExpenseBucketID(
-              _destinationAccountType(sources[destination]!, ledger),
-            ),
-            amount: entry.amount,
-            date: entry.date,
-            kind: CategoryKind.expense,
-          ),
-        if (sources[entry.sourceID]?.incomingTransfersAsExpenses == true)
-          AnalysisItem(
-            bucketID: null,
-            amount: entry.amount,
-            date: entry.date,
-            kind: CategoryKind.income,
-          ),
-      ];
-
+      return _transferItems(entry, ledger);
     case EntryKind.income:
     case EntryKind.expense:
-      final String? bucketID;
-      switch (Accounting.resolveCategory(entry, ledger)) {
-        case Excluded():
-          return const [];
-        case Uncategorized():
-          bucketID = null;
-        case InCategory(:final id):
-          bucketID = id;
-      }
-
-      final kind = entry.expectedCategoryKind;
-      if (kind == null) return const [];
-
-      return [
-        AnalysisItem(
-          bucketID: bucketID,
-          amount: entry.amount.abs(),
-          date: entry.date,
-          kind: kind,
-        ),
-      ];
+      return _categorizedItems(entry, ledger);
   }
+}
+
+List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
+  final destination = entry.destinationID;
+  if (destination == null) return const [];
+
+  final sources = ledger.moneySources;
+  final destinationFlagged = sources[destination]?.incomingTransfersAsExpenses;
+  final sourceFlagged = sources[entry.sourceID]?.incomingTransfersAsExpenses;
+  return [
+    if (destinationFlagged == true)
+      AnalysisItem(
+        bucketID: syntheticTransferExpenseBucketID(
+          _destinationAccountType(sources[destination]!, ledger),
+        ),
+        amount: entry.amount,
+        date: entry.date,
+        kind: CategoryKind.expense,
+      ),
+    if (sourceFlagged == true)
+      AnalysisItem(
+        bucketID: null,
+        amount: entry.amount,
+        date: entry.date,
+        kind: CategoryKind.income,
+      ),
+  ];
+}
+
+List<AnalysisItem> _categorizedItems(Entry entry, LedgerView ledger) {
+  final String? bucketID;
+  switch (Accounting.resolveCategory(entry, ledger)) {
+    case Excluded():
+      return const [];
+    case Uncategorized():
+      bucketID = null;
+    case InCategory(:final id):
+      bucketID = id;
+  }
+
+  final kind = entry.expectedCategoryKind;
+  if (kind == null) return const [];
+
+  return [
+    AnalysisItem(
+      bucketID: bucketID,
+      amount: entry.amount.abs(),
+      date: entry.date,
+      kind: kind,
+    ),
+  ];
 }
 
 AccountType _destinationAccountType(

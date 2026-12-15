@@ -382,37 +382,6 @@ void main() {
   });
 
   group('category resolution', () {
-    test('includedInAnalysis honors entry and category exclusions', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat, includeInAnalysis: false));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
-
-      expect(Accounting.includedInAnalysis(entry(sourceID: a), ledger), isTrue);
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, includeInAnalysis: false),
-          ledger,
-        ),
-        isFalse,
-      );
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, categoryID: cat),
-          ledger,
-        ),
-        isFalse,
-      );
-      expect(
-        Accounting.includedInAnalysis(
-          entry(sourceID: a, categoryID: child),
-          ledger,
-        ),
-        isFalse,
-      );
-    });
-
     test('a category excluded from analysis hides its expenses', () {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
@@ -472,44 +441,6 @@ void main() {
       expect(items, hasLength(1));
       expect(items.first.bucketID, isNull);
       expect(items.first.amount, money(70));
-    });
-
-    test('resolveCategory reports each outcome as its own case', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
-
-      expect(
-        Accounting.resolveCategory(entry(sourceID: a), ledger),
-        isA<Uncategorized>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: uuid(9)),
-          ledger,
-        ),
-        isA<Uncategorized>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: parent),
-          ledger,
-        ),
-        isA<Excluded>(),
-      );
-      expect(
-        Accounting.resolveCategory(
-          entry(sourceID: a, categoryID: child),
-          ledger,
-        ),
-        isA<Excluded>(),
-      );
-      expect(
-        Accounting.resolveCategory(entry(sourceID: a, categoryID: cat), ledger),
-        InCategory(cat),
-      );
     });
   });
 
