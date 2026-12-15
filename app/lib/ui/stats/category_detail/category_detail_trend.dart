@@ -1,3 +1,4 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
@@ -5,7 +6,6 @@ import 'package:spendwise/ui/common/lists/flat_entry_sliver.dart';
 import 'package:spendwise/ui/common/sheets/sliver_tray.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_controls.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 
 const _monthlyTrendTitle = 'Monthly trend';
@@ -53,7 +53,7 @@ class CategoryDetailTrend extends StatelessWidget {
       SliverToBoxAdapter(child: chart),
       ...resultSlivers,
     ];
-    final title = trend.mode == TrendsMode.month
+    final title = trend.mode == AnalysisPeriodMode.month
         ? _monthlyTrendTitle
         : _yearlyTrendTitle;
     return SliverTray(title: title, slivers: slivers);

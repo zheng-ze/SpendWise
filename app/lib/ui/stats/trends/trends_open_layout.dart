@@ -1,3 +1,5 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
@@ -6,7 +8,6 @@ import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_category_averages.dart';
 import 'package:spendwise/ui/stats/trends/trends_controls.dart';
 import 'package:spendwise/ui/stats/trends/trends_insights_card.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_shared_breakdown_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_section.dart';
@@ -36,10 +37,10 @@ class TrendsOpenLayout extends StatelessWidget {
   });
 
   final TrendsReadyBody body;
-  final TrendsKind kind;
+  final CategoryKind kind;
   final TrendsBreakdownScope scope;
-  final ValueChanged<TrendsKind> onKindChanged;
-  final ValueChanged<TrendsMode> onModeChanged;
+  final ValueChanged<CategoryKind> onKindChanged;
+  final ValueChanged<AnalysisPeriodMode> onModeChanged;
   final ValueChanged<TrendsBreakdownScope> onScopeChanged;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -88,11 +89,11 @@ class _TrendsOpenContent extends StatelessWidget {
   });
 
   final TrendsReadyBody body;
-  final TrendsKind kind;
+  final CategoryKind kind;
   final TrendsBreakdownScope scope;
   final bool twoColumns;
-  final ValueChanged<TrendsKind> onKindChanged;
-  final ValueChanged<TrendsMode> onModeChanged;
+  final ValueChanged<CategoryKind> onKindChanged;
+  final ValueChanged<AnalysisPeriodMode> onModeChanged;
   final ValueChanged<TrendsBreakdownScope> onScopeChanged;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -140,10 +141,10 @@ class _TrendsOpenTopCard extends StatelessWidget {
   });
 
   final TrendsReadyBody body;
-  final TrendsKind kind;
+  final CategoryKind kind;
   final bool twoColumns;
-  final ValueChanged<TrendsKind> onKindChanged;
-  final ValueChanged<TrendsMode> onModeChanged;
+  final ValueChanged<CategoryKind> onKindChanged;
+  final ValueChanged<AnalysisPeriodMode> onModeChanged;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final ValueChanged<int> onSelectPeriod;

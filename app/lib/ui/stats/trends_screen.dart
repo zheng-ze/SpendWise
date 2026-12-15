@@ -1,3 +1,5 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -89,8 +91,8 @@ class _TrendsBodyView extends StatelessWidget {
   });
 
   final SectionState<TrendsBody> body;
-  final TrendsKind kind;
-  final TrendsMode mode;
+  final CategoryKind kind;
+  final AnalysisPeriodMode mode;
   final TrendsBreakdownScope scope;
   final bool useOpenComposition;
   final TrendsViewModel viewModel;
@@ -225,7 +227,7 @@ class _ReadyView extends StatelessWidget {
   });
 
   final TrendsReadyBody body;
-  final TrendsKind kind;
+  final CategoryKind kind;
   final Widget modeControl;
   final TrendsBreakdownScope scope;
   final bool useOpenComposition;

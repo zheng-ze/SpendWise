@@ -1,4 +1,6 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,7 +10,6 @@ import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
@@ -160,8 +161,8 @@ void main() {
 
     test('income and year mode map into the args', () async {
       final harness = await _seeded();
-      harness.viewModel.setKind(TrendsKind.income);
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setKind(CategoryKind.income);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       final steps = harness.recordSteps();
 
@@ -197,7 +198,7 @@ void main() {
     test('whole-period requests use the effective selected year', () async {
       final harness = TrendsHarness(ledger: _rankedLedger(), today: _today);
       await harness.settle();
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       final steps = harness.recordSteps();
 

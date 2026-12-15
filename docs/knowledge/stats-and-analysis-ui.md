@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-15
 
 ## Feature overview
 
@@ -16,8 +16,8 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
 - `app/lib/ui/stats/trends_flow.dart` and `trends_screen.dart` - the nested Flow and page; the Flow
   root resolves phone versus the shared open/desktop composition from `ShellPaneScope.mode` once.
   `TrendsScreen` owns the page scroller and a `PageHeader` titled "Trends" whose back control appears only when the Flow supplies `onBackPressed`.
-- `app/lib/ui/stats/trends/` - `trends_intent.dart` (route-owned intent, grid/page arithmetic, intent
-  notifier), `trends_projection.dart` (day-aligned, revision-coherent projection of the analysis reads),
+- `app/lib/ui/stats/trends/` - `trends_intent.dart` (the route-owned intent notifier; the intent value, grid and page
+  arithmetic live in `packages/analysis/lib/trends/trends_intent.dart` and `trends_calendar.dart`), `trends_projection.dart` (day-aligned, revision-coherent projection of the analysis reads),
   `trends_usual.dart` (Compared with usual copy), `trends_body.dart` (presentation variants),
   `trends_view_model.dart` (`TrendsViewModel` interface, `TrendsViewState`, `TrendsStep` and the
   `LedgerBackedNotifier`, typed scope action and named category source), `trends_breakdown_scope.dart`
@@ -113,7 +113,8 @@ Month to Year saves the month basis before applying year bounds. A mode-only rou
 that basis, including a month outside the year bounds. A successful explicit year-slot selection or
 year-page action consumes the saved basis; Year to Month then applies the remembered month to the
 effective selected year. Invalid slots and blocked paging preserve the saved basis
-(`app/lib/ui/stats/trends/trends_intent.dart:TrendsContext.grid`, `TrendsIntent`,
+(`packages/analysis/lib/trends/trends_calendar.dart:TrendsContext.grid`, `trends_intent.dart:TrendsIntent`,
+`packages/analysis/test/trends_intent_test.dart`, `trends_calendar_test.dart`,
 `app/test/ui/stats/trends_period_test.dart`). A projection first reads month completeness
 for the current month and requires its `today` to equal `todayProvider` (otherwise loading), then
 requires the first-record and category-breakdown reads plus the `readTrendsPeriod` aggregate in both

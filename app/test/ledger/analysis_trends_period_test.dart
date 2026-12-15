@@ -4,6 +4,8 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -11,7 +13,6 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 import 'analysis_test_support.dart';
@@ -304,8 +305,8 @@ void main() {
       final december = DateTime.utc(2026, 12);
       final october = DateTime.utc(2026, 10);
       final projectionIntent = TrendsIntent(
-        kind: TrendsKind.expense,
-        mode: TrendsMode.month,
+        kind: CategoryKind.expense,
+        mode: AnalysisPeriodMode.month,
         spreadEnd: monthSerial(december),
         selected: monthSerial(october),
         rememberedMonth: 10,

@@ -1,9 +1,9 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 const _monthlyAverageLabel = 'Monthly average';
 const _yearlyAverageLabel = 'Yearly average';
@@ -46,7 +46,7 @@ class TrendsAverageComparison {
 TrendsAverageComparison? projectTrendsAverageComparison({
   required TrendsBreakdown breakdown,
   required List<CategoryPeriodAverage> averages,
-  required TrendsMode mode,
+  required AnalysisPeriodMode mode,
   required CategoryKind kind,
 }) {
   final averageByIdentity = <TrendsBreakdownIdentity, CategoryPeriodAverage>{};
@@ -87,9 +87,9 @@ TrendsBreakdownIdentity _identity(
   bool isDirect,
 ) => (bucketID: bucketID, mainBucketID: mainBucketID, isDirect: isDirect);
 
-String _header(TrendsMode mode) => switch (mode) {
-  TrendsMode.month => _monthlyAverageLabel,
-  TrendsMode.year => _yearlyAverageLabel,
+String _header(AnalysisPeriodMode mode) => switch (mode) {
+  AnalysisPeriodMode.month => _monthlyAverageLabel,
+  AnalysisPeriodMode.year => _yearlyAverageLabel,
 };
 
 String _formatMean(Decimal? mean, CategoryKind kind) {

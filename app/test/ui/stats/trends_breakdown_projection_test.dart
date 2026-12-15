@@ -5,6 +5,8 @@ import 'package:analysis/queries/category_breakdown_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +21,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 import '../../ledger/analysis_test_support.dart';
@@ -121,7 +122,7 @@ void main() {
         ledger: seededTrendsLedger(_today),
         today: _today,
       );
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await harness.settle();
       final periodSummary = harness.ready.periodSummary;
       final row = harness.ready.breakdown.rows.single;
@@ -192,7 +193,7 @@ void main() {
         ledger: seededTrendsLedger(_today),
         today: _today,
       );
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await harness.settle();
       final whole = harness.ready.wholePeriod;
 
@@ -211,7 +212,7 @@ void main() {
         final ledger = emptyTrendsLedger();
         addTrendsEntry(ledger, '-10', DateTime.utc(2026, 10, 2));
         final harness = await readyHarness(ledger: ledger, today: _today);
-        harness.viewModel.setKind(TrendsKind.income);
+        harness.viewModel.setKind(CategoryKind.income);
         await harness.settle();
         final whole = harness.ready.wholePeriod;
 
@@ -257,7 +258,7 @@ void main() {
       addTrendsEntry(ledger, '-40', DateTime.utc(2025, 3, 2));
       addTrendsEntry(ledger, '-5', DateTime.utc(2026, 3, 2));
       final harness = await readyHarness(ledger: ledger, today: _today);
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       final observations = harness.ready.wholePeriod.insights.observations;
 
@@ -273,8 +274,8 @@ void main() {
         addTrendsEntry(ledger, '90', DateTime.utc(2025, 3, 2));
         addTrendsEntry(ledger, '5', DateTime.utc(2026, 3, 2));
         final harness = await readyHarness(ledger: ledger, today: _today);
-        harness.viewModel.setKind(TrendsKind.income);
-        harness.viewModel.setMode(TrendsMode.year);
+        harness.viewModel.setKind(CategoryKind.income);
+        harness.viewModel.setMode(AnalysisPeriodMode.year);
         await harness.settle();
         final observations = harness.ready.wholePeriod.insights.observations;
 
@@ -303,7 +304,7 @@ void main() {
       final ledger = emptyTrendsLedger();
       addTrendsEntry(ledger, '-10', DateTime.utc(2026, 10, 2));
       final harness = await readyHarness(ledger: ledger, today: _today);
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await harness.settle();
       final insights = harness.ready.wholePeriod.insights;
 
@@ -322,7 +323,7 @@ void main() {
       addTrendsEntry(ledger, '-900', DateTime.utc(2027));
       final harness = await readyHarness(ledger: ledger, today: _today);
       expect(harness.ready.breakdown.total, Decimal.fromInt(30));
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       final ready = harness.ready;
       final periodSummary = ready.periodSummary as YearTrendsPeriod;
@@ -568,7 +569,7 @@ void main() {
     final fixture = await _scripted();
     final context = TrendsContext(currentMonth: monthSerial(_today));
     final intent = TrendsIntent.initial(_today)
-        .withMode(TrendsMode.year, context);
+        .withMode(AnalysisPeriodMode.year, context);
     final real = fixture.queries
         .read(
           CategoryBreakdownQuery(
@@ -605,8 +606,8 @@ void main() {
       fixture.queries.setToday(tomorrow);
       final oldMonth = monthSerial(DateTime.utc(2020));
       final intent = TrendsIntent(
-        kind: TrendsKind.expense,
-        mode: TrendsMode.month,
+        kind: CategoryKind.expense,
+        mode: AnalysisPeriodMode.month,
         spreadEnd: oldMonth,
         selected: oldMonth,
         rememberedMonth: 1,
@@ -712,8 +713,8 @@ void main() {
         runner: runner.call,
       );
       await harness.settle();
-      harness.viewModel.setKind(TrendsKind.income);
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setKind(CategoryKind.income);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       harness.viewModel.selectSlot(1);
       final preferences = settings.DisplayPreferences(
         breakdownLevel: settings.BreakdownLevel.subcategories,
@@ -726,7 +727,7 @@ void main() {
       await settle(runner, ledger);
       final breakdown = harness.ready.breakdown;
       expect(breakdown.kind, CategoryKind.income);
-      expect(breakdown.mode, TrendsMode.year);
+      expect(breakdown.mode, AnalysisPeriodMode.year);
       expect(breakdown.level, settings.BreakdownLevel.subcategories);
       expect(breakdown.period, DateTime.utc(2025));
       expect(breakdown, isA<TrendsEmptyBreakdown>());

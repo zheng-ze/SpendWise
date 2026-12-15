@@ -1,8 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 import 'trends_test_support.dart';
 
@@ -64,56 +66,6 @@ List<String> _labels(TrendsReadyBody body) => [
 ];
 
 void main() {
-  test('month serials round trip across year zero', () {
-    for (final serial in [-13, -12, -1, 0, 11, 12]) {
-      final month = monthStartOf(serial);
-
-      expect(monthSerial(month), serial);
-      expect(yearOfMonth(serial), month.year);
-      expect(monthNumberOf(serial), month.month);
-    }
-  });
-
-  test('month grid stops only at complete runtime calendar years', () {
-    final grid = TrendsContext(currentMonth: monthSerial(_today))
-        .grid(TrendsMode.month);
-    final firstJanuary = monthSerial(DateTime.utc(-271820, 1));
-    final lastDecember = monthSerial(DateTime.utc(275759, 12));
-    final firstPage = grid.basis(firstJanuary, firstJanuary);
-    final lastPage = grid.basis(lastDecember, lastDecember);
-    final firstIntent = TrendsIntent(
-      kind: TrendsKind.expense,
-      mode: TrendsMode.month,
-      spreadEnd: firstPage.end,
-      selected: firstPage.selected,
-      rememberedMonth: 1,
-      followsCurrent: false,
-    );
-    final lastIntent = TrendsIntent(
-      kind: TrendsKind.expense,
-      mode: TrendsMode.month,
-      spreadEnd: lastPage.end,
-      selected: lastPage.selected,
-      rememberedMonth: 12,
-      followsCurrent: false,
-    );
-
-    expect(monthStartOf(firstPage.end), DateTime.utc(-271820, 12));
-    expect(monthStartOf(firstPage.selected), DateTime.utc(-271820, 1));
-    expect(grid.canPage(firstPage.end, -1), isFalse);
-    final context = TrendsContext(currentMonth: 0);
-    final previousIntent = firstIntent.pagedPrevious(context);
-    final nextIntent = lastIntent.pagedNext(context);
-    expect(identical(previousIntent, firstIntent), isTrue);
-    expect(monthStartOf(lastPage.end), DateTime.utc(275759, 12));
-    expect(grid.canPage(lastPage.end, 1), isFalse);
-    expect(identical(nextIntent, lastIntent), isTrue);
-    expect(
-      grid.basis(firstJanuary - 12, firstJanuary - 12).selected,
-      firstJanuary,
-    );
-  });
-
   group('opening', () {
     test(
       'starts on expense and selects the current month in its calendar year',
@@ -121,8 +73,8 @@ void main() {
         final harness = await _open();
 
         final intent = harness.intent;
-        expect(intent.kind, TrendsKind.expense);
-        expect(intent.mode, TrendsMode.month);
+        expect(intent.kind, CategoryKind.expense);
+        expect(intent.mode, AnalysisPeriodMode.month);
         expect(intent.followsCurrent, isTrue);
         expect(harness.ready.period.rangeLabel, 'Jan 2026 - Dec 2026');
         expect(harness.ready.bars, hasLength(12));
@@ -136,7 +88,7 @@ void main() {
     test('shows three calendar years in year mode', () async {
       final harness = await _open();
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
 
       expect(_labels(harness.ready), ['2024', '2025', '2026']);
@@ -158,7 +110,7 @@ void main() {
     test('year bars are plain calendar-year sums', () async {
       final harness = await _open();
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
 
       final values = [for (final bar in harness.ready.bars) bar.value];
@@ -222,10 +174,10 @@ void main() {
       final harness = await _open();
       await _select(harness, 'July 2026');
 
-      harness.viewModel.setKind(TrendsKind.income);
+      harness.viewModel.setKind(CategoryKind.income);
       await harness.settle();
 
-      expect(harness.intent.mode, TrendsMode.month);
+      expect(harness.intent.mode, AnalysisPeriodMode.month);
       expect(harness.ready.headline.title, 'July 2026');
       expect(harness.ready.headline.sublabel, 'Earned');
       expect(harness.ready.headline.emptyMessage, 'No income recorded');
@@ -235,13 +187,13 @@ void main() {
       final harness = await _open();
       await _select(harness, 'July 2026');
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       expect(harness.ready.headline.title, '2026');
       harness.viewModel.selectSlot(1);
       await harness.settle();
       expect(harness.ready.headline.title, '2025');
-      harness.viewModel.setMode(TrendsMode.month);
+      harness.viewModel.setMode(AnalysisPeriodMode.month);
       await harness.settle();
 
       expect(harness.ready.headline.title, 'July 2025');
@@ -256,11 +208,11 @@ void main() {
         await harness.settle();
         await _select(harness, 'December 2025');
 
-        harness.viewModel.setMode(TrendsMode.year);
+        harness.viewModel.setMode(AnalysisPeriodMode.year);
         await harness.settle();
         harness.viewModel.selectSlot(2);
         await harness.settle();
-        harness.viewModel.setMode(TrendsMode.month);
+        harness.viewModel.setMode(AnalysisPeriodMode.month);
         await harness.settle();
 
         expect(harness.ready.headline.title, 'December 2026');
@@ -275,9 +227,9 @@ void main() {
         await harness.settle();
         await _select(harness, 'December 2025');
 
-        harness.viewModel.setMode(TrendsMode.year);
+        harness.viewModel.setMode(AnalysisPeriodMode.year);
         await harness.settle();
-        harness.viewModel.setMode(TrendsMode.month);
+        harness.viewModel.setMode(AnalysisPeriodMode.month);
         await harness.settle();
 
         expect(harness.ready.headline.title, 'December 2025');
@@ -290,21 +242,24 @@ void main() {
         bounds: TrendsBounds.fromFirstRecord(_today, monthSerial(_today)),
       );
       final requested = TrendsIntent(
-        kind: TrendsKind.expense,
-        mode: TrendsMode.month,
+        kind: CategoryKind.expense,
+        mode: AnalysisPeriodMode.month,
         spreadEnd: monthSerial(DateTime.utc(2030, 3)),
         selected: monthSerial(DateTime.utc(2030, 3)),
         rememberedMonth: 3,
         followsCurrent: false,
       );
-      final year = requested.withMode(TrendsMode.year, bounded);
+      final year = requested.withMode(AnalysisPeriodMode.year, bounded);
       final invalid = year.withSlot(-1, bounded);
       final blocked = invalid.pagedPrevious(bounded);
 
       expect(identical(invalid, year), isTrue);
       expect(identical(blocked, year), isTrue);
       expect(
-        year.withMode(TrendsMode.month, bounded).effective(bounded).selected,
+        year
+            .withMode(AnalysisPeriodMode.month, bounded)
+            .effective(bounded)
+            .selected,
         monthSerial(DateTime.utc(2030, 3)),
       );
     });
@@ -314,11 +269,11 @@ void main() {
       await _page(harness, back: 3);
       await _select(harness, 'November 2023');
 
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
 
       expect(harness.ready.headline.title, '2024');
-      harness.viewModel.setMode(TrendsMode.month);
+      harness.viewModel.setMode(AnalysisPeriodMode.month);
       await harness.settle();
       expect(harness.ready.headline.title, 'November 2023');
     });
@@ -326,12 +281,12 @@ void main() {
     test('year to month clamps to the earliest monthly slot', () async {
       final late = _history(first: DateTime.utc(2024, 12, 5));
       final harness = await _open(history: late);
-      harness.viewModel.setMode(TrendsMode.year);
+      harness.viewModel.setMode(AnalysisPeriodMode.year);
       await harness.settle();
       harness.viewModel.selectSlot(0);
       await harness.settle();
 
-      harness.viewModel.setMode(TrendsMode.month);
+      harness.viewModel.setMode(AnalysisPeriodMode.month);
       await harness.settle();
 
       expect(harness.ready.headline.title, 'October 2024');

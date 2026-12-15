@@ -1,3 +1,4 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -6,7 +7,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -96,9 +96,9 @@ class _CategoryAveragesTable extends StatelessWidget {
   }
 }
 
-String _periodLabel(TrendsMode mode, DateTime period) => switch (mode) {
-  TrendsMode.month => formatMonthLabel(period),
-  TrendsMode.year => formatYearLabel(period),
+String _periodLabel(AnalysisPeriodMode mode, DateTime period) => switch (mode) {
+  AnalysisPeriodMode.month => formatMonthLabel(period),
+  AnalysisPeriodMode.year => formatYearLabel(period),
 };
 
 class _CategoryAveragesHeader extends StatelessWidget {

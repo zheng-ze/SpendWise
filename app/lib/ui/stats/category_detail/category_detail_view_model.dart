@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_detail_period_query.dart';
 import 'package:analysis/queries/category_detail_spread_query.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_projection.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 export 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 export 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
@@ -17,7 +17,7 @@ export 'package:spendwise/ui/stats/category_detail/category_detail_projection.da
 
 abstract class CategoryDetailViewModel {
   void setScope(CategoryScope scope);
-  void setTrendMode(TrendsMode mode);
+  void setTrendMode(AnalysisPeriodMode mode);
   void previousTrendPage();
   void nextTrendPage();
   void selectTrendSlot(int index);
@@ -34,7 +34,7 @@ class CategoryDetailIntentNotifier extends Notifier<CategoryDetailIntent> {
 
   void setScope(CategoryScope scope) => _replace(state.withScope(scope));
 
-  void setTrendMode(TrendsMode mode, TrendsContext context) =>
+  void setTrendMode(AnalysisPeriodMode mode, TrendsContext context) =>
       _replace(state.withMode(mode, context));
 
   void previousTrendPage(TrendsContext context) =>
@@ -125,7 +125,7 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
   }
 
   @override
-  void setTrendMode(TrendsMode mode) {
+  void setTrendMode(AnalysisPeriodMode mode) {
     if (!ref.mounted) return;
     ref
         .read(categoryDetailIntentProvider(_args).notifier)
@@ -169,14 +169,14 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
   }
 }
 
-DateTime _periodFor(int period, TrendsMode mode) => switch (mode) {
-  TrendsMode.month => monthStartOf(period),
-  TrendsMode.year => DateTime.utc(period),
+DateTime _periodFor(int period, AnalysisPeriodMode mode) => switch (mode) {
+  AnalysisPeriodMode.month => monthStartOf(period),
+  AnalysisPeriodMode.year => DateTime.utc(period),
 };
 
-AnalysisPeriodMode _analysisMode(TrendsMode mode) => switch (mode) {
-  TrendsMode.month => AnalysisPeriodMode.month,
-  TrendsMode.year => AnalysisPeriodMode.year,
+AnalysisPeriodMode _analysisMode(AnalysisPeriodMode mode) => switch (mode) {
+  AnalysisPeriodMode.month => AnalysisPeriodMode.month,
+  AnalysisPeriodMode.year => AnalysisPeriodMode.year,
 };
 
 final categoryDetailViewModelProvider = AsyncNotifierProvider.autoDispose

@@ -1,9 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
-
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 @immutable
 class CategoryDetailIntent {
@@ -13,14 +14,16 @@ class CategoryDetailIntent {
     final period = args.isYearRange
         ? DateTime.utc(args.initialDate.year)
         : startOfMonthUtc(args.initialDate);
-    final mode = args.isYearRange ? TrendsMode.year : TrendsMode.month;
+    final mode = args.isYearRange
+        ? AnalysisPeriodMode.year
+        : AnalysisPeriodMode.month;
     final selected = args.isYearRange ? period.year : monthSerial(period);
     return CategoryDetailIntent(
       scope: const AllScope(),
       trend: TrendsIntent(
         kind: args.kind == CategoryKind.income
-            ? TrendsKind.income
-            : TrendsKind.expense,
+            ? CategoryKind.income
+            : CategoryKind.expense,
         mode: mode,
         spreadEnd: selected,
         selected: selected,
@@ -38,7 +41,10 @@ class CategoryDetailIntent {
     return CategoryDetailIntent(scope: next, trend: trend);
   }
 
-  CategoryDetailIntent withMode(TrendsMode mode, TrendsContext context) {
+  CategoryDetailIntent withMode(
+    AnalysisPeriodMode mode,
+    TrendsContext context,
+  ) {
     final next = trend.withMode(mode, context);
     if (identical(next, trend)) return this;
     return CategoryDetailIntent(scope: scope, trend: next);

@@ -1,10 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 const _notEnoughData = 'Not enough data';
 const _observationSeparator = ' - ';
@@ -59,7 +59,7 @@ TrendsWholePeriod projectWholePeriod(
   required Map<String, TrendsCategory> categories,
   required TrendsBreakdownPreferences preferences,
   required DateTime period,
-  required TrendsMode mode,
+  required AnalysisPeriodMode mode,
   required CategoryKind kind,
   required int revision,
   required String rangeLabel,

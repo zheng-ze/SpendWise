@@ -1,10 +1,10 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
-import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 
 final _currentMonth = monthSerial(DateTime.utc(2026, 10, 23));
 
@@ -15,15 +15,21 @@ void main() {
     final yearArgs = _args(DateTime.utc(2025, 3, 15), year: true);
     final yearIntent = CategoryDetailIntent.initial(yearArgs);
 
-    expect(monthIntent.trend.mode, TrendsMode.month);
+    expect(monthIntent.trend.mode, AnalysisPeriodMode.month);
     expect(monthIntent.trend.spreadEnd, monthSerial(DateTime.utc(2025, 3)));
     expect(monthIntent.trend.selected, monthSerial(DateTime.utc(2025, 3)));
     expect(monthIntent.trend.followsCurrent, isFalse);
-    expect(_context(DateTime.utc(2010, 1)).grid(TrendsMode.month).span, 12);
-    expect(yearIntent.trend.mode, TrendsMode.year);
+    expect(
+      _context(DateTime.utc(2010, 1)).grid(AnalysisPeriodMode.month).span,
+      12,
+    );
+    expect(yearIntent.trend.mode, AnalysisPeriodMode.year);
     expect(yearIntent.trend.spreadEnd, 2025);
     expect(yearIntent.trend.selected, 2025);
-    expect(_context(DateTime.utc(2010, 1)).grid(TrendsMode.year).span, 3);
+    expect(
+      _context(DateTime.utc(2010, 1)).grid(AnalysisPeriodMode.year).span,
+      3,
+    );
     expect(monthArgs.initialDate, DateTime.utc(2025, 3, 15));
   });
 
@@ -63,14 +69,17 @@ void main() {
       final bounded = _context(DateTime.utc(2010, 1));
       final selected = CategoryDetailIntent.initial(args)
           .selectSlot(4, bounded);
-      final year = selected.withMode(TrendsMode.year, bounded);
+      final year = selected.withMode(AnalysisPeriodMode.year, bounded);
 
-      expect(year.trend.mode, TrendsMode.year);
+      expect(year.trend.mode, AnalysisPeriodMode.year);
       expect(year.trend.rememberedMonth, 5);
       expect(year.trend.effective(bounded).selected, 2026);
 
       final selectedAgain = year.selectSlot(2, bounded);
-      final unchangedMode = selectedAgain.withMode(TrendsMode.year, bounded);
+      final unchangedMode = selectedAgain.withMode(
+        AnalysisPeriodMode.year,
+        bounded,
+      );
       expect(identical(unchangedMode, selectedAgain), isTrue);
       expect(
         identical(selectedAgain.selectSlot(-1, bounded), selectedAgain),

@@ -1,3 +1,6 @@
+import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/trends/trends_calendar.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
@@ -35,8 +38,8 @@ class TrendsViewState {
 
 // MARK: - ViewModel
 abstract class TrendsViewModel {
-  void setKind(TrendsKind kind);
-  void setMode(TrendsMode mode);
+  void setKind(CategoryKind kind);
+  void setMode(AnalysisPeriodMode mode);
   void selectSlot(int index);
   void previousPage();
   void nextPage();
@@ -90,10 +93,10 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
   }
 
   @override
-  void setKind(TrendsKind kind) => _intent.setKind(kind, _context());
+  void setKind(CategoryKind kind) => _intent.setKind(kind, _context());
 
   @override
-  void setMode(TrendsMode mode) => _intent.setMode(mode, _context());
+  void setMode(AnalysisPeriodMode mode) => _intent.setMode(mode, _context());
 
   @override
   void selectSlot(int index) => _intent.selectSlot(index, _context());
