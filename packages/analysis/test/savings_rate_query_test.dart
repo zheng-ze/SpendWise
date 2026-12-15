@@ -1,5 +1,7 @@
 import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/savings_rate_query.dart';
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:analysis/summaries/savings_rate.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -43,7 +45,7 @@ LedgerState _populated() {
 
 SavingsRate _expected(LedgerState state, DateTime endMonth) {
   return savingsRate(
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     endMonth: endMonth,
     firstRecordMonth: firstRecordMonth(state),
     today: _today,

@@ -1,5 +1,6 @@
 import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/insights/matched_day_insights.dart';
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:analysis/summaries/week_so_far.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
@@ -8,7 +9,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
-// MARK: - Constants
 const _higherTail = ' higher than your usual start.';
 const _lowerTail = ' lower than your usual start.';
 const _moreThanUsual = ' more than usual';

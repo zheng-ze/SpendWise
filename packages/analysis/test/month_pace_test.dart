@@ -1,7 +1,10 @@
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/summaries/month_pace.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
+
+import 'support/pace_items.dart';
 
 AnalysisItem _expense(String amount, DateTime date) {
   return AnalysisItem(

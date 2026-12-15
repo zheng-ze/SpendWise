@@ -1,9 +1,9 @@
 import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Changes
 
 class CategoryChange extends Equatable {
   CategoryChange({
@@ -167,11 +167,11 @@ MatchedDayInsights categoryMovers({
         .toList();
     final counts = <String?, int>{};
     for (final item in inWindow) {
-      final bucketID = Accounting.mainBucketID(item.bucketID, state);
+      final bucketID = mainBucketID(item.bucketID, state);
       counts[bucketID] = (counts[bucketID] ?? 0) + 1;
     }
     return {
-      for (final entry in Accounting.rollUp(inWindow, state).entries)
+      for (final entry in rollUp(inWindow, state).entries)
         entry.key: (total: entry.value, count: counts[entry.key] ?? 0),
     };
   }

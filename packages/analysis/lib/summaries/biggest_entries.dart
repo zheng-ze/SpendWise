@@ -1,9 +1,8 @@
 import 'package:analysis/entry_record.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Constants
 
 const int _biggestEntryCount = 3;
 
@@ -57,7 +56,7 @@ class _Candidate {
 
 Decimal _expenseAmount(Entry entry, Set<String> sourceIDs, LedgerView ledger) {
   var total = Decimal.zero;
-  for (final item in Accounting.classify(entry, sourceIDs, ledger)) {
+  for (final item in classify(entry, sourceIDs, ledger)) {
     if (item.kind == CategoryKind.expense) total += item.amount;
   }
   return total;

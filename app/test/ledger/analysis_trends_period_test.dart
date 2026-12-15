@@ -2,6 +2,7 @@ import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -246,9 +247,7 @@ void main() {
     expect(failed.value, accepted);
 
     final retry = fixture.queries.retry();
-    fixture.runner.pending.last.complete(
-      Accounting.analysisItems(fixture.ledger.state),
-    );
+    fixture.runner.pending.last.complete(analysisItems(fixture.ledger.state));
     await retry;
     expect(_read(fixture.queries).value!.breakdown.total, Decimal.fromInt(15));
   });

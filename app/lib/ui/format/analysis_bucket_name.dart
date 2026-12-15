@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 
 const uncategorizedName = 'Uncategorized';

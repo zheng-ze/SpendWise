@@ -4,6 +4,7 @@ import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/biggest_entries_query.dart';
 import 'package:analysis/queries/by_account_query.dart';
 import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/summaries/biggest_entries.dart';
 import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';

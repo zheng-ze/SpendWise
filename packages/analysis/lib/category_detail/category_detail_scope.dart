@@ -1,5 +1,7 @@
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart' show immutable;
 
@@ -76,11 +78,7 @@ class CategoryDetailScope {
       if (entry.kind == EntryKind.transfer || !window.contains(entry.date)) {
         return false;
       }
-      return Accounting.classify(
-        entry,
-        sources,
-        state,
-      ).any((item) => matches(item, kind));
+      return classify(entry, sources, state).any((item) => matches(item, kind));
     }).toList();
     final indexed = eligible.indexed.toList();
     indexed.sort((a, b) {

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +49,7 @@ Future<AnalysisQueries> setupSeededAnalysis({required DateTime today}) async {
   final state = LedgerState();
   buildSeed(state, today: today);
   final ledger = Ledger(state: state);
-  final cache = AnalysisCache(runner: (s) async => Accounting.analysisItems(s));
+  final cache = AnalysisCache(runner: (s) async => analysisItems(s));
   final queries = AnalysisQueries(ledger: ledger, cache: cache, today: today);
   addTearDown(() async {
     queries.dispose();
@@ -62,7 +64,7 @@ Future<void> settle(
   Ledger ledger, {
   List<AnalysisItem>? items,
 }) async {
-  runner.pending.last.complete(items ?? Accounting.analysisItems(ledger.state));
+  runner.pending.last.complete(items ?? analysisItems(ledger.state));
   await pumpEventQueue();
 }
 

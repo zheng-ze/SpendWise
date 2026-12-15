@@ -1,12 +1,5 @@
-import 'package:decimal/decimal.dart';
-import 'package:domain/src/accounting.dart';
-import 'package:domain/src/accounts/account_type.dart';
-import 'package:domain/src/analysis/card_statement.dart';
-import 'package:domain/src/ids.dart';
-import 'package:domain/src/ledger_state/ledger_state.dart';
-import 'package:domain/src/time/calendar_day.dart';
-import 'package:domain/src/time/calendar_month.dart';
-import 'package:domain/src/time/date_range.dart';
+import 'package:analysis/read_models/card_statement.dart';
+import 'package:domain/domain.dart';
 
 // MARK: - Computation
 

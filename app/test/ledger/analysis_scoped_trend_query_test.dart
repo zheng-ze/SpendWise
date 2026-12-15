@@ -4,6 +4,7 @@ import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_breakdown_query.dart';
 import 'package:analysis/queries/scoped_trend_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -222,7 +223,7 @@ Future<int> _editTwiceAndAcceptFirst(
       date: DateTime.utc(2027, 5, 20),
     ),
   );
-  final itemsAfterFirst = Accounting.analysisItems(ledger.state);
+  final itemsAfterFirst = analysisItems(ledger.state);
   ledger.commands.addEntry(
     Entry(
       id: _secondEditID,
@@ -361,7 +362,7 @@ void main() {
         date: DateTime.utc(2027, 5, 12),
       ),
     );
-    final itemsAfterFirst = Accounting.analysisItems(ledger.state);
+    final itemsAfterFirst = analysisItems(ledger.state);
     ledger.commands.addEntry(
       Entry(
         id: 'b0000000-0000-0000-0000-000000000002',
@@ -372,7 +373,7 @@ void main() {
         date: DateTime.utc(2027, 5, 13),
       ),
     );
-    final itemsAfterBoth = Accounting.analysisItems(ledger.state);
+    final itemsAfterBoth = analysisItems(ledger.state);
 
     runner.pending[base + 1].complete(itemsAfterBoth);
     await pumpEventQueue();
@@ -448,7 +449,7 @@ void main() {
     expect(intermediate.sourceRevision, settled.sourceRevision);
     expect(_slot(intermediate.value!, _may).total, Decimal.parse(_mayAllTotal));
 
-    runner.pending[base + 1].complete(Accounting.analysisItems(ledger.state));
+    runner.pending[base + 1].complete(analysisItems(ledger.state));
     await pumpEventQueue();
     final updated = read();
     expect(updated.state, AnalysisQueryState.ready);
@@ -492,7 +493,7 @@ void main() {
       expect(intermediate.value, isNull);
       expect(intermediate.sourceRevision, isNull);
 
-      runner.pending[base + 1].complete(Accounting.analysisItems(ledger.state));
+      runner.pending[base + 1].complete(analysisItems(ledger.state));
       await pumpEventQueue();
       final updated = read();
       expect(updated.state, AnalysisQueryState.ready);
@@ -564,7 +565,7 @@ void main() {
     expect(fresh.sourceRevision, isNull);
 
     final retrying = queries.retry();
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await retrying;
     await pumpEventQueue();
 

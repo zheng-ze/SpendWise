@@ -1,5 +1,6 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,7 +75,7 @@ void _addMonthlyPlan(Ledger ledger) {
 
 FixedVsFlexible _expected(Ledger ledger, DateTime endMonth, DateTime today) {
   return fixedVsFlexible(
-    items: Accounting.analysisItems(ledger.state),
+    items: analysisItems(ledger.state),
     state: ledger.state,
     endMonth: endMonth,
     today: today,

@@ -1,22 +1,8 @@
-import 'package:decimal/decimal.dart';
-import 'package:domain/src/accounting.dart';
-import 'package:domain/src/entries/entry.dart';
-import 'package:domain/src/ledger_state/ledger_state.dart';
-import 'package:domain/src/plans/occurrence_id.dart';
-import 'package:domain/src/plans/recurring_plan.dart';
+import 'package:domain/domain.dart';
 
 typedef ProjectedOccurrence = ({String planID, DateTime date, Entry entry});
 
 const Duration _oneDay = Duration(days: 1);
-
-Set<String> spendableAccountIDs(LedgerView ledger) {
-  return {
-    for (final source in ledger.moneySources.values)
-      if (source.asAccount case final account?)
-        if (account.lifecycle.isActive && account.type.countsAsSpendable)
-          account.id,
-  };
-}
 
 Decimal bookedSpendableBalance(
   LedgerView ledger,

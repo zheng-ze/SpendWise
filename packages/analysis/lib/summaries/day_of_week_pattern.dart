@@ -1,9 +1,8 @@
 import 'package:analysis/insights/usual_baseline.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Constants
 
 const int _daysInWeek = 7;
 const Duration _oneDay = Duration(days: 1);

@@ -1,10 +1,9 @@
 import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Constants
 
 const int _percentScale = 12;
 

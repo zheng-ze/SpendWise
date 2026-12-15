@@ -7,6 +7,8 @@ import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/week_completeness_query.dart';
 import 'package:analysis/queries/weeks_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -204,7 +206,7 @@ void main() {
       '-13.50',
       date: DateTime.utc(2027, 1, 4),
     );
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
     _addExpense(
       ledger,
@@ -212,7 +214,7 @@ void main() {
       '-7.00',
       date: DateTime.utc(2027, 4, 1),
     );
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     final january = DateRange(
@@ -269,7 +271,7 @@ void main() {
     expect(retainedWeeks.state, AnalysisQueryState.loading);
     expect(retainedWeeks.sourceRevision, revision);
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     final acceptedPeriod = queries.read(PeriodQuery(window: january));

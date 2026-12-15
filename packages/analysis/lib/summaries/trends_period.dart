@@ -1,5 +1,7 @@
 import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/year_spread.dart';
 import 'package:decimal/decimal.dart';

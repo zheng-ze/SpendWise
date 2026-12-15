@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -128,7 +129,7 @@ class GatedComputeRunner {
 
   Future<List<AnalysisItem>> call(LedgerView state) async {
     await _gate?.future;
-    return Accounting.analysisItems(state);
+    return analysisItems(state);
   }
 
   void hold() => _gate = Completer<void>();

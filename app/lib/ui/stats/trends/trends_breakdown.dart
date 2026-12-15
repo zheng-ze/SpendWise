@@ -1,4 +1,5 @@
 import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
+import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;

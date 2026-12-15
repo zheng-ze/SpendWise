@@ -47,8 +47,8 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   retained for the Transactions versus analysis accounting contract.
 - `app/lib/ui/format/analysis_bucket_name.dart` - `analysisBucketName` and `uncategorizedName`: the
   shared display name for a null (Uncategorized) or synthetic transfer bucket ID, used by slices.
-- `packages/domain/lib/src/accounting.dart` - `rollUp`, `fraction`, and filtering (see
-  `recurring-plans-and-accounting.md`).
+- `packages/analysis/lib/read_models/classification.dart` - `rollUp`, with the filtering helpers in
+  `analysis_item_list.dart` (see `recurring-plans-and-accounting.md`).
 - `app/lib/ledger/analysis_cache.dart` - source-revision-stamped cache; ownership and acceptance
   contracts are in [ledger-runtime.md](ledger-runtime.md).
 
@@ -82,11 +82,11 @@ ownership (`app/lib/ui/stats/category_detail/category_detail_view_model.dart`,
 `app/test/boot/category_detail_cache_retry_test.dart`).
 
 Slices filter cache items by kind and window, roll up to main-category buckets with
-`Accounting.rollUp`, and sort by amount descending. Slice color comes from the category's
+`rollUp`, and sort by amount descending. Slice color comes from the category's
 `colorHex`; Uncategorized and synthetic transfer buckets use the gray fallback, and take their names from
 `analysisBucketName`. Treat-as-expense
 transfers use synthetic buckets by destination account type (`app/lib/ui/stats/helpers/slices.dart`,
-`packages/domain/lib/src/accounting.dart:Accounting.classify`). Trends continues to own those slice
+`packages/domain/lib/src/accounting.dart:classify`). Trends continues to own those slice
 projections; Category Detail uses the pure evaluators behind `AnalysisQueries` instead of the former
 `AnalysisScan` path.
 
@@ -371,10 +371,10 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 
 - Analysis-driven totals can differ from Transactions for the same month because analysis also
   applies category inclusion gates. Both totals respect entry-level `includeInAnalysis` and count
-  treat-as-expense transfers (`Accounting.classify`, `Accounting.totals`,
+  treat-as-expense transfers (`classify`, `Accounting.totals`,
   `app/test/ui/transactions_stats_totals_parity_test.dart`).
 - The domain classifies treat-as-expense transfers into synthetic account-type buckets; retained
-  slice helpers label those buckets and keep them non-navigable (`Accounting.classify`,
+  slice helpers label those buckets and keep them non-navigable (`classify`,
   `app/lib/ui/stats/helpers/slices.dart:Slice.isNavigable`).
 - Slice fractions guard zero totals.
 - A trend period with zero total draws no bar, while its axis label remains selectable. An empty
@@ -394,7 +394,7 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   current Ledger revision, and the spread evaluation day must match `todayProvider` before financial
   content appears (`CategoryDetailNotifier.build`, `projectCategoryDetailWithTrend`).
 - Slices roll categories up to main buckets, preserve synthetic transfer buckets, and sort by
-  amount descending (`Accounting.rollUp`, `app/lib/ui/stats/helpers/slices.dart:slices`).
+  amount descending (`rollUp`, `app/lib/ui/stats/helpers/slices.dart:slices`).
 - The Trends tiles are covered by logic tests of the mappers and the projection:
   `app/test/ui/stats/trends_movers_mapping_test.dart`, `trends_fixed_mapping_test.dart`,
   `trends_savings_mapping_test.dart`, `trends_day_of_week_mapping_test.dart` and

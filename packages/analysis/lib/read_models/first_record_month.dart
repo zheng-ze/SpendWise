@@ -1,5 +1,4 @@
-import 'package:domain/src/ledger_state/ledger_state.dart';
-import 'package:domain/src/time/calendar_month.dart';
+import 'package:domain/domain.dart';
 
 DateTime? firstRecordMonth(LedgerView ledger) {
   DateTime? earliest;

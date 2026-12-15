@@ -98,20 +98,6 @@ List<PaceRow> paceRows() {
   ];
 }
 
-List<AnalysisItem> paceItems() {
-  return [
-    for (final row in paceRows())
-      AnalysisItem(
-        bucketID: paceCategoryIDs[row.categoryKey],
-        amount: Decimal.parse(row.amount),
-        date: row.date,
-        kind: row.categoryKey == paceSalary
-            ? CategoryKind.income
-            : CategoryKind.expense,
-      ),
-  ];
-}
-
 TransactionCategory _category(String key, CategoryKind kind) {
   return testCategory(id: paceCategoryIDs[key]!, name: key, kind: kind);
 }

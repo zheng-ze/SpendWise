@@ -3,6 +3,7 @@ import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/matched_day_insights_query.dart';
 import 'package:analysis/queries/week_so_far_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
@@ -89,9 +90,7 @@ void main() {
     final state = LedgerState();
     buildSeed(state, today: _seedToday);
     final ledger = Ledger(state: state);
-    final cache = AnalysisCache(
-      runner: (s) async => Accounting.analysisItems(s),
-    );
+    final cache = AnalysisCache(runner: (s) async => analysisItems(s));
     final queries = AnalysisQueries(
       ledger: ledger,
       cache: cache,

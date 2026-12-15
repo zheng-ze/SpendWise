@@ -1,4 +1,5 @@
 import 'package:analysis/queries/fixed_vs_flexible_query.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -65,7 +66,7 @@ FixedVsFlexible _expected(
   DateTime today,
 ) {
   return fixedVsFlexible(
-    items: Accounting.analysisItems(state),
+    items: analysisItems(state),
     state: state,
     endMonth: endMonth,
     today: today,

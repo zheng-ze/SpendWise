@@ -1,5 +1,6 @@
 import 'package:analysis/analysis_query.dart';
 import 'package:analysis/insights/insight_rules.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 
 final defaultToday = DateTime.utc(2027, 5, 15);
@@ -18,7 +19,7 @@ T evaluate<T>(
     ItemsQuery<T>() => query.evaluate(
       ItemsInput(
         ledger: state,
-        items: Accounting.analysisItems(state),
+        items: analysisItems(state),
         today: day,
         rules: rules ?? InsightRules.defaults,
       ),

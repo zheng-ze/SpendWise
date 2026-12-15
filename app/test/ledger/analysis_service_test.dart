@@ -8,6 +8,8 @@ import 'package:analysis/queries/register_days_query.dart';
 import 'package:analysis/queries/search_query.dart';
 import 'package:analysis/queries/upcoming_query.dart';
 import 'package:analysis/queries/weeks_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -261,7 +263,7 @@ void main() {
     expect(queries.read(RecentQuery()).state, AnalysisQueryState.ready);
     expect(queries.read(RecentQuery()).value, hasLength(1));
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
     final updated = queries.read(PeriodQuery(window: _april()));
@@ -305,7 +307,7 @@ void main() {
     var notifications = 0;
     queries.addListener(() => notifications++);
 
-    runner.pending.last.complete(Accounting.analysisItems(ledger.state));
+    runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
     expect(notifications, 1);
 

@@ -1,4 +1,5 @@
 import 'package:analysis/breakdowns/category_breakdown.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
@@ -92,7 +93,7 @@ PeriodBreakdown _breakdown(
   BreakdownLevel level, {
   CategoryKind kind = CategoryKind.expense,
 }) => categoryBreakdown(
-  items: Accounting.analysisItems(state),
+  items: analysisItems(state),
   state: state,
   window: _window,
   kind: kind,

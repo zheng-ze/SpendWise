@@ -1,9 +1,9 @@
 import 'package:analysis/percent_shares.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Row
 
 class AccountActivity extends Equatable {
   const AccountActivity({
@@ -91,7 +91,7 @@ void _addItems(
   Map<String, Decimal> spent,
   Map<String, Decimal> income,
 ) {
-  for (final item in Accounting.classify(entry, sourceIDs, ledger)) {
+  for (final item in classify(entry, sourceIDs, ledger)) {
     final owner = _owningAccount(_holderID(entry, item), ledger);
     final totals = item.kind == CategoryKind.expense ? spent : income;
     _add(totals, owner.id, item.amount);

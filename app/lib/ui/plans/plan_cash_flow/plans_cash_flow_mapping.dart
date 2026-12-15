@@ -1,3 +1,4 @@
+import 'package:analysis/read_models/plans_cash_flow.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
@@ -5,7 +6,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
-// MARK: - Constants
 const _cashFlowSubLinePrefix = 'On ';
 const _cashFlowSubLineMiddle = ', from ';
 const _cashFlowSubLineSuffix = ' today';

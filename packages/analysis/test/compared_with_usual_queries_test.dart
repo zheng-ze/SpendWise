@@ -3,6 +3,8 @@ import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/compared_with_usual_query.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/period_query.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -307,7 +309,7 @@ void main() {
 
   test('usualEqualityIsListAwareAndWindowsAreImmutable', () {
     ComparedWithUsual build() => comparedWithUsual(
-      items: Accounting.analysisItems(_populateStandard()),
+      items: analysisItems(_populateStandard()),
       selectedMonth: _may,
       kind: CategoryKind.expense,
       firstRecordMonth: _firstRecord,

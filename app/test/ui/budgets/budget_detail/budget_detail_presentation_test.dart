@@ -1,5 +1,6 @@
 import 'package:analysis/budgets/budget_detail.dart';
 import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/ledger.dart';

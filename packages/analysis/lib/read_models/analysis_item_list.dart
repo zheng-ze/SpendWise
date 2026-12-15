@@ -1,10 +1,7 @@
 import 'dart:collection';
 
-import 'package:decimal/decimal.dart';
-import 'package:domain/src/analysis/analysis_item.dart';
-import 'package:domain/src/entries/category_kind.dart';
-import 'package:domain/src/ids.dart';
-import 'package:domain/src/time/date_range.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:domain/domain.dart';
 
 // MARK: - Filtering
 

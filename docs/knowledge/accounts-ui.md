@@ -196,7 +196,7 @@ for which `cardStatement` returns null (no statement day, or not active) falls b
 `max(0, -accountTotal)` payable with null `cycleAmount` and `nextCut`, and the row shows no cycle
 caption. The statement contracts live in
 [recurring-plans-and-accounting.md](recurring-plans-and-accounting.md#card-statements)
-(`packages/domain/lib/src/analysis/card_statement.dart`). The legacy app-side `card_math.dart` is gone.
+(`packages/analysis/lib/read_models/card_statement.dart`). The legacy app-side `card_math.dart` is gone.
 
 ## Navigation
 

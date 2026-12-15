@@ -1,4 +1,5 @@
 import 'package:analysis/budgets/budget_overview.dart';
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';

@@ -1,7 +1,7 @@
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Constants
 
 const int _monthsInWindow = 12;
 const int _shareTenthsPerWhole = 1000;
@@ -102,7 +102,7 @@ Decimal _plannedSum({
   for (final id in generatedIDs) {
     final entry = state.entries[id];
     if (entry == null || entry.kind != EntryKind.expense) continue;
-    final classified = Accounting.classify(entry, allSourceIDs, state);
+    final classified = classify(entry, allSourceIDs, state);
     sum += _expenseSum(classified, window);
   }
   return sum;

@@ -1,9 +1,9 @@
 import 'package:analysis/budgets/budget_spend.dart';
 import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-// MARK: - Constants
 
 const _monthsInYear = 12;
 

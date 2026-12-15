@@ -15,24 +15,26 @@ classification from the entry log as pure static functions.
   types, occurrence math, deterministic IDs, and resolution.
 - `packages/domain/lib/src/plans/plan_generated_entries.dart` - `planGeneratedEntryIDs`, exported from
   `domain.dart`, which recognises the entries that plans made.
-- `packages/domain/lib/src/accounting.dart` - `balance`, `accountTotal`, `netWorth`, `analysisItems`,
-  `classify`, `rollUp`, and the filtering helpers.
-- `packages/domain/lib/src/analysis/analysis_item.dart`, `net_worth.dart`, `synthetic_buckets.dart`,
-  `card_statement.dart` - domain analysis value types and the pure card-statement query.
+- `packages/domain/lib/src/accounting.dart` - `balance`, `accountTotal`, `netWorth`, `applies`,
+  `resolveCategory`, `includedInAnalysis`, and `totals`. `accounting/net_worth.dart` holds `NetWorth`.
+- `packages/analysis/lib/read_models/classification.dart` - `analysisItems`, `classify`, `rollUp` and
+  `mainBucketID`. `analysis_item.dart`, `analysis_item_list.dart`, `synthetic_buckets.dart` and
+  `card_statement.dart` hold the analysis value types and the pure card-statement query.
 - `packages/domain/lib/src/accounts/account_type.dart` - `AccountType.countsAsSpendable`, the type rule
   behind the spendable set.
-- `packages/domain/lib/src/analysis/plan_outlook.dart` (internal helpers, plus `spendableAccountIDs`,
-  exported from `domain.dart`), `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans
+- `packages/domain/lib/src/accounting/spendable_accounts.dart` - `spendableAccountIDs`, exported from
+  `domain.dart`.
+- `packages/analysis/lib/read_models/plan_outlook.dart` (internal helpers), `plans_cash_flow.dart`, `plans_cash_flow_computation.dart` - the Plans
   cash flow query, its value types (`PlansCashFlow`, `CashFlowPoint`, `CashFlowOccurrence`), and the
   helpers it uses.
-- `packages/domain/lib/src/analysis/first_record_month.dart` - `firstRecordMonth`, exported from
+- `packages/analysis/lib/read_models/first_record_month.dart` - `firstRecordMonth`, exported from
   `domain.dart`: the UTC first day of the month holding the earliest entry in `ledger.entries`, or null
   for an empty ledger.
-- `packages/domain/lib/src/analysis/net_worth_series.dart`, `net_worth_series_computation.dart` - the
+- `packages/analysis/lib/read_models/net_worth_series.dart`, `net_worth_series_computation.dart` - the
   `netWorthSeries` query and its value types (`NetWorthSeries`, `NetWorthPoint`, `NetWorthChange`).
-- `packages/domain/lib/src/analysis/subscriptions.dart`,
+- `packages/analysis/lib/read_models/subscriptions.dart`,
   `subscriptions_computation.dart` - the Subscriptions query and its value types.
-- `packages/domain/lib/src/analysis/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
+- `packages/analysis/lib/read_models/safe_to_spend.dart`, `safe_to_spend_computation.dart` - the Safe to
   spend query and its value type.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_plans.dart` - the plan mutators on `LedgerState`.
 - `packages/domain/lib/src/time/calendar_day.dart`, `date_range.dart`, `year_month.dart` - date
@@ -49,7 +51,7 @@ drops the failures (`app/lib/ledger/ledger.dart`; [ledger-runtime.md](ledger-run
 list derives its needs-attention notices from `LedgerState.blockedPlans` instead. Overview is a second
 consumer of the same result: its plan notice summarizes the blocked plans that the user has not
 dismissed there (`overview-ui.md`).
-`AnalysisCache` caches `Accounting.analysisItems` for analysis consumers, including Budgets and
+`AnalysisCache` caches `analysisItems` for analysis consumers, including Budgets and
 the retained Category Detail implementation, avoiding a full-ledger scan per frame. Accounting is
 pure and reads `LedgerState`; it never mutates it.
 
@@ -133,7 +135,7 @@ plan survives and its next resolution emits `PlanFailure(inactiveReference)` per
 
 All pure static functions; money is `Decimal`; balances are derived from the supplied entries,
 never stored. `netWorth` and `analysisItems` read the active `LedgerState.entries` map, so binned
-entries contribute to neither (`accounting.dart`: `netWorth`, `analysisItems`).
+entries contribute to neither (`accounting.dart`: `netWorth`; `classification.dart`: `analysisItems`).
 
 - **`applies(entry, sourceIDs)`** - a transfer counts only when both endpoints are in the existence
   set (every `moneySources` key, including archived/referenceOnly). A tombstoned holder un-applies
@@ -160,7 +162,8 @@ Swift's inclusive interval, which could double-count an entry on a month boundar
 **Treat-as-expense buckets** - a transfer into a flagged holder uses
 `syntheticTransferExpenseBucketID` for the destination account type; a pocket uses its owning
 account type. A flagged source emits an income item with `bucketID: null`
-(`accounting.dart`: `classify`, `_destinationAccountType`; `analysis/synthetic_buckets.dart`).
+(`classification.dart`: `classify`, `_destinationAccountType`; `synthetic_buckets.dart`, both under
+`packages/analysis/lib/read_models/`).
 
 ## Net worth series
 
@@ -185,7 +188,7 @@ account type. A flagged source emits an income item with `bucketID: null`
 The shared app-layer `AnalysisQueries` service owns upcoming and calendar reads. Its helpers and
 result types stay under `packages/analysis/lib/`. The domain additions to the shared analysis service
 are `CardStatement` and `cardStatement`
-(`packages/domain/lib/src/analysis/card_statement.dart`) and the public
+(`packages/analysis/lib/read_models/card_statement.dart`) and the public
 `LedgerView.resolvedEntryOrNull`
 (`packages/domain/lib/src/ledger_state/mutators/ledger_state_entry_validation.dart`); everything else lives in
 `app/lib/ledger/analysis_queries.dart` and `packages/analysis/lib/`.
@@ -215,7 +218,7 @@ without changing `state.entries`).
 `registerDays` provides the shared app-layer seam for History day groups and calendar
 selected-day totals.
 Its `registerTotals` calls `Accounting.totals`, which applies entry-level analysis gates while
-retaining excluded-category amounts. `Accounting.classify` excludes those categories, so register
+retaining excluded-category amounts. `classify` excludes those categories, so register
 and analysis totals intentionally differ (`packages/analysis/lib/summaries/register.dart`,
 `packages/domain/lib/src/accounting.dart`; `packages/analysis/test/ledger_view_queries_test.dart`:
 `registerPreservesDaySectionsAccounting`).
@@ -225,7 +228,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
 `plansCashFlow({ledger, today})` is a pure domain query exported by
 `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns a
 `PlansCashFlow` with `days`, `end`, `lowest` and `occurrences`
-(`packages/domain/lib/src/analysis/plans_cash_flow_computation.dart`: `plansCashFlow`;
+(`packages/analysis/lib/read_models/plans_cash_flow_computation.dart`: `plansCashFlow`;
 `plans_cash_flow.dart`: `PlansCashFlow`, `CashFlowPoint`, `CashFlowOccurrence`).
 
 - `days` holds 31 `CashFlowPoint`s, one per day from `today` through `today + 30 days`, where
@@ -233,7 +236,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
   smallest balance; a strict `<` scan in date order makes the earliest day win ties
   (`plansCashFlow`).
 - The spendable set is derived from the ledger alone, so the query takes no account parameter. It
-  holds the IDs of active accounts whose type has `AccountType.countsAsSpendable` (`plan_outlook.dart`:
+  holds the IDs of active accounts whose type has `AccountType.countsAsSpendable` (`accounting/spendable_accounts.dart`:
   `spendableAccountIDs`, exported from `domain.dart`). Cash, checking, savings and prepaid count. Card,
   investment, insurance, other, loan and overdraft do not. Pockets are not accounts, so they never
   count, and inactive accounts are excluded. `plansCashFlow` and `safeToSpend` each call it, so they
@@ -256,7 +259,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
   spendable account to a card moves the line down (`plan_outlook.dart`: `spendableEffect`).
 - Effects accumulate per date and add to the running balance from the booked start, so each point is
   the start balance plus every effect dated on or before that day (`plansCashFlow`). Contract
-  examples live in `packages/domain/test/analysis/plans_cash_flow_test.dart`, and the seed parity
+  examples live in `packages/analysis/test/read_models/plans_cash_flow_test.dart`, and the seed parity
   checks in `app/test/ledger/plans_outlook_seed_test.dart`.
 - `occurrences` lists one `CashFlowOccurrence` per projected occurrence, built from the same
   `projectedOccurrences` call as the line. Each carries `planID` (through `normalizedID`), `date`
@@ -287,7 +290,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
   already in `entries` or `binnedEntries`, and stops at the first candidate that
   `LedgerView.resolvedEntryOrNull` rejects, because validity does not depend on the date. It shares
   the minted check and resolution with `projectedOccurrences`. Contract examples live in
-  `packages/domain/test/analysis/subscriptions_test.dart`, and the seed parity checks in
+  `packages/analysis/test/read_models/subscriptions_test.dart`, and the seed parity checks in
   `app/test/ledger/plans_outlook_seed_test.dart`.
 - `safeToSpend({ledger, today})` returns `SafeToSpend` with `spendableBalance`,
   `cardsOwed`, `plannedOutflows`, `window`, `incomeAnchor` and `amount`
@@ -313,7 +316,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
   because cards owed already covers it, whereas the cash flow keeps the literal net effect. Any other
   transfer counts the outflow part of `spendableEffect`: a transfer to a pocket or a non-spendable
   account is an outflow, an incoming transfer adds nothing, and a transfer within the set counts 0.
-  Contract examples live in `packages/domain/test/analysis/safe_to_spend_test.dart`, and the seed
+  Contract examples live in `packages/analysis/test/read_models/safe_to_spend_test.dart`, and the seed
   figures and parity with Coming up and the cash flow step day in
   `app/test/ledger/plans_outlook_seed_test.dart`.
 
@@ -322,7 +325,7 @@ and analysis totals intentionally differ (`packages/analysis/lib/summaries/regis
 `cardStatement(ledger:, accountID:, today:)` is a pure domain query exported with `CardStatement`
 by `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation and returns
 `accountID`, `currentCycle`, `nextCut`, `cycleAmount`, and `payable`
-(`packages/domain/lib/src/analysis/card_statement.dart`).
+(`packages/analysis/lib/read_models/card_statement.dart`).
 
 - The query normalizes the account ID and the named calendar day with `normalizedID` and
   `startOfDayUtc`. It returns `null` for a missing account, an inactive account, a non-card account,
@@ -342,7 +345,7 @@ by `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation an
 The Accounts surface reads `cardStatement` for each card row in
 `app/lib/ui/accounts/account_sections.dart` (`_cardAmounts`), so it shares payable, cycle amount and
 next cut with Overview; see [accounts-ui.md](accounts-ui.md). Contract examples live in
-`packages/domain/test/analysis/card_statement_test.dart`.
+`packages/analysis/test/read_models/card_statement_test.dart`.
 
 ## Plan UI
 

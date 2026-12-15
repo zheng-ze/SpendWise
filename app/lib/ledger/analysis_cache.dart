@@ -1,12 +1,11 @@
 import 'dart:async';
 
+import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ledger/analysis_compute.dart';
 
 export 'package:spendwise/ledger/analysis_compute.dart';
-
-// MARK: - Failures
 
 class AnalysisCacheFailure {
   AnalysisCacheFailure({

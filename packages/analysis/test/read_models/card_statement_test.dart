@@ -1,3 +1,5 @@
+import 'package:analysis/read_models/card_statement.dart';
+import 'package:analysis/read_models/card_statement_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 

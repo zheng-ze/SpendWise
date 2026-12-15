@@ -1,3 +1,5 @@
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:analysis/summaries/fixed_vs_flexible.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
@@ -85,7 +87,7 @@ class _Book {
 
   FixedVsFlexible read({DateTime? today, DateTime? endMonth}) {
     return fixedVsFlexible(
-      items: Accounting.analysisItems(state),
+      items: analysisItems(state),
       state: state,
       endMonth: endMonth ?? _endMonth,
       today: today ?? _today,
@@ -118,7 +120,7 @@ void main() {
     final book = _Book()..plan();
     book.manual('-12.25', DateTime.utc(2026, 7, 9));
     book.manual('-8', DateTime.utc(2027, 5, 2));
-    final items = Accounting.analysisItems(book.state);
+    final items = analysisItems(book.state);
 
     final spread = monthSpread(
       items: items,

@@ -1,4 +1,7 @@
 import 'package:analysis/insights/completeness.dart';
+import 'package:analysis/read_models/analysis_item.dart';
+import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/read_models/first_record_month.dart';
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/savings_rate.dart';
 import 'package:domain/domain.dart';
@@ -49,7 +52,7 @@ class _Book {
     );
   }
 
-  List<AnalysisItem> get items => Accounting.analysisItems(state);
+  List<AnalysisItem> get items => analysisItems(state);
 
   SavingsRate read({DateTime? today, DateTime? endMonth}) {
     return savingsRate(
