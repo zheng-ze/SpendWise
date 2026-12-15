@@ -15,52 +15,15 @@ final _today = DateTime.utc(2027, 5, 15);
 final _endMonth = DateTime.utc(2027, 5, 1);
 
 LedgerState _populate() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addAccount(
-    Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-  );
-  state.addAccount(
-    Account(
-      id: _flaggedID,
-      name: 'Flagged',
-      type: AccountType.savings,
-      incomingTransfersAsExpenses: true,
-    ),
-  );
-  for (final category in [
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-    TransactionCategory(
-      id: payID,
-      name: 'Pay',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-    TransactionCategory(
-      id: hiddenID,
-      name: 'Hidden',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: false,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  ]) {
-    state.addCategory(category);
-  }
+  final state = standardBook()
+    ..addAccount(
+      Account(
+        id: _flaggedID,
+        name: 'Flagged',
+        type: AccountType.savings,
+        incomingTransfersAsExpenses: true,
+      ),
+    );
   void entry(
     String id,
     String amount,
@@ -84,88 +47,47 @@ LedgerState _populate() {
     );
   }
 
-  const p = 'e0000000-0000-0000-0000-';
   entry(
-    '${p}000000000001',
+    entryIDFor(1),
     '-4.00',
     DateTime.utc(2026, 12, 15),
     categoryID: foodID,
     includeInAnalysis: false,
   );
+  entry(entryIDFor(2), '-10.00', DateTime.utc(2027, 1, 5), categoryID: foodID);
+  entry(entryIDFor(3), '40.00', DateTime.utc(2027, 1, 31), categoryID: payID);
+  entry(entryIDFor(4), '-5.00', DateTime.utc(2027, 2, 1), categoryID: foodID);
+  entry(entryIDFor(5), '-7.00', DateTime.utc(2027, 4, 1), categoryID: foodID);
   entry(
-    '${p}000000000002',
-    '-10.00',
-    DateTime.utc(2027, 1, 5),
-    categoryID: foodID,
-  );
-  entry(
-    '${p}000000000003',
-    '40.00',
-    DateTime.utc(2027, 1, 31),
-    categoryID: payID,
-  );
-  entry(
-    '${p}000000000004',
-    '-5.00',
-    DateTime.utc(2027, 2, 1),
-    categoryID: foodID,
-  );
-  entry(
-    '${p}000000000005',
-    '-7.00',
-    DateTime.utc(2027, 4, 1),
-    categoryID: foodID,
-  );
-  entry(
-    '${p}000000000006',
+    entryIDFor(6),
     '-999.00',
     DateTime.utc(2027, 4, 3),
     categoryID: foodID,
     includeInAnalysis: false,
   );
+  entry(entryIDFor(7), '-6.00', DateTime.utc(2027, 4, 5), categoryID: hiddenID);
   entry(
-    '${p}000000000007',
-    '-6.00',
-    DateTime.utc(2027, 4, 5),
-    categoryID: hiddenID,
-  );
-  entry(
-    '${p}000000000008',
+    entryIDFor(8),
     '22.00',
     DateTime.utc(2027, 4, 7),
     destinationID: savingsID,
   );
   entry(
-    '${p}000000000009',
+    entryIDFor(9),
     '40.00',
     DateTime.utc(2027, 4, 8),
     destinationID: _flaggedID,
   );
   entry(
-    '${p}000000000010',
+    entryIDFor(10),
     '15.00',
     DateTime.utc(2027, 4, 9),
     sourceID: _flaggedID,
     destinationID: checkingID,
   );
-  entry(
-    '${p}000000000011',
-    '-3.00',
-    DateTime.utc(2027, 5, 2),
-    categoryID: foodID,
-  );
-  entry(
-    '${p}000000000012',
-    '-9.00',
-    DateTime.utc(2027, 5, 20),
-    categoryID: foodID,
-  );
-  entry(
-    '${p}000000000013',
-    '50.00',
-    DateTime.utc(2027, 5, 10),
-    categoryID: payID,
-  );
+  entry(entryIDFor(11), '-3.00', DateTime.utc(2027, 5, 2), categoryID: foodID);
+  entry(entryIDFor(12), '-9.00', DateTime.utc(2027, 5, 20), categoryID: foodID);
+  entry(entryIDFor(13), '50.00', DateTime.utc(2027, 5, 10), categoryID: payID);
   state.setOpeningBalance(
     Decimal.parse('100'),
     checkingID,

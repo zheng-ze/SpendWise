@@ -59,7 +59,6 @@ LedgerState _populated() {
     ..addCategory(
       testCategory(id: _payID, name: 'Pay', kind: CategoryKind.income),
     );
-  const prefix = 'e0000000-0000-0000-0000-';
   final bookings = <(String, DateTime, String?)>[
     ('-1.00', DateTime.utc(2026, 6, 1), _childAID),
     ('-2.00', DateTime.utc(2027, 1, 5), _childAID),
@@ -78,7 +77,7 @@ LedgerState _populated() {
     final (amount, date, categoryID) = bookings[i];
     state.addEntry(
       Entry(
-        id: '$prefix${(i + 1).toString().padLeft(12, '0')}',
+        id: entryIDFor(i + 1),
         amount: Decimal.parse(amount),
         name: 'entry',
         sourceID: checkingID,

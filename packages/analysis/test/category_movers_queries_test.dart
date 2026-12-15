@@ -7,7 +7,6 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-final _today = DateTime.utc(2027, 5, 15);
 final _categoryIDs = [testId(101), testId(102), testId(103)];
 
 final _baselineDates = [
@@ -64,12 +63,8 @@ void main() {
   test('returnsEveryQualifyingCategoryWhileInsightsKeepsTheCappedPrefix', () {
     final state = _threeMovers();
 
-    final movers = evaluate(const CategoryMoversQuery(), state, today: _today);
-    final insights = evaluate(
-      const MatchedDayInsightsQuery(),
-      state,
-      today: _today,
-    );
+    final movers = evaluate(const CategoryMoversQuery(), state);
+    final insights = evaluate(const MatchedDayInsightsQuery(), state);
 
     final cap = InsightRules.defaults.maximumCategoryChanges;
     expect(movers.state, InsightState.available);
@@ -89,7 +84,6 @@ void main() {
     final value = evaluate(
       const CategoryMoversQuery(),
       _threeMovers(),
-      today: _today,
       rules: InsightRules(minimumExpenseCount: 6),
     );
 
@@ -101,7 +95,7 @@ void main() {
     final state = _stateWithCategories();
     _expense(state, _categoryIDs.first, '50.00', DateTime.utc(2027, 5, 4));
 
-    final value = evaluate(const CategoryMoversQuery(), state, today: _today);
+    final value = evaluate(const CategoryMoversQuery(), state);
 
     expect(value.state, InsightState.historyNeeded);
     expect(value.changes, isEmpty);

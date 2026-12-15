@@ -10,8 +10,6 @@ import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
 
-Decimal dec(String value) => Decimal.parse(value);
-
 LedgerState _state() {
   final state = LedgerState();
   state.addAccount(

@@ -5,8 +5,6 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-const _entryIDPrefix = 'e0000000-0000-0000-0000-';
-const _entryIDDigits = 12;
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
@@ -36,8 +34,7 @@ class _Book {
     String? destinationID,
   }) {
     _count++;
-    final id =
-        '$_entryIDPrefix${_count.toString().padLeft(_entryIDDigits, '0')}';
+    final id = entryIDFor(_count);
     state.addEntry(
       Entry(
         id: id,

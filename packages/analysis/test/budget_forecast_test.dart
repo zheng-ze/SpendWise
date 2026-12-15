@@ -13,8 +13,6 @@ final _lastDayOfOctober = DateTime.utc(2026, 10, 31);
 final _augustFirstRecord = DateTime.utc(2026, 8, 1);
 final _october = DateTime.utc(2026, 10, 1);
 
-Decimal dec(String value) => Decimal.parse(value);
-
 Budget _diningBudget([Decimal? limit]) => Budget(
   id: _diningBudgetID,
   categoryID: paceCategoryIDs[paceDining],

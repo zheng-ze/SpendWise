@@ -73,7 +73,7 @@ LedgerState _populated() {
     count++;
     state.addEntry(
       testEntry(
-        id: 'e0000000-0000-0000-0000-${count.toString().padLeft(12, '0')}',
+        id: entryIDFor(count),
         amount: Decimal.parse(amount),
         sourceID: checkingID,
         destinationID: destinationID,

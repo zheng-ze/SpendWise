@@ -11,8 +11,6 @@ const _lookalikeID = 'a0000000-0000-0000-0000-0000000000d4';
 const _month = YearMonth(2026, 10);
 final _october3 = DateTime.utc(2026, 10, 3);
 
-Decimal dec(String value) => Decimal.parse(value);
-
 TransactionCategory category(String id, String name, {String? parentID}) =>
     testCategory(
       id: id,

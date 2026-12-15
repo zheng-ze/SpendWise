@@ -8,26 +8,15 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-const _accountID = '11111111-1111-1111-1111-111111111111';
 const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _secondEntryID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 LedgerState _setup() {
   return LedgerState()
     ..addAccount(
-      Account(id: _accountID, name: 'Checking', type: AccountType.checking),
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
-    ..addCategory(
-      TransactionCategory(
-        id: foodID,
-        name: 'Food',
-        kind: CategoryKind.expense,
-        colorHex: '#000000',
-        includeInAnalysis: true,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
 }
 
 void _addExpense(
@@ -42,7 +31,7 @@ void _addExpense(
       id: id,
       amount: Decimal.parse(amount),
       name: 'lunch',
-      sourceID: _accountID,
+      sourceID: checkingID,
       categoryID: foodID,
       date: date,
       includeInAnalysis: includeInAnalysis,
@@ -217,7 +206,7 @@ void main() {
       final state = _setup()
         ..setOpeningBalance(
           Decimal.parse('100'),
-          _accountID,
+          checkingID,
           date: DateTime.utc(2027, 2, 10),
         );
       _addExpense(

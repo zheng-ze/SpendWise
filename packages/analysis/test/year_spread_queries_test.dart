@@ -15,52 +15,15 @@ final _today = DateTime.utc(2027, 5, 15);
 const _endYear = 2027;
 
 LedgerState _populate() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addAccount(
-    Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-  );
-  state.addAccount(
-    Account(
-      id: _flaggedID,
-      name: 'Flagged',
-      type: AccountType.savings,
-      incomingTransfersAsExpenses: true,
-    ),
-  );
-  for (final category in [
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-    TransactionCategory(
-      id: payID,
-      name: 'Pay',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-    TransactionCategory(
-      id: hiddenID,
-      name: 'Hidden',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: false,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  ]) {
-    state.addCategory(category);
-  }
+  final state = standardBook()
+    ..addAccount(
+      Account(
+        id: _flaggedID,
+        name: 'Flagged',
+        type: AccountType.savings,
+        incomingTransfersAsExpenses: true,
+      ),
+    );
   void entry(
     String id,
     String amount,

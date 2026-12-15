@@ -23,10 +23,9 @@ void _entry(
   String categoryID,
 ) {
   _entryCounter++;
-  final suffix = _entryCounter.toString().padLeft(12, '0');
   state.addEntry(
     Entry(
-      id: 'e0000000-0000-0000-0000-$suffix',
+      id: entryIDFor(_entryCounter),
       amount: Decimal.parse(amount),
       name: 'entry',
       sourceID: checkingID,

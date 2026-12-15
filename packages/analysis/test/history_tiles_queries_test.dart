@@ -32,17 +32,7 @@ LedgerState _setup() {
   state.addAccount(
     Account(id: checkingID, name: 'Checking', type: AccountType.checking),
   );
-  state.addCategory(
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  state.addCategory(testCategory(id: foodID, name: 'Food'));
   state.addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
   return state;
 }

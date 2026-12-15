@@ -6,8 +6,6 @@ import 'package:test_support/test_support.dart';
 
 const _vaultID = '22222222-2222-2222-2222-222222222222';
 const _planID = '77777777-7777-4777-8777-777777777777';
-const _entryIDPrefix = 'e0000000-0000-0000-0000-';
-const _entryIDDigits = 12;
 const _planAmount = '-20';
 const _monthsInSpread = 12;
 
@@ -38,8 +36,7 @@ class _Book {
 
   Entry manual(String amount, DateTime date, {String? categoryID}) {
     _count++;
-    final id =
-        '$_entryIDPrefix${_count.toString().padLeft(_entryIDDigits, '0')}';
+    final id = entryIDFor(_count);
     final entry = Entry(
       id: id,
       amount: Decimal.parse(amount),

@@ -48,12 +48,6 @@ final _firstWednesday = DateTime.utc(2027, 1, 6);
 class _Book {
   _Book() {
     state.addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addAccount(
-      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-    );
-    state.addAccount(
       Account(
         id: _flaggedID,
         name: 'Flagged',
@@ -61,16 +55,9 @@ class _Book {
         incomingTransfersAsExpenses: true,
       ),
     );
-    state.addCategory(testCategory(id: foodID, name: 'Food'));
-    state.addCategory(
-      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
-    );
-    state.addCategory(
-      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
-    );
   }
 
-  final LedgerState state = LedgerState();
+  final LedgerState state = standardBook();
 
   int _count = 0;
 
