@@ -1,6 +1,7 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/queries/trends_period_query.dart';
+import 'package:analysis/queries/trends_page_query.dart';
+import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -160,14 +161,14 @@ class _OmittedAverageQueries extends AnalysisQueries with QueryStubs {
     required super.cache,
     required super.today,
   }) {
-    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
+    stub<TrendsPageQuery, TrendsPage>((_, real) {
       final result = real();
       final altered = switch (result.value) {
-        final MonthTrendsPeriod month => _monthWithoutLastAverage(month),
-        final YearTrendsPeriod year => _yearWithoutLastAverage(year),
+        final MonthTrendsPage page => _monthWithoutLastAverage(page),
+        final YearTrendsPage page => _yearWithoutLastAverage(page),
         null => null,
       };
-      return AnalysisQueryResult<TrendsPeriod>(
+      return AnalysisQueryResult<TrendsPage>(
         value: altered,
         state: result.state,
         sourceRevision: result.sourceRevision,
@@ -176,25 +177,46 @@ class _OmittedAverageQueries extends AnalysisQueries with QueryStubs {
   }
 }
 
-MonthTrendsPeriod _monthWithoutLastAverage(MonthTrendsPeriod summary) =>
-    MonthTrendsPeriod(
+MonthTrendsPage _monthWithoutLastAverage(MonthTrendsPage page) {
+  final summary = page.period;
+  return MonthTrendsPage(
+    today: page.today,
+    currentMonth: page.currentMonth,
+    firstRecordMonth: page.firstRecordMonth,
+    bounds: page.bounds,
+    basis: page.basis,
+    selectedBreakdown: page.selectedBreakdown,
+    usual: page.usual,
+    period: MonthTrendsPeriod(
       today: summary.today,
       firstRecordMonth: summary.firstRecordMonth,
       breakdown: summary.breakdown,
       averages: _withoutLastAverage(summary.averages),
       spread: summary.spread,
       highestMonth: summary.highestMonth,
-    );
+    ),
+  );
+}
 
-YearTrendsPeriod _yearWithoutLastAverage(YearTrendsPeriod summary) =>
-    YearTrendsPeriod(
+YearTrendsPage _yearWithoutLastAverage(YearTrendsPage page) {
+  final summary = page.period;
+  return YearTrendsPage(
+    today: page.today,
+    currentMonth: page.currentMonth,
+    firstRecordMonth: page.firstRecordMonth,
+    bounds: page.bounds,
+    basis: page.basis,
+    selectedBreakdown: page.selectedBreakdown,
+    period: YearTrendsPeriod(
       today: summary.today,
       firstRecordMonth: summary.firstRecordMonth,
       breakdown: summary.breakdown,
       averages: _withoutLastAverage(summary.averages),
       spread: summary.spread,
       highestYear: summary.highestYear,
-    );
+    ),
+  );
+}
 
 CategoryPeriodAverages _withoutLastAverage(CategoryPeriodAverages averages) =>
     CategoryPeriodAverages(

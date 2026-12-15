@@ -1,9 +1,10 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/queries/category_breakdown_query.dart';
+import 'package:analysis/queries/trends_page_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
+import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
@@ -131,7 +132,10 @@ void main() {
       expect(row.formattedShare, '100.0%');
       harness.viewModel.selectSlot(11);
       await harness.settle();
-      expect(harness.ready.periodSummary, same(periodSummary));
+      expect(
+        harness.ready.periodSummary.breakdown.total,
+        periodSummary.breakdown.total,
+      );
       expect(harness.ready.breakdown, isA<TrendsEmptyBreakdown>());
       expect(harness.ready.breakdown.total, Decimal.zero);
     },
@@ -474,10 +478,10 @@ void main() {
     expect(harness.ready.breakdown.total, Decimal.fromInt(10));
     final intent = harness.intent;
     final queries = harness.container.read(analysisQueriesProvider)!;
-    final previous = _readBreakdown(queries);
+    final previous = _readPage(queries);
     addTrendsEntry(ledger, '-20', _today);
     await harness.settle();
-    expect(_readBreakdown(queries).value, previous.value);
+    expect(_readPage(queries).value, previous.value);
     expect(harness.body, const SectionLoading<TrendsBody>());
     runner.pending.last.completeError(StateError('failed'));
     await harness.settle();
@@ -490,108 +494,21 @@ void main() {
     expect(harness.intent, intent);
   });
 
-  test('breakdown alone gates failure, missing and stale revisions, pending and ready-null', () async {
-    final fixture = await _scripted();
-    final real = _readBreakdown(fixture.queries);
-    final revision = fixture.ledger.revision;
-    final cases = _gateCases(real.value, revision);
-    for (final (read, matcher) in cases) {
-      fixture.queries.replacement = read;
-      expect(_project(fixture.queries, fixture.ledger), matcher);
-    }
-    fixture.queries.replacement = null;
-    expect(_project(fixture.queries, fixture.ledger), isTrendsReady);
-  });
-
   test(
-    'inconsistent breakdown identity, total and empty rows produce errors',
+    'the page read alone gates failure, pending and stale revisions',
     () async {
       final fixture = await _scripted();
-      final real = _readBreakdown(fixture.queries).value!;
-      final badValues = _inconsistentPayloads(real);
-      for (final value in badValues) {
-        fixture.queries.replacement = _result(
-          value,
-          AnalysisQueryState.ready,
-          fixture.ledger.revision,
-        );
-        expect(
-          _project(fixture.queries, fixture.ledger),
-          const SectionFailed<TrendsBody>(),
-        );
+      final real = _readPage(fixture.queries);
+      final revision = fixture.ledger.revision;
+      final cases = _gateCases(real.value, revision);
+      for (final (read, matcher) in cases) {
+        fixture.queries.replacement = read;
+        expect(_project(fixture.queries, fixture.ledger), matcher);
       }
+      fixture.queries.replacement = null;
+      expect(_project(fixture.queries, fixture.ledger), isTrendsReady);
     },
   );
-  test(
-    'breakdown row amounts must reconcile with the unchanged total',
-    () async {
-      final fixture = await _scripted();
-      final real = _readBreakdown(fixture.queries).value;
-      expect(real, isNotNull);
-      if (real == null) return;
-      final row = _rowPayload(real.rows.single, amount: Decimal.fromInt(9));
-      final value = _payload(real, rows: [row]);
-      expect(value.total, real.total);
-      fixture.queries.replacement = _result(
-        value,
-        AnalysisQueryState.ready,
-        fixture.ledger.revision,
-      );
-      expect(
-        _project(fixture.queries, fixture.ledger),
-        const SectionFailed<TrendsBody>(),
-      );
-    },
-  );
-
-  test('breakdown row shares must reconcile to 100 percent', () async {
-    final fixture = await _scripted();
-    final real = _readBreakdown(fixture.queries).value;
-    expect(real, isNotNull);
-    if (real == null) return;
-    final row = _rowPayload(
-      real.rows.single,
-      sharePercent: Decimal.fromInt(99),
-    );
-    final value = _payload(real, rows: [row]);
-    fixture.queries.replacement = _result(
-      value,
-      AnalysisQueryState.ready,
-      fixture.ledger.revision,
-    );
-    expect(
-      _project(fixture.queries, fixture.ledger),
-      const SectionFailed<TrendsBody>(),
-    );
-  });
-
-  test('year breakdown window mismatch produces an error', () async {
-    final fixture = await _scripted();
-    final context = TrendsContext(currentMonth: monthSerial(_today));
-    final intent = TrendsIntent.initial(_today)
-        .withMode(AnalysisPeriodMode.year, context);
-    final real = fixture.queries
-        .read(
-          CategoryBreakdownQuery(
-            period: DateTime.utc(2026),
-            mode: AnalysisPeriodMode.year,
-            kind: CategoryKind.expense,
-            level: analysis.BreakdownLevel.categories,
-          ),
-        )
-        .value;
-    expect(real, isNotNull);
-    if (real == null) return;
-    final window = DateRange(DateTime.utc(2026), DateTime.utc(2026, 12));
-    final value = _payload(real, window: window);
-    fixture.queries.replacement = _result(
-      value,
-      AnalysisQueryState.ready,
-      fixture.ledger.revision,
-    );
-    final body = _project(fixture.queries, fixture.ledger, intent: intent);
-    expect(body, const SectionFailed<TrendsBody>());
-  });
 
   test(
     'breakdown reads wait for day alignment and honor a historical selection',
@@ -602,7 +519,6 @@ void main() {
         _project(fixture.queries, fixture.ledger, today: tomorrow),
         const SectionLoading<TrendsBody>(),
       );
-      expect(fixture.queries.breakdownReads, isEmpty);
       fixture.queries.setToday(tomorrow);
       final oldMonth = monthSerial(DateTime.utc(2020));
       final intent = TrendsIntent(
@@ -623,45 +539,11 @@ void main() {
       final ready = body.valueOrNull;
       if (ready is! TrendsReadyBody) return;
       final effective = DateTime.utc(2020, 1);
-      expect(fixture.queries.breakdownReads, [effective]);
       expect(ready.breakdown.period, effective);
       expect(ready.breakdown.total, Decimal.zero);
       expect(intent.selected, oldMonth);
     },
   );
-
-  test('empty ledger still requires a coherent non-null breakdown', () async {
-    final fixture = await _scripted(empty: true);
-    expect(_project(fixture.queries, fixture.ledger), isTrendsEmpty);
-    final real = _readBreakdown(fixture.queries);
-    fixture.queries.replacement = _result(
-      null,
-      AnalysisQueryState.ready,
-      fixture.ledger.revision,
-    );
-    expect(
-      _project(fixture.queries, fixture.ledger),
-      const SectionFailed<TrendsBody>(),
-    );
-    fixture.queries.replacement = _result(
-      real.value,
-      AnalysisQueryState.failed,
-      fixture.ledger.revision,
-    );
-    expect(
-      _project(fixture.queries, fixture.ledger),
-      const SectionFailed<TrendsBody>(),
-    );
-    fixture.queries.replacement = _result(
-      real.value,
-      AnalysisQueryState.ready,
-      null,
-    );
-    expect(
-      _project(fixture.queries, fixture.ledger),
-      const SectionLoading<TrendsBody>(),
-    );
-  });
 
   test(
     'deletion to empty and old completion cannot publish mixed revisions',
@@ -762,77 +644,40 @@ SectionState<TrendsBody> _project(
   preferences: _preferences,
 );
 
-AnalysisQueryResult<analysis.PeriodBreakdown> _readBreakdown(
-  AnalysisQueries queries,
-) => queries.read(
-  CategoryBreakdownQuery(
-    period: DateTime.utc(2026, 10),
-    mode: AnalysisPeriodMode.month,
-    kind: CategoryKind.expense,
-    level: analysis.BreakdownLevel.categories,
-  ),
-);
+AnalysisQueryResult<TrendsPage> _readPage(AnalysisQueries queries) {
+  return queries.read(
+    TrendsPageQuery(
+      intent: TrendsIntent.initial(_today),
+      level: analysis.BreakdownLevel.categories,
+    ),
+  );
+}
 
-AnalysisQueryResult<analysis.PeriodBreakdown> _result(
-  analysis.PeriodBreakdown? value,
+AnalysisQueryResult<TrendsPage> _result(
+  TrendsPage? value,
   AnalysisQueryState state,
   int? revision,
 ) => AnalysisQueryResult(value: value, state: state, sourceRevision: revision);
 
-analysis.PeriodBreakdown _payload(
-  analysis.PeriodBreakdown real, {
-  DateRange? window,
-  CategoryKind? kind,
-  analysis.BreakdownLevel? level,
-  Decimal? total,
-  List<analysis.BreakdownRow>? rows,
-}) => analysis.PeriodBreakdown(
-  window: window ?? real.window,
-  kind: kind ?? real.kind,
-  level: level ?? real.level,
-  total: total ?? real.total,
-  rows: rows ?? real.rows,
-);
-
-analysis.BreakdownRow _rowPayload(
-  analysis.BreakdownRow real, {
-  Decimal? amount,
-  Decimal? sharePercent,
-}) => analysis.BreakdownRow(
-  bucketID: real.bucketID,
-  mainBucketID: real.mainBucketID,
-  isDirect: real.isDirect,
-  amount: amount ?? real.amount,
-  sharePercent: sharePercent ?? real.sharePercent,
-);
-
-class _BreakdownQueries extends AnalysisQueries with QueryStubs {
-  _BreakdownQueries({
+class _PageQueries extends AnalysisQueries with QueryStubs {
+  _PageQueries({
     required super.ledger,
     required super.cache,
     required super.today,
   }) {
-    stub<CategoryBreakdownQuery, analysis.PeriodBreakdown>((query, real) {
-      breakdownReads.add(query.window.start);
-      return replacement ?? real();
-    });
+    stub<TrendsPageQuery, TrendsPage>((query, real) => replacement ?? real());
   }
 
-  AnalysisQueryResult<analysis.PeriodBreakdown>? replacement;
-  final List<DateTime> breakdownReads = [];
+  AnalysisQueryResult<TrendsPage>? replacement;
 }
 
-Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({
+Future<({Ledger ledger, _PageQueries queries})> _scripted({
   bool empty = false,
 }) async {
   final ledger = emptyTrendsLedger();
   if (!empty) addTrendsEntry(ledger, '-10', _today);
   final cache = AnalysisCache(runner: syncComputeRunner);
-  final queries = _BreakdownQueries(
-    ledger: ledger,
-    cache: cache,
-    today: _today,
-  );
+  final queries = _PageQueries(ledger: ledger, cache: cache, today: _today);
   addTearDown(() async {
     queries.dispose();
     cache.dispose();
@@ -841,11 +686,11 @@ Future<({Ledger ledger, _BreakdownQueries queries})> _scripted({
   return (ledger: ledger, queries: queries);
 }
 
-List<(AnalysisQueryResult<analysis.PeriodBreakdown>, SectionState<TrendsBody>)>
-_gateCases(analysis.PeriodBreakdown? value, int revision) {
-  return <
-    (AnalysisQueryResult<analysis.PeriodBreakdown>, SectionState<TrendsBody>)
-  >[
+List<(AnalysisQueryResult<TrendsPage>, SectionState<TrendsBody>)> _gateCases(
+  TrendsPage? value,
+  int revision,
+) {
+  return <(AnalysisQueryResult<TrendsPage>, SectionState<TrendsBody>)>[
     (
       _result(value, AnalysisQueryState.failed, revision),
       const SectionFailed<TrendsBody>(),
@@ -862,24 +707,5 @@ _gateCases(analysis.PeriodBreakdown? value, int revision) {
       _result(value, AnalysisQueryState.ready, revision - 1),
       const SectionLoading<TrendsBody>(),
     ),
-    (
-      _result(null, AnalysisQueryState.ready, revision),
-      const SectionFailed<TrendsBody>(),
-    ),
-  ];
-}
-
-List<analysis.PeriodBreakdown> _inconsistentPayloads(
-  analysis.PeriodBreakdown real,
-) {
-  return [
-    _payload(
-      real,
-      window: DateRange(DateTime.utc(2026, 9), DateTime.utc(2026, 10)),
-    ),
-    _payload(real, kind: CategoryKind.income),
-    _payload(real, level: analysis.BreakdownLevel.subcategories),
-    _payload(real, total: Decimal.fromInt(999)),
-    _payload(real, rows: []),
   ];
 }

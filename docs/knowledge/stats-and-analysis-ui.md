@@ -17,7 +17,8 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   root resolves phone versus the shared open/desktop composition from `ShellPaneScope.mode` once.
   `TrendsScreen` owns the page scroller and a `PageHeader` titled "Trends" whose back control appears only when the Flow supplies `onBackPressed`.
 - `app/lib/ui/stats/trends/` - `trends_intent.dart` (the route-owned intent notifier; the intent value, grid and page
-  arithmetic live in `packages/analysis/lib/trends/trends_intent.dart` and `trends_calendar.dart`), `trends_projection.dart` (day-aligned, revision-coherent projection of the analysis reads),
+  arithmetic live in `packages/analysis/lib/trends/trends_intent.dart` and `trends_calendar.dart`), `trends_projection.dart` (reads the `TrendsPageQuery` once and gates readiness),
+  `trends_mapping.dart`, `trends_month_mapping.dart` and `trends_year_mapping.dart` (the pure mappers that format a `TrendsPage`),
   `trends_usual.dart` (Compared with usual copy), `trends_body.dart` (presentation variants),
   `trends_view_model.dart` (`TrendsViewModel` interface, `TrendsViewState`, `TrendsStep` and the
   `LedgerBackedNotifier`, typed scope action and named category source), `trends_breakdown_scope.dart`
@@ -115,22 +116,27 @@ year-page action consumes the saved basis; Year to Month then applies the rememb
 effective selected year. Invalid slots and blocked paging preserve the saved basis
 (`packages/analysis/lib/trends/trends_calendar.dart:TrendsContext.grid`, `trends_intent.dart:TrendsIntent`,
 `packages/analysis/test/trends_intent_test.dart`, `trends_calendar_test.dart`,
-`app/test/ui/stats/trends_period_test.dart`). A projection first reads month completeness
-for the current month and requires its `today` to equal `todayProvider` (otherwise loading), then
-requires the first-record and category-breakdown reads plus the `readTrendsPeriod` aggregate in both
-modes to share the Ledger revision; month mode also gates on its separate usual read
-(`app/lib/ui/stats/trends/trends_projection.dart:months`, `years`,
-`app/lib/ledger/analysis_queries.dart:readTrendsPeriod`).
-Every gate uses the shared readiness rule (`app/lib/ui/common/base/section_state.dart:readinessOf`,
-`unreadySectionOf`): a failed read gives `SectionFailed` and wins over any value, and a read that is
-not ready, or not current at the Ledger revision, gives `SectionLoading`, which shows the skeleton.
-The chain keeps its order: the completeness preflight (failed gives failed, a `today` that differs
-from `todayProvider` gives loading), then the first-record read, then the mode reads. Compared with usual copy
+`app/test/ui/stats/trends_period_test.dart`). One composite read, `TrendsPageQuery`, takes the
+intent and breakdown level and returns a sealed `TrendsPage` (`MonthTrendsPage` or `YearTrendsPage`):
+the first record, bounds and effective basis, the `TrendsPeriod` spread and summary, the selected
+period's breakdown and, in month mode only, the usual comparison. It carries domain values with no
+formatting and reports an empty ledger through `isEmptyLedger`. `projectTrends` reads it once, judges
+readiness once with the shared rule (`app/lib/ui/common/base/section_state.dart:readinessOf`,
+`unreadySectionOf`) and requires the page's `today` to equal `todayProvider` (otherwise loading,
+because the queries clock and the provider are separate). A failed read gives `SectionFailed` and wins
+over any value; a read that is not ready, or not current at the Ledger revision, gives `SectionLoading`,
+which shows the skeleton. The mappers `mapMonthPage` and `mapYearPage` then format the page without
+issuing a query. Their one injected seam, `TrendsMapping.readTiles`, runs only for a non-empty ledger
+(`packages/analysis/lib/queries/trends_page_query.dart`, `summaries/trends_page.dart:trendsPage`,
+`app/lib/ui/stats/trends/trends_projection.dart:projectTrends`, `trends_mapping.dart:TrendsMapping`,
+`trends_month_mapping.dart`, `trends_year_mapping.dart`,
+`packages/analysis/test/trends_page_queries_test.dart`, `app/test/ui/stats/trends_mapping_test.dart`).
+Compared with usual copy
 (higher, lower, same, zero baseline, elapsed-day and cross-year wording) is built in `trends_usual.dart`.
 Retry calls `AnalysisQueries.retry()` only. (`app/lib/ui/stats/trends/`,
 `app/test/ui/stats/trends_period_test.dart`, `trends_states_test.dart`, `trends_usual_test.dart`)
 
-Both modes read the sealed `TrendsPeriod` through `AnalysisQueries.readTrendsPeriod` and store it as
+Both modes carry the sealed `TrendsPeriod` from the `TrendsPage` and store it as
 the required, non-null `TrendsReadyBody.periodSummary`. Month mode carries a 12-month spread and a
 ranked category breakdown over that window; year mode carries a three-calendar-year spread and a ranked breakdown
 over the full three-year window. Both summaries include the first ranked `largestRow` and per-category
@@ -138,10 +144,9 @@ over the full three-year window. Both summaries include the first ranked `larges
 complete positive month, while year mode identifies the highest-total complete positive year. In
 year mode, years beginning before `firstRecordMonth` are excluded in full, and
 `completePeriodCount` counts D8-complete calendar years. Average means are null when no periods are
-complete. The projection waits for the aggregate alongside the other reads and validates revision
-inputs, spread bounds and shape, whole-window
-breakdown, and average-row identity before rendering (`app/lib/ui/stats/trends/trends_projection.dart:months`,
-`years`, `_monthSummaryMatches`, `_yearSummaryMatches`, `_averagesMatchBreakdown`,
+complete. The aggregate, the selected breakdown and the usual comparison come from one evaluation, so
+they cannot disagree on revision, spread or window (`app/lib/ui/stats/trends/trends_month_mapping.dart`,
+`trends_year_mapping.dart`,
 `app/lib/ui/stats/trends/trends_body.dart:TrendsReadyBody`,
 `packages/analysis/lib/summaries/trends_period.dart:MonthTrendsPeriod`,
 `YearTrendsPeriod`, `CategoryPeriodAverages`).
@@ -192,9 +197,9 @@ headline and Compared with usual's `Not enough data`; paging remains available w
 `_EmptyMonthView` renders these controls alongside the empty-ledger message
 (`app/lib/ui/stats/trends_screen.dart:_EmptyMonthView`, `app/test/ui/stats/trends_states_test.dart`:
 `an empty ledger month carries selectable zero data and navigation`).
-The breakdown window, kind, level and total must match the selected period. Row amounts must
-sum to the total; nonempty rows' shares must sum to 100 percent. The projection carries the breakdown data
-(`trends_projection.dart:_readBreakdown`, `_breakdown`, `trends_body.dart`, `trends_screen.dart`,
+The page's selected breakdown covers the selected period, kind and level by construction. The mapper
+carries the breakdown data
+(`trends_mapping.dart:TrendsMapping.breakdown`, `trends_body.dart`, `trends_screen.dart`,
 `app/test/ui/stats/trends_breakdown_projection_test.dart`).
 
 History's top-categories projection consumes `readCategoryBreakdown` at expense/categories level.
@@ -233,10 +238,10 @@ replace financial totals rather than displaying stale values (`trends_screen.dar
 
 `TrendsReadyBody.tiles` is a required `TrendsTiles` holding `categoryMovers`, `fixedVsFlexible`,
 `savingsRate` and `dayOfWeek`, each a `SectionState` that is `SectionLoading`, `SectionFailed` or
-`SectionReady` with its mapped content. Both the month and the year projection call
-`_tiles()`, which runs `projectTrendsTiles` only when the body is ready; empty, loading and failed
+`SectionReady` with its mapped content. Both the month and the year mapper call
+`TrendsMapping.readTiles`, which runs `projectTrendsTiles` only when the body is ready; empty, loading and failed
 bodies make no tile reads (`app/lib/ui/stats/trends/trends_body.dart:TrendsReadyBody`,
-`trends_projection.dart:_tiles`, `trends_tiles_projection.dart:projectTrendsTiles`,
+`trends_projection.dart:projectTrends`, `trends_tiles_projection.dart:projectTrendsTiles`,
 `app/test/ui/stats/trends_tiles_projection_test.dart`: `bodies without tiles make no tile reads`).
 
 The end month for the three period-bound reads comes from `trendsTilesEndMonth`. In Month by month it

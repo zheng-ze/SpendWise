@@ -1,12 +1,6 @@
-import 'package:analysis/analysis_query_result.dart';
-import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:analysis/queries/compared_with_usual_query.dart';
-import 'package:analysis/queries/trends_period_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
-import 'package:analysis/summaries/trends_period.dart';
-import 'package:analysis/summaries/year_spread.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
@@ -23,7 +17,6 @@ import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
-import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -51,38 +44,11 @@ Future<void> _failLatest(ManualRunner runner) async {
   await pumpEventQueue();
 }
 
-class _ScriptedQueries extends AnalysisQueries with QueryStubs {
-  _ScriptedQueries({
-    required super.ledger,
-    required super.cache,
-    required super.today,
-  }) {
-    stub<TrendsPeriodQuery, TrendsPeriod>((_, real) {
-      reads.add('trends-period');
-      final result = real();
-      return trendsPeriod?.call(result) ?? result;
-    });
-    stub<ComparedWithUsualQuery, ComparedWithUsual>((_, real) {
-      reads.add('usual');
-      final result = real();
-      return usual?.call(result) ?? result;
-    });
-  }
-
-  final List<String> reads = [];
-  AnalysisQueryResult<TrendsPeriod> Function(AnalysisQueryResult<TrendsPeriod>)?
-  trendsPeriod;
-  AnalysisQueryResult<ComparedWithUsual> Function(
-    AnalysisQueryResult<ComparedWithUsual>,
-  )?
-  usual;
-}
-
 class _Scripted {
   _Scripted(this.ledger, this.queries);
 
   final Ledger ledger;
-  final _ScriptedQueries queries;
+  final AnalysisQueries queries;
 
   SectionState<TrendsBody> project(DateTime today, {TrendsIntent? intent}) {
     return projectTrends(
@@ -103,7 +69,7 @@ class _Scripted {
 Future<_Scripted> _scripted(DateTime queriesToday) async {
   final ledger = _populated();
   final cache = AnalysisCache(runner: syncComputeRunner);
-  final queries = _ScriptedQueries(
+  final queries = AnalysisQueries(
     ledger: ledger,
     cache: cache,
     today: queriesToday,
@@ -114,50 +80,6 @@ Future<_Scripted> _scripted(DateTime queriesToday) async {
   });
   await pumpEventQueue();
   return _Scripted(ledger, queries);
-}
-
-AnalysisQueryResult<T> _with<T>(
-  AnalysisQueryResult<T> real, {
-  Object? value = _keep,
-  int? revision = -1,
-}) {
-  return AnalysisQueryResult<T>(
-    value: identical(value, _keep) ? real.value : value as T?,
-    state: AnalysisQueryState.ready,
-    sourceRevision: revision == -1 ? real.sourceRevision : revision,
-  );
-}
-
-const _keep = Object();
-
-AnalysisQueryResult<TrendsPeriod> _summaryForOtherYear(
-  AnalysisQueryResult<TrendsPeriod> real,
-) {
-  final summary = real.value! as YearTrendsPeriod;
-  final spread = summary.spread;
-  final otherSpread = YearSpread(
-    endYear: spread.endYear,
-    kind: spread.kind,
-    currentYear: 2025,
-    earliestSpreadEndYear: spread.earliestSpreadEndYear,
-    slots: spread.slots,
-  );
-  final other = YearTrendsPeriod(
-    today: summary.today,
-    firstRecordMonth: summary.firstRecordMonth,
-    breakdown: summary.breakdown,
-    averages: summary.averages,
-    spread: otherSpread,
-    highestYear: summary.highestYear,
-  );
-  return _with(real, value: other);
-}
-
-TrendsIntent _yearIntent() {
-  return TrendsIntent.initial(_today).withMode(
-    AnalysisPeriodMode.year,
-    TrendsContext(currentMonth: monthSerial(_today)),
-  );
 }
 
 void main() {
@@ -338,7 +260,6 @@ void main() {
       final body = scripted.project(DateTime.utc(2026, 10, 1));
 
       expect(body, const SectionLoading<TrendsBody>());
-      expect(scripted.queries.reads, isEmpty);
       scripted.queries.setToday(DateTime.utc(2026, 10, 1));
       expect(scripted.project(DateTime.utc(2026, 10, 1)), isTrendsReady);
     });
@@ -349,31 +270,6 @@ void main() {
       final body = scripted.project(DateTime.utc(2027, 1, 1));
 
       expect(body, const SectionLoading<TrendsBody>());
-    });
-  });
-
-  group('coherence', () {
-    test('a ready usual without a payload is an error', () async {
-      final scripted = await _scripted(_today);
-      scripted.queries.usual = (real) => _with(real, value: null);
-
-      expect(scripted.project(_today), const SectionFailed<TrendsBody>());
-    });
-
-    test('a year spread built for another current year is loading', () async {
-      final scripted = await _scripted(_today);
-      scripted.queries.trendsPeriod = _summaryForOtherYear;
-
-      final body = scripted.project(_today, intent: _yearIntent());
-
-      expect(body, const SectionLoading<TrendsBody>());
-    });
-
-    test('year mode does not read the monthly usual', () async {
-      final scripted = await _scripted(_today);
-      scripted.project(_today, intent: _yearIntent());
-
-      expect(scripted.queries.reads, ['trends-period']);
     });
   });
 
