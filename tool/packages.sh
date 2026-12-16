@@ -1,6 +1,6 @@
 # Sourced by the hook and CI scripts. Reads tool/packages.txt into `packages` (paths) and offers
 # `package_kind <path>` (dart or flutter) and `pub_get <path>`.
-_packages_file="$(dirname "${BASH_SOURCE[0]}")/packages.txt"
+_packages_file="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/packages.txt"
 
 packages=()
 while read -r path _; do
