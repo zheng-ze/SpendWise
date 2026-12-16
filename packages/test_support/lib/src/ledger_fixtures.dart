@@ -43,7 +43,7 @@ Entry testEntry({
 }) {
   return Entry(
     id: id,
-    date: date,
+    date: date ?? DateTime.utc(2026),
     amount: amount ?? Decimal.fromInt(-10),
     name: name,
     categoryID: categoryID,

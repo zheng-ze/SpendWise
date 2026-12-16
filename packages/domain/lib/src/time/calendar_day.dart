@@ -16,3 +16,33 @@ DateTime shiftMonthThenClampDayUtc(
     day < lastDay ? day : lastDay,
   );
 }
+
+DateTime _utcFields(DateTime date) => DateTime.utc(
+  date.year,
+  date.month,
+  date.day,
+  date.hour,
+  date.minute,
+  date.second,
+  date.millisecond,
+  date.microsecond,
+);
+
+/// Moves [date] by whole calendar days in UTC, keeping its time of day. Unlike
+/// `DateTime.add(Duration(days: n))` it never depends on the device's time zone.
+DateTime addDays(DateTime date, int days) => DateTime.utc(
+  date.year,
+  date.month,
+  date.day + days,
+  date.hour,
+  date.minute,
+  date.second,
+  date.millisecond,
+  date.microsecond,
+);
+
+DateTime subtractDays(DateTime date, int days) => addDays(date, -days);
+
+/// Whole days from [from] to [to], counted on their UTC fields.
+int daysBetween(DateTime from, DateTime to) =>
+    _utcFields(to).difference(_utcFields(from)).inDays;
