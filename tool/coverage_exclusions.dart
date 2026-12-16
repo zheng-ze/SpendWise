@@ -35,19 +35,21 @@ final _lineComment = RegExp(r'//.*');
 final _singleQuoted = RegExp(r"'(?:\\.|[^'\\\n])*'");
 final _doubleQuoted = RegExp(r'"(?:\\.|[^"\\\n])*"');
 final _typedef = RegExp(r'\btypedef\b[^;]*;');
+final _constDeclaration = RegExp(r'^const\s[^;=]*=[^;]*;', multiLine: true);
 final _arrow = RegExp(r'=>');
 final _functionBody = RegExp(r'\)\s*(async\*?|sync\*)?\s*\{');
 final _accessorBody = RegExp(r'\b(get|set)\s+\w+\s*\{');
 
 /// Whether Dart source contains code the VM can execute. Enums, typedefs, abstract contracts and
-/// constant constructors have no coverable lines, so a missing coverage record is expected for them.
+/// constant constructors and top-level constants have no coverable lines, so a missing coverage record is expected for them.
 bool hasExecutableCode(String source) {
   final text = source
       .replaceAll(_blockComment, '')
       .replaceAll(_lineComment, '')
       .replaceAll(_singleQuoted, '""')
       .replaceAll(_doubleQuoted, '""')
-      .replaceAll(_typedef, '');
+      .replaceAll(_typedef, '')
+      .replaceAll(_constDeclaration, '');
   if (_arrow.hasMatch(text)) return true;
   if (_functionBody.hasMatch(text)) return true;
   if (_accessorBody.hasMatch(text)) return true;
