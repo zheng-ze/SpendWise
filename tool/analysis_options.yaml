@@ -1,0 +1,7 @@
+include:
+  - package:lints/recommended.yaml
+  - ../analysis_options.yaml
+
+plugins:
+  spendwise_lints:
+    path: ../packages/spendwise_lints

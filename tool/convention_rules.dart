@@ -1,8 +1,6 @@
 const dartExtension = '.dart';
 const generatedSuffix = '.g.dart';
 
-typedef PathFilter = bool Function(String path);
-
 class ConventionRule {
   const ConventionRule({
     required this.id,
@@ -10,8 +8,8 @@ class ConventionRule {
     required this.banned,
     required this.alternative,
     required this.pattern,
-    required this.appliesTo,
-    required this.samplePath,
+    required this.include,
+    this.exclude = const [],
     this.skipComments = false,
     this.allowedLines = const [],
   });
@@ -21,29 +19,37 @@ class ConventionRule {
   final String banned;
   final String alternative;
   final RegExp pattern;
-  final PathFilter appliesTo;
 
-  /// A path inside the rule's scope, used to run its fixtures.
-  final String samplePath;
+  /// Path prefixes the rule covers, minus any under [exclude].
+  final List<String> include;
+  final List<String> exclude;
   final bool skipComments;
 
   /// Line fragments the rule tolerates. Remove an entry when its line is fixed.
   final List<String> allowedLines;
 
+  /// A path inside the rule's scope, used to run its fixtures.
+  String get samplePath => '${include.first}sample.dart';
+
+  bool appliesTo(String path) {
+    if (!isSource(path)) return false;
+    if (exclude.any(path.startsWith)) return false;
+    return include.any(path.startsWith);
+  }
+
   bool isViolation(String line) {
+    if (!pattern.hasMatch(line)) return false;
     if (skipComments && line.trimLeft().startsWith('//')) return false;
-    if (allowedLines.any(line.contains)) return false;
-    return pattern.hasMatch(line);
+    return !allowedLines.any(line.contains);
   }
 }
 
 class Violation {
-  const Violation(this.rule, this.path, this.lineNumber, this.line);
+  const Violation(this.rule, this.path, this.lineNumber);
 
   final ConventionRule rule;
   final String path;
   final int lineNumber;
-  final String line;
 
   @override
   String toString() =>
@@ -56,35 +62,27 @@ List<Violation> violationsIn(
   List<String> lines,
 ) {
   if (!rule.appliesTo(path)) return const [];
-  final found = <Violation>[];
-  for (var i = 0; i < lines.length; i++) {
-    if (!rule.isViolation(lines[i])) continue;
-    found.add(Violation(rule, path, i + 1, lines[i].trim()));
-  }
-  return found;
+  return [
+    for (var i = 0; i < lines.length; i++)
+      if (rule.isViolation(lines[i])) Violation(rule, path, i + 1),
+  ];
 }
 
-bool _isSource(String path) =>
+bool isSource(String path) =>
     path.endsWith(dartExtension) && !path.endsWith(generatedSuffix);
 
-bool _under(String path, List<String> roots) =>
-    _isSource(path) && roots.any(path.startsWith);
-
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
+const _allLibRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+  'packages/spendwise_lints/lib/',
+];
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
-const _domainRoot = ['packages/domain/lib/'];
-const _bootRoot = 'app/lib/boot/';
-const _uiRoot = ['app/lib/ui/'];
-const _allLibDirectories = '/lib/';
-
-bool _isDomain(String path) => _under(path, _domainRoot);
-bool _isSourceRoot(String path) => _under(path, _libRoots);
-bool _isTestRoot(String path) => _under(path, _testRoots);
-bool _isUi(String path) => _under(path, _uiRoot);
-bool _isAppLibOutsideBoot(String path) =>
-    _under(path, const ['app/lib/']) && !path.startsWith(_bootRoot);
-bool _isAnyLib(String path) =>
-    _isSource(path) && '/$path'.contains(_allLibDirectories);
+const _domainRoots = ['packages/domain/lib/'];
+const _uiRoots = ['app/lib/ui/'];
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
@@ -93,8 +91,7 @@ final conventionRules = <ConventionRule>[
     banned: 'double in domain code',
     alternative: 'use Decimal',
     pattern: RegExp(r'\bdouble\b'),
-    appliesTo: _isDomain,
-    samplePath: 'packages/domain/lib/sample.dart',
+    include: _domainRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -103,8 +100,7 @@ final conventionRules = <ConventionRule>[
     banned: '.toUtc() in domain code',
     alternative: 'use startOfDayUtc for dates',
     pattern: RegExp(r'\.toUtc\(\)'),
-    appliesTo: _isDomain,
-    samplePath: 'packages/domain/lib/sample.dart',
+    include: _domainRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -113,8 +109,7 @@ final conventionRules = <ConventionRule>[
     banned: 'DateTime.now() in domain code',
     alternative: 'inject a clock',
     pattern: RegExp(r'\bDateTime\.now\(\)'),
-    appliesTo: _isDomain,
-    samplePath: 'packages/domain/lib/sample.dart',
+    include: _domainRoots,
     skipComments: true,
     allowedLines: const ['startOfDayUtc(date ?? DateTime.now())'],
   ),
@@ -124,8 +119,7 @@ final conventionRules = <ConventionRule>[
     banned: 'Flutter or dart:ui import in domain code',
     alternative: 'keep domain pure Dart',
     pattern: RegExp(r"import\s+'(package:flutter|dart:ui)"),
-    appliesTo: _isDomain,
-    samplePath: 'packages/domain/lib/sample.dart',
+    include: _domainRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -134,8 +128,7 @@ final conventionRules = <ConventionRule>[
     banned: 'Widget _buildX() method',
     alternative: 'use a local or its own StatelessWidget',
     pattern: RegExp(r'^\s+Widget\s+_build\w*\('),
-    appliesTo: _isSourceRoot,
-    samplePath: 'app/lib/ui/sample.dart',
+    include: _libRoots,
   ),
   ConventionRule(
     id: 'lint-suppression',
@@ -143,8 +136,7 @@ final conventionRules = <ConventionRule>[
     banned: 'ignore or ignore_for_file comment',
     alternative: 'fix the lint or surface the exception to the owner',
     pattern: RegExp(r'//\s*ignore(_for_file)?:'),
-    appliesTo: _isSourceRoot,
-    samplePath: 'app/lib/sample.dart',
+    include: _libRoots,
   ),
   ConventionRule(
     id: 'plain-http',
@@ -152,8 +144,7 @@ final conventionRules = <ConventionRule>[
     banned: 'plain http:// URL',
     alternative: 'use https://',
     pattern: RegExp(r"""['"]http://"""),
-    appliesTo: _isSourceRoot,
-    samplePath: 'app/lib/sample.dart',
+    include: _libRoots,
   ),
   ConventionRule(
     id: 'app-wall-clock',
@@ -161,8 +152,8 @@ final conventionRules = <ConventionRule>[
     banned: 'DateTime.now() outside boot wiring',
     alternative: 'inject a clock',
     pattern: RegExp(r'DateTime\.now\(\)'),
-    appliesTo: _isAppLibOutsideBoot,
-    samplePath: 'app/lib/ui/sample.dart',
+    include: const ['app/lib/'],
+    exclude: const ['app/lib/boot/'],
   ),
   ConventionRule(
     id: 'golden-test',
@@ -170,8 +161,7 @@ final conventionRules = <ConventionRule>[
     banned: 'golden test during the UI revamp',
     alternative: 'test behavior, not visuals',
     pattern: RegExp(r'matchesGoldenFile|goldenFileComparator'),
-    appliesTo: _isTestRoot,
-    samplePath: 'app/test/sample_test.dart',
+    include: _testRoots,
   ),
   ConventionRule(
     id: 'then-chain',
@@ -179,8 +169,7 @@ final conventionRules = <ConventionRule>[
     banned: '.then() chain',
     alternative: 'use async/await',
     pattern: RegExp(r'\.then\('),
-    appliesTo: _isAnyLib,
-    samplePath: 'packages/analysis/lib/sample.dart',
+    include: _allLibRoots,
   ),
   ConventionRule(
     id: 'ui-boundary-import',
@@ -189,8 +178,7 @@ final conventionRules = <ConventionRule>[
     alternative:
         'read through a view model; only settings/display_preferences.dart is allowed',
     pattern: RegExp(r"^import 'package:spendwise/(ledger|settings)/"),
-    appliesTo: _isUi,
-    samplePath: 'app/lib/ui/sample.dart',
+    include: _uiRoots,
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
     ],

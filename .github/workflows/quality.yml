@@ -39,45 +39,22 @@ jobs:
           cache: true
           pub-cache: true
 
-      - name: Get domain dependencies
-        working-directory: packages/domain
-        run: dart pub get
+      - name: Get dependencies
+        shell: bash
+        run: |
+          source tool/packages.sh
+          for package in "${packages[@]}"; do
+            pub_get "$package"
+          done
 
-      - name: Get analysis dependencies
-        working-directory: packages/analysis
-        run: dart pub get
-
-      - name: Get OCR dependencies
-        working-directory: packages/ocr
-        run: flutter pub get
-
-      - name: Get app dependencies
-        working-directory: app
-        run: flutter pub get
-
-      - name: Check domain formatting
-        working-directory: packages/domain
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Check test support formatting
-        working-directory: packages/test_support
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Check analysis formatting
-        working-directory: packages/analysis
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Check lint plugin formatting
-        working-directory: packages/spendwise_lints
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Check OCR formatting
-        working-directory: packages/ocr
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Check app formatting
-        working-directory: app
-        run: dart format --output=none --set-exit-if-changed .
+      - name: Check formatting
+        shell: bash
+        run: |
+          source tool/packages.sh
+          for package in "${packages[@]}"; do
+            echo "format: $package"
+            (cd "$package" && dart format --output=none --set-exit-if-changed .)
+          done
 
   analyze:
     name: Analyze (strict rules on edited files)
@@ -100,32 +77,20 @@ jobs:
           cache: true
           pub-cache: true
 
-      - name: Get domain dependencies
-        working-directory: packages/domain
-        run: dart pub get
-
-      - name: Get analysis dependencies
-        working-directory: packages/analysis
-        run: dart pub get
-
-      - name: Get test support dependencies
-        working-directory: packages/test_support
-        run: dart pub get
-
-      - name: Get lint plugin dependencies
-        working-directory: packages/spendwise_lints
-        run: dart pub get
-
-      - name: Get OCR dependencies
-        working-directory: packages/ocr
-        run: flutter pub get
-
-      - name: Get app dependencies
-        working-directory: app
-        run: flutter pub get
+      - name: Get dependencies
+        shell: bash
+        run: |
+          source tool/packages.sh
+          for package in "${packages[@]}"; do
+            pub_get "$package"
+          done
 
       - name: Test lint plugin
         working-directory: packages/spendwise_lints
+        run: dart test
+
+      - name: Test repository tools
+        working-directory: tool
         run: dart test
 
       - name: Analyze
@@ -141,8 +106,9 @@ jobs:
         if: always()
         shell: bash
         run: |
+          source tool/packages.sh
           count=0
-          for package in packages/domain packages/analysis packages/test_support packages/ocr packages/spendwise_lints app; do
+          for package in "${packages[@]}"; do
             hits="$(cd "$package" && dart analyze --format=machine 2>&1 | grep -c '^INFO|' || true)"
             count=$((count + hits))
           done
@@ -180,7 +146,11 @@ jobs:
           if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
 
           changed() { [ -z "$base" ] || echo "$files" | grep -qE "$1"; }
-          not_docs() { [ -z "$base" ] || echo "$files" | grep -qvE '^docs/|\.md$'; }
+          # docs/BANNED.md is checked against the rules by tool tests, so it counts as code.
+          not_docs() {
+            [ -z "$base" ] || echo "$files" | grep -qE '^docs/BANNED\.md$' ||
+              echo "$files" | grep -qvE '^docs/|\.md$'
+          }
           flag() { if "$@"; then echo true; else echo false; fi; }
 
           shared='^tool/|^\.github/workflows/quality\.yml$'

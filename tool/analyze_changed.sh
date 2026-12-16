@@ -13,7 +13,7 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-packages=(packages/domain packages/analysis packages/test_support packages/ocr packages/spendwise_lints app)
+source tool/packages.sh
 
 case "${1:-}" in
   --staged|--all) mode=("$1") ;;
@@ -23,8 +23,6 @@ esac
 
 failed=0
 
-# Run in $package: a whole-package analyze fails on errors and warnings, since a change can break an
-# unedited caller.
 analyze_package() {
   local package="$1"
   echo "analyze: $package"
@@ -35,30 +33,22 @@ analyze_package() {
   fi
 }
 
-# Run in $package: edited files fail on any diagnostic, info level and plugin rules included.
 analyze_files() {
   local package="$1"
   shift
-  echo "analyze (strict): $package, $# files"
-  if ! (cd "$package" && dart analyze --fatal-infos "$@"); then
-    failed=1
-  fi
+  echo "analyze (strict): $package${1:+, $# files}"
+  (cd "$package" && dart analyze --fatal-infos "$@") || failed=1
 }
 
 if [[ "${mode[0]}" == "--all" ]]; then
   for package in "${packages[@]}"; do
-    echo "analyze (strict): $package"
-    if ! (cd "$package" && dart analyze --fatal-infos); then
-      failed=1
-    fi
+    analyze_files "$package"
   done
-  if ! dart tool/conventions.dart --all; then
-    failed=1
-  fi
+  dart tool/conventions.dart --all || failed=1
 else
   edited=()
   while IFS= read -r file; do
-    [[ -n "$file" ]] && edited+=("$file")
+    edited+=("$file")
   done < <(dart tool/conventions.dart "${mode[@]}" --print-files)
 
   for package in "${packages[@]}"; do
@@ -73,9 +63,7 @@ else
   done
 
   if [[ ${#edited[@]} -gt 0 ]]; then
-    if ! dart tool/conventions.dart "${edited[@]}"; then
-      failed=1
-    fi
+    dart tool/conventions.dart "${edited[@]}" || failed=1
   fi
 fi
 

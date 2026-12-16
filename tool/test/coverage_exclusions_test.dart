@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
-import '../../../tool/coverage_exclusions.dart';
+import '../coverage_exclusions.dart';
 
 const _declarationOnly = <String, String>{
   'enum with constructor':

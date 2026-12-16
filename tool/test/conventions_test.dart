@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
-import '../../../tool/convention_rules.dart';
+import '../convention_rules.dart';
 
-const _fixtureDirectory = '../tool/convention_fixtures';
+const _fixtureDirectory = 'convention_fixtures';
 const _outOfScopePath = 'tool/sample.dart';
-const _cliPath = 'tool/conventions.dart';
+const _cliPath = 'conventions.dart';
 const _legacyPath = 'app/lib/legacy.dart';
 const _editedPath = 'app/lib/edited.dart';
 const _violatingLine = 'load().then((value) => use(value));\n';
@@ -44,7 +44,7 @@ Future<Directory> _repoWithLegacyViolation() async {
 }
 
 Future<ProcessResult> _runCli(Directory repo, List<String> arguments) {
-  final script = File('../$_cliPath').absolute.path;
+  final script = File(_cliPath).absolute.path;
   return Process.run('dart', [
     script,
     ...arguments,
@@ -54,8 +54,10 @@ Future<ProcessResult> _runCli(Directory repo, List<String> arguments) {
 void main() {
   group('convention rules', () {
     for (final rule in conventionRules) {
+      final violating = _fixture(rule.id, 'violating');
+
       test('${rule.id} fires on its violating sample', () {
-        final lines = _fixture(rule.id, 'violating');
+        final lines = violating;
         final found = violationsIn(rule, rule.samplePath, lines);
         expect(found, isNotEmpty);
         expect(found.first.toString(), contains('[${rule.id}]'));
@@ -68,14 +70,12 @@ void main() {
       });
 
       test('${rule.id} ignores files outside its scope', () {
-        final lines = _fixture(rule.id, 'violating');
-        expect(violationsIn(rule, _outOfScopePath, lines), isEmpty);
+        expect(violationsIn(rule, _outOfScopePath, violating), isEmpty);
       });
 
       test('${rule.id} ignores generated files', () {
-        final lines = _fixture(rule.id, 'violating');
         final generated = rule.samplePath.replaceFirst('.dart', '.g.dart');
-        expect(violationsIn(rule, generated, lines), isEmpty);
+        expect(violationsIn(rule, generated, violating), isEmpty);
       });
     }
 
@@ -85,13 +85,12 @@ void main() {
     });
 
     test('every allowed line is exercised by its allowed fixture', () {
-      final stale = conventionRules
-          .expand((rule) => rule.allowedLines.map((line) => (rule, line)))
-          .where((entry) {
-            final text = _fixture(entry.$1.id, 'allowed').join('\n');
-            return !text.contains(entry.$2);
-          });
-      expect(stale, isEmpty);
+      for (final rule in conventionRules) {
+        final text = _fixture(rule.id, 'allowed').join('\n');
+        for (final line in rule.allowedLines) {
+          expect(text, contains(line), reason: rule.id);
+        }
+      }
     });
   });
 
@@ -139,8 +138,12 @@ void main() {
     });
 
     test('--group runs only that group', () async {
-      final ui = await _runCli(repo, ['--all', '--group', 'ui']);
-      final source = await _runCli(repo, ['--all', '--group', 'source']);
+      final runs = await Future.wait([
+        _runCli(repo, ['--all', '--group', 'ui']),
+        _runCli(repo, ['--all', '--group', 'source']),
+      ]);
+      final ui = runs[0];
+      final source = runs[1];
       expect(ui.exitCode, 0);
       expect(source.exitCode, 1);
     });

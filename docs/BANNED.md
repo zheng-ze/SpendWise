@@ -5,7 +5,7 @@ rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rule
 files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. The failure message names the rule id and the alternative.
 
-A test (`app/test/tool/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
+A test (`tool/test/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
 no check, or the alternative here differs from the one the check reports. Columns are fixed; keep
 each row on one line.
 

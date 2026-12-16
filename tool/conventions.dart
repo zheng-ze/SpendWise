@@ -1,12 +1,9 @@
 // Checks the regex banned-pattern rules in `convention_rules.dart` and names the rule id and the
 // alternative for each violation. Edited-file modes leave legacy files alone; --all checks the tree.
-//
-// Run from the repository root:
-//   dart tool/conventions.dart --staged | --base <ref> | --all | <file>...
-//   Optional: --group <key> runs one group; --print-files lists the .dart files the mode selects.
 import 'dart:io';
 
 import 'convention_rules.dart';
+import 'git_changed.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
@@ -16,7 +13,13 @@ const _scanRoots = ['app/lib', 'app/test', 'packages'];
 const _skippedDirectories = {'build', '.dart_tool', 'coverage'};
 
 class _Options {
-  _Options(this.mode, this.value, this.files, this.group, this.printFiles);
+  _Options({
+    required this.mode,
+    required this.value,
+    required this.files,
+    required this.group,
+    required this.printFiles,
+  });
 
   final String? mode;
   final String? value;
@@ -49,38 +52,13 @@ _Options? _parse(List<String> arguments) {
     }
   }
   if (mode == null && files.isEmpty) return null;
-  return _Options(mode, value, files, group, printFiles);
-}
-
-String _git(List<String> arguments) {
-  final result = Process.runSync('git', arguments);
-  if (result.exitCode != 0) {
-    stderr.writeln('git ${arguments.join(' ')} failed: ${result.stderr}');
-    exit(1);
-  }
-  return result.stdout as String;
-}
-
-bool _isMerging() =>
-    Process.runSync('git', [
-      'rev-parse',
-      '-q',
-      '--verify',
-      'MERGE_HEAD',
-    ]).exitCode ==
-    0;
-
-List<String> _lines(String output) =>
-    output.split('\n').where((line) => line.isNotEmpty).toList();
-
-List<String> _stagedFiles() {
-  const filter = '--diff-filter=ACMR';
-  if (_isMerging()) {
-    return _lines(
-      _git(['diff', '--cached', '--name-only', filter, 'MERGE_HEAD']),
-    );
-  }
-  return _lines(_git(['diff', '--cached', '--name-only', filter]));
+  return _Options(
+    mode: mode,
+    value: value,
+    files: files,
+    group: group,
+    printFiles: printFiles,
+  );
 }
 
 List<String> _allFiles() {
@@ -106,19 +84,13 @@ Iterable<String> _walk(Directory directory) sync* {
 
 List<String> _selectFiles(_Options options) {
   final mode = options.mode;
-  if (mode == '--staged') return _stagedFiles();
-  if (mode == '--base') {
-    final range = '${options.value}...HEAD';
-    return _lines(_git(['diff', '--name-only', '--diff-filter=ACMR', range]));
-  }
+  if (mode == '--staged') return stagedFiles();
+  if (mode == '--base') return filesChangedSince(options.value!);
   if (mode == '--all') return _allFiles();
   return options.files;
 }
 
-bool _isCheckedSource(String path) =>
-    path.endsWith(dartExtension) &&
-    !path.endsWith(generatedSuffix) &&
-    File(path).existsSync();
+bool _isCheckedSource(String path) => isSource(path) && File(path).existsSync();
 
 List<Violation> _check(List<String> files, List<ConventionRule> rules) {
   final found = <Violation>[];
