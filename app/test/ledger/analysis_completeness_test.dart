@@ -154,7 +154,7 @@ void main() {
       PeriodCompleteness.complete,
     );
 
-    queries.setToday(DateTime(2027, 5, 1, 18, 45));
+    queries.setToday(DateTime.utc(2027, 5, 1, 18, 45));
     expect(notifications, 3);
   });
 

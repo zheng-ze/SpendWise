@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   const sourceID = '00000000-0000-4000-8000-000000000002';
@@ -25,7 +26,7 @@ void main() {
 
   group('date normalization', () {
     test('a local anchor is stored as the utc midnight of its own day', () {
-      final stored = plan(anchor: DateTime(2026, 3, 15, 23, 30));
+      final stored = plan(anchor: localDateTime(2026, 3, 15, 23, 30));
 
       expect(stored.anchor, DateTime.utc(2026, 3, 15));
       expect(stored.anchor.isUtc, isTrue);
@@ -33,8 +34,8 @@ void main() {
 
     test('the cursor and end date normalize too', () {
       final stored = plan(
-        endDate: DateTime(2026, 12, 31, 18),
-        lastResolvedDate: DateTime(2026, 3, 15, 9),
+        endDate: localDateTime(2026, 12, 31, 18),
+        lastResolvedDate: localDateTime(2026, 3, 15, 9),
       );
 
       expect(stored.endDate, DateTime.utc(2026, 12, 31));
@@ -44,8 +45,8 @@ void main() {
     test('occurrences off a local anchor are utc midnights', () {
       final due =
           plan(
-            anchor: DateTime(2026, 3, 15),
-            lastResolvedDate: DateTime(2026, 3, 14),
+            anchor: localDateTime(2026, 3, 15),
+            lastResolvedDate: localDateTime(2026, 3, 14),
           ).occurrences(
             after: DateTime.utc(2026, 3, 14),
             upTo: DateTime.utc(2026, 4, 20),
@@ -57,7 +58,7 @@ void main() {
 
     test('the same calendar day anchors identically local or utc', () {
       expect(
-        plan(anchor: DateTime(2026, 3, 15)).anchor,
+        plan(anchor: localDateTime(2026, 3, 15)).anchor,
         plan(anchor: DateTime.utc(2026, 3, 15)).anchor,
       );
     });
@@ -255,7 +256,7 @@ void main() {
           final subject = plan(frequency: frequency, anchor: anchor);
           final steps = replayedSteps(subject, 200);
           for (var day = 0; day < 700; day += 3) {
-            final target = anchor.add(Duration(days: day - 40));
+            final target = addDays(anchor, day - 40);
             final expected = steps.firstWhere((d) => !d.isBefore(target));
 
             final actual = subject.nextOccurrence(onOrAfter: target);

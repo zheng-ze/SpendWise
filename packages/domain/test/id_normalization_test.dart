@@ -7,6 +7,7 @@ const _lower = '6f1a2b3c-4d5e-6f70-8192-a3b4c5d6e7f8';
 void main() {
   test('Entry normalizes every id it holds', () {
     final entry = Entry(
+      date: DateTime.utc(2026),
       id: _upper,
       amount: Decimal.one,
       name: 'e',
@@ -53,14 +54,24 @@ void main() {
   });
 
   test('null optional ids stay null', () {
-    final entry = Entry(amount: Decimal.one, name: 'e', sourceID: _lower);
+    final entry = Entry(
+      date: DateTime.utc(2026),
+      amount: Decimal.one,
+      name: 'e',
+      sourceID: _lower,
+    );
 
     expect(entry.categoryID, isNull);
     expect(entry.destinationID, isNull);
   });
 
   test('generated ids are normalized', () {
-    final id = Entry(amount: Decimal.one, name: 'e', sourceID: _lower).id;
+    final id = Entry(
+      date: DateTime.utc(2026),
+      amount: Decimal.one,
+      name: 'e',
+      sourceID: _lower,
+    ).id;
 
     expect(id, normalizedID(id));
   });
@@ -77,6 +88,7 @@ void main() {
 
   test('an uppercase id resolves against a normalized one', () {
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.one,
       name: 'e',
       sourceID: _upper,

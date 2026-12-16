@@ -27,6 +27,7 @@ void main() {
     'a named entry titles by its name and captions category and account',
     () {
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: Decimal.parse('-5'),
         name: 'lunch',
         sourceID: _sourceID,
@@ -41,6 +42,7 @@ void main() {
 
   test('an unnamed entry titles by its category and captions the account', () {
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.parse('-5'),
       name: '',
       sourceID: _sourceID,

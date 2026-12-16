@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 const _accountID = '00000000-0000-4000-8000-0000000000aa';
 const _categoryID = '00000000-0000-4000-8000-0000000000cc';
 const _planID = '00000000-0000-4000-8000-0000000000ab';
-const _day = Duration(days: 1);
 
 final _today = DateTime.utc(2026, 3, 20);
 final _wideWindow = DateRange(DateTime.utc(2026), DateTime.utc(2027));
@@ -45,7 +44,7 @@ RecurringPlan _plan({
   frequency: RecurrenceFrequency.monthly,
   anchor: anchor,
   endDate: endDate,
-  lastResolvedDate: lastResolvedDate ?? anchor.subtract(_day),
+  lastResolvedDate: lastResolvedDate ?? subtractDays(anchor, 1),
 );
 
 Entry _occurrence(DateTime date, {String planID = _planID, DateTime? movedTo}) {

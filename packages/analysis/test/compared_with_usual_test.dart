@@ -47,17 +47,17 @@ LedgerState _populateStandard() {
   _entry(state, '-200.00', DateTime.utc(2027, 3, 20), foodID);
   _entry(state, '-30.00', DateTime.utc(2027, 4, 5), foodID);
   _entry(state, '-300.00', DateTime.utc(2027, 4, 20), foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
-  _entry(state, '50.00', _may.add(const Duration(days: 3)), payID);
-  _entry(state, '-70.00', _may.add(const Duration(days: 19)), foodID);
+  _entry(state, '-7.00', addDays(_may, 2), foodID);
+  _entry(state, '50.00', addDays(_may, 3), payID);
+  _entry(state, '-70.00', addDays(_may, 19), foodID);
   return state;
 }
 
 LedgerState _populateSparse() {
   final state = standardBook();
   _entry(state, '-5.00', DateTime.utc(2027, 1, 10), foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
-  _entry(state, '-70.00', _may.add(const Duration(days: 19)), foodID);
+  _entry(state, '-7.00', addDays(_may, 2), foodID);
+  _entry(state, '-70.00', addDays(_may, 19), foodID);
   return state;
 }
 
@@ -65,7 +65,7 @@ LedgerState _populateLateStart() {
   final state = standardBook();
   _entry(state, '-4.00', DateTime.utc(2027, 3, 2), foodID);
   _entry(state, '-30.00', DateTime.utc(2027, 4, 5), foodID);
-  _entry(state, '-7.00', _may.add(const Duration(days: 2)), foodID);
+  _entry(state, '-7.00', addDays(_may, 2), foodID);
   return state;
 }
 
@@ -363,7 +363,7 @@ void main() {
 
     final usual = _usual(
       state,
-      DateTime(2027, 5, 20, 14, 45),
+      DateTime.utc(2027, 5, 20, 14, 45),
       CategoryKind.expense,
     );
 

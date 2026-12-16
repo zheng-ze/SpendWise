@@ -18,7 +18,7 @@ const _checkingID = '22222222-2222-2222-2222-222222222222';
 const _foodID = '44444444-4444-4444-4444-444444444444';
 const _coffeeID = 'ABCDEF01-aaaa-4bbb-8ccc-0123456789ab';
 const _teaID = 'bbbbbbbb-0000-4000-8000-000000000002';
-const _today = '2027-06-01';
+final _today = DateTime.utc(2027, 6, 1);
 const _settleDelay = Duration(milliseconds: 1);
 
 final _juneKey = HistoryCalendarKey.forMonth(DateTime.utc(2027, 6, 17));
@@ -36,7 +36,7 @@ RecurringPlan _plan(String name, String amount, DateTime anchor) {
     ),
     frequency: RecurrenceFrequency.monthly,
     anchor: anchor,
-    lastResolvedDate: anchor.subtract(const Duration(days: 1)),
+    lastResolvedDate: subtractDays(anchor, 1),
   );
 }
 
@@ -79,7 +79,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
   _InjectedQueries({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
-        today: DateTime.parse(_today),
+        today: _today,
       ) {
     stub<CalendarDaysQuery, List<CalendarDay>>((_, real) => injected ?? real());
   }
@@ -98,7 +98,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
 ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   final overrides = [
     ledgerProvider.overrideWithValue(ledger),
-    clockProvider.overrideWithValue(() => DateTime.parse(_today)),
+    clockProvider.overrideWithValue(() => _today),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     if (queries != null) analysisQueriesProvider.overrideWith((ref) => queries),
   ];

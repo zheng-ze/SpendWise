@@ -67,7 +67,7 @@ void _addMonthlyPlan(Ledger ledger) {
       template: template,
       frequency: RecurrenceFrequency.monthly,
       anchor: _planAnchor,
-      lastResolvedDate: _planAnchor.subtract(const Duration(days: 1)),
+      lastResolvedDate: subtractDays(_planAnchor, 1),
     ),
   );
   ledger.commands.resolvePlans(_nextDay);

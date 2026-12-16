@@ -13,7 +13,12 @@ LedgerView _stateWithExpense(String amount) {
   final account = testAccount();
   state.addAccount(account);
   state.addEntry(
-    Entry(amount: Decimal.parse(amount), name: 'e', sourceID: account.id),
+    Entry(
+      date: DateTime.utc(2026),
+      amount: Decimal.parse(amount),
+      name: 'e',
+      sourceID: account.id,
+    ),
   );
   return state;
 }

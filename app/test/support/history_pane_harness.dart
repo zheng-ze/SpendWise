@@ -76,6 +76,7 @@ class HistoryPane {
 }
 
 Entry secondEditableEntry() => Entry(
+  date: DateTime.utc(2026),
   amount: Decimal.parse('-9'),
   name: 'Lunch out',
   sourceID: editChecking.id,
@@ -93,6 +94,7 @@ Future<HistoryPane> pumpHistoryPane(
   final container = ProviderContainer(
     overrides: [
       ledgerProvider.overrideWithValue(editLedger(seeded)),
+      clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       shellPlatformProvider.overrideWithValue((
         isWeb: false,

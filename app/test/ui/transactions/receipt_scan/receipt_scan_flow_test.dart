@@ -69,10 +69,7 @@ class _CapturingRecognizer implements TextRecognizer {
   }
 }
 
-DateTime _todayUtc() {
-  final now = DateTime.now();
-  return DateTime.utc(now.year, now.month, now.day);
-}
+DateTime _todayUtc() => DateTime.utc(2026, 3, 14);
 
 void _ignoreExtracted({
   String? name,

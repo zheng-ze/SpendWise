@@ -25,6 +25,7 @@ void main() {
         moneySources: {account.id: MoneySource.account(account)},
         entries: {
           'e0000000-0000-0000-0000-000000000001': Entry(
+            date: DateTime.utc(2026),
             id: 'e0000000-0000-0000-0000-000000000001',
             amount: dec(balance),
             name: 'Opening balance',

@@ -10,8 +10,12 @@ const _holidayID = 'b0000000-0000-4000-8000-00000000000b';
 
 Decimal _dec(String value) => Decimal.parse(value);
 
-Entry _entry(String sourceID, String amount) =>
-    Entry(amount: _dec(amount), name: 'e', sourceID: sourceID);
+Entry _entry(String sourceID, String amount) => Entry(
+  date: DateTime.utc(2026),
+  amount: _dec(amount),
+  name: 'e',
+  sourceID: sourceID,
+);
 
 Account _account(
   String id,

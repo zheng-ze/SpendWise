@@ -235,7 +235,7 @@ void main() {
     _charge(state, 1, '-100.00', cutDate);
     _addOwingCard(state, 2, statementDay: 20, owed: '-30.00');
     _charge(state, 2, '-100.00', cutDate);
-    _charge(state, 2, '-100.00', cutDate.add(const Duration(days: 5)));
+    _charge(state, 2, '-100.00', addDays(cutDate, 5));
 
     final cards = _cards(state);
 

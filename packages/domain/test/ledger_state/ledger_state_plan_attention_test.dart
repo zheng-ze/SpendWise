@@ -428,7 +428,9 @@ void main() {
         entries: entries,
       );
 
-      final result = state.blockedPlans(today: DateTime(2026, 3, 15, 0, 30));
+      final result = state.blockedPlans(
+        today: DateTime.utc(2026, 3, 15, 0, 30),
+      );
 
       expect(result.single.planID, lettersPlanID);
       expect(result.single.firstMissed, mar15);

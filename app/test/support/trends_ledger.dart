@@ -21,7 +21,7 @@ Ledger trendsLedger({bool withEntry = true}) {
     name: 'Checking',
     type: AccountType.checking,
   );
-  final now = DateTime.now();
+  final now = DateTime.utc(2026, 7, 15);
   final entry = Entry(
     amount: Decimal.parse('-12'),
     name: 'Lunch',

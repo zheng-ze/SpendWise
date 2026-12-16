@@ -37,7 +37,7 @@ void main() {
 
   test('history key normalizes by named calendar period and mode', () {
     final local = TopCategoriesKey.forHistory(
-      selectedDate: DateTime(2026, 3, 31, 23),
+      selectedDate: DateTime.utc(2026, 3, 31, 23),
       mode: TransactionsScreenMode.daily,
     );
     final utc = TopCategoriesKey.forHistory(
@@ -45,7 +45,7 @@ void main() {
       mode: TransactionsScreenMode.daily,
     );
     final year = TopCategoriesKey.forHistory(
-      selectedDate: DateTime(2026, 3, 2),
+      selectedDate: DateTime.utc(2026, 3, 2),
       mode: TransactionsScreenMode.monthly,
     );
 
@@ -130,7 +130,7 @@ void main() {
     final container = _container(fixture.ledger, queryOverride: (ref) => fake);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
-      selectedDate: DateTime(2026, 12, 19),
+      selectedDate: DateTime.utc(2026, 12, 19),
       mode: TransactionsScreenMode.monthly,
     );
 

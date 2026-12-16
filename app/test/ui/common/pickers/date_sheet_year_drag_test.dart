@@ -5,6 +5,7 @@ import 'package:spendwise/boot/providers.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
+import 'package:test_support/test_support.dart';
 
 import '../../../support/picker_sheet_harness.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -25,7 +26,7 @@ Future<PickerOpener<DateTime>> _openDateSheet(
       context: context,
       presentation: presentationFor(phoneTallSize),
       title: 'Date',
-      initialDate: DateTime(2000, 3, 10),
+      initialDate: localDateTime(2000, 3, 10),
       firstDate: DateTime.utc(2000),
       lastDate: DateTime.utc(2100),
     ),
@@ -61,6 +62,6 @@ void main() {
     await tester.tap(find.byKey(pickerDoneKey));
     await tester.pumpAndSettle();
 
-    expect(opener.result, DateTime(2000, 3, 12));
+    expect(opener.result, localDateTime(2000, 3, 12));
   }, timeout: uiTestTimeout);
 }

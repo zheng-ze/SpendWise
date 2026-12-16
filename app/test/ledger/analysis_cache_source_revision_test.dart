@@ -17,6 +17,7 @@ LedgerState _fullState() {
   state.addCategory(category);
   state.addEntry(
     Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.fromInt(-10),
       name: 'lunch',
       sourceID: account.id,
@@ -136,7 +137,12 @@ void main() {
     );
 
     ledger.commands.addEntry(
-      Entry(amount: Decimal.fromInt(-10), name: 'lunch', sourceID: account.id),
+      Entry(
+        date: DateTime.utc(2026),
+        amount: Decimal.fromInt(-10),
+        name: 'lunch',
+        sourceID: account.id,
+      ),
     );
     expect(runner.pending, hasLength(1));
 

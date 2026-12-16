@@ -278,7 +278,7 @@ void main() {
         date: DateTime.utc(2027, 1, 20),
       );
 
-      final april = _month(state, DateTime(2027, 4, 15, 10, 30));
+      final april = _month(state, DateTime.utc(2027, 4, 15, 10, 30));
 
       expect(
         april.window,
@@ -320,7 +320,7 @@ void main() {
     test('equivalent month inputs build equal queries', () {
       expect(
         MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
-        MonthCompletenessQuery(month: DateTime(2027, 4, 15, 10, 30)),
+        MonthCompletenessQuery(month: DateTime.utc(2027, 4, 15, 10, 30)),
       );
       expect(
         MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
@@ -346,7 +346,7 @@ void main() {
         date: DateTime.utc(2027, 1, 20),
       );
 
-      final past = _week(state, DateTime(2027, 5, 5, 15, 30));
+      final past = _week(state, DateTime.utc(2027, 5, 5, 15, 30));
       final preRecord = _week(state, DateTime.utc(2027, 1, 1));
 
       expect(
@@ -386,7 +386,7 @@ void main() {
     test('equivalent days in one week build equal queries', () {
       expect(
         WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 5)),
-        WeekCompletenessQuery(containingDay: DateTime(2027, 5, 6, 23, 45)),
+        WeekCompletenessQuery(containingDay: DateTime.utc(2027, 5, 6, 23, 45)),
       );
     });
   });

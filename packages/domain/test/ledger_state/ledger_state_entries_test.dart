@@ -198,13 +198,21 @@ void main() {
     });
 
     test('a negative opening balance keeps its sign', () {
-      ledger.setOpeningBalance(Decimal.fromInt(-250), uuid(1));
+      ledger.setOpeningBalance(
+        date: DateTime.utc(2026),
+        Decimal.fromInt(-250),
+        uuid(1),
+      );
 
       expect(ledger.entries.values.single.amount, Decimal.fromInt(-250));
     });
 
     test('zero records nothing', () {
-      final changes = ledger.setOpeningBalance(Decimal.zero, uuid(1));
+      final changes = ledger.setOpeningBalance(
+        date: DateTime.utc(2026),
+        Decimal.zero,
+        uuid(1),
+      );
 
       expect(changes, isEmpty);
       expect(ledger.entries, isEmpty);
@@ -212,7 +220,11 @@ void main() {
 
     test('an unknown holder throws even at zero', () {
       expect(
-        () => ledger.setOpeningBalance(Decimal.zero, uuid(9)),
+        () => ledger.setOpeningBalance(
+          date: DateTime.utc(2026),
+          Decimal.zero,
+          uuid(9),
+        ),
         throwsA(UnknownHolder(uuid(9))),
       );
     });
@@ -381,7 +393,11 @@ void main() {
     test(
       'setOpeningBalance stamps the entry with the opening balance kind',
       () {
-        ledger.setOpeningBalance(Decimal.fromInt(250), uuid(1));
+        ledger.setOpeningBalance(
+          date: DateTime.utc(2026),
+          Decimal.fromInt(250),
+          uuid(1),
+        );
 
         expect(
           ledger.entries.values.single.systemKind,
@@ -394,6 +410,7 @@ void main() {
       test('updateEntry on a $kind entry with a changed name throws', () {
         ledger.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -415,6 +432,7 @@ void main() {
       test('updateEntry on a $kind entry given a category throws', () {
         ledger.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -444,6 +462,7 @@ void main() {
         () {
           ledger.addEntry(
             Entry(
+              date: DateTime.utc(2026),
               id: uuid(4),
               amount: Decimal.fromInt(250),
               name: 'Opening balance',
@@ -472,6 +491,7 @@ void main() {
       test('updateEntry on a $kind entry with a changed amount succeeds', () {
         ledger.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -483,6 +503,7 @@ void main() {
 
         ledger.updateEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(300),
             name: 'Opening balance',
@@ -528,6 +549,7 @@ void main() {
       test('deleteEntry on a $kind entry succeeds and removes it', () {
         ledger.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',

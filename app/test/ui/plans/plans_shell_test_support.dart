@@ -64,7 +64,7 @@ RecurringPlan buildShellPlan({
   ),
   frequency: RecurrenceFrequency.monthly,
   anchor: anchor,
-  lastResolvedDate: anchor.subtract(const Duration(days: 1)),
+  lastResolvedDate: subtractDays(anchor, 1),
 );
 
 final plansShellExpensePlan = buildShellPlan(

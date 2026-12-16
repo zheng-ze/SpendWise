@@ -133,7 +133,7 @@ void main() {
         DateTime.utc(2026, 10, 16): '90',
       });
 
-      final local = _series(state, DateTime(2026, 10, 15, 23, 30));
+      final local = _series(state, DateTime.utc(2026, 10, 15, 23, 30));
 
       expect(local, _series(state, DateTime.utc(2026, 10, 15)));
     });

@@ -25,7 +25,7 @@ const _lunchID = 'bbbbbbbb-0000-4000-8000-000000000002';
 const _payID = 'bbbbbbbb-0000-4000-8000-000000000003';
 const _unnamedID = 'bbbbbbbb-0000-4000-8000-000000000004';
 const _transferID = 'bbbbbbbb-0000-4000-8000-000000000005';
-const _today = '2027-06-01';
+final _today = DateTime.utc(2027, 6, 1);
 const _settleDelay = Duration(milliseconds: 1);
 const _marchLabel = 'Mar 2027';
 const _aprilLabel = 'Apr 2027';
@@ -120,7 +120,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
   _InjectedQueries({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
-        today: DateTime.parse(_today),
+        today: _today,
       ) {
     stub<SearchQuery, List<SearchMonth>>((query, real) {
       lastQuery = query.query;
@@ -143,7 +143,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
 ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   final overrides = [
     ledgerProvider.overrideWithValue(ledger),
-    clockProvider.overrideWithValue(() => DateTime.parse(_today)),
+    clockProvider.overrideWithValue(() => _today),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     if (queries != null) analysisQueriesProvider.overrideWith((ref) => queries),
   ];

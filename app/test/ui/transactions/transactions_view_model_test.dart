@@ -13,7 +13,7 @@ import '../../support/step_recorder.dart';
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
-  final today = DateTime.now();
+  final today = DateTime.utc(2026, 6, 15);
   DateTime day(int d) => DateTime.utc(today.year, today.month, d);
 
   final account = Account(
@@ -40,7 +40,10 @@ void main() {
 
   ProviderContainer containerFor(Ledger ledger) {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [
+        ledgerProvider.overrideWithValue(ledger),
+        clockProvider.overrideWithValue(() => today),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -203,7 +206,7 @@ void main() {
           transactionsViewModelProvider(null).notifier,
         );
 
-        viewModel.setDate(DateTime(2026, 3, 17, 22));
+        viewModel.setDate(DateTime.utc(2026, 3, 17, 22));
         viewModel.nextMonth();
 
         final state = container
@@ -370,7 +373,7 @@ void main() {
       final container = containerFor(buildLedger());
       stateOf(container, null);
 
-      modelOf(container).selectDay(DateTime(2026, 3, 17, 22, 30));
+      modelOf(container).selectDay(DateTime.utc(2026, 3, 17, 22, 30));
 
       final selected = current(container).selectedDay!;
       expect(selected.isUtc, isTrue);

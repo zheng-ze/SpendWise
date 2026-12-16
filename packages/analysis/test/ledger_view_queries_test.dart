@@ -1071,7 +1071,7 @@ void main() {
   test('defaultUpcomingWindowSpansFortyTwoDaysFromToday', () {
     final state = standardBook();
     _periodEntries(state);
-    final window = DateRange(_today, _today.add(const Duration(days: 42)));
+    final window = DateRange(_today, addDays(_today, 42));
 
     expect(
       evaluate(UpcomingQuery(), state, today: _today),

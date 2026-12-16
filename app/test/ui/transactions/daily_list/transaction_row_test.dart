@@ -51,12 +51,18 @@ void main() {
   test('row carries the id of the entry it was built from', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('-12.50'),
       name: 'lunch',
       categoryID: parentCategory.id,
       sourceID: account.id,
     );
-    final other = Entry(amount: dec('-1'), name: 'other', sourceID: account.id);
+    final other = Entry(
+      date: DateTime.utc(2026),
+      amount: dec('-1'),
+      name: 'other',
+      sourceID: account.id,
+    );
 
     final row = transactionRow(entry, state);
 
@@ -67,6 +73,7 @@ void main() {
   test('non-transfer with a parent-only category titles the row from it', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('-12.50'),
       name: 'lunch',
       categoryID: parentCategory.id,
@@ -86,6 +93,7 @@ void main() {
   test('non-transfer under a nested category titles as Parent/Child', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('-4.20'),
       name: 'flat white',
       categoryID: childCategory.id,
@@ -101,7 +109,12 @@ void main() {
 
   test('non-transfer with no category is Uncategorized', () {
     final state = baseState();
-    final entry = Entry(amount: dec('100'), name: 'gift', sourceID: account.id);
+    final entry = Entry(
+      date: DateTime.utc(2026),
+      amount: dec('100'),
+      name: 'gift',
+      sourceID: account.id,
+    );
 
     final row = transactionRow(entry, state);
 
@@ -114,6 +127,7 @@ void main() {
   test('non-transfer income is not negated', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('250'),
       name: 'salary',
       categoryID: parentCategory.id,
@@ -129,6 +143,7 @@ void main() {
   test('transfer titles as Transfer with a Source > Destination line', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('75'),
       name: 'move funds',
       sourceID: account.id,
@@ -147,6 +162,7 @@ void main() {
   test('transfer amount is an unsigned magnitude even if stored negative', () {
     final state = baseState();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('-30'),
       name: 'reversed transfer',
       sourceID: account.id,
@@ -166,6 +182,7 @@ void main() {
       },
     );
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: dec('-5'),
       name: 'orphaned',
       sourceID: 'a0000000-0000-0000-0000-00000000dead',
@@ -183,6 +200,7 @@ void main() {
         moneySources: {account.id: MoneySource.account(account)},
       );
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('10'),
         name: 'to nowhere',
         sourceID: account.id,
@@ -200,6 +218,7 @@ void main() {
     () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('-9'),
         name: 'birthday cake',
         categoryID: parentCategory.id,
@@ -217,6 +236,7 @@ void main() {
     test('with no scope passed, a transfer stays plain and neutral', () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('75'),
         name: 'move funds',
         sourceID: account.id,
@@ -231,6 +251,7 @@ void main() {
     test('destination in scope, source out, reads as a gain', () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('75'),
         name: 'move funds',
         sourceID: account.id,
@@ -249,6 +270,7 @@ void main() {
     test('source in scope, destination out, reads as a loss', () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('75'),
         name: 'move funds',
         sourceID: account.id,
@@ -263,6 +285,7 @@ void main() {
     test('both endpoints in scope stays neutral', () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('75'),
         name: 'move funds',
         sourceID: account.id,
@@ -281,6 +304,7 @@ void main() {
     test('neither endpoint in scope stays neutral', () {
       final state = baseState();
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('75'),
         name: 'move funds',
         sourceID: account.id,
@@ -313,6 +337,7 @@ void main() {
         },
       );
       final entry = Entry(
+        date: DateTime.utc(2026),
         amount: dec('20'),
         name: 'set aside',
         sourceID: accountWithPocket.id,

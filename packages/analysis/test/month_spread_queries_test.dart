@@ -294,7 +294,7 @@ void main() {
     final spread = _spread(
       state,
       CategoryKind.expense,
-      endMonth: DateTime(2027, 5, 20, 14, 45),
+      endMonth: DateTime.utc(2027, 5, 20, 14, 45),
     );
 
     expect(spread, exact);
@@ -344,7 +344,7 @@ void main() {
 
   test('queriesCompareByNormalizedMonthAndKind', () {
     final first = MonthSpreadQuery(
-      endMonth: DateTime(2027, 5, 20, 14, 45),
+      endMonth: DateTime.utc(2027, 5, 20, 14, 45),
       kind: CategoryKind.expense,
     );
     final same = MonthSpreadQuery(

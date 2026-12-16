@@ -226,7 +226,7 @@ void main() {
     expect(today.state, AnalysisQueryState.ready);
     expect(today.value?.day, DateTime.utc(2027, 4, 8));
 
-    final sameDay = DateTime(2027, 4, 8, 15, 30);
+    final sameDay = DateTime.utc(2027, 4, 8, 15, 30);
     queries.setToday(sameDay);
     expect(notifications, 2);
   });

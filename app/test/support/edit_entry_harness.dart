@@ -29,6 +29,7 @@ final editCoffee = TransactionCategory(
 );
 
 Entry editableEntry() => Entry(
+  date: DateTime.utc(2026),
   amount: Decimal.parse('-5'),
   name: 'Coffee run',
   sourceID: editChecking.id,

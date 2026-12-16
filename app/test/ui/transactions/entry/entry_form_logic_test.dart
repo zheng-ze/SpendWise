@@ -128,6 +128,7 @@ void main() {
       String? categoryId,
     }) {
       return signedEntryForSave(
+        date: DateTime.utc(2026),
         kind: kind,
         magnitude: dec('5'),
         name: 'Coffee',
@@ -166,6 +167,7 @@ void main() {
 
     test('forwards a note trimmed', () {
       final entry = signedEntryForSave(
+        date: DateTime.utc(2026),
         kind: EntryFormKind.expense,
         magnitude: dec('5'),
         name: 'Coffee',
@@ -178,6 +180,7 @@ void main() {
 
     test('forwards a system kind and defaults to none', () {
       final system = signedEntryForSave(
+        date: DateTime.utc(2026),
         kind: EntryFormKind.income,
         magnitude: dec('5'),
         name: 'Opening balance',
@@ -195,6 +198,7 @@ void main() {
 
     test('a whitespace-only note saves as no note', () {
       final entry = signedEntryForSave(
+        date: DateTime.utc(2026),
         kind: EntryFormKind.expense,
         magnitude: dec('5'),
         name: 'Coffee',
@@ -208,6 +212,7 @@ void main() {
 
   group('entryFormKindOf', () {
     Entry entryOf(String amount, {String? destinationId}) => Entry(
+      date: DateTime.utc(2026),
       amount: dec(amount),
       name: 'Item',
       categoryID: destinationId == null ? categoryId : null,
@@ -236,6 +241,7 @@ void main() {
   group('recurringPlanForSave', () {
     final anchor = DateTime.utc(2026, 3, 10);
     final entry = signedEntryForSave(
+      date: DateTime.utc(2026),
       kind: EntryFormKind.expense,
       magnitude: dec('12'),
       name: 'Rent',

@@ -31,8 +31,11 @@ class _GatedFlushStore extends InMemoryLedgerStore {
 void main() {
   final account = Account(name: 'after boot', type: AccountType.savings);
 
-  AppBoot boot(LedgerStore store) =>
-      AppBoot(createStore: () async => store, seedChanges: () => const []);
+  AppBoot boot(LedgerStore store) => AppBoot(
+    now: () => DateTime.utc(2026),
+    createStore: () async => store,
+    seedChanges: () => const [],
+  );
 
   test('disposeAndFlushWaitsForAFlushInFlightSoTheWriteSurvives', () async {
     final store = _GatedFlushStore(hasSeeded: true);

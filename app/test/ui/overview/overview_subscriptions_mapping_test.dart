@@ -10,7 +10,6 @@ const _checkingID = 'a0000000-0000-4000-8000-00000000000b';
 const _cardID = 'a0000000-0000-4000-8000-00000000000c';
 const _planOneID = 'c0000000-0000-4000-8000-000000000001';
 const _planTwoID = 'c0000000-0000-4000-8000-000000000002';
-const _oneDay = Duration(days: 1);
 
 final _today = DateTime.utc(2026, 10, 3);
 final _firstCharge = DateTime.utc(2026, 10, 8);
@@ -33,7 +32,7 @@ RecurringPlan _plan(
     ),
     frequency: frequency,
     anchor: anchor,
-    lastResolvedDate: anchor.subtract(_oneDay),
+    lastResolvedDate: subtractDays(anchor, 1),
   );
 }
 

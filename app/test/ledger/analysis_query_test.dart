@@ -61,7 +61,7 @@ void main() {
       final dated = queries.read(RecentQuery());
       final ledgerOnly = queries.read(RegisterDaysQuery(window: _april));
 
-      queries.setToday(_today.add(const Duration(days: 1)));
+      queries.setToday(addDays(_today, 1));
 
       expect(queries.read(RecentQuery()), isNot(same(dated)));
       expect(queries.read(RegisterDaysQuery(window: _april)), same(ledgerOnly));

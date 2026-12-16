@@ -7,8 +7,11 @@ import 'package:spendwise/boot/app_phase.dart';
 import '../support/recording_ledger_store.dart';
 
 void main() {
-  AppBoot boot(RecordingLedgerStore store) =>
-      AppBoot(createStore: () async => store, seedChanges: () => const []);
+  AppBoot boot(RecordingLedgerStore store) => AppBoot(
+    now: () => DateTime.utc(2026),
+    createStore: () async => store,
+    seedChanges: () => const [],
+  );
 
   test('retryReturnsToLoadingAndRerunsEveryStepInOrder', () async {
     final store = RecordingLedgerStore(hasSeeded: true)

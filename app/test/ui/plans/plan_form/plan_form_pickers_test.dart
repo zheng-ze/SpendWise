@@ -57,7 +57,7 @@ RecurringPlan _plan({DateTime? endDate}) => RecurringPlan(
   frequency: RecurrenceFrequency.monthly,
   anchor: _anchor,
   endDate: endDate,
-  lastResolvedDate: _anchor.subtract(const Duration(days: 1)),
+  lastResolvedDate: subtractDays(_anchor, 1),
 );
 
 LedgerState _state(RecurringPlan plan) => LedgerState(

@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
 import 'package:test_support/builders.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   final a = uuid(1);
@@ -9,7 +10,7 @@ void main() {
 
   group('Entry.date names a calendar day', () {
     test('a local value keeps the day its components read', () {
-      expect(entry(sourceID: a, date: DateTime(2026, 5, 1)).date, may1);
+      expect(entry(sourceID: a, date: localDateTime(2026, 5, 1)).date, may1);
     });
 
     test('a utc value keeps its day', () {
@@ -18,7 +19,10 @@ void main() {
 
     test('a time of day is dropped', () {
       expect(
-        entry(sourceID: a, date: DateTime(2026, 5, 1, 23, 59, 59, 999)).date,
+        entry(
+          sourceID: a,
+          date: localDateTime(2026, 5, 1, 23, 59, 59, 999),
+        ).date,
         may1,
       );
       expect(
@@ -28,14 +32,17 @@ void main() {
     });
 
     test('a local and a utc value naming one day store the same date', () {
-      final local = entry(sourceID: a, date: DateTime(2026, 5, 1)).date;
+      final local = entry(sourceID: a, date: localDateTime(2026, 5, 1)).date;
       final utc = entry(sourceID: a, date: DateTime.utc(2026, 5, 1)).date;
 
       expect(local, utc);
     });
 
     test('the stored date is utc whatever it was given', () {
-      expect(entry(sourceID: a, date: DateTime(2026, 5, 1)).date.isUtc, isTrue);
+      expect(
+        entry(sourceID: a, date: localDateTime(2026, 5, 1)).date.isUtc,
+        isTrue,
+      );
     });
   });
 
@@ -45,7 +52,10 @@ void main() {
     final june = DateRange(may.end, DateTime.utc(2026, 7, 1));
 
     test('a local month bound builds the same window as a utc one', () {
-      final localBuilt = DateRange(DateTime(2026, 5, 1), DateTime(2026, 6, 1));
+      final localBuilt = DateRange(
+        localDateTime(2026, 5, 1),
+        localDateTime(2026, 6, 1),
+      );
 
       expect(localBuilt.contains(may1), may.contains(may1));
     });

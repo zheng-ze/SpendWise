@@ -536,6 +536,7 @@ void main() {
           ),
         ),
         entry: Entry(
+          date: DateTime.utc(2026),
           id: entryID,
           amount: Decimal.fromInt(-10),
           name: 'e',
@@ -565,6 +566,7 @@ void main() {
       final state = seededWith(
         pocket: PocketSource(SubPocket(id: pocketID, name: 'Bills')),
         entry: Entry(
+          date: DateTime.utc(2026),
           id: entryID,
           amount: Decimal.fromInt(-10),
           name: 'e',

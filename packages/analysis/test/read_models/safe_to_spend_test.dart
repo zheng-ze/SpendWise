@@ -15,7 +15,6 @@ final _binnedCard = uuid(5);
 final _cardPocket = uuid(6);
 final _other = uuid(7);
 final _secondCard = uuid(8);
-const _oneDay = Duration(days: 1);
 
 Decimal _d(String value) => Decimal.parse(value);
 
@@ -66,7 +65,7 @@ RecurringPlan _plan(
     frequency: frequency,
     anchor: anchor,
     endDate: endDate,
-    lastResolvedDate: cursor ?? anchor.subtract(_oneDay),
+    lastResolvedDate: cursor ?? subtractDays(anchor, 1),
   );
 }
 
@@ -154,7 +153,7 @@ void main() {
     });
 
     test('a local time today normalizes to its calendar day', () {
-      final result = _safe(_world(), today: DateTime(2026, 10, 3, 23, 30));
+      final result = _safe(_world(), today: DateTime.utc(2026, 10, 3, 23, 30));
 
       expect(result.window.start, _today);
       expect(result.window.end, DateTime.utc(2026, 11, 3));
@@ -449,8 +448,11 @@ void main() {
         spendableBalance: _d('1'),
         cardsOwed: _d('2'),
         plannedOutflows: _d('3'),
-        window: DateRange(DateTime(2026, 10, 3, 9), DateTime(2026, 10, 10, 18)),
-        incomeAnchor: DateTime(2026, 10, 10, 18),
+        window: DateRange(
+          DateTime.utc(2026, 10, 3, 9),
+          DateTime.utc(2026, 10, 10, 18),
+        ),
+        incomeAnchor: DateTime.utc(2026, 10, 10, 18),
         amount: _d('-4'),
       );
 

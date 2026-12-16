@@ -181,7 +181,7 @@ void main() {
       expect(rows.single.cycleAmount, formatMoney(statement.cycleAmount));
       expect(
         rows.single.daysToCut,
-        _daysLabel(statement.nextCut.difference(fixtureToday).inDays),
+        _daysLabel(daysBetween(fixtureToday, statement.nextCut)),
       );
       expect(
         rows.single.cutDate,
