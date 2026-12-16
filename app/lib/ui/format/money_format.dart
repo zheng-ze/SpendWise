@@ -11,6 +11,8 @@ const _keptFractionDigits = 2;
 
 const _inspectedFractionDigits = 3;
 
+final _fractionOverflow = BigInt.from(100);
+
 const _signedPercentFractionDigits = 1;
 
 final NumberFormat _percent = NumberFormat.percentPattern()
@@ -35,7 +37,7 @@ String _roundedTwoPlaces(Decimal magnitude, {required bool grouped}) {
     _inspectedFractionDigits,
     '0',
   );
-  var kept = int.parse(fraction.substring(0, _keptFractionDigits));
+  var kept = BigInt.parse(fraction.substring(0, _keptFractionDigits));
   final rest = fraction.substring(_keptFractionDigits);
   final first = rest[0];
   final tail = rest.substring(1);
@@ -44,9 +46,9 @@ String _roundedTwoPlaces(Decimal magnitude, {required bool grouped}) {
       (first == '5' && (tail.contains(RegExp('[1-9]')) || kept.isOdd));
   var integer = BigInt.parse(intPart.isEmpty ? '0' : intPart);
   if (roundUp) {
-    kept += 1;
-    if (kept == 100) {
-      kept = 0;
+    kept += BigInt.one;
+    if (kept == _fractionOverflow) {
+      kept = BigInt.zero;
       integer += BigInt.one;
     }
   }
@@ -110,10 +112,13 @@ String formatWholeAmount(Decimal amount) {
 
 String formatPercent(double fraction) => _percent.format(fraction);
 
+String formatFixedPercent(Decimal percent, {required int fractionDigits}) =>
+    percent.toStringAsFixed(fractionDigits);
+
 String formatSignedPercent(
   Decimal percent, {
   int fractionDigits = _signedPercentFractionDigits,
 }) {
   final prefix = percent > Decimal.zero ? '+' : '';
-  return '$prefix${percent.toStringAsFixed(fractionDigits)}%';
+  return '$prefix${formatFixedPercent(percent, fractionDigits: fractionDigits)}%';
 }

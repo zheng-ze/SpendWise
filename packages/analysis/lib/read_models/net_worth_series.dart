@@ -23,7 +23,8 @@ class NetWorthPoint {
   int get hashCode => Object.hash(month, value);
 
   @override
-  String toString() => 'NetWorthPoint(month: $month, value: $value)';
+  String toString() =>
+      'NetWorthPoint(month: $month, value: ${decimalText(value)})';
 }
 
 @immutable
@@ -53,7 +54,7 @@ class NetWorthChange {
 
   @override
   String toString() =>
-      'NetWorthChange(amount: $amount, percent: $percent, months: $months)';
+      'NetWorthChange(amount: ${decimalText(amount)}, percent: ${decimalText(percent)}, months: $months)';
 }
 
 @immutable
@@ -104,7 +105,7 @@ NetWorthChange? _changeOf(List<NetWorthPoint> points) {
   if (first.value <= Decimal.zero) {
     return NetWorthChange(amount: amount, percent: null, months: months);
   }
-  final tenths = (amount * _tenthsOfPercentPerUnit / first.value).round();
+  final tenths = roundedQuotient(amount * _tenthsOfPercentPerUnit, first.value);
   final percent = Decimal.fromBigInt(tenths).shift(_percentScale);
   return NetWorthChange(amount: amount, percent: percent, months: months);
 }

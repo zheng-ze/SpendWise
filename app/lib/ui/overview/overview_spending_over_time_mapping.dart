@@ -1,6 +1,7 @@
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
 // MARK: - Constants
@@ -53,6 +54,6 @@ OverviewSpendingMonth _spendingMonth(MonthSlot slot) {
   return OverviewSpendingMonth(
     label: formatMonthInitial(slot.month),
     semanticLabel: formatMonthNameYear(slot.month),
-    value: slot.total.toDouble(),
+    value: chartValue(slot.total),
   );
 }

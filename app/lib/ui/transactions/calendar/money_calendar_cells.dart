@@ -67,5 +67,6 @@ MoneyCalendarCell _cell(
 int _spendLevel(Decimal expenses, Decimal maxExpenses) {
   if (expenses <= Decimal.zero || maxExpenses <= Decimal.zero) return 0;
   final scaled = expenses * Decimal.fromInt(spendIntensityLevels);
-  return (scaled / maxExpenses).ceil().toInt();
+  final level = ceilQuotient(scaled, maxExpenses);
+  return level.toInt();
 }

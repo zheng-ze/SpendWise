@@ -1,6 +1,7 @@
 import 'package:analysis/summaries/month_spread.dart';
 import 'package:analysis/summaries/trends_page.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_mapping.dart';
@@ -65,7 +66,7 @@ List<TrendsBar> _bars(List<MonthSlot> slots) {
       TrendsBar(
         label: formatMonthInitial(slot.month),
         semanticLabel: formatMonthNameYear(slot.month),
-        value: slot.total.toDouble(),
+        value: chartValue(slot.total),
       ),
   ];
 }

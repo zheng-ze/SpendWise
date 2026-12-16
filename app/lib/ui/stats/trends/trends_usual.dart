@@ -1,5 +1,5 @@
 import 'package:analysis/breakdowns/compared_with_usual.dart';
-import 'package:decimal/decimal.dart';
+import 'package:domain/domain.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -40,16 +40,18 @@ String _title(Decimal observed, Decimal baseline) {
 }
 
 String _percent(Decimal difference, Decimal baseline) {
-  final ratio = difference * Decimal.fromInt(_percentScale) / baseline;
-  final tenths = _halfEvenQuotient(ratio.numerator, ratio.denominator);
+  final tenths = _halfEvenQuotient(
+    difference * Decimal.fromInt(_percentScale),
+    baseline,
+  );
   final divisor = BigInt.from(_tenths);
   return '${tenths ~/ divisor}.${tenths % divisor}';
 }
 
-BigInt _halfEvenQuotient(BigInt numerator, BigInt denominator) {
-  final quotient = numerator ~/ denominator;
-  final remainder = numerator - quotient * denominator;
-  final comparison = (remainder * BigInt.two).compareTo(denominator);
+BigInt _halfEvenQuotient(Decimal numerator, Decimal denominator) {
+  final quotient = floorQuotient(numerator, denominator);
+  final remainder = numerator - denominator * Decimal.fromBigInt(quotient);
+  final comparison = (remainder * Decimal.fromInt(2)).compareTo(denominator);
   final roundUp = comparison > 0 || (comparison == 0 && quotient.isOdd);
   return roundUp ? quotient + BigInt.one : quotient;
 }

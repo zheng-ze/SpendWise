@@ -1,12 +1,12 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/common/charts/share_bar.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -40,7 +40,7 @@ const _maxShareFraction = 1.0;
 
 // MARK: - Mapping
 double topCategoryShareFraction(Decimal sharePercent) {
-  final fraction = (sharePercent / Decimal.fromInt(_percentDivisor)).toDouble();
+  final fraction = chartRatio(sharePercent, Decimal.fromInt(_percentDivisor));
   return fraction.clamp(_minShareFraction, _maxShareFraction);
 }
 

@@ -35,9 +35,10 @@ DateTime extractDate(
 // MARK: - Resolution
 
 DateTime? _resolveDate(RegExpMatch match, String? locale) {
-  final first = int.parse(match.group(1)!);
-  final second = int.parse(match.group(2)!);
+  final first = int.tryParse(match.group(1)!);
+  final second = int.tryParse(match.group(2)!);
   final year = _fullYear(match.group(3)!);
+  if (first == null || second == null || year == null) return null;
 
   int day;
   int month;
@@ -61,9 +62,10 @@ DateTime? _resolveDate(RegExpMatch match, String? locale) {
   return date.month == month && date.day == day ? date : null;
 }
 
-int _fullYear(String yearText) {
-  if (yearText.length == 4) return int.parse(yearText);
-  return _twoDigitYearCenturyBase + int.parse(yearText);
+int? _fullYear(String yearText) {
+  final year = int.tryParse(yearText);
+  if (year == null || yearText.length == 4) return year;
+  return _twoDigitYearCenturyBase + year;
 }
 
 // MARK: - Locale

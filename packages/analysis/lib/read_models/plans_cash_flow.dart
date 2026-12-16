@@ -22,7 +22,8 @@ class CashFlowPoint {
   int get hashCode => Object.hash(date, balance);
 
   @override
-  String toString() => 'CashFlowPoint(date: $date, balance: $balance)';
+  String toString() =>
+      'CashFlowPoint(date: $date, balance: ${decimalText(balance)})';
 }
 
 @immutable
@@ -54,7 +55,7 @@ class CashFlowOccurrence {
 
   @override
   String toString() =>
-      'CashFlowOccurrence(planID: $planID, date: $date, effect: $effect)';
+      'CashFlowOccurrence(planID: $planID, date: $date, effect: ${decimalText(effect)})';
 }
 
 @immutable

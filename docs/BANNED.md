@@ -14,7 +14,7 @@ the same PR.
 
 | Rule id | Banned | Alternative | Mechanism | Seam files | Ticket | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| domain-double | double in domain and analysis code | use Decimal | regex | none | #709 | enforced |
+| MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
 | domain-flutter-import | Flutter or dart:ui import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #709 | enforced |
 | widget-build-method | Widget _buildX() method | use a local or its own StatelessWidget | regex | none | #709 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
@@ -22,6 +22,18 @@ the same PR.
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
 | then-chain | .then() chain | use async/await | regex | none | #709 | enforced |
 | ui-boundary-import | app/lib/ui import from ledger/ or settings/ | read through a view model; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #709 | enforced |
+| MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
+| MONEY-3 | Decimal.toDouble() outside the chart helper | use chartValue or chartRatio from app/lib/ui/format/chart_value.dart | plugin | app/lib/ui/format/chart_value.dart | #711 | enforced |
+| MONEY-4 | toStringAsFixed outside app/lib/ui/format/ | use the formatting helpers in money_format.dart | regex | app/lib/ui/format/ | #711 | enforced |
+| MONEY-5 | unscaled Decimal rounding and toInt truncation | use Decimal.round(scale: ...) | plugin | none | #711 | enforced |
+| MONEY-6 | Decimal division without an explicit scale | use toDecimal(scaleOnInfinitePrecision: ...) | plugin | none | #711 | enforced |
+| MONEY-7 | Decimal.toString() and Decimal interpolation outside the format and mapper seams | use money_format.dart | plugin | app/lib/ui/format/, app/lib/persistence/mappers/, packages/domain/lib/src/accounting/decimal_text.dart | #711 | enforced |
+| MONEY-8 | int.parse, double.parse and num.parse | use tryParse, and Decimal.tryParse for money | regex | none | #711 | enforced |
+| MONEY-9 | double.parse(controller.text) and decimal-point FilteringTextInputFormatter regexes for amounts | use app/lib/ui/format/amount_parse.dart | regex | none | #711 | enforced |
+| MONEY-10 | == on double, bit shifts, and ~/ or % on amounts | use Decimal comparison and arithmetic | plugin | none | #711 | enforced |
+| MONEY-11 | integers that web rounds, and is int or is double checks | use avoid_js_rounded_ints and avoid_double_and_int_checks | lint | none | #711 | enforced |
+| MONEY-12 | currency-symbol string literal | use money_format.dart | regex | app/lib/ui/format/money_format.dart | #711 | enforced |
+| MONEY-13 | RealColumn for money in the drift schema | use a text-encoded Decimal column | regex | none | #711 | enforced |
 | DATE-1 | .toUtc() | use startOfDayUtc | regex | none | #710 | enforced |
 | DATE-2 | .toLocal() | use startOfDayUtc and display-layer formatting in app/lib/ui/format/date_format.dart | regex | none | #710 | enforced |
 | DATE-3 | local DateTime(...) constructor | use DateTime.utc(...) or startOfDayUtc, and the injected clock | regex | app/lib/ui/shell/day_ticker.dart, packages/test_support/lib/src/local_time.dart | #710 | enforced |
@@ -34,5 +46,5 @@ DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` 
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package
 code.
 
-DATE-9 is the widening of `domain-double` and `domain-flutter-import` to `packages/analysis/lib`. It has
+DATE-9 is the widening of `MONEY-1` and `domain-flutter-import` to `packages/analysis/lib`. It has
 no row of its own.

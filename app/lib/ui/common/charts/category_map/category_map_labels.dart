@@ -83,7 +83,7 @@ class _AdjacentLabelRow extends StatelessWidget {
       ),
     );
     final labelText = Text(
-      '${label.tile.label} ${_shareText(label.tile.share)}',
+      '${label.tile.label} ${label.tile.shareText}',
       style: context.text.caption.copyWith(color: colors.subtext),
       maxLines: _captionMaxLines,
       overflow: TextOverflow.ellipsis,

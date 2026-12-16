@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/accounting/decimal_text.dart';
 import 'package:meta/meta.dart';
 
 /// What the owner does to clear an [AttentionItem].
@@ -42,5 +43,6 @@ final class EntryWithoutCategory extends AttentionItem {
   int get hashCode => Object.hash(entryID, name, amount, date);
 
   @override
-  String toString() => 'EntryWithoutCategory($entryID, $name, $amount, $date)';
+  String toString() =>
+      'EntryWithoutCategory($entryID, $name, ${decimalText(amount)}, $date)';
 }

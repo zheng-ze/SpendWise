@@ -1,6 +1,7 @@
 import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
@@ -67,6 +68,6 @@ OverviewTopCategoryRow _topCategoryRow(
     symbolName: label.symbolName,
     savedHex: label.savedHex,
     amount: formatSignedMoney(-row.amount, symbol: false),
-    barRatio: (row.amount / topAmount).toDouble(),
+    barRatio: chartRatio(row.amount, topAmount),
   );
 }

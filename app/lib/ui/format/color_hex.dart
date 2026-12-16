@@ -7,9 +7,9 @@ final RegExp _sixDigitHex = RegExp(r'^#?([0-9a-fA-F]{6})$');
 
 const _opaqueAlphaBits = 0xFF000000;
 
-const _hexChannelBits = 8;
+const _greenChannelScale = 0x100;
 
-const _redChannelShift = 16;
+const _redChannelScale = 0x10000;
 
 const _channelMax = 255;
 
@@ -24,7 +24,10 @@ Color? tryParseColorHex(String hex) {
   final match = _sixDigitHex.firstMatch(hex.trim());
   if (match == null) return null;
 
-  return Color(_opaqueAlphaBits | int.parse(match.group(1)!, radix: _hexRadix));
+  final rgb = int.tryParse(match.group(1)!, radix: _hexRadix);
+  if (rgb == null) return null;
+
+  return Color(_opaqueAlphaBits | rgb);
 }
 
 String toColorHex(Color color) {
@@ -32,8 +35,8 @@ String toColorHex(Color color) {
       (value * _channelMax).round().clamp(0, _channelMax);
 
   final rgb =
-      (channel(color.r) << _redChannelShift) |
-      (channel(color.g) << _hexChannelBits) |
+      channel(color.r) * _redChannelScale +
+      channel(color.g) * _greenChannelScale +
       channel(color.b);
   return '#${rgb.toRadixString(_hexRadix).toUpperCase().padLeft(_hexDigitCount, '0')}';
 }

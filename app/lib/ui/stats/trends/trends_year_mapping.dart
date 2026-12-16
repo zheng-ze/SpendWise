@@ -1,5 +1,6 @@
 import 'package:analysis/summaries/trends_page.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_mapping.dart';
 
@@ -25,7 +26,7 @@ SectionState<TrendsBody> mapYearPage(
       TrendsBar(
         label: '${slot.year}',
         semanticLabel: '${slot.year}',
-        value: slot.total.toDouble(),
+        value: chartValue(slot.total),
       ),
   ];
   final headline = mapping.headline(

@@ -2,9 +2,6 @@ part of '../category_map.dart';
 
 // MARK: - Helpers
 
-String _shareText(double share) =>
-    '${(share * _percentFactor).toStringAsFixed(_shareFractionDigits)}%';
-
 Color _selectionFill(bool selected, Color mark, Color fallback) =>
     selected ? mark : fallback;
 

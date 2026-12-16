@@ -4,6 +4,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 
 // MARK: - Constants
 const _emptyProgress = 0.0;
@@ -29,7 +30,7 @@ class BudgetDetailSummaryValues {
 
   double get progress {
     if (limit <= Decimal.zero) return _emptyProgress;
-    return (spent / limit).toDouble().clamp(_emptyProgress, _fullProgress);
+    return chartRatio(spent, limit).clamp(_emptyProgress, _fullProgress);
   }
 }
 
@@ -109,13 +110,13 @@ MonthBarSlot budgetMonthBarSlot(BudgetMonthSlot slot) {
       status: MonthBarStatus.blank,
     ),
     PeriodCompleteness.complete when hasRecords => MonthBarSlot(
-      value: slot.spend.toDouble(),
+      value: chartValue(slot.spend),
     ),
     PeriodCompleteness.complete => const MonthBarSlot(
       status: MonthBarStatus.gap,
     ),
     PeriodCompleteness.incomplete when hasRecords => MonthBarSlot(
-      value: slot.spend.toDouble(),
+      value: chartValue(slot.spend),
       status: MonthBarStatus.incomplete,
     ),
     PeriodCompleteness.incomplete => const MonthBarSlot(

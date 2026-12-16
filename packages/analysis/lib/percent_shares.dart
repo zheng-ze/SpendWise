@@ -12,8 +12,13 @@ List<Decimal> largestRemainderSharePercents({
   final scaledAmounts = [
     for (final amount in amounts) amount * Decimal.fromInt(_shareTenths),
   ];
-  final bases = [for (final scaled in scaledAmounts) scaled ~/ total];
-  final remainders = [for (final scaled in scaledAmounts) scaled % total];
+  final bases = [
+    for (final scaled in scaledAmounts) floorQuotient(scaled, total),
+  ];
+  final remainders = [
+    for (var i = 0; i < scaledAmounts.length; i++)
+      scaledAmounts[i] - total * Decimal.fromBigInt(bases[i]),
+  ];
   final assigned = bases.fold(BigInt.zero, (sum, base) => sum + base).toInt();
   final order = List<int>.generate(amounts.length, (index) => index)
     ..sort((a, b) {

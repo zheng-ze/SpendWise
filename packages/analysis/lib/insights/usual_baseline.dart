@@ -36,6 +36,6 @@ List<DateTime> usualBaselineMonths({
 
 Decimal roundedCents(Decimal numerator, int denominator) {
   final scaled = numerator * Decimal.fromInt(_centsPerUnit);
-  final cents = (scaled / Decimal.fromInt(denominator)).round();
+  final cents = roundedQuotient(scaled, Decimal.fromInt(denominator));
   return Decimal.fromBigInt(cents).shift(_centsScale);
 }

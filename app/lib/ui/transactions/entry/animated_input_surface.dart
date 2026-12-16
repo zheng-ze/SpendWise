@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ocr/ocr.dart' show sameDouble;
 
 const _enterDuration = Duration(milliseconds: 240);
 
@@ -54,7 +55,7 @@ class _AnimatedInputSurfaceState extends State<AnimatedInputSurface>
 
   void _dropWhenHidden(AnimationStatus status) {
     final settled = status.isCompleted || status.isDismissed;
-    final hidden = settled && _surface.value == _hidden;
+    final hidden = settled && sameDouble(_surface.value, _hidden);
     if (hidden && widget.child == null) setState(() => _lastChild = null);
   }
 

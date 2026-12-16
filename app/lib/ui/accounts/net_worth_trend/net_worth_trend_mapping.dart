@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/common/charts/line_chart_axis.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
@@ -96,7 +97,7 @@ String _changeLine(NetWorthChange change) {
 }
 
 NetWorthTrendChart _chart(List<NetWorthPoint> points) {
-  final values = [for (final point in points) point.value.toDouble()];
+  final values = [for (final point in points) chartValue(point.value)];
   final axis = lineChartAxis(values);
   return NetWorthTrendChart(
     values: values,

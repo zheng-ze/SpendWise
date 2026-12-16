@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:ocr/ocr.dart' show sameDouble;
 
 // MARK: - Constants
 
@@ -70,7 +71,7 @@ class _SheetPinnedRenderLayout extends RenderBox
   double _maxHeight;
 
   set maxHeight(double value) {
-    if (value == _maxHeight) return;
+    if (sameDouble(value, _maxHeight)) return;
     _maxHeight = value;
     markNeedsLayout();
   }

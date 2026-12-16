@@ -9,14 +9,18 @@ analyzer:
     unused_local_variable: error
     non_exhaustive_switch_expression: error
     non_exhaustive_switch_statement: error
+    avoid_js_rounded_ints: error
+    avoid_double_and_int_checks: error
 
 linter:
   rules:
     - always_declare_return_types
     - avoid_bool_literals_in_conditional_expressions
     - avoid_catches_without_on_clauses
+    - avoid_double_and_int_checks
     - avoid_dynamic_calls
     - avoid_equals_and_hash_code_on_mutable_classes
+    - avoid_js_rounded_ints
     - avoid_positional_boolean_parameters
     - avoid_print
     - avoid_type_to_string

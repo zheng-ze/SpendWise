@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/accounting/decimal_text.dart';
 import 'package:domain/src/ids.dart';
 import 'package:meta/meta.dart';
 
@@ -25,5 +26,5 @@ class Budget {
   int get hashCode => Object.hash(id, categoryID, limit);
 
   @override
-  String toString() => 'Budget($id, $categoryID, $limit)';
+  String toString() => 'Budget($id, $categoryID, ${decimalText(limit)})';
 }

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
+import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -52,7 +52,7 @@ class ShellPaneScope extends InheritedWidget {
   @override
   bool updateShouldNotify(ShellPaneScope oldWidget) =>
       mode != oldWidget.mode ||
-      splitOffset != oldWidget.splitOffset ||
+      !sameDouble(splitOffset, oldWidget.splitOffset) ||
       sheetPresented != oldWidget.sheetPresented ||
       sheetCovered != oldWidget.sheetCovered;
 }

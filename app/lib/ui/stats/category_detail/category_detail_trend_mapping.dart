@@ -5,6 +5,7 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
@@ -30,7 +31,7 @@ CategoryDetailTrendBody mapCategoryDetailTrend({
     return TrendsBar(
       label: label,
       semanticLabel: semanticLabel,
-      value: slot.total.toDouble(),
+      value: chartValue(slot.total),
     );
   }).toList();
   final periodRow = _trendPeriodRow(

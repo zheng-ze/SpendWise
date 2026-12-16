@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -160,8 +160,8 @@ class _DashedOutline extends CustomPainter {
   @override
   bool shouldRepaint(_DashedOutline old) =>
       old.color != color ||
-      old.radius != radius ||
-      old.dash != dash ||
-      old.gap != gap ||
-      old.width != width;
+      !sameDouble(old.radius, radius) ||
+      !sameDouble(old.dash, dash) ||
+      !sameDouble(old.gap, gap) ||
+      !sameDouble(old.width, width);
 }

@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
-
 import 'package:spendwise/ui/common/charts/month_bar_chart.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
 // MARK: - Chart
@@ -45,7 +45,7 @@ class BudgetDetailChart extends StatelessWidget {
     ];
     return MonthBarChart(
       columns: columns,
-      limit: limit.toDouble(),
+      limit: chartValue(limit),
       maxValue: maxY,
       barsHeight: _barsHeight,
       selectedIndex: selectedIndex == _noSelection ? null : selectedIndex,

@@ -63,12 +63,12 @@ String _asideText(FixedVsFlexible read) {
 }
 
 int _tenthsOf(Decimal percent) {
-  final tenths = (percent * Decimal.fromInt(_tenthsPerPercent))
-      .round()
-      .toBigInt()
-      .toInt();
-  return tenths.clamp(_emptyTenths, _fullTenths);
+  final tenths = (percent * Decimal.fromInt(_tenthsPerPercent)).round(scale: 0);
+  if (tenths <= Decimal.fromInt(_emptyTenths)) return _emptyTenths;
+  if (tenths >= Decimal.fromInt(_fullTenths)) return _fullTenths;
+  final inRange = tenths.toBigInt();
+  return inRange.toInt();
 }
 
 String _shareText(Decimal percent) =>
-    '${percent.toStringAsFixed(_shareDecimals)}$_percentSuffix';
+    '${formatFixedPercent(percent, fractionDigits: _shareDecimals)}$_percentSuffix';

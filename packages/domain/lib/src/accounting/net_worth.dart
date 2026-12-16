@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:domain/src/accounting/decimal_text.dart';
 import 'package:meta/meta.dart';
 
 @immutable
@@ -20,5 +21,7 @@ class NetWorth {
   int get hashCode => Object.hash(asset, liability);
 
   @override
-  String toString() => 'NetWorth(asset: $asset, liability: $liability)';
+  String toString() =>
+      'NetWorth(asset: ${decimalText(asset)}, '
+      'liability: ${decimalText(liability)})';
 }

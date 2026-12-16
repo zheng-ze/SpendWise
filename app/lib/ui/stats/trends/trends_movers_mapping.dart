@@ -79,7 +79,10 @@ TrendsMoverRow _moverRow(
 String? _signedPercent(Decimal? percent) {
   if (percent == null) return null;
   final sign = percent > Decimal.zero ? _plusSign : '';
-  final body = percent.toStringAsFixed(_percentFractionDigits);
+  final body = formatFixedPercent(
+    percent,
+    fractionDigits: _percentFractionDigits,
+  );
   return '$sign$body$_percentSuffix';
 }
 
