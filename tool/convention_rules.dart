@@ -81,6 +81,8 @@ const _allLibRoots = [
   'packages/spendwise_lints/lib/',
 ];
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
+const _datesGroup = 'dates';
+const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
 const _domainRoots = ['packages/domain/lib/'];
 const _uiRoots = ['app/lib/ui/'];
 
@@ -95,23 +97,75 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
-    id: 'domain-to-utc',
-    group: 'domain',
-    banned: '.toUtc() in domain code',
-    alternative: 'use startOfDayUtc for dates',
+    id: 'DATE-1',
+    group: _datesGroup,
+    banned: '.toUtc()',
+    alternative: 'use startOfDayUtc',
     pattern: RegExp(r'\.toUtc\(\)'),
-    include: _domainRoots,
+    include: _allSourceRoots,
     skipComments: true,
   ),
   ConventionRule(
-    id: 'domain-wall-clock',
-    group: 'domain',
-    banned: 'DateTime.now() in domain code',
-    alternative: 'inject a clock',
-    pattern: RegExp(r'\bDateTime\.now\(\)'),
-    include: _domainRoots,
+    id: 'DATE-2',
+    group: _datesGroup,
+    banned: '.toLocal()',
+    alternative:
+        'use startOfDayUtc and display-layer formatting in app/lib/ui/format/date_format.dart',
+    pattern: RegExp(r'\.toLocal\(\)'),
+    include: _allSourceRoots,
     skipComments: true,
-    allowedLines: const ['startOfDayUtc(date ?? DateTime.now())'],
+  ),
+  ConventionRule(
+    id: 'DATE-3',
+    group: _datesGroup,
+    banned: 'local DateTime(...) constructor',
+    alternative:
+        'use DateTime.utc(...) or startOfDayUtc, and the injected clock',
+    pattern: RegExp(r'(?<![\w.])DateTime\('),
+    include: _allSourceRoots,
+    exclude: const [
+      'app/lib/ui/shell/day_ticker.dart',
+      'packages/test_support/lib/src/local_time.dart',
+    ],
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'DATE-4',
+    group: _datesGroup,
+    banned: 'DateTime.parse and DateTime.tryParse',
+    alternative:
+        'use a parser in the mappers seam that returns startOfDayUtc dates',
+    pattern: RegExp(r'\bDateTime\.(try)?[pP]arse\b'),
+    include: _allSourceRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'DATE-5',
+    group: _datesGroup,
+    banned: 'DateTime.now() outside the boot clock',
+    alternative: 'use an injected clock',
+    pattern: RegExp(r'\bDateTime\.now\b'),
+    include: _allSourceRoots,
+    exclude: const ['app/lib/boot/providers.dart'],
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'DATE-8',
+    group: _datesGroup,
+    banned: 'DateTime.now().millisecondsSinceEpoch as an ID or time source',
+    alternative: 'use the injected clock and newID()',
+    pattern: RegExp(r'DateTime\.now\(\)\.(milli|micro)secondsSinceEpoch'),
+    include: _allSourceRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'DATE-9',
+    group: _datesGroup,
+    banned: 'double or a Flutter import in analysis code',
+    alternative: 'use Decimal and keep packages/analysis pure Dart',
+    pattern: RegExp(r"\bdouble\b|import\s+'(package:flutter|dart:ui)"),
+    include: const ['packages/analysis/lib/'],
+    skipComments: true,
   ),
   ConventionRule(
     id: 'domain-flutter-import',
@@ -145,15 +199,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use https://',
     pattern: RegExp(r"""['"]http://"""),
     include: _libRoots,
-  ),
-  ConventionRule(
-    id: 'app-wall-clock',
-    group: 'source',
-    banned: 'DateTime.now() outside boot wiring',
-    alternative: 'inject a clock',
-    pattern: RegExp(r'DateTime\.now\(\)'),
-    include: const ['app/lib/'],
-    exclude: const ['app/lib/boot/'],
   ),
   ConventionRule(
     id: 'golden-test',
