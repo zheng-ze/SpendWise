@@ -1,80 +1,79 @@
 #!/usr/bin/env bash
-# Enforces the strict lint rules and source conventions on edited files only, so legacy files are not
-# touched until someone edits them. Errors and warnings fail everywhere; info-level lints and the
-# regex conventions below fail only in files changed since the given point.
+# Enforces the strict lint rules and the banned-pattern conventions. Errors and warnings fail
+# everywhere, so a broken unedited file is caught. Info-level lints, plugin rules and the regex rules
+# in tool/conventions.dart fail only in the files edited, so legacy files are not touched until
+# someone edits them. --all checks every file, for tickets that fix a whole group of violations.
 #
 # Usage: tool/analyze_changed.sh --staged      files staged for commit
 #        tool/analyze_changed.sh --base <ref>  files changed since <ref> (merge base)
+#        tool/analyze_changed.sh --all         every file in every package
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-packages=(packages/domain packages/analysis packages/test_support packages/ocr app)
-then_chain='\.then\('
-ui_boundary="^import 'package:spendwise/(ledger|settings)/"
-ui_allowed="package:spendwise/settings/display_preferences\.dart'"
+packages=(packages/domain packages/analysis packages/test_support packages/ocr packages/spendwise_lints app)
 
 case "${1:-}" in
-  --staged)
-    # In a merge, files that match the merged-in side were edited elsewhere and are not checked here.
-    if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
-      changed="$(git diff --cached --name-only --diff-filter=ACMR MERGE_HEAD)"
-    else
-      changed="$(git diff --cached --name-only --diff-filter=ACMR)"
-    fi
-    ;;
-  --base) changed="$(git diff --name-only --diff-filter=ACMR "${2:?--base needs a ref}...HEAD")" ;;
-  *) echo "usage: $0 --staged | --base <ref>" >&2; exit 2 ;;
+  --staged|--all) mode=("$1") ;;
+  --base) mode=(--base "${2:?--base needs a ref}") ;;
+  *) echo "usage: $0 --staged | --base <ref> | --all" >&2; exit 2 ;;
 esac
-
-changed_dart="$(printf '%s\n' "$changed" | grep -E '\.dart$' | grep -Ev '\.g\.dart$' || true)"
-changed_list="$(mktemp)"
-trap 'rm -f "$changed_list"' EXIT
-printf '%s\n' "$changed_dart" | sed "s|^|$repo_root/|" > "$changed_list"
 
 failed=0
 
-for package in "${packages[@]}"; do
+# Run in $package: a whole-package analyze fails on errors and warnings, since a change can break an
+# unedited caller.
+analyze_package() {
+  local package="$1"
   echo "analyze: $package"
-  if output="$(cd "$package" && dart analyze --format=machine 2>&1)"; then
-    analyze_status=0
-  else
-    analyze_status=$?
-  fi
-  # dart analyze exits 1 to 3 when it reports diagnostics; any other status means it did not run.
-  if [[ "$analyze_status" -gt 3 ]]; then
-    echo "dart analyze failed to run in $package (exit $analyze_status):" >&2
-    printf '%s\n' "$output" >&2
-    failed=1
-    continue
-  fi
-  violations="$(printf '%s\n' "$output" | awk -F'|' -v list="$changed_list" '
-    BEGIN { while ((getline line < list) > 0) changed[line] = 1 }
-    NF >= 8 && ($1 != "INFO" || ($4 in changed)) { print $4 ":" $5 ": " $3 " - " $8 }
-  ')"
-  if [[ -n "$violations" ]]; then
-    printf '%s\n' "$violations" >&2
+  local output
+  if ! output="$(cd "$package" && dart analyze 2>&1)"; then
+    printf '%s\n' "$output" | grep -E '^\s+(error|warning) |^An error occurred' >&2 || printf '%s\n' "$output" >&2
     failed=1
   fi
-done
+}
 
-lib_files="$(printf '%s\n' "$changed_dart" | grep -E '(^|/)lib/' || true)"
-if [[ -n "$lib_files" ]]; then
-  then_hits="$(printf '%s\n' "$lib_files" | xargs grep -nE "$then_chain" 2>/dev/null || true)"
-  if [[ -n "$then_hits" ]]; then
-    echo "Use async/await, not .then(), in edited files:" >&2
-    printf '%s\n' "$then_hits" >&2
+# Run in $package: edited files fail on any diagnostic, info level and plugin rules included.
+analyze_files() {
+  local package="$1"
+  shift
+  echo "analyze (strict): $package, $# files"
+  if ! (cd "$package" && dart analyze --fatal-infos "$@"); then
     failed=1
   fi
+}
 
-  ui_files="$(printf '%s\n' "$lib_files" | grep -E '^app/lib/ui/' || true)"
-  if [[ -n "$ui_files" ]]; then
-    ui_hits="$(printf '%s\n' "$ui_files" | xargs grep -nE "$ui_boundary" 2>/dev/null | grep -vE "$ui_allowed" || true)"
-    if [[ -n "$ui_hits" ]]; then
-      echo "app/lib/ui must not import from ledger/ or settings/ (except settings/display_preferences.dart) in edited files:" >&2
-      printf '%s\n' "$ui_hits" >&2
+if [[ "${mode[0]}" == "--all" ]]; then
+  for package in "${packages[@]}"; do
+    echo "analyze (strict): $package"
+    if ! (cd "$package" && dart analyze --fatal-infos); then
+      failed=1
+    fi
+  done
+  if ! dart tool/conventions.dart --all; then
+    failed=1
+  fi
+else
+  edited=()
+  while IFS= read -r file; do
+    [[ -n "$file" ]] && edited+=("$file")
+  done < <(dart tool/conventions.dart "${mode[@]}" --print-files)
+
+  for package in "${packages[@]}"; do
+    analyze_package "$package"
+    in_package=()
+    for file in ${edited[@]+"${edited[@]}"}; do
+      [[ "$file" == "$package/"* ]] && in_package+=("${file#"$package"/}")
+    done
+    if [[ ${#in_package[@]} -gt 0 ]]; then
+      analyze_files "$package" "${in_package[@]}"
+    fi
+  done
+
+  if [[ ${#edited[@]} -gt 0 ]]; then
+    if ! dart tool/conventions.dart "${edited[@]}"; then
       failed=1
     fi
   fi
@@ -84,4 +83,4 @@ if [[ "$failed" -ne 0 ]]; then
   echo "analyze_changed: fix every violation in the files you edited." >&2
   exit 1
 fi
-echo "analyze_changed: edited files follow the rules"
+echo "analyze_changed: checks passed"

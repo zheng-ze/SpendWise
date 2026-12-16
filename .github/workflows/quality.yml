@@ -67,6 +67,10 @@ jobs:
         working-directory: packages/analysis
         run: dart format --output=none --set-exit-if-changed .
 
+      - name: Check lint plugin formatting
+        working-directory: packages/spendwise_lints
+        run: dart format --output=none --set-exit-if-changed .
+
       - name: Check OCR formatting
         working-directory: packages/ocr
         run: dart format --output=none --set-exit-if-changed .
@@ -108,6 +112,10 @@ jobs:
         working-directory: packages/test_support
         run: dart pub get
 
+      - name: Get lint plugin dependencies
+        working-directory: packages/spendwise_lints
+        run: dart pub get
+
       - name: Get OCR dependencies
         working-directory: packages/ocr
         run: flutter pub get
@@ -115,6 +123,10 @@ jobs:
       - name: Get app dependencies
         working-directory: app
         run: flutter pub get
+
+      - name: Test lint plugin
+        working-directory: packages/spendwise_lints
+        run: dart test
 
       - name: Analyze
         shell: bash
@@ -130,7 +142,7 @@ jobs:
         shell: bash
         run: |
           count=0
-          for package in packages/domain packages/analysis packages/test_support packages/ocr app; do
+          for package in packages/domain packages/analysis packages/test_support packages/ocr packages/spendwise_lints app; do
             hits="$(cd "$package" && dart analyze --format=machine 2>&1 | grep -c '^INFO|' || true)"
             count=$((count + hits))
           done

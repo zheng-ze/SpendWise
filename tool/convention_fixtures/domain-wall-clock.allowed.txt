@@ -1,0 +1,2 @@
+final now = clock.now();
+       date = startOfDayUtc(date ?? DateTime.now()),

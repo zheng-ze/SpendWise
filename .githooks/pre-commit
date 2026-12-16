@@ -32,6 +32,7 @@ format() {
 format domain packages/domain
 format analysis packages/analysis
 format test_support packages/test_support
+format spendwise_lints packages/spendwise_lints
 format ocr packages/ocr
 format app app
 

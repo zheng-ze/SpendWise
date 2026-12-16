@@ -95,7 +95,7 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
 - `app/lib/boot/app_boot.dart`, `app_phase.dart`, `providers.dart`, `seed_data.dart` - boot state
   machine, Riverpod wiring, and the sample dataset.
   `providers.dart` also holds `clockProvider` and `todayProvider`; `app/lib` reads the wall clock only
-  under `app/lib/boot/` (`app/test/conventions/source_conventions_test.dart`), so every screen takes today
+  under `app/lib/boot/` (rule `app-wall-clock` in `tool/convention_rules.dart`), so every screen takes today
   from `todayProvider` or a parameter; the day
   rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
   override in `app/lib/ui/shell/shell_providers.dart`.
