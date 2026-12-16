@@ -1,1 +1,0 @@
-final ratio = Decimal.parse('0.5');

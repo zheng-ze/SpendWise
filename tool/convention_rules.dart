@@ -83,17 +83,20 @@ const _allLibRoots = [
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
 const _datesGroup = 'dates';
 const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
-const _domainRoots = ['packages/domain/lib/'];
+const _domainAndAnalysisRoots = [
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+];
 const _uiRoots = ['app/lib/ui/'];
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'domain-double',
     group: 'domain',
-    banned: 'double in domain code',
+    banned: 'double in domain and analysis code',
     alternative: 'use Decimal',
     pattern: RegExp(r'\bdouble\b'),
-    include: _domainRoots,
+    include: _domainAndAnalysisRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -159,21 +162,12 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
-    id: 'DATE-9',
-    group: _datesGroup,
-    banned: 'double or a Flutter import in analysis code',
-    alternative: 'use Decimal and keep packages/analysis pure Dart',
-    pattern: RegExp(r"\bdouble\b|import\s+'(package:flutter|dart:ui)"),
-    include: const ['packages/analysis/lib/'],
-    skipComments: true,
-  ),
-  ConventionRule(
     id: 'domain-flutter-import',
     group: 'domain',
-    banned: 'Flutter or dart:ui import in domain code',
-    alternative: 'keep domain pure Dart',
+    banned: 'Flutter or dart:ui import in domain and analysis code',
+    alternative: 'keep domain and analysis pure Dart',
     pattern: RegExp(r"import\s+'(package:flutter|dart:ui)"),
-    include: _domainRoots,
+    include: _domainAndAnalysisRoots,
     skipComments: true,
   ),
   ConventionRule(
