@@ -16,7 +16,7 @@ List<EntryRecord> recentEntries({
     throw ArgumentError.value(limit, 'limit', 'Limit is negative.');
   }
   if (limit == 0) return const [];
-  final horizon = startOfDayUtc(today).add(const Duration(days: 1));
+  final horizon = addDays(startOfDayUtc(today), 1);
   final scope = normalizedScope(sourceIDs);
   final candidates = [
     for (final entry in ledger.entries.values)

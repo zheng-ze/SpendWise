@@ -48,9 +48,9 @@ CardStatement? cardStatement({
   );
   final payable = total >= Decimal.zero ? Decimal.zero : -total;
 
-  final observedEnd = nextCut.isBefore(day.add(const Duration(days: 1)))
+  final observedEnd = nextCut.isBefore(addDays(day, 1))
       ? nextCut
-      : day.add(const Duration(days: 1));
+      : addDays(day, 1);
   var cycleAmount = Decimal.zero;
   for (final entry in entries) {
     if (!entry.lifecycle.isActive ||

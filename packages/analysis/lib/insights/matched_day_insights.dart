@@ -135,7 +135,7 @@ MatchedDayInsights categoryMovers({
 }) {
   final day = startOfDayUtc(today);
   final month = monthWindow(day).start;
-  final observedWindow = DateRange(month, day.add(const Duration(days: 1)));
+  final observedWindow = DateRange(month, addDays(day, 1));
   MatchedDayInsights result(
     InsightState resultState, [
     List<DateRange> baselines = const [],

@@ -98,7 +98,7 @@ List<WeekSummary> _weeks({
   var cursor = _weekStart(monthRange.start);
 
   while (cursor.isBefore(monthRange.end)) {
-    final weekEnd = cursor.add(const Duration(days: _daysPerWeek));
+    final weekEnd = addDays(cursor, _daysPerWeek);
     final weekRange = DateRange(cursor, weekEnd);
 
     final weekEntries = entries
@@ -122,7 +122,7 @@ List<WeekSummary> _weeks({
 }
 
 DateTime _weekStart(DateTime day) {
-  return day.subtract(Duration(days: day.weekday - DateTime.monday));
+  return subtractDays(day, day.weekday - DateTime.monday);
 }
 
 ({Decimal income, Decimal expenses}) sectionTotals(

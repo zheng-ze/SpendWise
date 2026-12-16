@@ -102,7 +102,7 @@ BudgetForecasts budgetForecasts({
     );
   }
 
-  final elapsed = DateRange(month, day.add(const Duration(days: 1)));
+  final elapsed = DateRange(month, addDays(day, 1));
   final elapsedItems = [
     for (final item in items)
       if (elapsed.contains(item.date)) item,

@@ -41,7 +41,7 @@ extension LedgerStateEntries on LedgerState {
   List<LedgerChange> setOpeningBalance(
     Decimal amount,
     String rawHolderID, {
-    DateTime? date,
+    required DateTime date,
   }) {
     final holderID = normalizedID(rawHolderID);
     if (!_moneySources.containsKey(holderID)) throw UnknownHolder(holderID);

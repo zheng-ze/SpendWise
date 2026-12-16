@@ -20,7 +20,7 @@ NetWorthSeries netWorthSeries({
     current.month - _seriesMonths + 1,
   );
   final start = first.isAfter(earliest) ? first : earliest;
-  final tomorrow = day.add(const Duration(days: 1));
+  final tomorrow = addDays(day, 1);
   final points = <NetWorthPoint>[];
   for (
     var month = start;

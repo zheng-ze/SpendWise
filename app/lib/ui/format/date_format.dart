@@ -16,8 +16,6 @@ final DateFormat _monthFull = DateFormat('MMMM');
 final DateFormat _monthFullYear = DateFormat('MMMM yyyy');
 final DateFormat _monthInitial = DateFormat('MMMMM');
 
-const _exclusiveEndStepBack = Duration(days: 1);
-
 // MARK: - DayHeaderLabel
 @immutable
 class DayHeaderLabel {
@@ -44,7 +42,7 @@ String formatNextOccurrence(DateTime day) => 'Next: ${_fullDay.format(day)}';
 String formatEntryDate(DateTime day) => _fullDay.format(day);
 
 String formatWeekRange(DateRange window) {
-  final lastIncluded = window.end.subtract(_exclusiveEndStepBack);
+  final lastIncluded = subtractDays(window.end, 1);
   return '${_rangeDay.format(window.start)} - ${_rangeDay.format(lastIncluded)}';
 }
 

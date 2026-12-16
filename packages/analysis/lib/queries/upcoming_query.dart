@@ -17,8 +17,7 @@ class UpcomingQuery extends DatedLedgerQuery<List<UpcomingItem>> {
   @override
   List<UpcomingItem> evaluate(LedgerView ledger, DateTime today) {
     final resolved =
-        window ??
-        DateRange(today, today.add(const Duration(days: _defaultUpcomingDays)));
+        window ?? DateRange(today, addDays(today, _defaultUpcomingDays));
     return upcomingItems(
       ledger: ledger,
       today: today,

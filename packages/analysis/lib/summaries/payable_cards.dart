@@ -44,7 +44,7 @@ List<PayableCard> payableCards({
       PayableCard(
         accountName: account.name,
         statement: statement,
-        daysToCut: statement.nextCut.difference(day).inDays,
+        daysToCut: daysBetween(day, statement.nextCut),
       ),
     );
   }

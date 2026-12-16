@@ -89,7 +89,7 @@ MonthPace monthPace({
     firstRecordMonth: firstRecordMonth,
     today: day,
   );
-  final elapsedWindow = DateRange(month, day.add(const Duration(days: 1)));
+  final elapsedWindow = DateRange(month, addDays(day, 1));
   final elapsedItems = items
       .where((i) => elapsedWindow.contains(i.date))
       .toList();

@@ -12,7 +12,7 @@ import 'package:meta/meta.dart';
 class Entry with HolderReferencing {
   Entry({
     String? id,
-    DateTime? date,
+    required DateTime date,
     required this.amount,
     required this.name,
     String? categoryID,
@@ -23,7 +23,7 @@ class Entry with HolderReferencing {
     this.systemKind,
     String? note,
   }) : id = normalizedOrNewID(id),
-       date = startOfDayUtc(date ?? DateTime.now()),
+       date = startOfDayUtc(date),
        categoryID = normalizedOptionalID(categoryID),
        sourceID = normalizedID(sourceID),
        destinationID = normalizedOptionalID(destinationID),

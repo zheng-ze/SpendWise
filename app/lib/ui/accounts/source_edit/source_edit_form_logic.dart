@@ -10,7 +10,7 @@ Entry? balanceAdjustmentEntry({
   required Decimal enteredBalance,
   required Decimal currentBalance,
   required String holderID,
-  DateTime? date,
+  required DateTime date,
 }) {
   final delta = enteredBalance - currentBalance;
   if (delta == Decimal.zero) return null;

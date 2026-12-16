@@ -31,7 +31,7 @@ Entry signedEntryForSave({
   required EntryFormKind kind,
   required Decimal magnitude,
   String? id,
-  DateTime? date,
+  required DateTime date,
   required String name,
   String? categoryId,
   required String sourceId,
@@ -84,6 +84,6 @@ RecurringPlan recurringPlanForSave({
     frequency: frequency,
     anchor: anchor,
     endDate: endDate,
-    lastResolvedDate: anchor.subtract(const Duration(days: 1)),
+    lastResolvedDate: subtractDays(anchor, 1),
   );
 }

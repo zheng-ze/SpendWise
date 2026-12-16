@@ -4,17 +4,17 @@ typedef IdFactory = String Function();
 
 // MARK: - Seed
 
-List<LedgerChange> seedChanges({DateTime? today, IdFactory? newID}) =>
+List<LedgerChange> seedChanges({required DateTime today, IdFactory? newID}) =>
     buildSeed(LedgerState(), today: today, newID: newID);
 
 List<LedgerChange> buildSeed(
   LedgerState state, {
-  DateTime? today,
+  required DateTime today,
   IdFactory? newID,
 }) {
   final builder = _SeedBuilder(
     state: state,
-    today: startOfDayUtc(today ?? DateTime.now()),
+    today: startOfDayUtc(today),
     newID: newID ?? _uniqueID,
   );
   builder.build();
@@ -41,7 +41,7 @@ class _SeedBuilder {
 
   // MARK: - Time
 
-  DateTime _day(int offset) => startOfDayUtc(today.add(Duration(days: offset)));
+  DateTime _day(int offset) => startOfDayUtc(addDays(today, offset));
 
   DateTime _month(int offset, {required int day}) =>
       shiftMonthThenClampDayUtc(today, offset, day: day);
@@ -181,9 +181,7 @@ class _SeedBuilder {
     String sourceID,
     DateTime anchor,
   ) {
-    final cursor = anchor.isAfter(today)
-        ? anchor.subtract(const Duration(days: 1))
-        : anchor;
+    final cursor = anchor.isAfter(today) ? subtractDays(anchor, 1) : anchor;
     state.addPlan(
       RecurringPlan(
         id: newID(),

@@ -5,7 +5,6 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
 const int _daysInWeek = 7;
-const Duration _oneDay = Duration(days: 1);
 
 // MARK: - Weekday
 
@@ -79,7 +78,7 @@ DayOfWeekPattern dayOfWeekPattern({
 // MARK: - Helpers
 
 DateRange _countedRange(DateRange window, DateTime today) {
-  final dayAfterToday = today.add(_oneDay);
+  final dayAfterToday = addDays(today, 1);
   final end = dayAfterToday.isBefore(window.end) ? dayAfterToday : window.end;
   return DateRange(window.start, end);
 }
@@ -95,7 +94,7 @@ List<int> _dayCounts(DateRange counted, Set<DateTime> months) {
   for (
     var day = counted.start;
     day.isBefore(counted.end);
-    day = day.add(_oneDay)
+    day = addDays(day, 1)
   ) {
     if (!months.contains(startOfMonthUtc(day))) continue;
     counts[day.weekday - DateTime.monday]++;

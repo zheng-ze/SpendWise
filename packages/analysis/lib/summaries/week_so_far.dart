@@ -89,7 +89,7 @@ WeekSoFar weekSoFar({
   final day = startOfDayUtc(today);
   final weekStart = weekWindow(day).start;
   final elapsedDayCount = day.weekday;
-  final observedWindow = DateRange(weekStart, day.add(const Duration(days: 1)));
+  final observedWindow = DateRange(weekStart, addDays(day, 1));
   final expenses = items
       .where((item) => item.kind == CategoryKind.expense)
       .toList();
@@ -135,9 +135,7 @@ WeekSoFar weekSoFar({
   final windows = <DateRange>[];
   final evidence = <BaselineEvidence>[];
   for (var back = baselineWindowCount; back >= 1; back--) {
-    final monday = weekStart.subtract(
-      Duration(days: DateTime.daysPerWeek * back),
-    );
+    final monday = subtractDays(weekStart, DateTime.daysPerWeek * back);
     final complete = classifyPeriod(
       window: weekWindow(monday),
       firstRecordMonth: firstRecordMonth,
@@ -146,10 +144,7 @@ WeekSoFar weekSoFar({
     if (complete != PeriodCompleteness.complete) {
       return result(state: InsightState.historyNeeded);
     }
-    final window = DateRange(
-      monday,
-      monday.add(Duration(days: elapsedDayCount)),
-    );
+    final window = DateRange(monday, addDays(monday, elapsedDayCount));
     final sum = sumIn(window);
     windows.add(window);
     evidence.add((

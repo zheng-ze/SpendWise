@@ -3,14 +3,13 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 // MARK: - Constants
-const _includeAnchorOffset = Duration(days: 1);
 const _unknownAccountLabel = 'Unknown';
 
 // MARK: - Projection
 DateTime? lastAddedDate(RecurringPlan plan) {
   return plan
       .occurrences(
-        after: plan.anchor.subtract(_includeAnchorOffset),
+        after: subtractDays(plan.anchor, 1),
         upTo: plan.lastResolvedDate,
       )
       .lastOrNull;

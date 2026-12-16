@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:analysis/summaries/day_of_week_pattern.dart';
-import 'package:decimal/decimal.dart';
+import 'package:domain/domain.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -27,7 +27,6 @@ const List<String> _weekdayNames = [
   'Sunday',
 ];
 const List<String> _weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const Duration _oneDay = Duration(days: 1);
 const double _minBarValue = 0;
 
 // MARK: - Mapping
@@ -51,7 +50,7 @@ int _weekdayIndex(int weekday) => weekday - DateTime.monday;
 
 String _aside(DayOfWeekPattern read) {
   final first = formatMonthLabel(read.window.start);
-  final last = formatMonthLabel(read.window.end.subtract(_oneDay));
+  final last = formatMonthLabel(subtractDays(read.window.end, 1));
   return '$first$_asideSeparator$last';
 }
 
