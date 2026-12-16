@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ocr/ocr.dart' show sameDouble;
 
 const _dismissFraction = 0.25;
 
@@ -132,7 +133,7 @@ class _SheetDragDismissState extends State<SheetDragDismiss>
   }
 
   void _end(double velocity) {
-    if (_offset == _noOffset) return;
+    if (sameDouble(_offset, _noOffset)) return;
     if (velocity > _flingVelocity) return widget.onDismiss();
     final height = context.size?.height ?? _noOffset;
     if (_offset > height * _dismissFraction) return widget.onDismiss();

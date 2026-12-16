@@ -110,7 +110,9 @@ Decimal _plannedSum({
 
 Decimal? _plannedShare({required Decimal planned, required Decimal total}) {
   if (total == Decimal.zero) return null;
-  final tenths = (planned * Decimal.fromInt(_shareTenthsPerWhole) / total)
-      .round();
+  final tenths = roundedQuotient(
+    planned * Decimal.fromInt(_shareTenthsPerWhole),
+    total,
+  );
   return Decimal.fromBigInt(tenths).shift(-_tenthsScale);
 }

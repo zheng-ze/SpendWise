@@ -15,10 +15,13 @@ const _optionsFile = 'analysis_options.yaml';
 const _libDirectory = 'lib';
 const _regexMechanism = 'regex';
 const _pluginMechanism = 'plugin';
+const _lintMechanism = 'lint';
+const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
 const _separator = '|';
 
+final _lintNames = RegExp(r'avoid_[a-z_]+');
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
 class _Row {
@@ -112,8 +115,23 @@ void main() {
       expect(_rowIds(_pluginMechanism), _pluginRuleIds());
     });
 
+    test('every lint row names rules the root options enable as errors', () {
+      final options = File(_rootOptionsFile).readAsStringSync();
+      final named = _rows
+          .where((row) => row.mechanism == _lintMechanism)
+          .expand((row) => _lintNames.allMatches(row.alternative))
+          .map((match) => match.group(0)!)
+          .toList();
+      final missing = named.where(
+        (name) =>
+            !options.contains('- $name') || !options.contains('$name: error'),
+      );
+      expect(named, isNotEmpty);
+      expect(missing, isEmpty);
+    });
+
     test('every row names a known mechanism', () {
-      final known = {_regexMechanism, _pluginMechanism};
+      final known = {_regexMechanism, _pluginMechanism, _lintMechanism};
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
     });

@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+import 'same_double.dart';
+
 // MARK: - Bounds
 
 /// Bounding box in the source image's coordinate space.
@@ -22,10 +24,10 @@ class RecognizedLineBounds {
   @override
   bool operator ==(Object other) {
     return other is RecognizedLineBounds &&
-        other.top == top &&
-        other.bottom == bottom &&
-        other.left == left &&
-        other.right == right;
+        sameDouble(other.top, top) &&
+        sameDouble(other.bottom, bottom) &&
+        sameDouble(other.left, left) &&
+        sameDouble(other.right, right);
   }
 
   @override

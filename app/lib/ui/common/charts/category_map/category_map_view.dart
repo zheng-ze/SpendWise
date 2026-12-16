@@ -47,7 +47,7 @@ class CategoryMap extends StatelessWidget {
                 _labelFits(
                   rects[i],
                   tiles[i].label,
-                  _shareText(tiles[i].share),
+                  tiles[i].shareText,
                   scaler,
                   labelStyle,
                 ),

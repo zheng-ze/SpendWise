@@ -1,0 +1,81 @@
+import 'package:spendwise_lints/src/rules/banned_unscaled_decimal_rounding.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import 'support/money_rule_base.dart';
+
+@reflectiveTest
+class BannedUnscaledDecimalRoundingTest extends MoneyRuleTest {
+  @override
+  BannedUnscaledDecimalRounding createRule() => BannedUnscaledDecimalRounding();
+
+  Future<void> test_reports_unscaled_round() async {
+    const source =
+        '''
+$moneyImport
+Decimal f(Decimal d) => d.round();
+''';
+    await expectReportOn(source, 'd.round()');
+  }
+
+  Future<void> test_reports_unscaled_floor_ceil_truncate() async {
+    const source =
+        '''
+$moneyImport
+void f(Decimal d) {
+  d.floor();
+  d.ceil();
+  d.truncate();
+}
+''';
+    await assertDiagnostics(source, [
+      lint(source.indexOf('d.floor()'), 'd.floor()'.length),
+      lint(source.indexOf('d.ceil()'), 'd.ceil()'.length),
+      lint(source.indexOf('d.truncate()'), 'd.truncate()'.length),
+    ]);
+  }
+
+  Future<void> test_reports_rational_rounding() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a, Decimal b) => (a / b).round();
+''';
+    await expectReportOn(source, '(a / b).round()');
+  }
+
+  Future<void> test_reports_to_big_int_to_int() async {
+    const source =
+        '''
+$moneyImport
+int f(Decimal d) => d.toBigInt().toInt();
+''';
+    await expectReportOn(source, 'd.toBigInt().toInt()');
+  }
+
+  Future<void> test_allows_scaled_rounding() async {
+    await assertNoDiagnostics('''
+$moneyImport
+void f(Decimal d) {
+  d.round(scale: 2);
+  d.floor(scale: 2);
+}
+''');
+  }
+
+  Future<void> test_allows_rounding_other_types() async {
+    await assertNoDiagnostics('''
+class Plain {
+  int round() => 0;
+  int toInt() => 0;
+}
+
+int f(Plain p) => p.round() + p.toInt();
+''');
+  }
+}
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(BannedUnscaledDecimalRoundingTest);
+  });
+}

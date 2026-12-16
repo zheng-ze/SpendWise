@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
+import 'package:ocr/ocr.dart' show sameDouble;
 
 const int maxAxisIntervals = 7;
 const List<double> niceStepMantissas = [1, 2, 2.5, 5, 10];
@@ -40,7 +41,7 @@ LineChartAxis lineChartAxis(List<double> balances) {
   );
   final minY = (lo / step).floorToDouble() * step;
   final rawMaxY = (hi / step).ceilToDouble() * step;
-  final maxY = rawMaxY == minY ? rawMaxY + step : rawMaxY;
+  final maxY = sameDouble(rawMaxY, minY) ? rawMaxY + step : rawMaxY;
   return LineChartAxis(minY: minY, maxY: maxY, step: step);
 }
 
@@ -57,4 +58,5 @@ double _niceStepAtLeast(double target) {
 }
 
 bool _isFractionalStepDisallowed(double mantissa, double power) =>
-    mantissa == fractionalMantissa && power < fractionalMantissaMinPower;
+    sameDouble(mantissa, fractionalMantissa) &&
+    power < fractionalMantissaMinPower;

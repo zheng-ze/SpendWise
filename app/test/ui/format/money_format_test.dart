@@ -77,6 +77,16 @@ void main() {
     });
   });
 
+  group('formatFixedPercent', () {
+    test('keeps the requested fraction digits', () {
+      expect(
+        formatFixedPercent(Decimal.parse('12.345'), fractionDigits: 1),
+        '12.3',
+      );
+      expect(formatFixedPercent(Decimal.parse('5'), fractionDigits: 2), '5.00');
+    });
+  });
+
   group('formatWholeAmount', () {
     test('groups thousands with no symbol and no decimals', () {
       expect(formatWholeAmount(dec('12500')), '12,500');

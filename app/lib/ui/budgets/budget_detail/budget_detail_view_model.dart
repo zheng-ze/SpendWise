@@ -10,6 +10,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/stats/helpers/trend.dart';
 
 export 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
@@ -21,7 +22,7 @@ double chartMaxY(List<Decimal> spend, List<Decimal> limit) {
     ...limit,
   ].fold(Decimal.zero, (max, amount) => amount > max ? amount : max);
   return maxAmount > Decimal.one
-      ? maxAmount.toDouble() * _chartHeadroomFactor
+      ? chartValue(maxAmount) * _chartHeadroomFactor
       : _emptyChartMaxY;
 }
 

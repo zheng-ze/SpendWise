@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-
+import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/common/charts/trend_line_chart_constants.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -45,7 +45,7 @@ class TrendLineChart extends StatelessWidget {
       for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
     ];
     final dot = FlDotData(
-      checkToShowDot: (spot, _) => spot.x == highlightX,
+      checkToShowDot: (spot, _) => sameDouble(spot.x, highlightX),
       getDotPainter: (_, _, _, _) => FlDotCirclePainter(
         radius: trendLineChartDotRadius,
         color: colors.selectedMark,
@@ -139,8 +139,8 @@ class _TrendLineChartYLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (value == minY) return Text(labels.min, style: style);
-    if (value == maxY) return Text(labels.max, style: style);
+    if (sameDouble(value, minY)) return Text(labels.min, style: style);
+    if (sameDouble(value, maxY)) return Text(labels.max, style: style);
     return const SizedBox.shrink();
   }
 }

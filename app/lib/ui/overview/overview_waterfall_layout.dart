@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-
+import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/overview/overview_grid_placement.dart';
 
 class OverviewWaterfallParentData extends ContainerBoxParentData<RenderBox> {
@@ -92,7 +92,7 @@ class RenderOverviewWaterfall extends RenderBox
   double _gap;
   double get gap => _gap;
   set gap(double value) {
-    if (value == _gap) {
+    if (sameDouble(value, _gap)) {
       return;
     }
     _gap = value;
@@ -102,7 +102,7 @@ class RenderOverviewWaterfall extends RenderBox
   double? _rowGap;
   double? get rowGap => _rowGap;
   set rowGap(double? value) {
-    if (value == _rowGap) {
+    if (sameDouble(value, _rowGap)) {
       return;
     }
     _rowGap = value;

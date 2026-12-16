@@ -111,7 +111,8 @@ TrendsBreakdownRow projectBreakdownRow(
       kind: amountKind,
       symbol: false,
     ),
-    formattedShare: '${row.sharePercent.toStringAsFixed(_shareDigits)}%',
+    formattedShare:
+        '${formatFixedPercent(row.sharePercent, fractionDigits: _shareDigits)}%',
     navigationTarget: target,
   );
 }

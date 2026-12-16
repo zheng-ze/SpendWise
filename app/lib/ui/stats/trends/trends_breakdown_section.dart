@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/charts/category_map.dart';
 import 'package:spendwise/ui/common/charts/donut_chart.dart';
-import 'package:spendwise/ui/common/lists/breakdown_row.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
+import 'package:spendwise/ui/common/lists/breakdown_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
@@ -212,7 +212,7 @@ List<DonutSegment> _donutSegments(List<_ColoredRow> rows) {
     for (final entry in rows)
       DonutSegment(
         label: entry.row.name,
-        value: entry.row.amount.toDouble(),
+        value: chartValue(entry.row.amount),
         color: entry.color,
       ),
   ];
@@ -223,7 +223,8 @@ List<CategoryMapTile> _mapTiles(List<_ColoredRow> rows) {
     for (final entry in rows)
       CategoryMapTile(
         label: entry.row.name,
-        share: entry.row.sharePercent.toDouble() / _percentFactor,
+        share: chartValue(entry.row.sharePercent) / _percentFactor,
+        shareText: entry.row.formattedShare,
         color: entry.color,
       ),
   ];

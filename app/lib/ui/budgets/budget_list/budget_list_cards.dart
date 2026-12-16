@@ -1,7 +1,7 @@
 import 'package:analysis/budgets/budget_forecast.dart';
 import 'package:analysis/budgets/budget_overview.dart';
-import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 typedef BudgetListCard = ({
@@ -38,7 +38,6 @@ typedef BudgetRowForecast = ({String chip, bool chipOver});
 const _onPaceText = 'On pace';
 const _overByPrefix = 'Over by ';
 const _atThisPaceSuffix = ' at this pace';
-const _forecastDivisionScale = 12;
 
 BudgetRowForecast? budgetRowForecast(
   BudgetForecast? forecast,
@@ -75,17 +74,13 @@ BudgetTrackMarks budgetTrackMarks({
   ].reduce((largest, value) => value > largest ? value : largest);
   final overLimit = trackEnd > limit;
   return (
-    fill: _ratio(spend, trackEnd),
-    limitLine: overLimit ? _ratio(limit, trackEnd) : null,
-    forecastLine: projected == null ? null : _ratio(projected, trackEnd),
+    fill: chartRatio(spend, trackEnd),
+    limitLine: overLimit ? chartRatio(limit, trackEnd) : null,
+    forecastLine: projected == null ? null : chartRatio(projected, trackEnd),
   );
 }
 
-double _ratio(Decimal part, Decimal whole) => (part / whole)
-    .toDecimal(scaleOnInfinitePrecision: _forecastDivisionScale)
-    .toDouble();
-
-const _percentScale = 100;
+final _percentScale = Decimal.fromInt(100);
 const _percentDigits = 1;
 
 List<BudgetListCard> budgetListCards(
@@ -104,7 +99,7 @@ BudgetListCard _card(
   BudgetForecast? forecast,
   BudgetForecastCopy copy,
 ) {
-  final percentUsed = row.utilizationRatio.toDouble() * _percentScale;
+  final percentUsed = row.utilizationRatio * _percentScale;
   return (
     id: row.budgetID,
     savedHex: state.categories[row.categoryID]?.colorHex,
@@ -112,7 +107,7 @@ BudgetListCard _card(
     amounts: '${formatMoney(row.spend)} of ${formatMoney(row.limit)}',
     status:
         '${formatMoney(row.remaining)} left / '
-        '${percentUsed.toStringAsFixed(_percentDigits)}% used',
+        '${formatFixedPercent(percentUsed, fractionDigits: _percentDigits)}% used',
     overLimit: row.remaining < Decimal.zero,
     allowance: budgetAllowanceNote(row.allowance),
     marks: budgetTrackMarks(

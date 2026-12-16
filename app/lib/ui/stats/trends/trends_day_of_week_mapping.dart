@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
@@ -91,7 +92,7 @@ TrendsWeekdayBar _bar(WeekdayAverage day) {
     label: _weekdayInitials[index],
     semanticLabel:
         '$name$_wordSeparator$_average$_wordSeparator${_amount(average)}',
-    value: math.max(average.toDouble(), _minBarValue),
+    value: math.max(chartValue(average), _minBarValue),
     status: MonthBarStatus.value,
   );
 }

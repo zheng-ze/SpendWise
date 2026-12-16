@@ -82,6 +82,8 @@ const _allLibRoots = [
 ];
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
 const _datesGroup = 'dates';
+const _moneyGroup = 'money';
+const _formatSeam = ['app/lib/ui/format/'];
 const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
 const _domainAndAnalysisRoots = [
   'packages/domain/lib/',
@@ -91,12 +93,71 @@ const _uiRoots = ['app/lib/ui/'];
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
-    id: 'domain-double',
-    group: 'domain',
+    id: 'MONEY-1',
+    group: _moneyGroup,
     banned: 'double in domain and analysis code',
     alternative: 'use Decimal',
     pattern: RegExp(r'\bdouble\b'),
     include: _domainAndAnalysisRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-2',
+    group: _moneyGroup,
+    banned: 'num in lib code',
+    alternative: 'use Decimal',
+    pattern: RegExp(r'\bnum\b'),
+    include: _allLibRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-4',
+    group: _moneyGroup,
+    banned: 'toStringAsFixed outside app/lib/ui/format/',
+    alternative: 'use the formatting helpers in money_format.dart',
+    pattern: RegExp(r'\.toStringAsFixed\('),
+    include: _allLibRoots,
+    exclude: _formatSeam,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-8',
+    group: _moneyGroup,
+    banned: 'int.parse, double.parse and num.parse',
+    alternative: 'use tryParse, and Decimal.tryParse for money',
+    pattern: RegExp(r'\b(int|double|num)\.parse\('),
+    include: _allLibRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-9',
+    group: _moneyGroup,
+    banned:
+        'double.parse(controller.text) and decimal-point FilteringTextInputFormatter regexes for amounts',
+    alternative: 'use app/lib/ui/format/amount_parse.dart',
+    pattern: RegExp(
+      r'double\.(try)?parse\([^)]*\.text\)|FilteringTextInputFormatter\.allow\([^)]*\\\.',
+    ),
+    include: _allLibRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-12',
+    group: _moneyGroup,
+    banned: 'currency-symbol string literal',
+    alternative: 'use money_format.dart',
+    pattern: RegExp(r'[€£¥]|\bS\$(?![\w{])'),
+    include: _allLibRoots,
+    exclude: const ['app/lib/ui/format/money_format.dart'],
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'MONEY-13',
+    group: _moneyGroup,
+    banned: 'RealColumn for money in the drift schema',
+    alternative: 'use a text-encoded Decimal column',
+    pattern: RegExp(r'\bRealColumn\b|\breal\(\)'),
+    include: const ['app/lib/persistence/'],
     skipComments: true,
   ),
   ConventionRule(

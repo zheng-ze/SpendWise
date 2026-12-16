@@ -36,7 +36,7 @@ class SubscriptionPlan {
   @override
   String toString() =>
       'SubscriptionPlan(planID: $planID, name: $name, frequency: $frequency, '
-      'amount: $amount, monthlyAmount: $monthlyAmount)';
+      'amount: ${decimalText(amount)}, monthlyAmount: ${decimalText(monthlyAmount)})';
 }
 
 @immutable
@@ -68,7 +68,7 @@ class UpcomingCharge {
 
   @override
   String toString() =>
-      'UpcomingCharge(planID: $planID, name: $name, amount: $amount, '
+      'UpcomingCharge(planID: $planID, name: $name, amount: ${decimalText(amount)}, '
       'date: $date)';
 }
 
@@ -104,7 +104,7 @@ class Subscriptions {
 
   @override
   String toString() =>
-      'Subscriptions(plans: ${plans.length}, monthlyTotal: $monthlyTotal, '
+      'Subscriptions(plans: ${plans.length}, monthlyTotal: ${decimalText(monthlyTotal)}, '
       'nextCharges: $nextCharges)';
 }
 

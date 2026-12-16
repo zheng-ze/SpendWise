@@ -172,7 +172,10 @@ class _AccountRow extends StatelessWidget {
       color: colors.action,
       thickness: _shareBarThickness,
     );
-    final share = row.sharePercent.toStringAsFixed(_sharePercentFractionDigits);
+    final share = formatFixedPercent(
+      row.sharePercent,
+      fractionDigits: _sharePercentFractionDigits,
+    );
     final caption = Text(
       '$share$_shareCaptionSuffix',
       style: text.caption.copyWith(color: colors.subtext),

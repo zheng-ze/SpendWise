@@ -38,5 +38,5 @@ class CardStatement {
   @override
   String toString() =>
       'CardStatement(accountID: $accountID, currentCycle: $currentCycle, '
-      'nextCut: $nextCut, cycleAmount: $cycleAmount, payable: $payable)';
+      'nextCut: $nextCut, cycleAmount: ${decimalText(cycleAmount)}, payable: ${decimalText(payable)})';
 }

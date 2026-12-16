@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:analysis/summaries/month_pace.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -77,12 +78,12 @@ class OverviewPaceChart extends Equatable {
 OverviewPaceVsUsual overviewPaceVsUsual(MonthPace pace) {
   final usual = pace.usual;
   if (usual == null) return const OverviewPaceHistoryNeeded();
-  final usualMonth = usual.usualMonth.toDouble();
-  final spentSoFar = pace.spentSoFar.toDouble();
+  final usualMonth = chartValue(usual.usualMonth);
+  final spentSoFar = chartValue(pace.spentSoFar);
   final chart = OverviewPaceChart(
     daysInMonth: pace.daysInMonth,
     todayDay: pace.today.day,
-    spent: [for (final day in pace.cumulativeSpend) day.cumulative.toDouble()],
+    spent: [for (final day in pace.cumulativeSpend) chartValue(day.cumulative)],
     usualStart: usualMonth / pace.daysInMonth,
     usualEnd: usualMonth,
     maxY: math.max(math.max(usualMonth, spentSoFar), overviewPaceMinimumTop),

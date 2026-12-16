@@ -79,11 +79,10 @@ Decimal _monthlyAmount(Decimal magnitude, RecurrenceFrequency frequency) {
     RecurrenceFrequency.yearly => (1, 12),
   };
   // Exact rational rounded once; magnitudes are positive, so half away from zero is half-up.
-  final cents =
-      (magnitude *
-              Decimal.fromInt(numerator * _centsPerUnit) /
-              Decimal.fromInt(denominator))
-          .round();
+  final cents = roundedQuotient(
+    magnitude * Decimal.fromInt(numerator * _centsPerUnit),
+    Decimal.fromInt(denominator),
+  );
   return Decimal.fromBigInt(cents).shift(_centsScale);
 }
 

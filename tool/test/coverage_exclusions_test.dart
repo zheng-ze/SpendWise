@@ -12,6 +12,9 @@ const _declarationOnly = <String, String>{
   'comment mentioning code': '// int get next { return 1; }\nclass A {}',
 };
 
+const _constantsOnly = <String, String>{
+  'top-level constants': "const _gap = 4.0;\nconst _label = 'x';",
+};
 const _executable = <String, String>{
   'getter with block body':
       'class Counter { int value = 0; int get next { return ++value; } }',
@@ -26,6 +29,11 @@ void main() {
   group('hasExecutableCode', () {
     for (final entry in _declarationOnly.entries) {
       test('${entry.key} has none', () {
+        expect(hasExecutableCode(entry.value), isFalse);
+      });
+    }
+    for (final entry in _constantsOnly.entries) {
+      test('${entry.key} have none', () {
         expect(hasExecutableCode(entry.value), isFalse);
       });
     }

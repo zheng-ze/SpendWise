@@ -51,7 +51,7 @@ Decimal? _dailyGuide(Decimal? limit, DateTime day) {
   if (limit == null) return null;
   final days = daysInMonth(day);
   final padded = limit + Decimal.parse('0.5') * Decimal.fromInt(days);
-  return Decimal.fromBigInt(padded ~/ Decimal.fromInt(days));
+  return Decimal.fromBigInt(floorQuotient(padded, Decimal.fromInt(days)));
 }
 
 Decimal? _monthlyCap(LedgerView ledger) {

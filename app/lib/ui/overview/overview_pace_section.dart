@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-
+import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
@@ -225,7 +225,7 @@ class PaceLineChart extends StatelessWidget {
     ];
     final todayDay = chart.todayDay.toDouble();
     final dot = FlDotData(
-      checkToShowDot: (spot, _) => spot.x == todayDay,
+      checkToShowDot: (spot, _) => sameDouble(spot.x, todayDay),
       getDotPainter: (_, _, _, _) => FlDotCirclePainter(
         radius: _dotRadius,
         color: colors.action,

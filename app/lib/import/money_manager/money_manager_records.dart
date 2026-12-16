@@ -278,13 +278,15 @@ Decimal? _parseAmount(String text) {
 DateTime? _parseDate(String text, bool date1904) {
   final serial = Decimal.tryParse(text);
   if (serial == null) return null;
-  final day = serial.floor().toBigInt().toInt();
+  final day = serial.floor(scale: 0).toBigInt();
   final maxDay = date1904
       ? _maxSerialDay1900 - _daysBetweenEpochs
       : _maxSerialDay1900;
-  if (day < _minSerialDay || day > maxDay) return null;
+  final inRange =
+      day >= BigInt.from(_minSerialDay) && day <= BigInt.from(maxDay);
+  if (!inRange) return null;
   final (year, month, firstDay) = date1904
       ? _firstSerialEpoch1904
       : _firstSerialEpoch1900;
-  return DateTime.utc(year, month, firstDay + day);
+  return DateTime.utc(year, month, firstDay + day.toInt());
 }

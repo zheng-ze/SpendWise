@@ -48,7 +48,7 @@ class SafeToSpend {
 
   @override
   String toString() =>
-      'SafeToSpend(spendableBalance: $spendableBalance, cardsOwed: $cardsOwed, '
-      'plannedOutflows: $plannedOutflows, window: $window, '
-      'incomeAnchor: $incomeAnchor, amount: $amount)';
+      'SafeToSpend(spendableBalance: ${decimalText(spendableBalance)}, cardsOwed: ${decimalText(cardsOwed)}, '
+      'plannedOutflows: ${decimalText(plannedOutflows)}, window: $window, '
+      'incomeAnchor: $incomeAnchor, amount: ${decimalText(amount)})';
 }

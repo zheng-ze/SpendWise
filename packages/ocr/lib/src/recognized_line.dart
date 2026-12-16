@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import 'recognized_line_bounds.dart';
+import 'same_double.dart';
 
 // MARK: - Line
 
@@ -30,7 +31,7 @@ class RecognizedLine {
     return other is RecognizedLine &&
         other.text == text &&
         other.bounds == bounds &&
-        other.confidence == confidence &&
+        sameDouble(other.confidence, confidence) &&
         _listEquals(other.recognizedLanguages, recognizedLanguages);
   }
 

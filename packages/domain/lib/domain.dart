@@ -3,6 +3,8 @@ library;
 export 'package:decimal/decimal.dart' show Decimal;
 
 export 'src/accounting.dart';
+export 'src/accounting/decimal_math.dart';
+export 'src/accounting/decimal_text.dart';
 export 'src/accounting/net_worth.dart';
 export 'src/accounting/spendable_accounts.dart';
 export 'src/accounts/account.dart';

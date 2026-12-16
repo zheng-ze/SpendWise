@@ -76,7 +76,7 @@ String _share(Decimal total, Decimal parent, String name) {
       : (total * _percentFactor / parent).toDecimal(
           scaleOnInfinitePrecision: _shareScale,
         );
-  return '${share.toStringAsFixed(_shareDigits)}% of $name';
+  return '${formatFixedPercent(share, fractionDigits: _shareDigits)}% of $name';
 }
 
 CategoryDetailBreakdownRow _childRow(

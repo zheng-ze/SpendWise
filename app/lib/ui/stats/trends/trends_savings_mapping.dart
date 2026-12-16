@@ -2,6 +2,7 @@ import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/summaries/savings_rate.dart';
 import 'package:decimal/decimal.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
@@ -72,7 +73,7 @@ AmountKind _averageKind(Decimal? average) {
 }
 
 String _formatRate(Decimal rate) {
-  return '${rate.round(scale: _rateScale).toStringAsFixed(_rateScale)}'
+  return '${formatFixedPercent(rate.round(scale: _rateScale), fractionDigits: _rateScale)}'
       '$_percentSuffix';
 }
 
@@ -90,7 +91,7 @@ TrendsSavingsBar _bar(SavingsRateMonth month, MonthBarStatus status) {
 
 double _barValue(Decimal? rate) {
   if (rate == null) return _minBarValue;
-  return rate.toDouble().clamp(_minBarValue, savingsRateFullScale);
+  return chartValue(rate).clamp(_minBarValue, savingsRateFullScale);
 }
 
 MonthBarStatus _barStatus(SavingsRateMonth month, DateTime today) {
