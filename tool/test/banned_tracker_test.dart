@@ -19,7 +19,7 @@ const _enforcedStatus = 'enforced';
 const _columnCount = 7;
 const _separator = '|';
 
-final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z_]+)'");
+final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
 class _Row {
   _Row(List<String> cells)
@@ -58,13 +58,16 @@ Set<String> _rowIds(String mechanism) => _rows
     .map((row) => row.id)
     .toSet();
 
+String _trackerId(String lintName) =>
+    lintName.toUpperCase().replaceAll('_', '-');
+
 Set<String> _pluginRuleIds() {
   final directory = Directory(_pluginRulesDirectory);
   if (!directory.existsSync()) return {};
   final ids = <String>{};
   for (final file in directory.listSync().whereType<File>()) {
     final matches = _pluginRuleName.allMatches(file.readAsStringSync());
-    ids.addAll(matches.map((match) => match.group(1)!));
+    ids.addAll(matches.map((match) => _trackerId(match.group(1)!)));
   }
   return ids;
 }

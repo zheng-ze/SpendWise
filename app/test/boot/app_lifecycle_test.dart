@@ -37,7 +37,7 @@ void main() {
       AppBoot(
         createStore: () async => store,
         seedChanges: () => const [],
-        now: now,
+        now: now ?? () => DateTime.utc(2026),
       );
 
   test('enteringReadyResolvesPlansExactlyOnceWithoutAResume', () async {
@@ -58,7 +58,7 @@ void main() {
     final app = boot(
       store,
       now: () {
-        final instant = DateTime.now().toUtc();
+        final instant = DateTime.utc(2026);
         seen.add(instant);
         return instant;
       },
@@ -74,6 +74,7 @@ void main() {
 
   test('theDefaultClockIsUtc', () {
     final app = AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => RecordingLedgerStore(hasSeeded: true),
       seedChanges: () => const [],
     );

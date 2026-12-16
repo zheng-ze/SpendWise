@@ -97,9 +97,20 @@ void main() {
       },
       entries: {
         for (final e in [
-          Entry(amount: dec('100'), name: 'own', sourceID: account.id),
-          Entry(amount: dec('30'), name: 'pocket', sourceID: activePocket.id),
           Entry(
+            date: DateTime.utc(2026),
+            amount: dec('100'),
+            name: 'own',
+            sourceID: account.id,
+          ),
+          Entry(
+            date: DateTime.utc(2026),
+            amount: dec('30'),
+            name: 'pocket',
+            sourceID: activePocket.id,
+          ),
+          Entry(
+            date: DateTime.utc(2026),
             amount: dec('999'),
             name: 'archived pocket',
             sourceID: archivedPocket.id,
@@ -136,8 +147,18 @@ void main() {
       },
       entries: {
         for (final e in [
-          Entry(amount: dec('-50'), name: 'x', sourceID: a.id),
-          Entry(amount: dec('-60'), name: 'y', sourceID: b.id),
+          Entry(
+            date: DateTime.utc(2026),
+            amount: dec('-50'),
+            name: 'x',
+            sourceID: a.id,
+          ),
+          Entry(
+            date: DateTime.utc(2026),
+            amount: dec('-60'),
+            name: 'y',
+            sourceID: b.id,
+          ),
         ])
           e.id: e,
       },
@@ -245,7 +266,7 @@ void main() {
     return row.amount as CardAmounts;
   }
 
-  Entry cardEntry(String amount, DateTime? date) =>
+  Entry cardEntry(String amount, DateTime date) =>
       Entry(amount: dec(amount), name: 'e', sourceID: cardID, date: date);
 
   test('a card payable excludes entries dated on or after the next cut', () {
@@ -283,7 +304,7 @@ void main() {
   });
 
   test('a card in credit shows zero payable', () {
-    final amount = cardAmountsFor(entries: [cardEntry('25', null)]);
+    final amount = cardAmountsFor(entries: [cardEntry('25', now)]);
 
     expect(amount.payable, Decimal.zero);
   });
@@ -302,8 +323,18 @@ void main() {
       moneySources: {for (final a in accounts) a.id: MoneySource.account(a)},
       entries: {
         for (final e in [
-          Entry(amount: dec('-300'), name: 'loan', sourceID: accounts[8].id),
-          Entry(amount: dec('-20'), name: 'draw', sourceID: accounts[9].id),
+          Entry(
+            date: DateTime.utc(2026),
+            amount: dec('-300'),
+            name: 'loan',
+            sourceID: accounts[8].id,
+          ),
+          Entry(
+            date: DateTime.utc(2026),
+            amount: dec('-20'),
+            name: 'draw',
+            sourceID: accounts[9].id,
+          ),
         ])
           e.id: e,
       },

@@ -104,6 +104,8 @@ List<String> _ids(List<BiggestEntry> result) => [
   for (final item in result) item.record.entry.id,
 ];
 
+DateTime _fiveAm(DateTime day) => DateTime.utc(day.year, day.month, day.day, 5);
+
 void main() {
   test('returnsTheThreeLargestExpensesLargestFirst', () {
     final book = _Book();
@@ -193,7 +195,7 @@ void main() {
     final book = _Book();
     book.spend('11', _window.start);
     book.spend('22', _window.end);
-    book.spend('33', _window.start.subtract(const Duration(days: 1)));
+    book.spend('33', subtractDays(_window.start, 1));
 
     expect(_amounts(book.read()), ['11']);
   });
@@ -210,10 +212,7 @@ void main() {
   test('windowIsNormalizedToStartOfDay', () {
     final book = _Book();
     book.spend('11', _window.start);
-    final shifted = DateRange(
-      _window.start.add(const Duration(hours: 5)),
-      _window.end.add(const Duration(hours: 5)),
-    );
+    final shifted = DateRange(_fiveAm(_window.start), _fiveAm(_window.end));
 
     expect(_amounts(book.read(shifted)), ['11']);
   });

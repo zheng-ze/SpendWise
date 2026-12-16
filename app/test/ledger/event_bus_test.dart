@@ -22,7 +22,12 @@ void main() {
     bus.subscribe().listen(received.add);
 
     final a = testAccount();
-    final entry = Entry(amount: Decimal.fromInt(10), name: 'x', sourceID: a.id);
+    final entry = Entry(
+      date: DateTime.utc(2026),
+      amount: Decimal.fromInt(10),
+      name: 'x',
+      sourceID: a.id,
+    );
     bus.publish([UpsertAccount(a), UpsertEntry(entry)]);
 
     expect(received, [

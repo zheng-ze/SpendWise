@@ -59,7 +59,7 @@ void main() {
 
       final cache = AnalysisCache();
 
-      ledger.commands.resolvePlans(startOfDayUtc(DateTime.now()));
+      ledger.commands.resolvePlans(DateTime.utc(2026, 7, 15));
 
       unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
       unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));

@@ -19,13 +19,13 @@ Map<String, RecurringPlan> _planNamed(DateTime today) => {
 DateTime _firstOccurrence(RecurringPlan plan) => plan
     .occurrences(
       after: plan.lastResolvedDate,
-      upTo: plan.lastResolvedDate.add(const Duration(days: 40)),
+      upTo: addDays(plan.lastResolvedDate, 40),
     )
     .first;
 
 void main() {
   test('seedChangesProducesTheWholeSampleDataset', () {
-    final changes = seedChanges();
+    final changes = seedChanges(today: DateTime.utc(2026));
 
     expect(_rowsOf<UpsertAccount>(changes), hasLength(3));
     expect(_rowsOf<UpsertPocket>(changes), hasLength(2));
@@ -35,7 +35,7 @@ void main() {
   });
 
   test('seedChangesEmitsFifteenEntriesPlusFourOpeningBalances', () {
-    final entries = _rowsOf<UpsertEntry>(seedChanges())
+    final entries = _rowsOf<UpsertEntry>(seedChanges(today: DateTime.utc(2026)))
         .map((change) => change.entry)
         .toList();
 
@@ -47,7 +47,7 @@ void main() {
   });
 
   test('seedChangesOrdersMoneySourcesCategoriesEntriesThenPlans', () {
-    final changes = seedChanges();
+    final changes = seedChanges(today: DateTime.utc(2026));
 
     final lastSource = [
       _lastIndexOf<UpsertAccount>(changes),
@@ -66,7 +66,7 @@ void main() {
   });
 
   test('seedChangesCarriesTheAccountsAndPocketsFromTheSpec', () {
-    final changes = seedChanges();
+    final changes = seedChanges(today: DateTime.utc(2026));
     final accounts = _rowsOf<UpsertAccount>(changes)
         .map((change) => change.account);
     final pockets = _rowsOf<UpsertPocket>(changes)
@@ -92,9 +92,9 @@ void main() {
   });
 
   test('seedChangesCarriesTheCategoryTreeFromTheSpec', () {
-    final categories = _rowsOf<UpsertCategory>(seedChanges())
-        .map((change) => change.category)
-        .toList();
+    final categories = _rowsOf<UpsertCategory>(
+      seedChanges(today: DateTime.utc(2026)),
+    ).map((change) => change.category).toList();
 
     final byName = {for (final category in categories) category.name: category};
 
@@ -118,7 +118,7 @@ void main() {
   });
 
   test('seedChangesCoversTheDeliberateEdgeCases', () {
-    final changes = seedChanges();
+    final changes = seedChanges(today: DateTime.utc(2026));
     final entries = _rowsOf<UpsertEntry>(changes)
         .map((change) => change.entry)
         .toList();

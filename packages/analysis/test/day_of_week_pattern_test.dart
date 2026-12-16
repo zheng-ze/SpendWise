@@ -118,7 +118,7 @@ class _Book {
 DateTime _firstWeekday(int year, int month, int weekday) {
   var day = DateTime.utc(year, month, 1);
   while (day.weekday != weekday) {
-    day = day.add(const Duration(days: 1));
+    day = addDays(day, 1);
   }
   return day;
 }
@@ -261,7 +261,7 @@ void main() {
       items: analysisItems(spendingBook.state),
       ledger: ledgerBook.state,
       window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 3, 1)),
-      today: _januaryEnd.add(const Duration(days: 60)),
+      today: addDays(_januaryEnd, 60),
     );
 
     expect(_on(result, DateTime.friday).total, Decimal.zero);

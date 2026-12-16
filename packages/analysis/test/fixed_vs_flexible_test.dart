@@ -73,7 +73,7 @@ class _Book {
       ),
       frequency: RecurrenceFrequency.monthly,
       anchor: start,
-      lastResolvedDate: start.subtract(const Duration(days: 1)),
+      lastResolvedDate: subtractDays(start, 1),
     );
     state.addPlan(made);
     state.resolvePlans(_today);

@@ -45,8 +45,8 @@ PeriodCompleteness classifyPeriod({
 
 DateRange weekWindow(DateTime containingDay) {
   final day = startOfDayUtc(containingDay);
-  final monday = day.subtract(Duration(days: day.weekday - DateTime.monday));
-  return DateRange(monday, monday.add(const Duration(days: 7)));
+  final monday = subtractDays(day, day.weekday - DateTime.monday);
+  return DateRange(monday, addDays(monday, 7));
 }
 
 // MARK: - Evaluation

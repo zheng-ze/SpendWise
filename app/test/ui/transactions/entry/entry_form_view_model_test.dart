@@ -113,6 +113,7 @@ void main() {
   }
 
   Entry notedEntry({String? id, String? note}) => Entry(
+    date: DateTime.utc(2026),
     id: id,
     amount: dec('-5'),
     name: 'Coffee run',
@@ -253,6 +254,7 @@ void main() {
 
   group('edit-entry', () {
     Entry coffeeEntry() => Entry(
+      date: DateTime.utc(2026),
       amount: dec('-5'),
       name: 'Coffee run',
       sourceID: checking.id,
@@ -274,6 +276,7 @@ void main() {
       'editing an existing entry updates it, dismisses and creates no plan',
       () async {
         final entry = Entry(
+          date: DateTime.utc(2026),
           amount: dec('-5'),
           name: 'Coffee run',
           sourceID: checking.id,
@@ -302,6 +305,7 @@ void main() {
       'a domain rejection surfaces as state.error rather than throwing',
       () async {
         final entry = Entry(
+          date: DateTime.utc(2026),
           amount: dec('-5'),
           name: 'Coffee run',
           sourceID: checking.id,
@@ -978,8 +982,8 @@ void main() {
         viewModel.applyPickedRecurrence(RecurrenceFrequency.weekly);
         viewModel.setNote('  split\nrent  ');
         await viewModel.save();
-        final today = startOfDayUtc(DateTime.now());
-        final threeWeeksOn = today.add(const Duration(days: 21));
+        final today = container.read(todayProvider);
+        final threeWeeksOn = addDays(today, 21);
         ledger.commands.resolvePlans(threeWeeksOn);
 
         final plan = ledger.state.plans.values.single;

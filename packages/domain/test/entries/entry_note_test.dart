@@ -24,7 +24,12 @@ void main() {
   group('note normalization', () {
     test('an omitted note loads as no note', () {
       expect(
-        Entry(amount: Decimal.one, name: 'e', sourceID: uuid(1)).note,
+        Entry(
+          date: DateTime.utc(2026),
+          amount: Decimal.one,
+          name: 'e',
+          sourceID: uuid(1),
+        ).note,
         isNull,
       );
     });
@@ -112,6 +117,7 @@ void main() {
       final state = stateWithHolders();
       state.addEntry(
         Entry(
+          date: DateTime.utc(2026),
           id: uuid(4),
           amount: Decimal.fromInt(100),
           name: 'Move',
@@ -123,6 +129,7 @@ void main() {
 
       final changes = state.updateEntry(
         Entry(
+          date: DateTime.utc(2026),
           id: uuid(4),
           amount: Decimal.fromInt(-100),
           name: 'Move',
@@ -146,6 +153,7 @@ void main() {
         final state = stateWithHolders();
         state.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -157,6 +165,7 @@ void main() {
 
         final changes = state.updateEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -175,6 +184,7 @@ void main() {
         final state = stateWithHolders();
         state.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -187,6 +197,7 @@ void main() {
 
         state.updateEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -200,6 +211,7 @@ void main() {
 
         state.updateEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -215,6 +227,7 @@ void main() {
         final state = stateWithHolders();
         state.addEntry(
           Entry(
+            date: DateTime.utc(2026),
             id: uuid(4),
             amount: Decimal.fromInt(250),
             name: 'Opening balance',
@@ -228,6 +241,7 @@ void main() {
         expect(
           () => state.updateEntry(
             Entry(
+              date: DateTime.utc(2026),
               id: uuid(4),
               amount: Decimal.fromInt(250),
               name: 'Renamed',

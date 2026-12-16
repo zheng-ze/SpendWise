@@ -1,3 +1,5 @@
+import 'package:domain/src/time/calendar_day.dart';
+
 enum RecurrenceFrequency {
   weekly(0),
   biweekly(1),
@@ -28,8 +30,8 @@ enum RecurrenceFrequency {
 
   DateTime stepFrom(DateTime anchor, int stepCount) {
     return switch (this) {
-      weekly => anchor.add(Duration(days: _daysPerWeek * stepCount)),
-      biweekly => anchor.add(Duration(days: 2 * _daysPerWeek * stepCount)),
+      weekly => addDays(anchor, _daysPerWeek * stepCount),
+      biweekly => addDays(anchor, 2 * _daysPerWeek * stepCount),
       monthly => _addMonths(anchor, stepCount),
       quarterly => _addMonths(anchor, _monthsPerQuarter * stepCount),
       yearly => _addMonths(anchor, _monthsPerYear * stepCount),
@@ -42,8 +44,8 @@ enum RecurrenceFrequency {
     if (!date.isAfter(anchor)) return 0;
 
     final estimate = switch (this) {
-      weekly => date.difference(anchor).inDays ~/ _daysPerWeek,
-      biweekly => date.difference(anchor).inDays ~/ (2 * _daysPerWeek),
+      weekly => daysBetween(anchor, date) ~/ _daysPerWeek,
+      biweekly => daysBetween(anchor, date) ~/ (2 * _daysPerWeek),
       monthly => _monthsBetween(anchor, date),
       quarterly => _monthsBetween(anchor, date) ~/ _monthsPerQuarter,
       yearly => _monthsBetween(anchor, date) ~/ _monthsPerYear,
@@ -75,25 +77,14 @@ DateTime _addMonths(DateTime anchor, int months) {
   final lastDay = DateTime.utc(year, month + 1, 0).day;
   final day = anchor.day < lastDay ? anchor.day : lastDay;
 
-  return anchor.isUtc
-      ? DateTime.utc(
-          year,
-          month,
-          day,
-          anchor.hour,
-          anchor.minute,
-          anchor.second,
-          anchor.millisecond,
-          anchor.microsecond,
-        )
-      : DateTime(
-          year,
-          month,
-          day,
-          anchor.hour,
-          anchor.minute,
-          anchor.second,
-          anchor.millisecond,
-          anchor.microsecond,
-        );
+  return DateTime.utc(
+    year,
+    month,
+    day,
+    anchor.hour,
+    anchor.minute,
+    anchor.second,
+    anchor.millisecond,
+    anchor.microsecond,
+  );
 }

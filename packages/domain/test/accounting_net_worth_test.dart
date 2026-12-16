@@ -181,7 +181,7 @@ void main() {
 
       final worth = Accounting.netWorth(
         ledger,
-        before: DateTime(2026, 3, 10, 23, 59),
+        before: DateTime.utc(2026, 3, 10, 23, 59),
       );
 
       expect(worth.asset, money(100));

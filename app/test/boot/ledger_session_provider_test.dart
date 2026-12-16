@@ -25,6 +25,7 @@ LedgerState _stateWithExpense() {
   state.addCategory(category);
   state.addEntry(
     Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.fromInt(-10),
       name: 'lunch',
       sourceID: account.id,
@@ -56,6 +57,7 @@ ProviderContainer _containerFor(
         (ref) async => NativeDatabase.memory(),
       ),
       analysisComputeRunnerProvider.overrideWithValue(runner),
+      clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
     ],
   );
   addTearDown(container.dispose);
@@ -176,6 +178,7 @@ void main() {
     expect(after.value.headline.amount, '-S\$10.00');
     secondReady.ledger.commands.addEntry(
       Entry(
+        date: DateTime.utc(2026),
         amount: Decimal.fromInt(-5),
         name: 'coffee',
         sourceID: secondReady.ledger.state.moneySources.keys.single,

@@ -53,8 +53,7 @@ void main() {
       frequency: RecurrenceFrequency.monthly,
       anchor: anchor,
       endDate: endDate,
-      lastResolvedDate:
-          lastResolvedDate ?? anchor.subtract(const Duration(days: 1)),
+      lastResolvedDate: lastResolvedDate ?? subtractDays(anchor, 1),
     );
   }
 

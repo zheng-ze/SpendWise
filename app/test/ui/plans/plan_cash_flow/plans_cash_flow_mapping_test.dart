@@ -7,7 +7,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
-const _oneDay = Duration(days: 1);
 const _checkingID = '00000000-0000-4000-8000-000000000001';
 const _savingsID = '00000000-0000-4000-8000-000000000002';
 const _cardID = '00000000-0000-4000-8000-000000000003';
@@ -57,7 +56,7 @@ RecurringPlan _plan(
     ),
     frequency: frequency,
     anchor: anchor,
-    lastResolvedDate: anchor.subtract(_oneDay),
+    lastResolvedDate: subtractDays(anchor, 1),
   );
 }
 
@@ -265,8 +264,8 @@ void main() {
 
       expect(chart.dateLabels, [
         formatDayMonthShort(_today),
-        formatDayMonthShort(_today.add(_oneDay * 15)),
-        formatDayMonthShort(_today.add(_oneDay * 30)),
+        formatDayMonthShort(addDays(_today, 15)),
+        formatDayMonthShort(addDays(_today, 30)),
       ]);
       expect(chart.dateLabels.first, formatDayMonthShort(flow.days.first.date));
     });

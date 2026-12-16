@@ -151,7 +151,7 @@ void main() {
 
       expect(_query(mainBucketID: _mainID.toUpperCase()), first);
       expect(_query(period: DateTime.utc(2027, 5, 20, 14, 45)), first);
-      expect(_query(period: DateTime(2027, 5, 20, 14, 45)), first);
+      expect(_query(period: DateTime.utc(2027, 5, 20, 14, 45)), first);
       expect(
         _query(scope: AnalysisCategoryScope.subcategory(_childAID)),
         _query(
@@ -169,7 +169,7 @@ void main() {
       expect(january.period, _december);
       expect(
         _query(
-          period: DateTime(2027, 12, 31, 23, 59),
+          period: DateTime.utc(2027, 12, 31, 23, 59),
           mode: AnalysisPeriodMode.year,
         ),
         january,

@@ -285,9 +285,9 @@ void main() {
 
     expect(evaluate(month(_may), state).window, monthWindow(_may));
     expect(month(DateTime.utc(2027, 5, 20, 14, 45)), month(_may));
-    expect(month(DateTime(2027, 5, 20, 14, 45)), month(_may));
+    expect(month(DateTime.utc(2027, 5, 20, 14, 45)), month(_may));
     expect(
-      year(DateTime(2027, 12, 31, 23, 59)),
+      year(DateTime.utc(2027, 12, 31, 23, 59)),
       year(DateTime.utc(2027, 1, 1)),
     );
   });
@@ -335,8 +335,8 @@ void main() {
           level: BreakdownLevel.categories,
         );
 
-    final januaryWall = DateTime(2026, 1, 1, 0, 30);
-    final decemberWall = DateTime(2025, 12, 31, 23, 30);
+    final januaryWall = DateTime.utc(2026, 1, 1, 0, 30);
+    final decemberWall = DateTime.utc(2025, 12, 31, 23, 30);
     const month = AnalysisPeriodMode.month;
     const year = AnalysisPeriodMode.year;
 

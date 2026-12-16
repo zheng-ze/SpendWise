@@ -137,10 +137,7 @@ void main() {
       expect(result.state, InsightState.available);
       expect(
         result.observedWindow,
-        DateRange(
-          _today.subtract(const Duration(days: 2)),
-          DateTime.utc(2026, 10, 4),
-        ),
+        DateRange(subtractDays(_today, 2), DateTime.utc(2026, 10, 4)),
       );
       expect(result.elapsedDayCount, 3);
       expect(result.baselineWindows, [

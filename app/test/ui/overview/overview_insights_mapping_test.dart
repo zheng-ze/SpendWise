@@ -44,9 +44,9 @@ List<OverviewInsightRow> _rows(OverviewInsights result) =>
     (result as OverviewInsightsAvailable).rows;
 
 BaselineEvidence _evidence(int weekOffset, String total) {
-  final start = _monday.subtract(Duration(days: 7 * weekOffset));
+  final start = subtractDays(_monday, 7 * weekOffset);
   return (
-    window: DateRange(start, start.add(const Duration(days: 3))),
+    window: DateRange(start, addDays(start, 3)),
     total: _d(total),
     expenseItemCount: 1,
   );
@@ -60,12 +60,12 @@ WeekSoFar _week({
   DateTime? today,
 }) {
   final day = today ?? _today;
-  final weekStart = day.subtract(Duration(days: elapsedDayCount - 1));
+  final weekStart = subtractDays(day, elapsedDayCount - 1);
   return WeekSoFar(
     today: day,
     weekStart: weekStart,
     firstRecordMonth: DateTime.utc(2026, 1),
-    observedWindow: DateRange(weekStart, day.add(const Duration(days: 1))),
+    observedWindow: DateRange(weekStart, addDays(day, 1)),
     elapsedDayCount: elapsedDayCount,
     observedTotal: _d('130'),
     observedExpenseCount: 4,

@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   group('startOfMonthUtc', () {
@@ -12,7 +13,7 @@ void main() {
 
     test('keepsTheFieldMonthOfALocalDateTime', () {
       expect(
-        startOfMonthUtc(DateTime(2026, 7, 31, 23, 30)),
+        startOfMonthUtc(localDateTime(2026, 7, 31, 23, 30)),
         DateTime.utc(2026, 7),
       );
     });
@@ -74,7 +75,7 @@ void main() {
 
     test('usesTheFieldMonthOfALocalDateTime', () {
       expect(
-        monthWindow(DateTime(2026, 7, 31, 23, 30)),
+        monthWindow(localDateTime(2026, 7, 31, 23, 30)),
         DateRange(DateTime.utc(2026, 7), DateTime.utc(2026, 8)),
       );
     });
@@ -91,7 +92,7 @@ void main() {
       final month = DateTime.utc(2028, 2, 10);
       final window = monthWindow(month);
 
-      expect(window.end.difference(window.start).inDays, daysInMonth(month));
+      expect(daysBetween(window.start, window.end), daysInMonth(month));
     });
   });
 }

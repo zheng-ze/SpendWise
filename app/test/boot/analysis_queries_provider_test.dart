@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
+import 'package:test_support/test_support.dart';
 
 import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
@@ -100,7 +101,7 @@ void main() {
     final bundle = _container(
       state: _stateWithExpense(),
       runner: runner.call,
-      clock: () => DateTime(2027, 4, 7, 12),
+      clock: () => localDateTime(2027, 4, 7, 12),
     );
     final container = bundle.container;
 
@@ -132,7 +133,7 @@ void main() {
   test(
     'pausedSubscriptionResumedAfterRetryReadsTheReplacementLedger',
     () async {
-      var now = DateTime(2027, 4, 7, 12);
+      var now = localDateTime(2027, 4, 7, 12);
       final bundle = _container(
         state: _stateWithExpense(),
         runner: syncComputeRunner,
@@ -157,7 +158,7 @@ void main() {
       );
 
       subscription.pause();
-      now = DateTime(2027, 4, 8, 12);
+      now = localDateTime(2027, 4, 8, 12);
       container.invalidate(todayProvider);
       bundle.store.state.addEntry(
         Entry(
@@ -212,7 +213,7 @@ void main() {
     final bundle = _container(
       state: _stateWithExpense(),
       runner: runner.call,
-      clock: () => DateTime(2027, 4, 7, 12),
+      clock: () => localDateTime(2027, 4, 7, 12),
     );
     final container = bundle.container;
     await readyPhase(container);

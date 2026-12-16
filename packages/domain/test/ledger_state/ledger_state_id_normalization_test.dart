@@ -52,7 +52,11 @@ void main() {
     });
 
     test('setOpeningBalance resolves an uppercase holder id', () {
-      final changes = ledger.setOpeningBalance(Decimal.fromInt(250), upper(1));
+      final changes = ledger.setOpeningBalance(
+        date: DateTime.utc(2026),
+        Decimal.fromInt(250),
+        upper(1),
+      );
 
       expect(changes, hasLength(1));
       expect(ledger.entries.values.single.sourceID, hex(1));

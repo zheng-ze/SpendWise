@@ -2,15 +2,13 @@ import 'package:domain/domain.dart';
 
 typedef ProjectedOccurrence = ({String planID, DateTime date, Entry entry});
 
-const Duration _oneDay = Duration(days: 1);
-
 Decimal bookedSpendableBalance(
   LedgerView ledger,
   Set<String> spendable,
   DateTime today,
 ) {
   // Entries dated after today are scheduled, not booked.
-  final cutoff = today.add(_oneDay);
+  final cutoff = addDays(today, 1);
   final booked = [
     for (final entry in ledger.entries.values)
       if (entry.date.isBefore(cutoff)) entry,
@@ -28,7 +26,7 @@ List<ProjectedOccurrence> projectedOccurrences(
   required DateTime today,
   required DateTime upTo,
 }) {
-  final floor = today.subtract(_oneDay);
+  final floor = subtractDays(today, 1);
   final projected = <ProjectedOccurrence>[];
   for (final plan in ledger.plans.values) {
     final after = plan.lastResolvedDate.isAfter(floor)
@@ -50,13 +48,13 @@ List<ProjectedOccurrence> nextProjectedOccurrences(
   required DateTime today,
   required int count,
 }) {
-  final dayAfterResolved = plan.lastResolvedDate.add(_oneDay);
+  final dayAfterResolved = addDays(plan.lastResolvedDate, 1);
   var from = dayAfterResolved.isAfter(today) ? dayAfterResolved : today;
   final found = <ProjectedOccurrence>[];
   while (found.length < count) {
     final date = plan.nextOccurrence(onOrAfter: from);
     if (date == null) break;
-    from = date.add(_oneDay);
+    from = addDays(date, 1);
     if (_isMinted(ledger, plan, date)) continue;
     final resolved = _resolvedOn(ledger, plan, date);
     // Validity does not depend on the date, so a rejected candidate means no later one passes.

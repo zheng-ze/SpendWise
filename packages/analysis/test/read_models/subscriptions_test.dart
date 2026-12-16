@@ -10,11 +10,10 @@ final _dbs = uuid(1);
 final _card = uuid(2);
 final _archived = uuid(3);
 const _lettered = 'abcdef00-0000-4000-8000-00000000000a';
-const _oneDay = Duration(days: 1);
 
 Decimal _d(String value) => Decimal.parse(value);
 
-DateTime _day(int offset) => _today.add(Duration(days: offset));
+DateTime _day(int offset) => addDays(_today, offset);
 
 List<MoneySource> _sources() => [
   MoneySource.account(account(_dbs, type: AccountType.checking, name: 'dbs')),
@@ -48,7 +47,7 @@ RecurringPlan _plan(
     frequency: frequency,
     anchor: first,
     endDate: endDate,
-    lastResolvedDate: cursor ?? first.subtract(_oneDay),
+    lastResolvedDate: cursor ?? subtractDays(first, 1),
   );
 }
 
@@ -333,7 +332,7 @@ void main() {
         planID: uuid(1),
         name: 'n',
         amount: _d('1'),
-        date: DateTime(2026, 10, 3, 15, 30),
+        date: DateTime.utc(2026, 10, 3, 15, 30),
       );
 
       expect(charge.date, DateTime.utc(2026, 10, 3));

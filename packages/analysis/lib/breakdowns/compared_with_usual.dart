@@ -87,7 +87,7 @@ List<DateRange>? previousCompleteMonthWindows({
       return null;
     }
     final elapsed = elapsedDayCount.clamp(1, daysInMonth(baseline));
-    windows.add(DateRange(baseline, baseline.add(Duration(days: elapsed))));
+    windows.add(DateRange(baseline, addDays(baseline, elapsed)));
   }
   return List.unmodifiable(windows);
 }
@@ -107,7 +107,7 @@ ComparedWithUsual comparedWithUsual({
   final DateRange observedWindow;
   final int elapsedDayCount;
   if (selected == currentMonth) {
-    observedWindow = DateRange(selected, day.add(const Duration(days: 1)));
+    observedWindow = DateRange(selected, addDays(day, 1));
     elapsedDayCount = day.day;
   } else {
     observedWindow = monthWindow(selected);

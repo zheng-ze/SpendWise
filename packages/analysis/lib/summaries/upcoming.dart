@@ -115,10 +115,9 @@ List<PlanOccurrence> upcomingPlanOccurrences({
   final day = startOfDayUtc(today);
   final range = normalizedWindow(window);
   final scope = normalizedScope(sourceIDs);
-  final floor = (range.start.isAfter(day) ? range.start : day).subtract(
-    const Duration(days: 1),
-  );
-  final upTo = range.end.subtract(const Duration(days: 1));
+  final start = range.start.isAfter(day) ? range.start : day;
+  final floor = subtractDays(start, 1);
+  final upTo = subtractDays(range.end, 1);
   final occurrences = <PlanOccurrence>[];
   for (final plan in ledger.plans.values) {
     if (!inScope(plan.template, scope)) continue;
@@ -171,7 +170,7 @@ List<UpcomingStatement> _upcomingStatements({
           cardStatement(
             ledger: ledger,
             accountID: account.id,
-            today: today.subtract(const Duration(days: 1)),
+            today: subtractDays(today, 1),
           ) ??
           statement;
     }

@@ -10,7 +10,7 @@ PlansCashFlow plansCashFlow({
 }) {
   final day = startOfDayUtc(today);
   final spendable = spendableAccountIDs(ledger);
-  final lastDay = day.add(const Duration(days: _windowDays - 1));
+  final lastDay = addDays(day, _windowDays - 1);
   final projected = projectedOccurrences(ledger, today: day, upTo: lastDay);
 
   final effectByDate = <DateTime, Decimal>{};
@@ -35,7 +35,7 @@ PlansCashFlow plansCashFlow({
   var balance = bookedSpendableBalance(ledger, spendable, day);
   final points = <CashFlowPoint>[];
   for (var offset = 0; offset < _windowDays; offset++) {
-    final date = day.add(Duration(days: offset));
+    final date = addDays(day, offset);
     balance += effectByDate[date] ?? Decimal.zero;
     points.add(CashFlowPoint(date: date, balance: balance));
   }

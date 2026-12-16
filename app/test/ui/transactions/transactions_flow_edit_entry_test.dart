@@ -22,6 +22,7 @@ Future<void> _pumpScopedFlow(WidgetTester tester, Entry entry) async {
     tester,
     TransactionsFlow(initialScope: scope),
     ledger: editLedger([entry]),
+    today: DateTime.utc(2026, 1, 15),
   );
   addTearDown(() => closeAllSheets(tester));
 }
@@ -48,6 +49,7 @@ void main() {
       tester,
       const TransactionsFlow(),
       ledger: editLedger([entry]),
+      today: DateTime.utc(2026, 1, 15),
     );
     addTearDown(() => closeAllSheets(tester));
 

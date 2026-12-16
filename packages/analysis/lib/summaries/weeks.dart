@@ -36,7 +36,7 @@ List<WeekTotal> weekTotals({
   final totals = <WeekTotal>[];
   var weekStart = _mondayOf(range.start);
   while (weekStart.isBefore(range.end)) {
-    final weekEnd = weekStart.add(const Duration(days: 7));
+    final weekEnd = addDays(weekStart, 7);
     final effective = DateRange(weekStart, weekEnd);
     var spent = Decimal.zero;
     var count = 0;
@@ -77,5 +77,5 @@ List<WeekTotal> weekTotals({
 // MARK: - Helpers
 
 DateTime _mondayOf(DateTime date) {
-  return date.subtract(Duration(days: date.weekday - DateTime.monday));
+  return subtractDays(date, date.weekday - DateTime.monday);
 }

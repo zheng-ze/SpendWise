@@ -7,6 +7,7 @@ import '../support/in_memory_ledger_store.dart';
 
 Future<Ready> _bootReady(InMemoryLedgerStore store) async {
   final boot = AppBoot(
+    now: () => DateTime.utc(2026),
     createStore: () async => store,
     seedChanges: () => const [],
   );

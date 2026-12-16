@@ -11,7 +11,6 @@ final _card = uuid(2);
 final _savings = uuid(3);
 final _pocket = uuid(4);
 final _archived = uuid(5);
-const _oneDay = Duration(days: 1);
 
 Decimal _d(String value) => Decimal.parse(value);
 
@@ -56,7 +55,7 @@ RecurringPlan _plan(
     frequency: frequency,
     anchor: anchor,
     endDate: endDate,
-    lastResolvedDate: cursor ?? anchor.subtract(_oneDay),
+    lastResolvedDate: cursor ?? subtractDays(anchor, 1),
   );
 }
 
@@ -66,7 +65,7 @@ RecurringPlan _planNamed(int n, String name, {required DateTime anchor}) {
     template: EntryTemplate(amount: _d('-1'), name: name, sourceID: _dbs),
     frequency: RecurrenceFrequency.monthly,
     anchor: anchor,
-    lastResolvedDate: anchor.subtract(_oneDay),
+    lastResolvedDate: subtractDays(anchor, 1),
   );
 }
 
@@ -103,7 +102,7 @@ PlansCashFlow _flow(LedgerState ledger, {DateTime? today}) {
 Decimal _on(PlansCashFlow flow, DateTime date) =>
     flow.days.singleWhere((point) => point.date == date).balance;
 
-DateTime _day(int offset) => _today.add(Duration(days: offset));
+DateTime _day(int offset) => addDays(_today, offset);
 
 void main() {
   group('inputs', () {
@@ -125,7 +124,7 @@ void main() {
     });
 
     test('a local time today normalizes to its calendar day', () {
-      final flow = _flow(_world(), today: DateTime(2026, 10, 3, 23, 30));
+      final flow = _flow(_world(), today: DateTime.utc(2026, 10, 3, 23, 30));
 
       expect(flow.days.first.date, _today);
       expect(flow.end.date, _day(30));
@@ -448,7 +447,7 @@ void main() {
 
     test('a local non-midnight date normalizes to its UTC day', () {
       final point = CashFlowPoint(
-        date: DateTime(2026, 10, 3, 15, 30),
+        date: DateTime.utc(2026, 10, 3, 15, 30),
         balance: _d('1'),
       );
 

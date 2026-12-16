@@ -78,7 +78,8 @@ final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
 
   final boot = AppBoot(
     createStore: () async => ref.read(storeProvider),
-    seedChanges: seedChanges,
+    seedChanges: () => seedChanges(today: ref.read(todayProvider)),
+    now: () => startOfDayUtc(ref.read(clockProvider)()),
     onSaveState: saveState.receive,
     onRetry: () {
       ref.invalidate(storeProvider);

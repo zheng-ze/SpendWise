@@ -74,7 +74,7 @@ CategoryDetailPeriod period(
     mainID: mainID.toUpperCase(),
     kind: CategoryKind.expense,
     scope: scope,
-    period: DateTime(2026, 10, 23, 19),
+    period: DateTime.utc(2026, 10, 23, 19),
     mode: mode,
   );
 }
@@ -191,7 +191,7 @@ void main() {
       final second = book(state, 62, childID, '-5', DateTime.utc(2026, 10, 20));
       final latest = book(state, 63, childID, '-7', DateTime.utc(2026, 10, 31));
       book(state, 64, mainID, '-11', DateTime.utc(2026, 10, 31));
-      final month = spread(state, selected: DateTime(2026, 10, 2, 20));
+      final month = spread(state, selected: DateTime.utc(2026, 10, 2, 20));
       expect(month.slots, hasLength(12));
       expect(month.slots.first.period, DateTime.utc(2025, 11));
       expect(month.slots.last.total, Decimal.fromInt(15));

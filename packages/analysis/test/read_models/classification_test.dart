@@ -297,7 +297,7 @@ void main() {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
       ledger.addEntry(
-        entry(amount: money(-50), sourceID: a, date: DateTime(2026, 5, 15)),
+        entry(amount: money(-50), sourceID: a, date: DateTime.utc(2026, 5, 15)),
       );
 
       final items = expenseItems(ledger);
@@ -311,7 +311,7 @@ void main() {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
       ledger.addEntry(
-        entry(amount: money(700), sourceID: a, date: DateTime(2026, 5, 15)),
+        entry(amount: money(700), sourceID: a, date: DateTime.utc(2026, 5, 15)),
       );
 
       final items = itemsOfKind(ledger, CategoryKind.income);
@@ -330,7 +330,7 @@ void main() {
           amount: money(300),
           sourceID: a,
           destinationID: b,
-          date: DateTime(2026, 5, 15),
+          date: DateTime.utc(2026, 5, 15),
         ),
       );
 
@@ -350,7 +350,7 @@ void main() {
           amount: money(300),
           sourceID: a,
           destinationID: b,
-          date: DateTime(2026, 5, 15),
+          date: DateTime.utc(2026, 5, 15),
         ),
       );
 
@@ -365,10 +365,10 @@ void main() {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
       ledger.addEntry(
-        entry(amount: money(-50), sourceID: a, date: DateTime(2026, 5, 15)),
+        entry(amount: money(-50), sourceID: a, date: DateTime.utc(2026, 5, 15)),
       );
       ledger.addEntry(
-        entry(amount: money(-20), sourceID: a, date: DateTime(2026, 4, 15)),
+        entry(amount: money(-20), sourceID: a, date: DateTime.utc(2026, 4, 15)),
       );
 
       final items = expenseItems(ledger);

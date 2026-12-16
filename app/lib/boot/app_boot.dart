@@ -19,17 +19,11 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     required this.seedChanges,
     this.onSaveState,
     this.onRetry,
-    DateTime Function()? now,
-  }) : now = now ?? utcNowFor;
+    required this.now,
+  });
 
   /// Always UTC, never device-local time.
   final DateTime Function() now;
-
-  // MARK: - Clock
-
-  @visibleForTesting
-  static DateTime utcNowFor([DateTime? localNow]) =>
-      startOfDayUtc(localNow ?? DateTime.now());
 
   final StoreFactory createStore;
 

@@ -52,6 +52,7 @@ Entry entry({
   String? destinationID,
   String? categoryID,
 }) => Entry(
+  date: DateTime.utc(2026),
   amount: Decimal.fromInt(-10),
   name: 'e',
   sourceID: sourceID,

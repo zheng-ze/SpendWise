@@ -14,7 +14,7 @@ abstract interface class EntryCommands {
   List<LedgerChange> setOpeningBalance(
     Decimal amount,
     String rawHolderID, {
-    DateTime? date,
+    required DateTime date,
   });
 
   List<LedgerChange> deleteEntry(String rawID);

@@ -55,7 +55,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
-      final now = DateTime.now();
+      final now = container.read(todayProvider);
       final previousMonth = formatMonthLabel(
         DateTime.utc(now.year, now.month - 1),
       );

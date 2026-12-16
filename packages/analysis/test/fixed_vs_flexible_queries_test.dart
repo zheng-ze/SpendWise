@@ -42,7 +42,7 @@ void _addMonthlyPlan(LedgerState state) {
       template: template,
       frequency: RecurrenceFrequency.monthly,
       anchor: _planAnchor,
-      lastResolvedDate: _planAnchor.subtract(const Duration(days: 1)),
+      lastResolvedDate: subtractDays(_planAnchor, 1),
     ),
   );
   state.resolvePlans(_nextDay);

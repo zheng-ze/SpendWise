@@ -41,8 +41,12 @@ LedgerView _ledger({
   entries: {for (final entry in entries) entry.id: entry},
 );
 
-Entry _entry(String sourceID, String amount) =>
-    Entry(amount: Decimal.parse(amount), name: 'e', sourceID: sourceID);
+Entry _entry(String sourceID, String amount) => Entry(
+  date: DateTime.utc(2026),
+  amount: Decimal.parse(amount),
+  name: 'e',
+  sourceID: sourceID,
+);
 
 LedgerView _seedLike({
   LifecycleState savingsLifecycle = LifecycleState.active,

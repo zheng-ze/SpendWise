@@ -238,7 +238,7 @@ CategoryDetailArgs _args({
     mainID: _mainID,
     kind: kind,
     isYearRange: year,
-    initialDate: DateTime(2026, 10, 23, 17),
+    initialDate: DateTime.utc(2026, 10, 23, 17),
   );
 }
 

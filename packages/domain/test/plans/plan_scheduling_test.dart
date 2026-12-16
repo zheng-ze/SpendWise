@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   group('stepFrom', () {
@@ -146,15 +147,17 @@ void main() {
       }
     });
 
-    test('time of day and the utc flag survive a stride', () {
+    test('time of day survives a stride and the result is always UTC', () {
       final anchor = DateTime.utc(2026, 1, 31, 14, 30, 5, 250, 125);
       final stepped = RecurrenceFrequency.monthly.stepFrom(anchor, 1);
 
       expect(stepped, DateTime.utc(2026, 2, 28, 14, 30, 5, 250, 125));
       expect(stepped.isUtc, isTrue);
       expect(
-        RecurrenceFrequency.monthly.stepFrom(DateTime(2026, 1, 31), 1).isUtc,
-        isFalse,
+        RecurrenceFrequency.monthly
+            .stepFrom(localDateTime(2026, 1, 31), 1)
+            .isUtc,
+        isTrue,
       );
     });
   });

@@ -207,7 +207,7 @@ void main() {
       identical(
         queries.read(
           MonthSpreadQuery(
-            endMonth: DateTime(2027, 5, 20, 14, 45),
+            endMonth: DateTime.utc(2027, 5, 20, 14, 45),
             kind: CategoryKind.expense,
           ),
         ),

@@ -154,7 +154,11 @@ void main() {
 
     test('ignores an opening balance', () {
       final state = seeded();
-      state.setOpeningBalance(Decimal.fromInt(100), accountID);
+      state.setOpeningBalance(
+        date: DateTime.utc(2026),
+        Decimal.fromInt(100),
+        accountID,
+      );
 
       expect(state.attentionItems(), isEmpty);
     });
@@ -162,6 +166,7 @@ void main() {
     test('ignores a system entry even when it counts in analysis', () {
       final state = replayed(
         Entry(
+          date: DateTime.utc(2026),
           id: entryOneID,
           amount: Decimal.fromInt(5),
           name: 'Adjustment',

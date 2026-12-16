@@ -38,7 +38,7 @@ void main() {
       frequency: frequency,
       anchor: anchor,
       endDate: endDate,
-      lastResolvedDate: anchor.subtract(const Duration(days: 1)),
+      lastResolvedDate: subtractDays(anchor, 1),
     );
   }
 

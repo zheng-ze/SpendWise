@@ -5,7 +5,7 @@ import 'package:domain/src/plans/recurring_plan.dart';
 import 'package:domain/src/time/calendar_day.dart';
 import 'package:domain/src/time/date_range.dart';
 
-const _includeAnchorOffset = Duration(days: 1);
+const _includeAnchorOffsetDays = 1;
 const _occurrenceIDVersionIndex = 14;
 const _occurrenceIDVersionDigit = '5';
 
@@ -43,7 +43,7 @@ Set<String> _resolveBySchedule(
   final resolved = <String>{};
   for (final plan in plans) {
     final dates = plan.occurrences(
-      after: plan.anchor.subtract(_includeAnchorOffset),
+      after: subtractDays(plan.anchor, _includeAnchorOffsetDays),
       upTo: today,
     );
     for (final date in dates) {

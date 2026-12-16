@@ -158,7 +158,7 @@ void main() {
     tester,
   ) async {
     final container = await pumpFlow(tester, buildLedger());
-    final currentMonth = formatMonthLabel(DateTime.now());
+    final currentMonth = formatMonthLabel(container.read(todayProvider));
 
     container.read(accountsViewModelProvider.notifier).openAccount(checking.id);
     await tester.pumpAndSettle();

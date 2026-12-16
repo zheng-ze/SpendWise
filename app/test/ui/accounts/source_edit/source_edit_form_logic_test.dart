@@ -23,6 +23,7 @@ void main() {
   group('balanceAdjustmentEntry', () {
     test('no entry when the balance is unchanged', () {
       final entry = balanceAdjustmentEntry(
+        date: DateTime.utc(2026),
         enteredBalance: dec('100'),
         currentBalance: dec('100'),
         holderID: holderID,
@@ -33,6 +34,7 @@ void main() {
 
     test('posts a positive delta for a higher entered balance', () {
       final entry = balanceAdjustmentEntry(
+        date: DateTime.utc(2026),
         enteredBalance: dec('150'),
         currentBalance: dec('100'),
         holderID: holderID,
@@ -46,6 +48,7 @@ void main() {
 
     test('posts a negative delta for a lower entered balance', () {
       final entry = balanceAdjustmentEntry(
+        date: DateTime.utc(2026),
         enteredBalance: dec('40'),
         currentBalance: dec('100'),
         holderID: holderID,

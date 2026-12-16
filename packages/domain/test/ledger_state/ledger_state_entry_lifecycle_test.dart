@@ -25,7 +25,11 @@ void main() {
 
   test('archiveEntry ignores system, missing and already binned ids', () {
     final state = _stateWithEntry();
-    state.setOpeningBalance(Decimal.fromInt(5), uuid(1));
+    state.setOpeningBalance(
+      date: DateTime.utc(2026),
+      Decimal.fromInt(5),
+      uuid(1),
+    );
     final system = state.entries.values.firstWhere((e) => e.systemKind != null);
     state.archiveEntry(uuid(3));
 
@@ -305,6 +309,7 @@ void main() {
         moneySources: {uuid(1): AccountSource(account(uuid(1)))},
         binnedEntries: {
           uuid(3): Entry(
+            date: DateTime.utc(2026),
             id: uuid(3),
             amount: Decimal.fromInt(5),
             name: 'Opening balance',

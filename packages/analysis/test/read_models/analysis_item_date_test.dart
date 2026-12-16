@@ -5,6 +5,7 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
 import 'package:test_support/builders.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   final a = uuid(1);
@@ -21,7 +22,7 @@ void main() {
     );
 
     test('a local value keeps the day its components read', () {
-      expect(itemOn(DateTime(2026, 5, 1)).date, may1);
+      expect(itemOn(localDateTime(2026, 5, 1)).date, may1);
     });
 
     test('a time of day is dropped', () {
@@ -37,7 +38,7 @@ void main() {
         entry(
           amount: Decimal.fromInt(-100),
           sourceID: a,
-          date: DateTime(2026, 5, 1),
+          date: localDateTime(2026, 5, 1),
         ),
       );
       final items = analysisItems(ledger);

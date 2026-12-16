@@ -12,7 +12,11 @@ List<LedgerChange> _seed(Account account) => [UpsertAccount(account)];
 AppBoot _boot(
   RecordingLedgerStore store, {
   List<LedgerChange> seed = const [],
-}) => AppBoot(createStore: () async => store, seedChanges: () => seed);
+}) => AppBoot(
+  now: () => DateTime.utc(2026),
+  createStore: () async => store,
+  seedChanges: () => seed,
+);
 
 void main() {
   test('storeIsWiredForErrorsBeforeSeedingAndSeededBeforeLoad', () async {
@@ -88,6 +92,7 @@ void main() {
   test('failsWhenStoreCreationThrows', () async {
     final failure = StateError('no store');
     final boot = AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => throw failure,
       seedChanges: () => const [],
     );
@@ -101,6 +106,7 @@ void main() {
     final failure = StateError('bad seed');
     final store = RecordingLedgerStore();
     final boot = AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => store,
       seedChanges: () => throw failure,
     );
@@ -109,15 +115,6 @@ void main() {
 
     expect((boot.phase as Failed).error, same(failure));
     expect(store.calls, isNot(contains(StoreCall.load)));
-  });
-
-  test('utcNowForKeepsTheLocalCalendarDayInsteadOfShiftingItViaToUtc', () {
-    final justAfterLocalMidnight = DateTime(2026, 1, 15, 0, 30);
-
-    expect(
-      AppBoot.utcNowFor(justAfterLocalMidnight),
-      DateTime.utc(2026, 1, 15),
-    );
   });
 
   test('mutationThroughTheBootedLedgerReachesTheStore', () async {
@@ -137,6 +134,7 @@ void main() {
     final store = RecordingLedgerStore(hasSeeded: true);
     final states = <SaveBannerState>[];
     final boot = AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => store,
       seedChanges: () => const [],
       onSaveState: states.add,
@@ -152,6 +150,7 @@ void main() {
     final states = <SaveBannerState>[];
     final store = _SeedFailingStore();
     final boot = AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => store,
       seedChanges: () => _seed(testAccount()),
       onSaveState: states.add,

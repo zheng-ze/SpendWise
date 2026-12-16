@@ -7,7 +7,12 @@ void main() {
 
     expect(amount, Decimal.parse('-25'));
     expect(
-      Entry(amount: amount, name: 'rent', sourceID: _accountID).amount,
+      Entry(
+        date: DateTime.utc(2026),
+        amount: amount,
+        name: 'rent',
+        sourceID: _accountID,
+      ).amount,
       isA<Decimal>(),
     );
   });
@@ -42,7 +47,12 @@ void main() {
         Account(id: _accountID, name: 'wallet', type: AccountType.savings),
       ),
       UpsertEntry(
-        Entry(amount: Decimal.one, name: 'rent', sourceID: _accountID),
+        Entry(
+          date: DateTime.utc(2026),
+          amount: Decimal.one,
+          name: 'rent',
+          sourceID: _accountID,
+        ),
       ),
     ]);
     state.apply([UpsertCategory(_category)]);

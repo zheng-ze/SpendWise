@@ -678,7 +678,7 @@ void main() {
         AnalysisPeriodMode.month,
       );
       final monthLocal = trend(
-        DateTime(2027, 5, 15, 13, 30),
+        DateTime.utc(2027, 5, 15, 13, 30),
         AnalysisPeriodMode.month,
       );
       final yearMidnight = trend(
@@ -686,7 +686,7 @@ void main() {
         AnalysisPeriodMode.year,
       );
       final yearLocal = trend(
-        DateTime(2027, 3, 20, 8, 45),
+        DateTime.utc(2027, 3, 20, 8, 45),
         AnalysisPeriodMode.year,
       );
 

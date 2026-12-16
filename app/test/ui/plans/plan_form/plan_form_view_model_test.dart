@@ -272,7 +272,7 @@ void main() {
     );
 
     viewModel.requestPickAnchor();
-    viewModel.applyPickedAnchor(DateTime(2026, 3, 15, 13, 45));
+    viewModel.applyPickedAnchor(DateTime.utc(2026, 3, 15, 13, 45));
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.anchor, DateTime.utc(2026, 3, 15));
@@ -371,7 +371,7 @@ void main() {
 
     viewModel.setHasEndDate(true);
     viewModel.requestPickEndDate();
-    viewModel.applyPickedEndDate(DateTime(2026, 6, 1, 9, 30));
+    viewModel.applyPickedEndDate(DateTime.utc(2026, 6, 1, 9, 30));
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.endDate, DateTime.utc(2026, 6, 1));

@@ -73,7 +73,7 @@ class LedgerCommands
   List<LedgerChange> setOpeningBalance(
     Decimal amount,
     String rawHolderID, {
-    DateTime? date,
+    required DateTime date,
   }) => _commit(
     (state) => state.setOpeningBalance(amount, rawHolderID, date: date),
   );

@@ -28,7 +28,9 @@ void main() {
     test(
       'local and UTC dates in one month map to the same UTC month start',
       () {
-        final local = HistoryMonthTilesKey.forMonth(DateTime(2026, 10, 17, 9));
+        final local = HistoryMonthTilesKey.forMonth(
+          DateTime.utc(2026, 10, 17, 9),
+        );
         final utc = HistoryMonthTilesKey.forMonth(DateTime.utc(2026, 10, 31));
 
         expect(local, utc);

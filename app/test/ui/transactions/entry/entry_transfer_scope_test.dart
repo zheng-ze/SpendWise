@@ -5,11 +5,16 @@ import 'package:spendwise/ui/transactions/entry/fields/entry_transfer_scope.dart
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
 
-  final a = 'a0000000-0000-0000-0000-000000000001';
-  final b = 'a0000000-0000-0000-0000-000000000002';
+  const a = 'a0000000-0000-0000-0000-000000000001';
+  const b = 'a0000000-0000-0000-0000-000000000002';
 
-  Entry transfer() =>
-      Entry(amount: dec('50'), name: 'move', sourceID: a, destinationID: b);
+  Entry transfer() => Entry(
+    date: DateTime.utc(2026),
+    amount: dec('50'),
+    name: 'move',
+    sourceID: a,
+    destinationID: b,
+  );
 
   test('destination in scope, source out, is a gain', () {
     final sign = transfer().transferScopeSign({b});

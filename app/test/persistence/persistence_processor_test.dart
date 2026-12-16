@@ -28,6 +28,7 @@ void main() {
 
     final a = testAccount();
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.fromInt(100),
       name: 'x',
       sourceID: a.id,
@@ -66,6 +67,7 @@ void main() {
     final a = testAccount();
     ledger.commands.addAccount(a);
     final entry = Entry(
+      date: DateTime.utc(2026),
       amount: Decimal.fromInt(-25),
       name: 'coffee',
       sourceID: a.id,

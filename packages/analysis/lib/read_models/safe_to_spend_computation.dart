@@ -3,17 +3,13 @@ import 'package:analysis/read_models/safe_to_spend.dart';
 import 'package:domain/domain.dart';
 
 const int _fallbackWindowDays = 31;
-const Duration _oneDay = Duration(days: 1);
 
 SafeToSpend safeToSpend({required LedgerView ledger, required DateTime today}) {
   final day = startOfDayUtc(today);
   final spendable = spendableAccountIDs(ledger);
   final cards = _activeCards(ledger);
   final anchor = _incomeAnchor(ledger, spendable, day);
-  final window = DateRange(
-    day,
-    anchor ?? day.add(const Duration(days: _fallbackWindowDays)),
-  );
+  final window = DateRange(day, anchor ?? addDays(day, _fallbackWindowDays));
 
   final balance = bookedSpendableBalance(ledger, spendable, day);
   final owed = _cardsOwed(ledger, cards);
@@ -92,7 +88,7 @@ Decimal _plannedOutflows(
   final occurrences = projectedOccurrences(
     ledger,
     today: window.start,
-    upTo: window.end.subtract(_oneDay),
+    upTo: subtractDays(window.end, 1),
   );
   var total = Decimal.zero;
   for (final occurrence in occurrences) {

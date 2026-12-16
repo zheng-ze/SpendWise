@@ -13,6 +13,7 @@ void main() {
     final account = testAccount(name: 'seeded');
 
     await AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => store,
       seedChanges: () => [UpsertAccount(account)],
     ).start();
@@ -33,10 +34,18 @@ void main() {
     final account = testAccount(name: 'seeded');
     List<LedgerChange> seed() => [UpsertAccount(account)];
 
-    await AppBoot(createStore: () async => store, seedChanges: seed).start();
+    await AppBoot(
+      now: () => DateTime.utc(2026),
+      createStore: () async => store,
+      seedChanges: seed,
+    ).start();
     final afterFirst = store.enqueuedBatches.length;
 
-    await AppBoot(createStore: () async => store, seedChanges: seed).start();
+    await AppBoot(
+      now: () => DateTime.utc(2026),
+      createStore: () async => store,
+      seedChanges: seed,
+    ).start();
 
     expect(store.enqueuedBatches, hasLength(afterFirst));
   });
@@ -46,7 +55,11 @@ void main() {
     final account = testAccount(name: 'seeded');
     List<LedgerChange> seed() => [UpsertAccount(account)];
 
-    final first = AppBoot(createStore: () async => store, seedChanges: seed);
+    final first = AppBoot(
+      now: () => DateTime.utc(2026),
+      createStore: () async => store,
+      seedChanges: seed,
+    );
     await first.start();
 
     final ready = first.phase as Ready;
@@ -55,7 +68,11 @@ void main() {
     await ready.persistence.flush();
     expect(store.state.moneySources, isEmpty);
 
-    final second = AppBoot(createStore: () async => store, seedChanges: seed);
+    final second = AppBoot(
+      now: () => DateTime.utc(2026),
+      createStore: () async => store,
+      seedChanges: seed,
+    );
     await second.start();
 
     expect((second.phase as Ready).ledger.state.moneySources, isEmpty);
@@ -67,6 +84,7 @@ void main() {
     var built = 0;
 
     await AppBoot(
+      now: () => DateTime.utc(2026),
       createStore: () async => store,
       seedChanges: () {
         built += 1;
