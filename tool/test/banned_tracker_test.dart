@@ -1,0 +1,160 @@
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+import '../convention_rules.dart';
+
+const _trackerFile = '../docs/BANNED.md';
+const _pluginRulesDirectory = '../packages/spendwise_lints/lib/src/rules';
+const _repoRoot = '..';
+const _packageList = 'packages.txt';
+const _packagesDirectory = '../packages';
+const _pubspecFile = 'pubspec.yaml';
+const _pluginPackage = 'spendwise_lints';
+const _optionsFile = 'analysis_options.yaml';
+const _libDirectory = 'lib';
+const _regexMechanism = 'regex';
+const _pluginMechanism = 'plugin';
+const _enforcedStatus = 'enforced';
+const _columnCount = 7;
+const _separator = '|';
+
+final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z_]+)'");
+
+class _Row {
+  _Row(List<String> cells)
+    : id = cells[0],
+      banned = cells[1],
+      alternative = cells[2],
+      mechanism = cells[3],
+      status = cells[6];
+
+  final String id;
+  final String banned;
+  final String alternative;
+  final String mechanism;
+  final String status;
+}
+
+List<_Row> _parseRows() {
+  final rows = <_Row>[];
+  for (final line in File(_trackerFile).readAsLinesSync()) {
+    if (!line.startsWith(_separator)) continue;
+    final cells = line
+        .split(_separator)
+        .map((cell) => cell.trim())
+        .where((cell) => cell.isNotEmpty)
+        .toList();
+    if (cells.length != _columnCount) continue;
+    rows.add(_Row(cells));
+  }
+  return rows.where((row) => row.id != 'Rule id' && row.id != '---').toList();
+}
+
+final _rows = _parseRows();
+
+Set<String> _rowIds(String mechanism) => _rows
+    .where((row) => row.mechanism == mechanism && row.status == _enforcedStatus)
+    .map((row) => row.id)
+    .toSet();
+
+Set<String> _pluginRuleIds() {
+  final directory = Directory(_pluginRulesDirectory);
+  if (!directory.existsSync()) return {};
+  final ids = <String>{};
+  for (final file in directory.listSync().whereType<File>()) {
+    final matches = _pluginRuleName.allMatches(file.readAsStringSync());
+    ids.addAll(matches.map((match) => match.group(1)!));
+  }
+  return ids;
+}
+
+List<String> _listedPackages() => File(_packageList)
+    .readAsLinesSync()
+    .where((line) => line.isNotEmpty && !line.startsWith('#'))
+    .map((line) => line.split(' ').first)
+    .toList();
+
+List<File> _packageOptions() => [
+  for (final package in _listedPackages())
+    if (!package.endsWith(_pluginPackage))
+      File('$_repoRoot/$package/$_optionsFile'),
+];
+
+String _sourceText() {
+  final buffer = StringBuffer();
+  for (final package in _listedPackages()) {
+    final root = Directory('$_repoRoot/$package/$_libDirectory');
+    if (!root.existsSync()) continue;
+    final files = root.listSync(recursive: true).whereType<File>();
+    for (final file in files.where((f) => f.path.endsWith(dartExtension))) {
+      buffer.writeln(file.readAsStringSync());
+    }
+  }
+  return buffer.toString();
+}
+
+void main() {
+  group('banned tracker', () {
+    test('parses a row for every table line', () {
+      expect(_rows, isNotEmpty);
+    });
+
+    test('every regex rule has an enforced row', () {
+      final registered = conventionRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_regexMechanism), registered);
+    });
+
+    test('every enforced plugin rule has a row and every row has a rule', () {
+      expect(_rowIds(_pluginMechanism), _pluginRuleIds());
+    });
+
+    test('every row names a known mechanism', () {
+      final known = {_regexMechanism, _pluginMechanism};
+      final unknown = _rows.where((row) => !known.contains(row.mechanism));
+      expect(unknown.map((row) => row.id), isEmpty);
+    });
+
+    test('the row text matches the failure message', () {
+      final byId = {for (final rule in conventionRules) rule.id: rule};
+      final mismatched = _rows
+          .where((row) => row.mechanism == _regexMechanism)
+          .where((row) {
+            final rule = byId[row.id];
+            return rule?.alternative != row.alternative ||
+                rule?.banned != row.banned;
+          });
+      expect(mismatched.map((row) => row.id), isEmpty);
+    });
+
+    test('the package list names every package directory', () {
+      final onDisk = Directory(_packagesDirectory)
+          .listSync()
+          .whereType<Directory>()
+          .where((dir) => File('${dir.path}/$_pubspecFile').existsSync())
+          .map(
+            (dir) => 'packages/${dir.uri.pathSegments.reversed.skip(1).first}',
+          );
+      expect(_listedPackages(), containsAll(onDisk));
+    });
+
+    test('every package declares the plugin', () {
+      final declaring = RegExp(
+        '^plugins:\\n\\s+$_pluginPackage:\\n\\s+path: \\S+$_pluginPackage\$',
+        multiLine: true,
+      );
+      final missing = _packageOptions().where(
+        (file) => !declaring.hasMatch(file.readAsStringSync()),
+      );
+      expect(missing.map((file) => file.path), isEmpty);
+    });
+
+    test('every allowed line still exists in the sources', () {
+      final text = _sourceText();
+      final stale = conventionRules
+          .expand((rule) => rule.allowedLines)
+          .where((line) => !text.contains(line));
+      expect(stale, isEmpty);
+    });
+  });
+}

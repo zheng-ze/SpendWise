@@ -6,6 +6,7 @@
 import 'dart:io';
 
 import 'coverage_exclusions.dart';
+import 'git_changed.dart';
 
 const _sourcePrefix = 'SF:';
 const _lineRecordPrefix = 'DA:';
@@ -50,19 +51,8 @@ Map<String, Map<int, int>> _readHits(File report) {
 }
 
 List<String> _changedLibraryFiles(String package, String base) {
-  final diff = Process.runSync('git', [
-    'diff',
-    '--name-only',
-    '--diff-filter=ACMR',
-    '$base...HEAD',
-  ]);
-  if (diff.exitCode != 0) {
-    stderr.writeln('git diff failed: ${diff.stderr}');
-    exit(2);
-  }
   final prefix = '$package/';
-  return (diff.stdout as String)
-      .split('\n')
+  return filesChangedSince(base)
       .where((path) => path.startsWith('$prefix$_libraryMarker'))
       .where((path) => path.endsWith('.dart'))
       .map((path) => path.substring(prefix.length))
@@ -82,8 +72,9 @@ void main(List<String> arguments) {
     final hits = hitsBySource[path];
     final loaded = hits != null && hits.isNotEmpty;
     if (!loaded &&
-        !hasExecutableCode(File('$package/$path').readAsStringSync()))
+        !hasExecutableCode(File('$package/$path').readAsStringSync())) {
       continue;
+    }
     if (!loaded) {
       failures.add(
         '$package/$path: no coverage data (no test loads this file)',

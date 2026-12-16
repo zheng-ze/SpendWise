@@ -87,6 +87,12 @@ then `cd app && flutter test`, then
 apply to every file you edit, including violations that were already there; fix them in the same
 change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
 
+Banned patterns are tracked in `docs/BANNED.md` and enforced by `tool/conventions.dart` (regex) and
+`packages/spendwise_lints/` (analyzer plugin; run `dart test` there after changing a rule). A failure
+names the rule id and the alternative. `tool/analyze_changed.sh --all` checks the whole tree. The
+scripts and their tests live in the `tool/` package (`cd tool && dart test`). `tool/packages.txt`
+lists every package once; the hook, `analyze_changed.sh` and CI read it, so add a new package there.
+
 CI also requires line coverage on every edited source file: 100 percent in `packages/domain` and `packages/analysis`, 80 percent
 in `app`. UI files, constants files and the `lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
 whole-app figure, run

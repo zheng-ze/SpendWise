@@ -23,17 +23,12 @@ if [[ -n "$forbidden_images" ]]; then
   exit 1
 fi
 
-format() {
-  local name="$1" directory="$2"
-  echo "pre-commit: $name formatting"
-  (cd "$directory" && dart format --output=none --set-exit-if-changed .)
-}
+source tool/packages.sh
 
-format domain packages/domain
-format analysis packages/analysis
-format test_support packages/test_support
-format ocr packages/ocr
-format app app
+for package in "${packages[@]}"; do
+  echo "pre-commit: $package formatting"
+  (cd "$package" && dart format --output=none --set-exit-if-changed .)
+done
 
 echo "pre-commit: analyze (strict rules apply to staged files)"
 tool/analyze_changed.sh --staged
