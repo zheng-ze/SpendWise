@@ -3,7 +3,6 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'money_support.dart';
@@ -43,9 +42,6 @@ class BannedRouteArguments extends AnalysisRule {
   }
 }
 
-bool _isRouteSettings(DartType? type) =>
-    hasSupertypeNamed(type, _routeSettingsName);
-
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
 
@@ -54,14 +50,16 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
     if (node.identifier.name != _argumentsName) return;
-    if (!_isRouteSettings(node.prefix.staticType)) return;
+    if (!hasSupertypeNamed(node.prefix.staticType, _routeSettingsName)) return;
     rule.reportAtNode(node.identifier);
   }
 
   @override
   void visitPropertyAccess(PropertyAccess node) {
     if (node.propertyName.name != _argumentsName) return;
-    if (!_isRouteSettings(node.realTarget.staticType)) return;
+    if (!hasSupertypeNamed(node.realTarget.staticType, _routeSettingsName)) {
+      return;
+    }
     rule.reportAtNode(node.propertyName);
   }
 

@@ -5,12 +5,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
+import 'lifecycle_support.dart';
 import 'money_support.dart';
 import 'mounted_guard_support.dart';
-import 'widget_support.dart';
 
-const _navigatorStateName = 'NavigatorState';
-const _navigatorName = 'Navigator';
 const _routeSeamPush = 'pushAppRoute';
 const _navigatorMethods = {'pop', 'maybePop', 'popUntil'};
 
@@ -43,11 +41,8 @@ class BannedUnguardedPop extends AnalysisRule {
 }
 
 bool _isNavigatorCall(MethodInvocation node) {
-  if (!_navigatorMethods.contains(node.methodName.name)) return false;
-  final target = node.realTarget;
-  if (target == null) return false;
-  if (hasSupertypeNamed(target.staticType, _navigatorStateName)) return true;
-  return target is SimpleIdentifier && target.name == _navigatorName;
+  return _navigatorMethods.contains(node.methodName.name) &&
+      isNavigatorTarget(node.realTarget);
 }
 
 bool _isSeamPush(MethodInvocation node) =>

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class AppPageRoute<T> extends MaterialPageRoute<T> {
+abstract class AppPageRoute<T> extends MaterialPageRoute<T> {
   AppPageRoute({required super.builder});
 }
 

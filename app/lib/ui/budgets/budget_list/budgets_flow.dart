@@ -40,7 +40,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
     selection: selectedBudgetProvider,
-    buildPage: _buildDetailPage,
+    buildPage: (budgetID) => BudgetDetailRoute(budgetID: budgetID),
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,
@@ -85,9 +85,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     _formSession = null;
     super.dispose();
   }
-
-  ModalRoute<Object?> _buildDetailPage(String budgetID) =>
-      BudgetDetailRoute(budgetID: budgetID);
 
   BudgetDetailNotifier _detailViewModel(String budgetID) =>
       ref.read(budgetDetailViewModelProvider(budgetID).notifier);

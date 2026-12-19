@@ -13,6 +13,8 @@ const _stateClassName = 'State';
 const _buildContextName = 'BuildContext';
 const _builderSuffix = 'builder';
 const _mountedName = 'mounted';
+const _navigatorName = 'Navigator';
+const _navigatorStateName = 'NavigatorState';
 
 const disposableTypes = {
   'TextEditingController',
@@ -50,6 +52,10 @@ String? fieldName(Expression? expression) => switch (expression) {
   PropertyAccess() => expression.propertyName.name,
   _ => null,
 };
+
+bool isNavigatorTarget(Expression? target) =>
+    (target is SimpleIdentifier && target.name == _navigatorName) ||
+    typeName(target?.staticType) == _navigatorStateName;
 
 bool isMountedCheck(Expression expression) => switch (expression) {
   SimpleIdentifier() => expression.name == _mountedName,

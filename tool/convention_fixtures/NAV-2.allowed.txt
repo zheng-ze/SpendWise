@@ -1,3 +1,2 @@
 onGenerateInitialRoutes: (_, _) => [FlowRootRoute(builder: builder)],
 final route = PlanDetailRoute(planID: id);
-final routeName = route.runtimeType;

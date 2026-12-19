@@ -32,7 +32,7 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
     selection: selectedPlanProvider,
-    buildPage: _buildDetailPage,
+    buildPage: (planID) => PlanDetailRoute(planID: planID),
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,
@@ -55,9 +55,6 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
     _editSheet = null;
     super.dispose();
   }
-
-  ModalRoute<Object?> _buildDetailPage(String planID) =>
-      PlanDetailRoute(planID: planID);
 
   void _onShownChanged(String? shownID) => _editSheet?.retire();
 

@@ -9,8 +9,6 @@ import 'lifecycle_support.dart';
 import 'money_support.dart';
 import 'widget_support.dart';
 
-const _navigatorName = 'Navigator';
-const _navigatorStateName = 'NavigatorState';
 const _futureName = 'Future';
 const _createdTypes = {'Random', 'Future'};
 const _navigationPrefixes = ['push', 'pop', 'maybePop', 'replace', 'remove'];
@@ -47,11 +45,7 @@ class BannedBuildSideEffect extends AnalysisRule {
 }
 
 bool _navigates(MethodInvocation node) {
-  final target = node.target;
-  final onNavigator =
-      (target is SimpleIdentifier && target.name == _navigatorName) ||
-      typeName(target?.staticType) == _navigatorStateName;
-  if (!onNavigator) return false;
+  if (!isNavigatorTarget(node.target)) return false;
   final name = node.methodName.name;
   return _navigationPrefixes.any(name.startsWith);
 }
