@@ -187,6 +187,23 @@ List<Widget> f() => Rows.generate(3, (i) => Keyed(key: ValueKey(i)));
     await expectReportIn(uiFile, source, 'ValueKey', last: true);
   }
 
+  Future<void> test_reports_the_list_generate_index() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f() => List.generate(3, (i) => Keyed(key: ValueKey(i)));
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_allows_a_stable_key_in_list_generate() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(List<String> ids) =>
+    List.generate(ids.length, (i) => Keyed(key: ValueKey(ids[i])));
+''');
+  }
+
   Future<void> test_reports_the_map_indexed_position() async {
     const source =
         '''
