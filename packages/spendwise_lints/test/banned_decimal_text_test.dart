@@ -3,10 +3,10 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
 
-const _formatSeamFile = '/home/test/app/lib/ui/format/money_format.dart';
-const _mappersSeamFile = '/home/test/app/lib/persistence/mappers/mappers.dart';
+const _formatSeamFile = '/home/pkg/app/lib/ui/format/money_format.dart';
+const _mappersSeamFile = '/home/pkg/app/lib/persistence/mappers/mappers.dart';
 const _decimalTextSeamFile =
-    '/home/test/packages/domain/lib/src/accounting/decimal_text.dart';
+    '/home/pkg/packages/domain/lib/src/accounting/decimal_text.dart';
 
 @reflectiveTest
 class BannedDecimalTextTest extends MoneyRuleTest {

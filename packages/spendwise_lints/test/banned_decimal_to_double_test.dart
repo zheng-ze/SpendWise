@@ -3,8 +3,8 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
 
-const _chartSeamFile = '/home/test/app/lib/ui/format/chart_value.dart';
-const _testFile = '/home/test/test/amount_test.dart';
+const _chartSeamFile = '/home/pkg/app/lib/ui/format/chart_value.dart';
+const _testFile = '/home/pkg/test/amount_test.dart';
 
 @reflectiveTest
 class BannedDecimalToDoubleTest extends MoneyRuleTest {

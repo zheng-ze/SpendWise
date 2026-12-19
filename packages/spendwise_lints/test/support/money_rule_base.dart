@@ -1,10 +1,11 @@
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 
+import 'package_root.dart';
+
 const moneyImport = "import 'package:decimal/decimal.dart';";
 const rationalImport = "import 'package:rational/rational.dart';";
-const _uncheckedRoot = '/home/other';
-const uncheckedPathFile = '$_uncheckedRoot/bin/unchecked.dart';
+const uncheckedPathFile = '$checkedPackageRoot/bin/unchecked.dart';
 
 const _rationalSource = '''
 class Rational {
@@ -42,17 +43,10 @@ extension RationalExt on Rational {
 }
 ''';
 
-const _uncheckedPackageConfig = '''
-{
-  "configVersion": 2,
-  "packages": [
-    {"name": "decimal", "rootUri": "file:///package/decimal", "packageUri": "lib/"},
-    {"name": "rational", "rootUri": "file:///package/rational", "packageUri": "lib/"}
-  ]
-}
-''';
-
 abstract class MoneyRuleTest extends AnalysisRuleTest {
+  @override
+  String get testPackageRootPath => checkedPackageRoot;
+
   AnalysisRule createRule();
 
   @override
@@ -64,10 +58,6 @@ abstract class MoneyRuleTest extends AnalysisRuleTest {
   }
 
   Future<void> expectCleanOutsideCheckedPaths(String source) async {
-    newFile(
-      '$_uncheckedRoot/.dart_tool/package_config.json',
-      _uncheckedPackageConfig,
-    );
     newFile(uncheckedPathFile, source);
     await assertNoDiagnosticsInFile(uncheckedPathFile);
   }
