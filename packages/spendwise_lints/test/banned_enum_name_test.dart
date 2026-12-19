@@ -178,6 +178,14 @@ $kindEnum
 String f(Kind kind) => kind.name;
 ''');
   }
+
+  Future<void> test_allows_index_on_an_enum_field() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+class Box { Kind kind = Kind.a; }
+int f(Box box) => box.kind.index;
+''');
+  }
 }
 
 void main() {

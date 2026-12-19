@@ -87,6 +87,14 @@ $kindEnum
 int f(Kind kind) => kind.index;
 ''');
   }
+
+  Future<void> test_allows_name_on_an_enum_field() async {
+    await expectCleanIn(uiFile, '''
+$kindEnum
+class Box { Kind kind = Kind.a; }
+String f(Box box) => box.kind.name;
+''');
+  }
 }
 
 void main() {
