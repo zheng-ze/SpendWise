@@ -102,8 +102,10 @@ String _sourceText() {
   return buffer.toString();
 }
 
-List<String> _lintRowNames() => _rows
-    .where((row) => row.mechanism == _lintMechanism)
+List<_Row> _lintRows() =>
+    _rows.where((row) => row.mechanism == _lintMechanism).toList();
+
+List<String> _lintRowNames() => _lintRows()
     .expand((row) => _lintNames.allMatches(row.alternative))
     .map((match) => match.group(0)!)
     .toList();
@@ -142,8 +144,7 @@ void main() {
     });
 
     test('every lint row names a check', () {
-      final silent = _rows
-          .where((row) => row.mechanism == _lintMechanism)
+      final silent = _lintRows()
           .where((row) => !_lintNames.hasMatch(row.alternative))
           .map((row) => row.id)
           .toList();
