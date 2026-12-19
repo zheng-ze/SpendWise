@@ -266,6 +266,15 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
+    id: 'WIDG-3',
+    group: _widgetsGroup,
+    banned: 'shrinkWrap: true',
+    alternative: 'use a bounded list or slivers',
+    pattern: RegExp(r'\bshrinkWrap:\s*true\b'),
+    include: _uiRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
     id: 'lint-suppression',
     group: 'source',
     banned: 'ignore or ignore_for_file comment',

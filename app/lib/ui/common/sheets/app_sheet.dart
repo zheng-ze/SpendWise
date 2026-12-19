@@ -56,7 +56,7 @@ class AppSheet extends StatefulWidget {
   const AppSheet({
     super.key,
     required this.header,
-    required this.body,
+    required Widget this.body,
     this.footer,
     this.inputSurface,
     this.alert,
@@ -64,13 +64,30 @@ class AppSheet extends StatefulWidget {
     this.phoneMaxHeightFraction = defaultMaxHeightFraction,
     this.dragToDismiss = true,
     this.variant = AppSheetVariant.standard,
-  });
+  }) : bodySlivers = null;
+
+  /// The slivers are the sheet's only body scroller, so a lazy or reorderable
+  /// list needs no `shrinkWrap`. The sheet fills the height it is given.
+  const AppSheet.slivers({
+    super.key,
+    required this.header,
+    required List<Widget> this.bodySlivers,
+    this.footer,
+    this.inputSurface,
+    this.alert,
+    this.onAlertAction,
+    this.phoneMaxHeightFraction = defaultMaxHeightFraction,
+    this.dragToDismiss = true,
+    this.variant = AppSheetVariant.standard,
+  }) : body = null;
 
   static const defaultMaxHeightFraction = 0.66;
 
   final Widget header;
 
-  final Widget body;
+  final Widget? body;
+
+  final List<Widget>? bodySlivers;
 
   final Widget? footer;
 
@@ -164,6 +181,7 @@ class _AppSheetState extends State<AppSheet> {
     final scrollBody = _SheetScrollBody(
       top: top,
       body: widget.body,
+      slivers: widget.bodySlivers,
       bottom: bottom,
     );
     final constraints = phone
@@ -242,12 +260,15 @@ class _SheetScrollBody extends StatelessWidget {
   const _SheetScrollBody({
     required this.top,
     required this.body,
+    required this.slivers,
     required this.bottom,
   });
 
   final Widget top;
 
-  final Widget body;
+  final Widget? body;
+
+  final List<Widget>? slivers;
 
   final Widget? bottom;
 
@@ -263,10 +284,10 @@ class _SheetScrollBody extends StatelessWidget {
             parent: const AlwaysScrollableScrollPhysics(),
             handle: handle,
           );
-    final scrollingBody = SingleChildScrollView(
-      physics: bodyPhysics,
-      child: body,
-    );
+    final slivers = this.slivers;
+    final scrollingBody = slivers == null
+        ? SingleChildScrollView(physics: bodyPhysics, child: body)
+        : CustomScrollView(physics: bodyPhysics, slivers: slivers);
 
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(

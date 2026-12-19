@@ -48,6 +48,7 @@ the same PR.
 | ENUM-6 | default: and _ => in a switch over an enum or sealed type | list every case so the analyzer checks exhaustiveness (no_default_cases) | plugin | none | #712 | enforced |
 | WIDG-1 | private function, method or getter returning Widget | use a local or its own StatelessWidget | plugin | none | #713 | enforced |
 | WIDG-2 | IntrinsicHeight and IntrinsicWidth | use explicit sizes or a Table or Row with crossAxisAlignment | regex | none | #713 | enforced |
+| WIDG-3 | shrinkWrap: true | use a bounded list or slivers | regex | none | #713 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package

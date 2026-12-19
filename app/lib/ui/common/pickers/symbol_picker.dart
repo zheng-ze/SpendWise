@@ -211,21 +211,39 @@ class _IconGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = [
       for (final name in categoryIconNames)
-        _IconTile(
-          symbolName: name,
-          selected: name == selected,
-          onTap: () => onChosen(name),
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: _IconTile(
+              symbolName: name,
+              selected: name == selected,
+              onTap: () => onChosen(name),
+            ),
+          ),
         ),
     ];
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    Widget rowAt(int start) {
+      final missing = start + _gridColumns - tiles.length;
+      return Row(
+        spacing: _gridSpacing,
+        children: [
+          ...tiles.skip(start).take(_gridColumns),
+          for (var i = 0; i < missing; i++)
+            const Expanded(child: SizedBox.shrink()),
+        ],
+      );
+    }
+
+    return Padding(
       padding: _gridPadding,
-      crossAxisCount: _gridColumns,
-      mainAxisSpacing: _gridSpacing,
-      crossAxisSpacing: _gridSpacing,
-      children: tiles,
+      child: Column(
+        spacing: _gridSpacing,
+        children: [
+          for (var start = 0; start < tiles.length; start += _gridColumns)
+            rowAt(start),
+        ],
+      ),
     );
   }
 }

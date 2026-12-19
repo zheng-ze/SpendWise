@@ -42,12 +42,15 @@ class ImportErrorsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = ListView.separated(
-      shrinkWrap: true,
+    final list = Padding(
       padding: _listPadding,
-      itemCount: messages.length,
-      separatorBuilder: (_, _) => const SizedBox(height: _messageGap),
-      itemBuilder: (_, index) => _ImportErrorMessage(messages[index]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _messageGap,
+        children: [
+          for (final message in messages) _ImportErrorMessage(message),
+        ],
+      ),
     );
 
     return AppSheet(

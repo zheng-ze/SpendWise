@@ -87,10 +87,7 @@ class _EditOverviewSheetState extends ConsumerState<EditOverviewSheet> {
     );
     final header = AppPickerHeader(title: overviewEditAction, trailing: done);
     final body = _EditBody(draft: _draft, onChanged: _update);
-    return AppSheet(
-      header: header,
-      body: Material(type: MaterialType.transparency, child: body),
-    );
+    return AppSheet.slivers(header: header, bodySlivers: [body]);
   }
 }
 
@@ -110,21 +107,24 @@ class _EditBody extends StatelessWidget {
     );
     final restore = Align(
       alignment: _restoreAlignment,
-      child: SecondaryButton(
-        label: overviewEditRestore,
-        onPressed: () => onChanged(draft.restoreDefault()),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SecondaryButton(
+          label: overviewEditRestore,
+          onPressed: () => onChanged(draft.restoreDefault()),
+        ),
       ),
     );
-    return Padding(
+    const gap = SliverToBoxAdapter(child: SizedBox(height: _sectionGap));
+    return SliverPadding(
       padding: _bodyPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          intro,
-          const SizedBox(height: _sectionGap),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(child: intro),
+          gap,
           _EditList(draft: draft, onChanged: onChanged),
-          const SizedBox(height: _sectionGap),
-          restore,
+          gap,
+          SliverToBoxAdapter(child: restore),
         ],
       ),
     );
@@ -188,7 +188,7 @@ class _EditList extends StatelessWidget {
       return OverviewEditSectionItem(key: key, slot: slot, child: child);
     }
 
-    Widget rowItem(OverviewWidgetKind kind, int index, bool isLast) {
+    Widget rowItem(OverviewWidgetKind kind, int index, {required bool isLast}) {
       final slot = isLast ? OverviewEditSlot.last : OverviewEditSlot.middle;
       final row = OverviewEditRow(index: index, card: overviewCardFor(kind)!);
       return slotted(ValueKey(kind), slot, row);
@@ -205,7 +205,7 @@ class _EditList extends StatelessWidget {
           return slotted(_shownHintKey, OverviewEditSlot.last, hint);
         }
         final isLast = index == layout.shownSlots;
-        return rowItem(layout.shown[index - 1], index, isLast);
+        return rowItem(layout.shown[index - 1], index, isLast: isLast);
       }
       if (index == layout.spacerIndex) {
         return const SizedBox(key: _spacerKey, height: _sectionGap);
@@ -219,13 +219,14 @@ class _EditList extends StatelessWidget {
         return slotted(_hiddenHintKey, OverviewEditSlot.last, hint);
       }
       final isLast = index == layout.itemCount - 1;
-      return rowItem(layout.hidden[index - layout.hiddenStart], index, isLast);
+      return rowItem(
+        layout.hidden[index - layout.hiddenStart],
+        index,
+        isLast: isLast,
+      );
     }
 
-    return ReorderableListView.builder(
-      buildDefaultDragHandles: false,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return SliverReorderableList(
       itemCount: layout.itemCount,
       itemBuilder: itemAt,
       proxyDecorator: (child, _, _) => _DragProxy(child: child),
