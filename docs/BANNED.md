@@ -56,6 +56,7 @@ the same PR.
 | WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
 | WIDG-9 | Container without a decoration | use ColoredBox, Padding, SizedBox, Align or DecoratedBox | plugin | none | #713 | enforced |
 | WIDG-10 | a dynamic Column inside SingleChildScrollView | use ListView.builder or a CustomScrollView with slivers | plugin | none | #713 | enforced |
+| LIFE-10 | MediaQuery.of(context) | use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes | regex | none | #714 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
