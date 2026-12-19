@@ -60,7 +60,12 @@ class _DeleteDialog extends StatelessWidget {
       padding: const EdgeInsets.all(_contentPadding),
       child: content,
     );
-    return Dialog(backgroundColor: colors.raised, shape: shape, child: body);
+    return Dialog(
+      insetPadding: EdgeInsets.zero,
+      backgroundColor: colors.raised,
+      shape: shape,
+      child: body,
+    );
   }
 }
 
