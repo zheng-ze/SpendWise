@@ -16,7 +16,6 @@ the same PR.
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
 | domain-flutter-import | Flutter or dart:ui import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #709 | enforced |
-| widget-build-method | Widget _buildX() method | use a local or its own StatelessWidget | regex | none | #709 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
 | plain-http | plain http:// URL | use https:// | regex | none | #709 | enforced |
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
@@ -47,6 +46,7 @@ the same PR.
 | ENUM-4 | values.firstWhere to decode an enum | use fromCode | regex | none | #712 | enforced |
 | ENUM-5 | enum in persistence mappers, settings and domain without an int or String code and a static fromCode returning it | add code and fromCode | plugin | none | #712 | enforced |
 | ENUM-6 | default: and _ => in a switch over an enum or sealed type | list every case so the analyzer checks exhaustiveness (no_default_cases) | plugin | none | #712 | enforced |
+| WIDG-1 | private function, method or getter returning Widget | use a local or its own StatelessWidget | plugin | none | #713 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package

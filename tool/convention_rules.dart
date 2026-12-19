@@ -256,14 +256,6 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
-    id: 'widget-build-method',
-    group: 'source',
-    banned: 'Widget _buildX() method',
-    alternative: 'use a local or its own StatelessWidget',
-    pattern: RegExp(r'^\s+Widget\s+_build\w*\('),
-    include: _libRoots,
-  ),
-  ConventionRule(
     id: 'lint-suppression',
     group: 'source',
     banned: 'ignore or ignore_for_file comment',

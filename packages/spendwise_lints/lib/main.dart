@@ -9,6 +9,7 @@ import 'src/rules/banned_enum_index.dart';
 import 'src/rules/banned_enum_name.dart';
 import 'src/rules/banned_enum_to_string.dart';
 import 'src/rules/banned_money_operators.dart';
+import 'src/rules/banned_private_widget_function.dart';
 import 'src/rules/banned_unscaled_decimal_division.dart';
 import 'src/rules/banned_unscaled_decimal_rounding.dart';
 import 'src/rules/enum_requires_code.dart';
@@ -29,6 +30,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedEnumName());
     registry.registerWarningRule(BannedEnumToString());
     registry.registerWarningRule(BannedMoneyOperators());
+    registry.registerWarningRule(BannedPrivateWidgetFunction());
     registry.registerWarningRule(BannedUnscaledDecimalDivision());
     registry.registerWarningRule(BannedUnscaledDecimalRounding());
     registry.registerWarningRule(EnumRequiresCode());

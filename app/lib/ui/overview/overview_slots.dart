@@ -60,7 +60,7 @@ OverviewCard _cardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.today => OverviewCard(
     title: overviewTodayTitle,
     subtitle: overviewTodaySubtitle,
-    build: _todaySlot,
+    build: (viewModel) => _TodaySlot(viewModel: viewModel),
   ),
   OverviewWidgetKind.recentEntries => OverviewCard(
     title: overviewRecentTitle,
@@ -207,14 +207,19 @@ OverviewCard _cardFor(OverviewWidgetKind kind) => switch (kind) {
   ),
 };
 
-Widget _todaySlot(OverviewViewModel viewModel) => Consumer(
-  builder: (context, ref, _) => TodayTray(
+class _TodaySlot extends ConsumerWidget {
+  const _TodaySlot({required this.viewModel});
+
+  final OverviewViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => TodayTray(
     today: ref.watch(overviewTodayProvider),
     day: ref.watch(todayProvider),
     recorded: ref.watch(overviewRecordedTodayProvider),
     viewModel: viewModel,
-  ),
-);
+  );
+}
 
 Widget? overviewSlotFor(
   OverviewWidgetKind kind, {

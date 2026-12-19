@@ -36,7 +36,7 @@ class _MapBlock extends StatelessWidget {
       child: label,
     );
 
-    return _tappable(body, onTap);
+    return _Tappable(onTap: onTap, child: body);
   }
 }
 

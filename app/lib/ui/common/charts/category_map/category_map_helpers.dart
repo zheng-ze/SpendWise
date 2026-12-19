@@ -5,9 +5,17 @@ part of '../category_map.dart';
 Color _selectionFill(bool selected, Color mark, Color fallback) =>
     selected ? mark : fallback;
 
-Widget _tappable(Widget child, VoidCallback? onTap) {
-  if (onTap == null) return child;
-  return GestureDetector(onTap: onTap, child: child);
+class _Tappable extends StatelessWidget {
+  const _Tappable({required this.onTap, required this.child});
+
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (onTap == null) return child;
+    return GestureDetector(onTap: onTap, child: child);
+  }
 }
 
 TextPainter _measure(
