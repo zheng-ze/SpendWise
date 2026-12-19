@@ -315,6 +315,16 @@ class Screen {
 }
 ''');
   }
+
+  Future<void> test_allows_an_int_name_shadowing_a_non_int_counter() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f() => [
+  for (var d = 0.5; d < 3; d += 1)
+    Holder(builder: (int d) => Keyed(key: ValueKey(d))),
+];
+''');
+  }
 }
 
 void main() {
