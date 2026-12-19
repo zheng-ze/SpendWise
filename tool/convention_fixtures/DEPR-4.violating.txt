@@ -1,0 +1,5 @@
+final result = await compute(parse, data);
+return compute(analysisItems, state);
+compute(analysisItems, state);
+final result = await foundation.compute(parse, data);
+return f.compute(analysisItems, state);

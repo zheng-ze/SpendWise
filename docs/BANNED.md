@@ -83,6 +83,18 @@ the same PR.
 | NAV-5 | showDialog, showModalBottomSheet, showCupertinoDialog, showCupertinoModalPopup, showBottomSheet and showGeneralDialog | use AppSheet or the destructive confirmation helper | regex | app/lib/ui/common/sheets/ | #716 | enforced |
 | NAV-6 | WillPopScope | use PopScope | regex | none | #716 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
+| DEPR-1 | use of a deprecated member | use the replacement the deprecation message names; deprecated_member_use is an error | lint | none | #717 | enforced |
+| DEPR-2 | use of a member deprecated in the same package | use the replacement API the deprecation message names; deprecated_member_use_from_same_package is an error | lint | none | #717 | enforced |
+| DEPR-3 | import or export of dart:html, dart:js, dart:js_util, dart:mirrors and the other web-only libraries | use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter | regex | none | #717 | enforced |
+| DEPR-4 | a bare or import-prefixed compute( call | use ComputeRunner (Isolate.run) | regex | none | #717 | enforced |
+
+DEPR-1 and DEPR-2 report the analyzer's own deprecation message, which names the replacement; they
+do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_member_use` is a pure
+analyzer diagnostic with no lint rule of that name, so `analyzer.errors` alone enables it. On Dart
+3.13.7 `deprecated_member_use_from_same_package` is a linter rule: the `analyzer.errors` entry alone
+never fires, so DEPR-2 needs the `linter.rules` entry as well, the same shape as MONEY-11.
+`banned_tracker_test.dart` therefore requires a `- name` entry for every lint-row name except
+`deprecated_member_use`, and a test fails if that exemption ever stops being true.
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package

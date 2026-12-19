@@ -105,6 +105,8 @@ const _expectedScopes = {
   'then-chain': (include: _allLibRoots, exclude: _none),
   'ui-boundary-import': (include: _uiRoots, exclude: _none),
   'COMMENT-1': (include: _allDartRoots, exclude: _none),
+  'DEPR-3': (include: _allDartRoots, exclude: _none),
+  'DEPR-4': (include: _appLibRoots, exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -137,6 +139,8 @@ const _expectedGroups = {
   'then-chain': 'source',
   'ui-boundary-import': 'ui',
   'COMMENT-1': 'source',
+  'DEPR-3': 'deprecated',
+  'DEPR-4': 'deprecated',
 };
 
 List<String> _fixture(String id, String kind) =>
