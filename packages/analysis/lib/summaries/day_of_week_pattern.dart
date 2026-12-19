@@ -6,8 +6,6 @@ import 'package:equatable/equatable.dart';
 
 const int _daysInWeek = 7;
 
-// MARK: - Weekday
-
 class WeekdayAverage extends Equatable {
   const WeekdayAverage({
     required this.weekday,
@@ -28,8 +26,6 @@ class WeekdayAverage extends Equatable {
   List<Object?> get props => [weekday, total, dayCount, average];
 }
 
-// MARK: - Result
-
 class DayOfWeekPattern extends Equatable {
   DayOfWeekPattern({
     required this.window,
@@ -46,8 +42,6 @@ class DayOfWeekPattern extends Equatable {
   @override
   List<Object?> get props => [window, weekdays, highestWeekday];
 }
-
-// MARK: - Query
 
 DayOfWeekPattern dayOfWeekPattern({
   required Iterable<AnalysisItem> items,
@@ -74,8 +68,6 @@ DayOfWeekPattern dayOfWeekPattern({
     highestWeekday: _highestWeekday(weekdays),
   );
 }
-
-// MARK: - Helpers
 
 DateRange _countedRange(DateRange window, DateTime today) {
   final dayAfterToday = addDays(today, 1);

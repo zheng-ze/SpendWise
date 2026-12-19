@@ -9,11 +9,9 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
-// MARK: - Constants
 const _paneScrollPhysics = ClampingScrollPhysics();
 const _editLabel = 'Edit';
 
-// MARK: - BudgetPaneHeader
 typedef BudgetPaneHeader = ({String title, String subtitle});
 
 final budgetPaneHeaderProvider = Provider.autoDispose
@@ -30,7 +28,6 @@ final budgetPaneHeaderProvider = Provider.autoDispose
       return (title: title, subtitle: formatMonthLabel(month));
     });
 
-// MARK: - BudgetPane
 final budgetPaneProvider = Provider.autoDispose<ShellPane?>((ref) {
   final budgetID = ref.watch(selectedBudgetProvider);
   final phone = ref.watch(shellLayoutModeProvider) == ShellLayoutMode.phone;
@@ -54,7 +51,6 @@ final budgetPaneProvider = Provider.autoDispose<ShellPane?>((ref) {
   return (detail: detail, close: close);
 }, dependencies: [shellLayoutModeProvider]);
 
-// MARK: - BudgetPaneBody
 class BudgetPaneBody extends ConsumerWidget {
   const BudgetPaneBody({super.key, required this.budgetID});
 

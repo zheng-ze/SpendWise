@@ -9,8 +9,6 @@ import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
 
 const _rowVerticalPadding = 12.0;
@@ -18,8 +16,6 @@ const _rowVerticalPadding = 12.0;
 const _labelPadding = EdgeInsets.fromLTRB(4, 0, 4, 6);
 
 const _groupGap = 16.0;
-
-// MARK: - Show
 
 Future<String?> openPocketPicker(
   BuildContext context, {
@@ -32,8 +28,6 @@ Future<String?> openPocketPicker(
     builder: (_) => _PocketPickerSheet(groups: groups),
   );
 }
-
-// MARK: - Sheet
 
 class _PocketPickerSheet extends StatelessWidget {
   const _PocketPickerSheet({required this.groups});
@@ -53,8 +47,6 @@ class _PocketPickerSheet extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Group List
 
 class _PocketGroupList extends StatelessWidget {
   const _PocketGroupList({required this.groups});
@@ -78,8 +70,6 @@ class _PocketGroupList extends StatelessWidget {
   }
 }
 
-// MARK: - Group Section
-
 class PocketGroupSection extends StatelessWidget {
   const PocketGroupSection({super.key, required this.group});
 
@@ -102,8 +92,6 @@ class PocketGroupSection extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Row
 
 class PocketRow extends StatelessWidget {
   const PocketRow({super.key, required this.pocket});

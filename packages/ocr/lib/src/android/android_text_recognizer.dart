@@ -1,15 +1,11 @@
-import 'android_engine.dart';
 import '../recognizable_image.dart';
 import '../recognized_line.dart';
 import '../recognized_line_bounds.dart';
 import '../recognized_text.dart';
 import '../text_recognition_failure.dart';
 import '../text_recognizer.dart';
+import 'android_engine.dart';
 
-// MARK: - Recognizer
-
-/// Recognizes text in an image using Android's on-device ML Kit recognizer,
-/// reached through [AndroidEngine].
 class AndroidTextRecognizer implements TextRecognizer {
   AndroidTextRecognizer({AndroidEngine? engine})
     : _engine = engine ?? PluginAndroidEngine();
@@ -22,20 +18,13 @@ class AndroidTextRecognizer implements TextRecognizer {
       final result = await _engine.recognizeText(image.bytes);
       return _toRecognizedText(result);
     } catch (e) {
-      // Untyped catch is deliberate: the platform channel can throw
-      // PlatformException, MissingPluginException, or another native error.
       throw TextRecognitionFailure('ML Kit: $e');
     }
   }
 
   @override
-  Future<void> dispose() async {
-    // No-op: ML Kit issues one-shot requests with no persistent resource to
-    // release, unlike the plugin's long-lived recognizer instance.
-  }
+  Future<void> dispose() async {}
 }
-
-// MARK: - Mapping
 
 RecognizedText _toRecognizedText(List<Map<Object?, Object?>> result) {
   final lines = <RecognizedLine>[
@@ -53,11 +42,7 @@ RecognizedLine _toRecognizedLine(Map<Object?, Object?> entry) {
       left: entry['left'] as double,
       right: entry['right'] as double,
     ),
-    // ML Kit confidence may be absent, so read it as nullable rather than
-    // forcing a non-null cast like the Vision side does.
     confidence: entry['confidence'] as double?,
-    // ML Kit reports at most one language per line; the key is absent when
-    // it could not determine one.
     recognizedLanguages: switch (entry['language']) {
       final String language => [language],
       _ => const [],

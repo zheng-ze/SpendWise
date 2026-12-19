@@ -2,11 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-// MARK: - Default Color
-
 const defaultCategoryColor = Color(0xFF007AFF);
-
-// MARK: - Pure Helpers
 
 bool isKindLocked({
   required bool isEditing,
@@ -32,8 +28,6 @@ List<TransactionCategory> eligibleParents(
       .toList();
 }
 
-// MARK: - Args
-
 class CategoryFormArgs extends Equatable {
   const CategoryFormArgs({this.category, this.presetParentID});
 
@@ -44,8 +38,6 @@ class CategoryFormArgs extends Equatable {
   List<Object?> get props => [category, presetParentID];
 }
 
-// MARK: - Steps
-
 sealed class CategoryFormStep {}
 
 class PickParentRequested extends CategoryFormStep {}
@@ -55,8 +47,6 @@ class PickSymbolRequested extends CategoryFormStep {}
 class DeleteConfirmationRequested extends CategoryFormStep {}
 
 class CategoryFormSaved extends CategoryFormStep {}
-
-// MARK: - State
 
 class CategoryFormViewState {
   const CategoryFormViewState({
@@ -87,8 +77,6 @@ class CategoryFormViewState {
   final List<TransactionCategory> allCategories;
 
   final LedgerError? error;
-
-  // MARK: - Derived
 
   bool get isEditing => editedCategoryID != null;
 
@@ -178,8 +166,6 @@ class CategoryFormViewState {
     }
     return null;
   }
-
-  // MARK: - Copy
 
   CategoryFormViewState copyWith({
     String? name,

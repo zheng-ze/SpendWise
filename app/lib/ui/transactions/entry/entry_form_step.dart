@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-// MARK: - EntryFormStep
 sealed class EntryFormStep {}
 
 class PickSourceRequested extends EntryFormStep {}

@@ -15,7 +15,6 @@ import 'package:spendwise/ui/stats/helpers/trend.dart';
 
 export 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 
-// MARK: - Chart Scale
 double chartMaxY(List<Decimal> spend, List<Decimal> limit) {
   final maxAmount = [
     ...spend,
@@ -26,7 +25,6 @@ double chartMaxY(List<Decimal> spend, List<Decimal> limit) {
       : _emptyChartMaxY;
 }
 
-// MARK: - Constants
 const _chartHeadroomFactor = 1.15;
 const _emptyChartMaxY = 1.0;
 const _overallTitle = 'Overall';
@@ -41,13 +39,11 @@ String? _categoryName(Budget budget, LedgerView state) {
 String budgetTitle(Budget budget, LedgerView state) =>
     _categoryName(budget, state) ?? _overallTitle;
 
-// MARK: - Context
 typedef BudgetDetailContext = ({
   DateTime displayedYear,
   DateTime selectedMonth,
 });
 
-// MARK: - BudgetDetailContextNotifier
 class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
   BudgetDetailContextNotifier(this.budgetID);
 
@@ -77,7 +73,6 @@ class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
   }
 }
 
-// MARK: - Projection
 @immutable
 class BudgetDetailProjection {
   const BudgetDetailProjection({
@@ -126,7 +121,6 @@ BudgetDetailProjection _captureProjection({
   );
 }
 
-// MARK: - BudgetDetailViewState
 enum BudgetDetailPhase { loading, ready, failed, deleted }
 
 class BudgetDetailViewState {
@@ -157,7 +151,6 @@ class BudgetDetailViewState {
   Decimal get spent => budgetCountedTotal(countedEntries);
 }
 
-// MARK: - BudgetDetailViewModel
 abstract class BudgetDetailViewModel {
   void selectMonth(DateTime month);
   void changeYear(DateTime year);
@@ -173,7 +166,6 @@ typedef _ProjectionOutcome = ({
   Object? error,
 });
 
-// MARK: - BudgetDetailNotifier
 class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
     with LedgerBackedNotifier<BudgetDetailViewState>, StepEmitter<BudgetsStep>
     implements BudgetDetailViewModel {
@@ -328,7 +320,6 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   }
 }
 
-// MARK: - Constants
 final budgetDetailContextProvider = NotifierProvider.autoDispose
     .family<BudgetDetailContextNotifier, BudgetDetailContext, String>(
       BudgetDetailContextNotifier.new,

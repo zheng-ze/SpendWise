@@ -3,11 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _unboundedExtent = double.infinity;
 
-// MARK: - LoadingSkeleton
 class LoadingSkeleton extends StatelessWidget {
   const LoadingSkeleton({super.key, this.lines = _defaultLines});
 
@@ -28,7 +25,6 @@ class LoadingSkeleton extends StatelessWidget {
   }
 }
 
-// MARK: - Bar
 class _Bar extends StatelessWidget {
   const _Bar({required this.color, required this.wide});
 
@@ -67,7 +63,6 @@ class _Bar extends StatelessWidget {
   }
 }
 
-// MARK: - LoadingTrays
 class LoadingTrays extends StatelessWidget {
   const LoadingTrays({super.key, this.trays = _defaultTrays});
 

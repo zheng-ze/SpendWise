@@ -1,12 +1,8 @@
 import 'package:drift/drift.dart';
 
-// MARK: - Ledger Rows
-
 mixin LedgerRow on Table {
   IntColumn get lifecycle => integer()();
 }
-
-// MARK: - Accounts
 
 class Accounts extends Table with LedgerRow {
   TextColumn get id => text()();
@@ -15,7 +11,6 @@ class Accounts extends Table with LedgerRow {
 
   IntColumn get type => integer()();
 
-  /// Sole owner of parentage; pockets hold no back pointer.
   TextColumn get subPocketIds => text().named('sub_pocket_ids')();
 
   BoolColumn get incomingTransfersAsExpenses =>
@@ -29,8 +24,6 @@ class Accounts extends Table with LedgerRow {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-// MARK: - Pockets
-
 class SubPockets extends Table with LedgerRow {
   TextColumn get id => text()();
 
@@ -43,8 +36,6 @@ class SubPockets extends Table with LedgerRow {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-// MARK: - Categories
-
 class Categories extends Table with LedgerRow {
   TextColumn get id => text()();
 
@@ -56,7 +47,6 @@ class Categories extends Table with LedgerRow {
 
   BoolColumn get includeInAnalysis => boolean().named('include_in_analysis')();
 
-  /// No foreign key: a category may outlive its parent.
   TextColumn get parentId => text().named('parent_id').nullable()();
 
   TextColumn get symbol => text()();
@@ -65,14 +55,11 @@ class Categories extends Table with LedgerRow {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-// MARK: - Entries
-
 class Entries extends Table with LedgerRow {
   TextColumn get id => text()();
 
   IntColumn get date => integer()();
 
-  /// Text storage: a float column would not round-trip.
   TextColumn get amount => text()();
 
   TextColumn get name => text()();
@@ -92,8 +79,6 @@ class Entries extends Table with LedgerRow {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-
-// MARK: - Plans
 
 class Plans extends Table with LedgerRow {
   TextColumn get id => text()();
@@ -127,8 +112,6 @@ class Plans extends Table with LedgerRow {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-// MARK: - Budgets
-
 class Budgets extends Table with LedgerRow {
   TextColumn get id => text()();
 
@@ -139,8 +122,6 @@ class Budgets extends Table with LedgerRow {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-
-// MARK: - Store Meta
 
 @DataClassName('StoreMetaRow')
 class StoreMeta extends Table {

@@ -1,7 +1,5 @@
 part of '../recycle_bin_sections.dart';
 
-// MARK: - Restore Action
-
 class BinRestoreAction extends StatelessWidget {
   const BinRestoreAction({super.key, required this.onRestore});
 
@@ -34,8 +32,6 @@ class BinRestoreAction extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Entry Row
 
 class BinEntryRowContent extends StatelessWidget {
   const BinEntryRowContent({
@@ -74,8 +70,6 @@ class BinEntryRowContent extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Row Tile
 
 class BinRowTile extends StatelessWidget {
   const BinRowTile({

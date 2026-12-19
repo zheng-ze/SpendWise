@@ -4,7 +4,6 @@ import 'package:flutter/semantics.dart';
 import 'package:spendwise/ui/common/feedback/delete_confirmation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - SwipeRow
 class SwipeRow extends StatelessWidget {
   const SwipeRow({
     super.key,
@@ -87,7 +86,6 @@ class SwipeRow extends StatelessWidget {
   }
 }
 
-// MARK: - ActionBackground
 class _ActionBackground extends StatelessWidget {
   const _ActionBackground({
     required this.color,

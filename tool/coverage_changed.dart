@@ -1,8 +1,3 @@
-// Requires a minimum line coverage on every edited source file of one package, so legacy files are
-// not touched until someone edits them.
-//
-// Run from the repository root:
-//   dart run tool/coverage_changed.dart --package app --lcov app/coverage/lcov.info --min 80 --base origin/main
 import 'dart:io';
 
 import 'coverage_exclusions.dart';

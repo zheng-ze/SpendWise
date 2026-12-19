@@ -4,7 +4,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-// MARK: - Constants
 const String _emptyMessage = 'No spending recorded in this period.';
 const String _plannedLabel = 'Planned recurring';
 const String _everydayLabel = 'Everyday spending';
@@ -19,7 +18,6 @@ const int _tenthsPerPercent = 10;
 const int _fullTenths = 1000;
 const int _emptyTenths = 0;
 
-// MARK: - Mapping
 TrendsFixedVsFlexible mapFixedVsFlexible(FixedVsFlexible read) {
   final plannedShare = read.plannedSharePercent;
   final everydayShare = read.everydaySharePercent;
@@ -55,7 +53,6 @@ TrendsFixedVsFlexible mapFixedVsFlexible(FixedVsFlexible read) {
   );
 }
 
-// MARK: - Helpers
 String _asideText(FixedVsFlexible read) {
   final start = formatMonthLabel(read.window.start);
   final end = formatMonthLabel(read.endMonth);

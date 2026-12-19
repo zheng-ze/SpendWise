@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const double _underlineThickness = 3;
 
 const _indicatorBottom = 0.0;
 
-// MARK: - TopTabBar
 class TopTabBar extends StatelessWidget {
   const TopTabBar({
     super.key,

@@ -10,7 +10,6 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/daily_list/register_insets.dart';
 
-// MARK: - Constants
 const double dayHeaderHeight = 56;
 const double registerDayHeaderHeight = 46;
 
@@ -24,7 +23,6 @@ double _registerDayHeaderExtent(TextScaler textScaler) {
   return math.max(registerDayHeaderHeight, twoLineContentHeight);
 }
 
-// MARK: - DayHeader
 class DayHeader extends StatelessWidget {
   const DayHeader({super.key, required this.day, required this.net})
     : registerStyle = false;
@@ -150,7 +148,6 @@ class _RegisterDayHeader extends StatelessWidget {
   }
 }
 
-// MARK: - DayHeaderDelegate
 class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
   const DayHeaderDelegate({
     required this.day,

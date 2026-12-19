@@ -2,10 +2,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 
-// MARK: - PlanNoticeDismissalsNotifier
 class PlanNoticeDismissalsNotifier extends Notifier<Set<PlanNoticeKey>> {
   @override
   Set<PlanNoticeKey> build() => const {};
@@ -13,7 +11,6 @@ class PlanNoticeDismissalsNotifier extends Notifier<Set<PlanNoticeKey>> {
   void dismiss(Iterable<PlanNoticeKey> keys) => state = {...state, ...keys};
 }
 
-// MARK: - OverviewNoticesNotifier
 class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
   @override
   List<OverviewNotice> build() {
@@ -21,21 +18,20 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
     ref.watch(todayProvider);
     ref.watch(planNoticeDismissalsProvider);
     final ledger = ref.watch(ledgerSessionProvider)?.ledger;
-    if (ledger != null) _listenTo(ledger);
-    return _compose(ledger);
+    if (ledger != null) {
+      ledger.addListener(_onLedgerChanged);
+      ref.onDispose(() => ledger.removeListener(_onLedgerChanged));
+    }
+    return _compose(ledger?.state ?? LedgerState());
   }
 
-  void _listenTo(Ledger ledger) {
-    ledger.addListener(_onLedgerChanged);
-    ref.onDispose(() => ledger.removeListener(_onLedgerChanged));
-  }
+  void _onLedgerChanged() => state = _compose(_currentLedgerState());
 
-  void _onLedgerChanged() =>
-      state = _compose(ref.read(ledgerSessionProvider)?.ledger);
+  LedgerView _currentLedgerState() =>
+      ref.read(ledgerSessionProvider)?.ledger.state ?? LedgerState();
 
-  List<OverviewNotice> _compose(Ledger? ledger) {
+  List<OverviewNotice> _compose(LedgerView ledgerState) {
     final saveState = ref.read(saveStateProvider);
-    final ledgerState = ledger?.state ?? LedgerState();
     final today = ref.read(todayProvider);
     final dismissed = ref.read(planNoticeDismissalsProvider);
     final visible = [
@@ -51,7 +47,6 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
   }
 }
 
-// MARK: - Constants
 final planNoticeDismissalsProvider =
     NotifierProvider<PlanNoticeDismissalsNotifier, Set<PlanNoticeKey>>(
       PlanNoticeDismissalsNotifier.new,

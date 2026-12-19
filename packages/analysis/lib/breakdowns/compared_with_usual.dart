@@ -6,8 +6,6 @@ import 'package:equatable/equatable.dart';
 
 enum ComparedWithUsualState { available, notEnoughData }
 
-// MARK: - Result
-
 class ComparedWithUsual extends Equatable {
   const ComparedWithUsual({
     required this.selectedMonth,
@@ -57,8 +55,6 @@ class ComparedWithUsual extends Equatable {
   ];
 }
 
-// MARK: - Baselines
-
 List<DateRange>? previousCompleteMonthWindows({
   required DateTime selectedMonth,
   required int elapsedDayCount,
@@ -91,8 +87,6 @@ List<DateRange>? previousCompleteMonthWindows({
   }
   return List.unmodifiable(windows);
 }
-
-// MARK: - Query
 
 ComparedWithUsual comparedWithUsual({
   required Iterable<AnalysisItem> items,

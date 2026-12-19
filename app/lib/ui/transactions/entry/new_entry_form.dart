@@ -17,8 +17,6 @@ import 'package:spendwise/ui/transactions/entry/new_entry_rows.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_stop_host.dart';
 
-// MARK: - Visual Constants
-
 const _sectionGap = 8.0;
 
 const _segmentGap = 2.0;
@@ -27,7 +25,6 @@ const _segmentLabelPadding = 2.0;
 
 const _keypadSegmentPadding = 5.0;
 
-// MARK: - NewEntryForm
 class NewEntryForm extends StatefulWidget {
   const NewEntryForm({
     super.key,

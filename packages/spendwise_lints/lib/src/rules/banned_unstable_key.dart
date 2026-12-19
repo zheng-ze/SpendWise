@@ -120,7 +120,6 @@ class _IndexUse extends RecursiveAstVisitor<void> {
   final Set<String> names;
   bool found = false;
 
-  /// `ids[index]` is the item behind the position, so only the target counts.
   @override
   void visitIndexExpression(IndexExpression node) => node.target?.accept(this);
 

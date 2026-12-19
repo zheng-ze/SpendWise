@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-// MARK: - Copy
-
 const netWorthTrendTitle = 'Net worth trend';
 
 const netWorthTrendLabel = 'Assets minus cards';
@@ -11,8 +9,6 @@ const netWorthTrendLineLegend = 'Net worth';
 const netWorthTrendNowLegend = 'Now';
 
 const netWorthTrendDatedAheadNote = 'Excludes dated-ahead entries';
-
-// MARK: - Layout
 
 const netWorthTrendMinimumPoints = 2;
 

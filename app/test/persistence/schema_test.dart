@@ -129,11 +129,11 @@ void main() {
 
   test('store_meta rejects a second row', () async {
     await db.customStatement(
-      "INSERT INTO store_meta (id, has_seeded) VALUES (0, 0)",
+      'INSERT INTO store_meta (id, has_seeded) VALUES (0, 0)',
     );
     await expectLater(
       db.customStatement(
-        "INSERT INTO store_meta (id, has_seeded) VALUES (1, 0)",
+        'INSERT INTO store_meta (id, has_seeded) VALUES (1, 0)',
       ),
       throwsA(isA<SqliteException>()),
     );

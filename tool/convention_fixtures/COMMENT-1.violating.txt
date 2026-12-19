@@ -1,0 +1,6 @@
+final value = 1; // trailing note
+/* block
+   comment */
+/// doc comment
+// MARK: - Section
+final text = 'https://example.com'; // after a string

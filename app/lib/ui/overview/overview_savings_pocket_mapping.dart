@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - OverviewSavingsPocket
 class OverviewSavingsPocket extends Equatable {
   const OverviewSavingsPocket({required this.name, required this.balance});
 
@@ -14,7 +13,6 @@ class OverviewSavingsPocket extends Equatable {
   List<Object?> get props => [name, balance];
 }
 
-// MARK: - OverviewPocketChoice
 class OverviewPocketChoice extends Equatable {
   const OverviewPocketChoice({required this.id, required this.name});
 
@@ -25,7 +23,6 @@ class OverviewPocketChoice extends Equatable {
   List<Object?> get props => [id, name];
 }
 
-// MARK: - OverviewPocketGroup
 class OverviewPocketGroup extends Equatable {
   const OverviewPocketGroup({
     required this.accountID,
@@ -41,7 +38,6 @@ class OverviewPocketGroup extends Equatable {
   List<Object?> get props => [accountID, accountName, pockets];
 }
 
-// MARK: - Mapping
 OverviewSavingsPocket? overviewSavingsPocket(
   LedgerView state,
   String? chosenID,
@@ -74,7 +70,6 @@ List<OverviewPocketGroup> overviewPocketGroups(LedgerView state) {
   return groups;
 }
 
-// MARK: - Helpers
 OverviewSavingsPocket _savingsPocket(LedgerView state, SubPocket pocket) {
   final balance = Accounting.balance(
     of: pocket.id,

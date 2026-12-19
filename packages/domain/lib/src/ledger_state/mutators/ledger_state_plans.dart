@@ -1,11 +1,7 @@
 part of '../ledger_state.dart';
 
 extension LedgerStatePlans on LedgerState {
-  // MARK: - Resolution
-
   PlanResolution resolvePlans(DateTime now) => _resolvePlans(now);
-
-  // MARK: - Mutators
 
   List<LedgerChange> addPlan(RecurringPlan plan) {
     if (_plans.containsKey(plan.id)) throw IdCollision(plan.id);
@@ -36,8 +32,6 @@ extension LedgerStatePlans on LedgerState {
 
     return _checked([DeletePlan(id)]);
   }
-
-  // MARK: - Validation
 
   void _validatePlan(RecurringPlan plan) {
     final template = plan.template;
@@ -72,8 +66,6 @@ extension LedgerStatePlans on LedgerState {
       throw ExhaustedPlan(plan.id);
     }
   }
-
-  // MARK: - Cascade removal
 
   List<LedgerChange> _removePlansReferencing(Set<String> ids) =>
       _removePlansWhere((plan) => plan.template.touches(ids));

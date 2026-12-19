@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
+import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/inputs/month_year_selector.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 
-// MARK: - Constants
 const _headerRowMinHeight = 48.0;
 const _headerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
 const _segmentPadding = EdgeInsets.symmetric(horizontal: 16);
@@ -18,7 +16,6 @@ const _options = [
   SegmentedOption(value: MoneySegment.plans, label: 'Plans'),
 ];
 
-// MARK: - MoneyHeader
 class MoneyHeader extends ConsumerWidget {
   const MoneyHeader({
     super.key,
@@ -61,7 +58,6 @@ class MoneyHeader extends ConsumerWidget {
   }
 }
 
-// MARK: - BudgetsMonthSelector
 class _BudgetsMonthSelector extends ConsumerWidget {
   const _BudgetsMonthSelector();
 
@@ -76,7 +72,6 @@ class _BudgetsMonthSelector extends ConsumerWidget {
   }
 }
 
-// MARK: - MoneyAction
 class _MoneyAction extends ConsumerWidget {
   const _MoneyAction({required this.segment});
 

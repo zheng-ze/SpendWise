@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class WeekSoFarTray extends StatelessWidget {
   const WeekSoFarTray({
     super.key,
@@ -43,8 +41,6 @@ class WeekSoFarTray extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Content
 
 class WeekSoFarContent extends StatelessWidget {
   const WeekSoFarContent({super.key, required this.week});

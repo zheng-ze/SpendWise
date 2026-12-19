@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - AmountStyle
 @immutable
 class AmountStyle {
   const AmountStyle({required this.color});
@@ -45,7 +44,6 @@ AmountKind amountKindOfSign(Decimal value) {
   return AmountKind.transfer;
 }
 
-// MARK: - AmountText
 enum AmountTextSize { small, row, headline }
 
 class AmountText extends StatelessWidget {

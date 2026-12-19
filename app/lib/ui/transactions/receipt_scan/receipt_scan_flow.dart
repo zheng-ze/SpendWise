@@ -12,20 +12,16 @@ import 'package:spendwise/ocr/receipt_recognizer_selection.dart';
 
 TextRecognizer? defaultRecognizer() => selectRecognizer();
 
-// MARK: - ReceiptScanSource
 enum ReceiptScanSource { camera, gallery }
 
-// MARK: - ReceiptScanSourceMapping
 extension ReceiptScanSourceMapping on ReceiptScanSource {
   ImageSource get pickerSource => this == ReceiptScanSource.camera
       ? ImageSource.camera
       : ImageSource.gallery;
 }
 
-// MARK: - ReceiptScanStop
 enum ReceiptScanStop { permissionDenied, cancelled, pickerFailed }
 
-// MARK: - Scan Handlers
 typedef ScanResultHandler = void Function({
   String? name,
   Decimal? amount,
@@ -34,7 +30,6 @@ typedef ScanResultHandler = void Function({
 
 typedef RecognizerFactory = TextRecognizer? Function();
 
-// MARK: - Constants
 const _accessDeniedCodes = {
   'camera_access_denied',
   'camera_access_restricted',
@@ -42,7 +37,6 @@ const _accessDeniedCodes = {
   'photo_access_restricted',
 };
 
-// MARK: - Helpers
 Future<void> runReceiptScan({
   required ReceiptScanSource source,
   required ScanResultHandler onExtracted,

@@ -6,13 +6,10 @@ import 'package:spendwise/ui/common/feedback/error_section.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-// MARK: - Constants
-
 const _errorSubject = 'account';
 const _saveLabel = 'Save';
 const _saveWidth = double.infinity;
 
-// MARK: - AccountFormFrame
 class AccountFormFrame extends StatelessWidget {
   const AccountFormFrame({
     super.key,

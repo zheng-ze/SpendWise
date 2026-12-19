@@ -6,8 +6,6 @@ import 'package:equatable/equatable.dart';
 
 const int _biggestEntryCount = 3;
 
-// MARK: - Result
-
 class BiggestEntry extends Equatable {
   const BiggestEntry({required this.record, required this.amount});
 
@@ -18,8 +16,6 @@ class BiggestEntry extends Equatable {
   @override
   List<Object?> get props => [record, amount];
 }
-
-// MARK: - Query
 
 List<BiggestEntry> biggestEntries({
   required LedgerView ledger,
@@ -43,8 +39,6 @@ List<BiggestEntry> biggestEntries({
       ),
   ]);
 }
-
-// MARK: - Helpers
 
 class _Candidate {
   const _Candidate(this.entry, this.amount);

@@ -1,7 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-// MARK: - Errors
-
 final class PersistenceBarrierFailure implements Exception {
   const PersistenceBarrierFailure(this.message, {this.cause, this.stackTrace});
 

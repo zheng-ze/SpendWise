@@ -20,7 +20,6 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _contentPadding = EdgeInsets.all(12);
 const _rowPadding = EdgeInsets.symmetric(vertical: 7);
 const _amountGap = 9.0;
@@ -38,14 +37,12 @@ const _emptyIcon = Icons.repeat;
 const _emptyTitle = 'Make regular entries easier';
 const _emptyBody = 'Choose Repeat when adding an entry to create a plan.';
 
-// MARK: - Helpers
 bool plansWideComposition({
   required bool wideLayout,
   required bool sheetPresented,
   required bool selectionPresent,
 }) => wideLayout && !sheetPresented && !selectionPresent;
 
-// MARK: - PlansRoot
 class PlansRoot extends ConsumerWidget {
   const PlansRoot({super.key});
 
@@ -79,7 +76,6 @@ class PlansRoot extends ConsumerWidget {
   }
 }
 
-// MARK: - PlansListView
 class PlansListView extends StatelessWidget {
   const PlansListView({
     super.key,
@@ -141,7 +137,6 @@ class PlansListView extends StatelessWidget {
   }
 }
 
-// MARK: - PlanNotice
 class _PlanNotice extends StatelessWidget {
   const _PlanNotice({required this.notice, required this.viewModel});
 
@@ -173,7 +168,6 @@ class _PlanNotice extends StatelessWidget {
   }
 }
 
-// MARK: - PlanRow
 class _PlanRow extends StatelessWidget {
   const _PlanRow({required this.row, required this.onTap});
 

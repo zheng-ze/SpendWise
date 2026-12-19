@@ -437,6 +437,11 @@ and focus node beside Name's; Note focus alone does not change the phone sheet h
   clamped 0–255.
 - Transactions totals and analysis-driven totals intentionally use different inclusion rules;
   analysis also applies category inclusion gates.
+- `app/lib/ui/format/amount_input.dart`: a single comma with at most two digits after it is a decimal comma (`12,50`, `12,50 kr`). Any other comma is a thousands separator (`1,234`).
+- `app/lib/ui/transactions/top_categories_section.dart`: the container has no bottom padding because the action's 48 px hit box must stay inside it, so its own blank space serves as the bottom padding.
+- `app/lib/ui/transactions/trends_detail_action.dart`: the chevron glyph carries blank space on its right, so the action shifts by it to put the visible chevron edge on the rows' right inset.
+- `app/lib/ui/transactions/transactions_flow.dart`: an exiting route keeps the request pending until `route.completed` fires.
+- `history_search_pane_test.dart` is a widget test because the guarded behavior is state lifetime across the detail pane opening, which a view model test cannot prove. A past defect moved the search field's slot when an entry was selected, which rebuilt the field and dropped its text and focus.
 
 ## Requirements
 

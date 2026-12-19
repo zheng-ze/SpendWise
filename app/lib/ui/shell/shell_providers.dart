@@ -3,10 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-// MARK: - ShellDestination
 enum ShellDestination { overview, history, money, settings }
 
-// MARK: - ShellLayoutMode
 enum ShellLayoutMode { phone, open, desktop }
 
 typedef ShellPlatformFacts = ({bool isWeb, TargetPlatform targetPlatform});
@@ -14,7 +12,6 @@ typedef ShellPlatformFacts = ({bool isWeb, TargetPlatform targetPlatform});
 const openModeMinWidth = 600.0;
 const openModeMinHeight = 480.0;
 
-// MARK: - Helpers
 ShellLayoutMode resolveShellLayoutMode({
   required bool isWeb,
   required TargetPlatform targetPlatform,
@@ -37,7 +34,6 @@ ShellLayoutMode resolveShellLayoutMode({
   }
 }
 
-// MARK: - Layout Providers
 final shellPlatformProvider = Provider<ShellPlatformFacts>(
   (ref) => (isWeb: kIsWeb, targetPlatform: defaultTargetPlatform),
 );

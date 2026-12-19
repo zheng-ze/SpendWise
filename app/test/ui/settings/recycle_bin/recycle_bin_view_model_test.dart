@@ -171,7 +171,7 @@ void main() {
         .accounts
         .single;
 
-    viewModel.applyPurgeConfirmed(true, row.kind, row.id);
+    viewModel.applyPurgeConfirmed(row.kind, row.id, confirmed: true);
 
     expect(ledger.state.moneySources.containsKey(acc.id), isFalse);
   });
@@ -189,7 +189,7 @@ void main() {
         .accounts
         .single;
 
-    viewModel.applyPurgeConfirmed(false, row.kind, row.id);
+    viewModel.applyPurgeConfirmed(row.kind, row.id, confirmed: false);
 
     expect(ledger.state.moneySources.containsKey(acc.id), isTrue);
   });
@@ -211,7 +211,7 @@ void main() {
     final container = buildContainer(ledger);
     final viewModel = container.read(recycleBinViewModelProvider.notifier);
 
-    viewModel.applyPurgeConfirmed(true, BinRowKind.pocket, pkt.id);
+    viewModel.applyPurgeConfirmed(BinRowKind.pocket, pkt.id, confirmed: true);
 
     expect(ledger.state.moneySources.containsKey(pkt.id), isFalse);
   });
@@ -222,7 +222,7 @@ void main() {
     final container = buildContainer(ledger);
     final viewModel = container.read(recycleBinViewModelProvider.notifier);
 
-    viewModel.applyPurgeConfirmed(true, BinRowKind.category, cat.id);
+    viewModel.applyPurgeConfirmed(BinRowKind.category, cat.id, confirmed: true);
 
     expect(ledger.state.categories.containsKey(cat.id), isFalse);
   });

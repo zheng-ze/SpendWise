@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class ThisMonthTray extends StatelessWidget {
   const ThisMonthTray({super.key, required this.month, required this.onRetry});
 
@@ -35,8 +33,6 @@ class ThisMonthTray extends StatelessWidget {
   }
 }
 
-// MARK: - Body
-
 class ThisMonthBody extends StatelessWidget {
   const ThisMonthBody({super.key, required this.month});
 
@@ -57,8 +53,6 @@ class ThisMonthBody extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Figures
 
 class ThisMonthFigures extends StatelessWidget {
   const ThisMonthFigures({
@@ -96,8 +90,6 @@ class ThisMonthFigures extends StatelessWidget {
   }
 }
 
-// MARK: - Caption
-
 class ThisMonthCaption extends StatelessWidget {
   const ThisMonthCaption(this.text, {super.key});
 
@@ -111,8 +103,6 @@ class ThisMonthCaption extends StatelessWidget {
     child: OverviewEmptyCopy(text),
   );
 }
-
-// MARK: - Figure Row
 
 class ThisMonthFigureRow extends StatelessWidget {
   const ThisMonthFigureRow({

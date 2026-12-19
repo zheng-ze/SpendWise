@@ -27,7 +27,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
 const _sheetTitle = 'Edit plan';
 const _saveLabel = 'Save plan';
 const _nameHint = 'Name';
@@ -51,7 +50,6 @@ const _lockedAccountMaxWidth = 200.0;
 final _pickerFirstDate = DateTime.utc(2000);
 final _pickerLastDate = DateTime.utc(2100);
 
-// MARK: - Sheet Presenter
 Future<void> showPlanFormSheet({
   required BuildContext context,
   required String planID,
@@ -66,7 +64,6 @@ Future<void> showPlanFormSheet({
   );
 }
 
-// MARK: - PlanForm
 class PlanForm extends ConsumerStatefulWidget {
   const PlanForm({super.key, required this.planID});
 
@@ -76,7 +73,6 @@ class PlanForm extends ConsumerStatefulWidget {
   ConsumerState<PlanForm> createState() => _PlanFormState();
 }
 
-// MARK: - PlanFormState
 class _PlanFormState extends ConsumerState<PlanForm>
     with StepListeningState<PlanForm, PlanFormStep> {
   late final TextEditingController _nameController = TextEditingController();
@@ -112,7 +108,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
 
   void _trackPicker(ModalRoute<dynamic> route) => _pickerRoutes.add(route);
 
-  // The removal waits for the frame end so it never runs while the tree is being finalized.
   void _closePickers() {
     final routes = List.of(_pickerRoutes);
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -218,7 +213,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
       onRouteCreated: _trackPicker,
     );
     if (!_formIsActive || choice == null) return;
-    _viewModel.setHasEndDate(choice == EndsChoice.chooseDate);
+    _viewModel.setHasEndDate(value: choice == EndsChoice.chooseDate);
   }
 
   @override
@@ -239,7 +234,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
   }
 }
 
-// MARK: - PlanFormBody
 class _PlanFormBody extends StatelessWidget {
   const _PlanFormBody({
     required this.formState,

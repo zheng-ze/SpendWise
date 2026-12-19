@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - AmountHeader
 class AmountHeader extends StatelessWidget {
   const AmountHeader({
     super.key,

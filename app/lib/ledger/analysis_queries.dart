@@ -37,8 +37,6 @@ class AnalysisQueries extends ChangeNotifier implements AnalysisReads {
 
   final QueryMemo _memo = QueryMemo();
 
-  // MARK: - Lifecycle
-
   void setToday(DateTime today) {
     final day = startOfDayUtc(today);
     if (day == _today) return;
@@ -58,8 +56,6 @@ class AnalysisQueries extends ChangeNotifier implements AnalysisReads {
     if (clearedFailures || startedRefresh) notifyListeners();
     return refresh;
   }
-
-  // MARK: - Engine
 
   @override
   AnalysisQueryResult<T> read<T>(AnalysisQuery<T> query) {
@@ -102,8 +98,6 @@ class AnalysisQueries extends ChangeNotifier implements AnalysisReads {
     }
     return AnalysisQueryState.loading;
   }
-
-  // MARK: - Refresh
 
   void _onLedgerChanged() {
     if (_disposed) return;

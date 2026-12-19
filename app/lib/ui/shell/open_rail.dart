@@ -5,7 +5,6 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Geometry
 const openRailKey = ValueKey('open-rail');
 
 const openRailNavigationLabel = 'Main navigation';
@@ -36,7 +35,6 @@ const _openRailOrder = [
   ShellDestination.settings,
 ];
 
-// MARK: - OpenRail
 class OpenRail extends StatelessWidget {
   const OpenRail({
     super.key,
@@ -92,7 +90,6 @@ class OpenRail extends StatelessWidget {
   }
 }
 
-// MARK: - RailItem
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.label,

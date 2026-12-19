@@ -4,7 +4,6 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Tiles
 class TrendsTiles extends Equatable {
   const TrendsTiles({
     required this.categoryMovers,
@@ -27,7 +26,6 @@ class TrendsTiles extends Equatable {
   ];
 }
 
-// MARK: - Category movers
 enum TrendsMoverDirection { up, down }
 
 class TrendsCategoryMovers extends Equatable {
@@ -75,7 +73,6 @@ class TrendsMoverRow extends Equatable {
   ];
 }
 
-// MARK: - Fixed vs flexible
 class TrendsFixedVsFlexible extends Equatable {
   const TrendsFixedVsFlexible({
     required this.aside,
@@ -118,7 +115,6 @@ class TrendsSplitPart extends Equatable {
   List<Object?> get props => [label, amount, share, flexTenths];
 }
 
-// MARK: - Savings rate
 class TrendsSavingsRate extends Equatable {
   TrendsSavingsRate({
     required this.averageTitle,
@@ -173,7 +169,6 @@ class TrendsSavingsBar extends Equatable {
   List<Object?> get props => [label, semanticLabel, value, status];
 }
 
-// MARK: - Day of week
 class TrendsDayOfWeek extends Equatable {
   TrendsDayOfWeek({
     required this.aside,

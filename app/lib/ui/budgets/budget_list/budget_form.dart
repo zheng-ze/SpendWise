@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/budgets/budget_amount_input.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
-import 'package:spendwise/ui/common/inputs/form_section_card.dart';
-import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
+import 'package:spendwise/ui/common/inputs/form_section_card.dart';
+import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
 const _sheetTitle = 'Add budget';
 const _categoryLabel = 'Category';
 const _saveLabel = 'Save budget';
@@ -23,7 +21,6 @@ const _saveErrorTitle = 'Could not save budget';
 const _fieldGap = 16.0;
 const _footerWidth = double.infinity;
 
-// MARK: - Sheet Presenter
 Future<void> showBudgetFormSheet({
   required BuildContext context,
   required BudgetDraftKey draftKey,
@@ -38,7 +35,6 @@ Future<void> showBudgetFormSheet({
   );
 }
 
-// MARK: - BudgetForm
 class BudgetForm extends ConsumerStatefulWidget {
   const BudgetForm({super.key, required this.draftKey});
 
@@ -48,7 +44,6 @@ class BudgetForm extends ConsumerStatefulWidget {
   ConsumerState<BudgetForm> createState() => _BudgetFormState();
 }
 
-// MARK: - BudgetFormState
 class _BudgetFormState extends ConsumerState<BudgetForm> {
   late final TextEditingController _amountController = TextEditingController();
 
@@ -77,7 +72,6 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
   }
 }
 
-// MARK: - BudgetFormBody
 class _BudgetFormBody extends StatelessWidget {
   const _BudgetFormBody({
     required this.formState,

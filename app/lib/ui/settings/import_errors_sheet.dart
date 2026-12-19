@@ -5,8 +5,6 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _sheetTitle = "Couldn't import";
 const _listHorizontalInset = 20.0;
 const _listTopInset = 8.0;
@@ -19,8 +17,6 @@ const _listPadding = EdgeInsets.fromLTRB(
 );
 const _messageGap = 12.0;
 
-// MARK: - Show
-
 Future<void> showImportErrorsSheet(
   BuildContext context, {
   required List<String> messages,
@@ -32,8 +28,6 @@ Future<void> showImportErrorsSheet(
     builder: (_) => ImportErrorsSheet(messages: messages),
   );
 }
-
-// MARK: - Sheet
 
 class ImportErrorsSheet extends StatelessWidget {
   const ImportErrorsSheet({super.key, required this.messages});

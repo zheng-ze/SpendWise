@@ -1,7 +1,5 @@
 part of '../recycle_bin_sections.dart';
 
-// MARK: - Section Tray
-
 class BinSectionTray extends StatelessWidget {
   const BinSectionTray({super.key, required this.title, required this.rows});
 
@@ -21,8 +19,6 @@ class BinSectionTray extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Entries Section
 
 class BinEntriesSection extends StatelessWidget {
   const BinEntriesSection({
@@ -52,8 +48,6 @@ class BinEntriesSection extends StatelessWidget {
     return BinSectionTray(title: _title, rows: tiles);
   }
 }
-
-// MARK: - Generic Section
 
 class BinSection extends StatelessWidget {
   const BinSection({

@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -11,9 +10,9 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart'
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 
+import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
-import '../../../support/phone_shell.dart';
 
 const _changeLimitLabel = 'Change limit';
 const _limitEditor = BudgetLimitEditSheet;

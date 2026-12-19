@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateAccounts on LedgerState {
-  // MARK: - Mutators
-
   List<LedgerChange> _addAccount(Account account) {
     if (_moneySources.containsKey(account.id)) {
       throw IdCollision(account.id);
@@ -27,8 +25,6 @@ extension LedgerStateAccounts on LedgerState {
     _moneySources[stored.id] = AccountSource(stored);
     return _checked([UpsertAccount(stored), ..._demotePocketsBelow(stored)]);
   }
-
-  // MARK: - Deletion and restore
 
   List<LedgerChange> _deleteAccount(String rawID) {
     final id = normalizedID(rawID);
@@ -61,8 +57,6 @@ extension LedgerStateAccounts on LedgerState {
       ),
     );
   }
-
-  // MARK: - Helpers
 
   List<LedgerChange> _demotePocketsBelow(Account account) {
     final changes = <LedgerChange>[];

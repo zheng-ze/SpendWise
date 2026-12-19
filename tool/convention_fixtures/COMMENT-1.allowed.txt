@@ -1,0 +1,9 @@
+const url = 'https://example.com';
+const double quoted = "a // b";
+const raw = r'// raw \';
+const multi = '''
+// inside a triple quote
+/* also inside */
+''';
+final message = 'total ${items.map((item) => "// $item").join()}';
+final regex = RegExp(r'//\s*ignore');

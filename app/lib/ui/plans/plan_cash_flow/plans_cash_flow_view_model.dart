@@ -4,7 +4,6 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 
-// MARK: - PlansCashFlowNotifier
 class PlansCashFlowNotifier extends AsyncNotifier<PlansCashFlowTileView?>
     with LedgerBackedNotifier<PlansCashFlowTileView?> {
   @override
@@ -17,7 +16,6 @@ class PlansCashFlowNotifier extends AsyncNotifier<PlansCashFlowTileView?>
   }
 }
 
-// MARK: - Provider
 final plansCashFlowViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       PlansCashFlowNotifier,

@@ -20,7 +20,6 @@ class CategoryDetailPageQuery extends ItemsQuery<CategoryDetailPage> {
 
   final AnalysisCategoryScope scope;
 
-  /// The incoming period, which the trend never moves.
   final DateTime period;
 
   final AnalysisPeriodMode periodMode;

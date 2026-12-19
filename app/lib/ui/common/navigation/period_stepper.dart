@@ -3,11 +3,9 @@ import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _defaultPreviousLabel = 'Previous';
 const _defaultNextLabel = 'Next';
 
-// MARK: - PeriodStepper
 class PeriodStepper extends StatelessWidget {
   const PeriodStepper({
     super.key,
@@ -57,7 +55,6 @@ class PeriodStepper extends StatelessWidget {
   }
 }
 
-// MARK: - StepperArrow
 class _StepperArrow extends StatelessWidget {
   const _StepperArrow({
     required this.icon,
@@ -122,7 +119,6 @@ class _StepperArrow extends StatelessWidget {
   }
 }
 
-// MARK: - DashedOutline
 class _DashedOutline extends CustomPainter {
   const _DashedOutline({
     required this.color,

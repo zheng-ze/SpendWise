@@ -1,10 +1,6 @@
 import 'package:analysis/analysis_query_result.dart';
 
-// MARK: - Configuration
-
 const int _defaultMaxRetainedIdentities = 256;
-
-// MARK: - Memo
 
 class QueryMemo {
   QueryMemo({this.maxRetained = _defaultMaxRetainedIdentities});

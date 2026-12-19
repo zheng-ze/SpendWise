@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
@@ -71,7 +73,7 @@ void main() {
   testWidgets('returns only after the dialog route completed', (tester) async {
     final context = await _pumpHost(tester);
     var returned = false;
-    _show(context).then((_) => returned = true);
+    unawaited(_show(context).then((_) => returned = true));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Delete'));

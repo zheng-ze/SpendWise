@@ -8,12 +8,10 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
-// MARK: - Constants
 const _summarySpentInfix = ' spent by ';
 const _summaryUsualInfix = '; usual by now ';
 const _summaryEnd = '.';
 
-// MARK: - Types
 enum OverviewPaceDirection { ahead, behind }
 
 sealed class OverviewPaceVsUsual {
@@ -74,7 +72,6 @@ class OverviewPaceChart extends Equatable {
   ];
 }
 
-// MARK: - Pace vs usual
 OverviewPaceVsUsual overviewPaceVsUsual(MonthPace pace) {
   final usual = pace.usual;
   if (usual == null) return const OverviewPaceHistoryNeeded();

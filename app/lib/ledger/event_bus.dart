@@ -2,12 +2,9 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 
-/// Handlers must not mutate the ledger; they run inside publish.
 class EventBus {
   final StreamController<List<LedgerChange>> _controller =
       StreamController<List<LedgerChange>>.broadcast(sync: true);
-
-  // MARK: - Publishing
 
   void publish(List<LedgerChange> changes) {
     if (changes.isEmpty) return;
@@ -20,8 +17,6 @@ class EventBus {
 
     _controller.add(published);
   }
-
-  // MARK: - Subscribing
 
   Stream<List<LedgerChange>> subscribe() => _controller.stream;
 

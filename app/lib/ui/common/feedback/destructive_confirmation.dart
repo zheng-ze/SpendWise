@@ -7,7 +7,6 @@ import 'package:spendwise/ui/shell/shell_confirmation.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _cancelLabel = 'Cancel';
 const _defaultConfirmLabel = 'Delete';
 const _dialogPadding = 16.0;
@@ -26,7 +25,6 @@ const _actionRadius = 8.0;
 const _actionMinSize = Size(48, 48);
 const _actionPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
 
-// MARK: - Dialog
 Future<bool> showDestructiveConfirmation(
   BuildContext context, {
   required String title,
@@ -49,7 +47,6 @@ Future<bool> showDestructiveConfirmation(
   return confirmed ?? false;
 }
 
-// MARK: - DestructiveDialog
 class _DestructiveDialog extends StatelessWidget {
   const _DestructiveDialog({
     required this.title,

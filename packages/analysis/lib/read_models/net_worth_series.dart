@@ -2,8 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Model
-
 @immutable
 class NetWorthPoint {
   NetWorthPoint({required DateTime month, required this.value})
@@ -84,8 +82,6 @@ class NetWorthSeries {
   String toString() =>
       'NetWorthSeries(points: $points, excludesDatedAhead: $excludesDatedAhead)';
 }
-
-// MARK: - Change
 
 const _pointsEquality = ListEquality<NetWorthPoint>();
 

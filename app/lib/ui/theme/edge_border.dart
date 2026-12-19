@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_colors.dart';
 
-// MARK: - Constants
 const edgeThickness = 1.0;
 
-// MARK: - Helpers
 BorderSide edgeSide(SpendWiseColors colors) {
   return BorderSide(color: colors.edge, width: edgeThickness);
 }

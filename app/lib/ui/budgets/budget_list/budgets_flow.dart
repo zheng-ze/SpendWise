@@ -24,12 +24,9 @@ import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 
-// MARK: - Constants
-
 const _deleteBodyText =
     'Your entries stay as they are. Only the limit is removed.';
 
-// MARK: - BudgetsFlow
 class BudgetsFlow extends FlowBase<BudgetsStep> {
   const BudgetsFlow({super.key, required this.header});
 
@@ -39,7 +36,6 @@ class BudgetsFlow extends FlowBase<BudgetsStep> {
   ConsumerState<BudgetsFlow> createState() => _BudgetsFlowState();
 }
 
-// MARK: - BudgetsFlowState
 class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
@@ -57,8 +53,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   _FormSession? _formSession;
   _EditSession? _editSession;
 
-  // MARK: - Lifecycle
-
   @override
   void initState() {
     super.initState();
@@ -74,7 +68,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
 
   void _applyPendingSelection(String? budgetID) {
     if (budgetID == null) return;
-    // Providers cannot be written during build, and this can fire while the flow mounts.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ref.read(pendingBudgetSelectionProvider) != budgetID) return;
@@ -98,15 +91,11 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
         builder: (_) => BudgetDetailScreen(budgetID: budgetID),
       );
 
-  // MARK: - View Model Contracts
-
   BudgetDetailNotifier _detailViewModel(String budgetID) =>
       ref.read(budgetDetailViewModelProvider(budgetID).notifier);
 
   BudgetFormViewModel _formViewModel(BudgetDraftKey draftKey) =>
       ref.read(budgetFormViewModelProvider(draftKey).notifier);
-
-  // MARK: - List Navigation
 
   @override
   StepSource<BudgetsStep> get stepNotifier =>
@@ -121,8 +110,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
         break;
     }
   }
-
-  // MARK: - Budget Subscriptions
 
   List<ProviderSubscription<Object?>> _openOwners(String budgetID) {
     final context = ref.listenManual(
@@ -180,9 +167,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     }
   }
 
-  // Retiring removes only the session's sheet route. An open delete confirmation is a plain modal route
-  // the Flow does not track, so it stays up and its Delete fails this gate without writing. Nothing can
-  // replace the ledger or change the shown budget while it blocks the screen.
   bool _editStillValid(_EditSession session) {
     if (!mounted || session.sheet.retired) return false;
     if (_detail.shownID != session.budgetID) return false;
@@ -243,8 +227,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     session.sheet.end();
     if (identical(_editSession, session)) _editSession = null;
   }
-
-  // MARK: - Form Navigation
 
   Future<void> _endFormSessionWhenClosed(
     AppSheetRoute<void> route,
@@ -325,7 +307,6 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       HeaderedPage(header: widget.header, body: const BudgetsRoot());
 }
 
-// MARK: - FormSession
 class _FormSession {
   _FormSession(this.draftKey);
 
@@ -333,7 +314,6 @@ class _FormSession {
   final sheet = SheetSession();
 }
 
-// MARK: - EditSession
 class _EditSession {
   _EditSession(this.budgetID, this.ledgerIdentity);
 

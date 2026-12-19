@@ -20,8 +20,7 @@ import 'package:spendwise/persistence/database/ledger_database.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/persistence/store/persistence_processor.dart';
-
-// MARK: - Database
+import 'package:spendwise/settings/app_settings.dart';
 
 final databaseConnectionProvider = Provider<Future<QueryExecutor>>((ref) {
   return openLedgerConnection();
@@ -39,13 +38,9 @@ final storeProvider = Provider<LedgerStore>((ref) {
   return DriftLedgerStore(ref.watch(ledgerDatabaseProvider));
 });
 
-// MARK: - Save state
-
 final saveStateProvider = NotifierProvider<SaveStateNotifier, SaveBannerState>(
   SaveStateNotifier.new,
 );
-
-// MARK: - Analysis
 
 final analysisComputeRunnerProvider = Provider<ComputeRunner>(
   (ref) => isolateComputeRunner,
@@ -70,8 +65,6 @@ final analysisQueriesProvider = ChangeNotifierProvider<AnalysisQueries?>((ref) {
   ref.listen(todayProvider, (_, today) => queries.setToday(today));
   return queries;
 });
-
-// MARK: - Boot
 
 final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
   final saveState = ref.read(saveStateProvider.notifier);
@@ -116,8 +109,6 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
   return MoneyManagerImporter(ledger: ledger, flush: processor.flush);
 });
 
-// MARK: - Commands
-
 final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
@@ -146,10 +137,14 @@ final budgetCommandsProvider = Provider<BudgetCommands>(
   (ref) => ref.watch(_ledgerCommandsProvider),
 );
 
-// MARK: - Clock
-
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final todayProvider = Provider<DateTime>((ref) {
   return startOfDayUtc(ref.watch(clockProvider)());
+});
+
+final appSettingsProvider = Provider<AppSettings>((ref) => const AppSettings());
+
+final scanStripEnabledProvider = FutureProvider<bool>((ref) {
+  return ref.watch(appSettingsProvider).scanStripEnabled();
 });

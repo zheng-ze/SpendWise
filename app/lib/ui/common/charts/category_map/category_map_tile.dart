@@ -1,7 +1,5 @@
 part of '../category_map.dart';
 
-// MARK: - Tile
-
 @immutable
 class CategoryMapTile {
   const CategoryMapTile({

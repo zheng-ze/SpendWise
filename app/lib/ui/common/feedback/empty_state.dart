@@ -5,9 +5,6 @@ import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
-// MARK: - EmptyState
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -89,7 +86,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-// MARK: - EmptyAction
 class _EmptyAction extends StatelessWidget {
   const _EmptyAction({required this.label, required this.onPressed});
 

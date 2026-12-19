@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class InsightsTray extends StatelessWidget {
   const InsightsTray({
     super.key,
@@ -43,8 +41,6 @@ class InsightsTray extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Rows
 
 class InsightRows extends StatelessWidget {
   const InsightRows({super.key, required this.rows});

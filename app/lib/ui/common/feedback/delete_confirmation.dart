@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/shell/shell_confirmation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Show
-
 Future<bool> showDeleteConfirmation(
   BuildContext context, {
   required String itemName,
@@ -22,11 +20,8 @@ Future<bool> showDeleteConfirmation(
   return confirmed ?? false;
 }
 
-// MARK: - Constants
-
 const _dialogWidth = 280.0;
 
-// MARK: - DeleteDialog
 class _DeleteDialog extends StatelessWidget {
   const _DeleteDialog({required this.itemName});
 
@@ -69,7 +64,6 @@ class _DeleteDialog extends StatelessWidget {
   }
 }
 
-// MARK: - DeleteTitle
 class _DeleteTitle extends StatelessWidget {
   const _DeleteTitle({required this.itemName});
 
@@ -84,7 +78,6 @@ class _DeleteTitle extends StatelessWidget {
   }
 }
 
-// MARK: - DeleteActions
 class _DeleteActions extends StatelessWidget {
   const _DeleteActions();
 

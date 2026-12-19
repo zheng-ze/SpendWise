@@ -6,14 +6,12 @@ import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 
-// MARK: - Constants
 const _expenseLabel = 'Expense';
 const _incomeLabel = 'Income';
 const _monthLabel = 'Month by month';
 const _yearLabel = 'Year by year';
 const _controlGap = 10.0;
 
-// MARK: - KindControl
 class TrendsKindControl extends StatelessWidget {
   const TrendsKindControl({
     super.key,
@@ -41,7 +39,6 @@ class TrendsKindControl extends StatelessWidget {
   }
 }
 
-// MARK: - ModeControl
 class TrendsModeControl extends StatelessWidget {
   const TrendsModeControl({
     super.key,
@@ -69,7 +66,6 @@ class TrendsModeControl extends StatelessWidget {
   }
 }
 
-// MARK: - PeriodRow
 class TrendsPeriodRowView extends StatelessWidget {
   const TrendsPeriodRowView({
     super.key,

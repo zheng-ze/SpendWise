@@ -22,8 +22,6 @@ class TodaySummary extends Equatable {
   List<Object?> get props => [day, spent, dailyGuide, monthlyCap];
 }
 
-// MARK: - Query
-
 TodaySummary todaySummary({
   required LedgerView ledger,
   required List<AnalysisItem> items,
@@ -44,8 +42,6 @@ TodaySummary todaySummary({
     monthlyCap: monthlyCap,
   );
 }
-
-// MARK: - Helpers
 
 Decimal? _dailyGuide(Decimal? limit, DateTime day) {
   if (limit == null) return null;

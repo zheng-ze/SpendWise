@@ -1,3 +1,5 @@
+import 'comment_lines.dart';
+
 const dartExtension = '.dart';
 const generatedSuffix = '.g.dart';
 
@@ -7,8 +9,9 @@ class ConventionRule {
     required this.group,
     required this.banned,
     required this.alternative,
-    required this.pattern,
     required this.include,
+    this.pattern,
+    this.lineFinder,
     this.exclude = const [],
     this.skipComments = false,
     this.allowedLines = const [],
@@ -18,17 +21,15 @@ class ConventionRule {
   final String group;
   final String banned;
   final String alternative;
-  final RegExp pattern;
+  final RegExp? pattern;
+  final List<int> Function(List<String> lines)? lineFinder;
 
-  /// Path prefixes the rule covers, minus any under [exclude].
   final List<String> include;
   final List<String> exclude;
   final bool skipComments;
 
-  /// Line fragments the rule tolerates. Remove an entry when its line is fixed.
   final List<String> allowedLines;
 
-  /// A path inside the rule's scope, used to run its fixtures.
   String get samplePath => '${include.first}sample.dart';
 
   bool appliesTo(String path) {
@@ -38,7 +39,8 @@ class ConventionRule {
   }
 
   bool isViolation(String line) {
-    if (!pattern.hasMatch(line)) return false;
+    final pattern = this.pattern;
+    if (pattern == null || !pattern.hasMatch(line)) return false;
     if (skipComments && line.trimLeft().startsWith('//')) return false;
     return !allowedLines.any(line.contains);
   }
@@ -62,6 +64,10 @@ List<Violation> violationsIn(
   List<String> lines,
 ) {
   if (!rule.appliesTo(path)) return const [];
+  final finder = rule.lineFinder;
+  if (finder != null) {
+    return [for (final number in finder(lines)) Violation(rule, path, number)];
+  }
   return [
     for (var i = 0; i < lines.length; i++)
       if (rule.isViolation(lines[i])) Violation(rule, path, i + 1),
@@ -106,6 +112,13 @@ const _domainAndAnalysisCodeRoots = [
 ];
 const _uiRoots = ['app/lib/ui/'];
 const _widgetsGroup = 'widgets';
+const _allDartRoots = [
+  'app/lib/',
+  'app/test/',
+  'app/tool/',
+  'packages/',
+  'tool/',
+];
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
@@ -332,5 +345,14 @@ final conventionRules = <ConventionRule>[
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
     ],
+  ),
+  ConventionRule(
+    id: 'COMMENT-1',
+    group: 'source',
+    banned: 'any comment',
+    alternative:
+        'delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge',
+    lineFinder: commentLineNumbers,
+    include: _allDartRoots,
   ),
 ];

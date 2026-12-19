@@ -8,7 +8,6 @@ import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _titleLabel = 'Inside which category?';
 
 const topLevelLabel = 'Top level';
@@ -23,14 +22,12 @@ const double _rowGap = 8;
 const double _leadingSize = 28;
 const double _topLevelIconSize = 18;
 
-// MARK: - ParentChoice
 class ParentChoice {
   const ParentChoice(this.parentID);
 
   final String? parentID;
 }
 
-// MARK: - Show
 Future<ParentChoice?> showParentPickerSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) presentation,
@@ -70,7 +67,6 @@ Future<ParentChoice?> showParentPickerSheet({
   );
 }
 
-// MARK: - TopLevelLeading
 class _TopLevelLeading extends StatelessWidget {
   const _TopLevelLeading();
 
@@ -88,7 +84,6 @@ class _TopLevelLeading extends StatelessWidget {
   }
 }
 
-// MARK: - ParentRow
 class _ParentRow extends StatelessWidget {
   const _ParentRow({
     required this.label,

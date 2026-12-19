@@ -1,7 +1,5 @@
-// MARK: - Steps
 sealed class AccountsStep {}
 
-// MARK: - Form Steps
 class AccountFormRequested extends AccountsStep {}
 
 class SourceEditRequested extends AccountsStep {
@@ -10,7 +8,6 @@ class SourceEditRequested extends AccountsStep {
   final String holderId;
 }
 
-// MARK: - Navigation Steps
 class AccountOpened extends AccountsStep {
   AccountOpened(this.title, this.scopeIDs);
 

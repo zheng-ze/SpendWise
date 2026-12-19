@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 
-// MARK: - FlowBase
 abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
   const FlowBase({super.key, this.onEnded, this.navigatorKey});
 
@@ -13,7 +12,6 @@ abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
   final GlobalKey<NavigatorState>? navigatorKey;
 }
 
-// MARK: - FlowBaseState
 abstract class FlowBaseState<S extends Object, T extends FlowBase<S>>
     extends ConsumerState<T>
     with StepListeningState<T, S> {

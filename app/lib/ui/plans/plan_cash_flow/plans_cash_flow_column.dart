@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_tile.dart';
 
-// MARK: - Constants
 const _contentPadding = EdgeInsets.all(12);
 
-// MARK: - PlansCashFlowColumn
 class PlansCashFlowColumn extends StatelessWidget {
   const PlansCashFlowColumn({super.key, required this.view});
 

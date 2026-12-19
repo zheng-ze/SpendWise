@@ -7,13 +7,11 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 
-// MARK: - Constants
 const _loadingLabel = 'Loading';
 const _loadingGap = 12.0;
 const _loadingPadding = EdgeInsets.symmetric(vertical: 32);
 const _footerWidth = double.infinity;
 
-// MARK: - FormSheetLoading
 class FormSheetLoading extends StatelessWidget {
   const FormSheetLoading({super.key, required this.title});
 
@@ -41,7 +39,6 @@ class FormSheetLoading extends StatelessWidget {
   }
 }
 
-// MARK: - FormSheetLoadError
 class FormSheetLoadError extends StatelessWidget {
   const FormSheetLoadError({
     super.key,
@@ -73,7 +70,6 @@ class FormSheetLoadError extends StatelessWidget {
   }
 }
 
-// MARK: - FormSheetAsyncHost
 class FormSheetAsyncHost<T> extends StatelessWidget {
   const FormSheetAsyncHost({
     super.key,

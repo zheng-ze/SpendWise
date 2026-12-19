@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
-// MARK: - Constants
 const _unknownCategoryLabel = 'Unknown';
 const _restorePrefix = 'Restore ';
 const _changeCategoryLabel = 'Change category';
@@ -28,7 +27,6 @@ const _sourceUnavailableNoNameReason = 'Its account was permanently deleted.';
 const _destinationUnavailableNoNameReason =
     'The account it transfers to was permanently deleted.';
 
-// MARK: - Notice
 enum PlanAttentionAction { restore, changeCategory, deletePlan }
 
 class PlanAttentionNotice extends Equatable {
@@ -62,7 +60,6 @@ class PlanAttentionNotice extends Equatable {
   ];
 }
 
-// MARK: - Mapper
 List<PlanAttentionNotice> planAttentionNotices(
   LedgerView state,
   List<BlockedPlan> blocked,
@@ -104,7 +101,6 @@ PlanAttentionNotice _notice(LedgerView state, BlockedPlan blocked) {
   );
 }
 
-// MARK: - Title
 String _title(String name, BlockedPlan blocked) {
   final head = '$name$_missedInfix${formatDayMonthLong(blocked.firstMissed)}';
   final further = blocked.missedCount - 1;
@@ -114,7 +110,6 @@ String _title(String name, BlockedPlan blocked) {
   return '$head$_andPrefix$further$_moreDatesSuffix';
 }
 
-// MARK: - Reason
 String _reason(LedgerView state, EntryTemplate template, BlockedPlan blocked) {
   final referenceID = blocked.referenceID;
   switch (blocked.cause) {
@@ -182,7 +177,6 @@ String _holderPrefix(bool isDestination) =>
 String? _categoryName(LedgerView state, String? id) =>
     id == null ? null : state.categories[id]?.name;
 
-// MARK: - Actions
 typedef _Action = (PlanAttentionAction, String);
 
 ({_Action primary, _Action? secondary}) _actions(

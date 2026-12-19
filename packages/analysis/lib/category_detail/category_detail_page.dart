@@ -7,11 +7,6 @@ import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
-/// Everything the Category Detail page reads for one route and trend intent,
-/// evaluated against one ledger snapshot: the incoming period's totals and
-/// entries, and the scoped trend with its selected period. The trend's bounds
-/// come from the first record in the effective scope. It carries domain values
-/// only.
 @immutable
 class CategoryDetailPage {
   const CategoryDetailPage({
@@ -25,20 +20,16 @@ class CategoryDetailPage {
 
   final DateTime today;
 
-  /// The calendar context, with the bounds from the first record in scope.
   final TrendsContext context;
 
   final TrendsBasis basis;
 
-  /// The start of the trend's selected month or year.
   final DateTime selectedPeriod;
 
-  /// The incoming period, which the trend never moves.
   final CategoryDetailPeriod period;
 
   final CategoryDetailSpread spread;
 
-  /// The index of the selected period among the spread's slots.
   int get selectedIndex =>
       spread.slots.indexWhere((slot) => slot.period == selectedPeriod);
 }

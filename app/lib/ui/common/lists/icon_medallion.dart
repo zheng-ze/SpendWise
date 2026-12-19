@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - IconMedallion
 class IconMedallion extends StatelessWidget {
   const IconMedallion.row({super.key, required this.icon, this.iconColor})
     : size = _rowSize,

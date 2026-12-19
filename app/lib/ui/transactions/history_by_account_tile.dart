@@ -12,7 +12,6 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
-// MARK: - Constants
 const _spentLabel = 'Spent';
 const _incomeLabel = 'Income';
 const _shareBarThickness = 3.0;
@@ -26,7 +25,6 @@ const _minNameWidth = 96.0;
 const _sharePercentFractionDigits = 1;
 const _shareCaptionSuffix = '% of spending';
 
-// MARK: - HistoryByAccountTile
 class HistoryByAccountTile extends StatelessWidget {
   const HistoryByAccountTile({super.key, required this.rows});
 
@@ -61,7 +59,6 @@ class HistoryByAccountTile extends StatelessWidget {
   }
 }
 
-// MARK: - Measurement
 class _ColumnWidths {
   const _ColumnWidths({required this.spent, required this.income});
 
@@ -114,7 +111,6 @@ String _incomeText(AccountActivityRow row) {
   );
 }
 
-// MARK: - Header
 class _ColumnsHeader extends StatelessWidget {
   const _ColumnsHeader({required this.columns});
 
@@ -142,7 +138,6 @@ class _ColumnsHeader extends StatelessWidget {
   }
 }
 
-// MARK: - Row
 class _AccountRow extends StatelessWidget {
   const _AccountRow({
     required this.row,

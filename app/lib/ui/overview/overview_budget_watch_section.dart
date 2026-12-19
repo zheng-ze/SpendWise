@@ -12,8 +12,6 @@ import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
-// MARK: - Tray
-
 class BudgetWatchTray extends ConsumerWidget {
   const BudgetWatchTray({
     super.key,
@@ -52,8 +50,6 @@ class BudgetWatchTray extends ConsumerWidget {
   }
 }
 
-// MARK: - Empty
-
 class BudgetWatchEmpty extends StatelessWidget {
   const BudgetWatchEmpty({super.key, required this.onAdd});
 
@@ -70,8 +66,6 @@ class BudgetWatchEmpty extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Rows
 
 class BudgetWatchRows extends StatelessWidget {
   const BudgetWatchRows({

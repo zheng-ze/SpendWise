@@ -1,7 +1,3 @@
-// Widget test because the guarded behavior is state lifetime across the detail
-// pane opening, which a view model test cannot prove. A past defect moved the
-// search field's slot when an entry was selected, which rebuilt the field and
-// dropped its text and focus.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

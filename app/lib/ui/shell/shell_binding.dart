@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
-// MARK: - ShellLayoutModeScope
 class ShellLayoutModeScope extends InheritedWidget {
   const ShellLayoutModeScope({
     super.key,
@@ -31,7 +30,6 @@ class ShellLayoutModeScope extends InheritedWidget {
       mode != oldWidget.mode;
 }
 
-// MARK: - ShellWindowBinding
 class ShellWindowBinding extends StatelessWidget {
   const ShellWindowBinding({super.key, this.child});
 
@@ -47,7 +45,6 @@ class ShellWindowBinding extends StatelessWidget {
   }
 }
 
-// MARK: - ShellLayoutModePublisher
 class _ShellLayoutModePublisher extends ConsumerWidget {
   const _ShellLayoutModePublisher({this.child});
 
@@ -63,7 +60,6 @@ class _ShellLayoutModePublisher extends ConsumerWidget {
   }
 }
 
-// MARK: - Shared Builder
 Widget buildShellAppContent(BuildContext context, Widget? child) {
   return ShellWindowBinding(child: child);
 }

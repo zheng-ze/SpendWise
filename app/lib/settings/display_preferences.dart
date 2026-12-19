@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart' show normalizedID;
 import 'package:equatable/equatable.dart';
 
-// MARK: - Appearance
-
 enum Appearance {
   system('system'),
   light('light'),
@@ -19,8 +17,6 @@ enum Appearance {
     _ => system,
   };
 }
-
-// MARK: - Overview Widgets
 
 enum OverviewWidgetKind {
   today('today'),
@@ -65,8 +61,6 @@ enum OverviewWidgetKind {
   };
 }
 
-// MARK: - Breakdown Chart
-
 enum BreakdownChart {
   donut('donut'),
   categoryMap('categoryMap');
@@ -82,8 +76,6 @@ enum BreakdownChart {
   };
 }
 
-// MARK: - Breakdown Level
-
 enum BreakdownLevel {
   categories('categories'),
   subcategories('subcategories');
@@ -98,8 +90,6 @@ enum BreakdownLevel {
     _ => categories,
   };
 }
-
-// MARK: - Chart Colours
 
 enum ChartColours {
   categoryColours('categoryColours'),
@@ -118,8 +108,6 @@ enum ChartColours {
   };
 }
 
-// MARK: - Chosen Source IDs
-
 class ChosenSourceIDs extends Equatable {
   ChosenSourceIDs([Set<String> ids = const {}])
     : ids = Set.unmodifiable(ids.map(normalizedID));
@@ -129,8 +117,6 @@ class ChosenSourceIDs extends Equatable {
   @override
   List<Object?> get props => [ids];
 }
-
-// MARK: - Preferences
 
 class DisplayPreferences extends Equatable {
   DisplayPreferences({

@@ -7,7 +7,6 @@ import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
 
-// MARK: - Presentation
 @immutable
 class TrendsPeriodRow {
   const TrendsPeriodRow({
@@ -59,7 +58,6 @@ class TrendsUsual {
   final String body;
 }
 
-// MARK: - Body
 sealed class TrendsBody {
   const TrendsBody();
 

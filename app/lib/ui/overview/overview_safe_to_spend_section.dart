@@ -13,8 +13,6 @@ const _headlineVerticalPadding = 10.0;
 const _headlineLabelGap = 10.0;
 const _noteTopGap = 4.0;
 
-// MARK: - Tray
-
 class OverviewSafeToSpendTray extends StatelessWidget {
   const OverviewSafeToSpendTray({
     super.key,
@@ -50,8 +48,6 @@ class OverviewSafeToSpendTray extends StatelessWidget {
   }
 }
 
-// MARK: - No account
-
 class OverviewSafeToSpendNoAccountContent extends StatelessWidget {
   const OverviewSafeToSpendNoAccountContent({super.key});
 
@@ -59,8 +55,6 @@ class OverviewSafeToSpendNoAccountContent extends StatelessWidget {
   Widget build(BuildContext context) =>
       const OverviewEmptyCopy(overviewSafeToSpendNoAccountLine);
 }
-
-// MARK: - Figures
 
 class OverviewSafeToSpendFiguresContent extends StatelessWidget {
   const OverviewSafeToSpendFiguresContent({
@@ -108,8 +102,6 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Headline
 
 class OverviewSafeToSpendHeadline extends StatelessWidget {
   const OverviewSafeToSpendHeadline({super.key, required this.amount});

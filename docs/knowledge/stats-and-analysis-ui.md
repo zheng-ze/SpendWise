@@ -397,6 +397,8 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   `app/test/ui/stats/category_detail/category_detail_lifecycle_test.dart`).
 - The former `SubcategoryTable`, category `TrendCard`, and `TrendLineChart` are removed. Keep
   `app/lib/ui/stats/helpers/trend.dart`: `budget_detail_view_model.dart` still calls `trendMonths`.
+- `packages/analysis/lib/trends/trends_calendar.dart`: the supported years are the complete calendar years inside `DateTime`'s range of -271821 through 275760.
+- `packages/analysis/lib/summaries/trends_page.dart` and `category_detail_page.dart` carry domain values only. The trend's bounds come from the first record in the effective scope, and the incoming period never moves with the trend.
 
 ## Requirements
 

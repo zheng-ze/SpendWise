@@ -1,10 +1,8 @@
 import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 
-// MARK: - AmountKind
 enum AmountKind { income, expense, transfer }
 
-// MARK: - Constants
 const _groupSize = 3;
 
 const _keptFractionDigits = 2;
@@ -71,7 +69,6 @@ BigInt _roundedWhole(Decimal magnitude) {
   return integer;
 }
 
-// MARK: - Helpers
 String formatMoney(Decimal amount, {bool symbol = true}) {
   final negative = amount < Decimal.zero;
   final body = _roundedTwoPlaces(amount.abs(), grouped: true);

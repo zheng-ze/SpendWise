@@ -12,7 +12,6 @@ import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_steps.dart';
 
-// MARK: - OverviewViewModel
 abstract class OverviewViewModel {
   void retryReads();
   void requestHistory();
@@ -30,12 +29,6 @@ abstract class OverviewViewModel {
   void runNoticeAction(OverviewNoticeAction action);
 }
 
-// MARK: - OverviewNotifier
-
-/// Owns the Overview actions and steps. Its state is the day the screen shows;
-/// building it also proves the ledger and analysis reads are ready, so a
-/// failure surfaces once at the screen instead of in every section. Each
-/// section reads its own provider (`overview_section_providers.dart`).
 class OverviewNotifier extends AsyncNotifier<DateTime>
     with LedgerBackedNotifier<DateTime>, StepEmitter<OverviewStep>
     implements OverviewViewModel {
@@ -131,7 +124,6 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
   }
 }
 
-// MARK: - Provider
 final overviewViewModelProvider =
     AsyncNotifierProvider.autoDispose<OverviewNotifier, DateTime>(
       OverviewNotifier.new,

@@ -592,7 +592,7 @@ void main() {
       final opened = await openedSystem(ledger, entry);
 
       opened.viewModel.setName('Renamed');
-      opened.viewModel.setIncludeInAnalysis(true);
+      opened.viewModel.setIncludeInAnalysis(value: true);
       final steps = StepRecorder(
         opened.container.read(entryFormViewModelProvider(entry.id).notifier),
       );
@@ -670,7 +670,7 @@ void main() {
         );
 
         viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-        viewModel.setEndDateEnabled(true);
+        viewModel.setEndDateEnabled(value: true);
         viewModel.applyPickedEndDate(DateTime.utc(2026, 3, 1));
 
         viewModel.applyPickedDate(DateTime.utc(2026, 6, 1));
@@ -710,7 +710,7 @@ void main() {
       expect(state.endDate, isNull);
 
       viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
-      viewModel.setEndDateEnabled(false);
+      viewModel.setEndDateEnabled(value: false);
       state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isFalse);
       expect(state.endDate, DateTime.utc(2026, 12, 1));

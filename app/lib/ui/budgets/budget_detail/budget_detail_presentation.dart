@@ -6,13 +6,11 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/chart_value.dart';
 
-// MARK: - Constants
 const _emptyProgress = 0.0;
 const _fullProgress = 1.0;
 const _overallEmptyTitle = 'No spending yet this month';
 const _overallEmptyBody = 'Add an expense to see it here.';
 
-// MARK: - Values
 typedef BudgetDetailEmptyCopy = ({String title, String body});
 
 enum BudgetDetailBody { skeleton, failure, deleted, content }
@@ -52,7 +50,6 @@ class BudgetDetailPresentation {
   final BudgetDetailEmptyCopy? emptyCopy;
 }
 
-// MARK: - Mapping
 BudgetDetailPresentation budgetDetailPresentation(BudgetDetailViewState state) {
   final projection = state.projection;
   final failure = state.error;

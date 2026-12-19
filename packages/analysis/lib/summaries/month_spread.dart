@@ -22,8 +22,6 @@ class MonthSlot extends Equatable {
   List<Object?> get props => [month, window, total, itemCount];
 }
 
-// MARK: - Spread
-
 class MonthSpread extends Equatable {
   const MonthSpread({
     required this.endMonth,
@@ -52,8 +50,6 @@ class MonthSpread extends Equatable {
     slots,
   ];
 }
-
-// MARK: - Query
 
 MonthSpread monthSpread({
   required Iterable<AnalysisItem> items,
@@ -93,8 +89,6 @@ MonthSpread monthSpread({
     slots: List.unmodifiable(slots),
   );
 }
-
-// MARK: - Helpers
 
 DateTime _earliestEnd({
   required DateTime? firstRecordMonth,

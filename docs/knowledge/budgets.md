@@ -546,6 +546,7 @@ The shared controller adds no timer or pane ownership to hide an asynchronous ga
 - Each month stands alone: spend compares to the one limit with no carry-over between months.
 - The overview cap counts a category budget only when its parent category has no budget of its own, so a parent and its child are never added together.
 - A delete confirmation dialog that is open when the ledger is replaced or the shown budget changes is not dismissed by session retirement. Its Delete then does nothing, because `_editStillValid` fails after the dialog returns. Nothing in the app can change the ledger while the dialog blocks the screen.
+- `app/lib/ui/budgets/budget_list/budgets_flow.dart`: providers cannot be written during build, and the call can fire while the flow mounts. Retiring removes only the session's sheet route. An open delete confirmation is a plain modal route the Flow does not track, so it stays up and its Delete fails the gate without writing. Nothing can replace the ledger or change the shown budget while it blocks the screen.
 
 ## Requirements
 

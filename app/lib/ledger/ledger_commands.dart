@@ -15,8 +15,6 @@ class LedgerCommands
 
   final LedgerCommit _commit;
 
-  // MARK: - Accounts
-
   @override
   List<LedgerChange> addAccount(Account account) =>
       _commit((state) => state.addAccount(account));
@@ -37,8 +35,6 @@ class LedgerCommands
   List<LedgerChange> purgeAccount(String rawID) =>
       _commit((state) => state.purgeAccount(rawID));
 
-  // MARK: - Pockets
-
   @override
   List<LedgerChange> addPocket(SubPocket pocket, String rawAccountID) =>
       _commit((state) => state.addPocket(pocket, rawAccountID));
@@ -58,8 +54,6 @@ class LedgerCommands
   @override
   List<LedgerChange> purgePocket(String rawID) =>
       _commit((state) => state.purgePocket(rawID));
-
-  // MARK: - Entries
 
   @override
   List<LedgerChange> addEntry(Entry entry) =>
@@ -94,8 +88,6 @@ class LedgerCommands
   List<LedgerChange> purgeEntry(String rawID) =>
       _commit((state) => state.purgeEntry(rawID));
 
-  // MARK: - Categories
-
   @override
   List<LedgerChange> addCategory(TransactionCategory category) =>
       _commit((state) => state.addCategory(category));
@@ -115,8 +107,6 @@ class LedgerCommands
   @override
   List<LedgerChange> purgeCategory(String rawID) =>
       _commit((state) => state.purgeCategory(rawID));
-
-  // MARK: - Plans
 
   @override
   List<LedgerChange> addPlan(RecurringPlan plan) =>
@@ -150,8 +140,6 @@ class LedgerCommands
   @override
   List<LedgerChange> resolvePlans(DateTime now) =>
       _commit((state) => state.resolvePlans(now).changes);
-
-  // MARK: - Budgets
 
   @override
   List<LedgerChange> addBudget(String? categoryID, Decimal limit) =>

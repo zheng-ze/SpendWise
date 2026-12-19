@@ -21,8 +21,6 @@ class WeekTotal extends Equatable {
   List<Object?> get props => [range, effectiveWindow, spent, expenseItemCount];
 }
 
-// MARK: - Query
-
 List<WeekTotal> weekTotals({
   required LedgerView ledger,
   required List<AnalysisItem> items,
@@ -73,8 +71,6 @@ List<WeekTotal> weekTotals({
   }
   return List.unmodifiable(totals);
 }
-
-// MARK: - Helpers
 
 DateTime _mondayOf(DateTime date) {
   return subtractDays(date, date.weekday - DateTime.monday);

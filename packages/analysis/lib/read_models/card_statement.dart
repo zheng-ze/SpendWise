@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Model
-
 @immutable
 class CardStatement {
   CardStatement({
@@ -18,8 +16,6 @@ class CardStatement {
   final DateTime nextCut;
   final Decimal cycleAmount;
   final Decimal payable;
-
-  // MARK: - Equality
 
   @override
   bool operator ==(Object other) {

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-// MARK: - Constants
 const _checkIcon = Icons.check;
 
-// MARK: - ChoiceTile
 class ChoiceTile<T> extends StatelessWidget {
   const ChoiceTile({
     super.key,

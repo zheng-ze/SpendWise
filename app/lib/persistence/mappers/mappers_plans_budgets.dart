@@ -1,7 +1,5 @@
 part of 'mappers.dart';
 
-// MARK: - Plans
-
 RecurringPlan planFromRow(rows.Plan row) => RecurringPlan(
   id: row.id,
   template: EntryTemplate(
@@ -34,8 +32,6 @@ rows.Plan planToRow(RecurringPlan plan) => rows.Plan(
   templateIncludeInAnalysis: plan.template.includeInAnalysis,
   templateNote: plan.template.note,
 );
-
-// MARK: - Budgets
 
 Budget budgetFromRow(rows.Budget row) => Budget(
   id: row.id,

@@ -16,14 +16,12 @@ import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
 
-// MARK: - Constants
 const _loadAlert = SheetAlertData(
   message: "Couldn't load the entry form",
   severity: SheetAlertSeverity.error,
   actionLabel: loadErrorRetryLabel,
 );
 
-// MARK: - EditEntryHost
 class EditEntryHost extends ConsumerStatefulWidget {
   const EditEntryHost({
     super.key,

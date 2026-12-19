@@ -10,8 +10,6 @@ const _lineGap = 4.0;
 const _labelGap = 10.0;
 const _breakdownIndent = 12.0;
 
-// MARK: - Tray
-
 class AccountBalancesTray extends StatelessWidget {
   const AccountBalancesTray({
     super.key,
@@ -37,8 +35,6 @@ class AccountBalancesTray extends StatelessWidget {
   }
 }
 
-// MARK: - Empty
-
 class AccountBalancesEmpty extends StatelessWidget {
   const AccountBalancesEmpty({super.key, required this.onChoose});
 
@@ -56,8 +52,6 @@ class AccountBalancesEmpty extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Rows
 
 class AccountBalancesRows extends StatelessWidget {
   const AccountBalancesRows({

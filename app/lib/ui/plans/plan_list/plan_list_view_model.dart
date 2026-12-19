@@ -10,10 +10,7 @@ import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
-// MARK: - Constants
 const _needsAttentionLabel = 'Needs attention';
-
-// MARK: - Helpers
 
 List<RecurringPlan> sortedPlans(List<RecurringPlan> plans, DateTime now) {
   final sorted = [...plans];
@@ -61,7 +58,6 @@ PlanRowView _planRow(
   );
 }
 
-// MARK: - PlanRowView
 class PlanRowView {
   const PlanRowView({
     required this.id,
@@ -80,7 +76,6 @@ class PlanRowView {
   final AmountKind kind;
 }
 
-// MARK: - Steps
 sealed class PlanListStep {}
 
 class PlanAttentionEditRequested extends PlanListStep {
@@ -95,7 +90,6 @@ class PlanAttentionDeleteRequested extends PlanListStep {
   final String planID;
 }
 
-// MARK: - PlanListViewState
 class PlanListViewState {
   const PlanListViewState({
     required this.rows,
@@ -108,14 +102,12 @@ class PlanListViewState {
   final List<PlanAttentionNotice> notices;
 }
 
-// MARK: - PlanListViewModel
 abstract class PlanListViewModel {
   void selectPlan(String id);
   void runAttentionAction(String planID, PlanAttentionAction action);
   void deletePlan(String planID);
 }
 
-// MARK: - PlanListNotifier
 class PlanListNotifier extends AsyncNotifier<PlanListViewState>
     with LedgerBackedNotifier<PlanListViewState>, StepEmitter<PlanListStep>
     implements PlanListViewModel {
@@ -204,7 +196,6 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
   }
 }
 
-// MARK: - Constants
 final planListViewModelProvider =
     AsyncNotifierProvider.autoDispose<PlanListNotifier, PlanListViewState>(
       PlanListNotifier.new,

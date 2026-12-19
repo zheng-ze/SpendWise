@@ -4,14 +4,12 @@ import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 
-// MARK: - Constants
 const _errorTitle = "Couldn't load your spending";
 const _errorBody = 'Please try again.';
 const _emptyTitle = 'See where your money goes';
 const _emptyBody =
     'Record an expense to start your monthly picture and breakdown.';
 
-// MARK: - Loading
 class TrendsLoadingView extends StatelessWidget {
   const TrendsLoadingView({super.key});
 
@@ -19,7 +17,6 @@ class TrendsLoadingView extends StatelessWidget {
   Widget build(BuildContext context) => const LoadingTrays();
 }
 
-// MARK: - Error
 class TrendsErrorView extends StatelessWidget {
   const TrendsErrorView({super.key, required this.onRetry});
 
@@ -35,7 +32,6 @@ class TrendsErrorView extends StatelessWidget {
   }
 }
 
-// MARK: - Empty
 class TrendsEmptyView extends StatelessWidget {
   const TrendsEmptyView({super.key});
 

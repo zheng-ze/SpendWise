@@ -7,8 +7,6 @@ import 'package:meta/meta.dart';
 
 const _divisionScale = 12;
 
-// MARK: - Results
-
 @immutable
 sealed class BudgetAllowance {
   const BudgetAllowance();
@@ -116,8 +114,6 @@ class BudgetsOverview extends Equatable {
   @override
   List<Object?> get props => [month, allSpending, categoryBudgets];
 }
-
-// MARK: - Projection
 
 BudgetsOverview budgetsOverview({
   required LedgerView state,

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 
-// MARK: - ErrorSection
 class ErrorSection extends StatelessWidget {
   const ErrorSection({
     super.key,
@@ -30,7 +29,6 @@ class ErrorSection extends StatelessWidget {
   }
 }
 
-// MARK: - Helpers
 String entrySaveErrorMessage(LedgerError error) =>
     'Could not save entry: ${friendlyLedgerErrorMessage(error)}';
 

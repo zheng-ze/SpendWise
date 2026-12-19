@@ -8,10 +8,8 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
-// MARK: - Constants
 const _registerDayGap = 10.0;
 
-// MARK: - BudgetCountedEntryList
 class BudgetCountedEntryList extends StatelessWidget {
   const BudgetCountedEntryList({
     super.key,
@@ -48,7 +46,6 @@ class BudgetCountedEntryList extends StatelessWidget {
   }
 }
 
-// MARK: - BudgetDayGroup
 class _BudgetDayGroup extends StatelessWidget {
   const _BudgetDayGroup({
     required this.day,
@@ -80,7 +77,6 @@ class _BudgetDayGroup extends StatelessWidget {
   }
 }
 
-// MARK: - CountedEntryRow
 class _CountedEntryRow extends ConsumerWidget {
   const _CountedEntryRow({
     required this.entry,

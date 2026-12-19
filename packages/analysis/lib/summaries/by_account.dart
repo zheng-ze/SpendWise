@@ -25,8 +25,6 @@ class AccountActivity extends Equatable {
   List<Object?> get props => [account, spent, income, spendingSharePercent];
 }
 
-// MARK: - Result
-
 class ByAccount extends Equatable {
   ByAccount({
     required this.window,
@@ -46,8 +44,6 @@ class ByAccount extends Equatable {
   @override
   List<Object?> get props => [window, totalSpent, totalIncome, accounts];
 }
-
-// MARK: - Query
 
 ByAccount byAccount({required LedgerView ledger, required DateRange window}) {
   final range = normalizedWindow(window);
@@ -81,8 +77,6 @@ ByAccount byAccount({required LedgerView ledger, required DateRange window}) {
     ],
   );
 }
-
-// MARK: - Helpers
 
 void _addItems(
   Entry entry,

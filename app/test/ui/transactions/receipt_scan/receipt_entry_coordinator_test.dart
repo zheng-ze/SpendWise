@@ -101,10 +101,12 @@ void main() {
               (call) async => await _freezeRecognizer(gate),
             );
 
-        coordinator().requestScan(
-          ReceiptScanSource.camera,
-          preCapturedBytes: Uint8List(0),
-          onPrefill: _ignorePrefill,
+        unawaited(
+          coordinator().requestScan(
+            ReceiptScanSource.camera,
+            preCapturedBytes: Uint8List(0),
+            onPrefill: _ignorePrefill,
+          ),
         );
 
         expect(state().scanning, isTrue);
@@ -133,13 +135,15 @@ void main() {
         DateTime? capturedDate;
         Decimal? capturedAmount;
 
-        coordinator().requestScan(
-          ReceiptScanSource.camera,
-          preCapturedBytes: Uint8List(0),
-          onPrefill: ({name, amount, required date}) {
-            capturedDate = date;
-            capturedAmount = amount;
-          },
+        unawaited(
+          coordinator().requestScan(
+            ReceiptScanSource.camera,
+            preCapturedBytes: Uint8List(0),
+            onPrefill: ({name, amount, required date}) {
+              capturedDate = date;
+              capturedAmount = amount;
+            },
+          ),
         );
 
         await idle();
@@ -167,9 +171,11 @@ void main() {
             });
 
         var prefillCalls = 0;
-        coordinator().requestScan(
-          ReceiptScanSource.camera,
-          onPrefill: ({name, amount, required date}) => prefillCalls++,
+        unawaited(
+          coordinator().requestScan(
+            ReceiptScanSource.camera,
+            onPrefill: ({name, amount, required date}) => prefillCalls++,
+          ),
         );
 
         await idle();
@@ -191,9 +197,11 @@ void main() {
               return null;
             });
 
-        coordinator().requestScan(
-          ReceiptScanSource.camera,
-          onPrefill: _ignorePrefill,
+        unawaited(
+          coordinator().requestScan(
+            ReceiptScanSource.camera,
+            onPrefill: _ignorePrefill,
+          ),
         );
         await idle();
         expect(state().scanStop, ReceiptScanStop.permissionDenied);
@@ -225,9 +233,11 @@ void main() {
           });
 
       var prefillCalls = 0;
-      coordinator().requestScan(
-        ReceiptScanSource.camera,
-        onPrefill: ({name, amount, required date}) => prefillCalls++,
+      unawaited(
+        coordinator().requestScan(
+          ReceiptScanSource.camera,
+          onPrefill: ({name, amount, required date}) => prefillCalls++,
+        ),
       );
 
       await idle();
@@ -248,9 +258,11 @@ void main() {
           });
 
       var prefillCalls = 0;
-      coordinator().requestScan(
-        ReceiptScanSource.camera,
-        onPrefill: ({name, amount, required date}) => prefillCalls++,
+      unawaited(
+        coordinator().requestScan(
+          ReceiptScanSource.camera,
+          onPrefill: ({name, amount, required date}) => prefillCalls++,
+        ),
       );
 
       await idle();
@@ -277,9 +289,11 @@ void main() {
           );
 
       DateTime? capturedDate;
-      coordinator().requestScan(
-        ReceiptScanSource.camera,
-        onPrefill: ({name, amount, required date}) => capturedDate = date,
+      unawaited(
+        coordinator().requestScan(
+          ReceiptScanSource.camera,
+          onPrefill: ({name, amount, required date}) => capturedDate = date,
+        ),
       );
 
       await idle();
@@ -302,9 +316,11 @@ void main() {
           );
 
       DateTime? capturedDate;
-      coordinator().applyCroppedDocument(
-        Uint8List.fromList([4, 5, 6]),
-        onPrefill: ({name, amount, required date}) => capturedDate = date,
+      unawaited(
+        coordinator().applyCroppedDocument(
+          Uint8List.fromList([4, 5, 6]),
+          onPrefill: ({name, amount, required date}) => capturedDate = date,
+        ),
       );
 
       await idle();

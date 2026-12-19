@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 import '../convention_rules.dart';
 
 const _fixtureDirectory = 'convention_fixtures';
-const _outOfScopePath = 'tool/sample.dart';
+const _outOfScopePath = 'docs/sample.dart';
 const _cliPath = 'conventions.dart';
 const _legacyPath = 'app/lib/legacy.dart';
 const _editedPath = 'app/lib/edited.dart';
@@ -125,7 +125,7 @@ void main() {
 
     test('--base passes when the edited files are clean', () async {
       await _git(repo, ['switch', '-q', '-c', 'feature']);
-      _write(repo, _editedPath, '$_cleanLine// edit\n');
+      _write(repo, _editedPath, '${_cleanLine}final other = 1;\n');
       await _git(repo, ['commit', '-q', '-am', 'edit']);
       final result = await _runCli(repo, ['--base', _mainBranch]);
       expect(result.exitCode, 0);

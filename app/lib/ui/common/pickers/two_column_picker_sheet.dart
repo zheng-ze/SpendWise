@@ -5,7 +5,6 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 
-// MARK: - PickerOption
 @immutable
 class PickerOption {
   const PickerOption({
@@ -21,20 +20,17 @@ class PickerOption {
   final List<PickerOption> children;
 }
 
-// MARK: - PickerOutcome
 @immutable
 sealed class PickerOutcome {
   const PickerOutcome();
 }
 
-// MARK: - PickerChose
 class PickerChose extends PickerOutcome {
   const PickerChose(this.id);
 
   final String id;
 }
 
-// MARK: - Constants
 const _compactRowHorizontalPadding = 12.0;
 
 const _compactTitleGap = 8.0;
@@ -79,7 +75,6 @@ Future<PickerOutcome?> showTwoColumnPickerSheet({
   );
 }
 
-// MARK: - PickerRow
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
     required this.option,
@@ -129,7 +124,6 @@ class _PickerRow extends StatelessWidget {
   }
 }
 
-// MARK: - PickerGroupBody
 class PickerGroupBody extends StatefulWidget {
   const PickerGroupBody({super.key, required this.groups, this.selectedId});
 
@@ -204,7 +198,6 @@ class _PickerGroupBodyState extends State<PickerGroupBody> {
   }
 }
 
-// MARK: - SideBySideGroups
 class _SideBySideGroups extends StatelessWidget {
   const _SideBySideGroups({required this.parents, required this.children});
 
@@ -236,7 +229,6 @@ class _SideBySideGroups extends StatelessWidget {
   }
 }
 
-// MARK: - StackedGroups
 class _StackedGroups extends StatelessWidget {
   const _StackedGroups({
     required this.parents,

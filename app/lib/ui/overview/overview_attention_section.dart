@@ -7,8 +7,6 @@ import 'package:spendwise/ui/overview/overview_recent_section.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
-// MARK: - Tray
-
 class AttentionTray extends StatelessWidget {
   const AttentionTray({
     super.key,

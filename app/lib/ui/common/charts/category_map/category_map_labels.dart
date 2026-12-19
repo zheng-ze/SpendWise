@@ -1,7 +1,5 @@
 part of '../category_map.dart';
 
-// MARK: - Adjacent Labels
-
 class _AdjacentLabels extends StatelessWidget {
   const _AdjacentLabels({
     required this.labels,

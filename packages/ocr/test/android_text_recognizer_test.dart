@@ -4,7 +4,6 @@ import 'package:ocr/ocr.dart';
 import 'package:ocr/src/android/android_engine.dart';
 
 void main() {
-  // Needed for the PluginAndroidEngine channel test below, not the fake-engine tests above it.
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('mapping a plugin result into RecognizedText', () {
@@ -137,8 +136,6 @@ void main() {
     );
 
     test('a missing confidence maps to null rather than throwing', () async {
-      // The base recognizer does not report a confidence for every line, so
-      // the engine payload can omit the key entirely.
       final engine = _FakeAndroidEngine([
         {
           'text': 'no confidence',
@@ -224,13 +221,10 @@ void main() {
     test(
       'a null channel response (not an empty list) throws, per the channel contract',
       () async {
-        // flutter_test resets mock channel handlers between tests automatically.
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
               const MethodChannel('spendwise/android_text_recognizer'),
               (MethodCall call) async {
-                // A successful reply carrying no list: the native side never
-                // produced one.
                 return null;
               },
             );
@@ -261,7 +255,7 @@ class _FakeAndroidEngine implements AndroidEngine {
 class _ThrowingAndroidEngine implements AndroidEngine {
   _ThrowingAndroidEngine(this._error);
 
-  final Object _error;
+  final Error _error;
 
   @override
   Future<List<Map<Object?, Object?>>> recognizeText(

@@ -46,9 +46,6 @@ const _owner = 'Overview sections';
 
 typedef _Read<R> = AnalysisQueryResult<R> Function(AnalysisReads reads);
 
-/// Watches only the given read, so a change to any other read neither reruns
-/// this section's mapping nor rebuilds its widget. A section that combines two
-/// reads calls it twice.
 AnalysisQueryResult<R> _watchRead<R>(Ref ref, _Read<R> read) {
   return ref.watch(
     analysisQueriesProvider.select(
@@ -57,7 +54,6 @@ AnalysisQueryResult<R> _watchRead<R>(Ref ref, _Read<R> read) {
   );
 }
 
-/// The ledger revision every read of a section is judged against.
 int _watchRevision(Ref ref) {
   final session = requireLedgerSession(ref, _owner);
   return ref.watch(
@@ -67,14 +63,10 @@ int _watchRevision(Ref ref) {
 
 LedgerView _ledgerOf(Ref ref) => requireLedgerSession(ref, _owner).ledger.state;
 
-/// Sections derived from the ledger alone have no read, so they are always
-/// ready and rebuild on a ledger revision change.
 LedgerView _watchLedger(Ref ref) {
   _watchRevision(ref);
   return _ledgerOf(ref);
 }
-
-// MARK: - Analysis sections
 
 final overviewTodayProvider = Provider.autoDispose<SectionState<TodaySummary>>((
   ref,
@@ -171,8 +163,6 @@ final overviewInsightsProvider =
       );
     });
 
-/// True when the insights read settled with nothing to show. It reads the
-/// value even when stale so the tray does not flash back to a skeleton.
 final overviewInsightsSettledEmptyProvider = Provider.autoDispose<bool>((ref) {
   final insights = _watchRead(
     ref,
@@ -279,8 +269,6 @@ final overviewCardStatementsProvider =
       );
       return sectionStateOf(cards, _watchRevision(ref), overviewCardStatements);
     });
-
-// MARK: - Sections derived from the ledger alone
 
 final overviewAccountBalancesProvider =
     Provider.autoDispose<List<OverviewBalanceRow>>((ref) {

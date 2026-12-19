@@ -7,7 +7,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-// MARK: - Constants
 const String _emptyMessage = 'No income recorded in this period.';
 const String _averageTitle = 'Period average';
 const String _oneCompleteMonth = '1 complete month';
@@ -35,7 +34,6 @@ const int _selectedIndex = 11;
 const double _minBarValue = 0;
 const double savingsRateFullScale = 100;
 
-// MARK: - Mapping
 TrendsSavingsRate mapSavingsRate(SavingsRate read, {required DateTime today}) {
   final hasRate = read.months.any((month) => month.ratePercent != null);
   final statuses = [for (final month in read.months) _barStatus(month, today)];
@@ -56,7 +54,6 @@ TrendsSavingsRate mapSavingsRate(SavingsRate read, {required DateTime today}) {
   );
 }
 
-// MARK: - Headline
 String _averageSublabel(int count) {
   if (count == 1) return _oneCompleteMonth;
   return '$count $_completeMonthsSuffix';
@@ -77,7 +74,6 @@ String _formatRate(Decimal rate) {
       '$_percentSuffix';
 }
 
-// MARK: - Bars
 TrendsSavingsBar _bar(SavingsRateMonth month, MonthBarStatus status) {
   final rate = month.ratePercent;
   final rateText = rate == null ? _noRate : _formatRate(rate);
@@ -106,7 +102,6 @@ MonthBarStatus _barStatus(SavingsRateMonth month, DateTime today) {
   return incomplete ? MonthBarStatus.incomplete : MonthBarStatus.value;
 }
 
-// MARK: - Qualifier
 String _qualifier(
   List<SavingsRateMonth> months,
   List<MonthBarStatus> statuses,

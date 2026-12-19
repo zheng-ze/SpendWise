@@ -8,7 +8,6 @@ import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
 
-// MARK: - Steps
 sealed class SettingsStep {}
 
 class CategoriesRequested extends SettingsStep {}
@@ -21,10 +20,8 @@ class ImportConfirmationRequested extends SettingsStep {}
 
 class ImportErrorsRequested extends SettingsStep {}
 
-// MARK: - ImportStatus
 enum ImportStatus { idle, picking, confirming, running }
 
-// MARK: - SettingsRootViewState
 class SettingsRootViewState {
   const SettingsRootViewState({
     this.importStatus = ImportStatus.idle,
@@ -45,17 +42,16 @@ class SettingsRootViewState {
   }
 }
 
-// MARK: - SettingsRootViewModel
 abstract class SettingsRootViewModel {
   void requestCategories();
   void requestRecycleBin();
   void requestImport();
   void applyPickedFile({Uint8List? bytes, Object? pickerError});
-  Future<void> applyImportConfirmed(bool confirmed);
+  Future<void> applyImportConfirmed({required bool confirmed});
   void dismissImportErrors();
+  Future<void> setScanStripEnabled({required bool value});
 }
 
-// MARK: - SettingsRootNotifier
 class SettingsRootNotifier extends Notifier<SettingsRootViewState>
     with StepEmitter<SettingsStep>
     implements SettingsRootViewModel {
@@ -68,6 +64,12 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
   void updateState(
     SettingsRootViewState Function(SettingsRootViewState current) apply,
   ) => state = apply(state);
+
+  @override
+  Future<void> setScanStripEnabled({required bool value}) async {
+    await ref.read(appSettingsProvider).setScanStripEnabled(value: value);
+    ref.invalidate(scanStripEnabledProvider);
+  }
 
   @override
   void requestCategories() => emitStep(CategoriesRequested());
@@ -84,7 +86,6 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
 
   @override
   void applyPickedFile({Uint8List? bytes, Object? pickerError}) {
-    // The picker future can complete after the Settings screen is gone.
     if (!ref.mounted) return;
     if (state.importStatus != ImportStatus.picking) return;
     if (pickerError != null) {
@@ -101,7 +102,7 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
   }
 
   @override
-  Future<void> applyImportConfirmed(bool confirmed) async {
+  Future<void> applyImportConfirmed({required bool confirmed}) async {
     if (state.importStatus != ImportStatus.confirming) return;
     final bytes = _pickedBytes;
     _pickedBytes = null;
@@ -109,7 +110,6 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
       _setImportStatus(ImportStatus.idle);
       return;
     }
-    // Keeps the notifier alive so an error outcome survives leaving Settings.
     final keepAlive = ref.keepAlive();
     _setImportStatus(ImportStatus.running);
     final outcome = await _runImport(bytes);
@@ -136,7 +136,6 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
     try {
       return await importer.run(bytes);
     } on Object catch (_) {
-      // A throwing importer must not leave the status stuck on running.
       return const ImportFailedUnexpectedly();
     }
   }
@@ -155,7 +154,6 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
       updateState((current) => current.copyWith(importStatus: status));
 }
 
-// MARK: - Constants
 const String importFileOpenFailedMessage = "Couldn't open the file.";
 
 final settingsRootViewModelProvider =

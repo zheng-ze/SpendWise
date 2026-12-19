@@ -55,7 +55,6 @@ bool _isHorizontal(InstanceCreationExpression node) {
       direction.identifier.name == _horizontal;
 }
 
-/// Walks up the widget expression, through callbacks, to the declaration.
 Iterable<InstanceCreationExpression> _enclosingScrollables(AstNode node) sync* {
   for (var parent = node.parent; parent != null; parent = parent.parent) {
     if (parent is FunctionDeclaration || parent is MethodDeclaration) return;

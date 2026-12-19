@@ -9,23 +9,19 @@ import 'package:spendwise/ui/settings/category/category_form_state.dart';
 
 export 'package:spendwise/ui/settings/category/category_form_state.dart';
 
-// MARK: - View Model Contract
-
 abstract class CategoryFormViewModel {
   void setName(String name);
   void setKind(CategoryKind kind);
-  void setIncludeInAnalysis(bool value);
+  void setIncludeInAnalysis({required bool value});
   void setParentID(String? id);
   void requestPickParent();
   void applyPickedParent(String? id);
   void requestPickSymbol();
   void applyPickedSymbolAndColor(String symbol, Color color);
   void requestDelete();
-  Future<void> applyDeleteConfirmed(bool confirmed);
+  Future<void> applyDeleteConfirmed({required bool confirmed});
   Future<void> save();
 }
-
-// MARK: - Notifier
 
 class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
     with
@@ -92,8 +88,6 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
         : refreshed;
   });
 
-  // MARK: - Field Setters
-
   @override
   void setName(String name) => updateState((s) => s.copyWith(name: name));
 
@@ -113,14 +107,12 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
   }
 
   @override
-  void setIncludeInAnalysis(bool value) =>
+  void setIncludeInAnalysis({required bool value}) =>
       updateState((s) => s.copyWith(includeInAnalysis: value));
 
   @override
   void setParentID(String? id) =>
       updateState((s) => s.copyWith(parentID: () => id));
-
-  // MARK: - Picker Steps
 
   @override
   void requestPickParent() => emitStep(PickParentRequested());
@@ -145,13 +137,11 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
     updateState((s) => s.copyWith(symbol: symbol, color: color));
   }
 
-  // MARK: - Delete and Save
-
   @override
   void requestDelete() => emitStep(DeleteConfirmationRequested());
 
   @override
-  Future<void> applyDeleteConfirmed(bool confirmed) async {
+  Future<void> applyDeleteConfirmed({required bool confirmed}) async {
     if (!confirmed) return;
     final category = _category;
     if (category == null) return;
@@ -191,8 +181,6 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
     }
   }
 }
-
-// MARK: - Provider
 
 final categoryFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<CategoryFormNotifier, CategoryFormViewState, CategoryFormArgs>(

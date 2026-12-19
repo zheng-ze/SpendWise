@@ -17,10 +17,10 @@ void main() {
     test('round-trips a value written with setScanStripEnabled', () async {
       final settings = AppSettings();
 
-      await settings.setScanStripEnabled(false);
+      await settings.setScanStripEnabled(value: false);
       expect(await settings.scanStripEnabled(), isFalse);
 
-      await settings.setScanStripEnabled(true);
+      await settings.setScanStripEnabled(value: true);
       expect(await settings.scanStripEnabled(), isTrue);
     });
   });

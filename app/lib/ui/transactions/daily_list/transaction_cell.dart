@@ -9,7 +9,6 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/daily_list/register_insets.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
-// MARK: - TransactionCell
 class TransactionCell extends StatelessWidget {
   const TransactionCell({super.key, required this.row, this.onTap})
     : isRegisterStyle = false,

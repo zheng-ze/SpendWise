@@ -4,7 +4,6 @@ import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/common/charts/trend_line_chart_constants.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - TrendLineChartYLabels
 @immutable
 class TrendLineChartYLabels {
   const TrendLineChartYLabels({required this.min, required this.max});
@@ -13,7 +12,6 @@ class TrendLineChartYLabels {
   final String max;
 }
 
-// MARK: - TrendLineChart
 class TrendLineChart extends StatelessWidget {
   const TrendLineChart({
     super.key,

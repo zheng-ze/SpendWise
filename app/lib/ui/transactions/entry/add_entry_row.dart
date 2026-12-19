@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Visual Constants
-
 const _labelValueGap = 10.0;
 
 const _stackedGap = 4.0;
@@ -22,7 +20,6 @@ const _keypadVerticalPadding = 8.0;
 
 const _restVerticalPadding = 10.0;
 
-// MARK: - Styles
 TextStyle addRowValueStyle(BuildContext context) {
   final body = context.text.body.copyWith(fontWeight: SpendWiseText.medium);
   return Theme.of(context).textTheme.bodyMedium!
@@ -30,7 +27,6 @@ TextStyle addRowValueStyle(BuildContext context) {
       .copyWith(color: context.colors.text);
 }
 
-// MARK: - AddEntryRow
 class AddEntryRow extends StatelessWidget {
   const AddEntryRow({
     super.key,

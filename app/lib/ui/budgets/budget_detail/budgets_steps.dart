@@ -1,8 +1,4 @@
-// MARK: - Steps
-
 sealed class BudgetsStep {}
-
-// MARK: - Navigation Steps
 
 class BudgetEditRequested extends BudgetsStep {}
 

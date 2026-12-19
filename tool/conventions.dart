@@ -1,5 +1,3 @@
-// Checks the regex banned-pattern rules in `convention_rules.dart` and names the rule id and the
-// alternative for each violation. Edited-file modes leave legacy files alone; --all checks the tree.
 import 'dart:io';
 
 import 'convention_rules.dart';
@@ -9,7 +7,7 @@ const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
     '[--group <key>] [--print-files]';
 const _usageExitCode = 2;
-const _scanRoots = ['app/lib', 'app/test', 'packages'];
+const _scanRoots = ['app/lib', 'app/test', 'app/tool', 'packages', 'tool'];
 const _skippedDirectories = {'build', '.dart_tool', 'coverage'};
 
 class _Options {

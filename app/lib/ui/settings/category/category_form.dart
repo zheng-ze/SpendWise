@@ -23,8 +23,6 @@ import 'package:spendwise/ui/settings/category/confirm_move_category_to_bin.dart
 import 'package:spendwise/ui/settings/category/parent_picker.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
-
 const _loadingTitle = 'Category';
 const _saveLabel = 'Save';
 const _loadErrorTitle = "Couldn't load this category";
@@ -32,8 +30,6 @@ const _saveErrorTitle = 'Could not save category';
 const _addFooterLabel = 'Save category';
 const _moveToBinLabel = 'Move to recycle bin';
 const _footerWidth = double.infinity;
-
-// MARK: - Show
 
 Future<void> showCategoryFormSheet({
   required BuildContext context,
@@ -51,8 +47,6 @@ Future<void> showCategoryFormSheet({
   );
 }
 
-// MARK: - Form
-
 class CategoryForm extends ConsumerStatefulWidget {
   const CategoryForm({super.key, this.category, this.presetParentID});
 
@@ -62,8 +56,6 @@ class CategoryForm extends ConsumerStatefulWidget {
   @override
   ConsumerState<CategoryForm> createState() => _CategoryFormState();
 }
-
-// MARK: - Form State
 
 class _CategoryFormState extends ConsumerState<CategoryForm>
     with StepListeningState<CategoryForm, CategoryFormStep> {
@@ -192,7 +184,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
     if (category == null) return;
     final confirmed = await confirmMoveCategoryToBin(context, category.name);
     if (!_formIsActive) return;
-    await _viewModel.applyDeleteConfirmed(confirmed);
+    await _viewModel.applyDeleteConfirmed(confirmed: confirmed);
   }
 
   @override
@@ -214,8 +206,6 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
     );
   }
 }
-
-// MARK: - Body
 
 class _CategoryFormBody extends StatelessWidget {
   const _CategoryFormBody({
@@ -269,12 +259,14 @@ class _CategoryFormBody extends StatelessWidget {
     final insideBeforeSymbol = formState.isSubcategoryForm;
     final collapsedMoreOptions = CategoryMoreOptions(
       includeInAnalysis: formState.includeInAnalysis,
-      onIncludeInAnalysisChanged: viewModel.setIncludeInAnalysis,
+      onIncludeInAnalysisChanged: (value) =>
+          viewModel.setIncludeInAnalysis(value: value),
       isSubcategory: formState.isSubcategoryForm,
     );
     final openMoreOptions = CategoryMoreOptionsSection(
       includeInAnalysis: formState.includeInAnalysis,
-      onIncludeInAnalysisChanged: viewModel.setIncludeInAnalysis,
+      onIncludeInAnalysisChanged: (value) =>
+          viewModel.setIncludeInAnalysis(value: value),
       kind: formState.kind,
       isSubcategory: formState.isSubcategoryForm,
       parentLabel: formState.storedParentLabel,

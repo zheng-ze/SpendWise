@@ -3,8 +3,6 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:domain/domain.dart' show startOfDayUtc;
 import 'package:ocr/ocr.dart';
 
-// MARK: - Constants
-
 const _monthFirstRegions = {'US', 'PH', 'PW', 'FM', 'CA'};
 
 const _monthsInYear = 12;
@@ -13,8 +11,6 @@ const _twoDigitYearCenturyBase = 2000;
 final _dateShapedPattern = RegExp(
   r'\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})\b',
 );
-
-// MARK: - Extraction
 
 DateTime extractDate(
   RecognizedText text, {
@@ -31,8 +27,6 @@ DateTime extractDate(
 
   return startOfDayUtc(now);
 }
-
-// MARK: - Resolution
 
 DateTime? _resolveDate(RegExpMatch match, String? locale) {
   final first = int.tryParse(match.group(1)!);
@@ -67,8 +61,6 @@ int? _fullYear(String yearText) {
   if (year == null || yearText.length == 4) return year;
   return _twoDigitYearCenturyBase + year;
 }
-
-// MARK: - Locale
 
 bool _localeIsDayFirst(String? locale) {
   final region = locale != null

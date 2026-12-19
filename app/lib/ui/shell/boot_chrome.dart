@@ -17,7 +17,6 @@ import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
-// MARK: - BootChrome
 class BootChrome extends ConsumerWidget {
   const BootChrome({super.key});
 
@@ -39,7 +38,6 @@ class BootChrome extends ConsumerWidget {
   }
 }
 
-// MARK: - Constants
 const _bootPagePadding = EdgeInsets.all(30);
 const _bootContentGap = 14.0;
 const _progressSize = 30.0;
@@ -50,7 +48,6 @@ const _failureMessage =
     'Something went wrong loading your data. Please try again.';
 const _retryWidth = double.infinity;
 
-// MARK: - OverviewTabEntry
 class _OverviewTabEntry extends ConsumerWidget {
   const _OverviewTabEntry();
 
@@ -79,7 +76,6 @@ class _OverviewTabEntry extends ConsumerWidget {
   }
 }
 
-// MARK: - BootPage
 class _BootPage extends StatelessWidget {
   const _BootPage({required this.children});
 
@@ -110,7 +106,6 @@ class _BootContent extends StatelessWidget {
   }
 }
 
-// MARK: - BootLoading
 class _BootLoading extends StatelessWidget {
   const _BootLoading();
 
@@ -141,7 +136,6 @@ class _BootLoading extends StatelessWidget {
   }
 }
 
-// MARK: - LoadFailure
 class _LoadFailure extends ConsumerWidget {
   const _LoadFailure({required this.error});
 

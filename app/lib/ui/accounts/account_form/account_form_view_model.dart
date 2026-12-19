@@ -7,14 +7,12 @@ import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 
-// MARK: - AccountFormStep
 sealed class AccountFormStep {}
 
 class AccountFormPickParentRequested extends AccountFormStep {}
 
 class AccountFormSaved extends AccountFormStep {}
 
-// MARK: - AccountFormViewState
 class AccountFormViewState implements AccountFieldsState<AccountFormViewState> {
   const AccountFormViewState({
     required this.kind,
@@ -88,7 +86,6 @@ class AccountFormViewState implements AccountFieldsState<AccountFormViewState> {
       copyWith(error: error);
 }
 
-// MARK: - AccountFormViewModel
 abstract class AccountFormViewModel implements AccountFieldsActions {
   void setKind(AccountFormKind kind);
   void requestPickParent();
@@ -96,7 +93,6 @@ abstract class AccountFormViewModel implements AccountFieldsActions {
   Future<void> save();
 }
 
-// MARK: - AccountFormNotifier
 class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
     with
         LedgerBackedNotifier<AccountFormViewState>,
@@ -178,7 +174,6 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
   }
 }
 
-// MARK: - Constants
 final accountFormViewModelProvider =
     AsyncNotifierProvider<AccountFormNotifier, AccountFormViewState>(
       AccountFormNotifier.new,

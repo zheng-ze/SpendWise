@@ -1,8 +1,6 @@
 import 'package:analysis/read_models/card_statement.dart';
 import 'package:domain/domain.dart';
 
-// MARK: - Computation
-
 CardStatement? cardStatement({
   required LedgerView ledger,
   required String accountID,

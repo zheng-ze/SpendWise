@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
-// MARK: - Constants
 const openSplitPrimaryKey = ValueKey('open-split-primary');
 const openSplitSecondaryKey = ValueKey('open-split-secondary');
 const _primaryFlex = 3;
 const _secondaryFlex = 2;
 const _columnGap = 10.0;
 
-// MARK: - OpenSplitLayout
 class OpenSplitLayout extends StatelessWidget {
   const OpenSplitLayout({
     super.key,

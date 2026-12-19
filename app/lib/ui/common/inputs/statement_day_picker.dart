@@ -11,8 +11,6 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _noPadding = EdgeInsets.zero;
 const _firstDay = Account.minStatementDay;
 const _lastDay = Account.maxStatementDay;
@@ -45,7 +43,6 @@ int? parseStatementDay(String text) {
   return day;
 }
 
-// MARK: - StatementDayPicker
 class StatementDayPicker extends StatelessWidget {
   const StatementDayPicker({
     super.key,

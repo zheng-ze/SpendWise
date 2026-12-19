@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStatePockets on LedgerState {
-  // MARK: - Mutators
-
   List<LedgerChange> _addPocket(SubPocket pocket, String rawAccountID) {
     final accountID = normalizedID(rawAccountID);
     final parent = _moneySources[accountID]?.asAccount;
@@ -30,8 +28,6 @@ extension LedgerStatePockets on LedgerState {
     return _checked([UpsertPocket(stored)]);
   }
 
-  // MARK: - Deletion and restore
-
   List<LedgerChange> _deletePocket(String rawID) {
     final id = normalizedID(rawID);
     final pocket = _moneySources[id]?.asPocket;
@@ -54,8 +50,6 @@ extension LedgerStatePockets on LedgerState {
     _moneySources[id] = PocketSource(restored);
     return _checked([UpsertPocket(restored)]);
   }
-
-  // MARK: - Helpers
 
   bool _willOutliveParentAccount(SubPocket pocket) {
     final parent = _owningAccount(pocket.id);

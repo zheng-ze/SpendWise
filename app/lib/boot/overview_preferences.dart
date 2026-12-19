@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 
-// MARK: - Reads
 final chosenAccountIDsProvider = Provider<Set<String>>(
   (ref) => ref
       .watch(
@@ -17,7 +16,6 @@ final savingsPocketIDProvider = Provider<String?>(
   ),
 );
 
-// MARK: - Writes
 class OverviewPreferences {
   const OverviewPreferences(this._ref);
 

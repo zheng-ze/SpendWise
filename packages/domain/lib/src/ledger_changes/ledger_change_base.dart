@@ -1,7 +1,5 @@
 part of '../ledger_change.dart';
 
-// MARK: - Base
-
 @immutable
 sealed class LedgerChange {
   const LedgerChange();

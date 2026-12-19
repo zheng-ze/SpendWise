@@ -1,7 +1,5 @@
 part of 'mappers.dart';
 
-// MARK: - Entries
-
 Entry entryFromRow(rows.Entry row) => Entry(
   id: row.id,
   date: dayFromMillis(row.date),

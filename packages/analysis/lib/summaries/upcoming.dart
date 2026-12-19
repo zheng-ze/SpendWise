@@ -69,8 +69,6 @@ final class UpcomingStatement extends UpcomingItem with Equatable {
   List<Object?> get props => [accountID, accountName, date, cycleAmount];
 }
 
-// MARK: - Queries
-
 List<UpcomingItem> upcomingItems({
   required LedgerView ledger,
   required DateTime today,
@@ -146,8 +144,6 @@ List<PlanOccurrence> upcomingPlanOccurrences({
   return occurrences;
 }
 
-// MARK: - Statements
-
 List<UpcomingStatement> _upcomingStatements({
   required LedgerView ledger,
   required DateTime today,
@@ -186,8 +182,6 @@ List<UpcomingStatement> _upcomingStatements({
   }
   return statements;
 }
-
-// MARK: - Sorting
 
 int _byDateThenKindThenID(UpcomingItem a, UpcomingItem b) {
   final byDate = a.date.compareTo(b.date);

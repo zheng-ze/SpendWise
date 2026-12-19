@@ -2,24 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 
-// MARK: - Constants
-
 const _unboundedExtent = double.infinity;
 
 const _emptyExtent = 0.0;
 
 const _centerDivisor = 2.0;
 
-// MARK: - Slot
-
 enum SheetPinnedSlot { top, body, bottom }
 
-// MARK: - Layout Widget
-
-// Keeps top and bottom pinned while only the body scrolls. When top and
-// bottom alone exceed maxHeight, the body takes its natural height so the
-// enclosing scroll view scrolls the whole sheet and every control stays
-// reachable.
 class SheetPinnedLayout
     extends SlottedMultiChildRenderObjectWidget<SheetPinnedSlot, RenderBox> {
   const SheetPinnedLayout({
@@ -61,8 +51,6 @@ class SheetPinnedLayout
     (renderObject as _SheetPinnedRenderLayout).maxHeight = maxHeight;
   }
 }
-
-// MARK: - Render Object
 
 class _SheetPinnedRenderLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<SheetPinnedSlot, RenderBox> {

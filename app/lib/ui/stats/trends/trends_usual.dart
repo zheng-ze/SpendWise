@@ -4,7 +4,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 
-// MARK: - Constants
 const _usualTitle = 'Compared with usual';
 const _notEnoughDataBody = 'Not enough data';
 const _sameAsUsual = 'Same as usual';
@@ -14,7 +13,6 @@ const _percentScale = 1000;
 const _tenths = 10;
 const _threeMonths = 3;
 
-// MARK: - Usual
 TrendsUsual trendsUsual(ComparedWithUsual usual, {required bool currentMonth}) {
   const unavailable = TrendsUsual(title: _usualTitle, body: _notEnoughDataBody);
   final baseline = usual.baselineTotal;

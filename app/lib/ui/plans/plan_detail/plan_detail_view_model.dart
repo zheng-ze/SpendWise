@@ -9,21 +9,18 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
-// MARK: - Constants
 const _endedLabel = 'Ended';
 const _notYetLabel = 'Not yet';
 const _neverLabel = 'Never';
 const _categoryRowLabel = 'Category';
 const _destinationRowLabel = 'To';
 
-// MARK: - Steps
 sealed class PlanDetailStep {}
 
 class PlanEditRequested extends PlanDetailStep {}
 
 class PlanDeleteRequested extends PlanDetailStep {}
 
-// MARK: - PlanDetailViewState
 enum PlanDetailPhase { shown, deleted }
 
 typedef PlanDetailRow = ({String label, String value});
@@ -109,7 +106,6 @@ PlanDetailViewState _shownState(
   );
 }
 
-// MARK: - PlanDetailNotifier
 class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
     with
         LedgerBackedNotifier<PlanDetailViewState>,
@@ -155,7 +151,6 @@ class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
   }
 }
 
-// MARK: - Constants
 final planDetailViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<PlanDetailNotifier, PlanDetailViewState, String>(
       PlanDetailNotifier.new,

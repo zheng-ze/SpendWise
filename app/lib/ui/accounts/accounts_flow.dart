@@ -13,7 +13,6 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
-// MARK: - AccountsFlow
 class AccountsFlow extends FlowBase<AccountsStep> {
   const AccountsFlow({super.key, super.navigatorKey, required this.header});
 
@@ -23,7 +22,6 @@ class AccountsFlow extends FlowBase<AccountsStep> {
   ConsumerState<AccountsFlow> createState() => _AccountsFlowState();
 }
 
-// MARK: - AccountsFlowState
 class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
   @override
   StepSource<AccountsStep> get stepNotifier =>

@@ -11,6 +11,5 @@ Future<List<AnalysisItem>> syncComputeRunner(LedgerView state) async {
 }
 
 Future<List<AnalysisItem>> isolateComputeRunner(LedgerView state) {
-  // Must not capture the calling instance; it would not send.
   return Isolate.run(() => analysisItems(state));
 }

@@ -8,8 +8,6 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _labelGap = 10.0;
 
-// MARK: - Tray
-
 class SavingsPocketTray extends StatelessWidget {
   const SavingsPocketTray({
     super.key,
@@ -38,8 +36,6 @@ class SavingsPocketTray extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Content
 
 class SavingsPocketContent extends StatelessWidget {
   const SavingsPocketContent({

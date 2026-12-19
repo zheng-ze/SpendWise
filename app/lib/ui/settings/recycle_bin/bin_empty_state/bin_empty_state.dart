@@ -1,7 +1,5 @@
 part of '../recycle_bin_sections.dart';
 
-// MARK: - Footer Hint
-
 class BinFooterHint extends StatelessWidget {
   const BinFooterHint({super.key});
 
@@ -19,8 +17,6 @@ class BinFooterHint extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Empty State
 
 class BinEmptyState extends StatelessWidget {
   const BinEmptyState({super.key});

@@ -4,8 +4,6 @@ import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
-// MARK: - Day
-
 class CalendarDay extends Equatable {
   const CalendarDay({
     required this.date,
@@ -20,8 +18,6 @@ class CalendarDay extends Equatable {
   @override
   List<Object?> get props => [date, entries, plans];
 }
-
-// MARK: - Query
 
 List<CalendarDay> calendarDays({
   required LedgerView ledger,

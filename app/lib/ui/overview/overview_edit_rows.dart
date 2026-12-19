@@ -6,8 +6,6 @@ import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _gripIcon = Icons.drag_indicator;
 
 const _gripIconSize = 20.0;
@@ -34,8 +32,6 @@ const _noRadius = Radius.zero;
 
 const _cornerRadius = Radius.circular(Tray.cornerRadius);
 
-// MARK: - Row Text
-
 class _CardText extends StatelessWidget {
   const _CardText({required this.title, required this.detail});
 
@@ -61,8 +57,6 @@ class _CardText extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Overview Edit Row
 
 class OverviewEditRow extends StatelessWidget {
   const OverviewEditRow({super.key, required this.index, required this.card});
@@ -98,8 +92,6 @@ class OverviewEditRow extends StatelessWidget {
   }
 }
 
-// MARK: - Hint
-
 class OverviewEditHiddenHint extends StatelessWidget {
   const OverviewEditHiddenHint({super.key, required this.text});
 
@@ -115,8 +107,6 @@ class OverviewEditHiddenHint extends StatelessWidget {
   }
 }
 
-// MARK: - Section Heading
-
 class OverviewEditHeading extends StatelessWidget {
   const OverviewEditHeading({super.key, required this.text});
 
@@ -130,8 +120,6 @@ class OverviewEditHeading extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Section Item
 
 enum OverviewEditSlot { first, middle, last }
 
@@ -189,8 +177,6 @@ class _SectionShape extends ShapeBorder {
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
       Path()..addRRect(_radius.toRRect(rect));
 
-  // The outline is drawn on a rect that overshoots the open edges and clipped
-  // to this item, so stacked items join into one continuous border.
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     final openTop = slot != OverviewEditSlot.first;

@@ -17,7 +17,6 @@ final _today = DateTime.utc(2027, 6, 15);
 final _entryDay = DateTime.utc(2027, 6, 10);
 
 void main() {
-  // Navigation: Calendar day -> entry row must reach the phone edit sheet.
   testWidgets('tapping a Calendar day entry installs an Edit entry sheet', (
     tester,
   ) async {

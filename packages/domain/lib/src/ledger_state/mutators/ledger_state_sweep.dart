@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateSweep on LedgerState {
-  // MARK: - Sweep
-
   List<LedgerChange> _tombstoneDereferenced(
     Set<String> holders,
     String? category,

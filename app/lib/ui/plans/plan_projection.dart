@@ -2,10 +2,8 @@ import 'package:domain/domain.dart';
 
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Constants
 const _unknownAccountLabel = 'Unknown';
 
-// MARK: - Projection
 DateTime? lastAddedDate(RecurringPlan plan) {
   return plan
       .occurrences(

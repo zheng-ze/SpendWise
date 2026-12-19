@@ -1,7 +1,5 @@
 part of 'mappers.dart';
 
-// MARK: - Categories
-
 TransactionCategory categoryFromRow(rows.Category row) => TransactionCategory(
   id: row.id,
   name: row.name,

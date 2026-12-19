@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateEntries on LedgerState {
-  // MARK: - Mutators
-
   List<LedgerChange> addEntry(Entry entry) {
     if (_entries.containsKey(entry.id) ||
         _binnedEntries.containsKey(entry.id)) {
@@ -72,8 +70,6 @@ extension LedgerStateEntries on LedgerState {
     ]);
   }
 
-  // MARK: - Archive and restore
-
   List<LedgerChange> archiveEntry(String rawID) {
     final id = normalizedID(rawID);
     final existing = _entries[id];
@@ -96,8 +92,6 @@ extension LedgerStateEntries on LedgerState {
     _entries[id] = restored;
     return _checked([UpsertEntry(restored)]);
   }
-
-  // MARK: - Purge
 
   List<LedgerChange> purgeEntry(String rawID) {
     final id = normalizedID(rawID);

@@ -4,7 +4,6 @@ import 'package:flutter/painting.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - OverviewEntryRow
 class OverviewEntryRow extends Equatable {
   const OverviewEntryRow({
     required this.entryId,
@@ -36,7 +35,6 @@ class OverviewEntryRow extends Equatable {
   ];
 }
 
-// MARK: - OverviewUpcomingRow
 class OverviewUpcomingRow extends Equatable {
   const OverviewUpcomingRow({
     required this.day,
@@ -58,7 +56,6 @@ class OverviewUpcomingRow extends Equatable {
   List<Object?> get props => [day, month, title, caption, amount, amountKind];
 }
 
-// MARK: - OverviewThisMonth
 class OverviewMonthFigures extends Equatable {
   const OverviewMonthFigures({
     required this.spent,
@@ -86,7 +83,6 @@ class OverviewThisMonth extends Equatable {
   List<Object?> get props => [caption, figures];
 }
 
-// MARK: - OverviewBudgetWatch
 class OverviewBudgetWatch extends Equatable {
   const OverviewBudgetWatch({required this.cards, required this.headline});
 

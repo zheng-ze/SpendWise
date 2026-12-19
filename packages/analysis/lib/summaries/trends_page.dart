@@ -10,10 +10,6 @@ import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
-/// Everything the Trends page reads for one intent, evaluated against one
-/// ledger snapshot: the effective basis and bounds, the spread with its
-/// whole-period summary, the selected period's breakdown and, in month mode,
-/// the comparison with the usual month. It carries domain values only.
 @immutable
 sealed class TrendsPage {
   const TrendsPage({
@@ -28,7 +24,6 @@ sealed class TrendsPage {
 
   final DateTime today;
 
-  /// The month serial of [today].
   final int currentMonth;
 
   final DateTime? firstRecordMonth;
@@ -37,7 +32,6 @@ sealed class TrendsPage {
 
   final TrendsBasis basis;
 
-  /// The start of the selected month or year.
   final DateTime selectedPeriod;
 
   final PeriodBreakdown selectedBreakdown;
@@ -51,7 +45,6 @@ sealed class TrendsPage {
   TrendsContext get context =>
       TrendsContext(currentMonth: currentMonth, bounds: bounds);
 
-  /// The index of the selected period among the spread's slots.
   int get selectedIndex => basis.selected - (basis.end - (slotCount - 1));
 }
 

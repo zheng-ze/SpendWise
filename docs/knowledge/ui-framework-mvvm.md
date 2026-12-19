@@ -596,6 +596,12 @@ under the confirmation helper.
   sheet that launched it is gone. (`ledger_backed_notifier.dart`)
 - A `double` in the domain is a defect; the UI formatting layer uses `Decimal` via the format
   helpers.
+- `app/lib/ui/common/sheets/sheet_session.dart`: a non-current sheet route sits under a picker, so `pop()` would close the picker instead. The removal waits for the frame end so it never runs inside a provider notification or tree finalization. `plan_form.dart` waits for the frame end for the same reason.
+- `app/lib/ui/common/sheets/sheet_pinned_layout.dart`: top and bottom stay pinned while only the body scrolls. When top and bottom alone exceed `maxHeight`, the body takes its natural height so the enclosing scroll view scrolls the whole sheet and every control stays reachable.
+- `app/lib/ui/common/sheets/app_sheet.dart`: the slivers are the sheet's only body scroller, so a lazy or reorderable list needs no `shrinkWrap`.
+- `app/lib/ui/common/base/section_state.dart`: a failed read wins over any value, so a section never renders stale data beside its error. A section is ready only when every read is ready and current at the ledger revision. Each section is judged on its own, so sections may briefly show different revisions. A current value that fails `isValid` answered the wrong window or period, so the section is failed rather than loading.
+- `app/lib/ui/common/base/step_channel.dart`: the subscription keeps an autoDispose notifier alive. Closing the result ends both the notifier and the channel listener.
+- `app/lib/ui/accounts/money_navigation.dart`: accepting the first route reads the top route without popping anything.
 
 ## Requirements
 

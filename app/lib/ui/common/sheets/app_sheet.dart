@@ -10,20 +10,14 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 export 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
-// MARK: - Constants
-
 const _unboundedExtent = double.infinity;
 
 const _noSheetInset = 0.0;
 const _formFooterTopGap = 12.0;
 
-// MARK: - Presentation
-
 enum AppSheetPresentation { phone, open, desktop }
 
 enum AppSheetVariant { standard, form }
-
-// MARK: - Alert Slot
 
 class AppSheetAlertSlot extends InheritedWidget {
   const AppSheetAlertSlot({
@@ -50,8 +44,6 @@ class AppSheetAlertSlot extends InheritedWidget {
       alertAction != oldWidget.alertAction;
 }
 
-// MARK: - Sheet
-
 class AppSheet extends StatefulWidget {
   const AppSheet({
     super.key,
@@ -66,8 +58,6 @@ class AppSheet extends StatefulWidget {
     this.variant = AppSheetVariant.standard,
   }) : bodySlivers = null;
 
-  /// The slivers are the sheet's only body scroller, so a lazy or reorderable
-  /// list needs no `shrinkWrap`. The sheet fills the height it is given.
   const AppSheet.slivers({
     super.key,
     required this.header,
@@ -208,8 +198,6 @@ class _AppSheetState extends State<AppSheet> {
   }
 }
 
-// MARK: - Structure
-
 class _SheetTop extends StatelessWidget {
   const _SheetTop({required this.header, required this.showHandle});
 
@@ -302,8 +290,6 @@ class _SheetScrollBody extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Chrome
 
 class _SheetChrome extends StatelessWidget {
   const _SheetChrome({

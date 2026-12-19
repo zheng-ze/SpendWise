@@ -8,9 +8,6 @@ import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
-// MARK: - Card
 class TrendsCard extends StatelessWidget {
   const TrendsCard({super.key, required this.children});
 
@@ -26,7 +23,6 @@ class TrendsCard extends StatelessWidget {
   }
 }
 
-// MARK: - Chart
 class TrendsChart extends StatelessWidget {
   const TrendsChart({
     super.key,
@@ -57,7 +53,6 @@ class TrendsChart extends StatelessWidget {
   }
 }
 
-// MARK: - Headline
 class TrendsHeadlineView extends StatelessWidget {
   const TrendsHeadlineView({super.key, required this.headline});
 
@@ -88,7 +83,6 @@ class TrendsHeadlineView extends StatelessWidget {
   }
 }
 
-// MARK: - HeadlineWrap
 class _HeadlineWrap extends StatelessWidget {
   const _HeadlineWrap({
     required this.label,
@@ -114,7 +108,6 @@ class _HeadlineWrap extends StatelessWidget {
   }
 }
 
-// MARK: - HeadlineTrailing
 class _HeadlineTrailing extends StatelessWidget {
   const _HeadlineTrailing({required this.headline, required this.maxWidth});
 
@@ -145,7 +138,6 @@ class _HeadlineTrailing extends StatelessWidget {
   }
 }
 
-// MARK: - Usual
 class TrendsUsualView extends StatelessWidget {
   const TrendsUsualView({super.key, required this.usual});
 

@@ -15,7 +15,6 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
-// MARK: - OverviewFlow
 class OverviewFlow extends FlowBase<OverviewStep> {
   const OverviewFlow({
     super.key,
@@ -38,7 +37,6 @@ class OverviewFlow extends FlowBase<OverviewStep> {
   ConsumerState<OverviewFlow> createState() => _OverviewFlowState();
 }
 
-// MARK: - OverviewFlowState
 class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
   @override
   StepSource<OverviewStep> get stepNotifier =>

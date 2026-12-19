@@ -15,8 +15,6 @@ import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
 
 const _sectionGap = 14.0;
@@ -37,8 +35,6 @@ const _hiddenHeadingKey = ValueKey('overview-edit-hidden-heading');
 
 const _hiddenHintKey = ValueKey('overview-edit-hidden-hint');
 
-// MARK: - Show
-
 Future<void> openEditOverview(BuildContext context) {
   return showAppSheet<void>(
     context,
@@ -47,8 +43,6 @@ Future<void> openEditOverview(BuildContext context) {
     builder: (_) => const EditOverviewSheet(),
   );
 }
-
-// MARK: - Sheet
 
 class EditOverviewSheet extends ConsumerStatefulWidget {
   const EditOverviewSheet({super.key});
@@ -91,8 +85,6 @@ class _EditOverviewSheetState extends ConsumerState<EditOverviewSheet> {
   }
 }
 
-// MARK: - Edit Body
-
 class _EditBody extends StatelessWidget {
   const _EditBody({required this.draft, required this.onChanged});
 
@@ -130,8 +122,6 @@ class _EditBody extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Edit Layout
 
 class _EditLayout {
   _EditLayout(this.draft) : shown = draft.shown, hidden = draft.hidden;
@@ -171,8 +161,6 @@ class _EditLayout {
     return (to - 1).clamp(0, shownAfterRemoval);
   }
 }
-
-// MARK: - Edit List
 
 class _EditList extends StatelessWidget {
   const _EditList({required this.draft, required this.onChanged});

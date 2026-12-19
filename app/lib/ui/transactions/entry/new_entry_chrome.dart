@@ -8,8 +8,6 @@ import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/entry/entry_pane_layout.dart';
 
-// MARK: - Visual Constants
-
 const _sideColumnWidth = 52.0;
 
 const _actionMinHeight = 48.0;
@@ -40,7 +38,6 @@ const addFooterLabel = 'Save entry';
 
 const editFooterLabel = 'Update entry';
 
-// MARK: - EntryFormFrame
 enum EntryFormFrame { sheet, pane }
 
 AppSheetPresentation entryFormPresentation(
@@ -53,7 +50,6 @@ AppSheetPresentation entryFormPresentation(
       AppSheetPresentation.phone;
 }
 
-// MARK: - NewEntryHeader
 class NewEntryHeader extends StatelessWidget {
   const NewEntryHeader({
     super.key,
@@ -99,7 +95,6 @@ class _SideAction extends StatelessWidget {
   }
 }
 
-// MARK: - NewEntrySaveFooter
 class NewEntrySaveFooter extends StatelessWidget {
   const NewEntrySaveFooter({
     super.key,
@@ -142,7 +137,6 @@ class NewEntrySaveFooter extends StatelessWidget {
   }
 }
 
-// MARK: - NewEntryLoadingForm
 class NewEntryLoadingForm extends StatelessWidget {
   const NewEntryLoadingForm({
     super.key,

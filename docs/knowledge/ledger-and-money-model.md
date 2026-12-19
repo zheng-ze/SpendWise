@@ -206,6 +206,9 @@ the same helper the purge and sweep paths use, so the three can never drift.
 - **`double` anywhere in `packages/domain/lib/` is a defect**; money is `Decimal`. IDs are lowercase
   uuid strings normalized at every construction boundary. Int-coded enums (`LifecycleState`,
   `AccountType`, `CategoryKind`) carry an explicit `code`; never persist `enum.index`.
+- `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart`: a replacement row can reuse an old row's id with a lifecycle that moves back (such as `referenceOnly` to `active`), which the one-way lifecycle check would reject.
+- `packages/domain/lib/src/ledger_error.dart` codes are persisted, so renaming one breaks stored rows. `lifecycle_state.dart` is change-stream only and never stored.
+- `packages/domain/lib/src/accounting/decimal_math.dart` rounds exact quotients half away from zero, toward negative infinity or toward positive infinity, by function name.
 
 ## Requirements
 

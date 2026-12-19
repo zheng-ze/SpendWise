@@ -26,8 +26,6 @@ enum RecurrenceFrequency {
     };
   }
 
-  // MARK: - Stepping
-
   DateTime stepFrom(DateTime anchor, int stepCount) {
     return switch (this) {
       weekly => addDays(anchor, _daysPerWeek * stepCount),
@@ -38,8 +36,6 @@ enum RecurrenceFrequency {
     };
   }
 
-  /// A step count at or before the first step dated on or after [date], so a
-  /// forward scan from it never skips an occurrence.
   int stepCountBefore(DateTime anchor, DateTime date) {
     if (!date.isAfter(anchor)) return 0;
 
@@ -58,14 +54,11 @@ const _daysPerWeek = 7;
 const _monthsPerQuarter = 3;
 const _monthsPerYear = 12;
 
-// MARK: - Month arithmetic
-
 int _monthsBetween(DateTime from, DateTime to) =>
     (to.year - from.year) * _monthsPerYear + to.month - from.month;
 
 DateTime _addMonths(DateTime anchor, int months) {
   final rawMonth = anchor.month - 1 + months;
-  // Euclidean division; ~/ rounds toward zero.
   final year =
       anchor.year +
       (rawMonth >= 0
@@ -73,7 +66,6 @@ DateTime _addMonths(DateTime anchor, int months) {
           : (rawMonth - _monthsPerYear + 1) ~/ _monthsPerYear);
   final month = rawMonth % _monthsPerYear + 1;
 
-  // DateTime overflows into the next month; clamp the day.
   final lastDay = DateTime.utc(year, month + 1, 0).day;
   final day = anchor.day < lastDay ? anchor.day : lastDay;
 

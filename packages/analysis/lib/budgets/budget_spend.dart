@@ -13,8 +13,6 @@ bool _budgetMatches(Budget budget, AnalysisItem item, LedgerView state) {
   return state.categories[bucketID]?.parentID == budget.categoryID;
 }
 
-// MARK: - Spending
-
 bool budgetCountsItem(
   Budget budget,
   YearMonth month,

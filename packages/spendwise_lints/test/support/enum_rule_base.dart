@@ -11,7 +11,6 @@ const testFile = '/home/test/app/test/sample_test.dart';
 
 const kindEnum = 'enum Kind { a, b }';
 
-/// Base for rule tests that place a source in a chosen path.
 abstract class EnumRuleTest extends AnalysisRuleTest {
   AnalysisRule createRule();
 
@@ -21,8 +20,6 @@ abstract class EnumRuleTest extends AnalysisRuleTest {
     super.setUp();
   }
 
-  /// Expects exactly one report in [path], on [snippet] within [source]. With
-  /// [last], the report is on the final occurrence of [snippet].
   Future<void> expectReportIn(
     String path,
     String source,

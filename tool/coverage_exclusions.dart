@@ -19,8 +19,6 @@ const _excludedUiSuffixes = [
   '_form.dart',
 ];
 
-/// Whether a source file, given as a path inside its package such as `lib/ui/x_card.dart`, is
-/// excluded from coverage figures and the edited-file coverage requirement.
 bool isCoverageExcluded(String libraryPath) {
   if (libraryPath.endsWith(_generatedSuffix)) return true;
   if (libraryPath.endsWith(_constantsSuffix)) return true;
@@ -40,8 +38,6 @@ final _arrow = RegExp(r'=>');
 final _functionBody = RegExp(r'\)\s*(async\*?|sync\*)?\s*\{');
 final _accessorBody = RegExp(r'\b(get|set)\s+\w+\s*\{');
 
-/// Whether Dart source contains code the VM can execute. Enums, typedefs, abstract contracts and
-/// constant constructors and top-level constants have no coverable lines, so a missing coverage record is expected for them.
 bool hasExecutableCode(String source) {
   final text = source
       .replaceAll(_blockComment, '')

@@ -5,8 +5,6 @@ import 'package:equatable/equatable.dart';
 
 export 'package:analysis/summaries/recent.dart';
 
-// MARK: - Days
-
 class RegisterDay extends Equatable {
   const RegisterDay({
     required this.date,
@@ -27,8 +25,6 @@ class RegisterDay extends Equatable {
   @override
   List<Object?> get props => [date, entries, income, expense, net, moved];
 }
-
-// MARK: - Queries
 
 List<RegisterDay> registerDays({
   required LedgerView ledger,

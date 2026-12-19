@@ -5,10 +5,8 @@ import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/overview/overview_budget_watch_headline.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 
-// MARK: - Constants
 const _budgetWatchRowLimit = 3;
 
-// MARK: - Mapping
 OverviewBudgetWatch overviewBudgetWatch(
   BudgetsOverview overview,
   BudgetForecasts forecasts,

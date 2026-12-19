@@ -1,7 +1,5 @@
 part of '../recycle_bin_sections.dart';
 
-// MARK: - Swipeable Row
-
 class SwipeableBinRow extends StatelessWidget {
   const SwipeableBinRow({
     super.key,
@@ -43,8 +41,6 @@ class SwipeableBinRow extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Swipe Backgrounds
 
 class BinRestoreBackground extends StatelessWidget {
   const BinRestoreBackground({super.key});

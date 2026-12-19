@@ -9,7 +9,6 @@ const loadErrorRetryLabel = 'Try again';
 const loadErrorTrayPadding = EdgeInsets.all(12);
 const _contentGap = 8.0;
 
-// MARK: - LoadErrorView
 class LoadErrorView extends StatelessWidget {
   const LoadErrorView({
     super.key,
@@ -56,7 +55,6 @@ class LoadErrorView extends StatelessWidget {
   }
 }
 
-// MARK: - LoadErrorBox
 class _LoadErrorBox extends StatelessWidget {
   const _LoadErrorBox({required this.view});
 

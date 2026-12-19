@@ -29,8 +29,6 @@ bool isFuturePeriod(DateTime anchor, AnalysisPeriodMode mode, DateTime today) {
   };
 }
 
-// MARK: - Trend
-
 class ScopedTrend extends Equatable {
   const ScopedTrend({
     required this.mode,
@@ -56,8 +54,6 @@ class ScopedTrend extends Equatable {
   @override
   List<Object?> get props => [mode, endMonth, kind, mainBucketID, scope, slots];
 }
-
-// MARK: - Query
 
 ScopedTrend scopedTrend({
   required String? mainBucketID,
@@ -96,8 +92,6 @@ ScopedTrend scopedTrend({
     slots: spread.slots,
   );
 }
-
-// MARK: - Scoping
 
 List<AnalysisItem> _scopedItems(
   Iterable<AnalysisItem> items,

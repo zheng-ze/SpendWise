@@ -9,8 +9,6 @@ import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Subcategories Section
-
 class CategorySubcategoriesSection extends StatelessWidget {
   const CategorySubcategoriesSection({
     super.key,
@@ -82,8 +80,6 @@ class CategorySubcategoriesSection extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Subcategory Row
 
 class _SubcategoryRow extends StatelessWidget {
   const _SubcategoryRow({

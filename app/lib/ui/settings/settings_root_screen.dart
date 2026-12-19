@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/feedback/inline_spinner.dart';
 import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
-import 'package:spendwise/settings/settings_providers.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 
-// MARK: - SettingsScreen
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -40,10 +38,7 @@ class SettingsScreen extends ConsumerWidget {
           secondary: const Icon(Icons.document_scanner_outlined),
           title: const Text('Show scan/upload on new entry'),
           value: scanStripEnabled.value ?? true,
-          onChanged: (value) async {
-            await ref.read(appSettingsProvider).setScanStripEnabled(value);
-            ref.invalidate(scanStripEnabledProvider);
-          },
+          onChanged: (value) => viewModel.setScanStripEnabled(value: value),
         ),
         const Divider(height: edgeThickness),
         const SectionLabel('Currency', padding: _headerPadding),
@@ -75,7 +70,6 @@ class SettingsScreen extends ConsumerWidget {
 
 const _headerPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
 
-// MARK: - SettingsLink
 class _SettingsLink extends StatelessWidget {
   const _SettingsLink({
     required this.icon,
@@ -98,7 +92,6 @@ class _SettingsLink extends StatelessWidget {
   }
 }
 
-// MARK: - ImportRow
 class _ImportRow extends StatelessWidget {
   const _ImportRow({required this.status, required this.onTap});
 

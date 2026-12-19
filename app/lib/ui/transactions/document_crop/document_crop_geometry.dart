@@ -1,12 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-// MARK: - Constants
-
 const _imageOrigin = Offset.zero;
 const _imageEdge = 0.0;
 
-// MARK: - DocumentCorners
 class DocumentCorners extends Equatable {
   const DocumentCorners({
     required this.topLeft,
@@ -40,7 +37,6 @@ class DocumentCorners extends Equatable {
   List<Object?> get props => [topLeft, topRight, bottomRight, bottomLeft];
 }
 
-// MARK: - Helpers
 DocumentCorners initialCorners(Size imageSize) {
   return DocumentCorners(
     topLeft: _imageOrigin,

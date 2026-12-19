@@ -407,6 +407,8 @@ limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 - Self-transfers on a flagged holder emit an expense and income of equal amount, netting to zero,
   with no explicit self-transfer branch - it falls out of the symmetry.
 - The `[start, end)` window is the ruled convention for ALL window filters in the port.
+- `packages/analysis/lib/read_models/plan_outlook.dart`: entries dated after today are scheduled, not booked. Validity does not depend on the date, so a rejected candidate means no later one passes.
+- `packages/domain/lib/src/plans/plan_scheduling.dart`: occurrence math uses Euclidean division because `~/` rounds toward zero. `DateTime` overflows into the next month, so the day is clamped. The first-step search returns a step count at or before the first step dated on or after the date, so a forward scan never skips an occurrence.
 
 ## Requirements
 

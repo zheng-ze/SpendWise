@@ -7,7 +7,6 @@ import 'package:spendwise/ui/overview/overview_notices.dart';
 import 'package:spendwise/ui/overview/overview_notices_view_model.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
-// MARK: - OverviewNoticeSlot
 class OverviewNoticeSlot extends ConsumerWidget {
   const OverviewNoticeSlot({super.key, required this.viewModel});
 

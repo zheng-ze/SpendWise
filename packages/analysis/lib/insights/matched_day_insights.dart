@@ -50,8 +50,6 @@ class CategoryChange extends Equatable {
   ];
 }
 
-// MARK: - Result
-
 class MatchedDayInsights extends Equatable {
   MatchedDayInsights({
     required this.today,
@@ -97,8 +95,6 @@ class MatchedDayInsights extends Equatable {
 typedef _BucketTotal = ({Decimal total, int count});
 
 typedef _BucketTotals = Map<String?, _BucketTotal>;
-
-// MARK: - Query
 
 MatchedDayInsights matchedDayInsights({
   required Iterable<AnalysisItem> items,
@@ -229,8 +225,6 @@ MatchedDayInsights categoryMovers({
   });
   return result(InsightState.available, baselines, changes);
 }
-
-// MARK: - Helpers
 
 Decimal _absoluteChange(CategoryChange change) =>
     scaledChange(change.observedTotal, change.baselineTotal).abs();

@@ -794,6 +794,10 @@ an existing session (`new_entry_presenter.dart`).
   must travel past the edge of the neighbouring section before the list reports a drop on a hint, so
   a short drag from the last row of one section toward the other can leave the card where it was.
 - `OverviewEditHiddenHint` serves both sections, so its name describes only the Hidden use.
+- `app/lib/ui/overview/overview_preference_types.dart` lets `overview_slots.dart` read the preference types without importing `settings/`.
+- `app/lib/ui/overview/overview_edit_rows.dart`: the outline is drawn on a rect that overshoots the open edges and is clipped to the item, so stacked items join into one continuous border.
+- `app/lib/ui/overview/overview_edit_draft.dart`: reorder indexes address the flattened sheet list (shown rows, the Hidden header at index `shown.length`, then hidden rows). `to` is the final index after removal, as `ReorderableListView.onReorderItem` reports it.
+- `app/lib/ui/overview/overview_section_providers.dart`: a section provider watches only its own read, so a change to another read neither reruns its mapping nor rebuilds its widget. A section that combines two reads calls it twice. Sections derived from the ledger alone have no read, so they are always ready and rebuild on a ledger revision change. The insights-empty flag reads the value even when stale so the tray does not flash back to a skeleton.
 
 ## Requirements
 

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/step_channel.dart';
 
-// MARK: - StepListeningState
 mixin StepListeningState<W extends ConsumerStatefulWidget, S extends Object>
     on ConsumerState<W> {
   StepSource<S> get stepNotifier;

@@ -12,7 +12,6 @@ class MoneyTransactionsRouteSettings extends RouteSettings {
 String? scopedRegisterSourceId(NavigatorState? navigator) {
   if (navigator == null) return null;
   Route<Object?>? top;
-  // Accepting the first route reads the top without popping anything.
   navigator.popUntil((route) {
     top = route;
     return true;

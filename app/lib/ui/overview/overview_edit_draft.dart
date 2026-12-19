@@ -22,9 +22,6 @@ class OverviewEditDraft {
 
   bool get canApply => shown.isNotEmpty;
 
-  /// Indexes address the flattened sheet list: shown rows, the Hidden header
-  /// at index `shown.length`, then hidden rows. [to] is the final index after
-  /// removal, as `ReorderableListView.onReorderItem` reports it.
   OverviewEditDraft move(int from, int to) {
     final shownCards = shown;
     final headerIndex = shownCards.length;

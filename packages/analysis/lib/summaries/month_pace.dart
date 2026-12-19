@@ -75,8 +75,6 @@ class MonthPace extends Equatable {
   ];
 }
 
-// MARK: - Query
-
 MonthPace monthPace({
   required Iterable<AnalysisItem> items,
   required DateTime? firstRecordMonth,
@@ -114,8 +112,6 @@ MonthPace monthPace({
     usual: usual,
   );
 }
-
-// MARK: - Helpers
 
 Decimal _baselineTotal(List<DateTime> months, Iterable<AnalysisItem> items) {
   if (months.isEmpty) return Decimal.zero;

@@ -8,7 +8,6 @@ import 'package:spendwise/ocr/document_scanner_selection.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_native_scanner.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
-// MARK: - ReceiptOrchestrationState
 class ReceiptOrchestrationState {
   const ReceiptOrchestrationState({this.scanning = false, this.scanStop});
 
@@ -27,7 +26,6 @@ class ReceiptOrchestrationState {
   }
 }
 
-// MARK: - ReceiptEntryCoordinator
 class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   ReceiptEntryCoordinator([this.entryId]);
 
@@ -132,7 +130,6 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   }
 }
 
-// MARK: - Constants
 final receiptEntryCoordinatorProvider =
     NotifierProvider.family<
       ReceiptEntryCoordinator,

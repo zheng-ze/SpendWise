@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
-// MARK: - NoticeCardAction
 @immutable
 class NoticeCardAction {
   const NoticeCardAction({required this.label, required this.onPressed});
@@ -15,7 +12,6 @@ class NoticeCardAction {
   final VoidCallback onPressed;
 }
 
-// MARK: - NoticeCard
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -86,7 +82,6 @@ class NoticeCard extends StatelessWidget {
   }
 }
 
-// MARK: - NoticeActions
 class _NoticeActions extends StatelessWidget {
   const _NoticeActions({
     required this.primaryAction,

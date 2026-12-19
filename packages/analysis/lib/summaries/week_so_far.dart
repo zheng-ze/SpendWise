@@ -78,8 +78,6 @@ class WeekSoFar extends Equatable {
   ];
 }
 
-// MARK: - Query
-
 WeekSoFar weekSoFar({
   required Iterable<AnalysisItem> items,
   required DateTime? firstRecordMonth,

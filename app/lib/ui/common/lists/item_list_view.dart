@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-// MARK: - ItemListView
-
-/// A vertical list of already-built items that mounts only the visible ones.
 class ItemListView extends StatelessWidget {
   const ItemListView({super.key, required this.items, this.padding});
 

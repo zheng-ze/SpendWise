@@ -204,8 +204,6 @@ ProviderContainer overviewContainer(
   return container;
 }
 
-/// Reads every Overview section provider, for tests that assert across
-/// sections. Each section remains testable through its own provider.
 class OverviewSnapshot {
   OverviewSnapshot(ProviderContainer container)
     : day = container.read(todayProvider),

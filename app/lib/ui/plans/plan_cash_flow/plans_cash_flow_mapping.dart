@@ -18,7 +18,6 @@ const _cashFlowCreditedPrefix = 'Credited to ';
 const _cashFlowMovesPrefix = 'Moves ';
 const _cashFlowKeySeparator = '|';
 
-// MARK: - PlansCashFlowChart
 class PlansCashFlowChart extends Equatable {
   PlansCashFlowChart({
     required List<double> balances,
@@ -54,7 +53,6 @@ class PlansCashFlowChart extends Equatable {
   ];
 }
 
-// MARK: - PlansCashFlowRow
 class PlansCashFlowRow extends Equatable {
   const PlansCashFlowRow({
     required this.key,
@@ -78,7 +76,6 @@ class PlansCashFlowRow extends Equatable {
   List<Object?> get props => [key, name, day, month, amount, kind, effect];
 }
 
-// MARK: - PlansCashFlowTileView
 class PlansCashFlowTileView extends Equatable {
   PlansCashFlowTileView({
     required this.endBalance,
@@ -98,7 +95,6 @@ class PlansCashFlowTileView extends Equatable {
   List<Object?> get props => [endBalance, subLine, lowestLabel, chart, rows];
 }
 
-// MARK: - Mapping
 PlansCashFlowTileView? plansCashFlowTile({
   required LedgerView ledger,
   required PlansCashFlow? flow,

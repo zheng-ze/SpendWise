@@ -1,7 +1,5 @@
 part of '../ledger_change.dart';
 
-// MARK: - Delete changes
-
 final class DeleteMoneySource extends LedgerChange {
   const DeleteMoneySource(this.id);
 

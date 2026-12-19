@@ -18,7 +18,6 @@ import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/history_entry_selection.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
-// MARK: - TransactionsScope
 class TransactionsScope extends Equatable {
   const TransactionsScope({required this.title, required this.scopeIDs});
 
@@ -29,7 +28,6 @@ class TransactionsScope extends Equatable {
   List<Object?> get props => [title, scopeIDs];
 }
 
-// MARK: - TransactionsFlow
 class TransactionsFlow extends FlowBase<TransactionsStep> {
   const TransactionsFlow({super.key, super.onEnded, this.initialScope});
 
@@ -39,7 +37,6 @@ class TransactionsFlow extends FlowBase<TransactionsStep> {
   ConsumerState<TransactionsFlow> createState() => _TransactionsFlowState();
 }
 
-// MARK: - TransactionsFlowState
 class _TransactionsFlowState
     extends FlowBaseState<TransactionsStep, TransactionsFlow> {
   Route<void>? _trendsRoute;
@@ -116,7 +113,6 @@ class _TransactionsFlowState
     final context = navigatorContext;
     if (context == null) return;
     final route = _trendsRoute;
-    // An exiting route keeps the request pending until route.completed fires.
     if (route != null && !route.isActive) return;
     if (route == null) _openTrends(context);
     ref.read(shellNavigationProvider.notifier).consume(request);
@@ -143,7 +139,6 @@ class _TransactionsFlowState
   }
 }
 
-// MARK: - HistoryPaneHost
 class _HistoryPaneHost extends ConsumerWidget {
   const _HistoryPaneHost({required this.pageBuilder});
 
