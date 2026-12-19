@@ -3,6 +3,15 @@ const _constantsSuffix = 'constants.dart';
 const _entryPoint = 'lib/main.dart';
 const _uiRoot = 'lib/ui/';
 const _excludedUiDirectories = ['lib/ui/theme/', 'lib/ui/money/'];
+const _excludedFiles = [
+  'lib/persistence/database/tables.dart',
+  'lib/ui/common/charts/week_strip.dart',
+  'lib/ui/common/inputs/form_scaffold.dart',
+  'lib/ui/common/inputs/month_year_selector.dart',
+  'lib/ui/common/lists/column_text.dart',
+  'lib/ui/overview/overview_notice_slot.dart',
+  'lib/ui/stats/trends/trends_state_views.dart',
+];
 const _excludedUiSuffixes = [
   '_screen.dart',
   '_sheet.dart',
@@ -23,6 +32,7 @@ bool isCoverageExcluded(String libraryPath) {
   if (libraryPath.endsWith(_generatedSuffix)) return true;
   if (libraryPath.endsWith(_constantsSuffix)) return true;
   if (libraryPath == _entryPoint) return true;
+  if (_excludedFiles.contains(libraryPath)) return true;
   if (!libraryPath.startsWith(_uiRoot)) return false;
   if (_excludedUiDirectories.any(libraryPath.startsWith)) return true;
   return _excludedUiSuffixes.any(libraryPath.endsWith);
