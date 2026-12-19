@@ -72,13 +72,11 @@ Widget build() {
 ''');
   }
 
-  Future<void> test_reports_in_tests() async {
-    const source =
-        '''
+  Future<void> test_allows_test_helpers() async {
+    await expectCleanIn(testFile, '''
 $widgetClasses
-Widget _tab() => Widget();
-''';
-    await expectReportIn(testFile, source, '_tab');
+Widget _host() => Widget();
+''');
   }
 
   Future<void> test_ignores_generated_files() async {

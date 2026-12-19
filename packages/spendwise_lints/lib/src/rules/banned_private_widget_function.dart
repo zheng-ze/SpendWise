@@ -7,7 +7,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
-import 'money_support.dart';
 import 'widget_support.dart';
 
 const _privatePrefix = '_';
@@ -36,7 +35,7 @@ class BannedPrivateWidgetFunction extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+    if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
     registry.addFunctionDeclaration(this, visitor);
     registry.addMethodDeclaration(this, visitor);
