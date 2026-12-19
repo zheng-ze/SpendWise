@@ -39,6 +39,31 @@ String f(Kind kind) => kind.toString();
 ''';
     await expectReportIn(uiFile, source, 'kind.toString()');
   }
+
+  Future<void> test_allows_other_methods_on_an_enum() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+extension on Kind {
+  int compareTo(Kind other) => 0;
+}
+int f(Kind kind) => kind.compareTo(Kind.b) + kind.hashCode;
+String g(Kind kind) => kind.hashCode.toString();
+''');
+  }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(generatedFile, '''
+$kindEnum
+String f(Kind kind) => kind.toString();
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanIn(outsideFile, '''
+$kindEnum
+String f(Kind kind) => kind.toString();
+''');
+  }
 }
 
 void main() {

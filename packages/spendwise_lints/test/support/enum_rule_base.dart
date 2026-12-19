@@ -1,17 +1,26 @@
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 
-const domainFile = '/home/test/packages/domain/lib/src/sample.dart';
-const mappersFile = '/home/test/app/lib/persistence/mappers/sample.dart';
-const storeFile = '/home/test/app/lib/persistence/store/sample.dart';
-const settingsFile = '/home/test/app/lib/settings/sample.dart';
-const uiFile = '/home/test/app/lib/ui/sample.dart';
-const generatedFile = '/home/test/app/lib/persistence/sample.g.dart';
-const testFile = '/home/test/app/test/sample_test.dart';
+import 'package_root.dart';
+
+const domainFile = '$checkedPackageRoot/packages/domain/lib/src/sample.dart';
+const mappersFile =
+    '$checkedPackageRoot/app/lib/persistence/mappers/sample.dart';
+const storeFile = '$checkedPackageRoot/app/lib/persistence/store/sample.dart';
+const settingsFile = '$checkedPackageRoot/app/lib/settings/sample.dart';
+const uiFile = '$checkedPackageRoot/app/lib/ui/sample.dart';
+const generatedFile = '$checkedPackageRoot/app/lib/persistence/sample.g.dart';
+const generatedMappersFile =
+    '$checkedPackageRoot/app/lib/persistence/mappers/sample.g.dart';
+const outsideFile = '$checkedPackageRoot/bin/sample.dart';
+const testFile = '$checkedPackageRoot/app/test/sample_test.dart';
 
 const kindEnum = 'enum Kind { a, b }';
 
 abstract class EnumRuleTest extends AnalysisRuleTest {
+  @override
+  String get testPackageRootPath => checkedPackageRoot;
+
   AnalysisRule createRule();
 
   @override

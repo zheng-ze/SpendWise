@@ -116,6 +116,20 @@ int f(Kind kind) => switch (kind) { Kind.a => 1, _ => 0 };
 ''';
     await expectReportIn(testFile, source, '_ => 0');
   }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(generatedFile, '''
+$kindEnum
+int f(Kind kind) => switch (kind) { Kind.a => 1, _ => 0 };
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanIn(outsideFile, '''
+$kindEnum
+int f(Kind kind) => switch (kind) { Kind.a => 1, _ => 0 };
+''');
+  }
 }
 
 void main() {

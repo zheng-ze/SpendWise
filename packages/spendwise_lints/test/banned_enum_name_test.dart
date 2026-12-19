@@ -2,6 +2,7 @@ import 'package:spendwise_lints/src/rules/banned_enum_name.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/enum_rule_base.dart';
+import 'support/package_root.dart';
 
 @reflectiveTest
 class BannedEnumNameTest extends EnumRuleTest {
@@ -93,6 +94,89 @@ $kindEnum
 String f(Kind kind) => kind.name;
 ''';
     await expectReportIn(testFile, source, 'kind.name');
+  }
+
+  Future<void> test_allows_other_methods_on_values() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+void f() {
+  Kind.values.toList();
+  Kind.values.map((kind) => 1);
+  Kind.values.where((kind) => true);
+}
+''');
+  }
+
+  Future<void> test_allows_by_name_on_a_non_enum_iterable() async {
+    await expectCleanIn(domainFile, '''
+extension IntByName on List<int> {
+  int byName(String name) => 0;
+}
+int f(List<int> list) => list.byName('a');
+''');
+  }
+
+  Future<void> test_allows_name_on_a_non_enum_field() async {
+    await expectCleanIn(domainFile, '''
+class Account { String name = ''; }
+class Box { Account account = Account(); }
+String f(Box box) => box.account.name;
+''');
+  }
+
+  Future<void> test_allows_indexing_the_values_of_a_map() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+int f(Map<Kind, int> m) => m.values.first + m.values.toList()[0];
+''');
+  }
+
+  Future<void> test_allows_indexing_a_list_of_enums() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+Kind f(List<Kind> kinds) => kinds[0];
+''');
+  }
+
+  Future<void> test_allows_indexing_a_map_named_values() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+int f(Map<Kind, int> values) => values[Kind.a]!;
+''');
+  }
+
+  Future<void> test_reports_indexing_values_through_an_import_prefix() async {
+    newFile('$checkedPackageRoot/lib/holder.dart', kindEnum);
+    const source = '''
+import 'package:test/holder.dart' as holder;
+holder.Kind f(int i) => holder.Kind.values[i];
+''';
+    await expectReportIn(uiFile, source, 'holder.Kind.values[i]');
+  }
+
+  Future<void> test_reports_indexing_values_inside_the_enum() async {
+    const source = '''
+enum Kind {
+  a;
+
+  static Kind at(int i) => values[i];
+}
+''';
+    await expectReportIn(domainFile, source, 'values[i]');
+  }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(generatedFile, '''
+$kindEnum
+String f(Kind kind) => kind.name;
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanIn(outsideFile, '''
+$kindEnum
+String f(Kind kind) => kind.name;
+''');
   }
 }
 
