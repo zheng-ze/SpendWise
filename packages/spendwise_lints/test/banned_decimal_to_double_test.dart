@@ -41,12 +41,16 @@ double f(Decimal d) => d.toDouble();
     await assertNoDiagnosticsInFile(_chartSeamFile);
   }
 
-  Future<void> test_ignores_test_files() async {
-    newFile(_testFile, '''
+  Future<void> test_reports_in_test_files() async {
+    const source =
+        '''
 $moneyImport
 double f(Decimal d) => d.toDouble();
-''');
-    await assertNoDiagnosticsInFile(_testFile);
+''';
+    newFile(_testFile, source);
+    await assertDiagnosticsInFile(_testFile, [
+      lint(source.indexOf('d.toDouble()'), 'd.toDouble()'.length),
+    ]);
   }
 }
 
