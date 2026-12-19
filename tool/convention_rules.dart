@@ -115,6 +115,7 @@ const _widgetsGroup = 'widgets';
 const _lifecycleGroup = 'lifecycle';
 const _riverpodGroup = 'riverpod';
 const _navigationGroup = 'navigation';
+const _deprecatedGroup = 'deprecated';
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _appLibRoots = ['app/lib/'];
 const allDartRoots = [
@@ -393,6 +394,19 @@ final conventionRules = <ConventionRule>[
     alternative:
         'delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge',
     lineFinder: commentLineNumbers,
+    include: allDartRoots,
+  ),
+  ConventionRule(
+    id: 'DEPR-3',
+    group: _deprecatedGroup,
+    banned:
+        'import or export of dart:html, dart:js, dart:js_util, dart:mirrors and the other web-only libraries',
+    alternative:
+        'use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter',
+    pattern: RegExp(
+      r"(?:import|export)\s+'(?:dart:(?:html|js_util|js|mirrors|indexed_db|svg"
+      r"|web_audio|web_gl|web_sql)'|package:js/)",
+    ),
     include: allDartRoots,
   ),
 ];
