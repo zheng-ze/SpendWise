@@ -125,6 +125,196 @@ class Screen {
 }
 ''');
   }
+
+  Future<void> test_reports_a_key_with_the_item_builder_index() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView.builder(
+  itemCount: 3,
+  itemBuilder: (context, index) => Keyed(key: Key(index)),
+);
+''';
+    await expectReportIn(uiFile, source, 'Key', last: true);
+  }
+
+  Future<void> test_reports_an_object_key_with_the_item_builder_index() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView.builder(
+  itemCount: 3,
+  itemBuilder: (context, index) => Keyed(key: ObjectKey(index)),
+);
+''';
+    await expectReportIn(uiFile, source, 'ObjectKey', last: true);
+  }
+
+  Future<void>
+  test_reports_a_page_storage_key_with_the_item_builder_index() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView.builder(
+  itemCount: 3,
+  itemBuilder: (context, index) => Keyed(key: PageStorageKey(index)),
+);
+''';
+    await expectReportIn(uiFile, source, 'PageStorageKey', last: true);
+  }
+
+  Future<void> test_reports_the_separator_builder_index() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView.separated(
+  itemCount: 3,
+  separatorBuilder: (context, index) => Keyed(key: ValueKey(index)),
+);
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_generate_index() async {
+    const source =
+        '''
+$widgetClasses
+class Rows {
+  static List<Widget> generate(int count, Widget Function(int) build) => [];
+}
+List<Widget> f() => Rows.generate(3, (i) => Keyed(key: ValueKey(i)));
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_map_indexed_position() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f(List<String> ids) =>
+    ids.mapIndexed((i, id) => Keyed(key: ValueKey(i)));
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_allows_a_value_from_another_callback() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(List<int> ids) =>
+    ids.map((n) => Keyed(key: ValueKey(n))).toList();
+''');
+  }
+
+  Future<void> test_reports_the_indexed_position_of_a_field() async {
+    const source =
+        '''
+$widgetClasses
+class Box { final List<String> ids = []; }
+List<Widget> f(Box box) => [
+  for (final (i, id) in box.ids.indexed) Keyed(key: ValueKey(i)),
+];
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_a_loop_counter_in_a_for_statement() async {
+    const source =
+        '''
+$widgetClasses
+void f(List<Widget> out) {
+  for (var i = 0; i < 3; i++) {
+    out.add(Keyed(key: ValueKey(i)));
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_indexed_position_in_a_for_statement() async {
+    const source =
+        '''
+$widgetClasses
+void f(List<Widget> out, List<String> ids) {
+  for (final (i, id) in ids.indexed) {
+    out.add(Keyed(key: ValueKey(i)));
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_allows_a_first_field_from_a_non_indexed_loop() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(List<(int, String)> pairs) => [
+  for (final (n, id) in pairs) Keyed(key: ValueKey(n)),
+];
+''');
+  }
+
+  Future<void> test_allows_a_non_int_loop_variable() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f() => [
+  for (var d = 0.5; d < 3; d += 1) Keyed(key: ValueKey(d)),
+];
+''');
+  }
+
+  Future<void> test_allows_a_shadowing_non_int_name() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f() => [
+  for (var i = 0; i < 3; i++)
+    Holder(builder: (String i) => Keyed(key: ValueKey(i))),
+];
+''');
+  }
+
+  Future<void> test_allows_a_loop_counter_outside_a_local_function() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f() => [
+  for (var i = 0; i < 3; i++)
+    Holder(
+      builder: () {
+        Widget local() => Keyed(key: ValueKey(i));
+        return local();
+      },
+    ),
+];
+''');
+  }
+
+  Future<void> test_allows_a_global_key_outside_the_build_method() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+class Screen {
+  Widget make() => Keyed(key: GlobalKey());
+}
+''');
+  }
+
+  Future<void> test_allows_a_global_key_in_a_local_function_in_build() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+class Screen {
+  Widget build() {
+    Widget local() => Keyed(key: GlobalKey());
+    return local();
+  }
+}
+''');
+  }
+
+  Future<void> test_allows_a_fresh_key_in_another_method_of_a_widget() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+class Screen {
+  Widget other() => Keyed(key: UniqueKey());
+}
+''');
+  }
 }
 
 void main() {
