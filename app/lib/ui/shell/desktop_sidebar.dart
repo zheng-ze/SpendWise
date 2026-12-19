@@ -100,13 +100,8 @@ class _SidebarScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(child: child),
-        ),
-      ),
+    return CustomScrollView(
+      slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
     );
   }
 }

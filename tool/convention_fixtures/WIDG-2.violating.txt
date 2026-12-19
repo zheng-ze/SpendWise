@@ -1,0 +1,2 @@
+child: IntrinsicHeight(child: row),
+final sized = IntrinsicWidth(child: body);

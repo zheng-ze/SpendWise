@@ -105,6 +105,7 @@ const _domainAndAnalysisCodeRoots = [
   'packages/analysis/test/',
 ];
 const _uiRoots = ['app/lib/ui/'];
+const _widgetsGroup = 'widgets';
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
@@ -253,6 +254,15 @@ final conventionRules = <ConventionRule>[
     alternative: 'keep domain and analysis pure Dart',
     pattern: RegExp(r"import\s+'(package:flutter|dart:ui)"),
     include: _domainAndAnalysisRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'WIDG-2',
+    group: _widgetsGroup,
+    banned: 'IntrinsicHeight and IntrinsicWidth',
+    alternative: 'use explicit sizes or a Table or Row with crossAxisAlignment',
+    pattern: RegExp(r'(?<!\w)Intrinsic(Height|Width)\b'),
+    include: _uiRoots,
     skipComments: true,
   ),
   ConventionRule(

@@ -1,0 +1,3 @@
+child: SizedBox(width: 280, child: body),
+double computeMinIntrinsicWidth(double height) => 0;
+// IntrinsicHeight is banned
