@@ -42,12 +42,86 @@ class MediaQuery {
   static Object sizeOf(BuildContext context) => Object();
 }
 class NavigatorState {
-  Future<void> push(Object route) async {}
   bool canPop() => true;
+  void pop([Object? result]) {}
+  Future<bool> maybePop() async => true;
+  void popUntil(bool Function(Object) test) {}
+  Future<void> push([Object? a, Object? b]) async {}
+  Future<void> pushReplacement([Object? a, Object? b]) async {}
+  Future<void> pushAndRemoveUntil([Object? a, Object? b]) async {}
+  Future<void> replace([Object? a, Object? b]) async {}
+  Future<void> replaceRouteBelow([Object? a, Object? b]) async {}
+  Future<void> restorablePush([Object? a, Object? b]) async {}
+  Future<void> restorablePushReplacement([Object? a, Object? b]) async {}
+  Future<void> restorablePushAndRemoveUntil([Object? a, Object? b]) async {}
+  Future<void> restorableReplace([Object? a, Object? b]) async {}
+  Future<void> restorableReplaceRouteBelow([Object? a, Object? b]) async {}
+  Future<void> pushNamed([Object? a, Object? b]) async {}
+  Future<void> popAndPushNamed([Object? a, Object? b]) async {}
+  Future<void> pushReplacementNamed([Object? a, Object? b]) async {}
+  Future<void> pushNamedAndRemoveUntil([Object? a, Object? b]) async {}
+  Future<void> restorablePushNamed([Object? a, Object? b]) async {}
+  Future<void> restorablePopAndPushNamed([Object? a, Object? b]) async {}
+  Future<void> restorablePushReplacementNamed([Object? a, Object? b]) async {}
+  Future<void> restorablePushNamedAndRemoveUntil([Object? a, Object? b]) async {}
 }
-class Navigator {
+class Navigator extends Widget {
+  Navigator({Object? key, Object? onGenerateRoute, Object? onUnknownRoute, Object? initialRoute, Object? onGenerateInitialRoutes});
   static NavigatorState of(BuildContext context) => NavigatorState();
+  static void pop(BuildContext context) {}
+  static Future<void> push(BuildContext context, Object route) async {}
+  static Future<void> pushNamed(BuildContext context, String name) async {}
 }
+class MaterialApp extends Widget {
+  MaterialApp({Object? routes, Object? onGenerateRoute, Object? onUnknownRoute, Object? initialRoute, Object? onGenerateInitialRoutes, Object? home});
+}
+class CupertinoApp extends Widget {
+  CupertinoApp({Object? routes, Object? onGenerateRoute, Object? onUnknownRoute, Object? initialRoute, Object? home});
+}
+class WidgetsApp extends Widget {
+  WidgetsApp({Object? routes, Object? onGenerateRoute, Object? onUnknownRoute, Object? initialRoute, Object? home});
+}
+class RouteSettings {
+  const RouteSettings({String? name, Object? arguments});
+  Object? get arguments => null;
+}
+class Route {
+  late RouteSettings settings;
+}
+class PageRoute extends Route {
+  PageRoute({Object? settings});
+}
+class MaterialPageRoute implements PageRoute {
+  MaterialPageRoute({Object? builder, Object? settings});
+  @override
+  late RouteSettings settings;
+}
+class CupertinoPageRoute implements PageRoute {
+  CupertinoPageRoute({Object? builder, Object? settings});
+  @override
+  late RouteSettings settings;
+}
+class PageRouteBuilder implements PageRoute {
+  PageRouteBuilder({Object? builder, Object? settings});
+  @override
+  late RouteSettings settings;
+}
+class DialogRoute extends Route {
+  DialogRoute({Object? builder, Object? settings});
+}
+class RawDialogRoute extends Route {
+  RawDialogRoute({Object? builder, Object? settings});
+}
+class MaterialPage extends Route {
+  MaterialPage({Object? builder, Object? settings});
+}
+class CupertinoPage extends Route {
+  CupertinoPage({Object? builder, Object? settings});
+}
+class ModalRoute extends Route {
+  static ModalRoute? of(BuildContext context) => null;
+}
+Future<void> pushAppRoute(BuildContext context, Object route) async {}
 Future<void> showDialog() async {}
 class SchedulerBinding {
   static final instance = SchedulerBinding();

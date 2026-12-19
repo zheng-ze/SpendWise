@@ -19,15 +19,14 @@ void main() {
     String? sourceId() => scopedRegisterSourceId(navigatorKey.currentState);
 
     Route<void> route(String label, String? sourceId, {Widget? child}) =>
-        MaterialPageRoute<void>(
-          settings: sourceId == null
-              ? RouteSettings(name: label)
-              : MoneyTransactionsRouteSettings(
-                  name: label,
-                  preferredSourceId: sourceId,
-                ),
-          builder: (_) => Scaffold(body: child ?? Text(label)),
-        );
+        sourceId == null
+        ? MaterialPageRoute<void>(
+            builder: (_) => Scaffold(body: child ?? Text(label)),
+          )
+        : MoneyTransactionsRoute(
+            preferredSourceId: sourceId,
+            builder: (_) => Scaffold(body: child ?? Text(label)),
+          );
 
     expect(scopedRegisterSourceId(null), isNull);
 

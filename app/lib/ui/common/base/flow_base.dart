@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
+
+class FlowRootRoute extends AppPageRoute<void> {
+  FlowRootRoute({required super.builder});
+}
 
 abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
   const FlowBase({super.key, this.onEnded, this.navigatorKey});
@@ -41,10 +46,9 @@ abstract class FlowBaseState<S extends Object, T extends FlowBase<S>>
   Widget build(BuildContext context) {
     final navigator = Navigator(
       key: _navigatorKey,
-      onGenerateRoute: (settings) => MaterialPageRoute(
-        settings: settings,
-        builder: (_) => buildRoot(context),
-      ),
+      onGenerateInitialRoutes: (_, _) => [
+        FlowRootRoute(builder: (_) => buildRoot(context)),
+      ],
     );
 
     return NavigatorPopHandler(
