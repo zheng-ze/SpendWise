@@ -1,0 +1,8 @@
+final route = MaterialPageRoute<void>(builder: (_) => screen);
+final route = CupertinoPageRoute<void>(builder: (_) => screen);
+final route = PageRouteBuilder<void>(pageBuilder: (_, _, _) => screen);
+Navigator.of(context).push(route);
+navigator.push<bool>(route);
+navigator.pushReplacement(route);
+navigator.pushAndRemoveUntil(route, (_) => false);
+class PlanRoute extends MaterialPageRoute<void> {

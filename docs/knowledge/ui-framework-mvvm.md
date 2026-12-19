@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-19
 
 ## Feature overview
 
@@ -455,6 +455,24 @@ under the confirmation helper.
   AppSheet, with a trailing widget and an optional tap. Plan form, budget form and account form use it.
 - **`OpenSplitLayout`** (`app/lib/ui/common/layout/open_split_layout.dart`) lays out a primary and a
   secondary column at a 3:2 flex ratio with a named gap. Plans is the first caller.
+
+## Typed routes
+
+Every pushed screen is a typed route class that extends `AppPageRoute<T>`
+(`app/lib/ui/common/navigation/app_page_route.dart`), which wraps `MaterialPageRoute` so every
+transition stays the platform default. A route class owns its data as typed fields (for example
+`PlanDetailRoute(planID:)`, `MoneyTransactionsRoute(preferredSourceId:)`), declared beside its flow
+or screen. `pushAppRoute(context, route, rootNavigator:)` in the same file is the only call that
+pushes a route; `showAppSheet` and `showShellConfirmation` use it too. A route is never identified
+by a name string and never carries `RouteSettings` arguments, so renaming a field or a screen fails
+at compile time. A Flow builds its first route with `onGenerateInitialRoutes` and a `FlowRootRoute`.
+
+The `NAV-1` to `NAV-6` bans (`docs/BANNED.md`) enforce this: raw page routes and `Navigator` push
+calls outside the seam, named routes and `RouteSettings`, untyped route arguments, `pop` or a seam
+push after an `await` without a `mounted` check, the stock dialog and bottom-sheet functions, and
+`WillPopScope`. The route layer stays on nested Navigators rather than `go_router` because each
+destination keeps its own Navigator and state while hidden, and the shell shows several panes at
+once (ADR-0059); URL-addressed routing does not model that.
 
 ## Sheet and component kit
 

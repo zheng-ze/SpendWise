@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
@@ -116,7 +117,7 @@ class SelectedDetailController {
     _rootNavigator = navigator;
     _page = route;
     _pageID = id;
-    unawaited(navigator.push(route));
+    unawaited(pushAppRoute(context, route, rootNavigator: true));
     unawaited(_clearSelectionWhenPopped(route, id));
   }
 

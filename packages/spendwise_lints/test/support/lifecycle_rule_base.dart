@@ -44,10 +44,25 @@ class MediaQuery {
 class NavigatorState {
   Future<void> push(Object route) async {}
   bool canPop() => true;
+  void pop([Object? result]) {}
+  Future<bool> maybePop() async => true;
+  void popUntil(bool Function(Object) test) {}
 }
 class Navigator {
   static NavigatorState of(BuildContext context) => NavigatorState();
+  static void pop(BuildContext context) {}
 }
+class RouteSettings {
+  const RouteSettings({String? name, Object? arguments});
+  Object? get arguments => null;
+}
+class Route {
+  RouteSettings get settings => const RouteSettings();
+}
+class ModalRoute extends Route {
+  static ModalRoute? of(BuildContext context) => null;
+}
+Future<void> pushAppRoute(BuildContext context, Object route) async {}
 Future<void> showDialog() async {}
 class SchedulerBinding {
   static final instance = SchedulerBinding();

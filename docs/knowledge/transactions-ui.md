@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-19
 
 ## Feature overview
 
@@ -100,7 +100,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   is an autoDispose family keyed by the optional `TransactionsScope`, so History and each scoped list
   keep separate state that lasts while their Flow is mounted. `TransactionsFlow`
   handles its screen `Step`s directly. `HistoryTrendsRequested` pushes one tracked
-  `MaterialPageRoute` holding `TrendsFlow(onEnded: ...)` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at
+  `TrendsRoute` (holding `TrendsFlow(onEnded: ...)`) through `pushAppRoute` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at
   `route.completed`. The push seeds nothing from History's selected date. The route and
   History's state survive resizes while History is selected, and are discarded when another
   destination is selected and History unmounts. The unscoped Flow also consumes the shell's pending

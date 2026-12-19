@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/category_picker.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
@@ -15,7 +16,7 @@ import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/common/pickers/source_picker.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/transactions/document_crop/document_crop_screen.dart';
+import 'package:spendwise/ui/transactions/document_crop/document_crop_route.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart'
@@ -399,12 +400,11 @@ Future<void> _pushDocumentCrop(
   bool useRootNavigator = false,
   bool Function()? isCurrent,
 }) async {
-  final cropped = await Navigator.of(context, rootNavigator: useRootNavigator)
-      .push<Uint8List>(
-        MaterialPageRoute(
-          builder: (_) => DocumentCropScreen(imageBytes: imageBytes),
-        ),
-      );
+  final cropped = await pushAppRoute(
+    context,
+    DocumentCropRoute(imageBytes: imageBytes),
+    rootNavigator: useRootNavigator,
+  );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
   if (cropped == null) return;
   form.applyCroppedDocument(cropped);

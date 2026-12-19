@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-15
+Last reconciled: 2026-12-19
 
 ## Feature overview
 
@@ -390,7 +390,7 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 - A trend period with zero total draws no bar, while its axis label remains selectable. An empty
   effective selected period still shows its signed zero headline and the empty-entry message.
 - Category Detail scope and trend intent are route-local and independent of `trendsIntentProvider`.
-  `TrendsFlow` pushes one `MaterialPageRoute`, passes its `goBack` action to the detail screen, and
+  `TrendsFlow` pushes one typed `CategoryDetailRoute` through `pushAppRoute`, passes its `goBack` action to the detail screen, and
   holds its duplicate-route guard until that route completes. The detail provider and intent are
   auto-dispose families keyed by the incoming args (`app/lib/ui/stats/trends_flow.dart:_openCategoryDetail`,
   `category_detail_view_model.dart:categoryDetailIntentProvider`,

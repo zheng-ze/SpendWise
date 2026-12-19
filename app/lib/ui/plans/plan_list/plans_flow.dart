@@ -9,9 +9,9 @@ import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
-import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
+import 'package:spendwise/ui/plans/plan_list/plan_detail_route.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_list_view.dart';
@@ -57,9 +57,7 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   }
 
   ModalRoute<Object?> _buildDetailPage(String planID) =>
-      MaterialPageRoute<Object?>(
-        builder: (_) => PlanDetailScreen(planID: planID),
-      );
+      PlanDetailRoute(planID: planID);
 
   void _onShownChanged(String? shownID) => _editSheet?.retire();
 

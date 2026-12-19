@@ -58,6 +58,8 @@ const _allDartRoots = [
 ];
 const _formatSeam = ['app/lib/ui/format/'];
 const _none = <String>[];
+const _routeSeam = ['app/lib/ui/common/navigation/app_page_route.dart'];
+const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _expectedScopes = {
   'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
   'MONEY-2': (include: _allCodeRoots, exclude: _none),
@@ -93,6 +95,10 @@ const _expectedScopes = {
   'WIDG-3': (include: _uiRoots, exclude: _none),
   'WIDG-6': (include: _uiRoots, exclude: _none),
   'LIFE-10': (include: _uiRoots, exclude: _none),
+  'NAV-1': (include: _uiRoots, exclude: _routeSeam),
+  'NAV-2': (include: _uiRoots, exclude: _none),
+  'NAV-5': (include: _uiRoots, exclude: _sheetSeam),
+  'NAV-6': (include: _uiRoots, exclude: _none),
   'RIVER-2': (include: _appLibRoots, exclude: _none),
   'RIVER-3': (include: _appLibRoots, exclude: _none),
   'RIVER-8': (include: _appLibRoots, exclude: _none),
@@ -123,6 +129,10 @@ const _expectedGroups = {
   'WIDG-3': 'widgets',
   'WIDG-6': 'widgets',
   'LIFE-10': 'lifecycle',
+  'NAV-1': 'navigation',
+  'NAV-2': 'navigation',
+  'NAV-5': 'navigation',
+  'NAV-6': 'navigation',
   'RIVER-2': 'riverpod',
   'RIVER-3': 'riverpod',
   'RIVER-8': 'riverpod',

@@ -8,11 +8,11 @@ import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
-import 'package:spendwise/ui/settings/category/category_list_screen.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/settings/import_errors_sheet.dart';
-import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_screen.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
+import 'package:spendwise/ui/settings/settings_routes.dart';
 
 const _importConfirmationTitle = 'Replace all data?';
 const _importConfirmationBody =
@@ -37,9 +37,9 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
   void handleStepIn(BuildContext context, SettingsStep step) {
     switch (step) {
       case CategoriesRequested():
-        _pushScreen(context, const CategoryListScreen());
+        unawaited(pushAppRoute(context, CategoryListRoute()));
       case RecycleBinRequested():
-        _pushScreen(context, const RecycleBinScreen());
+        unawaited(pushAppRoute(context, RecycleBinRoute()));
       case ImportFileRequested():
         unawaited(_pickImportFile());
       case ImportConfirmationRequested():
@@ -47,10 +47,6 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
       case ImportErrorsRequested():
         unawaited(_showImportErrors(context));
     }
-  }
-
-  void _pushScreen(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   Future<void> _pickImportFile() async {

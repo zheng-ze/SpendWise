@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
@@ -21,7 +22,6 @@ Future<T?> showAppSheet<T>(
   void Function(AppSheetRoute<T>)? onRouteCreated,
   required WidgetBuilder builder,
 }) {
-  final navigator = Navigator.of(context, rootNavigator: true);
   final route = AppSheetRoute<T>(
     presentation: presentation,
     presentationResolver: presentationResolver,
@@ -29,7 +29,7 @@ Future<T?> showAppSheet<T>(
     showShellNavigation: showShellNavigation,
   );
   onRouteCreated?.call(route);
-  return navigator.push<T>(route);
+  return pushAppRoute(context, route, rootNavigator: true);
 }
 
 class AppSheetRoute<T> extends ModalRoute<T> {

@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_edit_actions_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_category_picker.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_detail_route.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
@@ -87,9 +87,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   }
 
   ModalRoute<Object?> _buildDetailPage(String budgetID) =>
-      MaterialPageRoute<Object?>(
-        builder: (_) => BudgetDetailScreen(budgetID: budgetID),
-      );
+      BudgetDetailRoute(budgetID: budgetID);
 
   BudgetDetailNotifier _detailViewModel(String budgetID) =>
       ref.read(budgetDetailViewModelProvider(budgetID).notifier);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/shell_binding.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
@@ -33,9 +34,8 @@ Future<T?> showShellConfirmation<T>(
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  return navigator.push<T>(
-    _ShellConfirmationRoute<T>(builder: builder, themes: themes),
-  );
+  final route = _ShellConfirmationRoute<T>(builder: builder, themes: themes);
+  return pushAppRoute(context, route, rootNavigator: true);
 }
 
 class _ShellConfirmationRoute<T> extends ModalRoute<T> {

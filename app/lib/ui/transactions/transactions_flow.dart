@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/stats/trends_flow.dart';
+import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_host.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
@@ -83,11 +84,9 @@ class _TransactionsFlowState
 
   void _openTrends(BuildContext context) {
     if (_trendsRoute != null) return;
-    final route = MaterialPageRoute<void>(
-      builder: (_) => TrendsFlow(onEnded: _closeTrends),
-    );
+    final route = TrendsRoute(onEnded: _closeTrends);
     _trendsRoute = route;
-    unawaited(Navigator.of(context).push(route));
+    unawaited(pushAppRoute(context, route));
     unawaited(
       route.completed.whenComplete(() {
         if (!identical(_trendsRoute, route)) return;

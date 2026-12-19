@@ -5,9 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
+import 'package:spendwise/ui/stats/category_detail/category_detail_route.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
@@ -35,12 +36,9 @@ class _TrendsFlowState extends FlowBaseState<TrendsStep, TrendsFlow> {
 
   void _openCategoryDetail(BuildContext context, CategoryDetailArgs args) {
     if (_detailRoute != null) return;
-    final navigator = Navigator.of(context);
-    final route = MaterialPageRoute<void>(
-      builder: (_) => CategoryDetailScreen(args: args, onBackPressed: goBack),
-    );
+    final route = CategoryDetailRoute(args: args, onBackPressed: goBack);
     _detailRoute = route;
-    unawaited(navigator.push(route));
+    unawaited(pushAppRoute(context, route));
     unawaited(route.completed.whenComplete(() => _releaseDetail(route)));
   }
 

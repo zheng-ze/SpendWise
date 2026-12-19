@@ -11,6 +11,7 @@ import 'package:spendwise/ui/accounts/source_edit/source_edit_form.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 class AccountsFlow extends FlowBase<AccountsStep> {
@@ -50,17 +51,15 @@ class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
     String title,
     Set<String> scopeIDs,
   ) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: MoneyTransactionsRouteSettings(
-          preferredSourceId: scopeIDs.firstOrNull,
-        ),
-        builder: (_) => TransactionsFlow(
-          initialScope: TransactionsScope(title: title, scopeIDs: scopeIDs),
-          onEnded: () => Navigator.of(context).pop(),
-        ),
+    final scope = TransactionsScope(title: title, scopeIDs: scopeIDs);
+    final route = MoneyTransactionsRoute(
+      preferredSourceId: scopeIDs.firstOrNull,
+      builder: (_) => TransactionsFlow(
+        initialScope: scope,
+        onEnded: () => Navigator.of(context).pop(),
       ),
     );
+    unawaited(pushAppRoute(context, route));
   }
 
   @override

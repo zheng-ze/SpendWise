@@ -1,0 +1,7 @@
+Navigator.of(context).pushNamed('/plans');
+navigator.pushReplacementNamed('/home');
+navigator.popAndPushNamed('/home');
+onGenerateRoute: (settings) => route,
+initialRoute: '/',
+routes: {'/': (_) => screen},
+final settings = RouteSettings(name: 'plan');

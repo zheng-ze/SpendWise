@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 
-class MoneyTransactionsRouteSettings extends RouteSettings {
-  const MoneyTransactionsRouteSettings({
-    super.name,
+class MoneyTransactionsRoute extends AppPageRoute<void> {
+  MoneyTransactionsRoute({
     required this.preferredSourceId,
+    required super.builder,
   });
 
   final String? preferredSourceId;
@@ -16,8 +17,6 @@ String? scopedRegisterSourceId(NavigatorState? navigator) {
     top = route;
     return true;
   });
-  final settings = top?.settings;
-  return settings is MoneyTransactionsRouteSettings
-      ? settings.preferredSourceId
-      : null;
+  final route = top;
+  return route is MoneyTransactionsRoute ? route.preferredSourceId : null;
 }

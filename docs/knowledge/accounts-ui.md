@@ -1,6 +1,6 @@
 # Accounts UI
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-19
 
 ## Feature overview
 
@@ -211,8 +211,9 @@ preferred source. Shell Add reads the source on demand from the live Accounts Na
 source of the top route and caches nothing. The
 getter returns no source for any destination other than Money, for Budgets and Plans (the Accounts
 Navigator is not mounted), roots and untagged routes. Leaving the Accounts segment unmounts its Navigator and any scoped stack.
+A scoped stack route is a `MoneyTransactionsRoute`, which carries `preferredSourceId` as a typed field.
 (`app/lib/ui/money/money_flow.dart`: `activeMoneySourceProvider`,
-`app/lib/ui/accounts/money_navigation.dart`: `scopedRegisterSourceId`)
+`app/lib/ui/accounts/money_navigation.dart`: `MoneyTransactionsRoute`, `scopedRegisterSourceId`)
 
 Account and source-edit forms use root `showAppSheet` routes with `shellSheetPresentation` as the
 live resolver. `showAccountFormSheet` and `showSourceEditFormSheet` call `showFormSheetThenInvalidate`
