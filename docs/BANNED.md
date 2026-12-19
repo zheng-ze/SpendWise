@@ -49,6 +49,8 @@ the same PR.
 | WIDG-1 | private function, method or getter returning Widget | use a local or its own StatelessWidget | plugin | none | #713 | enforced |
 | WIDG-2 | IntrinsicHeight and IntrinsicWidth | use explicit sizes or a Table or Row with crossAxisAlignment | regex | none | #713 | enforced |
 | WIDG-3 | shrinkWrap: true | use a bounded list or slivers | regex | none | #713 | enforced |
+| WIDG-4 | ListView(children: ...) over dynamic children | use ListView.builder | plugin | none | #713 | enforced |
+| WIDG-5 | scrollable nested in a scrollable on the same axis | use one CustomScrollView with slivers | plugin | none | #713 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package

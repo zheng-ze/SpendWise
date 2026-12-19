@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/budgets/budget_list/budget_card.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_forecast_legend.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
@@ -12,10 +11,11 @@ import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
+import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/navigation/compact_labelled_fab.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _contentPadding = EdgeInsets.all(12);
@@ -164,7 +164,7 @@ class BudgetsListView extends StatelessWidget {
       }
       content.add(const FabReserveSpace());
     }
-    final list = ListView(padding: _contentPadding, children: content);
+    final list = ItemListView(padding: _contentPadding, items: content);
     final showAction =
         showFloatingAction &&
         !desktop &&
