@@ -16,6 +16,7 @@ import 'package:test_support/test_support.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
 import '../../../ledger/analysis_test_support.dart';
+import '../../../support/fixed_budgets_month_choice.dart';
 import '../../../support/forecast_read_queries.dart';
 import '../../../support/step_recorder.dart';
 
@@ -74,7 +75,9 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(DateTime.utc(2026, 3, 3)),
-        budgetsMonthChoiceProvider.overrideWith((ref) => DateTime.utc(2026, 3)),
+        budgetsMonthChoiceProvider.overrideWith(
+          () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
+        ),
       ],
     );
     container.listen(budgetsListViewModelProvider, (_, _) {});
@@ -291,10 +294,9 @@ void main() {
         budgetAllowanceNote(result.overview!.allSpending.allowance),
       );
       expect(result.summary.allowance?.over, isFalse);
-      container.read(budgetsMonthChoiceProvider.notifier).state = DateTime.utc(
-        2026,
-        4,
-      );
+      container
+          .read(budgetsMonthChoiceProvider.notifier)
+          .set(DateTime.utc(2026, 4));
       await container.pump();
       final april = container.read(budgetsListViewModelProvider).requireValue;
       expect(april.overview!.allSpending.spent, Decimal.zero);
@@ -442,7 +444,9 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(paceToday),
-        budgetsMonthChoiceProvider.overrideWith((ref) => month),
+        budgetsMonthChoiceProvider.overrideWith(
+          () => FixedBudgetsMonthChoice(month),
+        ),
         if (forecastRead != null) forecastReadOverride(forecastRead),
       ],
     );

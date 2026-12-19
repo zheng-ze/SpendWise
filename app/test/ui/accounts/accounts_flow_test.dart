@@ -7,6 +7,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form.dart';
+import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_view_model.dart';
 import 'package:spendwise/ui/accounts/accounts_flow.dart';
 import 'package:spendwise/ui/accounts/accounts_screen.dart';
@@ -23,6 +24,7 @@ import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../support/phone_shell.dart';
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
@@ -154,6 +156,26 @@ void main() {
     expect(find.text('Edit Account'), findsOneWidget);
   }, timeout: uiTestTimeout);
 
+  testWidgets('a closed account form sheet discards its draft', (tester) async {
+    final container = await pumpFlow(tester, buildLedger());
+    final accounts = container.read(accountsViewModelProvider.notifier);
+    accounts.requestNewAccount();
+    await tester.pumpAndSettle();
+    container
+        .read(accountFormViewModelProvider.notifier)
+        .setKind(AccountFormKind.subpocket);
+    await tester.pumpAndSettle();
+    expect(find.text('New Subpocket'), findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(AccountForm))).pop();
+    await tester.pumpAndSettle();
+    accounts.requestNewAccount();
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Subpocket'), findsNothing);
+    expect(find.text('New Account'), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
   testWidgets('a reopened scoped register starts at the current month', (
     tester,
   ) async {
@@ -222,8 +244,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.money;
+      selectDestination(container, ShellDestination.money);
       await _pumpAccountsShell(tester, container);
 
       expect(find.text('Money'), findsNWidgets(2));
@@ -277,8 +298,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.money;
+      selectDestination(container, ShellDestination.money);
 
       await _pumpAccountsShell(
         tester,
@@ -319,8 +339,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.money;
+      selectDestination(container, ShellDestination.money);
       await pumpShellApp(
         tester,
         container,
@@ -336,11 +355,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AccountsScreen), findsNothing);
 
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.history;
+      selectDestination(container, ShellDestination.history);
       await tester.pumpAndSettle();
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.money;
+      selectDestination(container, ShellDestination.money);
       await tester.pumpAndSettle();
 
       expect(find.text('Money'), findsNWidgets(2));
@@ -391,8 +408,7 @@ Future<void> _verifyMoneySegmentLifetime(
     ],
   );
   addTearDown(container.dispose);
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  selectDestination(container, ShellDestination.money);
   await _pumpAccountsShell(tester, container);
   expect(find.byType(BudgetsFlow), findsNothing);
   container.read(moneySegmentProvider.notifier).show(MoneySegment.budgets);

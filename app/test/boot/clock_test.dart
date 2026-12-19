@@ -115,10 +115,9 @@ void main() {
     final ticker = _tickerFor(container);
     container.listen(budgetsMonthProvider, (_, _) {});
 
-    container.read(budgetsMonthChoiceProvider.notifier).state = DateTime.utc(
-      2026,
-      9,
-    );
+    container
+        .read(budgetsMonthChoiceProvider.notifier)
+        .set(DateTime.utc(2026, 9));
 
     now = localDateTime(2026, 11, 2, 9);
     ticker.didChangeAppLifecycleState(AppLifecycleState.resumed);

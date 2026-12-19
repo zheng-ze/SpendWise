@@ -17,12 +17,11 @@ class MoneySegmentNotifier extends Notifier<MoneySegment> {
 
   void openAt(MoneySegment segment) {
     state = segment;
-    ref.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.money;
+    ref.read(selectedDestinationProvider.notifier).set(ShellDestination.money);
   }
 }
 
 final moneySegmentProvider =
-    NotifierProvider<MoneySegmentNotifier, MoneySegment>(
+    NotifierProvider.autoDispose<MoneySegmentNotifier, MoneySegment>(
       MoneySegmentNotifier.new,
     );

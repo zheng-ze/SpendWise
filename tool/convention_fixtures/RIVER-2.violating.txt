@@ -1,0 +1,3 @@
+final shellProvider = StateProvider<int>((ref) => 0);
+final shellProvider = StateProvider.autoDispose<int>((ref) => 0);
+final legacy = StateNotifierProvider<Counter, int>((ref) => Counter());

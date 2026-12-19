@@ -1,11 +1,17 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
-final budgetsMonthChoiceProvider = StateProvider.autoDispose<DateTime?>(
-  (ref) => null,
-);
+class BudgetsMonthChoiceNotifier extends ValueSelectionNotifier<DateTime?> {
+  @override
+  DateTime? initial() => null;
+}
+
+final budgetsMonthChoiceProvider =
+    NotifierProvider.autoDispose<BudgetsMonthChoiceNotifier, DateTime?>(
+      BudgetsMonthChoiceNotifier.new,
+    );
 
 final budgetsMonthProvider = Provider.autoDispose<DateTime>((ref) {
   final choice = ref.watch(budgetsMonthChoiceProvider);

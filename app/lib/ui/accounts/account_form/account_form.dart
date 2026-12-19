@@ -11,8 +11,8 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
+import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _loadingTitle = 'New Account';
@@ -21,14 +21,11 @@ const _accountTitle = 'New Account';
 const _subpocketTitle = 'New Subpocket';
 const _balanceHint = 'Opening balance';
 
-Future<void> showAccountFormSheet({
-  required BuildContext context,
-  required ProviderContainer container,
-}) {
-  return showFormSheetThenInvalidate(
-    context: context,
-    container: container,
-    draftProvider: accountFormViewModelProvider,
+Future<void> showAccountFormSheet({required BuildContext context}) {
+  return showAppSheet<void>(
+    context,
+    presentation: shellSheetPresentation(context),
+    presentationResolver: shellSheetPresentation,
     builder: (_) => const AccountForm(),
   );
 }

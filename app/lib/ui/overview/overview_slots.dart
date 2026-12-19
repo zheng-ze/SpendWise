@@ -220,18 +220,6 @@ class _TodaySlot extends ConsumerWidget {
   );
 }
 
-Widget? overviewSlotFor(
-  OverviewWidgetKind kind, {
-  required WidgetRef ref,
-  required OverviewViewModel viewModel,
-}) {
-  final card = overviewCardFor(kind);
-  if (card == null) return null;
-  final visible = card.visible;
-  if (visible != null && !ref.watch(visible)) return null;
-  return card.build(viewModel);
-}
-
 final overviewCardKinds = [
   for (final kind in OverviewWidgetKind.values)
     if (overviewCardFor(kind) != null) kind,

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 
+import '../support/boot_ready.dart';
 import '../support/recording_ledger_store.dart';
 import '../support/ui_test_timeout.dart';
 
@@ -23,10 +24,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final boot = container.read(appBootProvider);
-      while (boot.phase is! Ready) {
-        await tester.pump();
-      }
+      await tester.runAsync(() => awaitPhase<Ready>(container));
       store.calls.clear();
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

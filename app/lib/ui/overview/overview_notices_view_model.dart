@@ -2,6 +2,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/persistence/store/ledger_store.dart'
+    show SaveBannerState;
 import 'package:spendwise/ui/overview/overview_notices.dart';
 
 class PlanNoticeDismissalsNotifier extends Notifier<Set<PlanNoticeKey>> {
@@ -14,26 +16,38 @@ class PlanNoticeDismissalsNotifier extends Notifier<Set<PlanNoticeKey>> {
 class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
   @override
   List<OverviewNotice> build() {
-    ref.watch(saveStateProvider);
-    ref.watch(todayProvider);
-    ref.watch(planNoticeDismissalsProvider);
+    final saveState = ref.watch(saveStateProvider);
+    final today = ref.watch(todayProvider);
+    final dismissed = ref.watch(planNoticeDismissalsProvider);
     final ledger = ref.watch(ledgerSessionProvider)?.ledger;
     if (ledger != null) {
       ledger.addListener(_onLedgerChanged);
       ref.onDispose(() => ledger.removeListener(_onLedgerChanged));
     }
-    return _compose(_currentLedgerState());
+    return _compose(
+      ledgerState: ledger?.state ?? LedgerState(),
+      saveState: saveState,
+      today: today,
+      dismissed: dismissed,
+    );
   }
 
-  void _onLedgerChanged() => state = _compose(_currentLedgerState());
+  void _onLedgerChanged() {
+    state = _compose(
+      ledgerState:
+          ref.read(ledgerSessionProvider)?.ledger.state ?? LedgerState(),
+      saveState: ref.read(saveStateProvider),
+      today: ref.read(todayProvider),
+      dismissed: ref.read(planNoticeDismissalsProvider),
+    );
+  }
 
-  LedgerView _currentLedgerState() =>
-      ref.read(ledgerSessionProvider)?.ledger.state ?? LedgerState();
-
-  List<OverviewNotice> _compose(LedgerView ledgerState) {
-    final saveState = ref.read(saveStateProvider);
-    final today = ref.read(todayProvider);
-    final dismissed = ref.read(planNoticeDismissalsProvider);
+  List<OverviewNotice> _compose({
+    required LedgerView ledgerState,
+    required SaveBannerState saveState,
+    required DateTime today,
+    required Set<PlanNoticeKey> dismissed,
+  }) {
     final visible = [
       for (final blocked in ledgerState.blockedPlans(today: today))
         if (!dismissed.contains(planNoticeKey(blocked))) blocked,
@@ -48,9 +62,10 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
 }
 
 final planNoticeDismissalsProvider =
-    NotifierProvider<PlanNoticeDismissalsNotifier, Set<PlanNoticeKey>>(
-      PlanNoticeDismissalsNotifier.new,
-    );
+    NotifierProvider.autoDispose<
+      PlanNoticeDismissalsNotifier,
+      Set<PlanNoticeKey>
+    >(PlanNoticeDismissalsNotifier.new);
 
 final overviewNoticesProvider =
     NotifierProvider.autoDispose<OverviewNoticesNotifier, List<OverviewNotice>>(

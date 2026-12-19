@@ -89,6 +89,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
 
   @override
   TransactionsViewState build() {
+    ref.watch(ledgerSessionProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

@@ -14,6 +14,7 @@ import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 
+import '../../support/fixed_analysis_queries.dart';
 import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
@@ -151,7 +152,9 @@ Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
   return TrendsHarness(
     ledger: ledger,
     today: today,
-    overrides: [analysisQueriesProvider.overrideWith((ref) => queries)],
+    overrides: [
+      analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
+    ],
   );
 }
 

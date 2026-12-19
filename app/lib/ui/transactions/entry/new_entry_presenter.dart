@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -16,8 +17,9 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 
 final newEntryPresentationControllerProvider =
-    Provider<NewEntryPresentationController>((ref) {
-      final controller = NewEntryPresentationController(ref.container);
+    Provider.autoDispose<NewEntryPresentationController>((ref) {
+      ref.listen(entryFormViewModelProvider(null), (_, _) {});
+      final controller = NewEntryPresentationController(ref);
       ref.onDispose(controller.dispose);
       return controller;
     });
@@ -40,10 +42,11 @@ Future<void> openNewEntry({
 }
 
 class NewEntryPresentationController {
-  NewEntryPresentationController(this._container);
+  NewEntryPresentationController(this._providerRef);
 
-  final ProviderContainer _container;
+  final Ref _providerRef;
   _AddSession? _session;
+  final _keepAlive = KeepAliveHold();
   bool _disposed = false;
 
   Future<void> open({
@@ -53,8 +56,14 @@ class NewEntryPresentationController {
     bool pickRecurrence = false,
   }) {
     if (_disposed || _session != null) return Future<void>.value();
-    final session = _AddSession(_container, this, WeakReference(context), ref);
+    final session = _AddSession(
+      _providerRef,
+      this,
+      WeakReference(context),
+      ref,
+    );
     _session = session;
+    _keepAlive.acquire(_providerRef);
     unawaited(_start(context, session, sourceId, pickRecurrence));
     return session.completion.future;
   }
@@ -69,6 +78,7 @@ class NewEntryPresentationController {
 
   void dispose() {
     _disposed = true;
+    _keepAlive.release();
     final session = _session;
     if (session == null) return;
     session.retire();
@@ -159,12 +169,13 @@ class NewEntryPresentationController {
   void _finish(_AddSession session) {
     if (!identical(_session, session)) return;
     _session = null;
+    _keepAlive.release();
     if (!session.completion.isCompleted) session.completion.complete();
   }
 
   void _invalidateReceiptCoordinator() {
     if (_disposed) return;
-    _container.invalidate(receiptEntryCoordinatorProvider(null));
+    _providerRef.invalidate(receiptEntryCoordinatorProvider(null));
   }
 
   void _report(Object error, StackTrace stack) {
@@ -194,9 +205,9 @@ class _AddAttempt {
 }
 
 class _AddSession {
-  _AddSession(this._container, this._controller, this.owner, this.ref);
+  _AddSession(this._providerRef, this._controller, this.owner, this.ref);
 
-  final ProviderContainer _container;
+  final Ref _providerRef;
   final NewEntryPresentationController _controller;
   final WeakReference<BuildContext> owner;
   final WidgetRef ref;
@@ -229,15 +240,15 @@ class _AddSession {
     final attempt = ++_attempt;
     _initializing = true;
     final formProvider = entryFormViewModelProvider(null);
-    _container.invalidate(formProvider);
+    _providerRef.invalidate(formProvider);
     if (resetReceipt) {
-      _container.invalidate(receiptEntryCoordinatorProvider(null));
+      _providerRef.invalidate(receiptEntryCoordinatorProvider(null));
     }
-    final notifier = _container.read(formProvider.notifier);
+    final notifier = _providerRef.read(formProvider.notifier);
     notifier.bindAddLifetime(() => !retired && _attempt == attempt);
     return _AddAttempt(
       attempt: attempt,
-      future: _container.read(formProvider.future),
+      future: _providerRef.read(formProvider.future),
       notifier: notifier,
     );
   }
@@ -247,7 +258,7 @@ class _AddSession {
   Future<void> retryLoad() async {
     if (retired || _initializing) return;
     if (!_controller._owns(this)) return;
-    final current = _container.read(entryFormViewModelProvider(null));
+    final current = _providerRef.read(entryFormViewModelProvider(null));
     if (!current.hasError) return;
     await finishAttempt(beginAttempt(resetReceipt: false));
   }
@@ -270,11 +281,10 @@ class _AddSession {
   }
 
   void listenForSteps() {
-    final subscription = _container.listen<EntryFormNotifier>(
+    final emitter = _providerRef.read(
       entryFormViewModelProvider(null).notifier,
-      (previous, next) {},
     );
-    _steps = listenToStepsOn<EntryFormStep>(subscription, _receive);
+    _steps = emitter.steps.listen(_receive);
   }
 
   void _receive(EntryFormStep step) {

@@ -54,6 +54,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
     implements TrendsViewModel {
   @override
   TrendsViewState build() {
+    ref.watch(ledgerSessionProvider);
     final readyLedger = ledger;
     final revision = readyLedger.revision;
     final categories = Map<String, TrendsCategory>.unmodifiable({

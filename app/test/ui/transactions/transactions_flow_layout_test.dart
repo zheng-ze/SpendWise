@@ -15,6 +15,7 @@ import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
@@ -36,8 +37,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.history;
+      selectDestination(container, ShellDestination.history);
       await pumpShellApp(
         tester,
         container,

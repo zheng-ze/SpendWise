@@ -96,6 +96,8 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     implements BudgetsListViewModel {
   @override
   BudgetsListViewState build() {
+    ref.watch(ledgerSessionProvider);
+    ref.watch(analysisQueriesProvider);
     final currentLedger = ledger;
     final queries = analysisQueries;
     final month = ref.watch(budgetsMonthProvider);

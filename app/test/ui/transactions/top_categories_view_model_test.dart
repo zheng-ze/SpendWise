@@ -25,6 +25,7 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/fixed_analysis_queries.dart';
 import '../../support/query_stubs.dart';
 
 const _readyTimeout = Duration(seconds: 5);
@@ -127,7 +128,7 @@ void main() {
         sourceRevision: fixture.ledger.revision,
       ),
     );
-    final container = _container(fixture.ledger, queryOverride: (ref) => fake);
+    final container = _container(fixture.ledger, queryOverride: fake);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 12, 19),
@@ -447,7 +448,7 @@ void main() {
         sourceRevision: -1,
       ),
     );
-    final container = _container(fixture.ledger, queryOverride: (ref) => fake);
+    final container = _container(fixture.ledger, queryOverride: fake);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3),
@@ -475,7 +476,7 @@ void main() {
         sourceRevision: -1,
       ),
     );
-    final container = _container(fixture.ledger, queryOverride: (ref) => fake);
+    final container = _container(fixture.ledger, queryOverride: fake);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3),
@@ -503,7 +504,7 @@ void main() {
         sourceRevision: fixture.ledger.revision,
       ),
     );
-    final container = _container(fixture.ledger, queryOverride: (ref) => fake);
+    final container = _container(fixture.ledger, queryOverride: fake);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3),
@@ -526,7 +527,7 @@ void main() {
         sourceRevision: fixture.ledger.revision,
       ),
     );
-    final container = _container(fixture.ledger, queryOverride: (ref) => fake);
+    final container = _container(fixture.ledger, queryOverride: fake);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3),
       mode: TransactionsScreenMode.daily,
@@ -565,7 +566,7 @@ void main() {
       syntheticTransferExpenseBucketID(AccountType.savings),
       'c0000000-0000-0000-0000-000000000099',
     ]);
-    final container = _container(ledger, queryOverride: (ref) => query);
+    final container = _container(ledger, queryOverride: query);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3, 1),
@@ -587,7 +588,7 @@ void main() {
     final query = _readyQueries(fixture.ledger, [
       'c0000000-0000-0000-0000-000000000099',
     ]);
-    final container = _container(fixture.ledger, queryOverride: (ref) => query);
+    final container = _container(fixture.ledger, queryOverride: query);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
       selectedDate: DateTime.utc(2026, 3),
@@ -646,7 +647,7 @@ Future<TopCategoriesReadyBody> _bodyNamed(
 
 ProviderContainer _container(
   Ledger ledger, {
-  AnalysisQueries Function(Ref ref)? queryOverride,
+  AnalysisQueries? queryOverride,
   ComputeRunner? runner,
 }) {
   final overrides = [
@@ -657,7 +658,11 @@ ProviderContainer _container(
     ),
   ];
   if (queryOverride != null) {
-    overrides.add(analysisQueriesProvider.overrideWith(queryOverride));
+    overrides.add(
+      analysisQueriesProvider.overrideWith(
+        () => FixedAnalysisQueries(queryOverride),
+      ),
+    );
   }
   return ProviderContainer(overrides: overrides);
 }

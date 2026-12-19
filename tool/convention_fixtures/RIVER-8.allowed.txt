@@ -1,0 +1,3 @@
+required WidgetRef ref,
+final ProviderScope scope;
+ref.invalidate(draftProvider);

@@ -5,6 +5,8 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 
+import '../support/boot_ready.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -31,12 +33,9 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final boot = container.read(appBootProvider);
-    while (boot.phase is Loading) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    await awaitPhase<Ready>(container);
 
-    expect(boot.phase, isA<Ready>());
+    expect(container.read(appBootProvider), isA<Ready>());
   });
 
   test('disposing the container closes the database', () async {
@@ -66,12 +65,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final boot = container.read(appBootProvider);
-    while (boot.phase is Loading) {
-      await Future<void>.delayed(Duration.zero);
-    }
-
-    final ready = boot.phase as Ready;
+    final ready = await awaitPhase<Ready>(container);
     expect(ready.ledger.state.entries, isNotEmpty);
     expect(ready.ledger.state.moneySources, isNotEmpty);
   });

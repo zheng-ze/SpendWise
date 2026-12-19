@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
+import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
 
@@ -56,7 +56,7 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
     with StepEmitter<SettingsStep>
     implements SettingsRootViewModel {
   Uint8List? _pickedBytes;
-  KeepAliveLink? _errorsKeepAlive;
+  final _errorsKeepAlive = KeepAliveHold();
 
   @override
   SettingsRootViewState build() => const SettingsRootViewState();
@@ -110,24 +110,22 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
       _setImportStatus(ImportStatus.idle);
       return;
     }
-    final keepAlive = ref.keepAlive();
+    _errorsKeepAlive.acquire(ref);
     _setImportStatus(ImportStatus.running);
     final outcome = await _runImport(bytes);
     if (ref.mounted) _setImportStatus(ImportStatus.idle);
     final messages = importErrorMessages(outcome);
     if (messages.isEmpty) {
-      keepAlive.close();
+      _errorsKeepAlive.release();
       return;
     }
-    _errorsKeepAlive = keepAlive;
     _showImportErrors(messages);
   }
 
   @override
   void dismissImportErrors() {
     updateState((current) => current.copyWith(importErrors: const []));
-    _errorsKeepAlive?.close();
-    _errorsKeepAlive = null;
+    _errorsKeepAlive.release();
   }
 
   Future<ImportOutcome> _runImport(Uint8List bytes) async {

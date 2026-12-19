@@ -21,8 +21,9 @@ class ShellNavigationController extends Notifier<ShellRequest?> {
   void openHistoryTrends() {
     _lastOccurrence += 1;
     state = ShellRequest(occurrence: _lastOccurrence);
-    ref.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.history;
+    ref
+        .read(selectedDestinationProvider.notifier)
+        .set(ShellDestination.history);
   }
 
   void consume(ShellRequest request) {
@@ -32,7 +33,7 @@ class ShellNavigationController extends Notifier<ShellRequest?> {
 }
 
 final shellNavigationProvider =
-    NotifierProvider<ShellNavigationController, ShellRequest?>(
+    NotifierProvider.autoDispose<ShellNavigationController, ShellRequest?>(
       ShellNavigationController.new,
     );
 
@@ -54,6 +55,6 @@ class NewPlanEntryRequestController extends Notifier<ShellRequest?> {
 }
 
 final newPlanEntryRequestProvider =
-    NotifierProvider<NewPlanEntryRequestController, ShellRequest?>(
+    NotifierProvider.autoDispose<NewPlanEntryRequestController, ShellRequest?>(
       NewPlanEntryRequestController.new,
     );

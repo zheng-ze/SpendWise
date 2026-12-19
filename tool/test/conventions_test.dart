@@ -48,6 +48,7 @@ const _domainAndAnalysisRoots = [
   'packages/analysis/lib/',
 ];
 const _uiRoots = ['app/lib/ui/'];
+const _appLibRoots = ['app/lib/'];
 const _allDartRoots = [
   'app/lib/',
   'app/test/',
@@ -92,6 +93,9 @@ const _expectedScopes = {
   'WIDG-3': (include: _uiRoots, exclude: _none),
   'WIDG-6': (include: _uiRoots, exclude: _none),
   'LIFE-10': (include: _uiRoots, exclude: _none),
+  'RIVER-2': (include: _appLibRoots, exclude: _none),
+  'RIVER-3': (include: _appLibRoots, exclude: _none),
+  'RIVER-8': (include: _appLibRoots, exclude: _none),
   'lint-suppression': (include: _libRoots, exclude: _none),
   'plain-http': (include: _libRoots, exclude: _none),
   'golden-test': (include: _testRoots, exclude: _none),
@@ -119,6 +123,9 @@ const _expectedGroups = {
   'WIDG-3': 'widgets',
   'WIDG-6': 'widgets',
   'LIFE-10': 'lifecycle',
+  'RIVER-2': 'riverpod',
+  'RIVER-3': 'riverpod',
+  'RIVER-8': 'riverpod',
   'lint-suppression': 'source',
   'plain-http': 'source',
   'golden-test': 'source',

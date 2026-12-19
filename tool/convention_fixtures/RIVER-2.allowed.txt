@@ -1,0 +1,2 @@
+final saveStateProvider = NotifierProvider<SaveStateNotifier, SaveBannerState>(SaveStateNotifier.new);
+final shellDestinationProvider = NotifierProvider.autoDispose<ShellDestinationNotifier, ShellDestination>(ShellDestinationNotifier.new);

@@ -129,6 +129,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
 
   @override
   Future<PlanFormViewState> build() async {
+    ref.watch(ledgerSessionProvider);
     final plan = _plan();
     return PlanFormViewState(
       name: plan.template.name,

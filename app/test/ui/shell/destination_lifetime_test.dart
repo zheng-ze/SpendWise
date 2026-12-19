@@ -34,6 +34,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
 import '../../support/in_memory_ledger_store.dart';
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_shell_test_support.dart';
@@ -45,8 +46,7 @@ void main() {
     (tester) async {
       final container = _emptyLedgerContainer();
       addTearDown(container.dispose);
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.history;
+      selectDestination(container, ShellDestination.history);
       await pumpShellApp(
         tester,
         container,
@@ -77,8 +77,7 @@ void main() {
       final ledger = Ledger(state: emptyState());
       final container = overviewContainer(ledger);
       void selectHistory() {
-        container.read(selectedDestinationProvider.notifier).state =
-            ShellDestination.history;
+        selectDestination(container, ShellDestination.history);
       }
 
       void ignoreBudgets() {}
@@ -101,8 +100,7 @@ void main() {
         },
       );
       await tester.runAsync(() => settleAnalysis(container, ledger));
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.history;
+      selectDestination(container, ShellDestination.history);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Previous month'));
       await tester.pumpAndSettle();
@@ -110,8 +108,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TrendsFlow), findsOneWidget);
 
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.overview;
+      selectDestination(container, ShellDestination.overview);
       await tester.pumpAndSettle();
       await tester.tap(find.text(overviewHistoryLink));
       await tester.pumpAndSettle();
@@ -129,8 +126,7 @@ void main() {
   ) async {
     final container = _emptyLedgerContainer();
     addTearDown(container.dispose);
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.settings;
+    selectDestination(container, ShellDestination.settings);
     await pumpShellApp(
       tester,
       container,
@@ -143,12 +139,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CategoryListScreen), findsOneWidget);
 
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.history;
+    selectDestination(container, ShellDestination.history);
     await tester.pumpAndSettle();
     expect(find.byType(SettingsFlow), findsNothing);
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.settings;
+    selectDestination(container, ShellDestination.settings);
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsScreen), findsOneWidget);
@@ -181,13 +175,11 @@ void main() {
       final container = await _pumpMoneyAndHistory(tester, ledger);
       await _selectBudgetB2(tester, container);
 
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.history;
+      selectDestination(container, ShellDestination.history);
       await tester.pumpAndSettle();
       ledger.commands.deleteBudget('b2');
       await tester.pumpAndSettle();
-      container.read(selectedDestinationProvider.notifier).state =
-          ShellDestination.money;
+      selectDestination(container, ShellDestination.money);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Budgets'));
       await tester.pumpAndSettle();
@@ -204,8 +196,7 @@ void main() {
   ) async {
     final ledger = _noCapLedgerWithEntryToday();
     final container = buildShellContainer(ledger: ledger);
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.overview;
+    selectDestination(container, ShellDestination.overview);
     void openBudgets() => container
         .read(moneySegmentProvider.notifier)
         .openAt(MoneySegment.budgets);
@@ -395,8 +386,7 @@ Future<ProviderContainer> _pumpMoneyAndHistory(
   useShellWindow(tester, const Size(1024, 800));
   final container = buildShellContainer(ledger: ledger);
   container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.open;
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,
     container,
@@ -421,11 +411,9 @@ Future<void> _leaveAndReturnToMoney(
   WidgetTester tester,
   ProviderContainer container,
 ) async {
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.history;
+  selectDestination(container, ShellDestination.history);
   await tester.pumpAndSettle();
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  selectDestination(container, ShellDestination.money);
   await tester.pumpAndSettle();
 }
 
@@ -452,8 +440,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   );
   if (mode == ShellLayoutMode.open) useShellWindow(tester, _openWindow);
   container.read(budgetShellModeFixture.notifier).state = mode;
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.overview;
+  selectDestination(container, ShellDestination.overview);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

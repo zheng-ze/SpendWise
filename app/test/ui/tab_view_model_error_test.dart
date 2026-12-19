@@ -20,6 +20,7 @@ import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../support/fixed_analysis_queries.dart';
 import '../support/query_stubs.dart';
 
 const _pastRetryDelay = Duration(milliseconds: 250);
@@ -94,7 +95,7 @@ void main() {
           overrides: [
             ledgerSessionProvider.overrideWithValue(_failingSession(probe)),
             analysisQueriesProvider.overrideWith(
-              (ref) => _FailingQueries(probe),
+              () => FixedAnalysisQueries(_FailingQueries(probe)),
             ),
           ],
         );
@@ -152,7 +153,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           ledgerProvider.overrideWithValue(Ledger()),
-          analysisQueriesProvider.overrideWith((ref) => null),
+          analysisQueriesProvider.overrideWith(
+            () => FixedAnalysisQueries(null),
+          ),
         ],
       );
       addTearDown(container.dispose);

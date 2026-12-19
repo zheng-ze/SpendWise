@@ -116,6 +116,7 @@ class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
 
   @override
   PlanDetailViewState build() {
+    ref.watch(ledgerSessionProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

@@ -8,7 +8,7 @@ const initStateName = 'initState';
 const disposeName = 'dispose';
 const setStateName = 'setState';
 const listenName = 'listen';
-const _buildName = 'build';
+const buildName = 'build';
 const _stateClassName = 'State';
 const _buildContextName = 'BuildContext';
 const _builderSuffix = 'builder';
@@ -59,10 +59,11 @@ bool isMountedCheck(Expression expression) => switch (expression) {
   _ => false,
 };
 
-bool _isBuilderArgument(FunctionExpression function) {
+bool isBuilderArgument(FunctionExpression function) {
   final parent = function.parent;
   if (parent is! NamedArgument) return false;
-  return parent.name.lexeme.toLowerCase().endsWith(_builderSuffix);
+  final name = parent.name.lexeme.toLowerCase();
+  return name.endsWith(_builderSuffix) || name == buildName;
 }
 
 String? _owningMethodName(AstNode node, {required bool throughBuilders}) {
@@ -70,13 +71,13 @@ String? _owningMethodName(AstNode node, {required bool throughBuilders}) {
     if (parent is MethodDeclaration) return parent.name.lexeme;
     if (parent is FunctionDeclaration) return null;
     if (parent is! FunctionExpression) continue;
-    if (!throughBuilders || !_isBuilderArgument(parent)) return null;
+    if (!throughBuilders || !isBuilderArgument(parent)) return null;
   }
   return null;
 }
 
 bool isBuildPhase(AstNode node) =>
-    _owningMethodName(node, throughBuilders: true) == _buildName;
+    _owningMethodName(node, throughBuilders: true) == buildName;
 
 bool isDirectlyIn(AstNode node, String methodName) =>
     _owningMethodName(node, throughBuilders: false) == methodName;

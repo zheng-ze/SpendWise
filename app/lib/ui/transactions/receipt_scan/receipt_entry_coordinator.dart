@@ -130,9 +130,7 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   }
 }
 
-final receiptEntryCoordinatorProvider =
-    NotifierProvider.family<
-      ReceiptEntryCoordinator,
-      ReceiptOrchestrationState,
-      String?
-    >(ReceiptEntryCoordinator.new);
+final receiptEntryCoordinatorProvider = NotifierProvider.autoDispose
+    .family<ReceiptEntryCoordinator, ReceiptOrchestrationState, String?>(
+      ReceiptEntryCoordinator.new,
+    );

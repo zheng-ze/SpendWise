@@ -4,11 +4,11 @@ import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 
+import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
 
 const _readyTimeout = Duration(seconds: 5);
@@ -69,22 +69,12 @@ void main() {
     return container;
   }
 
-  Future<Ready> readyPhase(ProviderContainer container) async {
-    final boot = container.read(appBootProvider);
-    for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-      if (boot.phase case final Ready ready) return ready;
-      await Future<void>.delayed(Duration.zero);
-    }
-    throw TimeoutException('Boot did not become ready', _readyTimeout);
-  }
-
   test('categoryDetailRefreshesTotalsFromTheReplacementCache', () async {
     final holder = StoreHolder(
       InMemoryLedgerStore(state: stateWithSpending('-10'), hasSeeded: true),
     );
     final container = containerFor(holder);
-    final boot = container.read(appBootProvider);
-    await readyPhase(container).timeout(_readyTimeout);
+    await readyPhase(container, timeout: _readyTimeout);
     final args = CategoryDetailArgs(
       mainID: foodID,
       kind: CategoryKind.expense,
@@ -108,8 +98,8 @@ void main() {
       hasSeeded: true,
     );
 
-    await boot.retry();
-    await readyPhase(container).timeout(_readyTimeout);
+    await container.read(appBootProvider.notifier).retry();
+    await readyPhase(container, timeout: _readyTimeout);
 
     final after = await readyDetail(container, args).timeout(_readyTimeout);
     expect(after.totals.scopeTotal, dec('25'));

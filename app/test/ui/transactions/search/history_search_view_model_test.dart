@@ -14,6 +14,7 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_model.dart';
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
 
+import '../../../support/fixed_analysis_queries.dart';
 import '../../../support/query_stubs.dart';
 
 const _walletID = '11111111-1111-1111-1111-111111111111';
@@ -145,7 +146,8 @@ ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
     ledgerProvider.overrideWithValue(ledger),
     clockProvider.overrideWithValue(() => _today),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-    if (queries != null) analysisQueriesProvider.overrideWith((ref) => queries),
+    if (queries != null)
+      analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
   ];
   final container = ProviderContainer(overrides: overrides);
   addTearDown(container.dispose);

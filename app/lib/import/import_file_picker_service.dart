@@ -31,6 +31,6 @@ class FileSelectorImportFilePicker implements ImportFilePicker {
   }
 }
 
-final importFilePickerProvider = Provider<ImportFilePicker>(
+final importFilePickerProvider = Provider.autoDispose<ImportFilePicker>(
   (ref) => const FileSelectorImportFilePicker(),
 );

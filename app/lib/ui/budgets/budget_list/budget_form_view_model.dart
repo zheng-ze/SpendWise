@@ -77,6 +77,7 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
 
   @override
   Future<BudgetFormViewState> build() async {
+    ref.watch(ledgerSessionProvider);
     final ledgerState = ledger.state;
     final unscopedTaken = ledgerState.budgets.values.any(
       (budget) => budget.categoryID == null,

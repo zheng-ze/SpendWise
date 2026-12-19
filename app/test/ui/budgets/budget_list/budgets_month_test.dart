@@ -14,10 +14,9 @@ void main() {
       addTearDown(container.dispose);
 
       final listener = container.listen(budgetsMonthProvider, (_, _) {});
-      container.read(budgetsMonthChoiceProvider.notifier).state = DateTime.utc(
-        2026,
-        9,
-      );
+      container
+          .read(budgetsMonthChoiceProvider.notifier)
+          .set(DateTime.utc(2026, 9));
       expect(container.read(budgetsMonthProvider), DateTime.utc(2026, 9));
 
       listener.close();

@@ -113,6 +113,8 @@ const _domainAndAnalysisCodeRoots = [
 const _uiRoots = ['app/lib/ui/'];
 const _widgetsGroup = 'widgets';
 const _lifecycleGroup = 'lifecycle';
+const _riverpodGroup = 'riverpod';
+const _appLibRoots = ['app/lib/'];
 const allDartRoots = [
   'app/lib/',
   'app/test/',
@@ -293,6 +295,30 @@ final conventionRules = <ConventionRule>[
         'use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes',
     pattern: RegExp(r'\bMediaQuery\.of\('),
     include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'RIVER-2',
+    group: _riverpodGroup,
+    banned: 'StateProvider and StateNotifierProvider',
+    alternative: 'use NotifierProvider',
+    pattern: RegExp(r'\b(StateProvider|StateNotifierProvider)\b'),
+    include: _appLibRoots,
+  ),
+  ConventionRule(
+    id: 'RIVER-3',
+    group: _riverpodGroup,
+    banned: 'ChangeNotifierProvider',
+    alternative: 'use NotifierProvider',
+    pattern: RegExp(r'\bChangeNotifierProvider\b'),
+    include: _appLibRoots,
+  ),
+  ConventionRule(
+    id: 'RIVER-8',
+    group: _riverpodGroup,
+    banned: 'ProviderContainer in lib',
+    alternative: 'use the provider scope through WidgetRef or Ref',
+    pattern: RegExp(r'\bProviderContainer\b'),
+    include: _appLibRoots,
   ),
   ConventionRule(
     id: 'lint-suppression',

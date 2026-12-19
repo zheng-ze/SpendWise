@@ -6,8 +6,9 @@ import 'package:spendwise/ui/accounts/account_form_frame.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_view_model.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
+import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _loadingTitle = 'Edit Account';
 const _loadErrorTitle = "Couldn't load this account";
@@ -20,12 +21,11 @@ const _fieldContentPadding = EdgeInsets.zero;
 Future<void> showSourceEditFormSheet({
   required BuildContext context,
   required String holderID,
-  required ProviderContainer container,
 }) {
-  return showFormSheetThenInvalidate(
-    context: context,
-    container: container,
-    draftProvider: sourceEditFormViewModelProvider(holderID),
+  return showAppSheet<void>(
+    context,
+    presentation: shellSheetPresentation(context),
+    presentationResolver: shellSheetPresentation,
     builder: (_) => SourceEditForm(holderID: holderID),
   );
 }

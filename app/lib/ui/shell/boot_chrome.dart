@@ -26,7 +26,7 @@ class BootChrome extends ConsumerWidget {
       Loading() => const _BootLoading(),
       Failed(:final error) => _LoadFailure(error: error),
       Ready() => AppShell(
-        moneySourceId: ref.read(activeMoneySourceProvider),
+        moneySourceId: ref.watch(activeMoneySourceProvider),
         bodies: {
           ShellDestination.overview: (_) => const _OverviewTabEntry(),
           ShellDestination.history: (_) => const TransactionsFlow(),
@@ -60,9 +60,9 @@ class _OverviewTabEntry extends ConsumerWidget {
     );
 
     return OverviewFlow(
-      onHistorySelected: () =>
-          ref.read(selectedDestinationProvider.notifier).state =
-              ShellDestination.history,
+      onHistorySelected: () => ref
+          .read(selectedDestinationProvider.notifier)
+          .set(ShellDestination.history),
       onBudgetsSelected: () =>
           ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets),
       onPlansSelected: () =>
@@ -166,7 +166,7 @@ class _LoadFailure extends ConsumerWidget {
     );
     final retryButton = PrimaryButton(
       label: loadErrorRetryLabel,
-      onPressed: () => ref.read(appBootProvider).retry(),
+      onPressed: () => ref.read(appBootProvider.notifier).retry(),
     );
     final retry = SizedBox(width: _retryWidth, child: retryButton);
     final wordmark = SpendWiseWordmark(style: context.text.headline);

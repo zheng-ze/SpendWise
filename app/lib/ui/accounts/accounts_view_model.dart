@@ -51,6 +51,7 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
     implements AccountsViewModel {
   @override
   AccountsViewState build() {
+    ref.watch(ledgerSessionProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

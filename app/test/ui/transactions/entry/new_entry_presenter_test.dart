@@ -526,6 +526,7 @@ void main() {
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
+      container.listen(receiptEntryCoordinatorProvider(null), (_, _) {});
       ReceiptOrchestrationState read() =>
           container.read(receiptEntryCoordinatorProvider(null));
       final draft = <String, Object?>{

@@ -44,15 +44,11 @@ StepSubscription listenToSteps<S>(
   WidgetRef ref,
   StepSource<S> notifier,
   void Function(S step) onStep,
-) => listenToStepsOn<S>(
-  ref.listenManual<StepEmitter<S>>(notifier, (previous, next) {}),
-  onStep,
-);
-
-StepSubscription listenToStepsOn<S>(
-  ProviderSubscription<StepEmitter<S>> subscription,
-  void Function(S step) onStep,
 ) {
+  final subscription = ref.listenManual<StepEmitter<S>>(
+    notifier,
+    (previous, next) {},
+  );
   final channel = subscription.read().steps.listen(onStep);
   return StepSubscription(() {
     channel.close();

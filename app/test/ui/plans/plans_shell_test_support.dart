@@ -11,6 +11,7 @@ import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 
 final plansShellModeFixture = StateProvider<ShellLayoutMode>(
@@ -146,8 +147,7 @@ Future<ProviderContainer> pumpPlansShell(
   addTearDown(container.dispose);
   container.read(plansShellLedgerFixture.notifier).state = ledger;
   container.read(plansShellModeFixture.notifier).state = mode;
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  selectDestination(container, ShellDestination.money);
   final bodies = <ShellDestination, WidgetBuilder>{
     ShellDestination.money: (_) => const MoneyFlow(),
   };

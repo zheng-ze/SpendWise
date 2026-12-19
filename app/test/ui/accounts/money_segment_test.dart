@@ -4,12 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/select_destination.dart';
+
 void main() {
   late ProviderContainer container;
 
   setUp(() {
     container = ProviderContainer();
     addTearDown(container.dispose);
+    container.listen(selectedDestinationProvider, (_, _) {});
+    container.listen(moneySegmentProvider, (_, _) {});
   });
 
   test('defaults to Accounts', () {
@@ -23,31 +27,21 @@ void main() {
   });
 
   test('leaving Money resets the segment to Accounts', () {
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.money;
+    selectDestination(container, ShellDestination.money);
     container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
 
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.history;
+    selectDestination(container, ShellDestination.history);
 
     expect(container.read(moneySegmentProvider), MoneySegment.accounts);
   });
 
-  test(
-    'openAt selects Money and keeps the segment without a listener',
-    () async {
-      container
-          .read(moneySegmentProvider.notifier)
-          .openAt(MoneySegment.budgets);
-      await container.pump();
+  test('openAt selects Money and keeps the segment', () async {
+    container.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets);
+    await container.pump();
 
-      expect(
-        container.read(selectedDestinationProvider),
-        ShellDestination.money,
-      );
-      expect(container.read(moneySegmentProvider), MoneySegment.budgets);
-    },
-  );
+    expect(container.read(selectedDestinationProvider), ShellDestination.money);
+    expect(container.read(moneySegmentProvider), MoneySegment.budgets);
+  });
 
   test('openAt after Plans gives Budgets', () {
     container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);

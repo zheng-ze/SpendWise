@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 
+import '../support/boot_ready.dart';
+
 class _FlakyOpener {
   var _calls = 0;
 
@@ -28,14 +30,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final boot = container.read(appBootProvider);
-      while (boot.phase is! Failed) {
-        await Future<void>.delayed(Duration.zero);
-      }
+      await awaitPhase<Failed>(container);
 
-      await boot.retry();
+      await container.read(appBootProvider.notifier).retry();
 
-      expect(boot.phase, isA<Ready>());
+      expect(container.read(appBootProvider), isA<Ready>());
     },
   );
 }
