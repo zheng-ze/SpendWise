@@ -22,6 +22,10 @@ void main() {
     expect(accountSource.asPocket, isNull);
     expect(pocketSource.id, pocketID);
     expect(pocketSource.name, 'Reserve');
+    expect(
+      pocketSource.incomingTransfersAsExpenses,
+      pocket.incomingTransfersAsExpenses,
+    );
     expect(pocketSource.asAccount, isNull);
     expect(pocketSource.asPocket, pocket);
   });
@@ -40,5 +44,23 @@ void main() {
     );
     expect(accountSource.lifecycle, LifecycleState.active);
     expect(pocketSource.lifecycle, LifecycleState.active);
+  });
+
+  test('sources of the same row compare equal and share a hash code', () {
+    expect(MoneySource.account(account), MoneySource.account(account));
+    expect(
+      MoneySource.account(account).hashCode,
+      MoneySource.account(account).hashCode,
+    );
+    expect(MoneySource.pocket(pocket), MoneySource.pocket(pocket));
+    expect(
+      MoneySource.pocket(pocket).hashCode,
+      MoneySource.pocket(pocket).hashCode,
+    );
+  });
+
+  test('an account source and a pocket source never compare equal', () {
+    expect(MoneySource.account(account), isNot(MoneySource.pocket(pocket)));
+    expect(MoneySource.pocket(pocket), isNot(MoneySource.account(account)));
   });
 }

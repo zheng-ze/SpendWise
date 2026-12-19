@@ -132,6 +132,70 @@ void main() {
       expect(const DeleteBudget(entryID), isNot(const DeleteEntry(entryID)));
     });
 
+    test('every upsert case names itself and its row id for diagnostics', () {
+      final template = EntryTemplate(
+        amount: Decimal.fromInt(-10),
+        name: 'rent',
+        sourceID: accountID,
+      );
+      final plan = RecurringPlan(
+        template: template,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026),
+        lastResolvedDate: DateTime.utc(2026),
+      );
+
+      expect(
+        UpsertAccount(account()).toString(),
+        'LedgerChange.upsertAccount($accountID)',
+      );
+      expect(
+        UpsertPocket(pocket()).toString(),
+        'LedgerChange.upsertPocket($pocketID)',
+      );
+      expect(
+        UpsertCategory(category()).toString(),
+        'LedgerChange.upsertCategory($categoryID)',
+      );
+      expect(
+        UpsertEntry(entry()).toString(),
+        'LedgerChange.upsertEntry($entryID)',
+      );
+      expect(
+        UpsertPlan(plan).toString(),
+        'LedgerChange.upsertPlan(${plan.id})',
+      );
+      expect(
+        UpsertBudget(budget()).toString(),
+        'LedgerChange.upsertBudget($budgetID)',
+      );
+    });
+
+    test('upsert plans and pockets compare by value and share hash codes', () {
+      final template = EntryTemplate(
+        amount: Decimal.fromInt(-10),
+        name: 'rent',
+        sourceID: accountID,
+      );
+      final plan = RecurringPlan(
+        template: template,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026),
+        lastResolvedDate: DateTime.utc(2026),
+      );
+
+      expect(UpsertPlan(plan), UpsertPlan(plan));
+      expect(UpsertPlan(plan).hashCode, UpsertPlan(plan).hashCode);
+      expect(UpsertPocket(pocket()).hashCode, UpsertPocket(pocket()).hashCode);
+      expect(UpsertPocket(pocket(name: 'x')), isNot(UpsertPocket(pocket())));
+      expect(UpsertPlan(plan).targetID, plan.id);
+      expect(UpsertPocket(pocket()).targetID, pocketID);
+      expect(
+        UpsertCategory(category()).hashCode,
+        UpsertCategory(category()).hashCode,
+      );
+    });
+
     test('change lists compare by value', () {
       expect(
         [UpsertPocket(pocket()), UpsertAccount(account())],
