@@ -41,7 +41,7 @@ class BannedNestedScrollable extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+    if (!isProductionFile(context.definingUnit.file.path)) return;
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }

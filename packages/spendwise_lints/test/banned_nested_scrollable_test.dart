@@ -14,7 +14,7 @@ class BannedNestedScrollableTest extends WidgetRuleTest {
 $widgetClasses
 Widget f() => SingleChildScrollView(child: ListView());
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_reports_a_scrollable_in_an_item_builder() async {
@@ -26,7 +26,7 @@ Widget f() => ListView.builder(
   itemBuilder: (_, _) => SingleChildScrollView(),
 );
 ''';
-    await expectReportOnLast(uiFile, source, 'SingleChildScrollView');
+    await expectReportIn(uiFile, source, 'SingleChildScrollView', last: true);
   }
 
   Future<void> test_reports_two_horizontal_scrollables() async {
@@ -38,7 +38,7 @@ Widget f() => SingleChildScrollView(
   child: ListView(scrollDirection: Axis.horizontal),
 );
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_allows_a_horizontal_list_in_a_vertical_one() async {

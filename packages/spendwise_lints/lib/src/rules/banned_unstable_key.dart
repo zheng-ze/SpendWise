@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
+import 'money_support.dart';
 import 'widget_support.dart';
 
 const _freshKeys = {'UniqueKey', 'GlobalKey'};
@@ -52,24 +53,18 @@ bool _insideBuild(AstNode node) {
   return false;
 }
 
-String? _firstName(FormalParameterList? parameters, int position) {
-  final list = parameters?.parameters;
-  if (list == null || list.length <= position) return null;
-  return list[position].name?.lexeme;
-}
-
 String? _callbackIndexName(FunctionExpression function) {
   final parent = function.parent;
+  final parameters = function.parameters?.parameters;
+  if (parameters == null) return null;
   if (parent is NamedArgument &&
       _builderArguments.contains(parent.name.lexeme)) {
-    return _firstName(function.parameters, _builderIndexPosition);
+    return parameters.elementAtOrNull(_builderIndexPosition)?.name?.lexeme;
   }
   final call = parent is ArgumentList ? parent.parent : null;
-  if (call is MethodInvocation &&
-      _firstIndexCallbacks.contains(call.methodName.name)) {
-    return _firstName(function.parameters, 0);
-  }
-  return null;
+  if (call is! MethodInvocation) return null;
+  if (!_firstIndexCallbacks.contains(call.methodName.name)) return null;
+  return parameters.firstOrNull?.name?.lexeme;
 }
 
 bool _isIndexedIterable(Expression iterable) => switch (iterable) {
@@ -84,26 +79,32 @@ ForLoopParts? _loopParts(AstNode node) => switch (node) {
   _ => null,
 };
 
-Iterable<String> _loopNames(AstNode node) sync* {
-  final loop = _loopParts(node);
-  if (loop is ForPartsWithDeclarations) {
-    for (final variable in loop.variables.variables) {
-      if (variable.initializer?.staticType?.isDartCoreInt ?? false) {
-        yield variable.name.lexeme;
-      }
+Iterable<String> _counterNames(ForPartsWithDeclarations loop) sync* {
+  for (final variable in loop.variables.variables) {
+    if (variable.initializer?.staticType?.isDartCoreInt ?? false) {
+      yield variable.name.lexeme;
     }
   }
-  if (loop is ForEachPartsWithPattern && _isIndexedIterable(loop.iterable)) {
-    final pattern = loop.pattern;
-    if (pattern is! RecordPattern || pattern.fields.isEmpty) return;
-    final first = pattern.fields.first.pattern;
-    if (first is DeclaredVariablePattern) yield first.name.lexeme;
-  }
 }
+
+Iterable<String> _indexedNames(ForEachPartsWithPattern loop) sync* {
+  if (!_isIndexedIterable(loop.iterable)) return;
+  final pattern = loop.pattern;
+  if (pattern is! RecordPattern || pattern.fields.isEmpty) return;
+  final first = pattern.fields.first.pattern;
+  if (first is DeclaredVariablePattern) yield first.name.lexeme;
+}
+
+Iterable<String> _loopNames(AstNode node) => switch (_loopParts(node)) {
+  final ForPartsWithDeclarations loop => _counterNames(loop),
+  final ForEachPartsWithPattern loop => _indexedNames(loop),
+  _ => const [],
+};
 
 Set<String> _indexNames(AstNode node) {
   final names = <String>{};
   for (var parent = node.parent; parent != null; parent = parent.parent) {
+    if (parent is FunctionDeclaration || parent is MethodDeclaration) break;
     names.addAll(_loopNames(parent));
     if (parent is FunctionExpression) {
       final name = _callbackIndexName(parent);

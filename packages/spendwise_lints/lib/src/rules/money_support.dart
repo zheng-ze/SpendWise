@@ -22,9 +22,21 @@ bool isCheckedFile(String path) =>
     (path.contains(_libSegment) || path.contains(_testSegment)) &&
     !path.endsWith(_generatedSuffix);
 
+/// Shipped code only: test helpers are not part of the widget tree.
+bool isProductionFile(String path) =>
+    path.contains(_libSegment) && !path.endsWith(_generatedSuffix);
+
 bool pathInAny(String path, List<String> seams) => seams.any(path.contains);
 
+/// The argument named [name], or null when the call does not pass it.
+Expression? namedArgumentOf(ArgumentList arguments, String name) {
+  for (final argument in arguments.arguments) {
+    if (argument is NamedArgument && argument.name.lexeme == name) {
+      return argument.argumentExpression;
+    }
+  }
+  return null;
+}
+
 bool hasNamedArgument(MethodInvocation node, String name) =>
-    node.argumentList.arguments.any(
-      (argument) => argument is NamedArgument && argument.name.lexeme == name,
-    );
+    namedArgumentOf(node.argumentList, name) != null;

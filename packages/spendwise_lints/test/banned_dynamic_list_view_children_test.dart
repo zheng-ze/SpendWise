@@ -14,7 +14,7 @@ class BannedDynamicListViewChildrenTest extends WidgetRuleTest {
 $widgetClasses
 Widget f(List<Widget> rows) => ListView(children: rows);
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_reports_a_spread() async {
@@ -23,7 +23,7 @@ Widget f(List<Widget> rows) => ListView(children: rows);
 $widgetClasses
 Widget f(List<Widget> rows) => ListView(children: [Text(), ...rows]);
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_reports_a_collection_for() async {
@@ -32,7 +32,7 @@ Widget f(List<Widget> rows) => ListView(children: [Text(), ...rows]);
 $widgetClasses
 Widget f(List<int> ids) => ListView(children: [for (final id in ids) Text()]);
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_reports_a_mapped_list() async {
@@ -42,7 +42,7 @@ $widgetClasses
 Widget f(List<int> ids) =>
     ListView(children: ids.map((id) => Text()).toList());
 ''';
-    await expectReportOnLast(uiFile, source, 'ListView');
+    await expectReportIn(uiFile, source, 'ListView', last: true);
   }
 
   Future<void> test_allows_static_literal_children() async {

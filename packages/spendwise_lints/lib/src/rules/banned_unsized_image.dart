@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
+import 'money_support.dart';
 import 'widget_support.dart';
 
 const _image = 'Image';
@@ -59,12 +60,11 @@ class _Visitor extends SimpleAstVisitor<void> {
     final constructor = node.constructorName.name?.name;
     if (!_sizedConstructors.contains(constructor)) return true;
     final arguments = node.argumentList;
-    final sized =
+    final hasCacheSize =
         namedArgumentOf(arguments, _cacheWidth) != null ||
         namedArgumentOf(arguments, _cacheHeight) != null;
-    final failureShown =
-        constructor != _network ||
-        namedArgumentOf(arguments, _errorBuilder) != null;
-    return !sized || !failureShown;
+    if (!hasCacheSize) return true;
+    return constructor == _network &&
+        namedArgumentOf(arguments, _errorBuilder) == null;
   }
 }

@@ -14,7 +14,7 @@ class BannedUnsizedImageTest extends WidgetRuleTest {
 $widgetClasses
 Widget f() => Image(image: 1);
 ''';
-    await expectReportOnLast(uiFile, source, 'Image');
+    await expectReportIn(uiFile, source, 'Image', last: true);
   }
 
   Future<void> test_reports_an_asset_without_a_cache_size() async {
@@ -23,7 +23,7 @@ Widget f() => Image(image: 1);
 $widgetClasses
 Widget f() => Image.asset('a');
 ''';
-    await expectReportOnLast(uiFile, source, 'Image.asset');
+    await expectReportIn(uiFile, source, 'Image.asset', last: true);
   }
 
   Future<void> test_reports_a_network_image_without_a_cache_size() async {
@@ -32,7 +32,7 @@ Widget f() => Image.asset('a');
 $widgetClasses
 Widget f() => Image.network('u', errorBuilder: 1);
 ''';
-    await expectReportOnLast(uiFile, source, 'Image.network');
+    await expectReportIn(uiFile, source, 'Image.network', last: true);
   }
 
   Future<void> test_reports_a_network_image_without_error_builder() async {
@@ -41,7 +41,7 @@ Widget f() => Image.network('u', errorBuilder: 1);
 $widgetClasses
 Widget f() => Image.network('u', cacheWidth: 100);
 ''';
-    await expectReportOnLast(uiFile, source, 'Image.network');
+    await expectReportIn(uiFile, source, 'Image.network', last: true);
   }
 
   Future<void> test_allows_an_asset_with_a_cache_width() async {

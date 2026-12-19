@@ -35,16 +35,4 @@ class CustomScrollView extends Widget {
 }
 ''';
 
-abstract class WidgetRuleTest extends EnumRuleTest {
-  /// Expects one report on the last [snippet] in [source], past [widgetClasses].
-  Future<void> expectReportOnLast(
-    String path,
-    String source,
-    String snippet,
-  ) async {
-    newFile(path, source);
-    await assertDiagnosticsInFile(path, [
-      lint(source.lastIndexOf(snippet), snippet.length),
-    ]);
-  }
-}
+abstract class WidgetRuleTest extends EnumRuleTest {}

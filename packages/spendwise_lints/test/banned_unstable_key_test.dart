@@ -16,7 +16,7 @@ class Screen {
   Widget build() => Keyed(key: UniqueKey());
 }
 ''';
-    await expectReportOnLast(uiFile, source, 'UniqueKey');
+    await expectReportIn(uiFile, source, 'UniqueKey', last: true);
   }
 
   Future<void> test_reports_a_global_key_in_build() async {
@@ -30,7 +30,7 @@ class Screen {
   }
 }
 ''';
-    await expectReportOnLast(uiFile, source, 'GlobalKey');
+    await expectReportIn(uiFile, source, 'GlobalKey', last: true);
   }
 
   Future<void> test_reports_a_key_in_a_callback_inside_build() async {
@@ -44,7 +44,7 @@ class Screen {
   );
 }
 ''';
-    await expectReportOnLast(uiFile, source, 'UniqueKey');
+    await expectReportIn(uiFile, source, 'UniqueKey', last: true);
   }
 
   Future<void> test_allows_a_global_key_in_a_field() async {
@@ -73,7 +73,7 @@ Widget f() => ListView.builder(
   itemBuilder: (context, index) => Keyed(key: ValueKey(index)),
 );
 ''';
-    await expectReportOnLast(uiFile, source, 'ValueKey');
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
   }
 
   Future<void> test_reports_a_loop_counter() async {
@@ -84,7 +84,7 @@ List<Widget> f() => [
   for (var i = 0; i < 3; i++) Keyed(key: ValueKey('row-\$i')),
 ];
 ''';
-    await expectReportOnLast(uiFile, source, 'ValueKey');
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
   }
 
   Future<void> test_reports_the_indexed_position() async {
@@ -95,7 +95,7 @@ List<Widget> f(List<String> ids) => [
   for (final (index, id) in ids.indexed) Keyed(key: ValueKey(index)),
 ];
 ''';
-    await expectReportOnLast(uiFile, source, 'ValueKey');
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
   }
 
   Future<void> test_allows_a_key_from_the_item_id() async {
