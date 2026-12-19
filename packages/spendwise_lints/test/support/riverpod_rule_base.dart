@@ -121,7 +121,7 @@ class Counter extends Notifier<int> {
   int build() => 0;
 }
 class Builder extends Widget {
-  Builder({Widget Function(BuildContext)? builder, Widget Function(BuildContext)? build});
+  Builder({Object? builder, Object? build});
 }
 class Button extends Widget {
   Button({void Function()? onPressed});

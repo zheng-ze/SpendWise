@@ -71,7 +71,9 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
 
   @override
   Future<EntryFormViewState> build() async {
+    ref.watch(ledgerSessionProvider);
     final entry = _persisted;
+    final today = ref.watch(todayProvider);
     _coordinator = ref.read<ReceiptEntryCoordinator>(
       receiptEntryCoordinatorProvider(entryId).notifier,
     );
@@ -89,7 +91,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       amountText: entry == null ? '' : formatPlainAmount(entry.amount.abs()),
       nameText: entry?.name ?? '',
       noteText: entry?.note ?? '',
-      date: entry?.date ?? ref.read(todayProvider),
+      date: entry?.date ?? today,
       sourceId: entry?.sourceID,
       destinationId: entry?.destinationID,
       categoryId: entry?.categoryID,
@@ -343,12 +345,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   void clearScanStop() => _coordinator!.clearScanStop();
 }
 
-final entryFormViewModelProvider =
-    AsyncNotifierProvider.family<
-      EntryFormNotifier,
-      EntryFormViewState,
-      String?
-    >(EntryFormNotifier.new, retry: (_, _) => null);
+final entryFormViewModelProvider = AsyncNotifierProvider.autoDispose
+    .family<EntryFormNotifier, EntryFormViewState, String?>(
+      EntryFormNotifier.new,
+      retry: (_, _) => null,
+    );
 
 const unavailableAccountLabel = 'Unavailable account';
 
@@ -431,17 +432,15 @@ EntryFormDisplay projectEntryFormDisplay(
   );
 }
 
-final entryFormDisplayProvider = Provider.family<EntryFormDisplay, String?>((
-  ref,
-  entryId,
-) {
-  final raw = ref.watch(entryFormViewModelProvider(entryId));
-  final ledger = ref.watch(ledgerProvider);
-  final captured = ledger;
-  if (captured != null) {
-    void onLedgerChanged() => ref.invalidateSelf();
-    captured.addListener(onLedgerChanged);
-    ref.onDispose(() => captured.removeListener(onLedgerChanged));
-  }
-  return projectEntryFormDisplay(raw.value, captured?.state);
-}, isAutoDispose: true);
+final entryFormDisplayProvider = Provider.autoDispose
+    .family<EntryFormDisplay, String?>((ref, entryId) {
+      final raw = ref.watch(entryFormViewModelProvider(entryId));
+      final ledger = ref.watch(ledgerProvider);
+      final captured = ledger;
+      if (captured != null) {
+        void onLedgerChanged() => ref.invalidateSelf();
+        captured.addListener(onLedgerChanged);
+        ref.onDispose(() => captured.removeListener(onLedgerChanged));
+      }
+      return projectEntryFormDisplay(raw.value, captured?.state);
+    });

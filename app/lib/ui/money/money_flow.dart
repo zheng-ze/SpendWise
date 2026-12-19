@@ -12,14 +12,16 @@ import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-final accountsNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
-  (ref) => GlobalKey<NavigatorState>(),
-);
+final accountsNavigatorKeyProvider =
+    Provider.autoDispose<GlobalKey<NavigatorState>>(
+      (ref) => GlobalKey<NavigatorState>(),
+    );
 
-final activeMoneySourceProvider = Provider<String? Function()>((ref) {
-  return () => scopedRegisterSourceId(
-    ref.read(accountsNavigatorKeyProvider).currentState,
-  );
+final activeMoneySourceProvider = Provider.autoDispose<String? Function()>((
+  ref,
+) {
+  final navigatorKey = ref.watch(accountsNavigatorKeyProvider);
+  return () => scopedRegisterSourceId(navigatorKey.currentState);
 });
 
 class MoneyFlow extends ConsumerWidget {
@@ -70,7 +72,7 @@ class _MoneySegmentBody extends ConsumerWidget {
       MoneySegment.budgets => BudgetsFlow(header: header),
       MoneySegment.accounts => AccountsFlow(
         header: header,
-        navigatorKey: ref.read(accountsNavigatorKeyProvider),
+        navigatorKey: ref.watch(accountsNavigatorKeyProvider),
       ),
       MoneySegment.plans => PlansFlow(header: header),
     };

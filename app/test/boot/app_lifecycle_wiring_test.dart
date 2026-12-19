@@ -23,8 +23,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final boot = container.read(appBootProvider);
-      while (boot.phase is! Ready) {
+      while (container.read(appBootProvider) is! Ready) {
         await tester.pump();
       }
       store.calls.clear();

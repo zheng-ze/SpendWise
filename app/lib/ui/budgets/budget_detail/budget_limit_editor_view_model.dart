@@ -57,6 +57,7 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
 
   @override
   BudgetLimitEditorState build() {
+    ref.watch(ledgerSessionProvider);
     final _ = ledger;
     return BudgetLimitEditorState(
       amountText: formatPlainAmount(draftKey.initialLimit),

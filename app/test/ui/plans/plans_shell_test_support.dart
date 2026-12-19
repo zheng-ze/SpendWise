@@ -146,8 +146,9 @@ Future<ProviderContainer> pumpPlansShell(
   addTearDown(container.dispose);
   container.read(plansShellLedgerFixture.notifier).state = ledger;
   container.read(plansShellModeFixture.notifier).state = mode;
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  container
+      .read(selectedDestinationProvider.notifier)
+      .select(ShellDestination.money);
   final bodies = <ShellDestination, WidgetBuilder>{
     ShellDestination.money: (_) => const MoneyFlow(),
   };

@@ -8,6 +8,7 @@ class NetWorthTrendNotifier extends AsyncNotifier<NetWorthTrendTileView?>
     with LedgerBackedNotifier<NetWorthTrendTileView?> {
   @override
   NetWorthTrendTileView? build() {
+    ref.watch(analysisQueriesProvider);
     final today = ref.watch(todayProvider);
     final series = analysisQueries.read(const NetWorthSeriesQuery()).value;
     return netWorthTrendTile(series: series, today: today);

@@ -3,9 +3,8 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 
 Future<Ready> readyPhase(ProviderContainer container) async {
-  final boot = container.read(appBootProvider);
-  while (boot.phase is! Ready) {
+  while (container.read(appBootProvider) is! Ready) {
     await Future<void>.delayed(Duration.zero);
   }
-  return boot.phase as Ready;
+  return container.read(appBootProvider) as Ready;
 }

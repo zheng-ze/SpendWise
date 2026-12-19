@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 
 enum ShellDestination { overview, history, money, settings }
 
@@ -34,13 +33,13 @@ ShellLayoutMode resolveShellLayoutMode({
   }
 }
 
-final shellPlatformProvider = Provider<ShellPlatformFacts>(
+final shellPlatformProvider = Provider.autoDispose<ShellPlatformFacts>(
   (ref) => (isWeb: kIsWeb, targetPlatform: defaultTargetPlatform),
 );
 
-final shellWindowSizeProvider = Provider<Size>((ref) => Size.zero);
+final shellWindowSizeProvider = Provider.autoDispose<Size>((ref) => Size.zero);
 
-final shellLayoutModeProvider = Provider<ShellLayoutMode>((ref) {
+final shellLayoutModeProvider = Provider.autoDispose<ShellLayoutMode>((ref) {
   final platform = ref.watch(shellPlatformProvider);
   return resolveShellLayoutMode(
     isWeb: platform.isWeb,
@@ -49,6 +48,14 @@ final shellLayoutModeProvider = Provider<ShellLayoutMode>((ref) {
   );
 }, dependencies: [shellPlatformProvider, shellWindowSizeProvider]);
 
-final selectedDestinationProvider = StateProvider<ShellDestination>(
-  (ref) => ShellDestination.overview,
-);
+class SelectedDestinationNotifier extends Notifier<ShellDestination> {
+  @override
+  ShellDestination build() => ShellDestination.overview;
+
+  void select(ShellDestination destination) => state = destination;
+}
+
+final selectedDestinationProvider =
+    NotifierProvider.autoDispose<SelectedDestinationNotifier, ShellDestination>(
+      SelectedDestinationNotifier.new,
+    );

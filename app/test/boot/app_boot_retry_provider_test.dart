@@ -28,14 +28,13 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final boot = container.read(appBootProvider);
-      while (boot.phase is! Failed) {
+      while (container.read(appBootProvider) is! Failed) {
         await Future<void>.delayed(Duration.zero);
       }
 
-      await boot.retry();
+      await container.read(appBootProvider.notifier).retry();
 
-      expect(boot.phase, isA<Ready>());
+      expect(container.read(appBootProvider), isA<Ready>());
     },
   );
 }

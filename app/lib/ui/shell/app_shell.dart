@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
+import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:spendwise/ui/shell/desktop_sidebar.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
@@ -40,6 +42,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listenManual(newPlanEntryRequestProvider, (_, request) {
       if (request != null) _schedulePlanEntryPickup();
     });
+    ref.listenManual(shellNavigationProvider, (_, _) {});
+    ref.listenManual(moneySegmentProvider, (_, _) {});
+    ref.listenManual(pendingBudgetSelectionProvider, (_, _) {});
     _schedulePlanEntryPickup();
   }
 
@@ -61,7 +66,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _select(ShellDestination destination) {
-    ref.read(selectedDestinationProvider.notifier).state = destination;
+    ref.read(selectedDestinationProvider.notifier).select(destination);
   }
 
   void _openNewEntry(BuildContext context, {bool pickRecurrence = false}) {

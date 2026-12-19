@@ -101,6 +101,7 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
     implements AccountFormViewModel {
   @override
   Future<AccountFormViewState> build() async {
+    ref.watch(ledgerSessionProvider);
     return AccountFormViewState(
       kind: AccountFormKind.account,
       name: '',
@@ -175,6 +176,7 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
 }
 
 final accountFormViewModelProvider =
-    AsyncNotifierProvider<AccountFormNotifier, AccountFormViewState>(
-      AccountFormNotifier.new,
-    );
+    AsyncNotifierProvider.autoDispose<
+      AccountFormNotifier,
+      AccountFormViewState
+    >(AccountFormNotifier.new);

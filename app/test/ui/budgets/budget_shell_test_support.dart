@@ -12,6 +12,7 @@ import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/fixed_budgets_month_choice.dart';
 import '../../support/shell_sheet_harness.dart';
 
 final budgetShellModeFixture = StateProvider<ShellLayoutMode>(
@@ -70,7 +71,9 @@ ProviderContainer buildShellContainer({
       runner ?? syncComputeRunner,
     ),
     todayProvider.overrideWithValue(DateTime.utc(2026, 3, 3)),
-    budgetsMonthChoiceProvider.overrideWith((ref) => DateTime.utc(2026, 3)),
+    budgetsMonthChoiceProvider.overrideWith(
+      () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
+    ),
     shellLayoutModeProvider.overrideWith(
       (ref) => ref.watch(budgetShellModeFixture),
     ),
@@ -117,8 +120,9 @@ Future<ProviderContainer> pumpBudgetShell(
     platform: platform,
   );
   container.read(budgetShellModeFixture.notifier).state = mode;
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.money;
+  container
+      .read(selectedDestinationProvider.notifier)
+      .select(ShellDestination.money);
   final bodies = <ShellDestination, WidgetBuilder>{
     ShellDestination.money: (_) => const MoneyFlow(),
   };

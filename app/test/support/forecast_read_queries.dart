@@ -4,6 +4,7 @@ import 'package:analysis/queries/budget_forecasts_query.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
+import 'package:spendwise/ledger/ledger_session.dart';
 
 import 'query_stubs.dart';
 
@@ -43,17 +44,24 @@ class ForecastReadQueries extends AnalysisQueries with QueryStubs {
   final ForecastReadTransform transform;
 }
 
-Override forecastReadOverride(ForecastReadTransform transform) {
-  return analysisQueriesProvider.overrideWith((ref) {
-    final session = ref.watch(ledgerSessionProvider);
-    if (session == null) return null;
-    final queries = ForecastReadQueries(
+class _ForecastReadNotifier extends AnalysisQueriesNotifier {
+  _ForecastReadNotifier(this.transform);
+
+  final ForecastReadTransform transform;
+
+  @override
+  AnalysisQueries createQueries(LedgerSession session, DateTime today) {
+    return ForecastReadQueries(
       ledger: session.ledger,
       cache: session.analysisCache,
-      today: ref.read(todayProvider),
+      today: today,
       transform: transform,
     );
-    ref.listen(todayProvider, (_, today) => queries.setToday(today));
-    return queries;
-  });
+  }
+}
+
+Override forecastReadOverride(ForecastReadTransform transform) {
+  return analysisQueriesProvider.overrideWith(
+    () => _ForecastReadNotifier(transform),
+  );
 }

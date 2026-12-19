@@ -237,13 +237,18 @@ void main() {
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );
+    final container = ProviderScope.containerOf(navigator.context);
+    final subscription = container.listen(
+      shellSheetOccupancyProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
     final sheet = AppSheetRoute<void>(
       presentation: AppSheetPresentation.phone,
       builder: _sheetBody,
     );
     navigator.push(sheet);
     await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(navigator.context);
     final occupancy = container.read(shellSheetOccupancyProvider);
     final predecessor = sheet.nearestNonSheetPredecessor;
     expect(predecessor, isNotNull);

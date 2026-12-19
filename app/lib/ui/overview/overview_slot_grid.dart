@@ -33,10 +33,11 @@ class OverviewSlotGrid extends ConsumerWidget {
     );
     final slots = <OverviewWidgetKind, Widget>{};
     for (final kind in kinds) {
-      if (overviewSlotFor(kind, ref: ref, viewModel: viewModel)
-          case final slot?) {
-        slots[kind] = slot;
-      }
+      final card = overviewCardFor(kind);
+      if (card == null) continue;
+      final visible = card.visible;
+      if (visible != null && !ref.watch(visible)) continue;
+      slots[kind] = card.build(viewModel);
     }
     final windowWidth = MediaQuery.sizeOf(context).width;
     return LayoutBuilder(

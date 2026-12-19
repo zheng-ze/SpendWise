@@ -88,8 +88,9 @@ Future<void> _pumpShellOnHistory(
   ProviderContainer container,
 ) async {
   await _pumpShell(tester, container);
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.history;
+  container
+      .read(selectedDestinationProvider.notifier)
+      .select(ShellDestination.history);
   await tester.pumpAndSettle();
 }
 

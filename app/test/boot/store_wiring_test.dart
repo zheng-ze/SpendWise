@@ -31,12 +31,11 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final boot = container.read(appBootProvider);
-    while (boot.phase is Loading) {
+    while (container.read(appBootProvider) is Loading) {
       await Future<void>.delayed(Duration.zero);
     }
 
-    expect(boot.phase, isA<Ready>());
+    expect(container.read(appBootProvider), isA<Ready>());
   });
 
   test('disposing the container closes the database', () async {
@@ -66,12 +65,11 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final boot = container.read(appBootProvider);
-    while (boot.phase is Loading) {
+    while (container.read(appBootProvider) is Loading) {
       await Future<void>.delayed(Duration.zero);
     }
 
-    final ready = boot.phase as Ready;
+    final ready = container.read(appBootProvider) as Ready;
     expect(ready.ledger.state.entries, isNotEmpty);
     expect(ready.ledger.state.moneySources, isNotEmpty);
   });

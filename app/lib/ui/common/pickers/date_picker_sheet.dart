@@ -50,8 +50,8 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
   late DateTime _draft = widget.initialDate;
   int _calendarGeneration = 0;
 
-  bool get _todayInRange {
-    final today = DateUtils.dateOnly(ref.watch(todayProvider));
+  bool _isTodayInRange(DateTime now) {
+    final today = DateUtils.dateOnly(now);
     final first = DateUtils.dateOnly(widget.firstDate);
     final last = DateUtils.dateOnly(widget.lastDate);
     return !today.isBefore(first) && !today.isAfter(last);
@@ -66,6 +66,7 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final todayInRange = _isTodayInRange(ref.watch(todayProvider));
     final done = TextButton(
       key: pickerDoneKey,
       onPressed: () => Navigator.of(context).pop(_draft),
@@ -73,7 +74,7 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
     );
     final today = TextButton(
       key: pickerTodayKey,
-      onPressed: _todayInRange ? _selectToday : null,
+      onPressed: todayInRange ? _selectToday : null,
       child: const Text('Today'),
     );
     final picker = CalendarDatePicker(

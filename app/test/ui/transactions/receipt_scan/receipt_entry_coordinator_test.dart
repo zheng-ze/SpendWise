@@ -72,6 +72,7 @@ void main() {
   ProviderContainer startContainer() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
+    container.listen(receiptEntryCoordinatorProvider(null), (_, _) {});
     return container;
   }
 

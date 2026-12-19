@@ -139,10 +139,9 @@ void main() {
       final container = overviewContainer(ledger);
       container.listen(overviewViewModelProvider, (_, _) {});
       container.listen(budgetsMonthChoiceProvider, (_, _) {});
-      container.read(budgetsMonthChoiceProvider.notifier).state = DateTime.utc(
-        2026,
-        3,
-      );
+      container
+          .read(budgetsMonthChoiceProvider.notifier)
+          .choose(DateTime.utc(2026, 3));
       await settleAnalysis(container, ledger);
 
       final watch = OverviewSnapshot(container).budgetWatch.valueOrNull!.cards;
@@ -280,8 +279,9 @@ void main() {
         final container = overviewContainer(ledger);
         container.listen(overviewViewModelProvider, (_, _) {});
         container.listen(budgetsMonthChoiceProvider, (_, _) {});
-        container.read(budgetsMonthChoiceProvider.notifier).state =
-            DateTime.utc(2026, 3);
+        container
+            .read(budgetsMonthChoiceProvider.notifier)
+            .choose(DateTime.utc(2026, 3));
         await settleAnalysis(container, ledger);
 
         final top = _viewState(container).topCategories.valueOrNull!;
@@ -363,8 +363,9 @@ void main() {
         final container = overviewContainer(ledger);
         container.listen(overviewViewModelProvider, (_, _) {});
         container.listen(budgetsMonthChoiceProvider, (_, _) {});
-        container.read(budgetsMonthChoiceProvider.notifier).state =
-            DateTime.utc(2026, 3);
+        container
+            .read(budgetsMonthChoiceProvider.notifier)
+            .choose(DateTime.utc(2026, 3));
         await settleAnalysis(container, ledger);
 
         final spending = _viewState(container).spendingOverTime.valueOrNull!;

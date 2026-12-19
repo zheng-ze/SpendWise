@@ -34,7 +34,9 @@ class AsyncValueView<T> extends StatelessWidget {
         ),
       );
     }
-    if (!value.hasValue) return const SizedBox.shrink();
-    return data(value.requireValue);
+    return switch (value) {
+      AsyncValue(hasValue: true, value: final T current) => data(current),
+      AsyncData() || AsyncLoading() || AsyncError() => const SizedBox.shrink(),
+    };
   }
 }

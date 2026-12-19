@@ -12,6 +12,7 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 
+import '../../../support/fixed_analysis_queries.dart';
 import '../../../support/query_stubs.dart';
 
 const _checkingID = '22222222-2222-2222-2222-222222222222';
@@ -100,7 +101,8 @@ ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
     ledgerProvider.overrideWithValue(ledger),
     clockProvider.overrideWithValue(() => _today),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-    if (queries != null) analysisQueriesProvider.overrideWith((ref) => queries),
+    if (queries != null)
+      analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
   ];
   final container = ProviderContainer(overrides: overrides);
   addTearDown(container.dispose);

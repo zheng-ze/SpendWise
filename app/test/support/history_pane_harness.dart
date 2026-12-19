@@ -103,8 +103,9 @@ Future<HistoryPane> pumpHistoryPane(
     ],
   );
   addTearDown(container.dispose);
-  container.read(selectedDestinationProvider.notifier).state =
-      ShellDestination.history;
+  container
+      .read(selectedDestinationProvider.notifier)
+      .select(ShellDestination.history);
   await pumpShellApp(
     tester,
     container,

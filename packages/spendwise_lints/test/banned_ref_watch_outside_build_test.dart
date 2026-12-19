@@ -172,6 +172,33 @@ Builder(build: (BuildContext inner) {
     );
   }
 
+  Future<void>
+  test_allows_watch_in_a_builder_closure_that_receives_a_ref() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+final card = Builder(builder: (BuildContext context, WidgetRef ref) {
+  ref.watch(source);
+  return Widget();
+});'''),
+    );
+  }
+
+  Future<void> test_reports_watch_in_a_builder_closure_without_a_ref() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+void helper(WidgetRef ref) {
+  Builder(builder: (BuildContext context) {
+    ref.watch(source);
+    return Widget();
+  });
+}'''),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
   Future<void> test_allows_listen_manual_everywhere() async {
     await expectCleanIn(
       uiFile,

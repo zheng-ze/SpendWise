@@ -119,6 +119,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
 
   @override
   Future<SourceEditFormViewState> build() async {
+    ref.watch(ledgerSessionProvider);
     final source = ledger.state.moneySources[_holderID];
     final account = source?.asAccount;
     final pocket = account == null ? source?.asPocket : null;
@@ -232,9 +233,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
   }
 }
 
-final sourceEditFormViewModelProvider =
-    AsyncNotifierProvider.family<
-      SourceEditFormNotifier,
-      SourceEditFormViewState,
-      String
-    >(SourceEditFormNotifier.new);
+final sourceEditFormViewModelProvider = AsyncNotifierProvider.autoDispose
+    .family<SourceEditFormNotifier, SourceEditFormViewState, String>(
+      SourceEditFormNotifier.new,
+    );

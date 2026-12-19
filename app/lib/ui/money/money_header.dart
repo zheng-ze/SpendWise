@@ -67,7 +67,7 @@ class _BudgetsMonthSelector extends ConsumerWidget {
       value: ref.watch(budgetsMonthProvider),
       step: MonthYearStep.month,
       onChanged: (value) =>
-          ref.read(budgetsMonthChoiceProvider.notifier).state = value,
+          ref.read(budgetsMonthChoiceProvider.notifier).choose(value),
     );
   }
 }

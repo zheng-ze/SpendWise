@@ -10,6 +10,8 @@ void main() {
   setUp(() {
     container = ProviderContainer();
     addTearDown(container.dispose);
+    container.listen(selectedDestinationProvider, (_, _) {});
+    container.listen(moneySegmentProvider, (_, _) {});
   });
 
   test('defaults to Accounts', () {
@@ -23,31 +25,25 @@ void main() {
   });
 
   test('leaving Money resets the segment to Accounts', () {
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.money;
+    container
+        .read(selectedDestinationProvider.notifier)
+        .select(ShellDestination.money);
     container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
 
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.history;
+    container
+        .read(selectedDestinationProvider.notifier)
+        .select(ShellDestination.history);
 
     expect(container.read(moneySegmentProvider), MoneySegment.accounts);
   });
 
-  test(
-    'openAt selects Money and keeps the segment without a listener',
-    () async {
-      container
-          .read(moneySegmentProvider.notifier)
-          .openAt(MoneySegment.budgets);
-      await container.pump();
+  test('openAt selects Money and keeps the segment', () async {
+    container.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets);
+    await container.pump();
 
-      expect(
-        container.read(selectedDestinationProvider),
-        ShellDestination.money,
-      );
-      expect(container.read(moneySegmentProvider), MoneySegment.budgets);
-    },
-  );
+    expect(container.read(selectedDestinationProvider), ShellDestination.money);
+    expect(container.read(moneySegmentProvider), MoneySegment.budgets);
+  });
 
   test('openAt after Plans gives Budgets', () {
     container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);

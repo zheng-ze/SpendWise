@@ -111,6 +111,15 @@ bool isReactiveBody(AstNode node) {
     if (parent is! FunctionExpression) continue;
     if (_isProviderCreateCallback(parent)) return true;
     if (!isBuilderArgument(parent)) return false;
+    if (_declaresRef(parent)) return true;
   }
   return false;
+}
+
+bool _declaresRef(FunctionExpression function) {
+  final parameters =
+      function.parameters?.parameters ?? const <FormalParameter>[];
+  return parameters.any(
+    (parameter) => isRefType(parameter.declaredFragment?.element.type),
+  );
 }

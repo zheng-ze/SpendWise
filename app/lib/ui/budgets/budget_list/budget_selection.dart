@@ -9,7 +9,9 @@ final selectedBudgetProvider =
     );
 
 final pendingBudgetSelectionProvider =
-    NotifierProvider<IdSelectionNotifier, String?>(IdSelectionNotifier.new);
+    NotifierProvider.autoDispose<IdSelectionNotifier, String?>(
+      IdSelectionNotifier.new,
+    );
 
 void requestBudgetSelection({
   required String budgetID,

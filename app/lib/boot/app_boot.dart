@@ -42,6 +42,14 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
   Ledger? _ledger;
 
+  bool _observing = false;
+
+  void launch() {
+    _observing = true;
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(start());
+  }
+
   Future<void> start() async {
     await _teardown();
     _setPhase(const Loading());
@@ -124,12 +132,15 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> disposeAndFlush() async {
     if (_disposed) return;
     _disposed = true;
+    _stopObserving();
     await _teardown();
     super.dispose();
   }
 
   @override
   void dispose() {
+    if (_observing) WidgetsBinding.instance.removeObserver(this);
+    _observing = false;
     if (_disposed) return;
     _disposed = true;
     unawaited(
@@ -138,6 +149,12 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
       }),
     );
     super.dispose();
+  }
+
+  void _stopObserving() {
+    if (!_observing) return;
+    _observing = false;
+    WidgetsBinding.instance.removeObserver(this);
   }
 
   void _handleSaveState(SaveBannerState state) => onSaveState?.call(state);

@@ -109,7 +109,9 @@ void main() {
     ProviderContainer container,
     String? key,
   ) async {
-    return container.read(entryFormViewModelProvider(key).future);
+    final provider = entryFormViewModelProvider(key);
+    container.listen(provider, (_, _) {});
+    return container.read(provider.future);
   }
 
   Entry notedEntry({String? id, String? note}) => Entry(

@@ -51,7 +51,13 @@ class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
 
   @override
   BudgetDetailContext build() {
-    final month = ref.read(budgetsMonthProvider);
+    final observedMonths = <DateTime>[];
+    ref.listen(
+      budgetsMonthProvider,
+      (_, month) => observedMonths.add(month),
+      fireImmediately: true,
+    );
+    final month = observedMonths.first;
     return (
       displayedYear: DateTime.utc(month.year),
       selectedMonth: startOfMonthUtc(month),
@@ -177,6 +183,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
 
   @override
   BudgetDetailViewState build() {
+    ref.watch(ledgerSessionProvider);
     final context = ref.watch(budgetDetailContextProvider(_budgetID));
     final queries = ref.watch(analysisQueriesProvider);
     final today = ref.watch(todayProvider);
@@ -192,7 +199,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
         phase: BudgetDetailPhase.deleted,
         title: '',
         categoryName: null,
-        deleteEntry: ref.read(entryCommandsProvider).deleteEntry,
+        deleteEntry: ref.watch(entryCommandsProvider).deleteEntry,
         ledgerState: ledgerState,
         countedEntries: const [],
         displayedYear: context.displayedYear,
@@ -221,7 +228,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
       phase: outcome.phase,
       title: title,
       categoryName: categoryName,
-      deleteEntry: ref.read(entryCommandsProvider).deleteEntry,
+      deleteEntry: ref.watch(entryCommandsProvider).deleteEntry,
       ledgerState: ledgerState,
       countedEntries: budgetCountedEntries(
         budget,

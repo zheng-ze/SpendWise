@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
 final shellSheetOccupancyProvider =
-    NotifierProvider<ShellSheetOccupancyNotifier, ShellSheetOccupancy>(
-      ShellSheetOccupancyNotifier.new,
-    );
+    NotifierProvider.autoDispose<
+      ShellSheetOccupancyNotifier,
+      ShellSheetOccupancy
+    >(ShellSheetOccupancyNotifier.new);
 
 class ShellSheetOccupancy {
   const ShellSheetOccupancy(this.routes);

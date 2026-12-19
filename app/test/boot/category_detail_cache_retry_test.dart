@@ -70,9 +70,8 @@ void main() {
   }
 
   Future<Ready> readyPhase(ProviderContainer container) async {
-    final boot = container.read(appBootProvider);
     for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-      if (boot.phase case final Ready ready) return ready;
+      if (container.read(appBootProvider) case final Ready ready) return ready;
       await Future<void>.delayed(Duration.zero);
     }
     throw TimeoutException('Boot did not become ready', _readyTimeout);
@@ -83,7 +82,6 @@ void main() {
       InMemoryLedgerStore(state: stateWithSpending('-10'), hasSeeded: true),
     );
     final container = containerFor(holder);
-    final boot = container.read(appBootProvider);
     await readyPhase(container).timeout(_readyTimeout);
     final args = CategoryDetailArgs(
       mainID: foodID,
@@ -108,7 +106,7 @@ void main() {
       hasSeeded: true,
     );
 
-    await boot.retry();
+    await container.read(appBootProvider.notifier).retry();
     await readyPhase(container).timeout(_readyTimeout);
 
     final after = await readyDetail(container, args).timeout(_readyTimeout);

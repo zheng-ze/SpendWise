@@ -113,6 +113,7 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
     implements PlanListViewModel {
   @override
   PlanListViewState build() {
+    ref.watch(ledgerSessionProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

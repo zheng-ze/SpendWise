@@ -119,7 +119,6 @@ void main() {
       InMemoryLedgerStore(hasSeeded: true),
       runner.call,
     );
-    final boot = container.read(appBootProvider);
     final firstReady = await readyPhase(container);
     final oldCache = _readySession(container).analysisCache;
     var newNotifications = 0;
@@ -132,7 +131,7 @@ void main() {
     );
     expect(runner.pending, hasLength(1));
 
-    await boot.retry();
+    await container.read(appBootProvider.notifier).retry();
     await readyPhase(container);
     final newCache = _readySession(container).analysisCache;
     newCache.addListener(() => newNotifications++);
@@ -160,7 +159,6 @@ void main() {
       InMemoryLedgerStore(state: _stateWithExpense(), hasSeeded: true),
       syncComputeRunner,
     );
-    final boot = container.read(appBootProvider);
     await readyPhase(container);
 
     final before = await _openTrends(container);
@@ -168,7 +166,7 @@ void main() {
     final oldCache = _readySession(container).analysisCache;
     await before.close();
 
-    await boot.retry();
+    await container.read(appBootProvider.notifier).retry();
     final secondReady = await readyPhase(container);
     final newCache = _readySession(container).analysisCache;
     expect(identical(newCache, oldCache), isFalse);

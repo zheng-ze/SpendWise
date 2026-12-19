@@ -123,17 +123,16 @@ void main() {
     final opener = _FlakyOpener();
     final container = _containerWith(connection: (ref) => opener.open());
 
-    final boot = container.read(appBootProvider);
-    while (boot.phase is! Failed) {
+    while (container.read(appBootProvider) is! Failed) {
       await Future<void>.delayed(Duration.zero);
     }
     expect(opener.calls, 1);
 
     final staleDatabase = container.read(ledgerDatabaseProvider);
 
-    await boot.retry();
+    await container.read(appBootProvider.notifier).retry();
 
-    expect(boot.phase, isA<Ready>());
+    expect(container.read(appBootProvider), isA<Ready>());
     expect(opener.calls, 2);
     expect(
       identical(container.read(ledgerDatabaseProvider), staleDatabase),

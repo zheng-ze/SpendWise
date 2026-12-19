@@ -102,8 +102,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(await future, isFalse);
 
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.money;
+    container
+        .read(selectedDestinationProvider.notifier)
+        .select(ShellDestination.money);
     await tester.pumpAndSettle();
     final moneyContext = tester.element(find.text('money probe'));
     future = _openTestDialog(moneyContext);
@@ -112,8 +113,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(await future, isTrue);
 
-    container.read(selectedDestinationProvider.notifier).state =
-        ShellDestination.overview;
+    container
+        .read(selectedDestinationProvider.notifier)
+        .select(ShellDestination.overview);
     await tester.pumpAndSettle();
     final activeOverviewContext = tester.element(find.text('overview probe'));
     final overviewNavigator = Navigator.of(activeOverviewContext);

@@ -140,7 +140,7 @@ void main() {
         clock: () => now,
       );
       final container = bundle.container;
-      final boot = container.read(appBootProvider);
+      final boot = container.read(appBootProvider.notifier);
       await readyPhase(container);
 
       final subscription = container.listen<AnalysisQueries?>(

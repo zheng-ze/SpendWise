@@ -54,6 +54,7 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   @override
   void initState() {
     super.initState();
+    ref.listenManual(editEntryPresentationControllerProvider, (_, _) {});
     _controller = ref.read(editEntryPresentationControllerProvider);
     _token = _controller.claim(_entryId);
   }

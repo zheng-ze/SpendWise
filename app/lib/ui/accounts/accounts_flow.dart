@@ -31,16 +31,10 @@ class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
   void handleStepIn(BuildContext context, AccountsStep step) {
     switch (step) {
       case AccountFormRequested():
-        unawaited(
-          showAccountFormSheet(context: context, container: ref.container),
-        );
+        unawaited(showAccountFormSheet(context: context));
       case SourceEditRequested(:final holderId):
         unawaited(
-          showSourceEditFormSheet(
-            context: context,
-            holderID: holderId,
-            container: ref.container,
-          ),
+          showSourceEditFormSheet(context: context, holderID: holderId),
         );
       case AccountOpened(:final title, :final scopeIDs):
         _pushTransactions(context, title, scopeIDs);

@@ -1,16 +1,19 @@
 import 'package:analysis/analysis_reads.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
-LedgerSession requireLedgerSession(Ref ref, Object owner) {
-  final current = ref.watch(ledgerSessionProvider);
+LedgerSession requireLedgerSession(LedgerSession? current, Object owner) {
   if (current == null) {
     throw StateError('$owner requires a ready ledger.');
   }
   return current;
 }
+
+LedgerView requireLedgerView(LedgerSession? current, Object owner) =>
+    requireLedgerSession(current, owner).ledger.state;
 
 AnalysisReads requireReads(AnalysisReads? queries, Object owner) {
   if (queries == null) {
@@ -19,13 +22,12 @@ AnalysisReads requireReads(AnalysisReads? queries, Object owner) {
   return queries;
 }
 
-AnalysisReads requireAnalysisReads(Ref ref, Object owner) =>
-    requireReads(ref.watch(analysisQueriesProvider), owner);
-
 mixin LedgerBackedNotifier<T> on AsyncNotifier<T> {
-  Ledger get ledger => requireLedgerSession(ref, runtimeType).ledger;
+  Ledger get ledger =>
+      requireLedgerSession(ref.read(ledgerSessionProvider), runtimeType).ledger;
 
-  AnalysisReads get analysisQueries => requireAnalysisReads(ref, runtimeType);
+  AnalysisReads get analysisQueries =>
+      requireReads(ref.read(analysisQueriesProvider), runtimeType);
 
   void updateState(T Function(T current) apply) {
     if (!ref.mounted) return;

@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show protected, visibleForOverriding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/save_state.dart';
@@ -54,42 +53,88 @@ final ledgerSessionProvider = Provider<LedgerSession?>((ref) {
   return LedgerSession(ledger: ledger, analysisCache: cache);
 });
 
-final analysisQueriesProvider = ChangeNotifierProvider<AnalysisQueries?>((ref) {
-  final session = ref.watch(ledgerSessionProvider);
-  if (session == null) return null;
-  final queries = AnalysisQueries(
-    ledger: session.ledger,
-    cache: session.analysisCache,
-    today: ref.read(todayProvider),
-  );
-  ref.listen(todayProvider, (_, today) => queries.setToday(today));
-  return queries;
-});
+class AnalysisQueriesNotifier extends Notifier<AnalysisQueries?> {
+  @override
+  AnalysisQueries? build() {
+    final session = ref.watch(ledgerSessionProvider);
+    if (session == null) return null;
+    AnalysisQueries? queries;
+    ref.listen(todayProvider, (_, today) {
+      queries = switch (queries) {
+        final current? => current..setToday(today),
+        null => adopt(createQueries(session, today)),
+      };
+    }, fireImmediately: true);
+    return queries;
+  }
 
-final appBootProvider = ChangeNotifierProvider<AppBoot>((ref) {
-  final saveState = ref.read(saveStateProvider.notifier);
+  @protected
+  AnalysisQueries adopt(AnalysisQueries queries) {
+    void publish() => state = queries;
+    queries.addListener(publish);
+    ref.onDispose(() {
+      queries.removeListener(publish);
+      queries.dispose();
+    });
+    return queries;
+  }
 
-  final boot = AppBoot(
-    createStore: () async => ref.read(storeProvider),
-    seedChanges: () => seedChanges(today: ref.read(todayProvider)),
-    now: () => startOfDayUtc(ref.read(clockProvider)()),
-    onSaveState: saveState.receive,
-    onRetry: () {
-      ref.invalidate(storeProvider);
-      ref.invalidate(ledgerDatabaseProvider);
-      ref.invalidate(databaseConnectionProvider);
-    },
-  );
+  @visibleForOverriding
+  AnalysisQueries createQueries(LedgerSession session, DateTime today) {
+    return AnalysisQueries(
+      ledger: session.ledger,
+      cache: session.analysisCache,
+      today: today,
+    );
+  }
 
-  WidgetsBinding.instance.addObserver(boot);
-  ref.onDispose(() => WidgetsBinding.instance.removeObserver(boot));
+  @override
+  bool updateShouldNotify(AnalysisQueries? previous, AnalysisQueries? next) {
+    return true;
+  }
+}
 
-  unawaited(boot.start());
-  return boot;
-});
+final analysisQueriesProvider =
+    NotifierProvider<AnalysisQueriesNotifier, AnalysisQueries?>(
+      AnalysisQueriesNotifier.new,
+    );
+
+class AppBootNotifier extends Notifier<AppPhase> {
+  late AppBoot _boot;
+
+  @override
+  AppPhase build() {
+    final saveState = ref.read(saveStateProvider.notifier);
+    final boot = _boot = AppBoot(
+      createStore: () async => ref.read(storeProvider),
+      seedChanges: () => seedChanges(today: ref.read(todayProvider)),
+      now: () => startOfDayUtc(ref.read(clockProvider)()),
+      onSaveState: saveState.receive,
+      onRetry: () {
+        ref.invalidate(storeProvider);
+        ref.invalidate(ledgerDatabaseProvider);
+        ref.invalidate(databaseConnectionProvider);
+      },
+    );
+    void publish() => state = boot.phase;
+    boot.addListener(publish);
+    ref.onDispose(() {
+      boot.removeListener(publish);
+      boot.dispose();
+    });
+    boot.launch();
+    return boot.phase;
+  }
+
+  Future<void> retry() => _boot.retry();
+}
+
+final appBootProvider = NotifierProvider<AppBootNotifier, AppPhase>(
+  AppBootNotifier.new,
+);
 
 final appPhaseProvider = Provider<AppPhase>((ref) {
-  return ref.watch(appBootProvider).phase;
+  return ref.watch(appBootProvider);
 });
 
 final ledgerProvider = Provider<Ledger?>((ref) {

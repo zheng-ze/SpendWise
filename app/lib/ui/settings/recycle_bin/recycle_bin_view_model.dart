@@ -152,6 +152,7 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
     implements RecycleBinViewModel {
   @override
   RecycleBinViewState build() {
+    ref.watch(ledgerSessionProvider);
     final currentLedger = ledger;
     currentLedger.addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
