@@ -8,6 +8,8 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 
+import '../support/boot_ready.dart';
+
 class _CloseCountingExecutor extends QueryExecutor {
   _CloseCountingExecutor(this._inner);
 
@@ -123,9 +125,7 @@ void main() {
     final opener = _FlakyOpener();
     final container = _containerWith(connection: (ref) => opener.open());
 
-    while (container.read(appBootProvider) is! Failed) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    await awaitPhase<Failed>(container);
     expect(opener.calls, 1);
 
     final staleDatabase = container.read(ledgerDatabaseProvider);

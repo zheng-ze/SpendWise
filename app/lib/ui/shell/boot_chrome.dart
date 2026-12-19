@@ -62,7 +62,7 @@ class _OverviewTabEntry extends ConsumerWidget {
     return OverviewFlow(
       onHistorySelected: () => ref
           .read(selectedDestinationProvider.notifier)
-          .select(ShellDestination.history),
+          .set(ShellDestination.history),
       onBudgetsSelected: () =>
           ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets),
       onPlansSelected: () =>

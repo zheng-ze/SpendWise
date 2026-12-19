@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
+import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -46,7 +46,7 @@ class NewEntryPresentationController {
 
   final Ref _providerRef;
   _AddSession? _session;
-  KeepAliveLink? _keepAlive;
+  final _keepAlive = KeepAliveHold();
   bool _disposed = false;
 
   Future<void> open({
@@ -63,7 +63,7 @@ class NewEntryPresentationController {
       ref,
     );
     _session = session;
-    _keepAlive = _providerRef.keepAlive();
+    _keepAlive.acquire(_providerRef);
     unawaited(_start(context, session, sourceId, pickRecurrence));
     return session.completion.future;
   }
@@ -78,6 +78,7 @@ class NewEntryPresentationController {
 
   void dispose() {
     _disposed = true;
+    _keepAlive.release();
     final session = _session;
     if (session == null) return;
     session.retire();
@@ -168,8 +169,7 @@ class NewEntryPresentationController {
   void _finish(_AddSession session) {
     if (!identical(_session, session)) return;
     _session = null;
-    _keepAlive?.close();
-    _keepAlive = null;
+    _keepAlive.release();
     if (!session.completion.isCompleted) session.completion.complete();
   }
 

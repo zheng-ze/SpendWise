@@ -13,6 +13,7 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../support/fixed_budgets_month_choice.dart';
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 
 final budgetShellModeFixture = StateProvider<ShellLayoutMode>(
@@ -120,9 +121,7 @@ Future<ProviderContainer> pumpBudgetShell(
     platform: platform,
   );
   container.read(budgetShellModeFixture.notifier).state = mode;
-  container
-      .read(selectedDestinationProvider.notifier)
-      .select(ShellDestination.money);
+  selectDestination(container, ShellDestination.money);
   final bodies = <ShellDestination, WidgetBuilder>{
     ShellDestination.money: (_) => const MoneyFlow(),
   };

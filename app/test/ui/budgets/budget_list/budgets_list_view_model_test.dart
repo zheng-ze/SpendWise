@@ -296,7 +296,7 @@ void main() {
       expect(result.summary.allowance?.over, isFalse);
       container
           .read(budgetsMonthChoiceProvider.notifier)
-          .choose(DateTime.utc(2026, 4));
+          .set(DateTime.utc(2026, 4));
       await container.pump();
       final april = container.read(budgetsListViewModelProvider).requireValue;
       expect(april.overview!.allSpending.spent, Decimal.zero);

@@ -1,12 +1,11 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
-class BudgetsMonthChoiceNotifier extends Notifier<DateTime?> {
+class BudgetsMonthChoiceNotifier extends ValueSelectionNotifier<DateTime?> {
   @override
-  DateTime? build() => null;
-
-  void choose(DateTime? month) => state = month;
+  DateTime? initial() => null;
 }
 
 final budgetsMonthChoiceProvider =

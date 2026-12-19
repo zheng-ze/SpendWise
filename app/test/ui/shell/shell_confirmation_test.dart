@@ -13,6 +13,7 @@ import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
@@ -102,9 +103,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(await future, isFalse);
 
-    container
-        .read(selectedDestinationProvider.notifier)
-        .select(ShellDestination.money);
+    selectDestination(container, ShellDestination.money);
     await tester.pumpAndSettle();
     final moneyContext = tester.element(find.text('money probe'));
     future = _openTestDialog(moneyContext);
@@ -113,9 +112,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(await future, isTrue);
 
-    container
-        .read(selectedDestinationProvider.notifier)
-        .select(ShellDestination.overview);
+    selectDestination(container, ShellDestination.overview);
     await tester.pumpAndSettle();
     final activeOverviewContext = tester.element(find.text('overview probe'));
     final overviewNavigator = Navigator.of(activeOverviewContext);

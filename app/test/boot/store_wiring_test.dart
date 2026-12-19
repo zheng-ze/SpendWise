@@ -5,6 +5,8 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 
+import '../support/boot_ready.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -31,9 +33,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    while (container.read(appBootProvider) is Loading) {
-      await Future<void>.delayed(Duration.zero);
-    }
+    await awaitPhase<Ready>(container);
 
     expect(container.read(appBootProvider), isA<Ready>());
   });
@@ -65,11 +65,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    while (container.read(appBootProvider) is Loading) {
-      await Future<void>.delayed(Duration.zero);
-    }
-
-    final ready = container.read(appBootProvider) as Ready;
+    final ready = await awaitPhase<Ready>(container);
     expect(ready.ledger.state.entries, isNotEmpty);
     expect(ready.ledger.state.moneySources, isNotEmpty);
   });

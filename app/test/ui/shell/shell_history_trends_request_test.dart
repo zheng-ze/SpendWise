@@ -14,6 +14,7 @@ import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.d
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_shell_test_support.dart';
@@ -88,9 +89,7 @@ Future<void> _pumpShellOnHistory(
   ProviderContainer container,
 ) async {
   await _pumpShell(tester, container);
-  container
-      .read(selectedDestinationProvider.notifier)
-      .select(ShellDestination.history);
+  selectDestination(container, ShellDestination.history);
   await tester.pumpAndSettle();
 }
 

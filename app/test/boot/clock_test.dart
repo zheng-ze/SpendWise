@@ -117,7 +117,7 @@ void main() {
 
     container
         .read(budgetsMonthChoiceProvider.notifier)
-        .choose(DateTime.utc(2026, 9));
+        .set(DateTime.utc(2026, 9));
 
     now = localDateTime(2026, 11, 2, 9);
     ticker.didChangeAppLifecycleState(AppLifecycleState.resumed);

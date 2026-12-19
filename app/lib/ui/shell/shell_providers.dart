@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
 enum ShellDestination { overview, history, money, settings }
 
@@ -48,11 +49,10 @@ final shellLayoutModeProvider = Provider.autoDispose<ShellLayoutMode>((ref) {
   );
 }, dependencies: [shellPlatformProvider, shellWindowSizeProvider]);
 
-class SelectedDestinationNotifier extends Notifier<ShellDestination> {
+class SelectedDestinationNotifier
+    extends ValueSelectionNotifier<ShellDestination> {
   @override
-  ShellDestination build() => ShellDestination.overview;
-
-  void select(ShellDestination destination) => state = destination;
+  ShellDestination initial() => ShellDestination.overview;
 }
 
 final selectedDestinationProvider =

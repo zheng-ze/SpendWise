@@ -23,7 +23,7 @@ class ShellNavigationController extends Notifier<ShellRequest?> {
     state = ShellRequest(occurrence: _lastOccurrence);
     ref
         .read(selectedDestinationProvider.notifier)
-        .select(ShellDestination.history);
+        .set(ShellDestination.history);
   }
 
   void consume(ShellRequest request) {

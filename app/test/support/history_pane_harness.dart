@@ -12,6 +12,7 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import 'edit_entry_harness.dart';
+import 'select_destination.dart';
 import 'shell_sheet_harness.dart';
 
 const _rowScrollStep = 300.0;
@@ -103,9 +104,7 @@ Future<HistoryPane> pumpHistoryPane(
     ],
   );
   addTearDown(container.dispose);
-  container
-      .read(selectedDestinationProvider.notifier)
-      .select(ShellDestination.history);
+  selectDestination(container, ShellDestination.history);
   await pumpShellApp(
     tester,
     container,

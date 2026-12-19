@@ -66,7 +66,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _select(ShellDestination destination) {
-    ref.read(selectedDestinationProvider.notifier).select(destination);
+    ref.read(selectedDestinationProvider.notifier).set(destination);
   }
 
   void _openNewEntry(BuildContext context, {bool pickRecurrence = false}) {

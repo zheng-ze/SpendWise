@@ -15,9 +15,8 @@ const _providerConstructors = {
   'StateNotifierProvider',
   'ChangeNotifierProvider',
 };
-const _providerModifiers = {'autoDispose', 'family'};
 const autoDisposeName = 'autoDispose';
-const _buildName = 'build';
+const _providerModifiers = {autoDisposeName, 'family'};
 const _refTypeNames = ['Ref', 'WidgetRef'];
 const _notifierTypeNames = [
   'Notifier',
@@ -106,7 +105,7 @@ bool _isProviderCreateCallback(FunctionExpression function) {
 
 bool isReactiveBody(AstNode node) {
   for (var parent = node.parent; parent != null; parent = parent.parent) {
-    if (parent is MethodDeclaration) return parent.name.lexeme == _buildName;
+    if (parent is MethodDeclaration) return parent.name.lexeme == buildName;
     if (parent is FunctionDeclaration) return false;
     if (parent is! FunctionExpression) continue;
     if (_isProviderCreateCallback(parent)) return true;

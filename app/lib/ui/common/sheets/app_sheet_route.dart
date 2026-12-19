@@ -285,7 +285,7 @@ class _OpenRailOverlay extends ConsumerWidget {
     WidgetRef ref,
     ShellDestination destination,
   ) {
-    ref.read(selectedDestinationProvider.notifier).select(destination);
+    ref.read(selectedDestinationProvider.notifier).set(destination);
     Navigator.of(context, rootNavigator: true).maybePop();
   }
 }

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
+import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_host.dart';
@@ -36,13 +36,13 @@ class EditEntryPresentationController {
   final Ref _providerRef;
   final _owners = <String, Object>{};
   AppSheetRoute<void>? _route;
-  KeepAliveLink? _keepAlive;
+  final _keepAlive = KeepAliveHold();
   bool _disposed = false;
 
   Future<void> open({required BuildContext context, required String entryId}) {
     if (_disposed || _route != null) return Future<void>.value();
     _providerRef.invalidate(entryFormViewModelProvider(entryId));
-    _keepAlive = _providerRef.keepAlive();
+    _keepAlive.acquire(_providerRef);
     AppSheetRoute<void>? created;
     void close() => _close(created);
     Widget buildHost(BuildContext _) => EditEntryHost(
@@ -68,8 +68,7 @@ class EditEntryPresentationController {
     } catch (_) {
       created?.dispose();
       _route = null;
-      _keepAlive?.close();
-      _keepAlive = null;
+      _keepAlive.release();
       rethrow;
     }
     return created!.completed;
@@ -90,6 +89,7 @@ class EditEntryPresentationController {
 
   void dispose() {
     _disposed = true;
+    _keepAlive.release();
     _owners.clear();
   }
 
@@ -101,8 +101,7 @@ class EditEntryPresentationController {
   void _release(AppSheetRoute<void> route) {
     if (!identical(_route, route)) return;
     _route = null;
-    _keepAlive?.close();
-    _keepAlive = null;
+    _keepAlive.release();
   }
 
   void _close(AppSheetRoute<void>? route) {

@@ -436,11 +436,10 @@ final entryFormDisplayProvider = Provider.autoDispose
     .family<EntryFormDisplay, String?>((ref, entryId) {
       final raw = ref.watch(entryFormViewModelProvider(entryId));
       final ledger = ref.watch(ledgerProvider);
-      final captured = ledger;
-      if (captured != null) {
+      if (ledger != null) {
         void onLedgerChanged() => ref.invalidateSelf();
-        captured.addListener(onLedgerChanged);
-        ref.onDispose(() => captured.removeListener(onLedgerChanged));
+        ledger.addListener(onLedgerChanged);
+        ref.onDispose(() => ledger.removeListener(onLedgerChanged));
       }
-      return projectEntryFormDisplay(raw.value, captured?.state);
+      return projectEntryFormDisplay(raw.value, ledger?.state);
     });

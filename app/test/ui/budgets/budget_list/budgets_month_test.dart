@@ -16,7 +16,7 @@ void main() {
       final listener = container.listen(budgetsMonthProvider, (_, _) {});
       container
           .read(budgetsMonthChoiceProvider.notifier)
-          .choose(DateTime.utc(2026, 9));
+          .set(DateTime.utc(2026, 9));
       expect(container.read(budgetsMonthProvider), DateTime.utc(2026, 9));
 
       listener.close();

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/select_destination.dart';
+
 void main() {
   late ProviderContainer container;
 
@@ -25,14 +27,10 @@ void main() {
   });
 
   test('leaving Money resets the segment to Accounts', () {
-    container
-        .read(selectedDestinationProvider.notifier)
-        .select(ShellDestination.money);
+    selectDestination(container, ShellDestination.money);
     container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
 
-    container
-        .read(selectedDestinationProvider.notifier)
-        .select(ShellDestination.history);
+    selectDestination(container, ShellDestination.history);
 
     expect(container.read(moneySegmentProvider), MoneySegment.accounts);
   });
