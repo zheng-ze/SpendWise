@@ -409,4 +409,12 @@ final conventionRules = <ConventionRule>[
     ),
     include: allDartRoots,
   ),
+  ConventionRule(
+    id: 'DEPR-4',
+    group: _deprecatedGroup,
+    banned: 'a bare compute( call',
+    alternative: 'use ComputeRunner (Isolate.run)',
+    pattern: RegExp(r'(?<![.\w])compute\('),
+    include: _appLibRoots,
+  ),
 ];

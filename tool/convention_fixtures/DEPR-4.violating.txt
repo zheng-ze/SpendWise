@@ -1,0 +1,3 @@
+final result = await compute(parse, data);
+return compute(analysisItems, state);
+compute(analysisItems, state);
