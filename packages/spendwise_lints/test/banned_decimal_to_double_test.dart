@@ -52,6 +52,30 @@ double f(Decimal d) => d.toDouble();
       lint(source.indexOf('d.toDouble()'), 'd.toDouble()'.length),
     ]);
   }
+
+  Future<void> test_allows_other_decimal_methods() async {
+    await assertNoDiagnostics('''
+$moneyImport
+Decimal f(Decimal d) => d.round(scale: 0);
+''');
+  }
+
+  Future<void> test_allows_a_user_defined_decimal() async {
+    await assertNoDiagnostics('''
+class Decimal {
+  double toDouble() => 0;
+}
+
+double f(Decimal d) => d.toDouble();
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths('''
+$moneyImport
+double f(Decimal d) => d.toDouble();
+''');
+  }
 }
 
 void main() {

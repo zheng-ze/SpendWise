@@ -67,6 +67,24 @@ $moneyImport
 bool f(Decimal a, Decimal b) => a == b;
 ''');
   }
+
+  Future<void> test_allows_null_on_the_left() async {
+    await assertNoDiagnostics('''
+bool f(double? a) => null != a;
+''');
+  }
+
+  Future<void> test_allows_equality_when_only_right_operand_is_double() async {
+    await assertNoDiagnostics('''
+bool f(int a, double b) => a == b;
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths(
+      'bool f(double a, double b) => a == b;',
+    );
+  }
 }
 
 void main() {

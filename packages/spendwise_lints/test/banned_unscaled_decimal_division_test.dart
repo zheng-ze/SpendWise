@@ -52,6 +52,37 @@ $moneyImport
 Decimal f(Decimal a, Decimal b) => a + b;
 ''');
   }
+
+  Future<void> test_reports_division_converted_without_a_scale() async {
+    const source =
+        '''
+$moneyImport
+Decimal f(Decimal a, Decimal b) => (a / b).toDecimal();
+''';
+    await expectReportOn(source, 'a / b');
+  }
+
+  Future<void> test_reports_a_scale_argument_on_another_method() async {
+    const source =
+        '''
+$moneyImport
+$rationalImport
+extension on Rational {
+  Decimal other({int Function(int)? scaleOnInfinitePrecision}) => Decimal();
+}
+
+Decimal f(Decimal a, Decimal b) =>
+    (a / b).other(scaleOnInfinitePrecision: (_) => 2);
+''';
+    await expectReportOn(source, 'a / b');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths('''
+$moneyImport
+Object f(Decimal a, Decimal b) => a / b;
+''');
+  }
 }
 
 void main() {
