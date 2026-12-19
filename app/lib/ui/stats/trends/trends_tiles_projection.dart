@@ -20,7 +20,6 @@ import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 const _lastMonthOfYearOffset = 11;
 const _windowMonthsBack = monthsPerYear - 1;
 
-// MARK: - End month
 DateTime trendsTilesEndMonth({
   required AnalysisPeriodMode mode,
   required int selected,
@@ -37,7 +36,6 @@ DateTime trendsTilesEndMonth({
   }
 }
 
-// MARK: - Projection
 TrendsTiles projectTrendsTiles({
   required AnalysisReads queries,
   required DateTime endMonth,

@@ -17,10 +17,8 @@ import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_list_view.dart';
 import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 
-// MARK: - Constants
 const _deleteBodyText = 'Entries it already added stay in History.';
 
-// MARK: - PlansFlow
 class PlansFlow extends FlowBase<PlanListStep> {
   const PlansFlow({super.key, required this.header});
 
@@ -30,7 +28,6 @@ class PlansFlow extends FlowBase<PlanListStep> {
   ConsumerState<PlansFlow> createState() => _PlansFlowState();
 }
 
-// MARK: - PlansFlowState
 class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
@@ -44,8 +41,6 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   );
 
   SheetSession? _editSheet;
-
-  // MARK: - Lifecycle
 
   @override
   void initState() {
@@ -65,8 +60,6 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
       MaterialPageRoute<Object?>(
         builder: (_) => PlanDetailScreen(planID: planID),
       );
-
-  // MARK: - Plan Subscriptions
 
   void _onShownChanged(String? shownID) => _editSheet?.retire();
 
@@ -89,8 +82,6 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
     if (_detail.shownID != planID) return;
     ref.read(selectedPlanProvider.notifier).clear();
   }
-
-  // MARK: - Steps
 
   @override
   StepSource<PlanListStep> get stepNotifier =>

@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Model
-
 @immutable
 class SubscriptionPlan {
   SubscriptionPlan({

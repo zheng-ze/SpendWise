@@ -18,7 +18,6 @@ const List<String> moneyManagerHeader = [
   'Account',
 ];
 
-/// A numeric spreadsheet cell, kept as the text written into the sheet XML.
 class NumericCell {
   const NumericCell(this.text);
 
@@ -44,8 +43,6 @@ const String _officeRelsNamespace =
     'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const int _firstColumnCode = 65;
 
-/// A row cell is a [String] (shared-string text) or a [NumericCell].
-/// An empty string leaves the cell out.
 List<Object> moneyManagerRow({
   NumericCell date = defaultMoneyManagerDateSerial,
   String account = 'Cash',
@@ -91,8 +88,6 @@ List<List<Object>> defaultMoneyManagerRows() {
   ];
 }
 
-/// [partOverrides] values are a [String] or a [List<int>]; [removedParts]
-/// names zip entries to leave out.
 Uint8List buildMoneyManagerXlsx({
   List<List<Object>>? rows,
   bool date1904 = false,

@@ -2,13 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Scope
-
 @immutable
 sealed class AnalysisCategoryScope {
   const AnalysisCategoryScope();
-
-  // MARK: - Factories
 
   const factory AnalysisCategoryScope.all() = AllCategoryScope;
 
@@ -16,8 +12,6 @@ sealed class AnalysisCategoryScope {
 
   factory AnalysisCategoryScope.subcategory(String subID) = SubCategoryScope;
 }
-
-// MARK: - Variants
 
 class AllCategoryScope extends AnalysisCategoryScope with Equatable {
   const AllCategoryScope();

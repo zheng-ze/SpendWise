@@ -22,8 +22,6 @@ class YearSlot extends Equatable {
   List<Object?> get props => [year, window, total, itemCount];
 }
 
-// MARK: - Spread
-
 class YearSpread extends Equatable {
   const YearSpread({
     required this.endYear,
@@ -52,8 +50,6 @@ class YearSpread extends Equatable {
     slots,
   ];
 }
-
-// MARK: - Query
 
 YearSpread yearSpread({
   required Iterable<AnalysisItem> items,
@@ -93,8 +89,6 @@ YearSpread yearSpread({
     slots: List.unmodifiable(slots),
   );
 }
-
-// MARK: - Helpers
 
 int _earliestEnd({required int? firstRecordYear, required int currentYear}) {
   if (firstRecordYear == null || firstRecordYear > currentYear) {

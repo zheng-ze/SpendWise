@@ -4,9 +4,6 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:spendwise/ui/common/base/section_state.dart';
 
-// MARK: - SectionBinding
-
-/// Rebuilds [builder] when its own section changes and nothing else.
 class SectionBinding<T> extends ConsumerWidget {
   const SectionBinding({
     super.key,

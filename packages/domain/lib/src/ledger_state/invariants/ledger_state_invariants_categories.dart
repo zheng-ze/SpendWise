@@ -5,8 +5,6 @@ const _clauseEntryCategory = 6;
 const _clauseReferenceOnlyReferenced = 11;
 
 extension LedgerStateCategoryInvariants on LedgerState {
-  // MARK: - Nesting
-
   void _assertCategoryNesting() {
     for (final category in _categories.values) {
       final parentID = category.parentID;
@@ -42,8 +40,6 @@ extension LedgerStateCategoryInvariants on LedgerState {
     }
   }
 
-  // MARK: - Entry coherence
-
   void _assertEntryCategoryCoherence() {
     for (final entry in _allEntries) {
       final categoryID = entry.categoryID;
@@ -67,8 +63,6 @@ extension LedgerStateCategoryInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Reference-only rows
 
   void _assertReferenceOnlyImpliesReferenced() {
     for (final category in _categories.values) {

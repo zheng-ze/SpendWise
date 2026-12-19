@@ -7,10 +7,8 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
-// MARK: - TransactionsScreenMode
 enum TransactionsScreenMode { daily, monthly }
 
-// MARK: - Steps
 sealed class TransactionsStep {}
 
 class EntryFormRequested extends TransactionsStep {
@@ -21,7 +19,6 @@ class EntryFormRequested extends TransactionsStep {
 
 class HistoryTrendsRequested extends TransactionsStep {}
 
-// MARK: - TransactionsViewState
 class TransactionsViewState {
   const TransactionsViewState({
     required this.title,
@@ -67,7 +64,6 @@ class TransactionsViewState {
   }
 }
 
-// MARK: - TransactionsViewModel
 abstract class TransactionsViewModel {
   void setDate(DateTime date);
   void previousMonth();
@@ -80,7 +76,6 @@ abstract class TransactionsViewModel {
   void requestTrends();
 }
 
-// MARK: - TransactionsNotifier
 class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
     with
         LedgerBackedNotifier<TransactionsViewState>,
@@ -208,7 +203,6 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   void requestTrends() => emitStep(HistoryTrendsRequested());
 }
 
-// MARK: - Constants
 final transactionsViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<TransactionsNotifier, TransactionsViewState, TransactionsScope?>(
       TransactionsNotifier.new,

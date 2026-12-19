@@ -1,7 +1,5 @@
 part of '../category_map.dart';
 
-// MARK: - Block
-
 class _MapBlock extends StatelessWidget {
   const _MapBlock({
     required this.tile,

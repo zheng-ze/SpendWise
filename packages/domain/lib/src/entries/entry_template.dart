@@ -39,8 +39,6 @@ class EntryTemplate with HolderReferencing {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  // MARK: - Derivers
-
   Entry makeEntry(String planID, DateTime date) {
     return Entry(
       id: OccurrenceID.make(planID, date),
@@ -54,8 +52,6 @@ class EntryTemplate with HolderReferencing {
       note: note,
     );
   }
-
-  // MARK: - Equality
 
   @override
   bool operator ==(Object other) {

@@ -1,7 +1,5 @@
 part of '../ledger_change.dart';
 
-// MARK: - Upsert changes
-
 final class UpsertAccount extends LedgerChange {
   const UpsertAccount(this.account);
 

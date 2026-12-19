@@ -1,20 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
+import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
-import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
-
-// MARK: - Constants
 
 const _paintOrigin = Offset.zero;
 const _railRightPadding = EdgeInsets.only(right: openRailRightInset);
 const _railBottomPadding = EdgeInsets.only(bottom: openRailBottomInset);
-
-// MARK: - Show
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
@@ -34,8 +31,6 @@ Future<T?> showAppSheet<T>(
   onRouteCreated?.call(route);
   return navigator.push<T>(route);
 }
-
-// MARK: - Route
 
 class AppSheetRoute<T> extends ModalRoute<T> {
   AppSheetRoute({
@@ -103,7 +98,14 @@ class AppSheetRoute<T> extends ModalRoute<T> {
     );
     _occupancy = occupancy;
     occupancy?.register(this);
-    completed.then((_) => occupancy?.release(this));
+    unawaited(_releaseWhenCompleted(occupancy));
+  }
+
+  Future<void> _releaseWhenCompleted(
+    ShellSheetOccupancyNotifier? occupancy,
+  ) async {
+    await completed;
+    occupancy?.release(this);
   }
 
   AppSheetPresentation resolveLive(BuildContext context) =>
@@ -185,8 +187,6 @@ class AppSheetRoute<T> extends ModalRoute<T> {
     super.dispose();
   }
 }
-
-// MARK: - Page
 
 class _AppSheetPage<T> extends StatefulWidget {
   const _AppSheetPage({required this.route});
@@ -287,8 +287,6 @@ class _OpenRailOverlay extends ConsumerWidget {
     Navigator.of(context, rootNavigator: true).maybePop();
   }
 }
-
-// MARK: - Alert Overlay
 
 class _SheetAlertOverlay extends StatelessWidget {
   const _SheetAlertOverlay({

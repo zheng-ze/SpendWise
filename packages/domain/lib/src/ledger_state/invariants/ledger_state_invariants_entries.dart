@@ -5,8 +5,6 @@ const _clauseNoStoredTombstone = 10;
 const _clauseEntryInOneTable = 18;
 
 extension LedgerStateEntryInvariants on LedgerState {
-  // MARK: - Liveness
-
   void _assertEntriesActive() {
     for (final entry in _entries.values) {
       if (!entry.lifecycle.isActive) {
@@ -42,8 +40,6 @@ extension LedgerStateEntryInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Tombstones
 
   void _assertNoStoredTombstone() {
     for (final source in _moneySources.values) {

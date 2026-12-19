@@ -6,18 +6,15 @@ import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 
-// MARK: - Constants
 const _scopePlaceholder = 'Choose';
 const _deletedCategoryLabel = '(category deleted)';
 
-// MARK: - Steps
 sealed class BudgetFormStep {}
 
 class BudgetFormPickCategoryRequested extends BudgetFormStep {}
 
 class BudgetFormSaved extends BudgetFormStep {}
 
-// MARK: - BudgetFormViewState
 class BudgetFormViewState {
   const BudgetFormViewState({
     required this.scope,
@@ -59,12 +56,10 @@ class BudgetFormViewState {
   }
 }
 
-// MARK: - BudgetDraftKey
 class BudgetDraftKey {
   BudgetDraftKey();
 }
 
-// MARK: - BudgetFormViewModel
 abstract class BudgetFormViewModel {
   void setAmount(String raw);
   void requestPickCategory();
@@ -73,7 +68,6 @@ abstract class BudgetFormViewModel {
   Future<void> save();
 }
 
-// MARK: - BudgetFormNotifier
 class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
     with LedgerBackedNotifier<BudgetFormViewState>, StepEmitter<BudgetFormStep>
     implements BudgetFormViewModel {
@@ -126,7 +120,6 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
   }
 }
 
-// MARK: - Constants
 final budgetFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<BudgetFormNotifier, BudgetFormViewState, BudgetDraftKey>(
       BudgetFormNotifier.new,

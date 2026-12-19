@@ -4,10 +4,8 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
-// MARK: - Constants
 const _rangeSeparator = ' - ';
 
-// MARK: - Types
 class OverviewSpendingOverTime extends Equatable {
   OverviewSpendingOverTime({
     required this.rangeTitle,
@@ -38,7 +36,6 @@ class OverviewSpendingMonth extends Equatable {
   List<Object?> get props => [label, semanticLabel, value];
 }
 
-// MARK: - Spending over time
 OverviewSpendingOverTime overviewSpendingOverTime(MonthSpread spread) {
   final slots = spread.slots;
   final first = formatMonthLabel(slots.first.month);

@@ -4,14 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/spendwise_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _emptyValue = 0.0;
 
-// MARK: - MonthBarStatus
 enum MonthBarStatus { value, incomplete, gap, blank }
 
-// MARK: - MonthBarSlot
 @immutable
 class MonthBarSlot {
   const MonthBarSlot({
@@ -24,7 +20,6 @@ class MonthBarSlot {
   final MonthBarStatus status;
 }
 
-// MARK: - MonthBars
 class MonthBars extends StatelessWidget {
   const MonthBars({
     super.key,

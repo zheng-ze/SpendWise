@@ -3,11 +3,9 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
-// MARK: - Constants
 const _pagePrevious = -1;
 const _pageNext = 1;
 
-// MARK: - Intent
 class TrendsIntent extends Equatable {
   const TrendsIntent({
     required this.kind,
@@ -118,7 +116,6 @@ class TrendsIntent extends Equatable {
     );
   }
 
-  // A year-mode slot or page action consumes the saved month basis.
   TrendsBasis? get _basisAfterNavigation =>
       mode == AnalysisPeriodMode.year ? null : rememberedBasis;
 

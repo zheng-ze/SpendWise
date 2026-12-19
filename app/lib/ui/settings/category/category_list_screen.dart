@@ -22,7 +22,6 @@ import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - CategoryListScreen
 class CategoryListScreen extends ConsumerStatefulWidget {
   const CategoryListScreen({super.key});
 
@@ -30,7 +29,6 @@ class CategoryListScreen extends ConsumerStatefulWidget {
   ConsumerState<CategoryListScreen> createState() => _CategoryListScreenState();
 }
 
-// MARK: - CategoryListScreenState
 class _CategoryListScreenState extends ConsumerState<CategoryListScreen>
     with StepListeningState<CategoryListScreen, CategoryListStep> {
   SheetSession? _formSheet;
@@ -98,14 +96,12 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen>
   }
 }
 
-// MARK: - Subcategory meta
 String? categorySubcategoriesMeta(int count) {
   if (count == 0) return null;
   if (count == 1) return '1 subcategory';
   return '$count subcategories';
 }
 
-// MARK: - CategoryListScreenBody
 class _CategoryListScreenBody extends StatelessWidget {
   const _CategoryListScreenBody({
     required this.viewState,
@@ -170,7 +166,6 @@ class _CategoryListScreenBody extends StatelessWidget {
   }
 }
 
-// MARK: - CategorySection
 class _CategorySection extends StatelessWidget {
   const _CategorySection({
     required this.title,
@@ -244,7 +239,6 @@ class _CategorySection extends StatelessWidget {
   }
 }
 
-// MARK: - CategoryRow
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.category,

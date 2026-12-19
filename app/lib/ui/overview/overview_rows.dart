@@ -9,8 +9,6 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Row Frame
-
 class OverviewRowFrame extends StatelessWidget {
   const OverviewRowFrame({
     super.key,
@@ -34,8 +32,6 @@ class OverviewRowFrame extends StatelessWidget {
   }
 }
 
-// MARK: - Amount
-
 class OverviewAmountText extends StatelessWidget {
   const OverviewAmountText({
     super.key,
@@ -55,8 +51,6 @@ class OverviewAmountText extends StatelessWidget {
   }
 }
 
-// MARK: - Load Error
-
 class OverviewLoadError extends StatelessWidget {
   const OverviewLoadError({
     super.key,
@@ -72,8 +66,6 @@ class OverviewLoadError extends StatelessWidget {
       LoadErrorView.box(message: message, onRetry: onRetry);
 }
 
-// MARK: - Empty Copy
-
 class OverviewEmptyCopy extends StatelessWidget {
   const OverviewEmptyCopy(this.text, {super.key});
 
@@ -85,8 +77,6 @@ class OverviewEmptyCopy extends StatelessWidget {
     style: context.text.caption.copyWith(color: context.colors.subtext),
   );
 }
-
-// MARK: - History Needed
 
 const overviewHistoryNeededGap = 4.0;
 
@@ -111,8 +101,6 @@ class OverviewHistoryNeeded extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Link Action
 
 class OverviewLinkAction extends StatelessWidget {
   const OverviewLinkAction({

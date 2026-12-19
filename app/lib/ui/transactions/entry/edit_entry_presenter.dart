@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_host.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
@@ -17,7 +16,6 @@ final editEntryPresentationControllerProvider =
       return controller;
     });
 
-// MARK: - Open
 Future<void> openEditEntry({
   required BuildContext context,
   required WidgetRef ref,
@@ -31,7 +29,6 @@ Future<void> openEditEntry({
   return controller.open(context: context, entryId: entryId);
 }
 
-// MARK: - Controller
 class EditEntryPresentationController {
   EditEntryPresentationController(this._container);
 
@@ -60,7 +57,7 @@ class EditEntryPresentationController {
           onRouteCreated: (route) {
             created = route;
             _route = route;
-            unawaited(route.completed.then((_) => _release(route)));
+            unawaited(_releaseWhenCompleted(route));
           },
           builder: buildHost,
         ),
@@ -89,6 +86,11 @@ class EditEntryPresentationController {
   void dispose() {
     _disposed = true;
     _owners.clear();
+  }
+
+  Future<void> _releaseWhenCompleted(AppSheetRoute<void> route) async {
+    await route.completed;
+    _release(route);
   }
 
   void _release(AppSheetRoute<void> route) {

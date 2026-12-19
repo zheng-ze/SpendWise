@@ -24,7 +24,6 @@ const _usualNoteSeparator = ', ';
 const _usualNoteSuffix = ' over the same days of the last three weeks.';
 const _mondayDayCount = 1;
 
-// MARK: - Types
 sealed class OverviewInsights extends Equatable {
   const OverviewInsights();
 
@@ -92,7 +91,6 @@ class OverviewWeekAvailable extends OverviewWeekSoFar {
   List<Object?> get props => [range, total, comparison, totalTone, usualNote];
 }
 
-// MARK: - Insights
 OverviewInsights overviewInsights(
   MatchedDayInsights insights,
   LedgerView state,
@@ -119,7 +117,6 @@ OverviewInsightRow _insightRow(CategoryChange change, LedgerView state) {
   );
 }
 
-// MARK: - Week so far
 OverviewWeekSoFar overviewWeekSoFar(WeekSoFar week) {
   if (week.state == InsightState.historyNeeded) {
     return const OverviewWeekHistoryNeeded();

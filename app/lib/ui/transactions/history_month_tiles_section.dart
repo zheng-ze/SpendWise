@@ -14,7 +14,6 @@ import 'package:spendwise/ui/transactions/history_month_tiles_view_model.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
-// MARK: - Constants
 const historyBiggestEntriesTitle = 'Biggest entries';
 const historyByAccountTitle = 'By account';
 const historyBiggestEntriesErrorMessage = "Couldn't load your biggest entries";
@@ -24,7 +23,6 @@ const _biggestEntriesAsideSuffix = ', spending';
 const _trayTopGap = 10.0;
 const _headerMinGap = 8.0;
 
-// MARK: - Mapping
 HistoryMonthTilesBody historyMonthTilesBodyOf(
   AsyncValue<HistoryMonthTilesViewState> async,
 ) {
@@ -42,7 +40,6 @@ HistoryMonthTilesBody historyMonthTilesBodyOf(
   );
 }
 
-// MARK: - HistoryMonthTilesSection
 class HistoryMonthTilesSection extends ConsumerWidget {
   const HistoryMonthTilesSection({
     super.key,
@@ -76,7 +73,6 @@ class HistoryMonthTilesSection extends ConsumerWidget {
   }
 }
 
-// MARK: - Trays
 class _ShownTiles extends StatelessWidget {
   const _ShownTiles({
     required this.month,

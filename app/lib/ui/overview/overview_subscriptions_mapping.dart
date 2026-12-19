@@ -38,7 +38,6 @@ class OverviewSubscriptionsAvailable extends OverviewSubscriptions
   List<Object?> get props => [monthlyTotal, planCountLabel, rows];
 }
 
-// MARK: - Mapping
 OverviewSubscriptions overviewSubscriptions(
   Subscriptions subscriptions,
   LedgerView ledger,
@@ -57,7 +56,6 @@ OverviewSubscriptions overviewSubscriptions(
   );
 }
 
-// MARK: - Helpers
 OverviewUpcomingRow _chargeRow(
   UpcomingCharge charge,
   RecurringPlan plan,

@@ -10,7 +10,6 @@ import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_tint.dart';
 import 'package:spendwise/ui/transactions/calendar/month_grid_layout.dart';
 
-// MARK: - Constants
 const historyMoneyCalendarKey = Key('history-money-calendar');
 
 const _title = 'Money calendar';
@@ -37,7 +36,6 @@ const _footerLabelGap = 2.0;
 const _legendAmountSample = '12';
 const _transparent = Colors.transparent;
 
-// MARK: - HistoryMoneyCalendarCard
 class HistoryMoneyCalendarCard extends StatelessWidget {
   const HistoryMoneyCalendarCard({
     super.key = historyMoneyCalendarKey,
@@ -85,7 +83,6 @@ class HistoryMoneyCalendarCard extends StatelessWidget {
   }
 }
 
-// MARK: - Grid
 class _MoneyDayCell extends StatelessWidget {
   const _MoneyDayCell({required this.cell});
 
@@ -176,7 +173,6 @@ class _IncomeDot extends StatelessWidget {
   }
 }
 
-// MARK: - Legend
 class _Legend extends StatelessWidget {
   const _Legend();
 
@@ -248,7 +244,6 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-// MARK: - Footer
 class _Footer extends StatelessWidget {
   const _Footer({required this.spent, required this.income, required this.net});
 

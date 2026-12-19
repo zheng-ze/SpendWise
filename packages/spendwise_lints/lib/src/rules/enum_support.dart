@@ -4,9 +4,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 
-/// Enums that are persisted, restored from settings, or declared by the domain.
-/// Private enums in `persistence/store/` are never stored, so they need no
-/// code.
 const codedEnumRoots = [
   'app/lib/persistence/mappers/',
   'app/lib/settings/',
@@ -31,7 +28,6 @@ bool isEnumIterable(DartType? type) =>
     type.typeArguments.length == 1 &&
     isEnumType(type.typeArguments.single);
 
-/// True for `Kind.values` and for a bare `values` inside the enum.
 bool isValuesList(Expression? expression) {
   final name = switch (expression) {
     PrefixedIdentifier() => expression.identifier.name,
@@ -42,7 +38,6 @@ bool isValuesList(Expression? expression) {
   return name == _valuesName && isEnumIterable(expression?.staticType);
 }
 
-/// Reports `value.member` on an enum, written as `a.member` or `a.b.member`.
 class EnumMemberVisitor extends SimpleAstVisitor<void> {
   EnumMemberVisitor(this.rule, this.member);
 

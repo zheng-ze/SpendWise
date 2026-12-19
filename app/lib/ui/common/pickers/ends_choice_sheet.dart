@@ -4,17 +4,14 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-// MARK: - Constants
 const _titleLabel = 'Ends';
 
 const _neverLabel = 'Never';
 
 const _chooseDateLabel = 'Choose date';
 
-// MARK: - EndsChoice
 enum EndsChoice { never, chooseDate }
 
-// MARK: - Show
 Future<EndsChoice?> showEndsChoiceSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) presentation,

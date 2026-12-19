@@ -15,7 +15,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/helpers/amount_header.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _contentPadding = EdgeInsets.all(12);
 const _sectionGap = 10.0;
 const _progressGap = 10.0;
@@ -28,7 +27,6 @@ const _emptyIcon = Icons.receipt_long_outlined;
 const _failureTitle = "Couldn't load this budget";
 const _failureGap = 8.0;
 
-// MARK: - BudgetDetailContent
 class BudgetDetailContent extends StatelessWidget {
   const BudgetDetailContent({
     super.key,
@@ -89,7 +87,6 @@ class BudgetDetailContent extends StatelessWidget {
   }
 }
 
-// MARK: - Populated
 class _PopulatedContent extends StatelessWidget {
   const _PopulatedContent({
     required this.viewState,
@@ -131,7 +128,6 @@ class _PopulatedContent extends StatelessWidget {
   }
 }
 
-// MARK: - Summary
 class _SummaryTray extends StatelessWidget {
   const _SummaryTray({required this.summary});
 
@@ -169,7 +165,6 @@ class _SummaryTray extends StatelessWidget {
   }
 }
 
-// MARK: - Chart
 class _ChartTray extends StatelessWidget {
   const _ChartTray({
     required this.viewState,
@@ -212,7 +207,6 @@ class _ChartTray extends StatelessWidget {
   }
 }
 
-// MARK: - Entries
 class _EntriesSection extends StatelessWidget {
   const _EntriesSection({required this.viewState, required this.emptyCopy});
 

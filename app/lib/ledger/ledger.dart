@@ -25,8 +25,6 @@ class Ledger extends ChangeNotifier {
 
   int get revision => _revision;
 
-  // MARK: - Commit
-
   List<LedgerChange> _mutate(List<LedgerChange> Function(LedgerState) mutator) {
     assert(ChangeNotifier.debugAssertNotDisposed(this));
 
@@ -46,12 +44,8 @@ class Ledger extends ChangeNotifier {
     return changes;
   }
 
-  // MARK: - Replace
-
   List<LedgerChange> replaceContents(LedgerState replacement) =>
       _mutate((state) => state.replaceContents(replacement));
-
-  // MARK: - Queries
 
   List<TransactionCategory> categories(CategoryKind kind) =>
       _state.categoriesGroupedByParent(kind);

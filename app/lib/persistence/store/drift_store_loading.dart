@@ -1,7 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-// MARK: - Loading
-
 Future<List<LedgerChange>> loadChanges(rows.LedgerDatabase db) async {
   Future<List<D>> every<T extends Table, D extends DataClass>(
     TableInfo<T, D> table,

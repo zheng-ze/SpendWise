@@ -673,6 +673,9 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 - With `sync: true`, a subscriber callback runs inside `mutate`; subscribers must never call back
   into `Ledger.mutate` (Dart's synchronous controller throws on reentrant `add`). Neither ported
   subscriber does.
+- `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready. The initial launch fires no resume event. `dispose` cannot await, so it flushes first.
+- `app/lib/ledger/event_bus.dart`: handlers run inside `publish` and must not mutate the ledger.
+- `app/lib/ledger/analysis_compute.dart`: the function sent to the isolate must not capture the calling instance, or it cannot be sent.
 
 ## Requirements
 

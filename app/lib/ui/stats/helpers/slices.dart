@@ -14,7 +14,6 @@ const _syntheticTransferSymbol = 'swap_horiz';
 
 const _fractionScale = 12;
 
-// MARK: - Slice
 @immutable
 class Slice {
   const Slice({
@@ -41,7 +40,6 @@ class Slice {
       syntheticTransferExpenseAccountType(bucketID!) != null;
 }
 
-// MARK: - Helpers
 List<Slice> slices(
   List<AnalysisItem> items,
   CategoryKind kind,

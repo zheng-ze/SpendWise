@@ -4,8 +4,6 @@ import 'package:analysis/summaries/register.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
-// MARK: - Month
-
 class SearchMonth extends Equatable {
   const SearchMonth({
     required this.month,
@@ -26,8 +24,6 @@ class SearchMonth extends Equatable {
   @override
   List<Object?> get props => [month, matches, income, expense, net, moved];
 }
-
-// MARK: - Query
 
 List<SearchMonth> searchEntries({
   required LedgerView ledger,
@@ -74,8 +70,6 @@ List<SearchMonth> searchEntries({
       ),
   ]);
 }
-
-// MARK: - Helpers
 
 SearchMonth _searchMonth(
   LedgerView ledger,

@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 
-// MARK: - Tray
-
 class RecentTray extends StatelessWidget {
   const RecentTray({super.key, required this.recent, required this.viewModel});
 
@@ -50,8 +48,6 @@ class RecentTray extends StatelessWidget {
   }
 }
 
-// MARK: - Rows
-
 class RecentRows extends StatelessWidget {
   const RecentRows({super.key, required this.rows, required this.onOpen});
 
@@ -76,8 +72,6 @@ class RecentRows extends StatelessWidget {
   }
 }
 
-// MARK: - History Action
-
 class HistoryAction extends StatelessWidget {
   const HistoryAction({super.key, required this.onPressed});
 
@@ -88,8 +82,6 @@ class HistoryAction extends StatelessWidget {
     return OverviewLinkAction(label: overviewHistoryLink, onPressed: onPressed);
   }
 }
-
-// MARK: - Row Content
 
 class RecentEntryRowContent extends StatelessWidget {
   const RecentEntryRowContent({super.key, required this.row});

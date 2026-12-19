@@ -3,8 +3,6 @@ part of '../ledger_state.dart';
 const _clauseLifecycleMonotonic = 12;
 
 extension LedgerStateInvariants on LedgerState {
-  // MARK: - Checks
-
   void assertInvariants() {
     _assertKeysMatchIDs();
     _assertPocketLinksResolveAndAreExclusive();
@@ -32,8 +30,6 @@ extension LedgerStateInvariants on LedgerState {
     _lifecycleAtLastCheck = _lifecycleSnapshot();
   }
 
-  // MARK: - Lifecycle tracking
-
   Map<String, LifecycleState> _lifecycleSnapshot() => {
     for (final MapEntry(:key, :value) in _moneySources.entries)
       key: value.lifecycle,
@@ -58,8 +54,6 @@ extension LedgerStateInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Helpers
 
   Iterable<MapEntry<String, Entry>> get _allEntryPairs =>
       _entries.entries.followedBy(_binnedEntries.entries);

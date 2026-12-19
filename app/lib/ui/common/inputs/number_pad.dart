@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _keyHeight = 48.0;
 
 const _padRadius = 10.0;
@@ -20,8 +18,6 @@ const _digitRows = [
   ['4', '5', '6'],
   ['7', '8', '9'],
 ];
-
-// MARK: - NumberPad
 
 class NumberPad extends StatelessWidget {
   const NumberPad({
@@ -75,8 +71,6 @@ class NumberPad extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Key
 
 class _PadKey extends StatelessWidget {
   const _PadKey({

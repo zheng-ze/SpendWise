@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-// MARK: - Constants
 const _rowContentPadding = EdgeInsets.zero;
 
-// MARK: - FormSheetRow
 class FormSheetRow extends StatelessWidget {
   const FormSheetRow({
     super.key,

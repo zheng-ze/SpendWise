@@ -3,14 +3,12 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:spendwise/ui/common/navigation/page_header.dart';
+import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 import 'document_crop_execution.dart';
 import 'document_crop_geometry.dart';
 
-import 'package:spendwise/ui/common/navigation/page_header.dart';
-import 'package:spendwise/ui/theme/spendwise_text.dart';
-
-// MARK: - Corner
 enum _Corner {
   topLeft,
   topRight,
@@ -33,7 +31,6 @@ enum _Corner {
       };
 }
 
-// MARK: - DocumentCropScreen
 class DocumentCropScreen extends StatefulWidget {
   const DocumentCropScreen({super.key, required this.imageBytes});
 
@@ -43,7 +40,6 @@ class DocumentCropScreen extends StatefulWidget {
   State<DocumentCropScreen> createState() => _DocumentCropScreenState();
 }
 
-// MARK: - DocumentCropScreenState
 class _DocumentCropScreenState extends State<DocumentCropScreen> {
   ui.Image? _image;
   DocumentCorners? _corners;
@@ -115,7 +111,6 @@ class _DocumentCropScreenState extends State<DocumentCropScreen> {
   }
 }
 
-// MARK: - CropCanvas
 class _CropCanvas extends StatelessWidget {
   const _CropCanvas({
     required this.image,
@@ -176,7 +171,6 @@ class _CropCanvas extends StatelessWidget {
   }
 }
 
-// MARK: - CropOverlayPainter
 class _CropOverlayPainter extends CustomPainter {
   const _CropOverlayPainter({
     required this.corners,
@@ -208,7 +202,6 @@ class _CropOverlayPainter extends CustomPainter {
       oldDelegate.corners != corners || oldDelegate.color != color;
 }
 
-// MARK: - CornerHandle
 class _CornerHandle extends StatelessWidget {
   const _CornerHandle({
     required this.position,

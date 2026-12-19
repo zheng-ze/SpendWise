@@ -5,7 +5,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 
-// MARK: - Mapping
 OverviewThisMonth overviewThisMonth(
   PeriodSummary summary,
   List<RegisterDay> monthEntries,

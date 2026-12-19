@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
-// MARK: - Destination Labels
 const destinationLabels = {
   ShellDestination.overview: 'Overview',
   ShellDestination.history: 'History',
@@ -10,7 +9,6 @@ const destinationLabels = {
   ShellDestination.settings: 'Settings',
 };
 
-// MARK: - Destination Icons
 const destinationIcons = {
   ShellDestination.overview: Icons.home_outlined,
   ShellDestination.history: Icons.history_outlined,

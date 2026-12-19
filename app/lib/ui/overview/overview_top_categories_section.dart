@@ -14,8 +14,6 @@ import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class TopCategoriesTray extends ConsumerWidget {
   const TopCategoriesTray({
     super.key,
@@ -49,8 +47,6 @@ class TopCategoriesTray extends ConsumerWidget {
     );
   }
 }
-
-// MARK: - Content
 
 class TopCategoriesContent extends StatelessWidget {
   const TopCategoriesContent({
@@ -86,8 +82,6 @@ class TopCategoriesContent extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Rows
 
 class TopCategoriesRows extends StatelessWidget {
   const TopCategoriesRows({

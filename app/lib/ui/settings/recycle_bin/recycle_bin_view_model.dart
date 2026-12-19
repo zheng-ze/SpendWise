@@ -9,10 +9,8 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
-// MARK: - BinRowKind
 enum BinRowKind { entry, account, pocket, category }
 
-// MARK: - BinRow
 class BinRow {
   const BinRow({
     required this.kind,
@@ -31,7 +29,6 @@ class BinRow {
   final Color? color;
 }
 
-// MARK: - BinEntryRow
 class BinEntryRow extends BinRow {
   const BinEntryRow({
     required super.id,
@@ -118,7 +115,6 @@ List<BinRow> _categoryRows(LedgerView state) => _sortedArchivedRows(
   ),
 );
 
-// MARK: - Steps
 sealed class RecycleBinStep {}
 
 class PurgeConfirmationRequested extends RecycleBinStep {
@@ -127,7 +123,6 @@ class PurgeConfirmationRequested extends RecycleBinStep {
   final BinRow row;
 }
 
-// MARK: - RecycleBinViewState
 class RecycleBinViewState {
   const RecycleBinViewState({
     required this.entries,
@@ -142,14 +137,16 @@ class RecycleBinViewState {
   final List<BinRow> categories;
 }
 
-// MARK: - RecycleBinViewModel
 abstract class RecycleBinViewModel {
   void restore(BinRowKind kind, String id);
   void requestPurge(BinRow row);
-  void applyPurgeConfirmed(bool confirmed, BinRowKind kind, String id);
+  void applyPurgeConfirmed(
+    BinRowKind kind,
+    String id, {
+    required bool confirmed,
+  });
 }
 
-// MARK: - RecycleBinNotifier
 class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
     with LedgerBackedNotifier<RecycleBinViewState>, StepEmitter<RecycleBinStep>
     implements RecycleBinViewModel {
@@ -191,7 +188,11 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
   void requestPurge(BinRow row) => emitStep(PurgeConfirmationRequested(row));
 
   @override
-  void applyPurgeConfirmed(bool confirmed, BinRowKind kind, String id) {
+  void applyPurgeConfirmed(
+    BinRowKind kind,
+    String id, {
+    required bool confirmed,
+  }) {
     if (confirmed) {
       switch (kind) {
         case BinRowKind.entry:
@@ -207,7 +208,6 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
   }
 }
 
-// MARK: - Constants
 final recycleBinViewModelProvider =
     AsyncNotifierProvider.autoDispose<RecycleBinNotifier, RecycleBinViewState>(
       RecycleBinNotifier.new,

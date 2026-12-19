@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
 class Tray extends StatelessWidget {
   const Tray({
     super.key,
@@ -82,7 +81,6 @@ class Tray extends StatelessWidget {
   }
 }
 
-// MARK: - TrayHeader
 class TrayHeader extends StatelessWidget {
   const TrayHeader({
     super.key,

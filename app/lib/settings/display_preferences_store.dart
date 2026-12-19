@@ -7,8 +7,6 @@ class DisplayPreferencesStore {
 
   final SharedPreferences prefs;
 
-  // MARK: - Keys
-
   static const appearanceKey = 'display.v1.appearance';
   static const overviewWidgetsKey = 'display.v1.overviewWidgets';
   static const breakdownChartKey = 'display.v1.breakdownChart';
@@ -17,8 +15,6 @@ class DisplayPreferencesStore {
   static const savingsPocketKey = 'display.v1.savingsPocket';
   static const accountBalancesKey = 'display.v1.accountBalances';
   static const retiredSafeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
-
-  // MARK: - Loading
 
   DisplayPreferences load() {
     final widgetsRaw = prefs.getString(overviewWidgetsKey);
@@ -39,8 +35,6 @@ class DisplayPreferencesStore {
     );
   }
 
-  // MARK: - Saving
-
   Future<void> save(DisplayPreferences preferences) async {
     await prefs.setString(appearanceKey, preferences.appearance.code);
     await prefs.setString(
@@ -60,8 +54,6 @@ class DisplayPreferencesStore {
     await prefs.remove(retiredSafeToSpendAccountsKey);
   }
 
-  // MARK: - Helpers
-
   Future<void> _saveChosenIDs(String key, ChosenSourceIDs chosen) async {
     if (chosen.ids.isEmpty) {
       await prefs.remove(key);
@@ -71,7 +63,6 @@ class DisplayPreferencesStore {
     await prefs.setString(key, sortedIDs.join(','));
   }
 
-  // get() instead of getString(): a wrong-typed value must not throw.
   static ChosenSourceIDs _decodeChosenIDs(Object? raw) {
     if (raw is! String || raw.isEmpty) return ChosenSourceIDs();
     final ids = raw.split(',').where((segment) => segment.isNotEmpty).toSet();

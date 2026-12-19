@@ -5,8 +5,6 @@ const _clausePlanNotExhausted = 8;
 const _clausePlansReferenceActive = 14;
 
 extension LedgerStatePlanInvariants on LedgerState {
-  // MARK: - References
-
   void _assertNoDanglingPlanReference() {
     for (final plan in _plans.values) {
       for (final holderID in plan.template.holderIDs) {
@@ -56,8 +54,6 @@ extension LedgerStatePlanInvariants on LedgerState {
       );
     }
   }
-
-  // MARK: - Exhaustion
 
   void _assertNoExhaustedPlanStored() {
     for (final plan in _plans.values) {

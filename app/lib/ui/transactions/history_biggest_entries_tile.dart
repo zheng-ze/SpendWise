@@ -12,8 +12,6 @@ import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 const historyBiggestEntryRowVerticalPadding = 7.0;
 const _amountMaxWidth = 120.0;
 
-// MARK: - Biggest entries rows
-
 class HistoryBiggestEntriesTile extends StatelessWidget {
   const HistoryBiggestEntriesTile({
     super.key,

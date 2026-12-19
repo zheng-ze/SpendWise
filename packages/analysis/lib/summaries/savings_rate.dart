@@ -9,8 +9,6 @@ const int _percentScale = 12;
 
 final Decimal _hundred = Decimal.fromInt(100);
 
-// MARK: - Month
-
 class SavingsRateMonth extends Equatable {
   const SavingsRateMonth({
     required this.month,
@@ -44,8 +42,6 @@ class SavingsRateMonth extends Equatable {
   ];
 }
 
-// MARK: - Result
-
 class SavingsRate extends Equatable {
   const SavingsRate({
     required this.endMonth,
@@ -70,8 +66,6 @@ class SavingsRate extends Equatable {
     averagedMonthCount,
   ];
 }
-
-// MARK: - Query
 
 SavingsRate savingsRate({
   required Iterable<AnalysisItem> items,
@@ -113,8 +107,6 @@ SavingsRate savingsRate({
     averagedMonthCount: averaged.length,
   );
 }
-
-// MARK: - Helpers
 
 MonthSpread _spread(
   List<AnalysisItem> items,

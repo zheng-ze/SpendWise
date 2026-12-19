@@ -39,7 +39,6 @@ extension RationalExt on Rational {
 }
 ''';
 
-/// Base for rule tests that need the `decimal` and `rational` packages.
 abstract class MoneyRuleTest extends AnalysisRuleTest {
   AnalysisRule createRule();
 
@@ -51,7 +50,6 @@ abstract class MoneyRuleTest extends AnalysisRuleTest {
     super.setUp();
   }
 
-  /// Expects exactly one report, on [snippet] within [source].
   Future<void> expectReportOn(String source, String snippet) =>
       assertDiagnostics(source, [
         lint(source.indexOf(snippet), snippet.length),

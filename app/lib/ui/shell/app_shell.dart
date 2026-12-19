@@ -16,11 +16,9 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 
-// MARK: - Constants
 const _noSafeLeftInset = 0.0;
 const _noRailGutter = 0.0;
 
-// MARK: - AppShell
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, this.bodies = const {}, this.moneySourceId});
 
@@ -31,7 +29,6 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-// MARK: - AppShellState
 class _AppShellState extends ConsumerState<AppShell> {
   DayTicker? _ticker;
   NewEntryPresentationController? _addController;
@@ -168,7 +165,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 }
 
-// MARK: - ShellStack
 class _ShellStack extends StatelessWidget {
   const _ShellStack({
     required this.selected,
@@ -245,7 +241,6 @@ class _ShellRailViewport extends StatelessWidget {
   }
 }
 
-// MARK: - DestinationBody
 class _DestinationBody extends StatelessWidget {
   const _DestinationBody({required this.selected, required this.bodies});
 

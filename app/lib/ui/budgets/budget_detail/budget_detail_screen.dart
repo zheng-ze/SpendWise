@@ -6,10 +6,8 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 
-// MARK: - Constants
 const _editTooltip = 'Edit';
 
-// MARK: - Screen
 class BudgetDetailScreen extends ConsumerWidget {
   const BudgetDetailScreen({super.key, required this.budgetID});
 
@@ -37,7 +35,6 @@ class BudgetDetailScreen extends ConsumerWidget {
   }
 }
 
-// MARK: - Page
 class _BudgetDetailPage extends StatelessWidget {
   const _BudgetDetailPage({required this.viewState, required this.viewModel});
 

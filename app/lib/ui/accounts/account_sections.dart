@@ -15,13 +15,11 @@ const _sectionOrder = [
   AccountType.overdraft,
 ];
 
-// MARK: - RowAmount
 @immutable
 sealed class RowAmount {
   const RowAmount();
 }
 
-// MARK: - SingleTotal
 @immutable
 class SingleTotal extends RowAmount {
   const SingleTotal(this.total);
@@ -29,7 +27,6 @@ class SingleTotal extends RowAmount {
   final Decimal total;
 }
 
-// MARK: - CardAmounts
 @immutable
 class CardAmounts extends RowAmount {
   const CardAmounts({
@@ -43,7 +40,6 @@ class CardAmounts extends RowAmount {
   final DateTime? nextCut;
 }
 
-// MARK: - PocketRow
 @immutable
 class PocketRow {
   const PocketRow({
@@ -57,7 +53,6 @@ class PocketRow {
   final Decimal balance;
 }
 
-// MARK: - AccountRow
 @immutable
 class AccountRow {
   const AccountRow({
@@ -77,13 +72,11 @@ class AccountRow {
   final List<PocketRow> pockets;
 }
 
-// MARK: - SectionHeader
 @immutable
 sealed class SectionHeader {
   const SectionHeader();
 }
 
-// MARK: - SubtotalHeader
 @immutable
 class SubtotalHeader extends SectionHeader {
   const SubtotalHeader(this.subtotal);
@@ -91,7 +84,6 @@ class SubtotalHeader extends SectionHeader {
   final Decimal subtotal;
 }
 
-// MARK: - CardHeader
 @immutable
 class CardHeader extends SectionHeader {
   const CardHeader({required this.payable, required this.cycleAmount});
@@ -100,7 +92,6 @@ class CardHeader extends SectionHeader {
   final Decimal cycleAmount;
 }
 
-// MARK: - AccountSection
 @immutable
 class AccountSection {
   const AccountSection({
@@ -114,7 +105,6 @@ class AccountSection {
   final SectionHeader header;
 }
 
-// MARK: - Section Builder
 List<AccountSection> accountSections(
   LedgerView state, {
   required DateTime now,
@@ -162,7 +152,6 @@ List<Account> accountsInMoneyListOrder(LedgerView state) {
   return [for (final type in _sectionOrder) ...?byType[type]];
 }
 
-// MARK: - Row Builder
 AccountRow _row(
   Account account, {
   required LedgerView state,
@@ -236,7 +225,6 @@ CardAmounts _cardAmounts(
   );
 }
 
-// MARK: - Header Builder
 SectionHeader _header(AccountType type, List<AccountRow> rows) {
   if (type == AccountType.card) {
     var payableSum = Decimal.zero;

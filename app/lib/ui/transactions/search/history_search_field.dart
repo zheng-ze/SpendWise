@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - HistorySearchField
 class HistorySearchField extends StatefulWidget {
   const HistorySearchField({
     super.key,

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _paintOrigin = Offset.zero;
 
 const _unboundedExtent = double.infinity;
@@ -18,7 +16,6 @@ const _pathStart = 0.0;
 
 const _labelMaxLines = 1;
 
-// MARK: - WeekStripDay
 @immutable
 class WeekStripDay {
   const WeekStripDay({
@@ -37,7 +34,6 @@ class WeekStripDay {
   final bool future;
 }
 
-// MARK: - WeekStrip
 class WeekStrip extends StatelessWidget {
   const WeekStrip({super.key, required this.days});
 
@@ -51,7 +47,6 @@ class WeekStrip extends StatelessWidget {
   }
 }
 
-// MARK: - GapStubPainter
 class GapStubPainter extends CustomPainter {
   const GapStubPainter({required this.color});
 
@@ -101,7 +96,6 @@ class GapStubPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-// MARK: - DayColumn
 class _DayColumn extends StatelessWidget {
   const _DayColumn({required this.day});
 
@@ -140,7 +134,6 @@ class _DayColumn extends StatelessWidget {
   }
 }
 
-// MARK: - DayBar
 class _DayBar extends StatelessWidget {
   const _DayBar({required this.day});
 
@@ -158,7 +151,6 @@ class _DayBar extends StatelessWidget {
   }
 }
 
-// MARK: - ValueBar
 class _ValueBar extends StatelessWidget {
   const _ValueBar({required this.fraction});
 
@@ -180,7 +172,6 @@ class _ValueBar extends StatelessWidget {
   }
 }
 
-// MARK: - GapStub
 class _GapStub extends StatelessWidget {
   const _GapStub();
 

@@ -13,8 +13,6 @@ import 'package:spendwise/ui/settings/category/parent_picker.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _emptyContentPadding = EdgeInsets.zero;
 const _trailingGap = 8.0;
 const _trailingIconSize = 20.0;
@@ -26,8 +24,6 @@ const _analysisTitle = 'Count in Trends and budgets';
 const _categoryTypeHint = 'The type is fixed once entries use this category.';
 const _subcategoryCountHint = 'Include this subcategory in totals';
 
-// MARK: - Swatches
-
 const categorySwatches = [
   Color(0xFFFF9500),
   Color(0xFF34C759),
@@ -38,8 +34,6 @@ const categorySwatches = [
   Color(0xFFAF52DE),
   Color(0xFF8E8E93),
 ];
-
-// MARK: - Name Field
 
 class CategoryFormNameField extends StatelessWidget {
   const CategoryFormNameField({
@@ -66,8 +60,6 @@ class CategoryFormNameField extends StatelessWidget {
   }
 }
 
-// MARK: - Kind Selector
-
 class CategoryKindSelector extends StatelessWidget {
   const CategoryKindSelector({
     super.key,
@@ -92,8 +84,6 @@ class CategoryKindSelector extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Symbol Tile
 
 class CategorySymbolTile extends StatelessWidget {
   const CategorySymbolTile({
@@ -129,8 +119,6 @@ class CategorySymbolTile extends StatelessWidget {
   }
 }
 
-// MARK: - Analysis Switch
-
 class CategoryAnalysisSwitch extends StatelessWidget {
   const CategoryAnalysisSwitch({
     super.key,
@@ -155,8 +143,6 @@ class CategoryAnalysisSwitch extends StatelessWidget {
     );
   }
 }
-
-// MARK: - More Options
 
 class CategoryMoreOptions extends StatefulWidget {
   const CategoryMoreOptions({
@@ -206,8 +192,6 @@ class _CategoryMoreOptionsState extends State<CategoryMoreOptions> {
   }
 }
 
-// MARK: - More Options Section
-
 class CategoryMoreOptionsSection extends StatelessWidget {
   const CategoryMoreOptionsSection({
     super.key,
@@ -247,8 +231,6 @@ class CategoryMoreOptionsSection extends StatelessWidget {
   }
 }
 
-// MARK: - Type Row
-
 class CategoryTypeRow extends StatelessWidget {
   const CategoryTypeRow({super.key, required this.kind, required this.hint});
 
@@ -286,8 +268,6 @@ class CategoryTypeRow extends StatelessWidget {
   }
 }
 
-// MARK: - Parent Tile
-
 class CategoryParentTile extends StatelessWidget {
   const CategoryParentTile({
     super.key,
@@ -313,8 +293,6 @@ class CategoryParentTile extends StatelessWidget {
     return FormSheetRow(label: _title, trailing: value, onTap: onTap);
   }
 }
-
-// MARK: - Trailing Chevron
 
 class _TrailingChevron extends StatelessWidget {
   const _TrailingChevron();

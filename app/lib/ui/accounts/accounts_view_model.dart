@@ -8,7 +8,6 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 
 export 'package:spendwise/ui/accounts/accounts_steps.dart';
 
-// MARK: - AccountsViewState
 class AccountsViewState {
   const AccountsViewState({
     required this.sections,
@@ -35,7 +34,6 @@ class AccountsViewState {
   }
 }
 
-// MARK: - AccountsViewModel
 abstract class AccountsViewModel {
   void toggleExpanded(String accountId);
   Future<void> deleteAccount(String id);
@@ -48,7 +46,6 @@ abstract class AccountsViewModel {
   void requestSourceEdit(String holderId);
 }
 
-// MARK: - AccountsNotifier
 class AccountsNotifier extends AsyncNotifier<AccountsViewState>
     with LedgerBackedNotifier<AccountsViewState>, StepEmitter<AccountsStep>
     implements AccountsViewModel {
@@ -148,7 +145,6 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
       emitStep(SourceEditRequested(holderId));
 }
 
-// MARK: - Constants
 final accountsViewModelProvider =
     AsyncNotifierProvider.autoDispose<AccountsNotifier, AccountsViewState>(
       AccountsNotifier.new,

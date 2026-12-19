@@ -178,6 +178,9 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
   1057 synthetic rows (19 accounts, 22 categories), a run with asserts enabled took 184 ms and a
   run without asserts took 17 ms. At export size this cost is not a practical problem, and the
   build runs inside the isolate, off the main isolate.
+- `money_manager_importer.dart`: no await sits between taking the snapshot and the replace, so nothing can change the ledger in between.
+- `xlsx_reader.dart`: `archive` and `xml` throw many unrelated types. Every one surfaces as `XlsxReadFailure` with the cause kept.
+- `app/lib/ui/settings/settings_root_view_model.dart`: the picker future can complete after the Settings screen is gone. A throwing importer must not leave the status stuck on running. `settings_flow.dart` reports a plugin failure such as `PlatformException` to the view model as a picker error.
 
 ## Requirements
 

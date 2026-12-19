@@ -1,7 +1,6 @@
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 
-// MARK: - Steps
 sealed class OverviewStep {
   const OverviewStep();
 }

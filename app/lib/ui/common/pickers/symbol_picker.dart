@@ -9,7 +9,6 @@ import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _sheetTitle = 'Icon and colour';
 
 const _doneLabel = 'Done';
@@ -56,7 +55,6 @@ const _swatchRingInset = _swatchRingWidth - _swatchEdgeWidth;
 
 const _swatchCheckSize = 20.0;
 
-// MARK: - Result
 class SymbolPickerResult {
   const SymbolPickerResult({required this.symbol, required this.color});
 
@@ -64,15 +62,12 @@ class SymbolPickerResult {
   final Color color;
 }
 
-// MARK: - Helpers
-
 String symbolDisplayName(String name) {
   final words = name.replaceAll('_', ' ');
   if (words.isEmpty) return '';
   return '${words[0].toUpperCase()}${words.substring(1)}';
 }
 
-// MARK: - Show
 Future<SymbolPickerResult?> showSymbolPickerSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) presentation,
@@ -95,7 +90,6 @@ Future<SymbolPickerResult?> showSymbolPickerSheet({
   );
 }
 
-// MARK: - SymbolPicker
 class SymbolPicker extends StatefulWidget {
   const SymbolPicker({
     super.key,
@@ -114,7 +108,6 @@ class SymbolPicker extends StatefulWidget {
   State<SymbolPicker> createState() => _SymbolPickerState();
 }
 
-// MARK: - SymbolPickerState
 class _SymbolPickerState extends State<SymbolPicker> {
   late String _symbol = widget.symbol;
   late Color _color = widget.color;
@@ -164,7 +157,6 @@ class _SymbolPickerState extends State<SymbolPicker> {
 
 const _previewNameMaxLines = 1;
 
-// MARK: - Preview
 class _Preview extends StatelessWidget {
   const _Preview({
     required this.symbol,
@@ -200,7 +192,6 @@ class _Preview extends StatelessWidget {
   }
 }
 
-// MARK: - IconGrid
 class _IconGrid extends StatelessWidget {
   const _IconGrid({required this.selected, required this.onChosen});
 
@@ -248,7 +239,6 @@ class _IconGrid extends StatelessWidget {
   }
 }
 
-// MARK: - IconTile
 class _IconTile extends StatelessWidget {
   const _IconTile({
     required this.symbolName,
@@ -287,7 +277,6 @@ class _IconTile extends StatelessWidget {
   }
 }
 
-// MARK: - SwatchRow
 class _SwatchRow extends StatelessWidget {
   const _SwatchRow({
     required this.swatches,
@@ -322,7 +311,6 @@ class _SwatchRow extends StatelessWidget {
   }
 }
 
-// MARK: - Swatch
 class _Swatch extends StatelessWidget {
   const _Swatch({
     super.key,

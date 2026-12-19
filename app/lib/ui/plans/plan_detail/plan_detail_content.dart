@@ -6,7 +6,6 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _contentPadding = EdgeInsets.all(12);
 const _scrollPhysics = ClampingScrollPhysics();
 const _frequencyGap = 2.0;
@@ -23,7 +22,6 @@ const _editLabel = 'Edit plan';
 const _buttonsGap = 8.0;
 const _deleteLabel = 'Delete plan';
 
-// MARK: - PlanDetailContent
 class PlanDetailContent extends StatelessWidget {
   const PlanDetailContent({
     super.key,
@@ -91,7 +89,6 @@ class PlanDetailContent extends StatelessWidget {
   }
 }
 
-// MARK: - DetailRow
 class _DetailRow extends StatelessWidget {
   const _DetailRow({required this.label, required this.value});
 

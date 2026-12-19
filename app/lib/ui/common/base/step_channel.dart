@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
-// MARK: - StepSubscription
 class StepSubscription {
   StepSubscription(this._onClose);
 
@@ -17,7 +16,6 @@ class StepSubscription {
   }
 }
 
-// MARK: - StepChannel
 class StepChannel<S> {
   final _controller = StreamController<S>.broadcast(sync: true);
 
@@ -29,7 +27,6 @@ class StepChannel<S> {
   }
 }
 
-// MARK: - StepEmitter
 mixin StepEmitter<S> {
   final steps = StepChannel<S>();
 
@@ -41,7 +38,6 @@ mixin StepEmitter<S> {
   }
 }
 
-// MARK: - listenToSteps
 typedef StepSource<S> = ProviderListenable<StepEmitter<S>>;
 
 StepSubscription listenToSteps<S>(
@@ -53,7 +49,6 @@ StepSubscription listenToSteps<S>(
   onStep,
 );
 
-// The subscription keeps an autoDispose notifier alive; closing the result ends both it and the channel listener.
 StepSubscription listenToStepsOn<S>(
   ProviderSubscription<StepEmitter<S>> subscription,
   void Function(S step) onStep,

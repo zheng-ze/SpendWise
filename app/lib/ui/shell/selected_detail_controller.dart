@@ -10,7 +10,6 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
-// MARK: - SelectedDetailController
 class SelectedDetailController {
   SelectedDetailController({
     required this.ref,
@@ -48,8 +47,6 @@ class SelectedDetailController {
 
   String? get shownID => _shownID;
 
-  // MARK: - Lifecycle
-
   void start() {
     _selectionSubscription = ref.listenManual(selection, (_, next) {
       _show(next);
@@ -80,8 +77,6 @@ class SelectedDetailController {
     _removePageAfterFrame();
   }
 
-  // MARK: - Owners
-
   void _show(String? id) {
     if (_shownID == id) return;
     for (final subscription in _shownSubscriptions) {
@@ -93,8 +88,6 @@ class SelectedDetailController {
     _shownSubscriptions = id == null ? const [] : openOwners(id);
     _shownSteps = id == null ? null : openSteps(id);
   }
-
-  // MARK: - Reconciliation
 
   void reconcileNow() {
     final selected = ref.read(selection);

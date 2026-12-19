@@ -17,15 +17,13 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 export 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 
-// MARK: - View Model Contract
-
 abstract class EntryFormViewModel {
   void setKind(EntryFormKind kind);
   void setAmount(String raw);
   void setName(String raw);
   void setNote(String raw);
-  void setIncludeInAnalysis(bool value);
-  void setEndDateEnabled(bool value);
+  void setIncludeInAnalysis({required bool value});
+  void setEndDateEnabled({required bool value});
   void requestPickDate();
   void applyPickedDate(DateTime? date);
   void requestPickEndDate();
@@ -47,16 +45,12 @@ abstract class EntryFormViewModel {
   void prefillSource(String? id);
 }
 
-// MARK: - Scan Contract
-
 abstract class ReceiptScanController {
   void requestScan(ReceiptScanSource source, {Uint8List? preCapturedBytes});
   void applyCroppedDocument(Uint8List bytes);
 
   void clearScanStop();
 }
-
-// MARK: - Notifier
 
 class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     with LedgerBackedNotifier<EntryFormViewState>, StepEmitter<EntryFormStep>
@@ -108,8 +102,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     );
   }
 
-  // MARK: - Field Setters
-
   @override
   void setKind(EntryFormKind kind) {
     updateState(
@@ -136,13 +128,13 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       updateState((current) => current.copyWith(noteText: raw));
 
   @override
-  void setIncludeInAnalysis(bool value) {
+  void setIncludeInAnalysis({required bool value}) {
     if (state.value?.isSystemEntry ?? false) return;
     updateState((current) => current.copyWith(includeInAnalysis: value));
   }
 
   @override
-  void setEndDateEnabled(bool value) {
+  void setEndDateEnabled({required bool value}) {
     updateState(
       (current) => current.copyWith(
         hasEndDate: value,
@@ -150,8 +142,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       ),
     );
   }
-
-  // MARK: - Pickers
 
   @override
   void requestPickDate() => emitStep(PickDateRequested());
@@ -222,8 +212,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       ),
     );
   }
-
-  // MARK: - Persistence
 
   bool _saving = false;
 
@@ -301,7 +289,6 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     }
   }
 
-  // MARK: - Receipt Scan
   @override
   void requestScan(ReceiptScanSource source, {Uint8List? preCapturedBytes}) {
     if (!_addActive) return;
@@ -356,16 +343,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   void clearScanStop() => _coordinator!.clearScanStop();
 }
 
-// MARK: - Provider
-
 final entryFormViewModelProvider =
     AsyncNotifierProvider.family<
       EntryFormNotifier,
       EntryFormViewState,
       String?
     >(EntryFormNotifier.new, retry: (_, _) => null);
-
-// MARK: - Display Projection
 
 const unavailableAccountLabel = 'Unavailable account';
 

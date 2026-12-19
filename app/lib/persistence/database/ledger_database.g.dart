@@ -245,8 +245,6 @@ class Account extends DataClass implements Insertable<Account> {
   final String id;
   final String name;
   final int type;
-
-  /// Sole owner of parentage; pockets hold no back pointer.
   final String subPocketIds;
   final bool incomingTransfersAsExpenses;
   final bool includeInNetWorth;
@@ -1116,8 +1114,6 @@ class Category extends DataClass implements Insertable<Category> {
   final int kind;
   final String colorHex;
   final bool includeInAnalysis;
-
-  /// No foreign key: a category may outlive its parent.
   final String? parentId;
   final String symbol;
   const Category({
@@ -1696,8 +1692,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   final int lifecycle;
   final String id;
   final int date;
-
-  /// Text storage: a float column would not round-trip.
   final String amount;
   final String name;
   final String? categoryId;

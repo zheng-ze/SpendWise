@@ -6,8 +6,6 @@ import 'package:domain/src/lifecycle_state.dart';
 import 'package:domain/src/time/calendar_day.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Model
-
 @immutable
 class Entry with HolderReferencing {
   Entry({
@@ -54,8 +52,6 @@ class Entry with HolderReferencing {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  // MARK: - Derivers
-
   Entry settingLifecycle(LifecycleState lifecycle) => Entry(
     id: id,
     date: date,
@@ -69,8 +65,6 @@ class Entry with HolderReferencing {
     systemKind: systemKind,
     note: note,
   );
-
-  // MARK: - Equality
 
   @override
   bool operator ==(Object other) {

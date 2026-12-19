@@ -12,8 +12,6 @@ class BudgetCountedEntry {
   final Decimal amount;
 }
 
-// MARK: - Projection
-
 List<BudgetCountedEntry> budgetCountedEntries(
   Budget budget,
   YearMonth month,

@@ -3,8 +3,6 @@ import 'package:domain/src/accounting/decimal_text.dart';
 import 'package:domain/src/ids.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Model
-
 @immutable
 class Budget {
   Budget({String? id, required this.categoryID, required this.limit})

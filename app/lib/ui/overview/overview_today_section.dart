@@ -13,12 +13,8 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 final _wholeDollarsSuffix = RegExp(r'\.00$');
 
-// MARK: - Helpers
-
 String _wholeWhenExact(Decimal amount) =>
     formatMoney(amount).replaceFirst(_wholeDollarsSuffix, '');
-
-// MARK: - Tray
 
 class TodayTray extends StatelessWidget {
   const TodayTray({
@@ -76,8 +72,6 @@ class TodayTray extends StatelessWidget {
   }
 }
 
-// MARK: - Content
-
 class TodayContent extends StatelessWidget {
   const TodayContent({
     super.key,
@@ -124,8 +118,6 @@ class TodayContent extends StatelessWidget {
   }
 }
 
-// MARK: - Guide
-
 class DailyGuide extends StatelessWidget {
   const DailyGuide({
     super.key,
@@ -166,8 +158,6 @@ class DailyGuide extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Monthly Cap Action
 
 class MonthlyCapAction extends StatelessWidget {
   const MonthlyCapAction({super.key, required this.onPressed});

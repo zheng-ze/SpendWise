@@ -8,12 +8,10 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - SourceEditStep
 sealed class SourceEditStep {}
 
 class SourceEditSaved extends SourceEditStep {}
 
-// MARK: - SourceEditFormViewState
 class SourceEditFormViewState
     implements AccountFieldsState<SourceEditFormViewState> {
   const SourceEditFormViewState({
@@ -95,14 +93,12 @@ class SourceEditFormViewState
       copyWith(error: error);
 }
 
-// MARK: - SourceEditFormViewModel
 abstract class SourceEditFormViewModel implements AccountFieldsActions {
-  void setIncomingTransfersAsExpenses(bool value);
-  void setIncludeInNetWorth(bool value);
+  void setIncomingTransfersAsExpenses({required bool value});
+  void setIncludeInNetWorth({required bool value});
   Future<void> save();
 }
 
-// MARK: - SourceEditFormNotifier
 class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
     with
         LedgerBackedNotifier<SourceEditFormViewState>,
@@ -161,11 +157,11 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
   }
 
   @override
-  void setIncomingTransfersAsExpenses(bool value) =>
+  void setIncomingTransfersAsExpenses({required bool value}) =>
       updateState((s) => s.copyWith(incomingTransfersAsExpenses: value));
 
   @override
-  void setIncludeInNetWorth(bool value) =>
+  void setIncludeInNetWorth({required bool value}) =>
       updateState((s) => s.copyWith(includeInNetWorth: value));
 
   @override
@@ -236,7 +232,6 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
   }
 }
 
-// MARK: - Constants
 final sourceEditFormViewModelProvider =
     AsyncNotifierProvider.family<
       SourceEditFormNotifier,

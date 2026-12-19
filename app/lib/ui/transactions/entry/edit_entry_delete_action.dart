@@ -2,15 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 
-// MARK: - Visual Constants
-
 const _topSpacing = 12.0;
-
-// MARK: - Copy
 
 const _deleteLabel = 'Delete entry';
 
-// MARK: - EditEntryDeleteAction
 class EditEntryDeleteAction extends StatelessWidget {
   const EditEntryDeleteAction({super.key, required this.onDelete});
 

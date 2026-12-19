@@ -5,11 +5,8 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 
-// MARK: - Constants
-
 const _emptyContentPadding = EdgeInsets.zero;
 
-// MARK: - AccountTypePicker
 class AccountTypePicker extends StatelessWidget {
   const AccountTypePicker({
     super.key,

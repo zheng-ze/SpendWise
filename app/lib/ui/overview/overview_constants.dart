@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-// MARK: - Layout
-
 const overviewPagePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
 
 const overviewTrayGap = 10.0;
@@ -20,13 +18,9 @@ const overviewDesktopWideWindowWidth = 1250.0;
 
 const overviewMinimumColumnWidth = 220.0;
 
-// MARK: - Rows
-
 const overviewRowVerticalPadding = 7.0;
 
 const overviewRowTrailingGap = 9.0;
-
-// MARK: - Top categories
 
 const overviewTopCategoryIconSize = 18.0;
 
@@ -40,15 +34,11 @@ const overviewTopCategoryCaptionGap = 4.0;
 
 const overviewBudgetWatchHeadlineGap = 4.0;
 
-// MARK: - Links
-
 const overviewLinkTopPadding = 8.0;
 
 const overviewLinkIconSize = 14.0;
 
 const overviewLinkChevron = Icons.chevron_right;
-
-// MARK: - Copy
 
 const overviewTitle = 'Overview';
 
@@ -227,8 +217,6 @@ const overviewAccountPickerTitle = 'Choose accounts';
 
 const overviewPocketPickerTitle = 'Choose a pocket';
 
-// MARK: - Safe to spend
-
 const overviewSafeToSpendTitle = 'Safe to spend';
 
 const overviewSafeToSpendSubtitle = 'How much can I spend safely?';
@@ -252,8 +240,6 @@ const overviewSafeToSpendNoteSalary = ' salary; savings pockets stay out.';
 
 const overviewSafeToSpendNoteNoSalary = '; savings pockets stay out.';
 
-// MARK: - Pace vs usual
-
 const overviewPaceMinimumTop = 1.0;
 
 const overviewPaceTitle = 'Pace vs usual';
@@ -275,8 +261,6 @@ const overviewPaceUsualLegend = 'Usual month';
 
 const overviewPaceSoFarLegendSuffix = ' so far';
 
-// MARK: - Subscriptions
-
 const overviewSubscriptionsTitle = 'Subscriptions';
 
 const overviewSubscriptionsSubtitle = 'What recurring charges are coming?';
@@ -288,8 +272,6 @@ const overviewSubscriptionsAddPlanLabel = 'Add a plan';
 const overviewSubscriptionsTotalLabel = 'Monthly total';
 
 const overviewSubscriptionsNextLabel = 'Next two charges';
-
-// MARK: - Needs attention
 
 const overviewAttentionTitle = 'Needs attention';
 

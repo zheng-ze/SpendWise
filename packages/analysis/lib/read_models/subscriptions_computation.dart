@@ -78,7 +78,6 @@ Decimal _monthlyAmount(Decimal magnitude, RecurrenceFrequency frequency) {
     RecurrenceFrequency.quarterly => (1, 3),
     RecurrenceFrequency.yearly => (1, 12),
   };
-  // Exact rational rounded once; magnitudes are positive, so half away from zero is half-up.
   final cents = roundedQuotient(
     magnitude * Decimal.fromInt(numerator * _centsPerUnit),
     Decimal.fromInt(denominator),

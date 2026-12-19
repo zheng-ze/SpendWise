@@ -8,7 +8,6 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-// MARK: - Constants
 const String _emptyMessage = 'No spending recorded in this period.';
 const String _qualifier =
     'Average spending per weekday over the days with records.';
@@ -30,7 +29,6 @@ const List<String> _weekdayNames = [
 const List<String> _weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const double _minBarValue = 0;
 
-// MARK: - Mapping
 TrendsDayOfWeek mapDayOfWeekPattern(DayOfWeekPattern read) {
   final aside = _aside(read);
   final highest = read.highestWeekday;

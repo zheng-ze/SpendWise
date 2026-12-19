@@ -15,17 +15,12 @@ import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
-
 const _loadingTitle = 'New Account';
 const _loadErrorTitle = "Couldn't load the account form";
 const _accountTitle = 'New Account';
 const _subpocketTitle = 'New Subpocket';
 const _balanceHint = 'Opening balance';
 
-// MARK: - Visual Constants
-
-// MARK: - Helpers
 Future<void> showAccountFormSheet({
   required BuildContext context,
   required ProviderContainer container,
@@ -38,7 +33,6 @@ Future<void> showAccountFormSheet({
   );
 }
 
-// MARK: - AccountForm
 class AccountForm extends ConsumerStatefulWidget {
   const AccountForm({super.key});
 
@@ -46,7 +40,6 @@ class AccountForm extends ConsumerStatefulWidget {
   ConsumerState<AccountForm> createState() => _AccountFormState();
 }
 
-// MARK: - AccountFormState
 class _AccountFormState extends ConsumerState<AccountForm>
     with StepListeningState<AccountForm, AccountFormStep> {
   @override
@@ -105,7 +98,6 @@ class _AccountFormState extends ConsumerState<AccountForm>
   }
 }
 
-// MARK: - AccountFormBody
 class _AccountFormBody extends StatelessWidget {
   const _AccountFormBody({required this.formState, required this.viewModel});
 

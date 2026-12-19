@@ -8,7 +8,6 @@ import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
-// MARK: - Helpers
 bool canSavePlanForm({required String name, required Decimal amount}) {
   if (name.trim().isEmpty) return false;
   if (amount == Decimal.zero) return false;
@@ -22,7 +21,6 @@ Decimal applyOriginalSign({
   return originalAmount < Decimal.zero ? -magnitude : magnitude;
 }
 
-// MARK: - Steps
 sealed class PlanFormStep {}
 
 class PickRecurrenceRequested extends PlanFormStep {}
@@ -40,7 +38,6 @@ class PickEndDateRequested extends PlanFormStep {}
 
 class PlanFormSaved extends PlanFormStep {}
 
-// MARK: - PlanFormViewState
 class PlanFormViewState {
   const PlanFormViewState({
     required this.name,
@@ -100,7 +97,6 @@ class PlanFormViewState {
   }
 }
 
-// MARK: - PlanFormViewModel
 abstract class PlanFormViewModel {
   void setName(String raw);
   void setAmount(String raw);
@@ -110,13 +106,12 @@ abstract class PlanFormViewModel {
   void applyPickedCategory(String? id);
   void requestPickAnchor();
   void applyPickedAnchor(DateTime? picked);
-  void setHasEndDate(bool value);
+  void setHasEndDate({required bool value});
   void requestPickEndDate();
   void applyPickedEndDate(DateTime? picked);
   Future<void> save();
 }
 
-// MARK: - PlanFormNotifier
 class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     with LedgerBackedNotifier<PlanFormViewState>, StepEmitter<PlanFormStep>
     implements PlanFormViewModel {
@@ -197,7 +192,7 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
   }
 
   @override
-  void setHasEndDate(bool value) {
+  void setHasEndDate({required bool value}) {
     updateState(
       (s) => s.copyWith(
         hasEndDate: value,
@@ -266,7 +261,6 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
   }
 }
 
-// MARK: - Constants
 final planFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<PlanFormNotifier, PlanFormViewState, String>(
       PlanFormNotifier.new,

@@ -40,7 +40,6 @@ void main() {
     expect(find.text(_editTitle), findsOneWidget);
   }, timeout: uiTestTimeout);
 
-  // Navigation: the History tile row tap must reach the phone edit sheet.
   testWidgets('tapping a Biggest entries row installs an Edit entry sheet', (
     tester,
   ) async {

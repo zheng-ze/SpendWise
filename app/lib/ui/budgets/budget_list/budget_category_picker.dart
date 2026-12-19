@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _pickerTitle = 'Choose category';
 const _budgetedSubtitle = 'Has a budget';
 
@@ -16,7 +14,6 @@ const _childCategoryIconSize = 20.0;
 const _childRowIndent = 32.0;
 const _checkIcon = Icons.check;
 
-// MARK: - Category Picker Sheet
 Future<BudgetScopeChoice?> showBudgetCategoryPickerSheet({
   required BuildContext context,
   required List<BudgetScopeOption> options,
@@ -29,7 +26,6 @@ Future<BudgetScopeChoice?> showBudgetCategoryPickerSheet({
   );
 }
 
-// MARK: - BudgetCategoryPicker
 class _BudgetCategoryPicker extends StatelessWidget {
   const _BudgetCategoryPicker({required this.options, required this.selected});
 
@@ -49,7 +45,6 @@ class _BudgetCategoryPicker extends StatelessWidget {
   }
 }
 
-// MARK: - ScopeRow
 class _ScopeRow extends StatelessWidget {
   const _ScopeRow({required this.option, required this.selected});
 

@@ -29,7 +29,6 @@ typedef BudgetListSummary = ({
   bool legendLimit,
 });
 
-// MARK: - BudgetsListViewState
 class BudgetsListViewState {
   const BudgetsListViewState({
     this.overview,
@@ -85,7 +84,6 @@ class BudgetsListViewState {
   }
 }
 
-// MARK: - BudgetsListViewModel
 abstract class BudgetsListViewModel {
   void requestBudgetDetail(String budgetID);
   void requestNewBudget();
@@ -93,7 +91,6 @@ abstract class BudgetsListViewModel {
   void retry();
 }
 
-// MARK: - BudgetsListNotifier
 class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     with LedgerBackedNotifier<BudgetsListViewState>, StepEmitter<BudgetsStep>
     implements BudgetsListViewModel {
@@ -148,7 +145,6 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
   void requestNewBudget() => emitStep(BudgetFormRequested());
 }
 
-// MARK: - Constants
 final budgetsListViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       BudgetsListNotifier,

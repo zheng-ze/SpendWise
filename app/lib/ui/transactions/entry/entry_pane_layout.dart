@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 
-// MARK: - Visual Constants
-
 const _alertGap = 8.0;
 
-// MARK: - EntryPaneLayout
 class EntryPaneLayout extends StatelessWidget {
   const EntryPaneLayout({
     super.key,

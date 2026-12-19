@@ -1,7 +1,5 @@
 part of '../category_map.dart';
 
-// MARK: - Helpers
-
 Color _selectionFill(bool selected, Color mark, Color fallback) =>
     selected ? mark : fallback;
 

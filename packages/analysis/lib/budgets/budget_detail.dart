@@ -7,8 +7,6 @@ import 'package:equatable/equatable.dart';
 
 const _monthsInYear = 12;
 
-// MARK: - Results
-
 class BudgetMonthSlot extends Equatable {
   const BudgetMonthSlot({
     required this.month,
@@ -76,8 +74,6 @@ class BudgetDetail extends Equatable {
     slots,
   ];
 }
-
-// MARK: - Projection
 
 BudgetDetail budgetDetail({
   required LedgerView state,

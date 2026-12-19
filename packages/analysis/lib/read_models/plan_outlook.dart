@@ -7,7 +7,6 @@ Decimal bookedSpendableBalance(
   Set<String> spendable,
   DateTime today,
 ) {
-  // Entries dated after today are scheduled, not booked.
   final cutoff = addDays(today, 1);
   final booked = [
     for (final entry in ledger.entries.values)
@@ -57,7 +56,6 @@ List<ProjectedOccurrence> nextProjectedOccurrences(
     from = addDays(date, 1);
     if (_isMinted(ledger, plan, date)) continue;
     final resolved = _resolvedOn(ledger, plan, date);
-    // Validity does not depend on the date, so a rejected candidate means no later one passes.
     if (resolved == null) break;
     found.add(resolved);
   }

@@ -21,8 +21,6 @@ class AnalysisCacheFailure {
   final int sourceRevision;
 }
 
-// MARK: - Cache
-
 class AnalysisCache extends ChangeNotifier {
   AnalysisCache({ComputeRunner? runner})
     : _runner = runner ?? isolateComputeRunner;
@@ -50,8 +48,6 @@ class AnalysisCache extends ChangeNotifier {
   int get itemsSourceRevision => _itemsSourceRevision;
 
   AnalysisCacheFailure? get lastFailure => _lastFailure;
-
-  // MARK: - Refresh
 
   bool isRefreshing(int sourceRevision) => _pending.containsKey(sourceRevision);
 

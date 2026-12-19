@@ -2,8 +2,6 @@ import 'package:analysis/entry_record.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
 
-// MARK: - Recent
-
 const int defaultRecentLimit = 4;
 
 List<EntryRecord> recentEntries({

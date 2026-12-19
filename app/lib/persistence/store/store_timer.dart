@@ -1,7 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-// MARK: - Timer
-
 abstract class StoreTimer {
   void cancel();
 }

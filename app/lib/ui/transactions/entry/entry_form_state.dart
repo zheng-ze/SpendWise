@@ -4,11 +4,7 @@ import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
-// MARK: - Mode
-
 enum EntryFormMode { newEntry, editing }
-
-// MARK: - State
 
 class EntryFormViewState {
   const EntryFormViewState({
@@ -59,8 +55,6 @@ class EntryFormViewState {
 
   final bool dismissed;
 
-  // MARK: - Derived
-
   bool get isEditing => mode == EntryFormMode.editing;
 
   bool get canDelete => isEditing && entryId != null && !isSystemEntry;
@@ -76,8 +70,6 @@ class EntryFormViewState {
     categoryId: categoryId,
     isSystemEntry: isSystemEntry,
   );
-
-  // MARK: - Copy
 
   EntryFormViewState copyWith({
     EntryFormMode? mode,

@@ -1,5 +1,3 @@
-// Checks the corpus itself is well-formed. No ML Kit recognition runs here,
-// since that needs a device this suite doesn't have.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;

@@ -198,6 +198,11 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
   rewritten on upsert, matching Swift (parent fixed at creation). Pinned by the required test
   `categoryParentIDImmutableOnUpsert` (`persistence.md` §9).
 
+## Schema constraints
+
+- `app/lib/persistence/database/tables.dart`: one table is the sole owner of parentage, and pockets hold no back pointer. The category parent column has no foreign key because a category may outlive its parent. Money is stored as text because a float column would not round-trip.
+- `app/lib/persistence/database/ledger_database.dart`: an upgrade wipes the old database rather than migrating it.
+
 ## Requirements
 
 - `flushNow` is a barrier: everything enqueued before the call is on disk when it returns.

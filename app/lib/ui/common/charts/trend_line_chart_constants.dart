@@ -1,20 +1,12 @@
-// MARK: - Layout
-
 const trendLineChartHeight = 130.0;
 
 const trendLineChartLineWidth = 2.0;
 
-// MARK: - Highlight dot
-
 const trendLineChartDotRadius = 4.0;
-
-// MARK: - Reference line
 
 const trendLineChartReferenceWidth = 1.0;
 
 const trendLineChartReferenceDashPattern = [4, 3];
-
-// MARK: - Axis labels
 
 const trendLineChartYLabelReservedSize = 44.0;
 

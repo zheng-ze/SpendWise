@@ -1,7 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-// MARK: - Ingest
-
 extension _DriftStoreIngest on DriftLedgerStore {
   void _drain() {
     if (_ingest.isEmpty) return;
@@ -28,8 +26,6 @@ extension _DriftStoreIngest on DriftLedgerStore {
     });
   }
 }
-
-// MARK: - Save Cycle
 
 extension _DriftStoreSaving on DriftLedgerStore {
   void _report(SaveBannerState state) {

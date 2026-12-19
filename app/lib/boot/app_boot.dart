@@ -22,7 +22,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     required this.now,
   });
 
-  /// Always UTC, never device-local time.
   final DateTime Function() now;
 
   final StoreFactory createStore;
@@ -39,12 +38,9 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
   EventBus? _bus;
 
-  // A mid-start throw can wire persistence without reaching Ready.
   PersistenceProcessor? _persistence;
 
   Ledger? _ledger;
-
-  // MARK: - Starting
 
   Future<void> start() async {
     await _teardown();
@@ -68,7 +64,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
       _setPhase(Ready(ledger: ledger, persistence: persistence));
 
-      // No resume event fires for the initial launch.
       ledger.commands.resolvePlans(now());
     } on Object catch (error, stackTrace) {
       _setPhase(Failed(error, stackTrace));
@@ -79,8 +74,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     onRetry?.call();
     return start();
   }
-
-  // MARK: - App Lifecycle
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -108,8 +101,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  // MARK: - Teardown
-
   Future<void> _teardown() async {
     final persistence = _persistence;
     if (persistence != null) {
@@ -130,7 +121,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
   bool _disposed = false;
 
-  // dispose cannot await; flush here first.
   Future<void> disposeAndFlush() async {
     if (_disposed) return;
     _disposed = true;
@@ -149,8 +139,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     );
     super.dispose();
   }
-
-  // MARK: - Handlers
 
   void _handleSaveState(SaveBannerState state) => onSaveState?.call(state);
 

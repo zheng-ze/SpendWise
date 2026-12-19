@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - SectionLabel
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key, this.padding = _noPadding});
 

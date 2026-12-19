@@ -9,8 +9,6 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
 
 const _rowVerticalPadding = 4.0;
@@ -20,8 +18,6 @@ const _pocketIndent = 28.0;
 const _accountIndent = 0.0;
 
 const _amountGap = 12.0;
-
-// MARK: - Show
 
 Future<Set<String>?> openAccountPicker(
   BuildContext context, {
@@ -35,8 +31,6 @@ Future<Set<String>?> openAccountPicker(
     builder: (_) => _AccountPickerSheet(choices: choices, chosen: chosen),
   );
 }
-
-// MARK: - Sheet
 
 class _AccountPickerSheet extends StatefulWidget {
   const _AccountPickerSheet({required this.choices, required this.chosen});
@@ -78,8 +72,6 @@ class _AccountPickerSheetState extends State<_AccountPickerSheet> {
   }
 }
 
-// MARK: - Choice List
-
 class _ChoiceList extends StatelessWidget {
   const _ChoiceList({
     required this.choices,
@@ -109,8 +101,6 @@ class _ChoiceList extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Choice Row
 
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({

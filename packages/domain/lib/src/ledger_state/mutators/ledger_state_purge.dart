@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStatePurge on LedgerState {
-  // MARK: - Holder purge
-
   List<LedgerChange> purgeAccount(String rawID) {
     final id = normalizedID(rawID);
     final account = _moneySources[id]?.asAccount;
@@ -63,8 +61,6 @@ extension LedgerStatePurge on LedgerState {
     changes.add(DeleteMoneySource(pocketID));
     return changes;
   }
-
-  // MARK: - Category purge
 
   List<LedgerChange> purgeCategory(String rawID) {
     final id = normalizedID(rawID);

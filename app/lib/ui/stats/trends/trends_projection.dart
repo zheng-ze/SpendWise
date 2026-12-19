@@ -13,7 +13,6 @@ import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_year_mapping.dart';
 
-// MARK: - Projection
 SectionState<TrendsBody> projectTrends({
   required AnalysisReads queries,
   required TrendsIntent intent,

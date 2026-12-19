@@ -6,14 +6,12 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
-// MARK: - Constants
 const _planCaption = 'Plan';
 const _datedAheadCaption = 'Dated ahead';
 const _statementTitleSuffix = 'statement closes';
 const _statementCaptionPrefix = 'This cycle so far: ';
 const _unnamedCardTitle = 'Card';
 
-// MARK: - Mapping
 List<OverviewUpcomingRow> overviewUpcomingRows(
   List<UpcomingItem> items,
   LedgerView ledger,

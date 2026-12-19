@@ -5,9 +5,6 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
-// MARK: - Constants
-
-// MARK: - Types
 class OverviewAttention extends Equatable {
   OverviewAttention({
     required this.countLabel,
@@ -21,9 +18,6 @@ class OverviewAttention extends Equatable {
   List<Object?> get props => [countLabel, rows];
 }
 
-// MARK: - Mapping
-
-/// Null when nothing needs attention, so the widget renders nothing.
 OverviewAttention? overviewAttention(
   List<AttentionItem> items,
   LedgerView ledger,

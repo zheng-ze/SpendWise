@@ -1,15 +1,11 @@
 import 'package:flutter/services.dart';
 
-// MARK: - Constants
 const int _maxFractionDigits = 2;
 const int _zero = 0x30;
 const int _nine = 0x39;
 
-// A single comma with at most two digits after it is a decimal comma
-// (`12,50`, `12,50 kr`); any other comma is a thousands separator (`1,234`).
 final _decimalCommaPattern = RegExp('^[^.,]*,\\d{0,$_maxFractionDigits}\\D*\$');
 
-// MARK: - Helpers
 String sanitizeAmount(String text, {required bool allowsNegative}) {
   final commaIsDecimal = _decimalCommaPattern.hasMatch(text);
   return _sanitize(text, allowsNegative, commaIsDecimal);
@@ -47,7 +43,6 @@ String _sanitize(String text, bool allowsNegative, bool commaIsDecimal) {
   return buffer.toString();
 }
 
-// MARK: - AmountEdit
 class AmountEdit {
   const AmountEdit.insert(String this.text);
 
@@ -87,7 +82,6 @@ TextEditingValue applyAmountEdit(TextEditingValue current, AmountEdit edit) {
       .formatEditUpdate(current, candidate);
 }
 
-// MARK: - AmountInputFormatter
 class AmountInputFormatter extends TextInputFormatter {
   const AmountInputFormatter({required this.allowsNegative});
 

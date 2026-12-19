@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class ComingUpTray extends StatelessWidget {
   const ComingUpTray({
     super.key,
@@ -46,8 +44,6 @@ class ComingUpTray extends StatelessWidget {
   }
 }
 
-// MARK: - Rows
-
 class ComingUpRows extends StatelessWidget {
   const ComingUpRows({super.key, required this.rows});
 
@@ -66,8 +62,6 @@ class ComingUpRows extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Row Content
 
 class UpcomingRowContent extends StatelessWidget {
   const UpcomingRowContent({super.key, required this.row});

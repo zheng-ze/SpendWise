@@ -1,3 +1,2 @@
 const _switchTapTarget = MaterialTapTargetSize.shrinkWrap;
 return CustomScrollView(slivers: slivers);
-// shrinkWrap: true is banned

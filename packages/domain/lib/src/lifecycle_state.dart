@@ -3,7 +3,6 @@ enum LifecycleState {
   archived(1),
   referenceOnly(2),
 
-  /// Change-stream only; never stored.
   tombstoned(3);
 
   const LifecycleState(this.code);
@@ -20,7 +19,6 @@ enum LifecycleState {
     };
   }
 
-  /// Wording for diagnostics. Never stored; [code] is the stored form.
   String get label => switch (this) {
     active => 'active',
     archived => 'archived',

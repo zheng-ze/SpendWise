@@ -45,6 +45,18 @@ void main() {
   });
 
   group('isCoverageExcluded', () {
+    test('excludes the drift table declarations and named UI declarations', () {
+      expect(
+        isCoverageExcluded('lib/persistence/database/tables.dart'),
+        isTrue,
+      );
+      expect(
+        isCoverageExcluded('lib/ui/common/lists/column_text.dart'),
+        isTrue,
+      );
+      expect(isCoverageExcluded('lib/ui/other/column_text.dart'), isFalse);
+    });
+
     test('excludes the app entry point', () {
       expect(isCoverageExcluded('lib/main.dart'), isTrue);
     });

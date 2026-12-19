@@ -2,7 +2,6 @@ import 'enum_rule_base.dart';
 
 export 'enum_rule_base.dart' show generatedFile, testFile, uiFile;
 
-/// Stand-ins for Flutter's widgets, since the rules match types by name.
 const widgetClasses = '''
 class Widget {}
 class Text extends Widget {}

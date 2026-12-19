@@ -23,8 +23,6 @@ class ItemsInput {
   late final DateTime? firstRecord = firstRecordMonth(ledger);
 }
 
-// MARK: - Query kinds
-
 sealed class AnalysisQuery<T> extends Equatable {
   const AnalysisQuery();
 
@@ -49,8 +47,6 @@ abstract class ItemsQuery<T> extends AnalysisQuery<T> {
 
   T evaluate(ItemsInput input);
 }
-
-// MARK: - Normalization
 
 DateRange canonicalWindow(DateRange window) {
   return DateRange(startOfDayUtc(window.start), startOfDayUtc(window.end));

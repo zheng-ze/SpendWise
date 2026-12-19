@@ -5,7 +5,6 @@ import 'package:spendwise/ui/common/inputs/number_pad.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/amount_input.dart';
 
-// MARK: - Constants
 const _amountLabel = 'Monthly limit / SGD';
 const _amountHint = 'Limit';
 const _emptyAmountDisplay = '0.00';
@@ -15,7 +14,6 @@ bool usesBudgetAmountPad(BuildContext context) =>
     AppSheetAlertSlot.maybeOf(context)?.presentation !=
     AppSheetPresentation.desktop;
 
-// MARK: - BudgetAmountInput
 class BudgetAmountInput extends StatelessWidget {
   const BudgetAmountInput({
     super.key,
@@ -60,7 +58,6 @@ class BudgetAmountInput extends StatelessWidget {
   }
 }
 
-// MARK: - BudgetAmountPad
 class BudgetAmountPad extends StatelessWidget {
   const BudgetAmountPad({
     super.key,

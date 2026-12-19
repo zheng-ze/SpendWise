@@ -9,7 +9,6 @@ import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
 
-// MARK: - Constants
 const _spentLabel = 'Spent';
 const _earnedLabel = 'Earned';
 const _noExpensesMessage = 'No expenses recorded';
@@ -18,10 +17,6 @@ const _pagePrevious = -1;
 const _pageNext = 1;
 const _rangeSeparator = ' - ';
 
-// MARK: - Mapping
-/// The inputs both mode mappers share, with the labels and rows they build
-/// from a [TrendsPage]. It issues no query; [readTiles] is the one seam the
-/// ready body calls, so an empty ledger never reads a tile.
 class TrendsMapping {
   const TrendsMapping({
     required this.page,

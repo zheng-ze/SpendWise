@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/budgets/budget_amount_input.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
 import 'package:spendwise/ui/common/inputs/form_section_card.dart';
@@ -11,8 +9,8 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
+import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
 const _sheetTitle = 'Change limit';
 const _saveLabel = 'Save';
 const _loadErrorTitle = "Couldn't load the budget limit";
@@ -20,7 +18,6 @@ const _saveErrorTitle = 'Could not save budget limit';
 const _footerWidth = double.infinity;
 const _amountAlignment = AlignmentDirectional.centerStart;
 
-// MARK: - Sheet Presenter
 Future<void> showBudgetLimitEditSheet({
   required BuildContext context,
   required BudgetLimitDraftKey draftKey,
@@ -35,7 +32,6 @@ Future<void> showBudgetLimitEditSheet({
   );
 }
 
-// MARK: - BudgetLimitEditSheet
 class BudgetLimitEditSheet extends ConsumerStatefulWidget {
   const BudgetLimitEditSheet({super.key, required this.draftKey});
 
@@ -46,7 +42,6 @@ class BudgetLimitEditSheet extends ConsumerStatefulWidget {
       _BudgetLimitEditSheetState();
 }
 
-// MARK: - BudgetLimitEditSheetState
 class _BudgetLimitEditSheetState extends ConsumerState<BudgetLimitEditSheet> {
   late final TextEditingController _amountController = TextEditingController();
 
@@ -74,7 +69,6 @@ class _BudgetLimitEditSheetState extends ConsumerState<BudgetLimitEditSheet> {
   }
 }
 
-// MARK: - BudgetLimitBody
 class _BudgetLimitBody extends StatelessWidget {
   const _BudgetLimitBody({
     required this.editorState,

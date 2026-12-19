@@ -38,7 +38,6 @@ class OverviewCard {
   final String subtitle;
   final OverviewSlotBuilder build;
 
-  /// When set and false, the card is left out of the grid.
   final ProviderListenable<bool>? visible;
 }
 

@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
-// MARK: - Constants
 const _saveNoticeTitle = "Couldn't save changes";
 const _saveNoticeBody = 'Retrying.';
 const _singlePlanTitle = 'A plan needs attention';
@@ -14,7 +13,6 @@ const _reviewLabel = 'Review';
 const _dismissLabel = 'Dismiss';
 const _singlePlanCount = 1;
 
-// MARK: - Notice
 enum OverviewNoticeKind { saveRetrying, planAttention }
 
 enum OverviewNoticeAction { reviewPlans, dismissPlans }
@@ -50,13 +48,11 @@ class OverviewNotice extends Equatable {
   ];
 }
 
-// MARK: - Dismissal key
 typedef PlanNoticeKey = ({String planID, DateTime firstMissed});
 
 PlanNoticeKey planNoticeKey(BlockedPlan blocked) =>
     (planID: blocked.planID, firstMissed: blocked.firstMissed);
 
-// MARK: - Composers
 OverviewNotice? overviewSaveNotice(SaveBannerState state) {
   if (state == SaveBannerState.clear) return null;
 

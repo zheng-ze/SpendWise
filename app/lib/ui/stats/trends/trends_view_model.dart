@@ -15,7 +15,6 @@ import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
-// MARK: - Step
 sealed class TrendsStep {
   const TrendsStep();
 }
@@ -28,7 +27,6 @@ final class TrendsCategoryDetailRequested extends TrendsStep {
 
 enum TrendsCategoryDetailSource { selectedPeriod, wholePeriod }
 
-// MARK: - ViewState
 @immutable
 class TrendsViewState {
   const TrendsViewState({required this.body});
@@ -36,7 +34,6 @@ class TrendsViewState {
   final SectionState<TrendsBody> body;
 }
 
-// MARK: - ViewModel
 abstract class TrendsViewModel {
   void setKind(CategoryKind kind);
   void setMode(AnalysisPeriodMode mode);
@@ -52,7 +49,6 @@ abstract class TrendsViewModel {
   });
 }
 
-// MARK: - Notifier
 class TrendsNotifier extends AsyncNotifier<TrendsViewState>
     with LedgerBackedNotifier<TrendsViewState>, StepEmitter<TrendsStep>
     implements TrendsViewModel {

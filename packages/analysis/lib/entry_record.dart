@@ -1,8 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
-// MARK: - Record
-
 class EntryRecord extends Equatable {
   const EntryRecord({
     required this.entry,

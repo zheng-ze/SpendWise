@@ -12,8 +12,6 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class PaceVsUsualTray extends StatelessWidget {
   const PaceVsUsualTray({
     super.key,
@@ -44,8 +42,6 @@ class PaceVsUsualTray extends StatelessWidget {
   }
 }
 
-// MARK: - History needed
-
 class _PaceHistoryNeeded extends StatelessWidget {
   const _PaceHistoryNeeded();
 
@@ -65,8 +61,6 @@ class _PaceHistoryNeeded extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Content
 
 class PaceVsUsualContent extends StatelessWidget {
   const PaceVsUsualContent({super.key, required this.pace});
@@ -102,8 +96,6 @@ class PaceVsUsualContent extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Legend
 
 class _PaceLegend extends StatelessWidget {
   const _PaceLegend({required this.monthLabel});
@@ -197,8 +189,6 @@ class _SwatchPainter extends CustomPainter {
   bool shouldRepaint(_SwatchPainter old) =>
       old.color != color || old.dashed != dashed;
 }
-
-// MARK: - Chart
 
 class PaceLineChart extends StatelessWidget {
   const PaceLineChart({super.key, required this.chart});

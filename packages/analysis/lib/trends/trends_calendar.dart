@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:meta/meta.dart';
 
-// MARK: - Constants
 const monthsPerYear = 12;
 const _yearSpan = 3;
-// The complete calendar years inside DateTime's range of -271821 through 275760.
 const _minimumCompleteYear = -271820;
 const _maximumCompleteYear = 275759;
 const _firstCompleteYearEnd =
@@ -14,7 +12,6 @@ const _firstCompleteYearEnd =
 const _lastCompleteYearEnd =
     _maximumCompleteYear * monthsPerYear + monthsPerYear - 1;
 
-// MARK: - Calendar
 int monthSerial(DateTime day) => day.year * monthsPerYear + day.month - 1;
 
 int _floorDivide(int value, int divisor) =>
@@ -27,14 +24,11 @@ int monthNumberOf(int serial) => serial % monthsPerYear + 1;
 
 int yearOfMonth(int serial) => _floorDivide(serial, monthsPerYear);
 
-/// The first day of the month with serial [value] in month mode, or of the
-/// year [value] in year mode.
 DateTime periodStartOf(AnalysisPeriodMode mode, int value) => switch (mode) {
   AnalysisPeriodMode.month => monthStartOf(value),
   AnalysisPeriodMode.year => DateTime.utc(value),
 };
 
-// MARK: - Grid
 @immutable
 class TrendsGrid {
   const TrendsGrid({
@@ -77,7 +71,6 @@ class TrendsGrid {
   }
 }
 
-// MARK: - Bounds
 @immutable
 class TrendsBounds {
   const TrendsBounds({
@@ -105,7 +98,6 @@ class TrendsBounds {
   final int earliestYearEnd;
 }
 
-// MARK: - Context
 @immutable
 class TrendsContext {
   const TrendsContext({required this.currentMonth, this.bounds});
@@ -135,7 +127,6 @@ class TrendsContext {
   };
 }
 
-// MARK: - Basis
 @immutable
 class TrendsBasis {
   const TrendsBasis({required this.end, required this.selected});

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 
-// MARK: - Constants
-
 const _chevronGap = 4.0;
 
 const _chevronSize = 14.0;
@@ -16,7 +14,6 @@ const _minHeight = 48.0;
 
 const _padding = EdgeInsets.zero;
 
-// MARK: - AppLinkButton
 class AppLinkButton extends StatelessWidget {
   const AppLinkButton({
     super.key,

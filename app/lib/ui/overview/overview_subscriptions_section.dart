@@ -10,8 +10,6 @@ import 'package:spendwise/ui/overview/overview_this_month_section.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Tray
-
 class SubscriptionsTray extends StatelessWidget {
   const SubscriptionsTray({
     super.key,
@@ -43,8 +41,6 @@ class SubscriptionsTray extends StatelessWidget {
   }
 }
 
-// MARK: - Empty
-
 class _SubscriptionsEmpty extends StatelessWidget {
   const _SubscriptionsEmpty({required this.onAddPlan});
 
@@ -65,8 +61,6 @@ class _SubscriptionsEmpty extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Content
 
 class SubscriptionsContent extends StatelessWidget {
   const SubscriptionsContent({super.key, required this.subscriptions});

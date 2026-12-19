@@ -1,5 +1,3 @@
-/// The only place a test may build a device-local `DateTime`, to prove that code normalizes local
-/// input to UTC.
 DateTime localDateTime(
   int year, [
   int month = 1,

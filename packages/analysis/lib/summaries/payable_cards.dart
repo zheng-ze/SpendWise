@@ -23,8 +23,6 @@ class PayableCard extends Equatable {
       'daysToCut: $daysToCut)';
 }
 
-// MARK: - Queries
-
 List<PayableCard> payableCards({
   required LedgerView ledger,
   required DateTime today,
@@ -51,8 +49,6 @@ List<PayableCard> payableCards({
   cards.sort(_byCutThenNameThenID);
   return List.unmodifiable(cards);
 }
-
-// MARK: - Sorting
 
 int _byCutThenNameThenID(PayableCard a, PayableCard b) {
   final byCut = a.statement.nextCut.compareTo(b.statement.nextCut);

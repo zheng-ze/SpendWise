@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - MedallionRow
 class MedallionRow extends StatelessWidget {
   const MedallionRow({
     super.key,

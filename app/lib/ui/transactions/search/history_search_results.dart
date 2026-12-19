@@ -16,7 +16,6 @@ import 'package:spendwise/ui/transactions/search/history_search_view_model.dart'
 import 'package:spendwise/ui/transactions/search/history_search_view_state.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
-// MARK: - Constants
 const historySearchNoMatchesTitle = 'No matches';
 const historySearchErrorMessage = "Couldn't load your search results";
 
@@ -36,7 +35,6 @@ const _rowVerticalPadding = 7.0;
 const _amountMaxWidth = 120.0;
 const _skeletonLines = 4;
 
-// MARK: - HistorySearchResults
 class HistorySearchResults extends StatelessWidget {
   const HistorySearchResults({
     super.key,
@@ -57,7 +55,6 @@ class HistorySearchResults extends StatelessWidget {
   }
 }
 
-// MARK: - HistorySearchResultsSliver
 class HistorySearchResultsSliver extends ConsumerWidget {
   const HistorySearchResultsSliver({
     super.key,
@@ -103,7 +100,6 @@ class HistorySearchResultsSliver extends ConsumerWidget {
   }
 }
 
-// MARK: - Tray
 class _SearchTray extends StatelessWidget {
   const _SearchTray({required this.child});
 
@@ -118,7 +114,6 @@ class _SearchTray extends StatelessWidget {
   }
 }
 
-// MARK: - Month sliver
 class _MonthSliver extends StatelessWidget {
   const _MonthSliver({required this.group, required this.onOpenEntry});
 
@@ -225,7 +220,6 @@ class _SignedAmount extends StatelessWidget {
   }
 }
 
-// MARK: - Rows
 class _SearchRowFrame extends StatelessWidget {
   const _SearchRowFrame({required this.isLast, required this.child});
 

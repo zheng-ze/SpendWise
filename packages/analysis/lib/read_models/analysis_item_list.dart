@@ -3,8 +3,6 @@ import 'dart:collection';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 
-// MARK: - Filtering
-
 extension AnalysisItemList on List<AnalysisItem> {
   List<AnalysisItem> filtered({
     CategoryKind? kind,
@@ -22,8 +20,6 @@ extension AnalysisItemList on List<AnalysisItem> {
       }).toList(),
     );
   }
-
-  // MARK: - Totals
 
   Decimal total({
     CategoryKind? kind,

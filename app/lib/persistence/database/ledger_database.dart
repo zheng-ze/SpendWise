@@ -9,8 +9,6 @@ const _listTablesSql =
     "SELECT name FROM sqlite_master WHERE type='table' "
     "AND name NOT LIKE 'sqlite_%'";
 
-// MARK: - Database
-
 @DriftDatabase(
   tables: [
     Accounts,
@@ -28,14 +26,11 @@ class LedgerDatabase extends _$LedgerDatabase {
   @override
   int get schemaVersion => _freshSchemaVersion;
 
-  // MARK: - Migration
-
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from >= _freshSchemaVersion) return;
-      // The upgrade wipes the old database rather than migrating it.
       final rows = await m.database.customSelect(_listTablesSql).get();
       for (final row in rows) {
         final name = row.read<String>('name');

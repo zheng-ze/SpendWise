@@ -53,7 +53,6 @@ Future<ImportBuildResult> syncImportBuildRunner(Uint8List bytes) async {
 }
 
 Future<ImportBuildResult> isolateImportBuildRunner(Uint8List bytes) {
-  // Must not capture the calling instance; it would not send.
   return Isolate.run(() => readAndBuildMoneyManagerLedger(bytes));
 }
 
@@ -95,13 +94,9 @@ final class MoneyManagerImporter {
         case ImportBuilt(:final state):
           imported = state;
       }
-      // No await between the snapshot and the replace, so nothing can change
-      // the ledger in between.
       snapshot = ledger.state.snapshot();
       ledger.replaceContents(imported);
     } on Object catch (_) {
-      // Any failure before the ledger is committed (isolate, reader, builder,
-      // invariant check) must become ImportFailedUnexpectedly, revision unchanged.
       return const ImportFailedUnexpectedly();
     }
     return _save(snapshot);
@@ -111,7 +106,6 @@ final class MoneyManagerImporter {
     try {
       await flush();
     } on Object catch (_) {
-      // Any flush failure must roll the ledger back to the snapshot.
       ledger.replaceContents(snapshot);
       return const ImportSaveFailed();
     }

@@ -6,7 +6,6 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
-// MARK: - EntryRow
 class EntryRow extends ConsumerWidget {
   const EntryRow({
     super.key,

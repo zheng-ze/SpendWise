@@ -8,8 +8,6 @@ const _clauseStatementDay = 13;
 const _clausePocketLiveness = 15;
 
 extension LedgerStateHolderInvariants on LedgerState {
-  // MARK: - Identity
-
   void _assertKeysMatchIDs() {
     for (final MapEntry(:key, :value) in _moneySources.entries) {
       if (key != value.id) {
@@ -33,8 +31,6 @@ extension LedgerStateHolderInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Pocket links
 
   void _assertPocketLinksResolveAndAreExclusive() {
     final claimedBy = <String, String>{};
@@ -90,8 +86,6 @@ extension LedgerStateHolderInvariants on LedgerState {
     }
   }
 
-  // MARK: - Entry references
-
   void _assertNoDanglingEntryReference() {
     for (final entry in _allEntries) {
       for (final holderID in entry.holderIDs) {
@@ -104,8 +98,6 @@ extension LedgerStateHolderInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Statement day
 
   void _assertStatementDayInRange() {
     for (final account in _accounts) {

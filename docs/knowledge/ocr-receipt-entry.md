@@ -386,6 +386,10 @@ and the injected-test case does not assert it because it reuses one instance.
   `app/lib/ui/transactions/receipt_scan/receipt_scan_flow.dart` still calls
   `ImagePicker().pickImage(source: source.pickerSource)` for the camera/gallery capture paths that
   do ship.
+- `packages/ocr/lib/src/android/android_engine.dart` returns one map per recognized line with `text` (String) and pixel-space, top-left-origin `left`, `top`, `right`, `bottom` (double). `confidence` (double, 0.0-1.0) and `language` (BCP-47 String) appear only when ML Kit reports them. `vision_engine.dart` returns the same keys with `confidence` always present and no language key.
+- Both engines use `invokeListMethod` with `Map<Object?, Object?>` because `invokeMethod` only accepts dynamic as its decode type. A null reply means the native side never produced a list. That is a malformed response, not "no text found", so the engine fails instead of returning an empty list.
+- Both recognizers use an untyped catch deliberately: the platform channel can throw `PlatformException`, `MissingPluginException` or another native error. `dispose` is a no-op for both because their native requests are one-shot with no persistent resource.
+- `recognizable_image.dart`: the bytes are already-decoded PNG or JPEG, never a platform file or path. Converting what a camera or picker plugin returns is the caller's job.
 
 ## Requirements
 

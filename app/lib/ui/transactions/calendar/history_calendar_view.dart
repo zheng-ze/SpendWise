@@ -22,7 +22,6 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
-// MARK: - Constants
 const historyCalendarErrorMessage = "Couldn't load your calendar";
 const historyCalendarEmptyDayCopy = 'Nothing on this day';
 
@@ -54,7 +53,6 @@ const _emptyDayPadding = 8.0;
 const _skeletonLines = 4;
 const _transparent = Colors.transparent;
 
-// MARK: - HistoryCalendarView
 class HistoryCalendarView extends ConsumerWidget {
   const HistoryCalendarView({
     super.key,
@@ -103,7 +101,6 @@ class HistoryCalendarView extends ConsumerWidget {
   }
 }
 
-// MARK: - Tray
 class _CalendarTray extends StatelessWidget {
   const _CalendarTray({required this.child, this.title, this.trailing});
 
@@ -124,7 +121,6 @@ class _CalendarTray extends StatelessWidget {
   }
 }
 
-// MARK: - Ready
 class _CalendarReady extends StatelessWidget {
   const _CalendarReady({
     required this.month,
@@ -179,7 +175,6 @@ class _CalendarReady extends StatelessWidget {
   }
 }
 
-// MARK: - Grid
 class _CalendarGrid extends StatelessWidget {
   const _CalendarGrid({
     required this.month,
@@ -370,7 +365,6 @@ class _Legend extends StatelessWidget {
   }
 }
 
-// MARK: - Selected day
 class _SelectedDayContent extends StatelessWidget {
   const _SelectedDayContent({
     required this.content,
@@ -529,7 +523,6 @@ class _NetAmount extends StatelessWidget {
   }
 }
 
-// MARK: - Next plan
 class _NextPlanLine extends StatelessWidget {
   const _NextPlanLine({required this.plan});
 

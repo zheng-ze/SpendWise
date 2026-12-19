@@ -64,9 +64,9 @@ test setup through a helper. Full rule: `.agents/rules/code-quality.md`, "Flat m
 
 ## Comments
 
-The default is no comment. Add one only when a maintainer would otherwise make a wrong change: a
-non-obvious constraint, invariant, or workaround reason. Full rule:
-`/Users/macbook/dev-tooling/claude/COMMENTS.md`.
+Write no comments, `///` docs or `// MARK:` dividers in Dart source. The `COMMENT-1` check fails on
+any of them in an edited file. Name the intent in code, encode a constraint as a check or an API
+change, and record a reason that code cannot express in the feature's entry under `docs/knowledge/`.
 
 ## Tests
 

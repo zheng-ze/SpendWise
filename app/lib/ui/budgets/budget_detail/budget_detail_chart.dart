@@ -5,8 +5,6 @@ import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
-// MARK: - Chart
-
 class BudgetDetailChart extends StatelessWidget {
   const BudgetDetailChart({
     super.key,

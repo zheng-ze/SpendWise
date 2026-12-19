@@ -11,8 +11,6 @@ part 'category_map/category_map_labels.dart';
 part 'category_map/category_map_tile.dart';
 part 'category_map/category_map_view.dart';
 
-// MARK: - Constants
-
 const _emptyExtent = 0.0;
 
 const _labelInset = 20.0;

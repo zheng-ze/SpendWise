@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
-
 const _actionMinHeight = 48.0;
 
 final appActionLabelStyle = SpendWiseText.standard.body.copyWith(
@@ -31,7 +29,6 @@ TextStyle _labelStyle(BuildContext context) {
   return (base ?? body).copyWith(fontWeight: SpendWiseText.semibold);
 }
 
-// MARK: - PrimaryButton
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -60,7 +57,6 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-// MARK: - SecondaryButton
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,

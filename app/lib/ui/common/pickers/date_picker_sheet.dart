@@ -6,7 +6,6 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_drag_dismiss.dart';
 
-// MARK: - Show
 Future<DateTime?> showDatePickerSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) presentation,
@@ -29,7 +28,6 @@ Future<DateTime?> showDatePickerSheet({
   );
 }
 
-// MARK: - DatePickerSheet
 class DatePickerSheet extends ConsumerStatefulWidget {
   const DatePickerSheet({
     super.key,

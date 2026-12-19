@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Constants
 const _ownBalanceLabel = 'Own balance';
 const _pocketWord = 'pocket';
 const _pocketsWord = 'pockets';
@@ -21,7 +20,6 @@ const _countWords = [
   'nine',
 ];
 
-// MARK: - OverviewBalanceLine
 class OverviewBalanceLine extends Equatable {
   const OverviewBalanceLine({required this.label, required this.amount});
 
@@ -32,7 +30,6 @@ class OverviewBalanceLine extends Equatable {
   List<Object?> get props => [label, amount];
 }
 
-// MARK: - OverviewBalanceBreakdown
 class OverviewBalanceBreakdown extends Equatable {
   const OverviewBalanceBreakdown({required this.note, required this.lines});
 
@@ -43,7 +40,6 @@ class OverviewBalanceBreakdown extends Equatable {
   List<Object?> get props => [note, lines];
 }
 
-// MARK: - OverviewBalanceRow
 class OverviewBalanceRow extends Equatable {
   const OverviewBalanceRow({
     required this.id,
@@ -61,7 +57,6 @@ class OverviewBalanceRow extends Equatable {
   List<Object?> get props => [id, name, total, breakdown];
 }
 
-// MARK: - OverviewAccountChoice
 class OverviewAccountChoice extends Equatable {
   const OverviewAccountChoice({
     required this.id,
@@ -79,7 +74,6 @@ class OverviewAccountChoice extends Equatable {
   List<Object?> get props => [id, name, total, isPocket];
 }
 
-// MARK: - Mapping
 List<OverviewBalanceRow> overviewAccountBalanceRows(
   LedgerView state,
   Set<String> chosenIDs,
@@ -137,7 +131,6 @@ Set<String> toggledAccountChoice(Set<String> chosen, String id) {
   return next;
 }
 
-// MARK: - Helpers
 OverviewBalanceRow _accountRow(
   Account account,
   List<SubPocket> pockets,

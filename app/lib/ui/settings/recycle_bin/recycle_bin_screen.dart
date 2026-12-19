@@ -13,8 +13,6 @@ import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_sections.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 
-// MARK: - Constants
-
 const _screenTitle = 'Recycle bin';
 
 const _accountsTitle = 'Accounts';
@@ -33,16 +31,12 @@ const _accountsSymbol = 'wallet';
 
 const _pocketsSymbol = 'inbox';
 
-// MARK: - Screen
-
 class RecycleBinScreen extends ConsumerStatefulWidget {
   const RecycleBinScreen({super.key});
 
   @override
   ConsumerState<RecycleBinScreen> createState() => _RecycleBinScreenState();
 }
-
-// MARK: - State
 
 class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen>
     with StepListeningState<RecycleBinScreen, RecycleBinStep> {
@@ -64,7 +58,7 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen>
   Future<void> _confirmPurge(BinRow row) async {
     final confirmed = await confirmBinPurge(context, row);
     if (!mounted) return;
-    _viewModel.applyPurgeConfirmed(confirmed, row.kind, row.id);
+    _viewModel.applyPurgeConfirmed(row.kind, row.id, confirmed: confirmed);
   }
 
   @override
@@ -92,8 +86,6 @@ List<Widget> _spaced(List<Widget> sections) {
   spaced.add(const SizedBox(height: _footerClearance));
   return spaced;
 }
-
-// MARK: - Body
 
 class _RecycleBinScreenBody extends StatelessWidget {
   const _RecycleBinScreenBody({

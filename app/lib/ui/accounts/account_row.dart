@@ -11,7 +11,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - AccountRowTile
 class AccountRowTile extends StatelessWidget {
   const AccountRowTile({
     super.key,
@@ -78,7 +77,6 @@ class AccountRowTile extends StatelessWidget {
   }
 }
 
-// MARK: - AccountRowBody
 class _AccountRowBody extends StatelessWidget {
   const _AccountRowBody({
     required this.row,
@@ -197,7 +195,6 @@ class _AccountRowBody extends StatelessWidget {
   };
 }
 
-// MARK: - SubRow
 class _SubRow extends StatelessWidget {
   const _SubRow({
     required this.title,

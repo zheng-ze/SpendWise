@@ -64,8 +64,6 @@ Ledger detailLedger({
   );
 }
 
-// MARK: - Clock
-
 class DetailClock {
   DetailClock(this.now);
 
@@ -91,8 +89,6 @@ ProviderContainer detailContainer({
   addTearDown(container.dispose);
   return container;
 }
-
-// MARK: - Reads
 
 ProviderSubscription<AsyncValue<BudgetDetailViewState>> keepDetailAlive(
   ProviderContainer container, {
@@ -123,7 +119,6 @@ Future<BudgetDetailViewState> settledDetail(
   return detailState(container, budgetID: budgetID);
 }
 
-// MARK: - Gated runner
 class GatedComputeRunner {
   Completer<void>? _gate;
 
@@ -140,7 +135,6 @@ class GatedComputeRunner {
   }
 }
 
-// MARK: - Screen
 Future<ProviderContainer> pumpDetailScreen(
   WidgetTester tester, {
   required Ledger ledger,

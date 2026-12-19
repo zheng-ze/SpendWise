@@ -9,8 +9,6 @@ import 'package:domain/src/ledger_state/ledger_state.dart';
 import 'package:domain/src/time/calendar_day.dart';
 
 abstract final class Accounting {
-  // MARK: - Scope
-
   static bool applies(Entry entry, Set<String> sourceIDs) {
     if (!sourceIDs.contains(entry.sourceID)) return false;
 
@@ -19,8 +17,6 @@ abstract final class Accounting {
 
     return sourceIDs.contains(destination);
   }
-
-  // MARK: - Balances
 
   static Decimal balance({
     required String of,
@@ -122,8 +118,6 @@ abstract final class Accounting {
         return (income: Decimal.zero, expense: -entry.amount);
     }
   }
-
-  // MARK: - Category resolution
 
   static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) {
     final categoryID = entry.categoryID;

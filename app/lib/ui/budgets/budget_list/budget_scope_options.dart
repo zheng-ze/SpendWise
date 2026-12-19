@@ -1,10 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
-// MARK: - Constants
 const allSpendingLabel = 'All spending';
 
-// MARK: - BudgetScopeChoice
 sealed class BudgetScopeChoice {
   const BudgetScopeChoice();
 
@@ -31,7 +29,6 @@ final class CategoryChosen extends BudgetScopeChoice with Equatable {
   List<Object?> get props => [categoryID];
 }
 
-// MARK: - BudgetScopeOption
 class BudgetScopeOption {
   const BudgetScopeOption({
     required this.choice,
@@ -48,7 +45,6 @@ class BudgetScopeOption {
   final TransactionCategory? category;
 }
 
-// MARK: - Options
 List<BudgetScopeOption> budgetScopeOptions(LedgerView state) {
   final budgeted = {
     for (final budget in state.budgets.values) budget.categoryID,

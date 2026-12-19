@@ -5,7 +5,6 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-// MARK: - Source Picker
 Future<PickerOutcome?> showSourcePickerSheet({
   required BuildContext context,
   required String title,

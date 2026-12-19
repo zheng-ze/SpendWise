@@ -5,7 +5,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 
-// MARK: - IntentNotifier
 class TrendsIntentNotifier extends Notifier<TrendsIntent> {
   @override
   TrendsIntent build() => TrendsIntent.initial(ref.read(todayProvider));

@@ -44,7 +44,6 @@ const _viewOptions = [
   SegmentedOption(value: HistoryView.calendar, label: _calendarSegmentLabel),
 ];
 
-// MARK: - TransactionsScreen
 class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({
     super.key,
@@ -83,7 +82,6 @@ class TransactionsScreen extends ConsumerWidget {
   }
 }
 
-// MARK: - TransactionsScreenBody
 class _TransactionsScreenBody extends StatelessWidget {
   const _TransactionsScreenBody({
     required this.state,
@@ -314,7 +312,6 @@ class _PeriodRow extends StatelessWidget {
   }
 }
 
-// MARK: - HistoryLeading
 class _HistoryLeading extends StatelessWidget {
   const _HistoryLeading({
     required this.state,
@@ -345,7 +342,6 @@ class _HistoryLeading extends StatelessWidget {
   }
 }
 
-// MARK: - MoneyCalendarSlot
 class _MoneyCalendarSlot extends ConsumerWidget {
   const _MoneyCalendarSlot({required this.state});
 
@@ -377,7 +373,6 @@ class _MoneyCalendarSlot extends ConsumerWidget {
   }
 }
 
-// MARK: - HistoryContentSwitch
 class _HistoryContentSwitch extends StatelessWidget {
   const _HistoryContentSwitch({
     required this.state,
@@ -419,7 +414,6 @@ class _HistoryContentSwitch extends StatelessWidget {
   }
 }
 
-// MARK: - DailyContent
 class _DailyContent extends StatelessWidget {
   const _DailyContent({
     required this.state,
@@ -484,7 +478,6 @@ class _DailyContent extends StatelessWidget {
 
 const _registerDayGap = 10.0;
 
-// MARK: - DaySliverList
 class _DaySliverList extends StatelessWidget {
   const _DaySliverList({required this.section, required this.viewModel});
 

@@ -22,7 +22,6 @@ final newEntryPresentationControllerProvider =
       return controller;
     });
 
-// MARK: - Helpers
 const newEntryFormKey = ValueKey('new-entry-form');
 
 Future<void> openNewEntry({
@@ -40,7 +39,6 @@ Future<void> openNewEntry({
   );
 }
 
-// MARK: - Controller
 class NewEntryPresentationController {
   NewEntryPresentationController(this._container);
 
@@ -111,7 +109,7 @@ class NewEntryPresentationController {
     String? sourceId,
     bool pickRecurrence,
   ) async {
-    session.beginOpening(sourceId, pickRecurrence);
+    session.beginOpening(sourceId, pickRecurrence: pickRecurrence);
     final attempt = session.beginAttempt(resetReceipt: true);
     final initial = sheetPresentationForMode(
       session.ref.read(shellLayoutModeProvider),
@@ -181,7 +179,6 @@ class NewEntryPresentationController {
   }
 }
 
-// MARK: - Session
 class _AddAttempt {
   const _AddAttempt({
     required this.attempt,
@@ -223,7 +220,7 @@ class _AddSession {
       context.mounted &&
       (route?.isActive ?? true);
 
-  void beginOpening(String? sourceId, bool pickRecurrence) {
+  void beginOpening(String? sourceId, {required bool pickRecurrence}) {
     _sourceId = sourceId;
     _pickRecurrence = pickRecurrence;
   }

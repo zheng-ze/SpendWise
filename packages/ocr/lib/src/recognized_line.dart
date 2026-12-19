@@ -3,10 +3,6 @@ import 'package:meta/meta.dart';
 import 'recognized_line_bounds.dart';
 import 'same_double.dart';
 
-// MARK: - Line
-
-/// [bounds] and [confidence] are null, and [recognizedLanguages] is empty,
-/// when the engine that produced this line doesn't expose that data.
 @immutable
 class RecognizedLine {
   RecognizedLine({
@@ -19,11 +15,8 @@ class RecognizedLine {
   final String text;
   final RecognizedLineBounds? bounds;
 
-  /// 0.0-1.0, or null when the engine doesn't report a confidence score.
   final double? confidence;
 
-  /// BCP-47 language codes. Empty, never null, when the engine has no
-  /// output-side language identification.
   final List<String> recognizedLanguages;
 
   @override
@@ -46,8 +39,6 @@ class RecognizedLine {
   @override
   String toString() => 'RecognizedLine($text)';
 }
-
-// MARK: - Helpers
 
 bool _listEquals(List<String> a, List<String> b) {
   if (a.length != b.length) return false;

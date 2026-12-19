@@ -9,8 +9,6 @@ const int _tenthsScale = 1;
 
 final Decimal _hundred = Decimal.fromInt(100);
 
-// MARK: - Result
-
 class FixedVsFlexible extends Equatable {
   const FixedVsFlexible({
     required this.endMonth,
@@ -48,8 +46,6 @@ class FixedVsFlexible extends Equatable {
   ];
 }
 
-// MARK: - Query
-
 FixedVsFlexible fixedVsFlexible({
   required Iterable<AnalysisItem> items,
   required LedgerView state,
@@ -74,8 +70,6 @@ FixedVsFlexible fixedVsFlexible({
     everydaySharePercent: plannedShare == null ? null : _hundred - plannedShare,
   );
 }
-
-// MARK: - Helpers
 
 Decimal _expenseSum(Iterable<AnalysisItem> items, DateRange window) {
   var sum = Decimal.zero;

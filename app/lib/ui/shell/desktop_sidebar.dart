@@ -5,7 +5,6 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _sidebarKey = ValueKey('sidebar');
 
 const desktopSidebarWidth = 172.0;
@@ -27,7 +26,6 @@ const _loopDestinations = [
   ShellDestination.money,
 ];
 
-// MARK: - DesktopSidebar
 class DesktopSidebar extends StatelessWidget {
   const DesktopSidebar({
     super.key,
@@ -95,7 +93,6 @@ class DesktopSidebar extends StatelessWidget {
   }
 }
 
-// MARK: - SidebarScroll
 class _SidebarScroll extends StatelessWidget {
   const _SidebarScroll({required this.child});
 
@@ -109,7 +106,6 @@ class _SidebarScroll extends StatelessWidget {
   }
 }
 
-// MARK: - SidebarDestination
 class _SidebarDestination extends StatelessWidget {
   const _SidebarDestination({
     required this.destination,

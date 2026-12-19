@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
 
-// MARK: - AccountFields
 abstract interface class AccountFields {
   String get name;
   AccountType get type;
@@ -8,7 +7,6 @@ abstract interface class AccountFields {
   String get balanceText;
 }
 
-// MARK: - AccountFieldsState
 abstract interface class AccountFieldsState<T> implements AccountFields {
   T withFields({
     String? name,
@@ -20,7 +18,6 @@ abstract interface class AccountFieldsState<T> implements AccountFields {
   T withError(LedgerError? Function() error);
 }
 
-// MARK: - AccountFieldsActions
 abstract interface class AccountFieldsActions {
   void setName(String name);
   void setType(AccountType type);
@@ -28,7 +25,6 @@ abstract interface class AccountFieldsActions {
   void setBalance(String raw);
 }
 
-// MARK: - AccountFieldsEditing
 mixin AccountFieldsEditing<T extends AccountFieldsState<T>>
     implements AccountFieldsActions {
   void updateState(T Function(T current) apply);

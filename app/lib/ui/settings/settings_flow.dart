@@ -21,7 +21,6 @@ const _importConfirmationBody =
     'settings are kept. This can\'t be undone.';
 const _importConfirmationLabel = 'Replace';
 
-// MARK: - SettingsFlow
 class SettingsFlow extends FlowBase<SettingsStep> {
   const SettingsFlow({super.key});
 
@@ -29,7 +28,6 @@ class SettingsFlow extends FlowBase<SettingsStep> {
   ConsumerState<SettingsFlow> createState() => _SettingsFlowState();
 }
 
-// MARK: - SettingsFlowState
 class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
   @override
   StepSource<SettingsStep> get stepNotifier =>
@@ -62,8 +60,6 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
     try {
       bytes = await picker.pick();
     } on Object catch (e) {
-      // A plugin failure such as PlatformException is reported to the view
-      // model as a picker error.
       notifier.applyPickedFile(pickerError: e);
       return;
     }
@@ -79,7 +75,7 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
       confirmLabel: _importConfirmationLabel,
     );
     if (!mounted) return;
-    await notifier.applyImportConfirmed(confirmed);
+    await notifier.applyImportConfirmed(confirmed: confirmed);
   }
 
   Future<void> _showImportErrors(BuildContext context) async {

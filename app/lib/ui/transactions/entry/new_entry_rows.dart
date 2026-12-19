@@ -11,8 +11,6 @@ import 'package:spendwise/ui/transactions/entry/edit_entry_delete_action.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
-// MARK: - Visual Constants
-
 const _focusedUnderlineHeight = 2.0;
 
 const _hintPadding = EdgeInsets.only(top: 5.0, bottom: 4.0);
@@ -20,8 +18,6 @@ const _hintPadding = EdgeInsets.only(top: 5.0, bottom: 4.0);
 const _spinnerSize = 14.0;
 
 const _switchTapTarget = MaterialTapTargetSize.shrinkWrap;
-
-// MARK: - Copy
 
 const _chooseCategoryLabel = 'Choose';
 
@@ -35,7 +31,6 @@ const _readingReceiptLabel = 'Reading receipt';
 
 const _recurringHint = 'Saving creates a plan. Review it in Money, Plans.';
 
-// MARK: - NewEntryRows
 class NewEntryRows extends StatelessWidget {
   const NewEntryRows({
     super.key,
@@ -141,7 +136,9 @@ class NewEntryRows extends StatelessWidget {
       child: Switch(
         value: state.includeInAnalysis,
         materialTapTargetSize: _switchTapTarget,
-        onChanged: locked ? null : viewModel.setIncludeInAnalysis,
+        onChanged: locked
+            ? null
+            : (value) => viewModel.setIncludeInAnalysis(value: value),
       ),
     );
     final categoryRow = locked
@@ -214,7 +211,9 @@ class NewEntryRows extends StatelessWidget {
         keypad: keypad,
         onTap: locked
             ? null
-            : () => viewModel.setIncludeInAnalysis(!state.includeInAnalysis),
+            : () => viewModel.setIncludeInAnalysis(
+                value: !state.includeInAnalysis,
+              ),
       ),
       if (receiptEnabled && !editing)
         _ReceiptRow(
@@ -251,7 +250,6 @@ class NewEntryRows extends StatelessWidget {
   }
 }
 
-// MARK: - InlineTextRow
 class _InlineTextRow extends StatelessWidget {
   const _InlineTextRow({
     required this.fieldKey,
@@ -317,7 +315,6 @@ class _InlineTextRow extends StatelessWidget {
   }
 }
 
-// MARK: - PickerRow
 class _PickerRow extends StatelessWidget {
   const _PickerRow({
     super.key,
@@ -372,7 +369,6 @@ class _ReceiptRow extends StatelessWidget {
   }
 }
 
-// MARK: - FocusDivider
 class _FocusDivider extends StatelessWidget {
   const _FocusDivider({required this.focusNode});
 
@@ -394,7 +390,6 @@ class _FocusDivider extends StatelessWidget {
   }
 }
 
-// MARK: - RecurringHint
 class _RecurringHint extends StatelessWidget {
   const _RecurringHint();
 

@@ -15,7 +15,6 @@ import 'package:spendwise/ui/transactions/top_categories_view_state.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
-// MARK: - Constants
 const historyTopCategoriesTitle = 'Top categories';
 const historyTopCategoriesErrorMessage = "Couldn't load your top categories";
 
@@ -38,7 +37,6 @@ const _percentDivisor = 100;
 const _minShareFraction = 0.0;
 const _maxShareFraction = 1.0;
 
-// MARK: - Mapping
 double topCategoryShareFraction(Decimal sharePercent) {
   final fraction = chartRatio(sharePercent, Decimal.fromInt(_percentDivisor));
   return fraction.clamp(_minShareFraction, _maxShareFraction);
@@ -53,7 +51,6 @@ TopCategoriesBody historyTopCategoriesBodyOf(
   return const TopCategoriesLoadingBody();
 }
 
-// MARK: - HistoryTopCategoriesSection
 class HistoryTopCategoriesSection extends ConsumerWidget {
   const HistoryTopCategoriesSection({
     super.key,
@@ -98,7 +95,6 @@ class HistoryTopCategoriesSection extends ConsumerWidget {
   }
 }
 
-// MARK: - Cards
 class _TrayWithAction extends StatelessWidget {
   const _TrayWithAction({required this.content, required this.onOpenTrends});
 
@@ -118,8 +114,6 @@ class _TrayWithAction extends StatelessWidget {
         action,
       ],
     );
-    // No bottom padding: the action's 48 px hit box must stay inside this
-    // container, so its own blank space serves as the bottom padding.
     final card = Container(
       decoration: Tray.decoration(context),
       padding: _cardPadding,
@@ -187,7 +181,6 @@ class _CompactAction extends StatelessWidget {
   }
 }
 
-// MARK: - Row
 class _TopCategoryRowView extends StatelessWidget {
   const _TopCategoryRowView({required this.row});
 

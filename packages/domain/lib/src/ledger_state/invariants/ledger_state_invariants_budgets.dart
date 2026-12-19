@@ -5,8 +5,6 @@ const _clauseBudgetLimit = 17;
 const _clauseBudgetScopeUnique = 18;
 
 extension LedgerStateBudgetInvariants on LedgerState {
-  // MARK: - Category scope
-
   void _assertBudgetCategoryResolves() {
     for (final budget in _budgets.values) {
       final categoryID = budget.categoryID;
@@ -21,8 +19,6 @@ extension LedgerStateBudgetInvariants on LedgerState {
     }
   }
 
-  // MARK: - Limit
-
   void _assertBudgetLimitPositive() {
     for (final budget in _budgets.values) {
       if (budget.limit <= Decimal.zero) {
@@ -33,8 +29,6 @@ extension LedgerStateBudgetInvariants on LedgerState {
       }
     }
   }
-
-  // MARK: - Scope
 
   void _assertBudgetScopeUnique() {
     final owners = <String?, String>{};

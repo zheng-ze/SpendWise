@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateBudgets on LedgerState {
-  // MARK: - Mutators
-
   List<LedgerChange> addBudget(String? categoryID, Decimal limit) {
     final normalizedCategoryID = normalizedOptionalID(categoryID);
     _validateCategoryReference(normalizedCategoryID);
@@ -36,8 +34,6 @@ extension LedgerStateBudgets on LedgerState {
 
     return _checked([DeleteBudget(id)]);
   }
-
-  // MARK: - Helpers
 
   void _validateCategoryReference(String? categoryID) {
     if (categoryID == null) return;

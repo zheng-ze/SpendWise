@@ -13,14 +13,10 @@ class PersistenceProcessor {
 
   StreamSubscription<List<LedgerChange>>? _subscription;
 
-  // MARK: - Lifecycle
-
   Future<void> start() async {
     _subscription ??= bus.subscribe().listen(_forward);
     await store.start();
   }
-
-  // MARK: - Forwarding
 
   void _forward(List<LedgerChange> changes) => store.enqueue(changes);
 

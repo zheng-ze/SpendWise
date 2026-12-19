@@ -4,8 +4,6 @@ import 'package:domain/domain.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
 
-// MARK: - Parts
-
 part 'mapper_primitives.dart';
 part 'mappers_accounts.dart';
 part 'mappers_categories.dart';

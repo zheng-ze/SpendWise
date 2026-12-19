@@ -9,19 +9,14 @@ import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/show_form_sheet_then_invalidate.dart';
 
-// MARK: - Constants
-
 const _loadingTitle = 'Edit Account';
 const _loadErrorTitle = "Couldn't load this account";
 const _accountTitle = 'Edit Account';
 const _subpocketTitle = 'Edit Subpocket';
 const _balanceHint = 'Balance';
 
-// MARK: - Visual Constants
-
 const _fieldContentPadding = EdgeInsets.zero;
 
-// MARK: - Helpers
 Future<void> showSourceEditFormSheet({
   required BuildContext context,
   required String holderID,
@@ -35,7 +30,6 @@ Future<void> showSourceEditFormSheet({
   );
 }
 
-// MARK: - SourceEditForm
 class SourceEditForm extends ConsumerStatefulWidget {
   const SourceEditForm({super.key, required this.holderID});
 
@@ -45,7 +39,6 @@ class SourceEditForm extends ConsumerStatefulWidget {
   ConsumerState<SourceEditForm> createState() => _SourceEditFormState();
 }
 
-// MARK: - SourceEditFormState
 class _SourceEditFormState extends ConsumerState<SourceEditForm>
     with StepListeningState<SourceEditForm, SourceEditStep> {
   @override
@@ -78,7 +71,6 @@ class _SourceEditFormState extends ConsumerState<SourceEditForm>
   }
 }
 
-// MARK: - SourceEditFormBody
 class _SourceEditFormBody extends StatelessWidget {
   const _SourceEditFormBody({required this.formState, required this.viewModel});
 
@@ -96,13 +88,14 @@ class _SourceEditFormBody extends StatelessWidget {
         'spending in analysis.',
       ),
       value: formState.incomingTransfersAsExpenses,
-      onChanged: viewModel.setIncomingTransfersAsExpenses,
+      onChanged: (value) =>
+          viewModel.setIncomingTransfersAsExpenses(value: value),
     );
     final netWorthSwitch = SwitchListTile(
       contentPadding: _fieldContentPadding,
       title: const Text('Include in net worth'),
       value: formState.includeInNetWorth,
-      onChanged: viewModel.setIncludeInNetWorth,
+      onChanged: (value) => viewModel.setIncludeInNetWorth(value: value),
     );
     final fieldRows = AccountFieldsCard(
       fields: formState,

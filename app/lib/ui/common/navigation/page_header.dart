@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Constants
 const _pagePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
 const _backPadding = EdgeInsets.only(bottom: 4);
 
-// MARK: - PageHeader
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,

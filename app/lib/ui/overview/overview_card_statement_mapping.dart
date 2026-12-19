@@ -3,12 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Constants
 const _dayUnit = 'day';
 const _daysUnit = 'days';
 const _closesPrefix = 'Closes ';
 
-// MARK: - Types
 class OverviewCardStatementRow extends Equatable {
   const OverviewCardStatementRow({
     required this.cardName,
@@ -34,7 +32,6 @@ class OverviewCardStatementRow extends Equatable {
   ];
 }
 
-// MARK: - Card statements
 List<OverviewCardStatementRow> overviewCardStatements(List<PayableCard> cards) {
   return [for (final card in cards) _cardStatementRow(card)];
 }

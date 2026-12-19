@@ -5,7 +5,6 @@ import 'package:domain/domain.dart';
 
 final defaultToday = DateTime.utc(2027, 5, 15);
 
-/// Evaluates [query] against [state] the way the app's query engine does, without the engine.
 T evaluate<T>(
   AnalysisQuery<T> query,
   LedgerState state, {

@@ -243,7 +243,7 @@ void main() {
       );
 
       viewModel.setName('Groceries');
-      viewModel.setIncludeInAnalysis(false);
+      viewModel.setIncludeInAnalysis(value: false);
       await viewModel.save();
 
       expect(ledger.state.categories.values.single.includeInAnalysis, isFalse);
@@ -601,7 +601,7 @@ void main() {
         );
 
         viewModel.requestDelete();
-        await viewModel.applyDeleteConfirmed(true);
+        await viewModel.applyDeleteConfirmed(confirmed: true);
 
         expect(
           ledger.state.categories[existing.id]?.lifecycle,
@@ -625,7 +625,7 @@ void main() {
       );
 
       viewModel.requestDelete();
-      await viewModel.applyDeleteConfirmed(false);
+      await viewModel.applyDeleteConfirmed(confirmed: false);
 
       expect(ledger.state.categories, hasLength(1));
       expect(recorder.steps, [isA<DeleteConfirmationRequested>()]);

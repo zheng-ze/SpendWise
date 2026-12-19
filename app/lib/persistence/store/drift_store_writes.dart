@@ -1,7 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-// MARK: - Write Model
-
 class _Barrier {
   final Completer<void> reached = Completer<void>();
 }
@@ -23,8 +21,6 @@ _RowKey _rowKey(LedgerChange change) {
   return (kind, normalizedID(change.targetID));
 }
 
-// MARK: - Coalescing
-
 List<LedgerChange> _coalesce(List<LedgerChange> pending) {
   final lastIndex = <_RowKey, int>{};
   for (var i = 0; i < pending.length; i++) {
@@ -33,8 +29,6 @@ List<LedgerChange> _coalesce(List<LedgerChange> pending) {
   final kept = lastIndex.values.toList()..sort();
   return [for (final index in kept) pending[index]];
 }
-
-// MARK: - Applying
 
 extension _DriftStoreWrites on DriftLedgerStore {
   Future<void> _apply(LedgerChange change) async {

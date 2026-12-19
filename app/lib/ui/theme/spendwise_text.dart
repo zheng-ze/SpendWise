@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_colors.dart';
 
-// MARK: - Constants
 const _amountFamily = 'InstrumentSans';
 const _heroSize = 34.0;
 const _heroLetterSpacing = -1.2;
@@ -15,8 +14,6 @@ const _smallLetterSpacing = 0.0;
 const _captionSize = 10.0;
 const _titleSize = 14.0;
 
-// MARK: - Amount Style
-
 TextStyle _amount(double size, FontWeight weight, double letterSpacing) {
   return const TextStyle().copyWith(
     fontFamily: _amountFamily,
@@ -27,7 +24,6 @@ TextStyle _amount(double size, FontWeight weight, double letterSpacing) {
   );
 }
 
-// MARK: - SpendWiseText
 class SpendWiseText extends ThemeExtension<SpendWiseText> {
   const SpendWiseText({
     required this.hero,
@@ -97,7 +93,6 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
   }
 }
 
-// MARK: - SpendWiseThemeContext
 extension SpendWiseThemeContext on BuildContext {
   SpendWiseColors get colors =>
       Theme.of(this).extension<SpendWiseColors>() ?? SpendWiseColors.light;

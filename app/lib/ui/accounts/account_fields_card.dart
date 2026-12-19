@@ -8,12 +8,9 @@ import 'package:spendwise/ui/common/inputs/statement_day_picker.dart';
 import 'package:spendwise/ui/common/pickers/account_type_picker.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
-// MARK: - Constants
-
 const accountFieldGap = 16.0;
 const _nameHint = 'Name';
 
-// MARK: - AccountFieldsCard
 class AccountFieldsCard extends StatefulWidget {
   const AccountFieldsCard({
     super.key,

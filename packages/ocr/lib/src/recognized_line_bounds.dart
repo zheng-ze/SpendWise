@@ -2,9 +2,6 @@ import 'package:meta/meta.dart';
 
 import 'same_double.dart';
 
-// MARK: - Bounds
-
-/// Bounding box in the source image's coordinate space.
 @immutable
 class RecognizedLineBounds {
   const RecognizedLineBounds({

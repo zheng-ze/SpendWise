@@ -10,7 +10,6 @@ import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - NetWorthTrendSection
 class NetWorthTrendSection extends ConsumerWidget {
   const NetWorthTrendSection({super.key, this.bottomGap = 0});
 
@@ -27,7 +26,6 @@ class NetWorthTrendSection extends ConsumerWidget {
   }
 }
 
-// MARK: - NetWorthTrendColumn
 class NetWorthTrendColumn extends StatelessWidget {
   const NetWorthTrendColumn({super.key});
 
@@ -40,7 +38,6 @@ class NetWorthTrendColumn extends StatelessWidget {
   }
 }
 
-// MARK: - NetWorthTrendTile
 class NetWorthTrendTile extends StatelessWidget {
   const NetWorthTrendTile({super.key, required this.view});
 
@@ -79,7 +76,6 @@ class NetWorthTrendTile extends StatelessWidget {
   }
 }
 
-// MARK: - Summary
 class NetWorthTrendSummary extends StatelessWidget {
   const NetWorthTrendSummary({super.key, required this.view});
 
@@ -109,7 +105,6 @@ class NetWorthTrendSummary extends StatelessWidget {
   }
 }
 
-// MARK: - Chart
 class NetWorthTrendLineChart extends StatelessWidget {
   const NetWorthTrendLineChart({super.key, required this.chart});
 
@@ -127,7 +122,6 @@ class NetWorthTrendLineChart extends StatelessWidget {
   }
 }
 
-// MARK: - Legend
 class NetWorthTrendLegend extends StatelessWidget {
   const NetWorthTrendLegend({super.key});
 

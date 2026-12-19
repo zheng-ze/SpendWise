@@ -1,12 +1,8 @@
 import 'dart:ui';
 
-// MARK: - Constants
-
 const _emptyRect = Rect.zero;
 
 const _emptyExtent = 0.0;
-
-// MARK: - Treemap Layout
 
 List<Rect> layoutCategoryMap(List<double> values, Size size) {
   final rects = List<Rect>.filled(values.length, _emptyRect);

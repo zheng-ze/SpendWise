@@ -40,7 +40,6 @@ class OverviewSafeToSpendFigures extends OverviewSafeToSpend with Equatable {
   ];
 }
 
-// MARK: - Mapping
 OverviewSafeToSpendFigures overviewSafeToSpend(SafeToSpend safeToSpend) {
   return OverviewSafeToSpendFigures(
     spendableBalance: formatMoney(safeToSpend.spendableBalance),
@@ -51,7 +50,6 @@ OverviewSafeToSpendFigures overviewSafeToSpend(SafeToSpend safeToSpend) {
   );
 }
 
-// MARK: - Helpers
 String _note(DateTime? incomeAnchor) {
   if (incomeAnchor == null) {
     return '$overviewSafeToSpendNoteCards$overviewSafeToSpendNoteNoSalary';

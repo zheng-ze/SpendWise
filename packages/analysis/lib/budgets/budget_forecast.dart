@@ -78,8 +78,6 @@ class BudgetForecasts extends Equatable {
   ];
 }
 
-// MARK: - Projection
-
 BudgetForecasts budgetForecasts({
   required LedgerView state,
   required List<AnalysisItem> items,
@@ -156,8 +154,6 @@ BudgetForecasts budgetForecasts({
     categoryBudgets: categoryForecasts,
   );
 }
-
-// MARK: - Helpers
 
 class _Timing {
   const _Timing({

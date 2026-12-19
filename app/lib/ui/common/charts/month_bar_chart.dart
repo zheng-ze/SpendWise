@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Column
 @immutable
 class MonthBarColumn {
   const MonthBarColumn({
@@ -17,7 +16,6 @@ class MonthBarColumn {
   final String semanticLabel;
 }
 
-// MARK: - Chart
 class MonthBarChart extends StatelessWidget {
   const MonthBarChart({
     super.key,
@@ -75,7 +73,6 @@ class MonthBarChart extends StatelessWidget {
   }
 }
 
-// MARK: - Axis
 class _MonthAxis extends StatelessWidget {
   const _MonthAxis({
     required this.columns,
@@ -102,7 +99,6 @@ class _MonthAxis extends StatelessWidget {
   }
 }
 
-// MARK: - AxisCell
 class _AxisCell extends StatelessWidget {
   const _AxisCell({
     required this.column,

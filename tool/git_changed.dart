@@ -23,12 +23,9 @@ bool _isMerging() =>
 List<String> _lines(String output) =>
     output.split('\n').where((line) => line.isNotEmpty).toList();
 
-/// Files added, copied, modified or renamed since the merge base with [base].
 List<String> filesChangedSince(String base) =>
     _lines(_git(['diff', '--name-only', '--diff-filter=ACMR', '$base...HEAD']));
 
-/// Files staged for commit. In a merge, files that match the merged-in side were edited elsewhere
-/// and are left out.
 List<String> stagedFiles() => _lines(
   _git([
     'diff',

@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateQueries on LedgerView {
-  // MARK: - Lifecycle sets
-
   Set<String> get activeSources => _sourceIDsWith(LifecycleState.active);
 
   Set<String> get binnedSources => _sourceIDsWith(LifecycleState.archived);
@@ -10,8 +8,6 @@ extension LedgerStateQueries on LedgerView {
   Set<String> get activeCategories => _categoryIDsWith(LifecycleState.active);
 
   Set<String> get binnedCategories => _categoryIDsWith(LifecycleState.archived);
-
-  // MARK: - Account queries
 
   List<Account> get activeAccounts {
     final accounts = _moneySources.values
@@ -50,8 +46,6 @@ extension LedgerStateQueries on LedgerView {
     }
   }
 
-  // MARK: - Entry counts
-
   int entriesReferencing(String rawHolderID) {
     final holderID = normalizedID(rawHolderID);
     return _allEntries.where((entry) => entry.references(holderID)).length;
@@ -83,8 +77,6 @@ extension LedgerStateQueries on LedgerView {
         .any(_isHolderReferenced);
   }
 
-  // MARK: - Helpers
-
   Set<String> _sourceIDsWith(LifecycleState lifecycle) => _moneySources.values
       .where((source) => source.lifecycle == lifecycle)
       .map((source) => source.id)
@@ -100,8 +92,6 @@ extension LedgerStateQueries on LedgerView {
       .nonNulls
       .where((account) => account.subPocketIDs.contains(pocketID))
       .firstOrNull;
-
-  // MARK: - Category grouping
 
   List<TransactionCategory> categoriesGroupedByParent(CategoryKind kind) {
     final active = activeCategories;

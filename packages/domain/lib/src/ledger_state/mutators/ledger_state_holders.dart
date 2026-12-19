@@ -1,8 +1,6 @@
 part of '../ledger_state.dart';
 
 extension LedgerStateHolders on LedgerState {
-  // MARK: - Accounts
-
   List<LedgerChange> addAccount(Account account) => _addAccount(account);
 
   List<LedgerChange> updateAccount(Account account) => _updateAccount(account);
@@ -10,8 +8,6 @@ extension LedgerStateHolders on LedgerState {
   List<LedgerChange> deleteAccount(String rawID) => _deleteAccount(rawID);
 
   List<LedgerChange> restoreAccount(String rawID) => _restoreAccount(rawID);
-
-  // MARK: - Pockets
 
   List<LedgerChange> addPocket(SubPocket pocket, String rawAccountID) =>
       _addPocket(pocket, rawAccountID);

@@ -12,7 +12,7 @@ class RecordingLedgerStore extends InMemoryLedgerStore {
 
   StoreCall? failOn;
 
-  final Object failure = StateError('store failed');
+  final StateError failure = StateError('store failed');
 
   void _record(StoreCall call) {
     calls.add(call);

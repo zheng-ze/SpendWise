@@ -6,11 +6,9 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
 
-// MARK: - Constants
 const _soFarSuffix = ' so far';
 const _topCategoriesRowLimit = 3;
 
-// MARK: - Types
 class OverviewTopCategories extends Equatable {
   OverviewTopCategories({
     required this.caption,
@@ -43,7 +41,6 @@ class OverviewTopCategoryRow extends Equatable {
   List<Object?> get props => [name, symbolName, savedHex, amount, barRatio];
 }
 
-// MARK: - Top categories
 OverviewTopCategories overviewTopCategories(
   PeriodBreakdown breakdown,
   LedgerView state,

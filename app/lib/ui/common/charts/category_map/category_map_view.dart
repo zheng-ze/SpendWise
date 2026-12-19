@@ -1,7 +1,5 @@
 part of '../category_map.dart';
 
-// MARK: - Map
-
 @immutable
 class _AdjacentLabel {
   const _AdjacentLabel({required this.tile, required this.index});

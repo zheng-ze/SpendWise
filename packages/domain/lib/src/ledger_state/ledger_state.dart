@@ -108,8 +108,6 @@ class LedgerView {
 }
 
 class LedgerState extends LedgerView {
-  // MARK: - Construction
-
   LedgerState({
     Map<String, MoneySource>? moneySources,
     Map<String, Entry>? entries,
@@ -134,8 +132,6 @@ class LedgerState extends LedgerView {
   }
 
   Map<String, LifecycleState>? _lifecycleAtLastCheck;
-
-  // MARK: - Checks
 
   List<LedgerChange> _checked(List<LedgerChange> changes) {
     assert(() {

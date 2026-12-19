@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,9 +32,11 @@ class _LoadingTransactionsNotifier extends TransactionsNotifier {
   @override
   TransactionsViewState build() {
     final built = super.build();
-    Future.microtask(() {
-      if (ref.mounted) state = const AsyncLoading();
-    });
+    unawaited(
+      Future.microtask(() {
+        if (ref.mounted) state = const AsyncLoading();
+      }),
+    );
     return built;
   }
 }
@@ -43,9 +47,11 @@ class _FailedTransactionsNotifier extends TransactionsNotifier {
   @override
   TransactionsViewState build() {
     final built = super.build();
-    Future.microtask(() {
-      if (ref.mounted) state = AsyncError('failed', StackTrace.empty);
-    });
+    unawaited(
+      Future.microtask(() {
+        if (ref.mounted) state = AsyncError('failed', StackTrace.empty);
+      }),
+    );
     return built;
   }
 }

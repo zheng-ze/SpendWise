@@ -23,12 +23,10 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart'
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart'
     show ReceiptScanSource;
 
-// MARK: - Constants
 const _datePickerFirstYear = 2000;
 
 const _datePickerLastYear = 2100;
 
-// MARK: - Dispatch
 void dispatchEntryFormStep(
   BuildContext context,
   WidgetRef ref,
@@ -153,7 +151,6 @@ void dispatchEntryFormStep(
 
 bool _isCurrent(bool Function()? isCurrent) => isCurrent?.call() ?? true;
 
-// MARK: - Source Pickers
 Future<void> _pickSource(
   BuildContext context,
   WidgetRef ref,
@@ -204,7 +201,6 @@ Future<void> _pickDestination(
   form.applyPickedDestination(_idFromOutcome(outcome));
 }
 
-// MARK: - Category/Recurrence Pickers
 Future<void> _pickCategory(
   BuildContext context,
   WidgetRef ref,
@@ -257,7 +253,6 @@ String _idFromOutcome(PickerOutcome outcome) => switch (outcome) {
   PickerChose(:final id) => id,
 };
 
-// MARK: - Date Pickers
 Future<DateTime?> _chooseDate({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
@@ -353,7 +348,7 @@ Future<void> _pickEnds(
     case null:
       return;
     case EndsChoice.never:
-      form.setEndDateEnabled(false);
+      form.setEndDateEnabled(value: false);
     case EndsChoice.chooseDate:
       await _pickEndDate(
         context,
@@ -397,7 +392,6 @@ Future<void> _pickReceipt(
   }
 }
 
-// MARK: - Document Cropping
 Future<void> _pushDocumentCrop(
   BuildContext context,
   EntryFormNotifier form,

@@ -4,8 +4,6 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
-// MARK: - Requirements
-
 LedgerSession requireLedgerSession(Ref ref, Object owner) {
   final current = ref.watch(ledgerSessionProvider);
   if (current == null) {
@@ -24,7 +22,6 @@ AnalysisReads requireReads(AnalysisReads? queries, Object owner) {
 AnalysisReads requireAnalysisReads(Ref ref, Object owner) =>
     requireReads(ref.watch(analysisQueriesProvider), owner);
 
-// MARK: - LedgerBackedNotifier
 mixin LedgerBackedNotifier<T> on AsyncNotifier<T> {
   Ledger get ledger => requireLedgerSession(ref, runtimeType).ledger;
 

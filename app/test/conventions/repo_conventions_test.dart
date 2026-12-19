@@ -9,8 +9,6 @@ const _indexFile = 'INDEX.md';
 const _markdownExtension = '.md';
 const _greptilePathPrefix = 'docs/knowledge/';
 
-/// Overview cards that are deliberately absent from the default list. Remove an entry when the card
-/// joins the defaults.
 const _notInDefaults = {OverviewWidgetKind.topCategories};
 
 final _marker = RegExp(

@@ -1,15 +1,11 @@
-import 'vision_engine.dart';
 import '../recognizable_image.dart';
 import '../recognized_line.dart';
 import '../recognized_line_bounds.dart';
 import '../recognized_text.dart';
 import '../text_recognition_failure.dart';
 import '../text_recognizer.dart';
+import 'vision_engine.dart';
 
-// MARK: - Recognizer
-
-/// Recognizes text in an image using the native Apple Vision recognizer,
-/// reached through [VisionEngine].
 class VisionTextRecognizer implements TextRecognizer {
   VisionTextRecognizer({VisionEngine? engine})
     : _engine = engine ?? PluginVisionEngine();
@@ -22,20 +18,13 @@ class VisionTextRecognizer implements TextRecognizer {
       final result = await _engine.recognizeText(image.bytes);
       return _toRecognizedText(result);
     } catch (e) {
-      // Untyped catch is deliberate: the platform channel can throw
-      // PlatformException, MissingPluginException, or another native error.
       throw TextRecognitionFailure('Vision: $e');
     }
   }
 
   @override
-  Future<void> dispose() async {
-    // No-op: Vision issues one-shot requests with no persistent resource to
-    // release, unlike Android's process-scoped ML Kit recognizer instance.
-  }
+  Future<void> dispose() async {}
 }
-
-// MARK: - Mapping
 
 RecognizedText _toRecognizedText(List<Map<Object?, Object?>> result) {
   final lines = <RecognizedLine>[
@@ -54,8 +43,6 @@ RecognizedLine _toRecognizedLine(Map<Object?, Object?> entry) {
       right: entry['right'] as double,
     ),
     confidence: entry['confidence'] as double,
-    // Vision has no output-side language field; set it empty entirely here
-    // rather than reading a key that is not in the payload.
     recognizedLanguages: const [],
   );
 }

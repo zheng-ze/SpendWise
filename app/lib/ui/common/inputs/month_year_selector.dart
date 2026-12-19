@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - MonthYearStep
 enum MonthYearStep { month, year }
 
-// MARK: - MonthYearSelector
 class MonthYearSelector extends StatelessWidget {
   const MonthYearSelector({
     super.key,

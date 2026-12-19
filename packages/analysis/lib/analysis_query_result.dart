@@ -1,10 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-// MARK: - State
-
 enum AnalysisQueryState { ready, loading, failed }
-
-// MARK: - Result
 
 class AnalysisQueryResult<T> extends Equatable {
   const AnalysisQueryResult({

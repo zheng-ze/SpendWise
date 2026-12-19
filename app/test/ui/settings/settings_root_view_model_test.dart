@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -101,7 +102,7 @@ class _Harness {
 
   Future<void> importFile(Uint8List bytes) async {
     await confirmFile(bytes);
-    await notifier.applyImportConfirmed(true);
+    await notifier.applyImportConfirmed(confirmed: true);
   }
 
   Future<bool> providerExists() async {
@@ -211,7 +212,7 @@ void main() {
     final revision = harness.ledger.revision;
     await harness.confirmFile(buildMoneyManagerXlsx());
 
-    await harness.notifier.applyImportConfirmed(false);
+    await harness.notifier.applyImportConfirmed(confirmed: false);
 
     expect(harness.state.importStatus, ImportStatus.idle);
     expect(harness.state.importErrors, isEmpty);
@@ -284,7 +285,7 @@ void main() {
     );
     harness.flush.shouldThrow = true;
     await harness.confirmFile(bytes);
-    final running = harness.notifier.applyImportConfirmed(true);
+    final running = harness.notifier.applyImportConfirmed(confirmed: true);
     expect(harness.state.importStatus, ImportStatus.running);
 
     harness.subscription.close();
@@ -344,9 +345,28 @@ void main() {
     final harness = _Harness();
     final revision = harness.ledger.revision;
 
-    await harness.notifier.applyImportConfirmed(true);
+    await harness.notifier.applyImportConfirmed(confirmed: true);
 
     expect(harness.state.importStatus, ImportStatus.idle);
     _expectLedgerUnchanged(harness, revision);
   });
+
+  test(
+    'setScanStripEnabled persists the value and refreshes the provider',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final harness = _Harness();
+      expect(
+        await harness.container.read(scanStripEnabledProvider.future),
+        isTrue,
+      );
+
+      await harness.notifier.setScanStripEnabled(value: false);
+
+      expect(
+        await harness.container.read(scanStripEnabledProvider.future),
+        isFalse,
+      );
+    },
+  );
 }

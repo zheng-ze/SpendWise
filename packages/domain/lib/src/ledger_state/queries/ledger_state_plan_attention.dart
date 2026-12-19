@@ -7,8 +7,6 @@ typedef _PlanBlock = ({
 });
 
 extension LedgerStatePlanAttention on LedgerView {
-  // MARK: - Blocked plans
-
   List<BlockedPlan> blockedPlans({required DateTime today}) {
     final day = startOfDayUtc(today);
     final planIDs = _plans.keys.toList()..sort();
@@ -41,8 +39,6 @@ extension LedgerStatePlanAttention on LedgerView {
 
   bool _isRecorded(String entryID) =>
       _entries.containsKey(entryID) || _binnedEntries.containsKey(entryID);
-
-  // MARK: - Classification
 
   _PlanBlock? _blockOf(Entry entry) {
     try {

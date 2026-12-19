@@ -5,7 +5,6 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-// MARK: - Constants
 const _titleLabel = 'Repeat';
 
 const addNoRepeatLabel = 'Does not repeat';
@@ -18,15 +17,13 @@ const Map<RecurrenceFrequency, String> addFrequencyLabels = {
   RecurrenceFrequency.yearly: 'Every year',
 };
 
-// MARK: - Show
-
 Future<RecurrenceFrequency?> showRecurrencePickerSheet({
   required BuildContext context,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
   RecurrenceFrequency? selected,
   bool includesNoRepeat = true,
   PickerRouteCallback? onRouteCreated,
-}) {
+}) async {
   final outcome = showPickerAppSheet<_RecurrenceOutcome>(
     context,
     presentation: sheetPresentation,
@@ -38,10 +35,10 @@ Future<RecurrenceFrequency?> showRecurrencePickerSheet({
       ),
     ),
   );
-  return outcome.then((chosen) => chosen == null ? selected : chosen.frequency);
+  final chosen = await outcome;
+  return chosen == null ? selected : chosen.frequency;
 }
 
-// MARK: - RecurrenceOutcome
 @immutable
 class _RecurrenceOutcome {
   const _RecurrenceOutcome(this.frequency);
@@ -49,7 +46,6 @@ class _RecurrenceOutcome {
   final RecurrenceFrequency? frequency;
 }
 
-// MARK: - Rows
 List<Widget> _recurrenceRows(
   RecurrenceFrequency? selected, {
   required bool includesNoRepeat,

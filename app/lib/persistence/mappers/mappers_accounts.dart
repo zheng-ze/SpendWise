@@ -1,7 +1,5 @@
 part of 'mappers.dart';
 
-// MARK: - Accounts
-
 Account accountFromRow(rows.Account row) => Account(
   id: row.id,
   name: row.name,
@@ -26,8 +24,6 @@ rows.Account accountToRow(Account account) => rows.Account(
   includeInNetWorth: account.includeInNetWorth,
   statementDay: account.statementDay,
 );
-
-// MARK: - Pockets
 
 SubPocket pocketFromRow(rows.SubPocket row) => SubPocket(
   id: row.id,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/sheets/tray.dart';
 
-// MARK: - FormSectionCard
 class FormSectionCard extends StatelessWidget {
   const FormSectionCard({
     super.key,

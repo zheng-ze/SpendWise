@@ -306,7 +306,7 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.hasEndDate, isTrue);
@@ -322,7 +322,7 @@ void main() {
     final container = buildContainer(ledger);
     final viewModel = await openForm(container, plan.id);
 
-    viewModel.setHasEndDate(false);
+    viewModel.setHasEndDate(value: false);
 
     final formState = readForm(container, plan.id);
     expect(formState.hasEndDate, isFalse);
@@ -341,7 +341,7 @@ void main() {
     final container = buildContainer(buildLedger(plan));
     final viewModel = await openForm(container, plan.id);
 
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
 
     expect(readForm(container, plan.id).endDate, DateTime.utc(2026, 9, 1));
   });
@@ -369,7 +369,7 @@ void main() {
       planFormViewModelProvider(plan.id).notifier,
     );
 
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
     viewModel.requestPickEndDate();
     viewModel.applyPickedEndDate(DateTime.utc(2026, 6, 1, 9, 30));
 
@@ -607,7 +607,7 @@ void main() {
 
     viewModel.setName('Edited');
     viewModel.setAmount('77');
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
     viewModel.applyPickedEndDate(DateTime.utc(2025, 1, 1));
     await viewModel.save();
 
@@ -628,7 +628,7 @@ void main() {
 
     viewModel.setName('Edited');
     viewModel.setAmount('20');
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
     viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
     viewModel.applyPickedAnchor(DateTime.utc(2026, 2, 1));
     viewModel.applyPickedEndDate(DateTime.utc(2026, 9, 1));
@@ -643,7 +643,7 @@ void main() {
     final viewModel = await openForm(container, plan.id);
     final recorder = recordSteps(viewModel);
 
-    viewModel.setHasEndDate(true);
+    viewModel.setHasEndDate(value: true);
     viewModel.applyPickedEndDate(DateTime.utc(2025, 1, 1));
     await viewModel.save();
 

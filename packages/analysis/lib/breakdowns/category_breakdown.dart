@@ -14,8 +14,6 @@ typedef _SizedBucket = ({
   Decimal amount,
 });
 
-// MARK: - Rows
-
 class BreakdownRow extends Equatable {
   const BreakdownRow({
     required this.bucketID,
@@ -68,8 +66,6 @@ class PeriodBreakdown extends Equatable {
   List<Object?> get props => [window, kind, level, total, rows];
 }
 
-// MARK: - Query
-
 PeriodBreakdown categoryBreakdown({
   required Iterable<AnalysisItem> items,
   required LedgerView state,
@@ -106,8 +102,6 @@ PeriodBreakdown categoryBreakdown({
   );
 }
 
-// MARK: - Buckets
-
 List<_SizedBucket> _categoryAmounts(
   List<AnalysisItem> items,
   LedgerView state,
@@ -143,8 +137,6 @@ List<_SizedBucket> _subcategoryAmounts(
       ),
   ];
 }
-
-// MARK: - Shares
 
 List<Decimal> _bucketShares(List<_SizedBucket> buckets, Decimal total) {
   return largestRemainderSharePercents(

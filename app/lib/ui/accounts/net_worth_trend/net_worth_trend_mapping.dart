@@ -26,7 +26,6 @@ class NetWorthTrendChart extends Equatable {
   List<Object?> get props => [values, minY, maxY, monthLabels];
 }
 
-// MARK: - NetWorthTrendTileView
 class NetWorthTrendTileView extends Equatable {
   const NetWorthTrendTileView({
     required this.aside,
@@ -61,7 +60,6 @@ class NetWorthTrendTileView extends Equatable {
   ];
 }
 
-// MARK: - Mapping
 NetWorthTrendTileView? netWorthTrendTile({
   required NetWorthSeries? series,
   required DateTime today,

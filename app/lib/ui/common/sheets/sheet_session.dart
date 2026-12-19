@@ -4,11 +4,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
-// MARK: - Dismissal
 void dismissSheetRoute(ModalRoute<Object?>? route) {
   final navigator = route?.navigator;
   if (route == null || navigator == null || !route.isActive) return;
-  // A non-current sheet route sits under a picker; pop() would close the picker instead.
   if (route.isCurrent) {
     navigator.pop();
   } else {
@@ -16,7 +14,6 @@ void dismissSheetRoute(ModalRoute<Object?>? route) {
   }
 }
 
-// MARK: - SheetSession
 class SheetSession {
   AppSheetRoute<void>? route;
   StepSubscription? steps;
@@ -27,7 +24,6 @@ class SheetSession {
     steps = null;
   }
 
-  // The removal waits for the frame end so it never runs inside a provider notification or tree finalization.
   void retire() {
     if (retired) return;
     retired = true;

@@ -6,12 +6,10 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-// MARK: - Steps
 sealed class BudgetLimitEditorStep {}
 
 class BudgetLimitEditorSaved extends BudgetLimitEditorStep {}
 
-// MARK: - BudgetLimitEditorState
 class BudgetLimitEditorState {
   const BudgetLimitEditorState({required this.amountText, this.error});
 
@@ -36,7 +34,6 @@ class BudgetLimitEditorState {
   }
 }
 
-// MARK: - BudgetLimitDraftKey
 class BudgetLimitDraftKey {
   BudgetLimitDraftKey({required this.budgetID, required this.initialLimit});
 
@@ -44,13 +41,11 @@ class BudgetLimitDraftKey {
   final Decimal initialLimit;
 }
 
-// MARK: - BudgetLimitEditorViewModel
 abstract class BudgetLimitEditorViewModel {
   void setAmount(String raw);
   void save();
 }
 
-// MARK: - BudgetLimitEditorNotifier
 class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
     with
         LedgerBackedNotifier<BudgetLimitEditorState>,
@@ -89,7 +84,6 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
   }
 }
 
-// MARK: - Constants
 final budgetLimitEditorViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       BudgetLimitEditorNotifier,

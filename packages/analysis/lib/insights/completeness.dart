@@ -24,8 +24,6 @@ class PeriodCompletenessResult extends Equatable {
   List<Object?> get props => [window, firstRecordMonth, today, state];
 }
 
-// MARK: - Classification
-
 PeriodCompleteness classifyPeriod({
   required DateRange window,
   required DateTime? firstRecordMonth,
@@ -41,15 +39,11 @@ PeriodCompleteness classifyPeriod({
   return PeriodCompleteness.incomplete;
 }
 
-// MARK: - Windows
-
 DateRange weekWindow(DateTime containingDay) {
   final day = startOfDayUtc(containingDay);
   final monday = subtractDays(day, day.weekday - DateTime.monday);
   return DateRange(monday, addDays(monday, 7));
 }
-
-// MARK: - Evaluation
 
 PeriodCompletenessResult periodCompleteness({
   required LedgerView ledger,

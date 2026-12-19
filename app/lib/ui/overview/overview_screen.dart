@@ -12,8 +12,6 @@ import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - Screen
-
 class OverviewScreen extends ConsumerWidget {
   const OverviewScreen({
     super.key,
@@ -81,8 +79,6 @@ class _OverviewBody extends StatelessWidget {
     );
   }
 }
-
-// MARK: - Header
 
 class _OverviewHeader extends StatelessWidget {
   const _OverviewHeader({required this.day, required this.onEditOverview});

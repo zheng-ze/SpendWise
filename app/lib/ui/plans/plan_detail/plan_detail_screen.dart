@@ -6,10 +6,8 @@ import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_content.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 
-// MARK: - Constants
 const _loadErrorTitle = "Couldn't load this plan";
 
-// MARK: - PlanDetailScreen
 class PlanDetailScreen extends ConsumerWidget {
   const PlanDetailScreen({super.key, required this.planID});
 

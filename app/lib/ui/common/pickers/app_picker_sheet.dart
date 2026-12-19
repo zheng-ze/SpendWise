@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-// MARK: - Constants
 const pickerDoneKey = ValueKey('picker-done');
 
 const pickerTodayKey = ValueKey('picker-today');
@@ -13,7 +12,6 @@ const _headerHeight = kMinInteractiveDimension;
 
 const _titleSpacing = 8.0;
 
-// MARK: - Show
 typedef PickerRouteCallback = void Function(ModalRoute<dynamic>);
 
 AppSheetPresentation _phonePresentation(BuildContext context) =>
@@ -35,7 +33,6 @@ Future<T?> showPickerAppSheet<T>(
   );
 }
 
-// MARK: - AppPickerSheet
 class AppPickerSheet extends StatelessWidget {
   const AppPickerSheet({
     super.key,
@@ -64,7 +61,6 @@ class AppPickerSheet extends StatelessWidget {
   }
 }
 
-// MARK: - AppPickerHeader
 class AppPickerHeader extends StatelessWidget {
   const AppPickerHeader({
     super.key,

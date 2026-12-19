@@ -9,7 +9,6 @@ import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_constants.dart
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-// MARK: - PlansCashFlowTile
 class PlansCashFlowTile extends StatelessWidget {
   const PlansCashFlowTile({super.key, required this.view});
 
@@ -47,7 +46,6 @@ class PlansCashFlowTile extends StatelessWidget {
   }
 }
 
-// MARK: - Headline
 class PlansCashFlowHeadline extends StatelessWidget {
   const PlansCashFlowHeadline({
     super.key,
@@ -76,7 +74,6 @@ class PlansCashFlowHeadline extends StatelessWidget {
   }
 }
 
-// MARK: - Chart
 class PlansCashFlowLineChart extends StatelessWidget {
   const PlansCashFlowLineChart({super.key, required this.chart});
 
@@ -97,7 +94,6 @@ class PlansCashFlowLineChart extends StatelessWidget {
   }
 }
 
-// MARK: - Lowest label
 class PlansCashFlowLowestLabel extends StatelessWidget {
   const PlansCashFlowLowestLabel({super.key, required this.label});
 
@@ -126,7 +122,6 @@ class PlansCashFlowLowestLabel extends StatelessWidget {
   }
 }
 
-// MARK: - Row
 class PlansCashFlowRowView extends StatelessWidget {
   const PlansCashFlowRowView({super.key, required this.row});
 
