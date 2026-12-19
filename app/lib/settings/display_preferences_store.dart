@@ -23,13 +23,17 @@ class DisplayPreferencesStore {
   DisplayPreferences load() {
     final widgetsRaw = prefs.getString(overviewWidgetsKey);
     return DisplayPreferences(
-      appearance: Appearance.decode(prefs.getString(appearanceKey)),
+      appearance: Appearance.fromCode(prefs.getString(appearanceKey)),
       overviewWidgets: widgetsRaw == null
           ? DisplayPreferences.defaults.overviewWidgets
           : _decodeWidgets(widgetsRaw),
-      breakdownChart: BreakdownChart.decode(prefs.getString(breakdownChartKey)),
-      breakdownLevel: BreakdownLevel.decode(prefs.getString(breakdownLevelKey)),
-      chartColours: ChartColours.decode(prefs.getString(chartColoursKey)),
+      breakdownChart: BreakdownChart.fromCode(
+        prefs.getString(breakdownChartKey),
+      ),
+      breakdownLevel: BreakdownLevel.fromCode(
+        prefs.getString(breakdownLevelKey),
+      ),
+      chartColours: ChartColours.fromCode(prefs.getString(chartColoursKey)),
       savingsPocketID: prefs.getString(savingsPocketKey),
       accountBalanceIDs: _decodeChosenIDs(prefs.get(accountBalancesKey)),
     );
@@ -79,7 +83,7 @@ class DisplayPreferencesStore {
     final seen = <OverviewWidgetKind>{};
     final widgets = <OverviewWidgetKind>[];
     for (final code in raw.split(',')) {
-      final widget = OverviewWidgetKind.tryDecode(code);
+      final widget = OverviewWidgetKind.fromCode(code);
       if (widget == null || !seen.add(widget)) continue;
       widgets.add(widget);
     }

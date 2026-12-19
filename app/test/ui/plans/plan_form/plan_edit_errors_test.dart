@@ -56,7 +56,7 @@ Future<ProviderContainer> _pumpEdit(
 
 void main() {
   const brightness = Brightness.light;
-  final label = 'phone (${brightness.name})';
+  const label = 'phone (light)';
 
   testWidgets(
     'le-plan-edit-err $label shows the reason and Try again recovers',

@@ -2,6 +2,7 @@ import 'package:analysis/read_models/plans_cash_flow.dart';
 import 'package:analysis/read_models/plans_cash_flow_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
@@ -245,9 +246,9 @@ void main() {
 
       expect(chart.balances, hasLength(_windowDays));
       expect(chart.balances, [
-        for (final day in flow.days) day.balance.toDouble(),
+        for (final day in flow.days) chartValue(day.balance),
       ]);
-      expect(chart.todayBalance, flow.days.first.balance.toDouble());
+      expect(chart.todayBalance, chartValue(flow.days.first.balance));
       expect(chart.lowestIndex, 7);
       expect(chart.minY, lessThanOrEqualTo(-50));
       expect(chart.maxY, greaterThanOrEqualTo(0));

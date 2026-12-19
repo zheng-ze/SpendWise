@@ -135,7 +135,7 @@ class _AccountRowBody extends StatelessWidget {
       CardAmounts(:final cycleAmount?, :final nextCut?) =>
         'Cycle ${formatMoney(cycleAmount, symbol: false)} / '
             'Closes ${formatDayMonthLong(nextCut)}',
-      _ => null,
+      SingleTotal() || CardAmounts() => null,
     };
     final amount = switch (row.amount) {
       SingleTotal(:final total) => Text(

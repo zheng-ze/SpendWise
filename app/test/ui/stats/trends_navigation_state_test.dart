@@ -19,7 +19,7 @@ final _today = DateTime.utc(2026, 10, 3);
 final _itemDate = DateTime.utc(2026, 10, 2);
 
 const _unknownBucket = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const _syntheticBucket = 'transfer-expense:savings';
+const _syntheticBucket = 'transfer-expense:2';
 const _itemAmount = '10';
 const _foodID = '33333333-3333-3333-3333-333333333333';
 const _travelID = '77777777-7777-7777-7777-777777777777';
@@ -74,7 +74,7 @@ Ledger _rankedLedger() {
 }
 
 String _categoryID(Ledger ledger, String name) =>
-    ledger.state.categories.values.singleWhere((c) => c.name == name).id;
+    ledger.state.categories.values.where((c) => c.name == name).single.id;
 
 AnalysisItem _item(String? bucketID) => AnalysisItem(
   kind: CategoryKind.expense,

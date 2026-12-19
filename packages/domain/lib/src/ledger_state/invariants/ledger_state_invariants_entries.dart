@@ -12,7 +12,7 @@ extension LedgerStateEntryInvariants on LedgerState {
       if (!entry.lifecycle.isActive) {
         throw _violation(
           _clauseEntriesActive,
-          'entry ${entry.id} is ${entry.lifecycle.name}',
+          'entry ${entry.id} is ${entry.lifecycle.label}',
         );
       }
     }
@@ -20,7 +20,7 @@ extension LedgerStateEntryInvariants on LedgerState {
       if (entry.lifecycle != LifecycleState.archived) {
         throw _violation(
           _clauseEntriesActive,
-          'binned entry ${entry.id} is ${entry.lifecycle.name}',
+          'binned entry ${entry.id} is ${entry.lifecycle.label}',
         );
       }
       if (entry.systemKind != null) {

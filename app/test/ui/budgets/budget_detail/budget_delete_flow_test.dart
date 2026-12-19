@@ -9,6 +9,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../../support/enum_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
 
@@ -89,47 +90,59 @@ Future<void> _expectEditStillWorks(
 
 void main() {
   for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
-    testWidgets('mo-budget-delete ${mode.name}: Cancel writes nothing and '
-        'Edit still works', (tester) async {
-      final ledger = buildShellLedger();
-      await _pumpConfirmation(tester, mode, ledger: ledger);
+    testWidgets(
+      'mo-budget-delete ${shellModeLabel(mode)}: Cancel writes nothing and '
+      'Edit still works',
+      (tester) async {
+        final ledger = buildShellLedger();
+        await _pumpConfirmation(tester, mode, ledger: ledger);
 
-      await tester.tap(_cancelButton);
-      await tester.pumpAndSettle();
+        await tester.tap(_cancelButton);
+        await tester.pumpAndSettle();
 
-      expect(find.text(_confirmTitle), findsNothing);
-      _expectUntouched(ledger);
-      await _expectEditStillWorks(tester, mode);
-    }, timeout: uiTestTimeout);
-
-    testWidgets('mo-budget-delete ${mode.name}: Back writes nothing and '
-        'Edit still works', (tester) async {
-      final ledger = buildShellLedger();
-      await _pumpConfirmation(tester, mode, ledger: ledger);
-
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      expect(find.text(_confirmTitle), findsNothing);
-      _expectUntouched(ledger);
-      await _expectEditStillWorks(tester, mode);
-    }, timeout: uiTestTimeout);
-
-    testWidgets('mo-budget-delete ${mode.name}: outside tap writes nothing '
-        'and Edit still works', (tester) async {
-      final ledger = buildShellLedger();
-      await _pumpConfirmation(tester, mode, ledger: ledger);
-
-      await tester.tapAt(_outsideOffset);
-      await tester.pumpAndSettle();
-
-      expect(find.text(_confirmTitle), findsNothing);
-      _expectUntouched(ledger);
-      await _expectEditStillWorks(tester, mode);
-    }, timeout: uiTestTimeout);
+        expect(find.text(_confirmTitle), findsNothing);
+        _expectUntouched(ledger);
+        await _expectEditStillWorks(tester, mode);
+      },
+      timeout: uiTestTimeout,
+    );
 
     testWidgets(
-      'mo-budget-delete ${mode.name}: Delete removes the budget '
+      'mo-budget-delete ${shellModeLabel(mode)}: Back writes nothing and '
+      'Edit still works',
+      (tester) async {
+        final ledger = buildShellLedger();
+        await _pumpConfirmation(tester, mode, ledger: ledger);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        expect(find.text(_confirmTitle), findsNothing);
+        _expectUntouched(ledger);
+        await _expectEditStillWorks(tester, mode);
+      },
+      timeout: uiTestTimeout,
+    );
+
+    testWidgets(
+      'mo-budget-delete ${shellModeLabel(mode)}: outside tap writes nothing '
+      'and Edit still works',
+      (tester) async {
+        final ledger = buildShellLedger();
+        await _pumpConfirmation(tester, mode, ledger: ledger);
+
+        await tester.tapAt(_outsideOffset);
+        await tester.pumpAndSettle();
+
+        expect(find.text(_confirmTitle), findsNothing);
+        _expectUntouched(ledger);
+        await _expectEditStillWorks(tester, mode);
+      },
+      timeout: uiTestTimeout,
+    );
+
+    testWidgets(
+      'mo-budget-delete ${shellModeLabel(mode)}: Delete removes the budget '
       'once, keeps entries, closes the detail and never shows a deleted page',
       (tester) async {
         final entry = _lunch();
@@ -218,23 +231,27 @@ void main() {
   }, timeout: uiTestTimeout);
 
   for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
-    testWidgets('${mode.name}: a budget removed through the ledger closes the '
-        'detail and clears the selection', (tester) async {
-      final ledger = buildShellLedger();
-      final container = await pumpBudgetShell(
-        tester,
-        mode: mode,
-        ledger: ledger,
-      );
-      await tapBudget(tester, _budgetID);
-      expect(_detail(mode), findsOneWidget);
+    testWidgets(
+      '${shellModeLabel(mode)}: a budget removed through the ledger closes the '
+      'detail and clears the selection',
+      (tester) async {
+        final ledger = buildShellLedger();
+        final container = await pumpBudgetShell(
+          tester,
+          mode: mode,
+          ledger: ledger,
+        );
+        await tapBudget(tester, _budgetID);
+        expect(_detail(mode), findsOneWidget);
 
-      ledger.commands.deleteBudget(_budgetID);
-      await tester.pumpAndSettle();
+        ledger.commands.deleteBudget(_budgetID);
+        await tester.pumpAndSettle();
 
-      expect(container.read(selectedBudgetProvider), isNull);
-      expect(_detail(mode), findsNothing);
-      expect(find.text(_deletedTitle), findsNothing);
-    }, timeout: uiTestTimeout);
+        expect(container.read(selectedBudgetProvider), isNull);
+        expect(_detail(mode), findsNothing);
+        expect(find.text(_deletedTitle), findsNothing);
+      },
+      timeout: uiTestTimeout,
+    );
   }
 }

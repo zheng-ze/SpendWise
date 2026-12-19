@@ -13,7 +13,7 @@ final _today = DateTime.utc(2026, 10, 3);
 Decimal _d(String value) => Decimal.parse(value);
 
 String _idNamed(LedgerState state, String name) =>
-    state.moneySources.values.firstWhere((s) => s.name == name).id;
+    state.moneySources.values.where((s) => s.name == name).first.id;
 
 LedgerState _seeded() {
   final state = LedgerState();

@@ -5,7 +5,7 @@ part of 'mappers.dart';
 Account accountFromRow(rows.Account row) => Account(
   id: row.id,
   name: row.name,
-  type: _accountType(row.type),
+  type: AccountType.fromCode(row.type),
   subPocketIDs: {
     for (final id in json.decode(row.subPocketIds) as List<dynamic>)
       id as String,
@@ -13,7 +13,7 @@ Account accountFromRow(rows.Account row) => Account(
   incomingTransfersAsExpenses: row.incomingTransfersAsExpenses,
   includeInNetWorth: row.includeInNetWorth,
   statementDay: row.statementDay,
-  lifecycle: _lifecycle(row.lifecycle),
+  lifecycle: LifecycleState.fromCode(row.lifecycle),
 );
 
 rows.Account accountToRow(Account account) => rows.Account(
@@ -33,7 +33,7 @@ SubPocket pocketFromRow(rows.SubPocket row) => SubPocket(
   id: row.id,
   name: row.name,
   incomingTransfersAsExpenses: row.incomingTransfersAsExpenses,
-  lifecycle: _lifecycle(row.lifecycle),
+  lifecycle: LifecycleState.fromCode(row.lifecycle),
 );
 
 rows.SubPocket pocketToRow(SubPocket pocket) => rows.SubPocket(

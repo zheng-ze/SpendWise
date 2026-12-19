@@ -149,7 +149,7 @@ void main() {
 
   group('system entry note edits', () {
     for (final kind in SystemEntryKind.values) {
-      test('a note edit on a $kind entry is accepted', () {
+      test('a note edit on a ${kind.code} entry is accepted', () {
         final state = stateWithHolders();
         state.addEntry(
           Entry(
@@ -180,50 +180,53 @@ void main() {
         expect(changes.first, UpsertEntry(state.entries[uuid(4)]!));
       });
 
-      test('a note replacement and clearing on a $kind entry is accepted', () {
-        final state = stateWithHolders();
-        state.addEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-            note: 'first',
-          ),
-        );
+      test(
+        'a note replacement and clearing on a ${kind.code} entry is accepted',
+        () {
+          final state = stateWithHolders();
+          state.addEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+              note: 'first',
+            ),
+          );
 
-        state.updateEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-            note: 'second',
-          ),
-        );
-        expect(state.entries[uuid(4)]!.note, 'second');
+          state.updateEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+              note: 'second',
+            ),
+          );
+          expect(state.entries[uuid(4)]!.note, 'second');
 
-        state.updateEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-          ),
-        );
-        expect(state.entries[uuid(4)]!.note, isNull);
-      });
+          state.updateEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+            ),
+          );
+          expect(state.entries[uuid(4)]!.note, isNull);
+        },
+      );
 
-      test('a protected-field edit on a $kind entry still locks', () {
+      test('a protected-field edit on a ${kind.code} entry still locks', () {
         final state = stateWithHolders();
         state.addEntry(
           Entry(

@@ -30,7 +30,9 @@ void main() {
       Decimal.fromInt(5),
       uuid(1),
     );
-    final system = state.entries.values.firstWhere((e) => e.systemKind != null);
+    final system = state.entries.values
+        .where((e) => e.systemKind != null)
+        .single;
     state.archiveEntry(uuid(3));
 
     expect(state.archiveEntry(system.id), isEmpty);

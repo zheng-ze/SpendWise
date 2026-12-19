@@ -35,7 +35,7 @@ class SubscriptionPlan {
 
   @override
   String toString() =>
-      'SubscriptionPlan(planID: $planID, name: $name, frequency: $frequency, '
+      'SubscriptionPlan(planID: $planID, name: $name, frequency: ${frequency.code}, '
       'amount: ${decimalText(amount)}, monthlyAmount: ${decimalText(monthlyAmount)})';
 }
 

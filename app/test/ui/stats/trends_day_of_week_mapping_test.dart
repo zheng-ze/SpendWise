@@ -2,6 +2,7 @@ import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/charts/month_bars.dart';
+import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_mapping.dart';
 
@@ -63,7 +64,7 @@ void main() {
 
     for (var i = 0; i < _daysInWeek; i++) {
       final average = Decimal.fromInt(10 * (i + 1));
-      expect(tile.bars[i].value, average.toDouble());
+      expect(tile.bars[i].value, chartValue(average));
       expect(tile.bars[i].status, MonthBarStatus.value);
       expect(
         tile.bars[i].semanticLabel,

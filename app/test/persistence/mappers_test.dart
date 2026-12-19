@@ -628,7 +628,7 @@ void main() {
 
         final row = entryToRow(entry);
 
-        expect(row.amount, amount.toString());
+        expect(row.amount, decimalText(amount));
         expect(entryFromRow(row).amount, amount);
       }
     });
@@ -649,7 +649,7 @@ void main() {
 
         final row = planToRow(plan);
 
-        expect(row.templateAmount, amount.toString());
+        expect(row.templateAmount, decimalText(amount));
         expect(planFromRow(row).template.amount, amount);
       }
     });
@@ -870,15 +870,15 @@ void main() {
   });
 
   group('unknown enum codes', () {
-    test('an unknown account type falls back to other', () {
+    test('an unknown account type is rejected', () {
       final row = accountToRow(
         Account(id: accountID, name: 'Everyday', type: AccountType.cash),
       ).copyWith(type: 99);
 
-      expect(accountFromRow(row).type, AccountType.other);
+      expect(() => accountFromRow(row), throwsArgumentError);
     });
 
-    test('an unknown category kind falls back to expense', () {
+    test('an unknown category kind is rejected', () {
       final row = categoryToRow(
         TransactionCategory(
           id: categoryID,
@@ -891,10 +891,10 @@ void main() {
         ),
       ).copyWith(kind: 42);
 
-      expect(categoryFromRow(row).kind, CategoryKind.expense);
+      expect(() => categoryFromRow(row), throwsArgumentError);
     });
 
-    test('an unknown lifecycle falls back to active on every row type', () {
+    test('an unknown lifecycle is rejected on every row type', () {
       final account = accountToRow(
         Account(
           id: accountID,
@@ -903,11 +903,11 @@ void main() {
           lifecycle: LifecycleState.archived,
         ),
       ).copyWith(lifecycle: 77);
-      expect(accountFromRow(account).lifecycle, LifecycleState.active);
+      expect(() => accountFromRow(account), throwsArgumentError);
 
       final pocket = pocketToRow(SubPocket(id: pocketID, name: 'Groceries'))
           .copyWith(lifecycle: -1);
-      expect(pocketFromRow(pocket).lifecycle, LifecycleState.active);
+      expect(() => pocketFromRow(pocket), throwsArgumentError);
 
       final category = categoryToRow(
         TransactionCategory(
@@ -920,7 +920,7 @@ void main() {
           symbol: 'cup',
         ),
       ).copyWith(lifecycle: 77);
-      expect(categoryFromRow(category).lifecycle, LifecycleState.active);
+      expect(() => categoryFromRow(category), throwsArgumentError);
 
       final entry = entryToRow(
         Entry(
@@ -931,10 +931,10 @@ void main() {
           sourceID: accountID,
         ),
       ).copyWith(lifecycle: 77);
-      expect(entryFromRow(entry).lifecycle, LifecycleState.active);
+      expect(() => entryFromRow(entry), throwsArgumentError);
     });
 
-    test('an unknown frequency falls back to monthly', () {
+    test('an unknown frequency is rejected', () {
       final row = planToRow(
         RecurringPlan(
           id: planID,
@@ -949,10 +949,10 @@ void main() {
         ),
       ).copyWith(frequency: 99);
 
-      expect(planFromRow(row).frequency, RecurrenceFrequency.monthly);
+      expect(() => planFromRow(row), throwsArgumentError);
     });
 
-    test('a known code is not swallowed by the fallback', () {
+    test('a known code still decodes', () {
       final row = accountToRow(
         Account(id: accountID, name: 'Everyday', type: AccountType.cash),
       ).copyWith(type: AccountType.investment.code);

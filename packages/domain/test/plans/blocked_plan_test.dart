@@ -49,7 +49,7 @@ void main() {
   test('toString lists every field', () {
     expect(
       _plan().toString(),
-      'BlockedPlan(plan-a, $_day, 2, PlanBlockCause.categoryInBin, ref-a, restore-a)',
+      'BlockedPlan(plan-a, $_day, 2, 1, ref-a, restore-a)',
     );
   });
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -31,19 +31,23 @@ void main() {
     expect(closed, isTrue);
   }, timeout: uiTestTimeout);
 
-  for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+  const platformLabels = {
+    TargetPlatform.iOS: 'iOS',
+    TargetPlatform.macOS: 'macOS',
+  };
+  for (final MapEntry(key: platform, value: label) in platformLabels.entries) {
     testWidgets(
-      'retains page and detail State through ${platform.name} nested sheets',
+      'retains page and detail State through $label nested sheets',
       (tester) => _verifyRetainedSlots(tester, platform),
       timeout: uiTestTimeout,
     );
     testWidgets(
-      'derives ${platform.name} fallback and re-shift from current detail',
+      'derives $label fallback and re-shift from current detail',
       (tester) => _verifyCurrentDetail(tester, platform),
       timeout: uiTestTimeout,
     );
     testWidgets(
-      'a ${platform.name} foreground page keeps its sheet presentation',
+      'a $label foreground page keeps its sheet presentation',
       (tester) => _verifyForeground(tester, platform),
       timeout: uiTestTimeout,
     );

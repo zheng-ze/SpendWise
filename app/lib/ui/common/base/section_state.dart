@@ -8,7 +8,7 @@ sealed class SectionState<T> extends Equatable {
 
   T? get valueOrNull => switch (this) {
     SectionReady(:final value) => value,
-    _ => null,
+    SectionLoading() || SectionFailed() => null,
   };
 
   @override

@@ -70,9 +70,9 @@ TransactionCategory categoryNamed(
   String name, {
   CategoryKind? kind,
 }) {
-  return ledger.categories.values.singleWhere(
-    (c) => c.name == name && (kind == null || c.kind == kind),
-  );
+  return ledger.categories.values
+      .where((c) => c.name == name && (kind == null || c.kind == kind))
+      .single;
 }
 
 Entry onlyEntry(LedgerView ledger) => ledger.entries.values.single;

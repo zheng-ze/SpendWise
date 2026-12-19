@@ -19,7 +19,7 @@ class SwipeableBinRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tile = Dismissible(
-      key: ValueKey('bin-${row.kind}-${row.id}'),
+      key: ValueKey((row.kind, row.id)),
       direction: DismissDirection.horizontal,
       background: const BinRestoreBackground(),
       secondaryBackground: const BinPurgeBackground(),

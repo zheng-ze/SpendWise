@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 
+import '../../support/enum_labels.dart';
+
 void main() {
   String uuid(int n) =>
       '00000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
@@ -47,17 +49,20 @@ void main() {
       SaveBannerState.retrying,
       SaveBannerState.failedWillRetry,
     ]) {
-      test('$saveState gives the notice with no actions', () {
-        final notice = overviewSaveNotice(saveState)!;
+      test(
+        '${saveBannerLabel(saveState)} gives the notice with no actions',
+        () {
+          final notice = overviewSaveNotice(saveState)!;
 
-        expect(notice.kind, OverviewNoticeKind.saveRetrying);
-        expect(notice.title, "Couldn't save changes");
-        expect(notice.body, 'Retrying.');
-        expect(notice.primaryAction, isNull);
-        expect(notice.primaryLabel, isNull);
-        expect(notice.secondaryAction, isNull);
-        expect(notice.secondaryLabel, isNull);
-      });
+          expect(notice.kind, OverviewNoticeKind.saveRetrying);
+          expect(notice.title, "Couldn't save changes");
+          expect(notice.body, 'Retrying.');
+          expect(notice.primaryAction, isNull);
+          expect(notice.primaryLabel, isNull);
+          expect(notice.secondaryAction, isNull);
+          expect(notice.secondaryLabel, isNull);
+        },
+      );
     }
 
     test('clear gives none', () {

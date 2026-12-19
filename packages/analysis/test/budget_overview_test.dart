@@ -152,7 +152,7 @@ void main() {
         spend(_hawkerID, '20'),
         spend(null, '5'),
         spend(_transportID, '7'),
-        spend('transfer-expense:card', '3'),
+        spend('transfer-expense:3', '3'),
         AnalysisItem(
           bucketID: _foodID,
           amount: dec('999'),

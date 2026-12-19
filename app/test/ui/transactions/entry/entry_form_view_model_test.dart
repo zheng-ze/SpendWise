@@ -833,9 +833,9 @@ void main() {
       viewModel.applyPickedCategory(coffee.id);
       await viewModel.save();
 
-      final added = ledger.state.entries.values.singleWhere(
-        (candidate) => candidate.id != existing.id,
-      );
+      final added = ledger.state.entries.values
+          .where((candidate) => candidate.id != existing.id)
+          .single;
       expect(added.note, isNull);
       expect(ledger.state.entries[existing.id]!.note, 'memo');
     });
@@ -857,9 +857,9 @@ void main() {
       await viewModel.save();
 
       expect(ledger.state.plans.length, 1);
-      final resolved = ledger.state.entries.values.singleWhere(
-        (candidate) => candidate.id != existing.id,
-      );
+      final resolved = ledger.state.entries.values
+          .where((candidate) => candidate.id != existing.id)
+          .single;
       expect(resolved.note, isNull);
       expect(ledger.state.entries[existing.id]!.note, 'memo');
     });
@@ -881,9 +881,9 @@ void main() {
       viewModel.applyPickedCategory(coffee.id);
       await viewModel.save();
 
-      final added = ledger.state.entries.values.singleWhere(
-        (candidate) => candidate.id != existing.id,
-      );
+      final added = ledger.state.entries.values
+          .where((candidate) => candidate.id != existing.id)
+          .single;
       expect(added.note, isNull);
       expect(ledger.state.entries[existing.id], existing);
     });
@@ -906,9 +906,9 @@ void main() {
       await viewModel.save();
 
       expect(ledger.state.plans.length, 1);
-      final resolved = ledger.state.entries.values.singleWhere(
-        (candidate) => candidate.id != existing.id,
-      );
+      final resolved = ledger.state.entries.values
+          .where((candidate) => candidate.id != existing.id)
+          .single;
       expect(resolved.note, isNull);
       expect(ledger.state.entries[existing.id], existing);
     });

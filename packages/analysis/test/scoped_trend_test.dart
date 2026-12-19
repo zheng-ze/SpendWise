@@ -15,7 +15,7 @@ final _checking = testId(10);
 final _flagged = testId(11);
 final _incomeMain = testId(20);
 final _incomeChild = testId(21);
-const _syntheticID = 'transfer-expense:savings';
+const _syntheticID = 'transfer-expense:2';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _day = DateTime.utc(2027, 1, 10);

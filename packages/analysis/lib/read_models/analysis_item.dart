@@ -34,5 +34,5 @@ class AnalysisItem {
   @override
   String toString() =>
       'AnalysisItem(bucketID: $bucketID, amount: ${decimalText(amount)}, date: $date, '
-      'kind: $kind)';
+      'kind: ${kind.code})';
 }

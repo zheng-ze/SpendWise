@@ -141,7 +141,7 @@ void main() {
           expect(
             frequency.stepFrom(anchor, stepCount).isBefore(anchor),
             isTrue,
-            reason: '$frequency at step $stepCount did not move back',
+            reason: '${frequency.code} at step $stepCount did not move back',
           );
         }
       }

@@ -22,7 +22,7 @@ Future<ProviderContainer> _pumpPhone(
 
 void main() {
   const brightness = Brightness.light;
-  final suffix = brightness.name;
+  const suffix = 'light';
 
   testWidgets(
     'mo-plan-detail phone tapping a plan opens its detail page ($suffix)',

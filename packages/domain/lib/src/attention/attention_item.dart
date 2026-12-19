@@ -3,7 +3,20 @@ import 'package:domain/src/accounting/decimal_text.dart';
 import 'package:meta/meta.dart';
 
 /// What the owner does to clear an [AttentionItem].
-enum AttentionFix { chooseCategory }
+enum AttentionFix {
+  chooseCategory(0);
+
+  const AttentionFix(this.code);
+
+  final int code;
+
+  static AttentionFix fromCode(int code) {
+    return switch (code) {
+      0 => chooseCategory,
+      _ => throw ArgumentError.value(code, 'code', 'Unknown AttentionFix'),
+    };
+  }
+}
 
 @immutable
 sealed class AttentionItem {

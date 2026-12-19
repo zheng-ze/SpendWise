@@ -95,12 +95,13 @@ void main() {
     expect(clock.reads, atReady + 1);
   });
 
-  for (final state in const [
-    AppLifecycleState.inactive,
-    AppLifecycleState.paused,
-    AppLifecycleState.hidden,
-  ]) {
-    test('${state.name}Flushes', () async {
+  const flushingStates = {
+    AppLifecycleState.inactive: 'inactive',
+    AppLifecycleState.paused: 'paused',
+    AppLifecycleState.hidden: 'hidden',
+  };
+  for (final MapEntry(key: state, value: label) in flushingStates.entries) {
+    test('${label}Flushes', () async {
       final store = storeWithPlan();
       final app = boot(store);
       await app.start();

@@ -40,7 +40,7 @@ extension LedgerStatePlanInvariants on LedgerState {
 
         throw _violation(
           _clausePlansReferenceActive,
-          'plan ${plan.id} references ${holder.lifecycle.name} $holderID',
+          'plan ${plan.id} references ${holder.lifecycle.label} $holderID',
         );
       }
 
@@ -52,7 +52,7 @@ extension LedgerStatePlanInvariants on LedgerState {
 
       throw _violation(
         _clausePlansReferenceActive,
-        'plan ${plan.id} references ${category.lifecycle.name} $categoryID',
+        'plan ${plan.id} references ${category.lifecycle.label} $categoryID',
       );
     }
   }

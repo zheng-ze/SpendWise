@@ -115,4 +115,39 @@ void main() {
       );
     });
   });
+
+  group('setting codes', () {
+    test('every code decodes to its own value', () {
+      for (final value in Appearance.values) {
+        expect(Appearance.fromCode(value.code), value);
+      }
+      for (final value in BreakdownChart.values) {
+        expect(BreakdownChart.fromCode(value.code), value);
+      }
+      for (final value in BreakdownLevel.values) {
+        expect(BreakdownLevel.fromCode(value.code), value);
+      }
+      for (final value in ChartColours.values) {
+        expect(ChartColours.fromCode(value.code), value);
+      }
+      for (final value in OverviewWidgetKind.values) {
+        expect(OverviewWidgetKind.fromCode(value.code), value);
+      }
+    });
+
+    test('a missing or unknown code decodes to the default', () {
+      expect(Appearance.fromCode(null), Appearance.system);
+      expect(Appearance.fromCode('sepia'), Appearance.system);
+      expect(BreakdownChart.fromCode(null), BreakdownChart.donut);
+      expect(BreakdownChart.fromCode('bars'), BreakdownChart.donut);
+      expect(BreakdownLevel.fromCode(null), BreakdownLevel.categories);
+      expect(BreakdownLevel.fromCode('items'), BreakdownLevel.categories);
+      expect(ChartColours.fromCode(null), ChartColours.categoryColours);
+      expect(ChartColours.fromCode('neon'), ChartColours.categoryColours);
+    });
+
+    test('an unknown overview widget code decodes to null', () {
+      expect(OverviewWidgetKind.fromCode('retired'), isNull);
+    });
+  });
 }

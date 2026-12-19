@@ -26,7 +26,7 @@ void _expectRow(
 }
 
 String _idNamed(LedgerView state, String name) =>
-    state.moneySources.values.firstWhere((s) => s.name == name).id;
+    state.moneySources.values.where((s) => s.name == name).first.id;
 
 void main() {
   test('octoberSeedMatchesTheTicketFigures', () {

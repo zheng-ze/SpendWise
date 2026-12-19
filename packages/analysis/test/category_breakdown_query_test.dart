@@ -18,7 +18,7 @@ const _payID = '66666666-6666-6666-6666-666666666666';
 const _hiddenID = '77777777-7777-7777-7777-777777777777';
 const _excludedParentID = '88888888-8888-8888-8888-888888888888';
 const _excludedChildID = '99999999-9999-9999-9999-999999999992';
-const _syntheticID = 'transfer-expense:savings';
+const _syntheticID = 'transfer-expense:2';
 
 const _mayExpenseTotal = '85.00';
 const _mayIncomeTotal = '50.00';

@@ -30,7 +30,7 @@ void _expectExpensePlanNameAndAmount() {
 
 void main() {
   const brightness = Brightness.light;
-  final suffix = brightness.name;
+  const suffix = 'light';
 
   testWidgets('mo-desk-plans desktop tapping a plan shows its pane ($suffix)', (
     tester,

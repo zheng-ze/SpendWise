@@ -70,7 +70,10 @@ class _DestructiveDialog extends StatelessWidget {
         ShellLayoutModeScope.maybeOf(context) == ShellLayoutMode.phone;
     final isApple = switch (defaultTargetPlatform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
-      _ => false,
+      TargetPlatform.android ||
+      TargetPlatform.fuchsia ||
+      TargetPlatform.linux ||
+      TargetPlatform.windows => false,
     };
     final navigator = Navigator.of(context);
     final actionText = context.text.body.copyWith(

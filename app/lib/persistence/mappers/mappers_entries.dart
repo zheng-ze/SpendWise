@@ -11,7 +11,7 @@ Entry entryFromRow(rows.Entry row) => Entry(
   sourceID: row.sourceId,
   destinationID: row.destinationId,
   includeInAnalysis: row.includeInAnalysis,
-  lifecycle: _lifecycle(row.lifecycle),
+  lifecycle: LifecycleState.fromCode(row.lifecycle),
   systemKind: SystemEntryKind.fromCode(row.systemKind),
   note: row.note,
 );

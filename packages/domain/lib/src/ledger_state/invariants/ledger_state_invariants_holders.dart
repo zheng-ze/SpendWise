@@ -82,8 +82,8 @@ extension LedgerStateHolderInvariants on LedgerState {
         if (!account.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle)) {
           throw _violation(
             _clausePocketLiveness,
-            '${account.lifecycle.name} account ${account.id} holds '
-            '${pocket.lifecycle.name} pocket $pocketID',
+            '${account.lifecycle.label} account ${account.id} holds '
+            '${pocket.lifecycle.label} pocket $pocketID',
           );
         }
       }
@@ -114,7 +114,7 @@ extension LedgerStateHolderInvariants on LedgerState {
         if (statementDay != null) {
           throw _violation(
             _clauseStatementDay,
-            '${account.type.name} account ${account.id} carries a statement day',
+            'account ${account.id} of type ${account.type.code} carries a statement day',
           );
         }
         continue;

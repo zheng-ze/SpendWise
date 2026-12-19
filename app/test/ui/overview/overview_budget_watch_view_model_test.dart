@@ -31,7 +31,7 @@ Ledger _paceLedger({bool unscoped = true}) {
 Ledger _seedLedger() {
   final state = LedgerState();
   buildSeed(state, today: fixtureToday);
-  final dining = state.categories.values.firstWhere((c) => c.name == 'Dining');
+  final dining = state.categories.values.where((c) => c.name == 'Dining').first;
   state.addBudget(dining.id, Decimal.fromInt(350));
   return Ledger(state: state);
 }

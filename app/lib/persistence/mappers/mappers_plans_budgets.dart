@@ -13,7 +13,7 @@ RecurringPlan planFromRow(rows.Plan row) => RecurringPlan(
     includeInAnalysis: row.templateIncludeInAnalysis,
     note: row.templateNote,
   ),
-  frequency: _frequency(row.frequency),
+  frequency: RecurrenceFrequency.fromCode(row.frequency),
   anchor: dayFromMillis(row.anchor),
   endDate: row.endDate == null ? null : dayFromMillis(row.endDate!),
   lastResolvedDate: dayFromMillis(row.lastResolvedDate),

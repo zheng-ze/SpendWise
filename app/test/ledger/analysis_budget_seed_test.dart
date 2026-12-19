@@ -22,10 +22,10 @@ Ledger seededLedger() {
 }
 
 String categoryNamed(Ledger ledger, String name) =>
-    ledger.state.categories.values.firstWhere((c) => c.name == name).id;
+    ledger.state.categories.values.where((c) => c.name == name).first.id;
 
 String sourceNamed(Ledger ledger, String name) =>
-    ledger.state.moneySources.values.firstWhere((s) => s.name == name).id;
+    ledger.state.moneySources.values.where((s) => s.name == name).first.id;
 
 Decimal balanceOf(Ledger ledger, String name) {
   final id = sourceNamed(ledger, name);

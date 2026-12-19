@@ -18,7 +18,14 @@ const List<String> moneyManagerHeader = [
   'Account',
 ];
 
-const double defaultMoneyManagerDateSerial = 46352.970728506945;
+/// A numeric spreadsheet cell, kept as the text written into the sheet XML.
+class NumericCell {
+  const NumericCell(this.text);
+
+  final String text;
+}
+
+const defaultMoneyManagerDateSerial = NumericCell('46352.970728506945');
 
 const String contentTypesPart = '[Content_Types].xml';
 const String rootRelsPart = '_rels/.rels';
@@ -37,10 +44,10 @@ const String _officeRelsNamespace =
     'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const int _firstColumnCode = 65;
 
-/// A row cell is a [String] (shared-string text) or a [num] (numeric cell).
+/// A row cell is a [String] (shared-string text) or a [NumericCell].
 /// An empty string leaves the cell out.
 List<Object> moneyManagerRow({
-  num date = defaultMoneyManagerDateSerial,
+  NumericCell date = defaultMoneyManagerDateSerial,
   String account = 'Cash',
   String category = 'Food',
   String subcategory = 'Lunch',
@@ -73,7 +80,7 @@ List<List<Object>> defaultMoneyManagerRows() {
   return [
     moneyManagerRow(),
     moneyManagerRow(
-      date: 46353.5,
+      date: const NumericCell('46353.5'),
       account: 'Bank',
       category: 'Salary',
       subcategory: '',
@@ -131,44 +138,54 @@ Map<String, String> _sheetParts(List<List<Object>> allRows) {
 }
 
 String _contentTypesXml() {
-  return '$_xmlDeclaration'
-      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-      '<Default Extension="xml" ContentType="application/xml"/>'
-      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
-      '</Types>';
+  return [
+    _xmlDeclaration,
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '<Default Extension="xml" ContentType="application/xml"/>',
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+    '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>',
+    '</Types>',
+  ].join();
 }
 
 String _rootRelsXml() {
-  return '$_xmlDeclaration'
-      '<Relationships xmlns="$_relsNamespace">'
-      '<Relationship Id="rId1" Type="$_officeRelsNamespace/officeDocument" Target="xl/workbook.xml"/>'
-      '</Relationships>';
+  return [
+    _xmlDeclaration,
+    '<Relationships xmlns="$_relsNamespace">',
+    '<Relationship Id="rId1" Type="$_officeRelsNamespace/officeDocument" Target="xl/workbook.xml"/>',
+    '</Relationships>',
+  ].join();
 }
 
 String _workbookXml(bool date1904) {
-  return '$_xmlDeclaration'
-      '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">'
-      '<workbookPr date1904="$date1904"/>'
-      '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>'
-      '</workbook>';
+  return [
+    _xmlDeclaration,
+    '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">',
+    '<workbookPr date1904="$date1904"/>',
+    '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>',
+    '</workbook>',
+  ].join();
 }
 
 String _workbookRelsXml() {
-  return '$_xmlDeclaration'
-      '<Relationships xmlns="$_relsNamespace">'
-      '<Relationship Id="rId1" Type="$_officeRelsNamespace/worksheet" Target="worksheets/sheet1.xml"/>'
-      '<Relationship Id="rId2" Type="$_officeRelsNamespace/sharedStrings" Target="sharedStrings.xml"/>'
-      '</Relationships>';
+  return [
+    _xmlDeclaration,
+    '<Relationships xmlns="$_relsNamespace">',
+    '<Relationship Id="rId1" Type="$_officeRelsNamespace/worksheet" Target="worksheets/sheet1.xml"/>',
+    '<Relationship Id="rId2" Type="$_officeRelsNamespace/sharedStrings" Target="sharedStrings.xml"/>',
+    '</Relationships>',
+  ].join();
 }
 
 String _sharedStringsXml(List<String> strings) {
   final items = strings.map(_sharedStringItem).join();
-  return '$_xmlDeclaration'
-      '<sst xmlns="$_mainNamespace" count="${strings.length}" uniqueCount="${strings.length}">'
-      '$items</sst>';
+  return [
+    _xmlDeclaration,
+    '<sst xmlns="$_mainNamespace" count="${strings.length}" uniqueCount="${strings.length}">',
+    '$items</sst>',
+  ].join();
 }
 
 String _sharedStringItem(String text) {
@@ -180,11 +197,13 @@ String _sheetXml(List<List<Object>> allRows, List<String> strings) {
   for (var i = 0; i < allRows.length; i++) {
     rowsXml.write(_rowXml(i + 1, allRows[i], strings));
   }
-  return '$_xmlDeclaration'
-      '<worksheet xmlns="$_mainNamespace">'
-      '<dimension ref="A1"/>'
-      '<sheetData>$rowsXml</sheetData>'
-      '</worksheet>';
+  return [
+    _xmlDeclaration,
+    '<worksheet xmlns="$_mainNamespace">',
+    '<dimension ref="A1"/>',
+    '<sheetData>$rowsXml</sheetData>',
+    '</worksheet>',
+  ].join();
 }
 
 String _rowXml(int rowNumber, List<Object> cells, List<String> strings) {
@@ -197,7 +216,7 @@ String _rowXml(int rowNumber, List<Object> cells, List<String> strings) {
 }
 
 String _cellXml(String ref, Object value, List<String> strings) {
-  if (value is num) return '<c r="$ref"><v>$value</v></c>';
+  if (value is NumericCell) return '<c r="$ref"><v>${value.text}</v></c>';
   final text = value as String;
   if (text.isEmpty) return '';
   strings.add(text);

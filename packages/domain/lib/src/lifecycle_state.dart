@@ -20,6 +20,14 @@ enum LifecycleState {
     };
   }
 
+  /// Wording for diagnostics. Never stored; [code] is the stored form.
+  String get label => switch (this) {
+    active => 'active',
+    archived => 'archived',
+    referenceOnly => 'referenceOnly',
+    tombstoned => 'tombstoned',
+  };
+
   bool get isActive => this == active;
 
   bool isAtLeastAsAliveAs(LifecycleState other) => code <= other.code;

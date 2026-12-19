@@ -1,5 +1,7 @@
 import 'package:domain/domain.dart';
 
+const _prefix = 'transfer-expense:';
+
 String syntheticTransferExpenseBucketID(AccountType type) {
   if (!type.allowsTransfersAsExpense) {
     throw ArgumentError.value(
@@ -8,17 +10,15 @@ String syntheticTransferExpenseBucketID(AccountType type) {
       'does not allow transfers as expense',
     );
   }
-  return 'transfer-expense:${type.name}';
+  return '$_prefix${type.code}';
 }
-
-const _prefix = 'transfer-expense:';
 
 AccountType? syntheticTransferExpenseAccountType(String bucketID) {
   if (!bucketID.startsWith(_prefix)) return null;
 
-  final name = bucketID.substring(_prefix.length);
+  final code = int.tryParse(bucketID.substring(_prefix.length));
   for (final type in AccountType.values) {
-    if (type.name == name && type.allowsTransfersAsExpense) return type;
+    if (type.code == code && type.allowsTransfersAsExpense) return type;
   }
   return null;
 }

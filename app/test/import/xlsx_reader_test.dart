@@ -25,9 +25,11 @@ const _notXlsxMessage = 'not an xlsx';
 const _reader = XlsxReader();
 
 String _contentTypesXml(String overridesXml) {
-  return '<Types xmlns="$_contentTypesNamespace">'
-      '<Default Extension="xml" ContentType="application/xml"/>'
-      '$overridesXml</Types>';
+  return [
+    '<Types xmlns="$_contentTypesNamespace">',
+    '<Default Extension="xml" ContentType="application/xml"/>',
+    '$overridesXml</Types>',
+  ].join();
 }
 
 Uint8List _xlsxWithWorkbookContentType(String contentType) {
@@ -39,8 +41,10 @@ Uint8List _xlsxWithWorkbookContentType(String contentType) {
 }
 
 String _sheetXml(String rowsXml) {
-  return '<worksheet xmlns="$_mainNamespace">'
-      '<dimension ref="A1"/><sheetData>$rowsXml</sheetData></worksheet>';
+  return [
+    '<worksheet xmlns="$_mainNamespace">',
+    '<dimension ref="A1"/><sheetData>$rowsXml</sheetData></worksheet>',
+  ].join();
 }
 
 String _sharedStringsXml(String itemsXml) {
@@ -48,13 +52,17 @@ String _sharedStringsXml(String itemsXml) {
 }
 
 String _workbookXml(String sheetsXml) {
-  return '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">'
-      '<sheets>$sheetsXml</sheets></workbook>';
+  return [
+    '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">',
+    '<sheets>$sheetsXml</sheets></workbook>',
+  ].join();
 }
 
 String _relsXml(String relationshipsXml) {
-  return '<Relationships xmlns="$_relsNamespace">$relationshipsXml'
-      '</Relationships>';
+  return [
+    '<Relationships xmlns="$_relsNamespace">$relationshipsXml',
+    '</Relationships>',
+  ].join();
 }
 
 XlsxSheet _readSheet(String rowsXml, {String? sharedStrings}) {
@@ -84,7 +92,9 @@ void main() {
   group('cell types', () {
     test('reads shared strings and numbers from a generated export', () {
       final bytes = buildMoneyManagerXlsx(
-        rows: [moneyManagerRow(date: 46352.5, note: 'a & b')],
+        rows: [
+          moneyManagerRow(date: const NumericCell('46352.5'), note: 'a & b'),
+        ],
       );
 
       final sheet = _reader.read(bytes);
@@ -103,13 +113,15 @@ void main() {
     });
 
     test('joins rich-text runs and skips phonetic text', () {
-      const items =
-          '<si><r><t>Foo</t></r><r><rPr/><t>Bar</t></r>'
-          '<rPh sb="0"><t>skip</t></rPh></si>'
-          '<si><t>Baz</t><rPh sb="0"><t>skip</t></rPh><phoneticPr/></si>';
-      const row =
-          '<row r="1"><c r="A1" t="s"><v>0</v></c>'
-          '<c r="B1" t="s"><v>1</v></c></row>';
+      final items = [
+        '<si><r><t>Foo</t></r><r><rPr/><t>Bar</t></r>',
+        '<rPh sb="0"><t>skip</t></rPh></si>',
+        '<si><t>Baz</t><rPh sb="0"><t>skip</t></rPh><phoneticPr/></si>',
+      ].join();
+      final row = [
+        '<row r="1"><c r="A1" t="s"><v>0</v></c>',
+        '<c r="B1" t="s"><v>1</v></c></row>',
+      ].join();
 
       final sheet = _readSheet(row, sharedStrings: _sharedStringsXml(items));
 
@@ -117,9 +129,10 @@ void main() {
     });
 
     test('reads inline strings, including one with no text', () {
-      const row =
-          '<row r="1"><c r="A1" t="inlineStr"><is><t>Hi</t></is></c>'
-          '<c r="B1" t="inlineStr"/></row>';
+      final row = [
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Hi</t></is></c>',
+        '<c r="B1" t="inlineStr"/></row>',
+      ].join();
 
       final sheet = _readSheet(row);
 
@@ -135,9 +148,10 @@ void main() {
     });
 
     test('keeps number text raw and gives a cell with no value ""', () {
-      const row =
-          '<row r="1"><c r="A1"><v>46352.970728506945</v></c>'
-          '<c r="B1"/></row>';
+      final row = [
+        '<row r="1"><c r="A1"><v>46352.970728506945</v></c>',
+        '<c r="B1"/></row>',
+      ].join();
 
       final sheet = _readSheet(row);
 
@@ -165,9 +179,10 @@ void main() {
     });
 
     test('a cell without r takes the next column', () {
-      const row =
-          '<row r="1"><c r="B1"><v>2</v></c><c><v>3</v></c>'
-          '<c r="1"><v>4</v></c></row>';
+      final row = [
+        '<row r="1"><c r="B1"><v>2</v></c><c><v>3</v></c>',
+        '<c r="1"><v>4</v></c></row>',
+      ].join();
 
       final sheet = _readSheet(row);
 
@@ -183,9 +198,10 @@ void main() {
 
   group('row placement', () {
     test('rows omitted by r leave empty rows between', () {
-      const rows =
-          '<row r="1"><c r="A1"><v>1</v></c></row>'
-          '<row r="4"><c r="A4"><v>4</v></c></row>';
+      final rows = [
+        '<row r="1"><c r="A1"><v>1</v></c></row>',
+        '<row r="4"><c r="A4"><v>4</v></c></row>',
+      ].join();
 
       final sheet = _readSheet(rows);
 
@@ -198,10 +214,11 @@ void main() {
     });
 
     test('a leading gap and a row without r take the next index', () {
-      const rows =
-          '<row r="3"><c r="A3"><v>3</v></c></row>'
-          '<row><c><v>4</v></c></row>'
-          '<row r="x"><c><v>5</v></c></row>';
+      final rows = [
+        '<row r="3"><c r="A3"><v>3</v></c></row>',
+        '<row><c><v>4</v></c></row>',
+        '<row r="x"><c><v>5</v></c></row>',
+      ].join();
 
       final sheet = _readSheet(rows);
 
@@ -215,11 +232,12 @@ void main() {
     });
 
     test('a duplicate or out-of-order r takes the next index', () {
-      const rows =
-          '<row r="2"><c><v>a</v></c></row>'
-          '<row r="2"><c><v>b</v></c></row>'
-          '<row r="1"><c><v>c</v></c></row>'
-          '<row r="0"><c><v>d</v></c></row>';
+      final rows = [
+        '<row r="2"><c><v>a</v></c></row>',
+        '<row r="2"><c><v>b</v></c></row>',
+        '<row r="1"><c><v>c</v></c></row>',
+        '<row r="0"><c><v>d</v></c></row>',
+      ].join();
 
       final sheet = _readSheet(rows);
 
@@ -235,16 +253,18 @@ void main() {
 
   group('prefixed spreadsheetML', () {
     test('reads rows, cells, values and inline strings', () {
-      const prefixedSheet =
-          '<x:worksheet xmlns:x="$_mainNamespace"><x:sheetData>'
-          '<x:row r="1"><x:c r="A1"><x:v>7</x:v></x:c>'
-          '<x:c r="B1" t="inlineStr"><x:is><x:t>Hi</x:t></x:is></x:c>'
-          '<x:c r="C1" t="s"><x:v>0</x:v></x:c></x:row>'
-          '</x:sheetData></x:worksheet>';
-      const sharedStrings =
-          '<x:sst xmlns:x="$_mainNamespace">'
-          '<x:si><x:r><x:t>Rich</x:t></x:r><x:r><x:t>Text</x:t></x:r></x:si>'
-          '</x:sst>';
+      final prefixedSheet = [
+        '<x:worksheet xmlns:x="$_mainNamespace"><x:sheetData>',
+        '<x:row r="1"><x:c r="A1"><x:v>7</x:v></x:c>',
+        '<x:c r="B1" t="inlineStr"><x:is><x:t>Hi</x:t></x:is></x:c>',
+        '<x:c r="C1" t="s"><x:v>0</x:v></x:c></x:row>',
+        '</x:sheetData></x:worksheet>',
+      ].join();
+      final sharedStrings = [
+        '<x:sst xmlns:x="$_mainNamespace">',
+        '<x:si><x:r><x:t>Rich</x:t></x:r><x:r><x:t>Text</x:t></x:r></x:si>',
+        '</x:sst>',
+      ].join();
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {
           sheetPart: prefixedSheet,
@@ -258,14 +278,16 @@ void main() {
     });
 
     test('reads a prefixed workbook and relationships', () {
-      final workbook =
-          '<x:workbook xmlns:x="$_mainNamespace" '
-          'xmlns:r="$_officeRelsNamespace"><x:workbookPr date1904="1"/>'
-          '<x:sheets><x:sheet name="S" r:id="rId1"/></x:sheets></x:workbook>';
-      final rels =
-          '<p:Relationships xmlns:p="$_relsNamespace">'
-          '<p:Relationship Id="rId1" Type="worksheet" '
-          'Target="worksheets/sheet1.xml"/></p:Relationships>';
+      final workbook = [
+        '<x:workbook xmlns:x="$_mainNamespace" ',
+        'xmlns:r="$_officeRelsNamespace"><x:workbookPr date1904="1"/>',
+        '<x:sheets><x:sheet name="S" r:id="rId1"/></x:sheets></x:workbook>',
+      ].join();
+      final rels = [
+        '<p:Relationships xmlns:p="$_relsNamespace">',
+        '<p:Relationship Id="rId1" Type="worksheet" ',
+        'Target="worksheets/sheet1.xml"/></p:Relationships>',
+      ].join();
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {workbookPart: workbook, workbookRelsPart: rels},
       );
@@ -286,8 +308,10 @@ void main() {
 
     test('resolves an absolute rels target', () {
       final rels = _relsXml(
-        '<Relationship Id="rId1" Type="worksheet" '
-        'Target="/xl/worksheets/sheet1.xml"/>',
+        [
+          '<Relationship Id="rId1" Type="worksheet" ',
+          'Target="/xl/worksheets/sheet1.xml"/>',
+        ].join(),
       );
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {workbookRelsPart: rels},
@@ -405,9 +429,10 @@ void main() {
     });
 
     test('a workbook declared with different case and no leading slash', () {
-      final override =
-          '<Override PartName="XL/Workbook.xml" '
-          'ContentType="${_workbookContentType.toUpperCase()}"/>';
+      final override = [
+        '<Override PartName="XL/Workbook.xml" ',
+        'ContentType="${_workbookContentType.toUpperCase()}"/>',
+      ].join();
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {contentTypesPart: _contentTypesXml(override)},
       );
@@ -529,10 +554,11 @@ void main() {
 
     test('a sheet over the cell cap fails before filling gaps', () {
       const reader = XlsxReader(maxCells: 10);
-      const rows =
-          '<row r="1"><c r="D1"><v>1</v></c></row>'
-          '<row r="2"><c r="D2"><v>1</v></c></row>'
-          '<row r="3"><c r="D3"><v>1</v></c></row>';
+      final rows = [
+        '<row r="1"><c r="D1"><v>1</v></c></row>',
+        '<row r="2"><c r="D2"><v>1</v></c></row>',
+        '<row r="3"><c r="D3"><v>1</v></c></row>',
+      ].join();
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {sheetPart: _sheetXml(rows)},
       );
@@ -554,9 +580,10 @@ void main() {
 
     test('a sheet exactly at the cell cap is read', () {
       const reader = XlsxReader(maxCells: 8);
-      const rows =
-          '<row r="1"><c r="D1"><v>1</v></c></row>'
-          '<row r="2"><c r="D2"><v>1</v></c></row>';
+      final rows = [
+        '<row r="1"><c r="D1"><v>1</v></c></row>',
+        '<row r="2"><c r="D2"><v>1</v></c></row>',
+      ].join();
       final bytes = buildMoneyManagerXlsx(
         partOverrides: {sheetPart: _sheetXml(rows)},
       );

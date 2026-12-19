@@ -407,29 +407,32 @@ void main() {
     );
 
     for (final kind in SystemEntryKind.values) {
-      test('updateEntry on a $kind entry with a changed name throws', () {
-        ledger.addEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-          ),
-        );
+      test(
+        'updateEntry on a ${kind.code} entry with a changed name throws',
+        () {
+          ledger.addEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+            ),
+          );
 
-        expect(
-          () => ledger.updateEntry(
-            entry(id: uuid(4), name: 'Renamed', sourceID: uuid(1)),
-          ),
-          throwsA(SystemEntryLocked(uuid(4))),
-        );
-        expect(ledger.entries[uuid(4)]?.name, 'Opening balance');
-      });
+          expect(
+            () => ledger.updateEntry(
+              entry(id: uuid(4), name: 'Renamed', sourceID: uuid(1)),
+            ),
+            throwsA(SystemEntryLocked(uuid(4))),
+          );
+          expect(ledger.entries[uuid(4)]?.name, 'Opening balance');
+        },
+      );
 
-      test('updateEntry on a $kind entry given a category throws', () {
+      test('updateEntry on a ${kind.code} entry given a category throws', () {
         ledger.addEntry(
           Entry(
             date: DateTime.utc(2026),
@@ -458,7 +461,7 @@ void main() {
       });
 
       test(
-        'updateEntry on a $kind entry with includeInAnalysis flipped throws',
+        'updateEntry on a ${kind.code} entry with includeInAnalysis flipped throws',
         () {
           ledger.addEntry(
             Entry(
@@ -488,35 +491,38 @@ void main() {
         },
       );
 
-      test('updateEntry on a $kind entry with a changed amount succeeds', () {
-        ledger.addEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-          ),
-        );
+      test(
+        'updateEntry on a ${kind.code} entry with a changed amount succeeds',
+        () {
+          ledger.addEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+            ),
+          );
 
-        ledger.updateEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(300),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-          ),
-        );
-        expect(ledger.entries[uuid(4)]?.amount, Decimal.fromInt(300));
-      });
+          ledger.updateEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(300),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+            ),
+          );
+          expect(ledger.entries[uuid(4)]?.amount, Decimal.fromInt(300));
+        },
+      );
 
       test(
-        'updateEntry on a $kind entry with only the date changed succeeds',
+        'updateEntry on a ${kind.code} entry with only the date changed succeeds',
         () {
           ledger.addEntry(
             Entry(
@@ -546,7 +552,7 @@ void main() {
         },
       );
 
-      test('deleteEntry on a $kind entry succeeds and removes it', () {
+      test('deleteEntry on a ${kind.code} entry succeeds and removes it', () {
         ledger.addEntry(
           Entry(
             date: DateTime.utc(2026),

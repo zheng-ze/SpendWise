@@ -92,6 +92,19 @@ LedgerState _world({
   );
 }
 
+const _typeAmounts = [
+  '1',
+  '2',
+  '4',
+  '8',
+  '16',
+  '32',
+  '64',
+  '128',
+  '256',
+  '512',
+];
+
 Entry _opening([String amount = '1000']) =>
     _booked(amount, DateTime.utc(2026, 9));
 
@@ -138,7 +151,7 @@ void main() {
       ];
       final entries = [
         for (final (i, _) in types.indexed)
-          _booked('${1 << i}', DateTime.utc(2026, 9), source: uuid(20 + i)),
+          _booked(_typeAmounts[i], DateTime.utc(2026, 9), source: uuid(20 + i)),
       ];
       final ledger = _world(sources: sources, entries: entries);
 

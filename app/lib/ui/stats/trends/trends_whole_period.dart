@@ -138,7 +138,7 @@ TrendsInsight? _highestInsight(TrendsPeriod summary, CategoryKind kind) {
             '${highestYear.year}$_amountSeparator'
             '${formatSignedMoney(highestYear.total, kind: amountKind)}',
       );
-    default:
+    case MonthTrendsPeriod() || YearTrendsPeriod():
       return null;
   }
 }
