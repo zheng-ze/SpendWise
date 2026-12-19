@@ -1,3 +1,6 @@
 return Opacity(opacity: 0.6, child: face);
 final blur = BackdropFilter(filter: filter, child: face);
 final clip = ClipPath(clipper: clipper, child: face);
+final shade = ShaderMask(shaderCallback: callback, child: face);
+final tint = ColorFiltered(colorFilter: filter, child: face);
+final soften = ImageFiltered(imageFilter: filter, child: face);

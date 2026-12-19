@@ -51,7 +51,7 @@ the same PR.
 | WIDG-3 | shrinkWrap: true | use a bounded list or slivers | regex | none | #713 | enforced |
 | WIDG-4 | ListView(children: ...) over dynamic children | use ListView.builder | plugin | none | #713 | enforced |
 | WIDG-5 | scrollable nested in a scrollable on the same axis | use one CustomScrollView with slivers | plugin | none | #713 | enforced |
-| WIDG-6 | Opacity, BackdropFilter and ClipPath | use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox | regex | none | #713 | enforced |
+| WIDG-6 | Opacity, BackdropFilter, ClipPath, ShaderMask, ColorFiltered and ImageFiltered | use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox | regex | none | #713 | enforced |
 | WIDG-7 | UniqueKey() or GlobalKey() created in build, and index-based keys | use a stable ValueKey of the item id | plugin | none | #713 | enforced |
 | WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
 

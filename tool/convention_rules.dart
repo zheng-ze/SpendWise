@@ -277,10 +277,15 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'WIDG-6',
     group: _widgetsGroup,
-    banned: 'Opacity, BackdropFilter and ClipPath',
+    banned:
+        'Opacity, BackdropFilter, ClipPath, ShaderMask, ColorFiltered and '
+        'ImageFiltered',
     alternative:
         'use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox',
-    pattern: RegExp(r'(?<![\w.])(Opacity|BackdropFilter|ClipPath)\('),
+    pattern: RegExp(
+      r'(?<![\w.])(Opacity|BackdropFilter|ClipPath|ShaderMask|ColorFiltered|'
+      r'ImageFiltered)\(',
+    ),
     include: _uiRoots,
     skipComments: true,
   ),
