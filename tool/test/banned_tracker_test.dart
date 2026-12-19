@@ -21,7 +21,7 @@ const _enforcedStatus = 'enforced';
 const _columnCount = 7;
 const _separator = '|';
 
-const _deprecatedPrefix = 'deprecated_';
+const _pureDiagnosticNames = {'deprecated_member_use'};
 
 final _lintNames = RegExp(r'(?:avoid|deprecated)_[a-z_]+');
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
@@ -102,10 +102,20 @@ String _sourceText() {
   return buffer.toString();
 }
 
-bool _enabled(String name, String options) {
-  if (!options.contains('$name: error')) return false;
-  if (name.startsWith(_deprecatedPrefix)) return true;
-  return options.contains('- $name');
+List<String> _lintRowNames() => _rows
+    .where((row) => row.mechanism == _lintMechanism)
+    .expand((row) => _lintNames.allMatches(row.alternative))
+    .map((match) => match.group(0)!)
+    .toList();
+
+List<String> _rootOptionLines() => File(
+  _rootOptionsFile,
+).readAsLinesSync().map((line) => line.trim()).toList();
+
+bool _enabled(String name, List<String> lines) {
+  if (!lines.contains('$name: error')) return false;
+  if (_pureDiagnosticNames.contains(name)) return true;
+  return lines.contains('- $name');
 }
 
 void main() {
@@ -124,15 +134,28 @@ void main() {
     });
 
     test('every lint row names rules the root options enable as errors', () {
-      final options = File(_rootOptionsFile).readAsStringSync();
-      final named = _rows
-          .where((row) => row.mechanism == _lintMechanism)
-          .expand((row) => _lintNames.allMatches(row.alternative))
-          .map((match) => match.group(0)!)
-          .toList();
-      final missing = named.where((name) => !_enabled(name, options));
+      final lines = _rootOptionLines();
+      final named = _lintRowNames();
+      final missing = named.where((name) => !_enabled(name, lines));
       expect(named, isNotEmpty);
       expect(missing, isEmpty);
+    });
+
+    test('every lint row names a check', () {
+      final silent = _rows
+          .where((row) => row.mechanism == _lintMechanism)
+          .where((row) => !_lintNames.hasMatch(row.alternative))
+          .map((row) => row.id)
+          .toList();
+      expect(silent, isEmpty);
+    });
+
+    test('a pure diagnostic has no lint rule of its own', () {
+      final lines = _rootOptionLines();
+      final stale = _pureDiagnosticNames
+          .where((name) => lines.contains('- $name'))
+          .toList();
+      expect(stale, isEmpty);
     });
 
     test('every row names a known mechanism', () {

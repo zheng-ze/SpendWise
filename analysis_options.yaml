@@ -30,6 +30,7 @@ linter:
     - avoid_unused_constructor_parameters
     - cancel_subscriptions
     - close_sinks
+    - deprecated_member_use_from_same_package
     - directives_ordering
     - discarded_futures
     - exhaustive_cases
