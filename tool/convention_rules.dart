@@ -404,17 +404,17 @@ final conventionRules = <ConventionRule>[
     alternative:
         'use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter',
     pattern: RegExp(
-      r"(?:import|export)\s+'(?:dart:(?:html|js_util|js|mirrors|indexed_db|svg"
-      r"|web_audio|web_gl|web_sql)'|package:js/)",
+      r'''(?:import|export)\s+['"](?:dart:(?:html|js_util|js|mirrors|indexed_db|svg'''
+      r'''|web_audio|web_gl|web_sql)['"]|package:js/)''',
     ),
     include: allDartRoots,
   ),
   ConventionRule(
     id: 'DEPR-4',
     group: _deprecatedGroup,
-    banned: 'a bare compute( call',
+    banned: 'a bare or import-prefixed compute( call',
     alternative: 'use ComputeRunner (Isolate.run)',
-    pattern: RegExp(r'(?<![.\w])compute\('),
+    pattern: RegExp(r'(?<![.\w])compute\(|\b[a-z]\w*\.compute\('),
     include: _appLibRoots,
   ),
 ];

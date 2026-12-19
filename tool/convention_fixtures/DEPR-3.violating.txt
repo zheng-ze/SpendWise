@@ -10,3 +10,5 @@ import 'dart:web_gl';
 import 'dart:web_sql';
 import 'package:js/js.dart';
 export 'dart:html' show Node;
+import "dart:html";
+export "dart:mirrors";

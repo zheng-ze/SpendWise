@@ -86,7 +86,7 @@ the same PR.
 | DEPR-1 | use of a deprecated member | use the replacement the deprecation message names; deprecated_member_use is an error | lint | none | #717 | enforced |
 | DEPR-2 | use of a member deprecated in the same package | use the replacement API the deprecation message names; deprecated_member_use_from_same_package is an error | lint | none | #717 | enforced |
 | DEPR-3 | import or export of dart:html, dart:js, dart:js_util, dart:mirrors and the other web-only libraries | use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter | regex | none | #717 | enforced |
-| DEPR-4 | a bare compute( call | use ComputeRunner (Isolate.run) | regex | none | #717 | enforced |
+| DEPR-4 | a bare or import-prefixed compute( call | use ComputeRunner (Isolate.run) | regex | none | #717 | enforced |
 
 DEPR-1 and DEPR-2 report the analyzer's own deprecation message, which names the replacement; they
 do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_member_use` is a pure
