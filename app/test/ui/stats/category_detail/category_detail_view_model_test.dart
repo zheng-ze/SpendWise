@@ -14,6 +14,7 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.da
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 import '../../../ledger/analysis_test_support.dart';
+import '../../../support/enum_labels.dart';
 
 const _readyTimeout = Duration(seconds: 5);
 const _maxReadyPumps = 100;
@@ -377,7 +378,7 @@ Future<CategoryDetailViewState> waitForTrend(
     await Future<void>.delayed(Duration.zero);
   }
   throw TimeoutException(
-    'Trend did not highlight $highlightedPeriod in $mode mode',
+    'Trend did not highlight $highlightedPeriod in ${periodModeLabel(mode)} mode',
     _readyTimeout,
   );
 }

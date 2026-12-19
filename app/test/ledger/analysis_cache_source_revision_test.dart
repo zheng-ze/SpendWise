@@ -75,12 +75,12 @@ void main() {
     final runner = _ManualRunner();
     final cache = AnalysisCache(runner: runner.call);
     var notifications = 0;
-    var seenItems = -1;
+    var seenItems = Decimal.fromInt(-1);
     var seenItemsRevision = -1;
     var seenSourceRevision = -2;
     cache.addListener(() {
       notifications++;
-      seenItems = cache.items.single.amount.toBigInt().toInt();
+      seenItems = cache.items.single.amount;
       seenItemsRevision = cache.itemsRevision;
       seenSourceRevision = cache.itemsSourceRevision;
     });
@@ -90,7 +90,7 @@ void main() {
     await pumpEventQueue();
 
     expect(notifications, 1);
-    expect(seenItems, 10);
+    expect(seenItems, Decimal.fromInt(10));
     expect(seenItemsRevision, 1);
     expect(seenSourceRevision, 0);
   });

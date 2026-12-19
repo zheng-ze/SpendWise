@@ -36,7 +36,7 @@ class BannedDecimalToDouble extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (!isLibFile(path) || path.endsWith(_chartSeam)) return;
+    if (!isCheckedFile(path) || path.endsWith(_chartSeam)) return;
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

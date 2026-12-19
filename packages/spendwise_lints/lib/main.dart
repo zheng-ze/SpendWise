@@ -4,9 +4,14 @@ import 'package:analysis_server_plugin/registry.dart';
 import 'src/rules/banned_date_arithmetic.dart';
 import 'src/rules/banned_decimal_text.dart';
 import 'src/rules/banned_decimal_to_double.dart';
+import 'src/rules/banned_enum_default_case.dart';
+import 'src/rules/banned_enum_index.dart';
+import 'src/rules/banned_enum_name.dart';
+import 'src/rules/banned_enum_to_string.dart';
 import 'src/rules/banned_money_operators.dart';
 import 'src/rules/banned_unscaled_decimal_division.dart';
 import 'src/rules/banned_unscaled_decimal_rounding.dart';
+import 'src/rules/enum_requires_code.dart';
 
 final plugin = SpendwiseLintsPlugin();
 
@@ -19,8 +24,13 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedDateArithmetic());
     registry.registerWarningRule(BannedDecimalText());
     registry.registerWarningRule(BannedDecimalToDouble());
+    registry.registerWarningRule(BannedEnumDefaultCase());
+    registry.registerWarningRule(BannedEnumIndex());
+    registry.registerWarningRule(BannedEnumName());
+    registry.registerWarningRule(BannedEnumToString());
     registry.registerWarningRule(BannedMoneyOperators());
     registry.registerWarningRule(BannedUnscaledDecimalDivision());
     registry.registerWarningRule(BannedUnscaledDecimalRounding());
+    registry.registerWarningRule(EnumRequiresCode());
   }
 }

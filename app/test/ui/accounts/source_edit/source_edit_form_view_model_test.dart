@@ -66,9 +66,9 @@ void main() {
       await viewModel.save();
 
       expect(ledger.state.entries, hasLength(2));
-      final posted = ledger.state.entries.values.firstWhere(
-        (e) => e.id != 'e0000000-0000-0000-0000-000000000001',
-      );
+      final posted = ledger.state.entries.values
+          .where((e) => e.id != 'e0000000-0000-0000-0000-000000000001')
+          .first;
       expect(posted.amount, dec('50'));
       expect(posted.includeInAnalysis, isFalse);
       expect(posted.sourceID, account.id);
@@ -110,9 +110,9 @@ void main() {
     viewModel.setBalance('40');
     await viewModel.save();
 
-    final posted = ledger.state.entries.values.firstWhere(
-      (e) => e.id != 'e0000000-0000-0000-0000-000000000001',
-    );
+    final posted = ledger.state.entries.values
+        .where((e) => e.id != 'e0000000-0000-0000-0000-000000000001')
+        .first;
     expect(posted.amount, dec('-60'));
   });
 

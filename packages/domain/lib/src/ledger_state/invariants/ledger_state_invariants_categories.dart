@@ -36,7 +36,7 @@ extension LedgerStateCategoryInvariants on LedgerState {
           !parent.lifecycle.isAtLeastAsAliveAs(LifecycleState.archived)) {
         throw _violation(
           _clauseCategoryNesting,
-          'category ${category.id} sits under ${parent.lifecycle.name} parent',
+          'category ${category.id} sits under ${parent.lifecycle.label} parent',
         );
       }
     }

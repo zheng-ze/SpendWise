@@ -1,12 +1,28 @@
 import 'package:meta/meta.dart';
 
 enum PlanBlockCause {
-  zeroAmount,
-  categoryInBin,
-  categoryUnavailable,
-  categoryKindMismatch,
-  holderInBin,
-  holderUnavailable,
+  zeroAmount(0),
+  categoryInBin(1),
+  categoryUnavailable(2),
+  categoryKindMismatch(3),
+  holderInBin(4),
+  holderUnavailable(5);
+
+  const PlanBlockCause(this.code);
+
+  final int code;
+
+  static PlanBlockCause fromCode(int code) {
+    return switch (code) {
+      0 => zeroAmount,
+      1 => categoryInBin,
+      2 => categoryUnavailable,
+      3 => categoryKindMismatch,
+      4 => holderInBin,
+      5 => holderUnavailable,
+      _ => throw ArgumentError.value(code, 'code', 'Unknown PlanBlockCause'),
+    };
+  }
 }
 
 @immutable
@@ -49,5 +65,5 @@ class BlockedPlan {
 
   @override
   String toString() =>
-      'BlockedPlan($planID, $firstMissed, $missedCount, $cause, $referenceID, $restoreID)';
+      'BlockedPlan($planID, $firstMissed, $missedCount, ${cause.code}, $referenceID, $restoreID)';
 }

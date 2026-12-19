@@ -88,7 +88,8 @@ List<PayableCard> _cards(LedgerState state, {DateTime? today}) {
 }
 
 List<int> _idNumbers(List<PayableCard> cards) => [
-  for (final card in cards) int.parse(card.statement.accountID.split('-').last),
+  for (final card in cards)
+    int.tryParse(card.statement.accountID.split('-').last) ?? -1,
 ];
 
 void main() {

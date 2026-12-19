@@ -382,9 +382,9 @@ void main() {
       final ledger = seededTrendsLedger(_today);
       final harness = await readyHarness(ledger: ledger, today: _today);
       final original = harness.ready.breakdown;
-      final dining = ledger.state.categories.values.singleWhere(
-        (category) => category.name == 'Dining',
-      );
+      final dining = ledger.state.categories.values
+          .where((category) => category.name == 'Dining')
+          .single;
       ledger.commands.updateCategory(
         TransactionCategory(
           id: dining.id,
@@ -431,7 +431,7 @@ void main() {
       addTrendsEntry(ledger, '-1', _today);
       const unknownA = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
       const unknownB = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
-      const synthetic = 'transfer-expense:savings';
+      const synthetic = 'transfer-expense:2';
       final items = [
         _item(unknownB, '10'),
         _item(null, '10'),

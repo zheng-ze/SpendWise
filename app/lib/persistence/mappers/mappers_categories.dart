@@ -5,12 +5,12 @@ part of 'mappers.dart';
 TransactionCategory categoryFromRow(rows.Category row) => TransactionCategory(
   id: row.id,
   name: row.name,
-  kind: _categoryKind(row.kind),
+  kind: CategoryKind.fromCode(row.kind),
   colorHex: row.colorHex,
   includeInAnalysis: row.includeInAnalysis,
   parentID: row.parentId,
   symbol: row.symbol,
-  lifecycle: _lifecycle(row.lifecycle),
+  lifecycle: LifecycleState.fromCode(row.lifecycle),
 );
 
 rows.Category categoryToRow(TransactionCategory category) => rows.Category(

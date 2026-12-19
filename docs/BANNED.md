@@ -41,6 +41,12 @@ the same PR.
 | DATE-5 | DateTime.now() outside the boot clock | use an injected clock | regex | app/lib/boot/providers.dart | #710 | enforced |
 | DATE-6 | DateTime.add, DateTime.subtract and difference(...).inDays | use addDays, subtractDays or daysBetween from package:domain/domain.dart | plugin | packages/domain/lib/src/time/ | #710 | enforced |
 | DATE-8 | DateTime.now().millisecondsSinceEpoch as an ID or time source | use the injected clock and newID() | regex | none | #710 | enforced |
+| ENUM-1 | .index on an enum | use the explicit code | plugin | none | #712 | enforced |
+| ENUM-2 | .name, values.byName and values[...] on an enum | use the explicit code and fromCode | plugin | none | #712 | enforced |
+| ENUM-3 | enum.toString() and enum interpolation | use the explicit code | plugin | none | #712 | enforced |
+| ENUM-4 | values.firstWhere to decode an enum | use fromCode | regex | none | #712 | enforced |
+| ENUM-5 | enum in persistence mappers, settings and domain without an int or String code and a static fromCode returning it | add code and fromCode | plugin | none | #712 | enforced |
+| ENUM-6 | default: and _ => in a switch over an enum or sealed type | list every case so the analyzer checks exhaustiveness (no_default_cases) | plugin | none | #712 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package
@@ -48,3 +54,7 @@ code.
 
 DATE-9 is the widening of `MONEY-1` and `domain-flutter-import` to `packages/analysis/lib`. It has
 no row of its own.
+
+ENUM-6 is a plugin rule, not the `no_default_cases` lint. That lint reports `default:` only and
+does not see `_ =>` or `case _:`. The plugin rule checks all three forms and sealed types, and keeps
+the lint's alternative in its message.

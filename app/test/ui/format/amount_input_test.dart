@@ -1,6 +1,8 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/format/amount_input.dart';
+import 'package:spendwise/ui/format/money_format.dart';
 
 String _positive(String text) => sanitizeAmount(text, allowsNegative: false);
 
@@ -76,7 +78,7 @@ void main() {
       expect(_positive(',5'), '.5');
       expect(_positive('12,'), '12.');
       expect(_positive('12,50 kr'), '12.50');
-      expect(_positive('12,50 €'), '12.50');
+      expect(_positive(formatMoney(Decimal.parse('12.50'))), '12.50');
       expect(_signed('-12,50'), '-12.50');
     });
 

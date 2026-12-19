@@ -100,7 +100,7 @@ void main() {
       ('30.00', RecurrenceFrequency.quarterly, '10.00'),
       ('19.98', RecurrenceFrequency.monthly, '19.98'),
     ]) {
-      test('${frequency.name} $amount is $expected a month', () {
+      test('${frequency.code} $amount is $expected a month', () {
         expect(_monthlyOf(amount, frequency), _d(expected));
       });
     }

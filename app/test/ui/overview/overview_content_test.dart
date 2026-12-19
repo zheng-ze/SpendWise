@@ -28,7 +28,7 @@ const _budgetWatchRowCount = 3;
 final _seedLimits = {'Dining': '350', 'Groceries': '450', 'Transport': '120'};
 
 String _categoryID(LedgerState state, String name) =>
-    state.categories.values.firstWhere((c) => c.name == name).id;
+    state.categories.values.where((c) => c.name == name).first.id;
 
 LedgerState _seedWithBudgets(Map<String, String> limits) {
   final state = LedgerState();

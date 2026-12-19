@@ -123,7 +123,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
     if (!ref.mounted) return;
     final body = switch (state) {
       AsyncData(:final value) => value.body.valueOrNull,
-      _ => null,
+      AsyncError() || AsyncLoading() => null,
     };
     if (body is! TrendsReadyBody) return;
     final rows = switch (source) {
@@ -141,7 +141,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
   TrendsContext _context() {
     final bounds = switch (state) {
       AsyncData(:final value) => value.body.valueOrNull?.bounds,
-      _ => null,
+      AsyncError() || AsyncLoading() => null,
     };
     return TrendsContext.forToday(ref.read(todayProvider), bounds: bounds);
   }

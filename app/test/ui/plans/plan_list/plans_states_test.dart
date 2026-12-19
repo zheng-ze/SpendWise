@@ -25,7 +25,7 @@ class _FlakyPlanListNotifier extends PlanListNotifier {
 
 void main() {
   const brightness = Brightness.light;
-  final suffix = brightness.name;
+  const suffix = 'light';
 
   testWidgets(
     'le-plans-err shows the load error and Try again recovers the list ($suffix)',

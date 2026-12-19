@@ -81,13 +81,28 @@ const _allLibRoots = [
   'packages/spendwise_lints/lib/',
 ];
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
+const _allTestRoots = [
+  'app/test/',
+  'packages/domain/test/',
+  'packages/analysis/test/',
+  'packages/ocr/test/',
+  'packages/test_support/test/',
+  'packages/spendwise_lints/test/',
+];
 const _datesGroup = 'dates';
 const _moneyGroup = 'money';
+const _enumsGroup = 'enums';
 const _formatSeam = ['app/lib/ui/format/'];
 const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
 const _domainAndAnalysisRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
+];
+const _allCodeRoots = [..._allLibRoots, ..._allTestRoots];
+const _domainAndAnalysisCodeRoots = [
+  ..._domainAndAnalysisRoots,
+  'packages/domain/test/',
+  'packages/analysis/test/',
 ];
 const _uiRoots = ['app/lib/ui/'];
 
@@ -98,7 +113,7 @@ final conventionRules = <ConventionRule>[
     banned: 'double in domain and analysis code',
     alternative: 'use Decimal',
     pattern: RegExp(r'\bdouble\b'),
-    include: _domainAndAnalysisRoots,
+    include: _domainAndAnalysisCodeRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -107,7 +122,7 @@ final conventionRules = <ConventionRule>[
     banned: 'num in lib code',
     alternative: 'use Decimal',
     pattern: RegExp(r'\bnum\b'),
-    include: _allLibRoots,
+    include: _allCodeRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -116,7 +131,7 @@ final conventionRules = <ConventionRule>[
     banned: 'toStringAsFixed outside app/lib/ui/format/',
     alternative: 'use the formatting helpers in money_format.dart',
     pattern: RegExp(r'\.toStringAsFixed\('),
-    include: _allLibRoots,
+    include: _allCodeRoots,
     exclude: _formatSeam,
     skipComments: true,
   ),
@@ -126,7 +141,7 @@ final conventionRules = <ConventionRule>[
     banned: 'int.parse, double.parse and num.parse',
     alternative: 'use tryParse, and Decimal.tryParse for money',
     pattern: RegExp(r'\b(int|double|num)\.parse\('),
-    include: _allLibRoots,
+    include: _allCodeRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -138,7 +153,7 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(
       r'double\.(try)?parse\([^)]*\.text\)|FilteringTextInputFormatter\.allow\([^)]*\\\.',
     ),
-    include: _allLibRoots,
+    include: _allCodeRoots,
     skipComments: true,
   ),
   ConventionRule(
@@ -147,7 +162,7 @@ final conventionRules = <ConventionRule>[
     banned: 'currency-symbol string literal',
     alternative: 'use money_format.dart',
     pattern: RegExp(r'[€£¥]|\bS\$(?![\w{])'),
-    include: _allLibRoots,
+    include: _allCodeRoots,
     exclude: const ['app/lib/ui/format/money_format.dart'],
     skipComments: true,
   ),
@@ -157,7 +172,16 @@ final conventionRules = <ConventionRule>[
     banned: 'RealColumn for money in the drift schema',
     alternative: 'use a text-encoded Decimal column',
     pattern: RegExp(r'\bRealColumn\b|\breal\(\)'),
-    include: const ['app/lib/persistence/'],
+    include: const ['app/lib/persistence/', 'app/test/persistence/'],
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'ENUM-4',
+    group: _enumsGroup,
+    banned: 'values.firstWhere to decode an enum',
+    alternative: 'use fromCode',
+    pattern: RegExp(r'\.values\.(firstWhere|singleWhere|firstWhereOrNull)\('),
+    include: _allSourceRoots,
     skipComments: true,
   ),
   ConventionRule(

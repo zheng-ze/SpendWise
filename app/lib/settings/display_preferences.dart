@@ -12,10 +12,12 @@ enum Appearance {
 
   final String code;
 
-  static Appearance decode(String? code) => Appearance.values.firstWhere(
-    (value) => value.code == code,
-    orElse: () => Appearance.system,
-  );
+  static Appearance fromCode(String? code) => switch (code) {
+    'system' => system,
+    'light' => light,
+    'dark' => dark,
+    _ => system,
+  };
 }
 
 // MARK: - Overview Widgets
@@ -42,9 +44,25 @@ enum OverviewWidgetKind {
 
   final String code;
 
-  static OverviewWidgetKind? tryDecode(String code) => OverviewWidgetKind.values
-      .where((value) => value.code == code)
-      .firstOrNull;
+  static OverviewWidgetKind? fromCode(String code) => switch (code) {
+    'today' => today,
+    'thisMonth' => thisMonth,
+    'recentEntries' => recentEntries,
+    'topCategories' => topCategories,
+    'cardStatement' => cardStatement,
+    'comingUp' => comingUp,
+    'accountBalances' => accountBalances,
+    'spendingOverTime' => spendingOverTime,
+    'savingsPocket' => savingsPocket,
+    'budgetWatch' => budgetWatch,
+    'insights' => insights,
+    'weekSoFar' => weekSoFar,
+    'safeToSpend' => safeToSpend,
+    'paceVsUsual' => paceVsUsual,
+    'subscriptions' => subscriptions,
+    'needsAttention' => needsAttention,
+    _ => null,
+  };
 }
 
 // MARK: - Breakdown Chart
@@ -57,11 +75,11 @@ enum BreakdownChart {
 
   final String code;
 
-  static BreakdownChart decode(String? code) =>
-      BreakdownChart.values.firstWhere(
-        (value) => value.code == code,
-        orElse: () => BreakdownChart.donut,
-      );
+  static BreakdownChart fromCode(String? code) => switch (code) {
+    'donut' => donut,
+    'categoryMap' => categoryMap,
+    _ => donut,
+  };
 }
 
 // MARK: - Breakdown Level
@@ -74,11 +92,11 @@ enum BreakdownLevel {
 
   final String code;
 
-  static BreakdownLevel decode(String? code) =>
-      BreakdownLevel.values.firstWhere(
-        (value) => value.code == code,
-        orElse: () => BreakdownLevel.categories,
-      );
+  static BreakdownLevel fromCode(String? code) => switch (code) {
+    'categories' => categories,
+    'subcategories' => subcategories,
+    _ => categories,
+  };
 }
 
 // MARK: - Chart Colours
@@ -92,10 +110,12 @@ enum ChartColours {
 
   final String code;
 
-  static ChartColours decode(String? code) => ChartColours.values.firstWhere(
-    (value) => value.code == code,
-    orElse: () => ChartColours.categoryColours,
-  );
+  static ChartColours fromCode(String? code) => switch (code) {
+    'categoryColours' => categoryColours,
+    'themeShades' => themeShades,
+    'contrasting' => contrasting,
+    _ => categoryColours,
+  };
 }
 
 // MARK: - Chosen Source IDs

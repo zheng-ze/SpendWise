@@ -31,6 +31,11 @@ void main() {
       expect(() => LifecycleState.fromCode(-1), throwsArgumentError);
     });
 
+    test('labels name each state for diagnostics', () {
+      final labels = LifecycleState.values.map((state) => state.label);
+      expect(labels, ['active', 'archived', 'referenceOnly', 'tombstoned']);
+    });
+
     test('isActive is true only for active', () {
       for (final state in LifecycleState.values) {
         expect(state.isActive, state == LifecycleState.active);
@@ -90,6 +95,56 @@ void main() {
 
     test('fromCode rejects an unknown code', () {
       expect(() => CategoryKind.fromCode(-1), throwsArgumentError);
+    });
+  });
+
+  group('EntryKind', () {
+    test('codes never change and decode', () {
+      const table = {
+        0: EntryKind.income,
+        1: EntryKind.expense,
+        2: EntryKind.transfer,
+      };
+      table.forEach((code, kind) {
+        expect(kind.code, code);
+        expect(EntryKind.fromCode(code), kind);
+      });
+    });
+
+    test('fromCode rejects an unknown code', () {
+      expect(() => EntryKind.fromCode(-1), throwsArgumentError);
+    });
+  });
+
+  group('AttentionFix', () {
+    test('codes never change and decode', () {
+      expect(AttentionFix.chooseCategory.code, 0);
+      expect(AttentionFix.fromCode(0), AttentionFix.chooseCategory);
+    });
+
+    test('fromCode rejects an unknown code', () {
+      expect(() => AttentionFix.fromCode(-1), throwsArgumentError);
+    });
+  });
+
+  group('PlanBlockCause', () {
+    test('codes never change and decode', () {
+      const table = {
+        0: PlanBlockCause.zeroAmount,
+        1: PlanBlockCause.categoryInBin,
+        2: PlanBlockCause.categoryUnavailable,
+        3: PlanBlockCause.categoryKindMismatch,
+        4: PlanBlockCause.holderInBin,
+        5: PlanBlockCause.holderUnavailable,
+      };
+      table.forEach((code, cause) {
+        expect(cause.code, code);
+        expect(PlanBlockCause.fromCode(code), cause);
+      });
+    });
+
+    test('fromCode rejects an unknown code', () {
+      expect(() => PlanBlockCause.fromCode(-1), throwsArgumentError);
     });
   });
 }

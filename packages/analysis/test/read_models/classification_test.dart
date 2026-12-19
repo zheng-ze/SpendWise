@@ -779,7 +779,7 @@ void main() {
       expect(items.total(interval: DateRange(april, may)), money(100));
     });
 
-    test('adjacent windows never double-count the boundary item', () {
+    test('adjacent windows never count the boundary item twice', () {
       final earlier = items.total(interval: DateRange(march, april));
       final later = items.total(interval: DateRange(april, may));
 
@@ -810,7 +810,7 @@ void main() {
           kind: CategoryKind.expense,
         ).toString(),
         'AnalysisItem(bucketID: food, amount: 5, date: $when, '
-        'kind: ${CategoryKind.expense})',
+        'kind: ${CategoryKind.expense.code})',
       );
     });
 

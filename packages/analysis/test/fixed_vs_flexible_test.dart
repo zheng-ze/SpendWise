@@ -82,7 +82,7 @@ class _Book {
 
   Entry planEntry(DateTime date, {String planID = _planID}) {
     final id = OccurrenceID.make(planID, date);
-    return state.entries.values.singleWhere((entry) => entry.id == id);
+    return state.entries.values.where((entry) => entry.id == id).single;
   }
 
   FixedVsFlexible read({DateTime? today, DateTime? endMonth}) {

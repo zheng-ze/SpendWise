@@ -47,6 +47,10 @@ void main() {
       expect(syntheticTransferExpenseAccountType(id), AccountType.savings);
     });
 
+    test('returns null for a code that is not a number', () {
+      expect(syntheticTransferExpenseAccountType('transfer-expense:x'), isNull);
+    });
+
     test('returns null for a real category id', () {
       expect(
         syntheticTransferExpenseAccountType(
@@ -56,11 +60,8 @@ void main() {
       );
     });
 
-    test('returns null for an ineligible type name wearing the prefix', () {
-      expect(
-        syntheticTransferExpenseAccountType('transfer-expense:cash'),
-        isNull,
-      );
+    test('returns null for an ineligible type code wearing the prefix', () {
+      expect(syntheticTransferExpenseAccountType('transfer-expense:0'), isNull);
     });
   });
 }

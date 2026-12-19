@@ -5,6 +5,7 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:test_support/test_support.dart';
 
+import '../support/enum_labels.dart';
 import '../support/recording_ledger_store.dart';
 
 List<LedgerChange> _seed(Account account) => [UpsertAccount(account)];
@@ -76,7 +77,7 @@ void main() {
 
   group('a throw at any step lands in failed', () {
     for (final step in StoreCall.values) {
-      test('failsWhen${step.name}Throws', () async {
+      test('failsWhen${storeCallLabel(step)}Throws', () async {
         final store = RecordingLedgerStore()..failOn = step;
 
         final boot = _boot(store, seed: _seed(testAccount()));

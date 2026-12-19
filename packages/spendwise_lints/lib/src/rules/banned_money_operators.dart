@@ -35,7 +35,7 @@ class BannedMoneyOperators extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isLibFile(context.definingUnit.file.path)) return;
+    if (!isCheckedFile(context.definingUnit.file.path)) return;
     registry.addBinaryExpression(this, _Visitor(this));
   }
 }

@@ -29,7 +29,7 @@ LedgerState _ledger(List<MoneySource> sources) {
 void main() {
   for (final type in AccountType.values) {
     final counts = _spendableTypes.contains(type);
-    test('a ${type.name} account ${counts ? 'is' : 'is not'} spendable', () {
+    test('a ${type.code} account ${counts ? 'is' : 'is not'} spendable', () {
       final ledger = _ledger([_account(_accountID, type)]);
 
       expect(spendableAccountIDs(ledger), counts ? {_accountID} : isEmpty);

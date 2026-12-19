@@ -96,8 +96,12 @@ class _Book {
   }
 }
 
-List<String> _amounts(List<BiggestEntry> result) => [
-  for (final item in result) item.amount.toString(),
+List<Decimal> _amounts(List<BiggestEntry> result) => [
+  for (final item in result) item.amount,
+];
+
+List<Decimal> _decimals(List<String> values) => [
+  for (final value in values) Decimal.parse(value),
 ];
 
 List<String> _ids(List<BiggestEntry> result) => [
@@ -114,7 +118,7 @@ void main() {
     book.spend('25', _day);
     book.spend('30', _day);
 
-    expect(_amounts(book.read()), ['40', '30', '25']);
+    expect(_amounts(book.read()), _decimals(['40', '30', '25']));
   });
 
   test('equalAmountsOrderNewestDateFirstThenIDDescending', () {
@@ -132,7 +136,7 @@ void main() {
     book.spend('7', _day);
     book.spend('9', _day);
 
-    expect(_amounts(book.read()), ['9', '7']);
+    expect(_amounts(book.read()), _decimals(['9', '7']));
   });
 
   test('noExpensesReturnsAnEmptyList', () {
@@ -152,7 +156,7 @@ void main() {
     book.transfer('800', _day, savingsID);
     book.spend('5', _day);
 
-    expect(_amounts(book.read()), ['5']);
+    expect(_amounts(book.read()), _decimals(['5']));
   });
 
   test('excludedCategoryAndOutOfAnalysisEntriesAreAbsent', () {
@@ -161,7 +165,7 @@ void main() {
     book.spend('800', _day, includeInAnalysis: false);
     book.spend('5', _day);
 
-    expect(_amounts(book.read()), ['5']);
+    expect(_amounts(book.read()), _decimals(['5']));
   });
 
   test('binnedEntriesAreAbsent', () {
@@ -170,7 +174,7 @@ void main() {
     book.spend('5', _day);
     book.state.archiveEntry(binned.id);
 
-    expect(_amounts(book.read()), ['5']);
+    expect(_amounts(book.read()), _decimals(['5']));
   });
 
   test('uncategorizedExpenseCounts', () {
@@ -179,7 +183,7 @@ void main() {
 
     final result = book.read();
 
-    expect(_amounts(result), ['15']);
+    expect(_amounts(result), _decimals(['15']));
     expect(result.single.record.category, isNull);
   });
 
@@ -188,7 +192,7 @@ void main() {
     book.transfer('300', _day, _flaggedID);
     book.spend('5', _day);
 
-    expect(_amounts(book.read()), ['300', '5']);
+    expect(_amounts(book.read()), _decimals(['300', '5']));
   });
 
   test('windowStartIsInAndEndIsOut', () {
@@ -197,7 +201,7 @@ void main() {
     book.spend('22', _window.end);
     book.spend('33', subtractDays(_window.start, 1));
 
-    expect(_amounts(book.read()), ['11']);
+    expect(_amounts(book.read()), _decimals(['11']));
   });
 
   test('futureDatedEntryInsideTheWindowCounts', () {
@@ -206,7 +210,7 @@ void main() {
 
     final far = DateRange(DateTime.utc(2999, 3), DateTime.utc(2999, 4));
 
-    expect(_amounts(book.read(far)), ['50']);
+    expect(_amounts(book.read(far)), _decimals(['50']));
   });
 
   test('windowIsNormalizedToStartOfDay', () {
@@ -214,7 +218,7 @@ void main() {
     book.spend('11', _window.start);
     final shifted = DateRange(_fiveAm(_window.start), _fiveAm(_window.end));
 
-    expect(_amounts(book.read(shifted)), ['11']);
+    expect(_amounts(book.read(shifted)), _decimals(['11']));
   });
 
   test('recordCarriesLeafParentAndSourceName', () {

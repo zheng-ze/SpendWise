@@ -261,7 +261,11 @@ void main() {
 
             final actual = subject.nextOccurrence(onOrAfter: target);
 
-            expect(actual, expected, reason: '$frequency $anchor $target');
+            expect(
+              actual,
+              expected,
+              reason: '${frequency.code} $anchor $target',
+            );
           }
         }
       }
@@ -280,7 +284,7 @@ void main() {
 
         final actual = subject.occurrences(after: after, upTo: upTo);
 
-        expect(actual, expected, reason: '$frequency');
+        expect(actual, expected, reason: '${frequency.code}');
       }
     });
   });

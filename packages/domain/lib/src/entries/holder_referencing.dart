@@ -1,7 +1,24 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/entries/category_kind.dart';
 
-enum EntryKind { income, expense, transfer }
+enum EntryKind {
+  income(0),
+  expense(1),
+  transfer(2);
+
+  const EntryKind(this.code);
+
+  final int code;
+
+  static EntryKind fromCode(int code) {
+    return switch (code) {
+      0 => income,
+      1 => expense,
+      2 => transfer,
+      _ => throw ArgumentError.value(code, 'code', 'Unknown EntryKind'),
+    };
+  }
+}
 
 mixin HolderReferencing {
   // MARK: - Identity

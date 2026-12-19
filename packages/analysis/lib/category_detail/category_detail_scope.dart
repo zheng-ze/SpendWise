@@ -34,7 +34,9 @@ class CategoryDetailScope {
       SubCategoryScope(:final subID)
           when !children.any((child) => child.id == subID) =>
         const AllCategoryScope(),
-      _ => scope,
+      AllCategoryScope() ||
+      DirectCategoryScope() ||
+      SubCategoryScope() => scope,
     };
     final buckets = switch (effectiveScope) {
       AllCategoryScope() => {main, ...children.map((child) => child.id)},

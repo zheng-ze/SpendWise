@@ -9,6 +9,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 
+import '../../../support/enum_labels.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
 
@@ -21,37 +22,39 @@ void main() {
     ParitySize.compact,
     ParitySize.desktop,
   ]) {
-    testWidgets('mo-budgets/mo-desk-budgets cap navigation ${size.name}', (
-      tester,
-    ) async {
-      final budget = _overall();
-      final ledger = Ledger(state: LedgerState(budgets: {budget.id: budget}));
-      await pumpApp(
-        tester,
-        const BudgetsFlow(header: SizedBox.shrink()),
-        ledger: ledger,
-        size: size,
-      );
-      final amount = find.text('S\$100.00');
-      await tester.drag(amount, const Offset(-200, 0));
-      await tester.pumpAndSettle();
-      expect(ledger.state.budgets.containsKey(budget.id), isTrue);
-      final inList = find.descendant(
-        of: find.byType(BudgetsRoot),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is SwipeRow || widget is Dismissible,
-        ),
-      );
-      expect(inList, findsNothing);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(BudgetsFlow)),
-      );
-      await tester.tap(amount);
-      await tester.pumpAndSettle();
-      expect(
-        container.read(budgetDetailViewModelProvider(budget.id).exists),
-        isTrue,
-      );
-    }, timeout: uiTestTimeout);
+    testWidgets(
+      'mo-budgets/mo-desk-budgets cap navigation ${paritySizeLabel(size)}',
+      (tester) async {
+        final budget = _overall();
+        final ledger = Ledger(state: LedgerState(budgets: {budget.id: budget}));
+        await pumpApp(
+          tester,
+          const BudgetsFlow(header: SizedBox.shrink()),
+          ledger: ledger,
+          size: size,
+        );
+        final amount = find.text('S\$100.00');
+        await tester.drag(amount, const Offset(-200, 0));
+        await tester.pumpAndSettle();
+        expect(ledger.state.budgets.containsKey(budget.id), isTrue);
+        final inList = find.descendant(
+          of: find.byType(BudgetsRoot),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is SwipeRow || widget is Dismissible,
+          ),
+        );
+        expect(inList, findsNothing);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(BudgetsFlow)),
+        );
+        await tester.tap(amount);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(budgetDetailViewModelProvider(budget.id).exists),
+          isTrue,
+        );
+      },
+      timeout: uiTestTimeout,
+    );
   }
 }

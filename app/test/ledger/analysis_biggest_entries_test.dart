@@ -21,8 +21,8 @@ void main() {
       ['Lunch at Maxwell', 'FairPrice groceries', 'Dinner with friends'],
     );
     expect(
-      [for (final item in result) item.amount.toString()],
-      ['55', '42.5', '28.9'],
+      [for (final item in result) item.amount],
+      [Decimal.parse('55'), Decimal.parse('42.5'), Decimal.parse('28.9')],
     );
     expect(
       [for (final item in result) item.record.entry.date],

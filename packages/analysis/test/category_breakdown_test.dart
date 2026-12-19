@@ -10,7 +10,7 @@ final _childB = testId(3);
 final _childless = testId(4);
 final _checking = testId(10);
 final _flagged = testId(11);
-const _syntheticID = 'transfer-expense:savings';
+const _syntheticID = 'transfer-expense:2';
 
 final _window = DateRange(DateTime.utc(2026, 1, 1), DateTime.utc(2026, 2, 1));
 final _day = DateTime.utc(2026, 1, 10);

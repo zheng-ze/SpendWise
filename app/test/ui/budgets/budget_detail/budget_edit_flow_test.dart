@@ -10,6 +10,7 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
+import '../../../support/enum_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
 
@@ -61,34 +62,40 @@ Future<void> _dismissOutside(WidgetTester tester) async {
 
 void main() {
   for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
-    testWidgets('${mode.name}: dismissing the actions changes nothing', (
-      tester,
-    ) async {
-      final ledger = buildShellLedger();
-      final container = await _pumpWithActions(tester, mode, ledger: ledger);
+    testWidgets(
+      '${shellModeLabel(mode)}: dismissing the actions changes nothing',
+      (tester) async {
+        final ledger = buildShellLedger();
+        final container = await _pumpWithActions(tester, mode, ledger: ledger);
 
-      await _dismissOutside(tester);
+        await _dismissOutside(tester);
 
-      expect(_actionRows, findsNothing);
-      expect(_limitEditor, findsNothing);
-      expect(container.read(selectedBudgetProvider), _budgetID);
-      _expectLimits(ledger);
-    }, timeout: uiTestTimeout);
+        expect(_actionRows, findsNothing);
+        expect(_limitEditor, findsNothing);
+        expect(container.read(selectedBudgetProvider), _budgetID);
+        _expectLimits(ledger);
+      },
+      timeout: uiTestTimeout,
+    );
 
-    testWidgets('${mode.name}: Change limit hands off to the editor with the '
-        'shell covered on every frame', (tester) async {
-      final container = await _pumpWithActions(tester, mode);
-      await tester.tap(find.text(_changeLimitLabel));
-      for (var frame = 0; frame < _handOffFrames; frame++) {
-        await tester.pump(_frameStep);
-        expect(container.read(shellSheetOccupancyProvider).hasSheets, isTrue);
-      }
-      await tester.pumpAndSettle();
+    testWidgets(
+      '${shellModeLabel(mode)}: Change limit hands off to the editor with the '
+      'shell covered on every frame',
+      (tester) async {
+        final container = await _pumpWithActions(tester, mode);
+        await tester.tap(find.text(_changeLimitLabel));
+        for (var frame = 0; frame < _handOffFrames; frame++) {
+          await tester.pump(_frameStep);
+          expect(container.read(shellSheetOccupancyProvider).hasSheets, isTrue);
+        }
+        await tester.pumpAndSettle();
 
-      expect(_limitEditor, findsOneWidget);
-      expect(find.text('50.00'), findsWidgets);
-      expect(container.read(selectedBudgetProvider), _budgetID);
-    }, timeout: uiTestTimeout);
+        expect(_limitEditor, findsOneWidget);
+        expect(find.text('50.00'), findsWidgets);
+        expect(container.read(selectedBudgetProvider), _budgetID);
+      },
+      timeout: uiTestTimeout,
+    );
   }
 
   testWidgets('Edit after dismissing Change limit reopens the actions', (

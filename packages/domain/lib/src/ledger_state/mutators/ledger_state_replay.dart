@@ -17,7 +17,9 @@ extension LedgerStateReplay on LedgerState {
             case LifecycleState.archived:
               _entries.remove(entry.id);
               _binnedEntries[entry.id] = entry;
-            default:
+            case LifecycleState.active ||
+                LifecycleState.referenceOnly ||
+                LifecycleState.tombstoned:
               _binnedEntries.remove(entry.id);
               _entries[entry.id] = entry;
           }

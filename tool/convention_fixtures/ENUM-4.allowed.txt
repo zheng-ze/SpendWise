@@ -1,0 +1,2 @@
+final kind = Kind.fromCode(code);
+final first = ledger.entries.values.first;

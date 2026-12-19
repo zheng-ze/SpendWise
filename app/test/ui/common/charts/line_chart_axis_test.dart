@@ -10,7 +10,10 @@ const List<List<double>> sampleSeries = [
   [3, 3, 3],
 ];
 
-bool isWhole(double value) => value == value.roundToDouble();
+const _wholeTolerance = 1e-9;
+
+bool isWhole(double value) =>
+    (value - value.roundToDouble()).abs() < _wholeTolerance;
 
 bool isMultipleOf(double value, double step) => isWhole(value / step);
 

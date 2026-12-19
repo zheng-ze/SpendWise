@@ -101,13 +101,26 @@ SafeToSpend _safe(LedgerState ledger, {DateTime? today}) {
   return safeToSpend(ledger: ledger, today: today ?? _today);
 }
 
+const _typeAmounts = [
+  '1',
+  '2',
+  '4',
+  '8',
+  '16',
+  '32',
+  '64',
+  '128',
+  '256',
+  '512',
+];
+
 LedgerState _allTypesLedger() {
   final sources = <MoneySource>[];
   final entries = <Entry>[];
   for (final type in AccountType.values) {
     final id = uuid(20 + type.code);
     sources.add(MoneySource.account(account(id, type: type)));
-    final amount = (1 << type.code).toString();
+    final amount = _typeAmounts[type.code];
     entries.add(_booked(amount, DateTime.utc(2026, 9), source: id));
   }
   return _world(sources: sources, entries: entries);

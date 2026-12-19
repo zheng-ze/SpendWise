@@ -53,7 +53,7 @@ extension LedgerStateInvariants on LedgerState {
           !(then == LifecycleState.archived && now == LifecycleState.active)) {
         throw _violation(
           _clauseLifecycleMonotonic,
-          'row $key moved from ${then.name} back to ${now.name}',
+          'row $key moved from ${then.label} back to ${now.label}',
         );
       }
     }

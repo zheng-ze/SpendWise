@@ -8,6 +8,7 @@ import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../../support/enum_labels.dart';
 import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
@@ -45,7 +46,7 @@ Future<ProviderContainer> _pumpEdit(
 void main() {
   const mode = _frameMode;
   const brightness = Brightness.light;
-  final label = 'mo-plan-edit ${mode.name} (${brightness.name})';
+  final label = 'mo-plan-edit ${shellModeLabel(mode)} (light)';
 
   testWidgets('$label tapping outside writes nothing', (tester) async {
     final ledger = buildPlansShellLedger();

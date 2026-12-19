@@ -4,6 +4,8 @@ import 'package:analyzer/dart/element/type.dart';
 const _moneyTypeNames = {'Decimal', 'Rational'};
 const _moneyLibraries = ['package:decimal/', 'package:rational/'];
 const _libSegment = '/lib/';
+const _testSegment = '/test/';
+const _generatedSuffix = '.g.dart';
 
 /// True for `Decimal` and for the `Rational` that `Decimal./` returns.
 bool isMoneyType(DartType? type) {
@@ -15,8 +17,10 @@ bool isMoneyType(DartType? type) {
 
 bool isDoubleType(DartType? type) => type != null && type.isDartCoreDouble;
 
-/// Only production code is checked. Tests build expectations from raw values.
-bool isLibFile(String path) => path.contains(_libSegment);
+/// Production and test code are both checked. Generated files are skipped.
+bool isCheckedFile(String path) =>
+    (path.contains(_libSegment) || path.contains(_testSegment)) &&
+    !path.endsWith(_generatedSuffix);
 
 bool pathInAny(String path, List<String> seams) => seams.any(path.contains);
 

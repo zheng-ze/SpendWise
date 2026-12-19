@@ -50,7 +50,8 @@ class CategoryDetailScreen extends ConsumerWidget {
           onDeleteEntry: ref.read(entryCommandsProvider).deleteEntry,
         ),
       SectionFailed() => _CategoryDetailErrorView(onRetry: viewModel.retry),
-      _ => const Center(child: CircularProgressIndicator()),
+      SectionReady() ||
+      SectionLoading() => const Center(child: CircularProgressIndicator()),
     };
     final page = Column(
       children: [

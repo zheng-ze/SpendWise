@@ -1,0 +1,1 @@
+final kind = Kind.values.firstWhere((value) => value.code == code);

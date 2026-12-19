@@ -9,6 +9,7 @@ import 'package:spendwise/ocr/date_extraction.dart';
 import 'package:spendwise/ocr/name_extraction.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
+import '../../../support/enum_labels.dart';
 import '../../../support/image_picker_channel.dart';
 
 const _deniedCodes = [
@@ -194,21 +195,24 @@ void main() {
   group('image picker outcomes', () {
     for (final code in _deniedCodes) {
       for (final source in ReceiptScanSource.values) {
-        test('$code from ${source.name} stops as permissionDenied', () async {
-          mockImagePickerResult(errorCode: code);
-          ReceiptScanStop? stop;
-          var extractedCalls = 0;
+        test(
+          '$code from ${receiptScanSourceLabel(source)} stops as permissionDenied',
+          () async {
+            mockImagePickerResult(errorCode: code);
+            ReceiptScanStop? stop;
+            var extractedCalls = 0;
 
-          await runReceiptScan(
-            today: _todayUtc,
-            source: source,
-            onExtracted: ({name, amount, required date}) => extractedCalls++,
-            onStop: (value) => stop = value,
-          );
+            await runReceiptScan(
+              today: _todayUtc,
+              source: source,
+              onExtracted: ({name, amount, required date}) => extractedCalls++,
+              onStop: (value) => stop = value,
+            );
 
-          expect(stop, ReceiptScanStop.permissionDenied);
-          expect(extractedCalls, 0);
-        });
+            expect(stop, ReceiptScanStop.permissionDenied);
+            expect(extractedCalls, 0);
+          },
+        );
       }
     }
 
