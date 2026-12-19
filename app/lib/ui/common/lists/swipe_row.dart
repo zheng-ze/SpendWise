@@ -103,10 +103,15 @@ class _ActionBackground extends StatelessWidget {
   static const _iconSize = 24.0;
 
   @override
-  Widget build(BuildContext context) => Container(
-    color: color,
-    alignment: alignment,
-    padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-    child: Icon(icon, size: _iconSize, color: context.colors.onAction),
-  );
+  Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: _iconSize, color: context.colors.onAction);
+    final aligned = Align(alignment: alignment, child: glyph);
+    return ColoredBox(
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
+        child: aligned,
+      ),
+    );
+  }
 }

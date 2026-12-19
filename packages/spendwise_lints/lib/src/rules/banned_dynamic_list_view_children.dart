@@ -39,14 +39,6 @@ class BannedDynamicListViewChildren extends AnalysisRule {
   }
 }
 
-/// True for a list that is not a literal, or a literal that spreads or loops.
-bool _isDynamic(Expression children) {
-  if (children is! ListLiteral) return true;
-  return children.elements.any(
-    (element) => element is SpreadElement || element is ForElement,
-  );
-}
-
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
 
@@ -57,7 +49,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (createdClassName(node) != _listView) return;
     if (node.constructorName.name != null) return;
     final children = namedArgumentOf(node.argumentList, _childrenArgument);
-    if (children == null || !_isDynamic(children)) return;
+    if (children == null || !isDynamicChildren(children)) return;
     rule.reportAtNode(node.constructorName);
   }
 }

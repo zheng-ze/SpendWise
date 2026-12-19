@@ -40,7 +40,10 @@ class CategorySubcategoriesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     const label = SectionLabel(_label, padding: _labelPadding);
-    final divider = Container(height: edgeThickness, color: colors.edge);
+    final divider = SizedBox(
+      height: edgeThickness,
+      child: ColoredBox(color: colors.edge),
+    );
     final rows = [
       for (final subcategory in subcategories) ...[
         _SubcategoryRow(

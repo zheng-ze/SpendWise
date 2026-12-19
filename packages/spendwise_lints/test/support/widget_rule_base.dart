@@ -30,6 +30,12 @@ class Image extends Widget {
 class Keyed extends Widget {
   Keyed({Object? key});
 }
+class Container extends Widget {
+  Container({Widget? child, Object? color, Object? decoration, Object? padding, Object? transform});
+}
+class Column extends Widget {
+  Column({List<Widget> children = const []});
+}
 class CustomScrollView extends Widget {
   CustomScrollView({List<Widget> slivers = const []});
 }
