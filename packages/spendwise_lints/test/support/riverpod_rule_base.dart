@@ -1,9 +1,10 @@
 import 'lifecycle_rule_base.dart';
+import 'package_root.dart';
 
 export 'lifecycle_rule_base.dart';
 
-const projectFile = '/home/test/app/lib/ui/sample.dart';
-const bootFile = '/home/test/app/lib/boot/providers.dart';
+const projectFile = '$checkedPackageRoot/app/lib/ui/sample.dart';
+const bootFile = '$checkedPackageRoot/app/lib/boot/providers.dart';
 
 const providerNames = [
   'Provider',

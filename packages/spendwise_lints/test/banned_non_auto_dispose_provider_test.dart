@@ -1,6 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_non_auto_dispose_provider.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 const _keepAliveForms = [0, 1, 3];
@@ -26,7 +27,7 @@ $member
         for (final index in _keepAliveForms)
           declare('kept$index', forms[index]),
       ];
-      final path = '/home/test/app/lib/ui/keep_$name.dart';
+      final path = '$checkedPackageRoot/app/lib/ui/keep_$name.dart';
       await expectReportsAt(path, withMember(members.join('\n')), [
         for (final index in _keepAliveForms) 'kept$index',
       ]);
@@ -41,7 +42,7 @@ $member
         for (final index in _autoDisposeForms)
           declare('disposed$index', forms[index]),
       ];
-      final path = '/home/test/app/lib/ui/dispose_$name.dart';
+      final path = '$checkedPackageRoot/app/lib/ui/dispose_$name.dart';
       await expectCleanIn(path, withMember(members.join('\n')));
     }
   }

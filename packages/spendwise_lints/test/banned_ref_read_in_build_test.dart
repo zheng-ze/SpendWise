@@ -1,6 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_ref_read_in_build.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 @reflectiveTest
@@ -51,7 +52,7 @@ class Owner extends Counter {
   Future<void> test_reports_read_in_every_provider_create_callback() async {
     for (final name in providerNames) {
       final notifierLike = name.contains('Notifier') || name.contains('Change');
-      final path = '/home/test/app/lib/ui/read_$name.dart';
+      final path = '$checkedPackageRoot/app/lib/ui/read_$name.dart';
       if (notifierLike) continue;
       final source = withMember(
         'final p = $name((Ref ref) => ref.read(source));',

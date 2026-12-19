@@ -1,6 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_ref_watch_outside_build.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 @reflectiveTest
@@ -129,7 +130,7 @@ class Owner extends Counter {
 
   Future<void> test_allows_watch_in_every_provider_create_callback() async {
     for (final name in providerNames) {
-      final path = '/home/test/app/lib/ui/create_$name.dart';
+      final path = '$checkedPackageRoot/app/lib/ui/create_$name.dart';
       final create = name.contains('Notifier') || name.contains('Change')
           ? '() => Counter()'
           : '(Ref ref) { ref.watch(source); return 0; }';

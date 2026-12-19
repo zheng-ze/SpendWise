@@ -1,6 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_non_top_level_provider.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
+import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 @reflectiveTest
@@ -37,7 +38,7 @@ $member
       final body = [
         for (final (index, form) in forms.indexed) 'final p$index = $form;',
       ].join('\n  ');
-      final path = '/home/test/app/lib/ui/function_$name.dart';
+      final path = '$checkedPackageRoot/app/lib/ui/function_$name.dart';
       await expectReportsAt(
         path,
         withMember('void make() {\n  $body\n}'),
