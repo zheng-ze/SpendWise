@@ -92,6 +92,18 @@ class Screen extends State<StatefulWidget> {
     await expectReportIn(uiFile, source, 'listen', last: true);
   }
 
+  Future<void> test_allows_a_stream_subscription_created_in_init_state() async {
+    await expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  void initState() {
+    final value = Stream<int>.empty().listen((_) {});
+  }
+  Widget build(BuildContext context) => Widget();
+}
+''');
+  }
+
   Future<void> test_reports_creation_inside_a_builder_callback() async {
     const source =
         '''

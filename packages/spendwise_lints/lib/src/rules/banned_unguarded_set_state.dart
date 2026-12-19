@@ -128,7 +128,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitMethodInvocation(MethodInvocation node) {
     if (!isImplicitSetState(node)) return;
     final body = node.thisOrAncestorOfType<FunctionBody>();
-    if (body == null || !body.isAsynchronous) return;
+    if (body == null) return;
     final cls = node.thisOrAncestorOfType<ClassDeclaration>();
     if (cls == null || !isStateClass(cls)) return;
     final awaits = _Awaits(node.offset);

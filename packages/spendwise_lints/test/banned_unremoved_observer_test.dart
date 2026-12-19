@@ -74,6 +74,22 @@ class Watcher implements WidgetsBindingObserver {
 ''');
   }
 
+  Future<void> test_allows_add_observer_on_another_registry() async {
+    await expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Registry {
+  void addObserver(Object observer) {}
+}
+class Screen extends State<StatefulWidget> {
+  final registry = Registry();
+  void initState() {
+    registry.addObserver(this);
+  }
+  Widget build(BuildContext context) => Widget();
+}
+''');
+  }
+
   Future<void> test_allows_an_observer_that_is_never_added() async {
     await expectCleanIn(uiFile, '''
 $lifecycleClasses

@@ -109,6 +109,23 @@ super.initState();
     );
   }
 
+  Future<void> test_allows_an_of_helper_that_takes_no_context() async {
+    const source =
+        '''
+$lifecycleClasses
+class Counter {
+  static int of(int value) => value;
+}
+class Screen extends State<StatefulWidget> {
+  void initState() {
+    Counter.of(1);
+  }
+  Widget build(BuildContext context) => Widget();
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
   Future<void> test_ignores_a_non_state_class_with_init_state() async {
     await expectCleanIn(uiFile, '''
 $lifecycleClasses

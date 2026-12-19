@@ -14,17 +14,6 @@ const _navigatorStateName = 'NavigatorState';
 const _futureName = 'Future';
 const _createdTypes = {'Random', 'Future'};
 const _navigationPrefixes = ['push', 'pop', 'maybePop', 'replace', 'remove'];
-const _presenters = {
-  'showDialog',
-  'showGeneralDialog',
-  'showModalBottomSheet',
-  'showBottomSheet',
-  'showCupertinoDialog',
-  'showCupertinoModalPopup',
-  'showMenu',
-  'showDatePicker',
-  'showTimePicker',
-};
 
 class BannedBuildSideEffect extends AnalysisRule {
   BannedBuildSideEffect()
@@ -68,10 +57,7 @@ bool _navigates(MethodInvocation node) {
 }
 
 bool _isSideEffect(MethodInvocation node) {
-  final name = node.methodName.name;
-  if (isStreamListen(node)) return false;
   if (isImplicitSetState(node)) return true;
-  if (_presenters.contains(name)) return true;
   if (_navigates(node)) return true;
   return typeName(node.staticType) == _futureName;
 }

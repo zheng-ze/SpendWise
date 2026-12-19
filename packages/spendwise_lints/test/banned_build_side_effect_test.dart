@@ -43,6 +43,24 @@ class Screen extends State<StatefulWidget> {
 }
 ''';
 
+  Future<void> test_allows_push_on_a_non_navigator_in_build() async {
+    const source =
+        '''
+$lifecycleClasses
+class History {
+  void push(int value) {}
+}
+class Screen extends State<StatefulWidget> {
+  final history = History();
+  Widget build(BuildContext context) {
+    history.push(1);
+    return Widget();
+  }
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
   Future<void> test_reports_random_in_build() async {
     await expectReportOnName(
       uiFile,

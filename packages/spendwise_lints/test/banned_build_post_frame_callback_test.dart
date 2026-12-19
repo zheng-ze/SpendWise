@@ -8,6 +8,18 @@ class BannedBuildPostFrameCallbackTest extends LifecycleRuleTest {
   @override
   BannedBuildPostFrameCallback createRule() => BannedBuildPostFrameCallback();
 
+  Future<void> test_allows_other_calls_in_build() async {
+    await expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    return Widget();
+  }
+}
+''');
+  }
+
   Future<void> test_reports_widgets_binding_in_build() async {
     const source =
         '''
