@@ -62,13 +62,20 @@ $member
     );
   }
 
-  Future<void> test_allows_providers_outside_the_ui_layer() async {
+  Future<void> expectKeepAliveAllowedIn(String directory) async {
+    final path = '$checkedPackageRoot/app/lib/$directory/sample.dart';
     const form = 'Provider<int>((Ref ref) => 0)';
-    for (final directory in ['ledger', 'settings', 'persistence']) {
-      final path = '$checkedPackageRoot/app/lib/$directory/sample.dart';
-      await expectCleanIn(path, withMember(declare('kept', form)));
-    }
+    await expectCleanIn(path, withMember(declare('kept', form)));
   }
+
+  Future<void> test_allows_a_keep_alive_provider_in_ledger() =>
+      expectKeepAliveAllowedIn('ledger');
+
+  Future<void> test_allows_a_keep_alive_provider_in_settings() =>
+      expectKeepAliveAllowedIn('settings');
+
+  Future<void> test_allows_a_keep_alive_provider_in_persistence() =>
+      expectKeepAliveAllowedIn('persistence');
 
   Future<void> test_ignores_top_level_values_that_are_not_providers() async {
     await expectCleanIn(

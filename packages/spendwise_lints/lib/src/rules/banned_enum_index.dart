@@ -18,7 +18,7 @@ class BannedEnumIndex extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_1',
-    'ENUM-1: .index on an enum is banned',
+    'ENUM-1: .index on an enum in persistence mappers, settings and domain is banned',
     correctionMessage: 'Use the explicit code.',
   );
 

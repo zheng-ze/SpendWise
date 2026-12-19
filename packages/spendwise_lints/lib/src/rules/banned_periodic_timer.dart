@@ -8,8 +8,6 @@ import 'package:analyzer/error/error.dart';
 import 'money_support.dart';
 import 'widget_support.dart';
 
-const _uiSeam = ['app/lib/ui/'];
-
 class BannedPeriodicTimer extends AnalysisRule {
   BannedPeriodicTimer()
     : super(
@@ -34,7 +32,7 @@ class BannedPeriodicTimer extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (!isProductionFile(path) || !pathInAny(path, _uiSeam)) return;
+    if (!isUiProductionFile(path)) return;
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }

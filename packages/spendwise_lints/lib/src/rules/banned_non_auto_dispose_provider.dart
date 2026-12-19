@@ -8,8 +8,6 @@ import 'package:analyzer/error/error.dart';
 import 'money_support.dart';
 import 'riverpod_support.dart';
 
-const _screenProviderRoots = ['app/lib/ui/'];
-
 class BannedNonAutoDisposeProvider extends AnalysisRule {
   BannedNonAutoDisposeProvider()
     : super(
@@ -34,8 +32,7 @@ class BannedNonAutoDisposeProvider extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (!isProductionFile(path)) return;
-    if (!pathInAny(path, _screenProviderRoots)) return;
+    if (!isUiProductionFile(path)) return;
     registry.addTopLevelVariableDeclaration(this, _Visitor(this));
   }
 }

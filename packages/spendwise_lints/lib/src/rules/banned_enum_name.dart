@@ -20,7 +20,7 @@ class BannedEnumName extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_2',
-    'ENUM-2: .name, values.byName and values[...] are banned',
+    'ENUM-2: .name, values.byName and values[...] in persistence mappers, settings and domain are banned',
     correctionMessage: 'Use the explicit code and fromCode.',
   );
 

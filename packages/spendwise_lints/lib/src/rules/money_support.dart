@@ -25,6 +25,11 @@ bool isProductionFile(String path) =>
 
 bool pathInAny(String path, List<String> seams) => seams.any(path.contains);
 
+const _uiRoots = ['app/lib/ui/'];
+
+bool isUiProductionFile(String path) =>
+    isProductionFile(path) && pathInAny(path, _uiRoots);
+
 Expression? namedArgumentOf(ArgumentList arguments, String name) {
   for (final argument in arguments.arguments) {
     if (argument is NamedArgument && argument.name.lexeme == name) {

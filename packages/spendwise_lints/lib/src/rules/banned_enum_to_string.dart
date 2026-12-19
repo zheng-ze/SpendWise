@@ -20,7 +20,7 @@ class BannedEnumToString extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_3',
-    'ENUM-3: enum.toString() and enum interpolation are banned',
+    'ENUM-3: enum.toString() and enum interpolation in persistence mappers, settings and domain are banned',
     correctionMessage: 'Use the explicit code.',
   );
 
