@@ -103,7 +103,8 @@ class _CommentScanner {
   }
 
   void _markLines(int start, int end) {
-    for (var line = _lineAt(start); line <= _lineAt(end - 1); line++) {
+    final last = _lineAt(end - 1);
+    for (var line = _lineAt(start); line <= last; line++) {
       _commentLines.add(line);
     }
   }

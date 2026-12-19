@@ -7,7 +7,6 @@ const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
     '[--group <key>] [--print-files]';
 const _usageExitCode = 2;
-const _scanRoots = ['app/lib', 'app/test', 'app/tool', 'packages', 'tool'];
 const _skippedDirectories = {'build', '.dart_tool', 'coverage'};
 
 class _Options {
@@ -61,7 +60,7 @@ _Options? _parse(List<String> arguments) {
 
 List<String> _allFiles() {
   final found = <String>[];
-  for (final root in _scanRoots) {
+  for (final root in allDartRoots) {
     final directory = Directory(root);
     if (!directory.existsSync()) continue;
     found.addAll(_walk(directory));

@@ -13,9 +13,11 @@ class ConventionRule {
     this.pattern,
     this.lineFinder,
     this.exclude = const [],
-    this.skipComments = false,
     this.allowedLines = const [],
-  });
+  }) : assert(
+         (pattern == null) != (lineFinder == null),
+         'a rule sets exactly one of pattern and lineFinder',
+       );
 
   final String id;
   final String group;
@@ -26,7 +28,6 @@ class ConventionRule {
 
   final List<String> include;
   final List<String> exclude;
-  final bool skipComments;
 
   final List<String> allowedLines;
 
@@ -41,7 +42,6 @@ class ConventionRule {
   bool isViolation(String line) {
     final pattern = this.pattern;
     if (pattern == null || !pattern.hasMatch(line)) return false;
-    if (skipComments && line.trimLeft().startsWith('//')) return false;
     return !allowedLines.any(line.contains);
   }
 }
@@ -112,7 +112,7 @@ const _domainAndAnalysisCodeRoots = [
 ];
 const _uiRoots = ['app/lib/ui/'];
 const _widgetsGroup = 'widgets';
-const _allDartRoots = [
+const allDartRoots = [
   'app/lib/',
   'app/test/',
   'app/tool/',
@@ -128,7 +128,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use Decimal',
     pattern: RegExp(r'\bdouble\b'),
     include: _domainAndAnalysisCodeRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-2',
@@ -137,7 +136,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use Decimal',
     pattern: RegExp(r'\bnum\b'),
     include: _allCodeRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-4',
@@ -147,7 +145,6 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'\.toStringAsFixed\('),
     include: _allCodeRoots,
     exclude: _formatSeam,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-8',
@@ -156,7 +153,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use tryParse, and Decimal.tryParse for money',
     pattern: RegExp(r'\b(int|double|num)\.parse\('),
     include: _allCodeRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-9',
@@ -168,7 +164,6 @@ final conventionRules = <ConventionRule>[
       r'double\.(try)?parse\([^)]*\.text\)|FilteringTextInputFormatter\.allow\([^)]*\\\.',
     ),
     include: _allCodeRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-12',
@@ -178,7 +173,6 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'[€£¥]|\bS\$(?![\w{])'),
     include: _allCodeRoots,
     exclude: const ['app/lib/ui/format/money_format.dart'],
-    skipComments: true,
   ),
   ConventionRule(
     id: 'MONEY-13',
@@ -187,7 +181,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use a text-encoded Decimal column',
     pattern: RegExp(r'\bRealColumn\b|\breal\(\)'),
     include: const ['app/lib/persistence/', 'app/test/persistence/'],
-    skipComments: true,
   ),
   ConventionRule(
     id: 'ENUM-4',
@@ -196,7 +189,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use fromCode',
     pattern: RegExp(r'\.values\.(firstWhere|singleWhere|firstWhereOrNull)\('),
     include: _allSourceRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-1',
@@ -205,7 +197,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use startOfDayUtc',
     pattern: RegExp(r'\.toUtc\(\)'),
     include: _allSourceRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-2',
@@ -215,7 +206,6 @@ final conventionRules = <ConventionRule>[
         'use startOfDayUtc and display-layer formatting in app/lib/ui/format/date_format.dart',
     pattern: RegExp(r'\.toLocal\(\)'),
     include: _allSourceRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-3',
@@ -229,7 +219,6 @@ final conventionRules = <ConventionRule>[
       'app/lib/ui/shell/day_ticker.dart',
       'packages/test_support/lib/src/local_time.dart',
     ],
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-4',
@@ -239,7 +228,6 @@ final conventionRules = <ConventionRule>[
         'use a parser in the mappers seam that returns startOfDayUtc dates',
     pattern: RegExp(r'\bDateTime\.(try)?[pP]arse\b'),
     include: _allSourceRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-5',
@@ -249,7 +237,6 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'\bDateTime\.now\b'),
     include: _allSourceRoots,
     exclude: const ['app/lib/boot/providers.dart'],
-    skipComments: true,
   ),
   ConventionRule(
     id: 'DATE-8',
@@ -258,7 +245,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use the injected clock and newID()',
     pattern: RegExp(r'DateTime\.now\(\)\.(milli|micro)secondsSinceEpoch'),
     include: _allSourceRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'domain-flutter-import',
@@ -267,7 +253,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'keep domain and analysis pure Dart',
     pattern: RegExp(r"import\s+'(package:flutter|dart:ui)"),
     include: _domainAndAnalysisRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'WIDG-2',
@@ -276,7 +261,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use explicit sizes or a Table or Row with crossAxisAlignment',
     pattern: RegExp(r'(?<!\w)Intrinsic(Height|Width)\b'),
     include: _uiRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'WIDG-3',
@@ -285,7 +269,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use a bounded list or slivers',
     pattern: RegExp(r'\bshrinkWrap:\s*true\b'),
     include: _uiRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'WIDG-6',
@@ -300,7 +283,6 @@ final conventionRules = <ConventionRule>[
       r'ImageFiltered)\(',
     ),
     include: _uiRoots,
-    skipComments: true,
   ),
   ConventionRule(
     id: 'lint-suppression',
@@ -353,6 +335,6 @@ final conventionRules = <ConventionRule>[
     alternative:
         'delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge',
     lineFinder: commentLineNumbers,
-    include: _allDartRoots,
+    include: allDartRoots,
   ),
 ];

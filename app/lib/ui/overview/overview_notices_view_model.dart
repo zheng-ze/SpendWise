@@ -22,7 +22,7 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
       ledger.addListener(_onLedgerChanged);
       ref.onDispose(() => ledger.removeListener(_onLedgerChanged));
     }
-    return _compose(ledger?.state ?? LedgerState());
+    return _compose(_currentLedgerState());
   }
 
   void _onLedgerChanged() => state = _compose(_currentLedgerState());
