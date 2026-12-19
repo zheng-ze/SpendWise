@@ -21,7 +21,9 @@ const _enforcedStatus = 'enforced';
 const _columnCount = 7;
 const _separator = '|';
 
-final _lintNames = RegExp(r'avoid_[a-z_]+');
+const _deprecatedPrefix = 'deprecated_';
+
+final _lintNames = RegExp(r'(?:avoid|deprecated)_[a-z_]+');
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
 class _Row {
@@ -100,6 +102,12 @@ String _sourceText() {
   return buffer.toString();
 }
 
+bool _enabled(String name, String options) {
+  if (!options.contains('$name: error')) return false;
+  if (name.startsWith(_deprecatedPrefix)) return true;
+  return options.contains('- $name');
+}
+
 void main() {
   group('banned tracker', () {
     test('parses a row for every table line', () {
@@ -122,10 +130,7 @@ void main() {
           .expand((row) => _lintNames.allMatches(row.alternative))
           .map((match) => match.group(0)!)
           .toList();
-      final missing = named.where(
-        (name) =>
-            !options.contains('- $name') || !options.contains('$name: error'),
-      );
+      final missing = named.where((name) => !_enabled(name, options));
       expect(named, isNotEmpty);
       expect(missing, isEmpty);
     });
