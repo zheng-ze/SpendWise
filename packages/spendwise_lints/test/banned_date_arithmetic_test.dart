@@ -83,6 +83,39 @@ DateTime f(DateTime d) => d.add(const Duration(days: 1));
 ''');
     await assertNoDiagnosticsInFile(_timeSeamFile);
   }
+
+  Future<void> test_allows_add_on_a_user_defined_date_time() async {
+    await assertNoDiagnostics('''
+class DateTime {
+  DateTime add(Duration duration) => this;
+  DateTime subtract(Duration duration) => this;
+}
+
+DateTime f(DateTime d) => d.add(const Duration(days: 1)).subtract(const Duration(days: 1));
+''');
+  }
+
+  Future<void> test_allows_in_days_after_another_method() async {
+    await assertNoDiagnostics('''
+$_dateTimeMembers
+extension on DateTime {
+  _Elapsed span(DateTime other) => _Elapsed();
+}
+
+int f(DateTime a, DateTime b) => a.span(b).inDays;
+''');
+  }
+
+  Future<void> test_allows_difference_in_days_on_another_type() async {
+    await assertNoDiagnostics('''
+$_dateTimeMembers
+class Moment {
+  _Elapsed difference(Moment other) => _Elapsed();
+}
+
+int f(Moment a, Moment b) => a.difference(b).inDays;
+''');
+  }
 }
 
 void main() {
