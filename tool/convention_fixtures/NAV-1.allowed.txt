@@ -1,4 +1,0 @@
-final route = PlanDetailRoute(planID: id);
-unawaited(pushAppRoute(context, route));
-Navigator.of(context).pop();
-items.add(route);

@@ -3,6 +3,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'lifecycle_support.dart';
@@ -45,8 +46,10 @@ bool _isNavigatorCall(MethodInvocation node) {
       isNavigatorTarget(node.realTarget);
 }
 
-bool _isSeamPush(MethodInvocation node) =>
-    node.target == null && node.methodName.name == _routeSeamPush;
+bool _isSeamPush(MethodInvocation node) {
+  final element = node.methodName.element;
+  return element is TopLevelFunctionElement && element.name == _routeSeamPush;
+}
 
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);

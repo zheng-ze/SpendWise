@@ -115,7 +115,6 @@ const _widgetsGroup = 'widgets';
 const _lifecycleGroup = 'lifecycle';
 const _riverpodGroup = 'riverpod';
 const _navigationGroup = 'navigation';
-const _routeSeam = ['app/lib/ui/common/navigation/app_page_route.dart'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _appLibRoots = ['app/lib/'];
 const allDartRoots = [
@@ -366,29 +365,6 @@ final conventionRules = <ConventionRule>[
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
     ],
-  ),
-  ConventionRule(
-    id: 'NAV-1',
-    group: _navigationGroup,
-    banned:
-        'MaterialPageRoute, CupertinoPageRoute, PageRouteBuilder and Navigator push calls outside the route seam',
-    alternative:
-        'use a typed route class that extends AppPageRoute, pushed with pushAppRoute from app/lib/ui/common/navigation/',
-    pattern: RegExp(
-      r'\b(MaterialPageRoute|CupertinoPageRoute|PageRouteBuilder)\b|\.(push|pushReplacement|pushAndRemoveUntil|popAndPush|restorablePush|restorablePushReplacement|restorablePushAndRemoveUntil)\s*(<[^>(]*>)?\(',
-    ),
-    include: _uiRoots,
-    exclude: _routeSeam,
-  ),
-  ConventionRule(
-    id: 'NAV-2',
-    group: _navigationGroup,
-    banned: 'named routes and string route names',
-    alternative: 'use a typed route class',
-    pattern: RegExp(
-      r'\b(pushNamed|popAndPushNamed|pushReplacementNamed|pushNamedAndRemoveUntil|restorablePushNamed|restorablePopAndPushNamed|restorablePushReplacementNamed|restorablePushNamedAndRemoveUntil|onGenerateRoute|onUnknownRoute|initialRoute)\b|\broutes:|\bRouteSettings\(',
-    ),
-    include: _uiRoots,
   ),
   ConventionRule(
     id: 'NAV-5',

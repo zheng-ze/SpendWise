@@ -76,8 +76,8 @@ the same PR.
 | RIVER-8 | ProviderContainer in lib | use the provider scope through WidgetRef or Ref | regex | none | #715 | enforced |
 | RIVER-9 | a non-autoDispose provider in app/lib/ui | use autoDispose | plugin | none | #715 | enforced |
 | RIVER-10 | singletons and top-level or static mutable state | use constructor injection | plugin | none | #715 | enforced |
-| NAV-1 | MaterialPageRoute, CupertinoPageRoute, PageRouteBuilder and Navigator push calls outside the route seam | use a typed route class that extends AppPageRoute, pushed with pushAppRoute from app/lib/ui/common/navigation/ | regex | app/lib/ui/common/navigation/app_page_route.dart | #716 | enforced |
-| NAV-2 | named routes and string route names | use a typed route class | regex | none | #716 | enforced |
+| NAV-1 | raw page routes and Navigator push calls outside the route seam | use a typed route class that extends AppPageRoute, pushed with pushAppRoute from app/lib/ui/common/navigation/ | plugin | app/lib/ui/common/navigation/app_page_route.dart | #716 | enforced |
+| NAV-2 | named routes and string route names | use a typed route class | plugin | none | #716 | enforced |
 | NAV-3 | untyped route arguments | use typed fields on the route class | plugin | none | #716 | enforced |
 | NAV-4 | pop after await without a mounted check | check mounted first | plugin | none | #716 | enforced |
 | NAV-5 | showDialog, showModalBottomSheet, showCupertinoDialog, showCupertinoModalPopup, showBottomSheet and showGeneralDialog | use AppSheet or the destructive confirmation helper | regex | app/lib/ui/common/sheets/ | #716 | enforced |
