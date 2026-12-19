@@ -154,6 +154,19 @@ Future<void> run(BuildContext context) async {
 ''');
   }
 
+  Future<void> test_allows_a_same_named_method_on_another_receiver() async {
+    await expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Helper {
+  Future<void> pushAppRoute(BuildContext context, Object route) async {}
+}
+Future<void> run(BuildContext context, Helper helper) async {
+  await load();
+  await helper.pushAppRoute(context, Object());
+}
+''');
+  }
+
   Future<void> test_allows_a_pop_before_the_await() async {
     await expectCleanIn(uiFile, '''
 $lifecycleClasses

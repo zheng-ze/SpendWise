@@ -6,3 +6,7 @@ navigator.push<bool>(route);
 navigator.pushReplacement(route);
 navigator.pushAndRemoveUntil(route, (_) => false);
 class PlanRoute extends MaterialPageRoute<void> {
+navigator.popAndPush(route);
+navigator.restorablePush(builder);
+navigator.restorablePushReplacement(builder);
+navigator.restorablePushAndRemoveUntil(builder, (_) => false);

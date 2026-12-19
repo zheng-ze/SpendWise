@@ -52,6 +52,16 @@ RouteSettings f() => RouteSettings(name: 'plan');
 ''');
   }
 
+  Future<void> test_allows_an_arguments_parameter_on_another_class() async {
+    await expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Invocation {
+  Invocation({Object? arguments});
+}
+Invocation f() => Invocation(arguments: 1);
+''');
+  }
+
   Future<void> test_allows_arguments_on_an_unrelated_type() async {
     await expectCleanIn(uiFile, '''
 $lifecycleClasses
