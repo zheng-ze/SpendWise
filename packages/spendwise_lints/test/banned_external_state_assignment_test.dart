@@ -108,6 +108,38 @@ class Owner extends Counter {
     );
   }
 
+  Future<void> test_reports_assignment_on_a_state_notifier() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+class StateNotifier<S> {
+  S state;
+  StateNotifier(this.state);
+}
+void change(StateNotifier<int> notifier) {
+  notifier.state = 1;
+}'''),
+      'notifier.state = 1;',
+      'state',
+    );
+  }
+
+  Future<void> test_reports_assignment_on_a_stream_notifier() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+class StreamNotifier<S> {
+  S state;
+  StreamNotifier(this.state);
+}
+void change(StreamNotifier<int> notifier) {
+  notifier.state = 1;
+}'''),
+      'notifier.state = 1;',
+      'state',
+    );
+  }
+
   Future<void> test_allows_assignment_to_the_implicit_this_state() async {
     await expectCleanIn(
       uiFile,
@@ -170,6 +202,30 @@ void change(Machine machine) {
   machine.state = 1;
   machine.state++;
   machine.state += 2;
+}'''),
+    );
+  }
+
+  Future<void> test_allows_negating_the_state_of_a_notifier() async {
+    await expectCleanIn(
+      uiFile,
+      inFunction(
+        'Counter counter',
+        'final negated = -counter.state;\n  print(negated);',
+      ),
+    );
+  }
+
+  Future<void> test_allows_asserting_the_state_is_not_null() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+class Maybe extends Notifier<int?> {
+  int? build() => null;
+}
+void read(Maybe maybe) {
+  final value = maybe.state!;
+  print(value);
 }'''),
     );
   }

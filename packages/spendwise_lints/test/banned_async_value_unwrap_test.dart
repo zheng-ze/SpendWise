@@ -72,6 +72,28 @@ void use(Holder holder) {
     );
   }
 
+  Future<void> test_allows_incrementing_a_non_nullable_value() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+class Tally extends AsyncValue<int> {
+  int get value => 0;
+  set value(int next) {}
+}
+void bump(Tally tally) {
+  tally.value++;
+}'''),
+    );
+  }
+
+  Future<void> test_reports_require_value_with_a_force_unwrap_once() async {
+    await expectReportIn(
+      uiFile,
+      inFunction('AsyncValue<int?> data', 'data.requireValue!;'),
+      'data.requireValue',
+    );
+  }
+
   Future<void> test_allows_value_without_a_force_unwrap() async {
     await expectCleanIn(
       uiFile,

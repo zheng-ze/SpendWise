@@ -20,6 +20,7 @@ class PlatformDispatcher {
 const _projectSource = '''
 class Clock {
   static final instance = Clock();
+  static int get limit => 3;
   int now() => 0;
 }
 class Wall {
@@ -126,6 +127,20 @@ class Holder {
     );
   }
 
+  Future<void> test_allows_a_static_method_named_instance() async {
+    await expectCleanIn(
+      uiFile,
+      'class Service {\n  static Service instance() => Service();\n}',
+    );
+  }
+
+  Future<void> test_allows_a_static_getter_with_another_name() async {
+    await expectCleanIn(
+      uiFile,
+      'class Service {\n  static Service get shared => Service();\n}',
+    );
+  }
+
   Future<void> test_reports_a_mutable_static_instance_field_once() async {
     await expectReportIn(
       uiFile,
@@ -189,6 +204,28 @@ import 'file:///home/test/framework/binding.dart';
 void use() {
   WidgetsBinding.instance;
   PlatformDispatcher.instance;
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
+  Future<void>
+  test_allows_access_to_a_project_static_with_another_name() async {
+    addProjectLibrary();
+    const source = '''
+import 'package:spendwise/clock.dart';
+int read() => Clock.limit;
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
+  Future<void>
+  test_allows_a_framework_library_whose_path_resembles_the_project_package() async {
+    newFile('/home/test/package:spendwise/binding.dart', _frameworkSource);
+    const source = '''
+import 'file:///home/test/package:spendwise/binding.dart';
+void use() {
+  WidgetsBinding.instance;
 }
 ''';
     await expectCleanIn(uiFile, source);

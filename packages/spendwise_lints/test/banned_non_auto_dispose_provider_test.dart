@@ -98,6 +98,21 @@ final plain = <int>[];'''),
     );
   }
 
+  Future<void>
+  test_ignores_a_top_level_provider_without_an_initializer() async {
+    await expectCleanIn(uiFile, withMember('late Provider<int> deferred;'));
+  }
+
+  Future<void>
+  test_reports_a_provider_declared_after_a_named_one_in_a_list() async {
+    const form = 'Provider<int>((Ref ref) => 0)';
+    await expectReportIn(
+      uiFile,
+      withMember('final settingsRootViewModelProvider = $form, other = $form;'),
+      'other',
+    );
+  }
+
   Future<void> test_ignores_providers_created_in_functions() async {
     await expectCleanIn(
       uiFile,

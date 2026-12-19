@@ -199,6 +199,75 @@ void helper(WidgetRef ref) {
     );
   }
 
+  String get tileClass =>
+      'class Tile extends Widget {\n  Tile({Object? itemBuilder, Object? builderHint});\n}';
+
+  Future<void> test_allows_watch_in_a_camel_case_builder_inside_build() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+$tileClass
+class Screen {
+  Widget build(BuildContext context, WidgetRef ref) {
+    Tile(itemBuilder: () {
+      ref.watch(source);
+    });
+    return Widget();
+  }
+}'''),
+    );
+  }
+
+  Future<void>
+  test_reports_watch_in_a_closure_whose_name_only_starts_with_builder() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+$tileClass
+class Screen {
+  Widget build(BuildContext context, WidgetRef ref) {
+    Tile(builderHint: () {
+      ref.watch(source);
+    });
+    return Widget();
+  }
+}'''),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  String get twoArgumentProviderSource => '''
+class Ref {
+  T watch<T>(Provider<T> provider) => throw 0;
+}
+class Provider<T> {
+  Provider(Object? first, Object? second);
+}
+final source = Provider<int>(0, 0);
+''';
+
+  Future<void>
+  test_reports_watch_in_a_closure_that_is_not_the_first_provider_argument() async {
+    await expectReportOnName(
+      uiFile,
+      '''
+$twoArgumentProviderSource
+final late = Provider<int>(0, (Ref ref) => ref.watch(source));
+''',
+      'ref.watch(source)',
+      'watch',
+    );
+  }
+
+  Future<void>
+  test_allows_watch_in_the_first_provider_argument_when_there_are_two() async {
+    await expectCleanIn(uiFile, '''
+$twoArgumentProviderSource
+final early = Provider<int>((Ref ref) => ref.watch(source), 0);
+''');
+  }
+
   Future<void> test_allows_listen_manual_everywhere() async {
     await expectCleanIn(
       uiFile,

@@ -46,6 +46,74 @@ $member
     }
   }
 
+  String get staticBuilderClasses => '''
+class Ref {}
+class Provider<T> {
+  Provider(Object? create);
+  static Provider<T> autoDispose<T>(Object? create) => throw 0;
+}
+''';
+
+  Future<void> test_reports_a_static_builder_method_inside_a_function() async {
+    const form = 'Provider.autoDispose<int>((Ref ref) => 0)';
+    await expectReportIn(
+      uiFile,
+      '$staticBuilderClasses\nvoid make() {\n  final created = $form;\n}',
+      form,
+    );
+  }
+
+  Future<void>
+  test_allows_a_static_builder_method_as_a_top_level_initializer() async {
+    await expectCleanIn(
+      uiFile,
+      '${staticBuilderClasses}final shared = Provider.autoDispose<int>((Ref ref) => 0);',
+    );
+  }
+
+  Future<void> test_allows_a_named_constructor_of_a_provider_class() async {
+    await expectCleanIn(uiFile, '''
+class Provider<T> {
+  Provider(Object? create);
+  Provider.named(Object? create);
+}
+void make() {
+  Provider.named(1);
+}''');
+  }
+
+  Future<void> test_allows_a_static_method_of_a_provider_class() async {
+    await expectCleanIn(uiFile, '''
+class Provider<T> {
+  Provider(Object? create);
+  static int of(Object? scope) => 0;
+}
+void make() {
+  Provider.of(1);
+}''');
+  }
+
+  Future<void> test_allows_a_function_named_like_a_provider() async {
+    await expectCleanIn(uiFile, '''
+int Provider(int value) => value;
+int make() => Provider(1);''');
+  }
+
+  Future<void> test_allows_a_provider_named_member_of_a_call_result() async {
+    await expectCleanIn(uiFile, '''
+class Factory {
+  Factory get autoDispose => this;
+  Object? call(Object? create) => create;
+}
+class Holder {
+  Factory get Provider => Factory();
+}
+Holder lookup() => Holder();
+void make() {
+  lookup().Provider.autoDispose(1);
+}''');
+  }
+
   Future<void> test_reports_a_provider_created_in_build() async {
     const form = 'Provider<int>((Ref ref) => 0)';
     await expectReportIn(
