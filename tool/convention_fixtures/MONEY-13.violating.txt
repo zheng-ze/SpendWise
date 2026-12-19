@@ -1,1 +1,3 @@
 RealColumn get amount => real()();
+RealColumn get amount => x;
+final amount = real();

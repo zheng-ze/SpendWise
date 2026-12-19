@@ -1,1 +1,2 @@
 const url = 'http://example.com';
+const url = "http://example.com";

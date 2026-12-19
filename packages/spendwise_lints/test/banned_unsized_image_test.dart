@@ -78,6 +78,20 @@ $widgetClasses
 Widget f() => Image(image: 1);
 ''');
   }
+
+  Future<void> test_allows_a_sized_file_image() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.file('f', cacheWidth: 100);
+''');
+  }
+
+  Future<void> test_allows_a_sized_memory_image() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.memory('m', cacheWidth: 100);
+''');
+  }
 }
 
 void main() {

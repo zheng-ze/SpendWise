@@ -1,2 +1,4 @@
 child: SizedBox(width: 280, child: body),
 double computeMinIntrinsicWidth(double height) => 0;
+final box = MyIntrinsicHeight(child: body);
+final box = IntrinsicHeights(child: body);

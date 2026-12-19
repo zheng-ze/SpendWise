@@ -95,6 +95,53 @@ Widget f(List<Widget> rows) =>
     SingleChildScrollView(child: Column(children: rows));
 ''');
   }
+
+  Future<void> test_reports_an_explicit_vertical_direction() async {
+    const source =
+        '''
+$widgetClasses
+Widget f(List<Widget> rows) => SingleChildScrollView(
+  scrollDirection: Axis.vertical,
+  child: Column(children: rows),
+);
+''';
+    await expectReportIn(uiFile, source, 'Column', last: true);
+  }
+
+  Future<void> test_reports_a_c_style_for_loop() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => SingleChildScrollView(
+  child: Column(children: [for (var i = 0; i < 3; i++) Text()]),
+);
+''';
+    await expectReportIn(uiFile, source, 'Column', last: true);
+  }
+
+  Future<void> test_allows_a_loop_over_a_list_literal() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => SingleChildScrollView(
+  child: Column(children: [for (final id in [1, 2]) Text()]),
+);
+''');
+  }
+
+  Future<void> test_allows_another_widget_in_a_scroll_view() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f(List<Widget> rows) =>
+    SingleChildScrollView(child: Other(children: rows));
+''');
+  }
+
+  Future<void> test_allows_a_dynamic_column_in_another_widget() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f(List<Widget> rows) => Other(child: Column(children: rows));
+''');
+  }
 }
 
 void main() {

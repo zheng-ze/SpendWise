@@ -1,1 +1,5 @@
 final label = r'S$' + body;
+final euro = '€5';
+final pound = '£5';
+final yen = '¥5';
+final label = 'S$ 5';

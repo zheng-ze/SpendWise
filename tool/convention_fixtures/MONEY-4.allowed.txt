@@ -1,1 +1,3 @@
 final text = formatSignedPercent(percent);
+String toStringAsFixed(int digits) => text;
+final fixed = value.toStringAsFixed;

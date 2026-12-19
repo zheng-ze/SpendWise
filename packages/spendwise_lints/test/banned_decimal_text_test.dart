@@ -3,8 +3,10 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
 
-const _formatSeamFile = '/home/test/app/lib/ui/format/money_format.dart';
-const _mappersSeamFile = '/home/test/app/lib/persistence/mappers/mappers.dart';
+const _formatSeamFile = '/home/pkg/app/lib/ui/format/money_format.dart';
+const _mappersSeamFile = '/home/pkg/app/lib/persistence/mappers/mappers.dart';
+const _decimalTextSeamFile =
+    '/home/pkg/packages/domain/lib/src/accounting/decimal_text.dart';
 
 @reflectiveTest
 class BannedDecimalTextTest extends MoneyRuleTest {
@@ -48,6 +50,28 @@ $moneyImport
 String f(Decimal d) => d.toString();
 ''');
     await assertNoDiagnosticsInFile(_mappersSeamFile);
+  }
+
+  Future<void> test_allows_the_decimal_text_seam() async {
+    newFile(_decimalTextSeamFile, '''
+$moneyImport
+String f(Decimal d) => d.toString();
+''');
+    await assertNoDiagnosticsInFile(_decimalTextSeamFile);
+  }
+
+  Future<void> test_allows_other_decimal_methods() async {
+    await assertNoDiagnostics('''
+$moneyImport
+Decimal f(Decimal d) => d.round(scale: 0);
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths('''
+$moneyImport
+String f(Decimal d) => d.toString();
+''');
   }
 }
 

@@ -72,6 +72,42 @@ class Plain {
 int f(Plain p) => p.round() + p.toInt();
 ''');
   }
+
+  Future<void> test_allows_big_int_to_string() async {
+    await assertNoDiagnostics('''
+$moneyImport
+String f(Decimal d) => d.toBigInt().toString();
+''');
+  }
+
+  Future<void> test_allows_to_int_on_a_non_big_int_conversion() async {
+    await assertNoDiagnostics('''
+$moneyImport
+extension on Decimal {
+  int toInt() => 0;
+}
+
+int f(Decimal d) => d.floor(scale: 2).toInt();
+''');
+  }
+
+  Future<void> test_allows_to_int_on_a_big_int_from_another_type() async {
+    await assertNoDiagnostics('''
+$moneyImport
+abstract class Plain {
+  BigInt toBigInt();
+}
+
+int f(Plain p) => p.toBigInt().toInt();
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths('''
+$moneyImport
+Decimal f(Decimal d) => d.round();
+''');
+  }
 }
 
 void main() {

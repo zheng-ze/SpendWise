@@ -65,6 +65,36 @@ $kindEnum
 int f(Kind kind) => kind.index;
 ''');
   }
+
+  Future<void> test_reports_index_on_the_core_enum_type() async {
+    const source = '''
+int f(Enum e) => e.index;
+''';
+    await expectReportIn(uiFile, source, 'e.index');
+  }
+
+  Future<void> test_allows_index_on_a_non_enum_field() async {
+    await expectCleanIn(uiFile, '''
+class Row { int index = 0; }
+class Box { Row row = Row(); }
+int f(Box box) => box.row.index;
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanIn(outsideFile, '''
+$kindEnum
+int f(Kind kind) => kind.index;
+''');
+  }
+
+  Future<void> test_allows_name_on_an_enum_field() async {
+    await expectCleanIn(uiFile, '''
+$kindEnum
+class Box { Kind kind = Kind.a; }
+String f(Box box) => box.kind.name;
+''');
+  }
 }
 
 void main() {

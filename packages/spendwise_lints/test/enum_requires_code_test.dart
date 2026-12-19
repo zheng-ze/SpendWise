@@ -124,6 +124,55 @@ enum Kind {
   Future<void> test_allows_the_store_layer() async {
     await expectCleanIn(storeFile, '$kindEnum\n');
   }
+
+  Future<void> test_reports_a_code_field_with_another_name() async {
+    const source = '''
+enum Kind {
+  a(0);
+
+  const Kind(this.value);
+
+  final int value;
+
+  static Kind fromCode(int code) => a;
+}
+''';
+    await expectReportIn(domainFile, source, 'Kind');
+  }
+
+  Future<void> test_reports_an_instance_from_code() async {
+    const source = '''
+enum Kind {
+  a(0);
+
+  const Kind(this.code);
+
+  final int code;
+
+  Kind fromCode(int code) => a;
+}
+''';
+    await expectReportIn(domainFile, source, 'Kind');
+  }
+
+  Future<void> test_reports_a_decoder_with_another_name() async {
+    const source = '''
+enum Kind {
+  a(0);
+
+  const Kind(this.code);
+
+  final int code;
+
+  static Kind parse(int code) => a;
+}
+''';
+    await expectReportIn(domainFile, source, 'Kind');
+  }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(generatedMappersFile, '$kindEnum\n');
+  }
 }
 
 void main() {

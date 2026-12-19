@@ -3,8 +3,8 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
 
-const _chartSeamFile = '/home/test/app/lib/ui/format/chart_value.dart';
-const _testFile = '/home/test/test/amount_test.dart';
+const _chartSeamFile = '/home/pkg/app/lib/ui/format/chart_value.dart';
+const _testFile = '/home/pkg/test/amount_test.dart';
 
 @reflectiveTest
 class BannedDecimalToDoubleTest extends MoneyRuleTest {
@@ -51,6 +51,30 @@ double f(Decimal d) => d.toDouble();
     await assertDiagnosticsInFile(_testFile, [
       lint(source.indexOf('d.toDouble()'), 'd.toDouble()'.length),
     ]);
+  }
+
+  Future<void> test_allows_other_decimal_methods() async {
+    await assertNoDiagnostics('''
+$moneyImport
+Decimal f(Decimal d) => d.round(scale: 0);
+''');
+  }
+
+  Future<void> test_allows_a_user_defined_decimal() async {
+    await assertNoDiagnostics('''
+class Decimal {
+  double toDouble() => 0;
+}
+
+double f(Decimal d) => d.toDouble();
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanOutsideCheckedPaths('''
+$moneyImport
+double f(Decimal d) => d.toDouble();
+''');
   }
 }
 

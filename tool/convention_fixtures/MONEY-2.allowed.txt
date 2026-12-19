@@ -1,1 +1,3 @@
 final total = Decimal.zero;
+final number = 1;
+enum Kind { a }

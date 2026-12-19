@@ -1,1 +1,3 @@
 final day = dayFromMillis(millis);
+final day = MyDateTime.parse('2026-03-14');
+final day = DateTime.parsed('2026-03-14');

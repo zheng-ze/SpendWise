@@ -1,7 +1,11 @@
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 
+import 'package_root.dart';
+
 const moneyImport = "import 'package:decimal/decimal.dart';";
+const rationalImport = "import 'package:rational/rational.dart';";
+const uncheckedPathFile = '$checkedPackageRoot/bin/unchecked.dart';
 
 const _rationalSource = '''
 class Rational {
@@ -40,6 +44,9 @@ extension RationalExt on Rational {
 ''';
 
 abstract class MoneyRuleTest extends AnalysisRuleTest {
+  @override
+  String get testPackageRootPath => checkedPackageRoot;
+
   AnalysisRule createRule();
 
   @override
@@ -48,6 +55,11 @@ abstract class MoneyRuleTest extends AnalysisRuleTest {
     newPackage('rational').addFile('lib/rational.dart', _rationalSource);
     newPackage('decimal').addFile('lib/decimal.dart', _decimalSource);
     super.setUp();
+  }
+
+  Future<void> expectCleanOutsideCheckedPaths(String source) async {
+    newFile(uncheckedPathFile, source);
+    await assertNoDiagnosticsInFile(uncheckedPathFile);
   }
 
   Future<void> expectReportOn(String source, String snippet) =>

@@ -62,10 +62,15 @@ String? _callbackIndexName(FunctionExpression function) {
     return parameters.elementAtOrNull(_builderIndexPosition)?.name?.lexeme;
   }
   final call = parent is ArgumentList ? parent.parent : null;
-  if (call is! MethodInvocation) return null;
-  if (!_firstIndexCallbacks.contains(call.methodName.name)) return null;
+  if (!_firstIndexCallbacks.contains(_calledName(call))) return null;
   return parameters.firstOrNull?.name?.lexeme;
 }
+
+String? _calledName(AstNode? call) => switch (call) {
+  MethodInvocation() => call.methodName.name,
+  InstanceCreationExpression() => call.constructorName.name?.name,
+  _ => null,
+};
 
 bool _isIndexedIterable(Expression iterable) => switch (iterable) {
   PrefixedIdentifier() => iterable.identifier.name == _indexed,

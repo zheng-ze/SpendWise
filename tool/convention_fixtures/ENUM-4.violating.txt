@@ -1,1 +1,3 @@
 final kind = Kind.values.firstWhere((value) => value.code == code);
+final kind = Kind.values.singleWhere((value) => value.code == code);
+final kind = Kind.values.firstWhereOrNull((value) => value.code == code);

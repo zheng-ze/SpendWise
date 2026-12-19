@@ -72,6 +72,56 @@ $widgetClasses
 Widget f(List<Widget> rows) => ListView(children: rows);
 ''');
   }
+
+  Future<void> test_reports_a_c_style_for_loop() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView(children: [for (var i = 0; i < 3; i++) Text()]);
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
+
+  Future<void> test_allows_a_loop_over_a_list_literal() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => ListView(children: [for (final id in [1, 2]) Text()]);
+''');
+  }
+
+  Future<void>
+  test_reports_a_loop_over_the_indexed_property_of_a_field() async {
+    const source =
+        '''
+$widgetClasses
+class Box { final List<int> ids = [1]; }
+Widget f(Box box) =>
+    ListView(children: [for (final (i, id) in box.ids.indexed) Text()]);
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
+
+  Future<void> test_allows_a_const_list_looped_by_index() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+const ids = [1, 2];
+Widget f() => ListView(children: [for (final (i, id) in ids.indexed) Text()]);
+''');
+  }
+
+  Future<void> test_ignores_other_list_constructors_children() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f(List<Widget> rows) => Other(children: rows);
+''');
+  }
+
+  Future<void> test_allows_test_files() async {
+    await expectCleanIn(testFile, '''
+$widgetClasses
+Widget f(List<Widget> rows) => ListView(children: rows);
+''');
+  }
 }
 
 void main() {

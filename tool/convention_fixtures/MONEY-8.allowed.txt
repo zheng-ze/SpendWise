@@ -1,1 +1,3 @@
 final day = int.tryParse(text);
+final day = double.tryParse(text);
+final parsed = point.parse(text);

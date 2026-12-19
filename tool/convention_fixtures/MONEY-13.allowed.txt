@@ -1,1 +1,4 @@
 TextColumn get amount => text()();
+final MyRealColumn column = x;
+final RealColumns columns = x;
+final unreal = unreal();

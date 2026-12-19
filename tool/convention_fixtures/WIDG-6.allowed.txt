@@ -1,3 +1,6 @@
 return AnimatedOpacity(opacity: 0.6, child: face);
 final fade = FadeTransition(opacity: animation, child: face);
 final rounded = ClipRRect(borderRadius: radius, child: face);
+final x = theme.Opacity(1);
+final type = Opacity;
+final x = MyOpacity(1);

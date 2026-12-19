@@ -12,6 +12,120 @@ const _editedPath = 'app/lib/edited.dart';
 const _violatingLine = 'load().then((value) => use(value));\n';
 const _cleanLine = 'final value = await load();\n';
 const _mainBranch = 'main';
+const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
+const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
+const _allCodeRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+  'packages/spendwise_lints/lib/',
+  'app/test/',
+  'packages/domain/test/',
+  'packages/analysis/test/',
+  'packages/ocr/test/',
+  'packages/test_support/test/',
+  'packages/spendwise_lints/test/',
+];
+const _allLibRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+  'packages/spendwise_lints/lib/',
+];
+const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
+const _domainAndAnalysisCodeRoots = [
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/domain/test/',
+  'packages/analysis/test/',
+];
+const _domainAndAnalysisRoots = [
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+];
+const _uiRoots = ['app/lib/ui/'];
+const _allDartRoots = [
+  'app/lib/',
+  'app/test/',
+  'app/tool/',
+  'packages/',
+  'tool/',
+];
+const _formatSeam = ['app/lib/ui/format/'];
+const _none = <String>[];
+const _expectedScopes = {
+  'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
+  'MONEY-2': (include: _allCodeRoots, exclude: _none),
+  'MONEY-4': (include: _allCodeRoots, exclude: _formatSeam),
+  'MONEY-8': (include: _allCodeRoots, exclude: _none),
+  'MONEY-9': (include: _allCodeRoots, exclude: _none),
+  'MONEY-12': (
+    include: _allCodeRoots,
+    exclude: ['app/lib/ui/format/money_format.dart'],
+  ),
+  'MONEY-13': (
+    include: ['app/lib/persistence/', 'app/test/persistence/'],
+    exclude: _none,
+  ),
+  'ENUM-4': (include: _allSourceRoots, exclude: _none),
+  'DATE-1': (include: _allSourceRoots, exclude: _none),
+  'DATE-2': (include: _allSourceRoots, exclude: _none),
+  'DATE-3': (
+    include: _allSourceRoots,
+    exclude: [
+      'app/lib/ui/shell/day_ticker.dart',
+      'packages/test_support/lib/src/local_time.dart',
+    ],
+  ),
+  'DATE-4': (include: _allSourceRoots, exclude: _none),
+  'DATE-5': (
+    include: _allSourceRoots,
+    exclude: ['app/lib/boot/providers.dart'],
+  ),
+  'DATE-8': (include: _allSourceRoots, exclude: _none),
+  'domain-flutter-import': (include: _domainAndAnalysisRoots, exclude: _none),
+  'WIDG-2': (include: _uiRoots, exclude: _none),
+  'WIDG-3': (include: _uiRoots, exclude: _none),
+  'WIDG-6': (include: _uiRoots, exclude: _none),
+  'LIFE-10': (include: _uiRoots, exclude: _none),
+  'lint-suppression': (include: _libRoots, exclude: _none),
+  'plain-http': (include: _libRoots, exclude: _none),
+  'golden-test': (include: _testRoots, exclude: _none),
+  'then-chain': (include: _allLibRoots, exclude: _none),
+  'ui-boundary-import': (include: _uiRoots, exclude: _none),
+  'COMMENT-1': (include: _allDartRoots, exclude: _none),
+};
+const _expectedGroups = {
+  'MONEY-1': 'money',
+  'MONEY-2': 'money',
+  'MONEY-4': 'money',
+  'MONEY-8': 'money',
+  'MONEY-9': 'money',
+  'MONEY-12': 'money',
+  'MONEY-13': 'money',
+  'ENUM-4': 'enums',
+  'DATE-1': 'dates',
+  'DATE-2': 'dates',
+  'DATE-3': 'dates',
+  'DATE-4': 'dates',
+  'DATE-5': 'dates',
+  'DATE-8': 'dates',
+  'domain-flutter-import': 'domain',
+  'WIDG-2': 'widgets',
+  'WIDG-3': 'widgets',
+  'WIDG-6': 'widgets',
+  'LIFE-10': 'lifecycle',
+  'lint-suppression': 'source',
+  'plain-http': 'source',
+  'golden-test': 'source',
+  'then-chain': 'source',
+  'ui-boundary-import': 'ui',
+  'COMMENT-1': 'source',
+};
 
 List<String> _fixture(String id, String kind) =>
     File('$_fixtureDirectory/$id.$kind.txt').readAsLinesSync();
@@ -51,22 +165,64 @@ Future<ProcessResult> _runCli(Directory repo, List<String> arguments) {
   ], workingDirectory: repo.path);
 }
 
+List<String> _nonEmpty(List<String> lines) => [
+  for (final line in lines)
+    if (line.trim().isNotEmpty) line,
+];
+
+void _defineIncludeRootTests(ConventionRule rule, List<String> violating) {
+  for (final root in rule.include) {
+    test('${rule.id} fires under $root', () {
+      final found = violationsIn(rule, '${root}sample.dart', violating);
+      expect(found, isNotEmpty);
+    });
+  }
+}
+
+void _defineExcludeTests(ConventionRule rule, List<String> violating) {
+  for (final seam in rule.exclude) {
+    final seamPath = seam.endsWith('/') ? '${seam}sample.dart' : seam;
+    test('${rule.id} is silent in the seam $seam', () {
+      expect(rule.include.any(seamPath.startsWith), isTrue);
+      expect(violationsIn(rule, seamPath, violating), isEmpty);
+    });
+
+    test('${rule.id} excludes the seam $seam only from the start', () {
+      final nested = '${rule.include.first}nested/$seamPath';
+      expect(violationsIn(rule, nested, violating), isNotEmpty);
+    });
+  }
+}
+
 void main() {
   group('convention rules', () {
     for (final rule in conventionRules) {
       final violating = _fixture(rule.id, 'violating');
+      final allowed = _fixture(rule.id, 'allowed');
 
       test('${rule.id} fires on its violating sample', () {
-        final lines = violating;
-        final found = violationsIn(rule, rule.samplePath, lines);
+        final found = violationsIn(rule, rule.samplePath, violating);
         expect(found, isNotEmpty);
         expect(found.first.toString(), contains('[${rule.id}]'));
         expect(found.first.toString(), contains(rule.alternative));
       });
 
+      test('${rule.id} fires on every line of its violating sample', () {
+        if (rule.pattern == null) return;
+        for (final line in _nonEmpty(violating)) {
+          expect(rule.isViolation(line), isTrue, reason: line);
+        }
+      });
+
       test('${rule.id} stays silent on its allowed sample', () {
-        final lines = _fixture(rule.id, 'allowed');
-        expect(violationsIn(rule, rule.samplePath, lines), isEmpty);
+        expect(violationsIn(rule, rule.samplePath, allowed), isEmpty);
+      });
+
+      test('${rule.id} stays silent on every allowed line', () {
+        if (rule.pattern == null) return;
+        for (final line in _nonEmpty(allowed)) {
+          expect(rule.isViolation(line), isFalse, reason: line);
+        }
       });
 
       test('${rule.id} ignores files outside its scope', () {
@@ -77,7 +233,37 @@ void main() {
         final generated = rule.samplePath.replaceFirst('.dart', '.g.dart');
         expect(violationsIn(rule, generated, violating), isEmpty);
       });
+
+      test('${rule.id} ignores files that are not Dart', () {
+        final text = rule.samplePath.replaceFirst('.dart', '.txt');
+        expect(violationsIn(rule, text, violating), isEmpty);
+      });
+
+      test('${rule.id} samples under its first include root', () {
+        expect(rule.samplePath, '${rule.include.first}sample.dart');
+      });
+
+      test('${rule.id} matches paths only from the start', () {
+        final nested = 'vendor/${rule.include.first}sample.dart';
+        expect(violationsIn(rule, nested, violating), isEmpty);
+      });
+
+      _defineIncludeRootTests(rule, violating);
+      _defineExcludeTests(rule, violating);
     }
+
+    test('every rule has its documented scope', () {
+      final scopes = {
+        for (final rule in conventionRules)
+          rule.id: (include: rule.include, exclude: rule.exclude),
+      };
+      expect(scopes, _expectedScopes);
+    });
+
+    test('every rule has its documented group', () {
+      final groups = {for (final rule in conventionRules) rule.id: rule.group};
+      expect(groups, _expectedGroups);
+    });
 
     test('rule ids are unique', () {
       final ids = conventionRules.map((rule) => rule.id);

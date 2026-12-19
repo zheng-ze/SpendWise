@@ -1,1 +1,4 @@
 final amount = parseAmountInput(controller.text);
+final amount = double.parse(raw);
+final filter = FilteringTextInputFormatter.allow(RegExp(r'[0-9]'));
+final digits = FilteringTextInputFormatter.digitsOnly;

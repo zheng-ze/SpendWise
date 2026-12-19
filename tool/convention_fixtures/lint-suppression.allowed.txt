@@ -1,1 +1,4 @@
 // the lint is fixed instead
+// ignore this case
+// ignored: avoid_print
+// ignore_for_files: avoid_print

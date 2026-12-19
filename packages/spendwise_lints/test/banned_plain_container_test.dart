@@ -46,6 +46,13 @@ $widgetClasses
 Widget f() => Container(color: 1);
 ''');
   }
+
+  Future<void> test_allows_a_container_with_a_foreground_decoration() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Container(foregroundDecoration: 1, child: Text());
+''');
+  }
 }
 
 void main() {

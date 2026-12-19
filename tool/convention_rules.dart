@@ -162,7 +162,7 @@ final conventionRules = <ConventionRule>[
         'double.parse(controller.text) and decimal-point FilteringTextInputFormatter regexes for amounts',
     alternative: 'use app/lib/ui/format/amount_parse.dart',
     pattern: RegExp(
-      r'double\.(try)?parse\([^)]*\.text\)|FilteringTextInputFormatter\.allow\([^)]*\\\.',
+      r'double\.(parse|tryParse)\([^)]*\.text\)|FilteringTextInputFormatter\.allow\([^)]*\\\.',
     ),
     include: _allCodeRoots,
   ),
