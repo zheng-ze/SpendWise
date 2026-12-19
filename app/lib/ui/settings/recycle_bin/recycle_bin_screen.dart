@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
+import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_sections.dart';
@@ -153,7 +154,7 @@ class _RecycleBinScreenBody extends StatelessWidget {
     ];
     final content = isEmpty
         ? const BinEmptyState()
-        : ListView(padding: _screenPadding, children: _spaced(sections));
+        : ItemListView(padding: _screenPadding, items: _spaced(sections));
 
     final header = PageHeader(
       title: _screenTitle,

@@ -91,8 +91,8 @@ class _BreakdownCard extends StatelessWidget {
     );
     final rowWidgets = [
       for (var index = 0; index < rows.length; index++)
-        _breakdownRow(
-          rows[index],
+        _BreakdownRowEntry(
+          entry: rows[index],
           amountKind: amountKind,
           divided: index < rows.length - 1,
           onTap: _opener(rows[index].row, index, onOpenCategory),
@@ -262,26 +262,36 @@ class _BreakdownChart extends StatelessWidget {
   }
 }
 
-BreakdownRow _breakdownRow(
-  _ColoredRow entry, {
-  required AmountKind amountKind,
-  required bool divided,
-  required VoidCallback? onTap,
-}) {
-  final row = entry.row;
-  final parent = row.parentContext;
-  final caption = parent == null
-      ? row.formattedShare
-      : '${row.formattedShare}$_captionSeparator$parent';
-  return BreakdownRow(
-    swatchColor: entry.color,
-    name: row.name,
-    caption: caption,
-    amount: row.formattedAmount,
-    amountKind: amountKind,
-    divided: divided,
-    onTap: onTap,
-  );
+class _BreakdownRowEntry extends StatelessWidget {
+  const _BreakdownRowEntry({
+    required this.entry,
+    required this.amountKind,
+    required this.divided,
+    required this.onTap,
+  });
+
+  final _ColoredRow entry;
+  final AmountKind amountKind;
+  final bool divided;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = entry.row;
+    final parent = row.parentContext;
+    final caption = parent == null
+        ? row.formattedShare
+        : '${row.formattedShare}$_captionSeparator$parent';
+    return BreakdownRow(
+      swatchColor: entry.color,
+      name: row.name,
+      caption: caption,
+      amount: row.formattedAmount,
+      amountKind: amountKind,
+      divided: divided,
+      onTap: onTap,
+    );
+  }
 }
 
 class _EmptyBreakdown extends StatelessWidget {

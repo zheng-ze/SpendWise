@@ -12,8 +12,8 @@ Future<bool> showDeleteConfirmation(
   final confirmed = await showShellConfirmation<bool>(
     context,
     builder: (dialogContext) => Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
+      child: SizedBox(
+        width: _dialogWidth,
         child: _DeleteDialog(itemName: itemName),
       ),
     ),
@@ -24,7 +24,7 @@ Future<bool> showDeleteConfirmation(
 
 // MARK: - Constants
 
-const _dialogMaxWidth = 440.0;
+const _dialogWidth = 280.0;
 
 // MARK: - DeleteDialog
 class _DeleteDialog extends StatelessWidget {
@@ -61,9 +61,10 @@ class _DeleteDialog extends StatelessWidget {
       child: content,
     );
     return Dialog(
+      insetPadding: EdgeInsets.zero,
       backgroundColor: colors.raised,
       shape: shape,
-      child: IntrinsicWidth(child: body),
+      child: body,
     );
   }
 }

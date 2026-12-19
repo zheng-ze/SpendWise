@@ -1,0 +1,4 @@
+return AnimatedOpacity(opacity: 0.6, child: face);
+final fade = FadeTransition(opacity: animation, child: face);
+final rounded = ClipRRect(borderRadius: radius, child: face);
+// Opacity( is banned

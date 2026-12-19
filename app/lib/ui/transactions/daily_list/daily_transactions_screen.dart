@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
@@ -10,8 +9,8 @@ import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
+import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
 import 'package:spendwise/ui/transactions/calendar/history_money_calendar_card.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
@@ -24,8 +23,8 @@ import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
 import 'package:spendwise/ui/transactions/money_calendar_visibility.dart';
 import 'package:spendwise/ui/transactions/search/history_search_field.dart';
 import 'package:spendwise/ui/transactions/search/history_search_results.dart';
-import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
+import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 const _headerHeightFactor = 2.0;
@@ -197,11 +196,9 @@ class _TransactionsReadyLayout extends StatelessWidget {
       builder: (context, constraints) {
         final headerMaxHeight = constraints.maxHeight / _headerHeightFactor;
         final headerConstraints = BoxConstraints(maxHeight: headerMaxHeight);
-        final headerSliver = SliverToBoxAdapter(child: headerContent);
-        final headerScrollView = CustomScrollView(
+        final headerScrollView = SingleChildScrollView(
           primary: false,
-          shrinkWrap: true,
-          slivers: [headerSliver],
+          child: headerContent,
         );
         final constrainedHeader = ConstrainedBox(
           constraints: headerConstraints,

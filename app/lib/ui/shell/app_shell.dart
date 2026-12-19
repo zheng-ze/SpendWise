@@ -1,24 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
-import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:spendwise/ui/shell/desktop_sidebar.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/phone_bar.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
+import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 
 // MARK: - Constants
 const _noSafeLeftInset = 0.0;
 const _noRailGutter = 0.0;
-
-Widget _emptyBody(BuildContext context) => const SizedBox.shrink();
 
 // MARK: - AppShell
 class AppShell extends ConsumerStatefulWidget {
@@ -70,11 +70,13 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _openNewEntry(BuildContext context, {bool pickRecurrence = false}) {
     final sourceId = widget.moneySourceId?.call();
     _addController = ref.read(newEntryPresentationControllerProvider);
-    openNewEntry(
-      context: context,
-      ref: ref,
-      sourceId: sourceId,
-      pickRecurrence: pickRecurrence,
+    unawaited(
+      openNewEntry(
+        context: context,
+        ref: ref,
+        sourceId: sourceId,
+        pickRecurrence: pickRecurrence,
+      ),
     );
   }
 
@@ -253,7 +255,8 @@ class _DestinationBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = (bodies[selected] ?? _emptyBody)(context);
+    final builder = bodies[selected];
+    final body = builder == null ? const SizedBox.shrink() : builder(context);
     return KeyedSubtree(key: ValueKey(selected), child: body);
   }
 }

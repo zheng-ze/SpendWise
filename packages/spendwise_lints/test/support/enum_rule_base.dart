@@ -21,16 +21,17 @@ abstract class EnumRuleTest extends AnalysisRuleTest {
     super.setUp();
   }
 
-  /// Expects exactly one report in [path], on [snippet] within [source].
+  /// Expects exactly one report in [path], on [snippet] within [source]. With
+  /// [last], the report is on the final occurrence of [snippet].
   Future<void> expectReportIn(
     String path,
     String source,
-    String snippet,
-  ) async {
+    String snippet, {
+    bool last = false,
+  }) async {
     newFile(path, source);
-    await assertDiagnosticsInFile(path, [
-      lint(source.indexOf(snippet), snippet.length),
-    ]);
+    final offset = last ? source.lastIndexOf(snippet) : source.indexOf(snippet);
+    await assertDiagnosticsInFile(path, [lint(offset, snippet.length)]);
   }
 
   Future<void> expectCleanIn(String path, String source) async {

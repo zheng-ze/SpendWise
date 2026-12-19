@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
@@ -218,7 +219,7 @@ class _SideBySideGroups extends StatelessWidget {
     );
     final childColumn = DecoratedBox(
       decoration: BoxDecoration(border: Border(left: divider)),
-      child: SingleChildScrollView(child: Column(children: children)),
+      child: ItemListView(items: children),
     );
     final height = MediaQuery.sizeOf(context).height * _columnsHeightFraction;
 
@@ -227,9 +228,7 @@ class _SideBySideGroups extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: SingleChildScrollView(child: Column(children: parents)),
-          ),
+          Expanded(child: ItemListView(items: parents)),
           Expanded(child: childColumn),
         ],
       ),

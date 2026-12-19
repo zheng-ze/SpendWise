@@ -100,6 +100,6 @@ class _AdjacentLabelRow extends StatelessWidget {
       ),
     );
 
-    return _tappable(row, onTap);
+    return _Tappable(onTap: onTap, child: row);
   }
 }

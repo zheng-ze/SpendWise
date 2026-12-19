@@ -96,7 +96,7 @@ class AddAmountBlock extends StatelessWidget {
         Expanded(child: field),
       ],
     );
-    final spacer = const SizedBox(height: _labelGap);
+    const spacer = SizedBox(height: _labelGap);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [label, spacer, amountRow],
@@ -135,9 +135,9 @@ class _FocusUnderline extends StatelessWidget {
       listenable: focusNode,
       builder: (context, _) {
         final focused = focusNode.hasFocus;
-        return Container(
+        return SizedBox(
           height: focused ? _focusedUnderlineHeight : _idleUnderlineHeight,
-          color: focused ? colors.focus : colors.edge,
+          child: ColoredBox(color: focused ? colors.focus : colors.edge),
         );
       },
     );

@@ -73,11 +73,11 @@ class ResponsiveSummaryCard extends StatelessWidget {
           availableWidth,
           gap: _summaryColumnGap,
         );
-        final content = _summaryContent(
-          metricViews,
-          widths,
-          wideComposition && allFit,
-          supportingValuesFit,
+        final content = _SummaryContent(
+          metrics: metricViews,
+          widths: widths,
+          useWideRow: wideComposition && allFit,
+          supportingValuesFit: supportingValuesFit,
         );
         return Container(
           decoration: decoration,
@@ -160,43 +160,53 @@ List<Widget> _metricRow(List<_SummaryMetricView> metrics, List<double> widths) {
   ];
 }
 
-Widget _summaryContent(
-  List<_SummaryMetricView> metrics,
-  List<double> widths,
-  bool useWideRow,
-  bool supportingValuesFit,
-) {
-  if (useWideRow) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: _metricRow(metrics, widths),
-    );
-  }
-  if (!supportingValuesFit) {
-    final children = <Widget>[];
-    for (var index = 0; index < metrics.length; index++) {
-      if (index > 0) children.add(SizedBox(height: _summaryStackGap));
-      children.add(metrics[index]);
+class _SummaryContent extends StatelessWidget {
+  const _SummaryContent({
+    required this.metrics,
+    required this.widths,
+    required this.useWideRow,
+    required this.supportingValuesFit,
+  });
+
+  final List<_SummaryMetricView> metrics;
+  final List<double> widths;
+  final bool useWideRow;
+  final bool supportingValuesFit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (useWideRow) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: _metricRow(metrics, widths),
+      );
     }
+    if (!supportingValuesFit) {
+      final children = <Widget>[];
+      for (var index = 0; index < metrics.length; index++) {
+        if (index > 0) children.add(SizedBox(height: _summaryStackGap));
+        children.add(metrics[index]);
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    final supportingMetrics = metrics.skip(1).toList();
+    final supportingWidths = widths.skip(1).toList();
+    final supportingRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: _metricRow(supportingMetrics, supportingWidths),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+      children: [
+        metrics.first,
+        SizedBox(height: _summaryStackGap),
+        supportingRow,
+      ],
     );
   }
-  final supportingMetrics = metrics.skip(1).toList();
-  final supportingWidths = widths.skip(1).toList();
-  final supportingRow = Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: _metricRow(supportingMetrics, supportingWidths),
-  );
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      metrics.first,
-      SizedBox(height: _summaryStackGap),
-      supportingRow,
-    ],
-  );
 }
 
 double _metricRequiredWidth(BuildContext context, SummaryMetric metric) {

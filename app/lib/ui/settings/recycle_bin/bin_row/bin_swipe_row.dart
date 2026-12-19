@@ -53,11 +53,13 @@ class BinRestoreBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final glyph = Icon(symbolIcon('undo'), color: context.colors.onAction);
+    return ColoredBox(
       color: context.colors.action,
-      alignment: Alignment.centerLeft,
-      padding: _backgroundPadding,
-      child: Icon(symbolIcon('undo'), color: context.colors.onAction),
+      child: Padding(
+        padding: _backgroundPadding,
+        child: Align(alignment: Alignment.centerLeft, child: glyph),
+      ),
     );
   }
 }
@@ -69,11 +71,13 @@ class BinPurgeBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final glyph = Icon(Icons.delete_outline, color: context.colors.onAction);
+    return ColoredBox(
       color: Theme.of(context).colorScheme.error,
-      alignment: Alignment.centerRight,
-      padding: _backgroundPadding,
-      child: Icon(Icons.delete_outline, color: context.colors.onAction),
+      child: Padding(
+        padding: _backgroundPadding,
+        child: Align(alignment: Alignment.centerRight, child: glyph),
+      ),
     );
   }
 }

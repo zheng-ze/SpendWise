@@ -77,11 +77,16 @@ class DayHeader extends StatelessWidget {
       ],
     );
 
-    return Container(
-      height: dayHeaderHeight,
-      color: theme.colorScheme.surfaceContainerHighest,
+    final padded = Padding(
       padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
       child: content,
+    );
+    return SizedBox(
+      height: dayHeaderHeight,
+      child: ColoredBox(
+        color: theme.colorScheme.surfaceContainerHighest,
+        child: padded,
+      ),
     );
   }
 }

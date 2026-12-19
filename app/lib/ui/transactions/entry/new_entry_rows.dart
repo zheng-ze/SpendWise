@@ -385,7 +385,10 @@ class _FocusDivider extends StatelessWidget {
       listenable: focusNode,
       builder: (context, _) {
         if (!focusNode.hasFocus) return const EdgeDivider();
-        return Container(height: _focusedUnderlineHeight, color: focusColor);
+        return SizedBox(
+          height: _focusedUnderlineHeight,
+          child: ColoredBox(color: focusColor),
+        );
       },
     );
   }

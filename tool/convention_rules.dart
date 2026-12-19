@@ -105,6 +105,7 @@ const _domainAndAnalysisCodeRoots = [
   'packages/analysis/test/',
 ];
 const _uiRoots = ['app/lib/ui/'];
+const _widgetsGroup = 'widgets';
 
 final conventionRules = <ConventionRule>[
   ConventionRule(
@@ -256,12 +257,37 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
-    id: 'widget-build-method',
-    group: 'source',
-    banned: 'Widget _buildX() method',
-    alternative: 'use a local or its own StatelessWidget',
-    pattern: RegExp(r'^\s+Widget\s+_build\w*\('),
-    include: _libRoots,
+    id: 'WIDG-2',
+    group: _widgetsGroup,
+    banned: 'IntrinsicHeight and IntrinsicWidth',
+    alternative: 'use explicit sizes or a Table or Row with crossAxisAlignment',
+    pattern: RegExp(r'(?<!\w)Intrinsic(Height|Width)\b'),
+    include: _uiRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'WIDG-3',
+    group: _widgetsGroup,
+    banned: 'shrinkWrap: true',
+    alternative: 'use a bounded list or slivers',
+    pattern: RegExp(r'\bshrinkWrap:\s*true\b'),
+    include: _uiRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
+    id: 'WIDG-6',
+    group: _widgetsGroup,
+    banned:
+        'Opacity, BackdropFilter, ClipPath, ShaderMask, ColorFiltered and '
+        'ImageFiltered',
+    alternative:
+        'use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox',
+    pattern: RegExp(
+      r'(?<![\w.])(Opacity|BackdropFilter|ClipPath|ShaderMask|ColorFiltered|'
+      r'ImageFiltered)\(',
+    ),
+    include: _uiRoots,
+    skipComments: true,
   ),
   ConventionRule(
     id: 'lint-suppression',

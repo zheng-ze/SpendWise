@@ -25,9 +25,15 @@ const _hideDragSteps = 10;
 
 const _dragStepDistance = 12.0;
 
+const _hintScrollDelta = 100.0;
+
 final _seededKinds = overviewCardKinds;
 
 final _hiddenHint = find.byType(OverviewEditHiddenHint);
+
+final _sheetBodyScrollable = find
+    .descendant(of: find.byType(AppSheet), matching: find.byType(Scrollable))
+    .last;
 
 final _hiddenKind = overviewCardKinds.last;
 
@@ -64,6 +70,11 @@ void main() {
   ) async {
     final container = await _pumpOverview(tester);
     await _openSheet(tester);
+    await tester.scrollUntilVisible(
+      _hiddenHint,
+      _hintScrollDelta,
+      scrollable: _sheetBodyScrollable,
+    );
     expect(_hiddenHint, findsOneWidget);
 
     await tester.ensureVisible(_gripOf(_hiddenKind));

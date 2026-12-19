@@ -60,7 +60,7 @@ Future<ParentChoice?> showParentPickerSheet({
   ];
   final sheet = AppPickerSheet(
     title: _titleLabel,
-    body: SingleChildScrollView(child: Column(children: rows)),
+    body: Column(children: rows),
   );
   return showPickerAppSheet<ParentChoice>(
     context,

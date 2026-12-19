@@ -14,8 +14,8 @@ import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
-import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 // MARK: - BootChrome
 class BootChrome extends ConsumerWidget {
@@ -29,17 +29,15 @@ class BootChrome extends ConsumerWidget {
       Ready() => AppShell(
         moneySourceId: ref.read(activeMoneySourceProvider),
         bodies: {
-          ShellDestination.overview: _buildOverviewTab,
-          ShellDestination.history: _buildHistoryTab,
+          ShellDestination.overview: (_) => const _OverviewTabEntry(),
+          ShellDestination.history: (_) => const TransactionsFlow(),
           ShellDestination.money: (_) => const MoneyFlow(),
-          ShellDestination.settings: _buildSettingsTab,
+          ShellDestination.settings: (_) => const SettingsFlow(),
         },
       ),
     };
   }
 }
-
-Widget _buildOverviewTab(BuildContext context) => const _OverviewTabEntry();
 
 // MARK: - Constants
 const _bootPagePadding = EdgeInsets.all(30);
@@ -80,11 +78,6 @@ class _OverviewTabEntry extends ConsumerWidget {
     );
   }
 }
-
-// MARK: - Tab Builders
-Widget _buildHistoryTab(BuildContext context) => const TransactionsFlow();
-
-Widget _buildSettingsTab(BuildContext context) => const SettingsFlow();
 
 // MARK: - BootPage
 class _BootPage extends StatelessWidget {

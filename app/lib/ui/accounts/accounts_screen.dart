@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/accounts/account_row.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
@@ -9,6 +8,7 @@ import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_tile.dart'
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';
+import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
@@ -106,15 +106,16 @@ class _AccountsList extends ConsumerWidget {
       tileShown: tileShown,
     );
     const inlineTile = NetWorthTrendSection(bottomGap: netWorthTrendInlineGap);
-    final list = ListView(
+    final items = [
+      summary,
+      const SizedBox(height: _sectionGap),
+      if (!split) inlineTile,
+      ...sections,
+      ?empty,
+    ];
+    final list = ItemListView(
       padding: split ? _splitListPadding : _listPadding,
-      children: [
-        summary,
-        const SizedBox(height: _sectionGap),
-        if (!split) inlineTile,
-        ...sections,
-        ?empty,
-      ],
+      items: items,
     );
     if (!split) return list;
     return OpenSplitLayout(

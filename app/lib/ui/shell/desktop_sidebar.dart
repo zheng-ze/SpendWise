@@ -50,42 +50,45 @@ class DesktopSidebar extends StatelessWidget {
       padding: _wordmarkPadding,
       child: SpendWiseWordmark(style: wordmarkStyle),
     );
-    return Container(
+    final items = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        wordmark,
+        for (final (index, destination) in _loopDestinations.indexed) ...[
+          if (index > 0) const SizedBox(height: _sidebarItemGap),
+          _SidebarDestination(
+            destination: destination,
+            selected: selected,
+            onSelected: onDestinationSelected,
+          ),
+        ],
+        const SizedBox(height: _sidebarAddGap),
+        FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: const Text(_addEntryLabel),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              vertical: _sidebarAddVerticalPadding,
+            ),
+          ),
+        ),
+        const Spacer(),
+        _SidebarDestination(
+          destination: ShellDestination.settings,
+          selected: selected,
+          onSelected: onDestinationSelected,
+        ),
+      ],
+    );
+    return SizedBox(
       key: _sidebarKey,
       width: desktopSidebarWidth,
-      color: colors.surface,
-      padding: _sidebarPadding,
-      child: _SidebarScroll(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            wordmark,
-            for (final (index, destination) in _loopDestinations.indexed) ...[
-              if (index > 0) const SizedBox(height: _sidebarItemGap),
-              _SidebarDestination(
-                destination: destination,
-                selected: selected,
-                onSelected: onDestinationSelected,
-              ),
-            ],
-            const SizedBox(height: _sidebarAddGap),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: const Text(_addEntryLabel),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: _sidebarAddVerticalPadding,
-                ),
-              ),
-            ),
-            const Spacer(),
-            _SidebarDestination(
-              destination: ShellDestination.settings,
-              selected: selected,
-              onSelected: onDestinationSelected,
-            ),
-          ],
+      child: ColoredBox(
+        color: colors.surface,
+        child: Padding(
+          padding: _sidebarPadding,
+          child: _SidebarScroll(child: items),
         ),
       ),
     );
@@ -100,13 +103,8 @@ class _SidebarScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(child: child),
-        ),
-      ),
+    return CustomScrollView(
+      slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
     );
   }
 }

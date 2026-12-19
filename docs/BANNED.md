@@ -16,7 +16,6 @@ the same PR.
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
 | domain-flutter-import | Flutter or dart:ui import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #709 | enforced |
-| widget-build-method | Widget _buildX() method | use a local or its own StatelessWidget | regex | none | #709 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
 | plain-http | plain http:// URL | use https:// | regex | none | #709 | enforced |
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
@@ -47,6 +46,16 @@ the same PR.
 | ENUM-4 | values.firstWhere to decode an enum | use fromCode | regex | none | #712 | enforced |
 | ENUM-5 | enum in persistence mappers, settings and domain without an int or String code and a static fromCode returning it | add code and fromCode | plugin | none | #712 | enforced |
 | ENUM-6 | default: and _ => in a switch over an enum or sealed type | list every case so the analyzer checks exhaustiveness (no_default_cases) | plugin | none | #712 | enforced |
+| WIDG-1 | private function, method or getter returning Widget | use a local or its own StatelessWidget | plugin | none | #713 | enforced |
+| WIDG-2 | IntrinsicHeight and IntrinsicWidth | use explicit sizes or a Table or Row with crossAxisAlignment | regex | none | #713 | enforced |
+| WIDG-3 | shrinkWrap: true | use a bounded list or slivers | regex | none | #713 | enforced |
+| WIDG-4 | ListView(children: ...) over dynamic children | use ListView.builder | plugin | none | #713 | enforced |
+| WIDG-5 | scrollable nested in a scrollable on the same axis | use one CustomScrollView with slivers | plugin | none | #713 | enforced |
+| WIDG-6 | Opacity, BackdropFilter, ClipPath, ShaderMask, ColorFiltered and ImageFiltered | use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox | regex | none | #713 | enforced |
+| WIDG-7 | UniqueKey() or GlobalKey() created in build, and index-based keys | use a stable ValueKey of the item id | plugin | none | #713 | enforced |
+| WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
+| WIDG-9 | Container without a decoration | use ColoredBox, Padding, SizedBox, Align or DecoratedBox | plugin | none | #713 | enforced |
+| WIDG-10 | a dynamic Column inside SingleChildScrollView | use ListView.builder or a CustomScrollView with slivers | plugin | none | #713 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package

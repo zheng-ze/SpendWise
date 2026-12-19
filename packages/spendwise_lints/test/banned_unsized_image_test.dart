@@ -1,0 +1,87 @@
+import 'package:spendwise_lints/src/rules/banned_unsized_image.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import 'support/widget_rule_base.dart';
+
+@reflectiveTest
+class BannedUnsizedImageTest extends WidgetRuleTest {
+  @override
+  BannedUnsizedImage createRule() => BannedUnsizedImage();
+
+  Future<void> test_reports_a_plain_image() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => Image(image: 1);
+''';
+    await expectReportIn(uiFile, source, 'Image', last: true);
+  }
+
+  Future<void> test_reports_an_asset_without_a_cache_size() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => Image.asset('a');
+''';
+    await expectReportIn(uiFile, source, 'Image.asset', last: true);
+  }
+
+  Future<void> test_reports_a_network_image_without_a_cache_size() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => Image.network('u', errorBuilder: 1);
+''';
+    await expectReportIn(uiFile, source, 'Image.network', last: true);
+  }
+
+  Future<void> test_reports_a_network_image_without_error_builder() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => Image.network('u', cacheWidth: 100);
+''';
+    await expectReportIn(uiFile, source, 'Image.network', last: true);
+  }
+
+  Future<void> test_allows_an_asset_with_a_cache_width() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.asset('a', cacheWidth: 100);
+''');
+  }
+
+  Future<void> test_allows_an_asset_with_a_cache_height() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.asset('a', cacheHeight: 100);
+''');
+  }
+
+  Future<void> test_allows_a_complete_network_image() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.network('u', cacheWidth: 100, errorBuilder: 1);
+''');
+  }
+
+  Future<void> test_ignores_other_widgets() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Text();
+''');
+  }
+
+  Future<void> test_allows_test_files() async {
+    await expectCleanIn(testFile, '''
+$widgetClasses
+Widget f() => Image(image: 1);
+''');
+  }
+}
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(BannedUnsizedImageTest);
+  });
+}
