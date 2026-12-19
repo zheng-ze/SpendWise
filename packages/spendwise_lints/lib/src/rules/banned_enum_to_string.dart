@@ -6,7 +6,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'enum_support.dart';
-import 'money_support.dart';
 
 const _bannedMethod = 'toString';
 
@@ -21,7 +20,7 @@ class BannedEnumToString extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_3',
-    'ENUM-3: enum.toString() and enum interpolation are banned',
+    'ENUM-3: enum.toString() and enum interpolation in persistence mappers, settings and domain are banned',
     correctionMessage: 'Use the explicit code.',
   );
 
@@ -33,7 +32,7 @@ class BannedEnumToString extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+    if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
     registry.addMethodInvocation(this, visitor);
     registry.addInterpolationExpression(this, visitor);

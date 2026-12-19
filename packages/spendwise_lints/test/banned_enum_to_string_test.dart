@@ -31,13 +31,11 @@ String f(int i, String s) => '$i ${s.toString()} ${i.toString()}';
 ''');
   }
 
-  Future<void> test_reports_to_string_in_ui_code() async {
-    const source =
-        '''
+  Future<void> test_allows_to_string_in_ui_code() async {
+    await expectCleanIn(uiFile, '''
 $kindEnum
 String f(Kind kind) => kind.toString();
-''';
-    await expectReportIn(uiFile, source, 'kind.toString()');
+''');
   }
 
   Future<void> test_allows_other_methods_on_an_enum() async {

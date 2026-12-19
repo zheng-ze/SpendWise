@@ -7,7 +7,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'enum_support.dart';
-import 'money_support.dart';
 
 const _codeField = 'code';
 const _decoder = 'fromCode';
@@ -37,7 +36,7 @@ class EnumRequiresCode extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path;
-    if (!isCheckedFile(path) || !pathInAny(path, codedEnumRoots)) return;
+    if (!isCodedEnumFile(path)) return;
     registry.addEnumDeclaration(this, _Visitor(this));
   }
 }

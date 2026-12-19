@@ -14,7 +14,7 @@ class BannedEnumIndexTest extends EnumRuleTest {
 $kindEnum
 int f(Kind kind) => kind.index;
 ''';
-    await expectReportIn(uiFile, source, 'kind.index');
+    await expectReportIn(mappersFile, source, 'kind.index');
   }
 
   Future<void> test_reports_index_on_an_enum_field() async {
@@ -33,7 +33,7 @@ int f(Box box) => box.kind.index;
 $kindEnum
 int? f(Kind? kind) => kind?.index;
 ''';
-    await expectReportIn(uiFile, source, 'kind?.index');
+    await expectReportIn(settingsFile, source, 'kind?.index');
   }
 
   Future<void> test_allows_index_as_a_list_position() async {
@@ -50,13 +50,18 @@ int f(Kind kind) => kind.code;
 ''');
   }
 
-  Future<void> test_reports_in_tests() async {
-    const source =
-        '''
+  Future<void> test_allows_index_in_ui_code() async {
+    await expectCleanIn(uiFile, '''
 $kindEnum
 int f(Kind kind) => kind.index;
-''';
-    await expectReportIn(testFile, source, 'kind.index');
+''');
+  }
+
+  Future<void> test_allows_index_in_tests() async {
+    await expectCleanIn(testFile, '''
+$kindEnum
+int f(Kind kind) => kind.index;
+''');
   }
 
   Future<void> test_ignores_generated_files() async {
@@ -70,7 +75,7 @@ int f(Kind kind) => kind.index;
     const source = '''
 int f(Enum e) => e.index;
 ''';
-    await expectReportIn(uiFile, source, 'e.index');
+    await expectReportIn(domainFile, source, 'e.index');
   }
 
   Future<void> test_allows_index_on_a_non_enum_field() async {

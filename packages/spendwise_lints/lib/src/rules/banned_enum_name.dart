@@ -5,7 +5,6 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
 
 import 'enum_support.dart';
-import 'money_support.dart';
 
 const _bannedName = 'name';
 const _bannedLookup = 'byName';
@@ -21,7 +20,7 @@ class BannedEnumName extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_2',
-    'ENUM-2: .name, values.byName and values[...] are banned',
+    'ENUM-2: .name, values.byName and values[...] in persistence mappers, settings and domain are banned',
     correctionMessage: 'Use the explicit code and fromCode.',
   );
 
@@ -33,7 +32,7 @@ class BannedEnumName extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+    if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
     registry.addPrefixedIdentifier(this, visitor);
     registry.addPropertyAccess(this, visitor);
