@@ -1,1 +1,4 @@
 final day = DateTime.utc(2026, 3, 14);
+final day = MyDateTime(2026);
+final day = x.DateTime(1);
+final DateTime day = value;

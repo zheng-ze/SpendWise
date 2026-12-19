@@ -1,1 +1,3 @@
 final day = int.parse(text);
+final price = double.parse(text);
+final count = num.parse(text);

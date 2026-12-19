@@ -1,1 +1,3 @@
 import 'package:spendwise/settings/display_preferences.dart';
+final text = "import 'package:spendwise/ledger/x.dart'";
+import 'package:spendwise/boot/providers.dart';

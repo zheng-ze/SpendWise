@@ -1,1 +1,4 @@
 final label = formatMoney(amount);
+final label = 'S$amount';
+final label = 'S${amount}';
+final bus = 'BUS$ ';

@@ -1,2 +1,4 @@
 final kind = Kind.fromCode(code);
 final first = ledger.entries.values.first;
+final item = items.firstWhere((value) => value.code == code);
+final all = Kind.values.where((value) => value.code == code);

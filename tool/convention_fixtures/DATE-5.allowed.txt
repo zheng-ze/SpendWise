@@ -1,1 +1,3 @@
 final now = clock();
+final now = MyDateTime.now();
+final now = DateTime.nowhere;

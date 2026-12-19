@@ -1,1 +1,3 @@
 Decimal total = Decimal.zero;
+final doubled = 1;
+final undouble = 1;
