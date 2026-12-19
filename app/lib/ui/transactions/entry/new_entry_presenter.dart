@@ -53,7 +53,7 @@ class NewEntryPresentationController {
     bool pickRecurrence = false,
   }) {
     if (_disposed || _session != null) return Future<void>.value();
-    final session = _AddSession(_container, this, () => context, ref);
+    final session = _AddSession(_container, this, WeakReference(context), ref);
     _session = session;
     unawaited(_start(context, session, sourceId, pickRecurrence));
     return session.completion.future;
@@ -61,7 +61,7 @@ class NewEntryPresentationController {
 
   void ownerDisposed(BuildContext owner) {
     final session = _session;
-    if (session == null || !identical(session.contextOf(), owner)) return;
+    if (session == null || !identical(session.owner.target, owner)) return;
     session.retire();
     if (session.routeInstalled) return session.removeOutsideCallback();
     _release(session);
@@ -194,11 +194,11 @@ class _AddAttempt {
 }
 
 class _AddSession {
-  _AddSession(this._container, this._controller, this.contextOf, this.ref);
+  _AddSession(this._container, this._controller, this.owner, this.ref);
 
   final ProviderContainer _container;
   final NewEntryPresentationController _controller;
-  final BuildContext Function() contextOf;
+  final WeakReference<BuildContext> owner;
   final WidgetRef ref;
   final completion = Completer<void>();
   final _cleaned = Completer<void>();
@@ -217,7 +217,7 @@ class _AddSession {
   bool get eligible =>
       !retired &&
       _controller._owns(this) &&
-      contextOf().mounted &&
+      (owner.target?.mounted ?? false) &&
       (route?.isActive ?? true);
 
   void beginOpening(String? sourceId, {required bool pickRecurrence}) {
@@ -309,11 +309,11 @@ class _AddSession {
   }
 
   void _dispatch(EntryFormStep step) {
-    if (!eligible) return;
+    final context = owner.target;
     final liveRoute = route;
-    if (liveRoute == null) return;
+    if (context == null || liveRoute == null || !eligible) return;
     dispatchEntryFormStep(
-      contextOf(),
+      context,
       ref,
       null,
       step,
