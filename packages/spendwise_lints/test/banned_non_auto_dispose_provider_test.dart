@@ -62,31 +62,12 @@ $member
     );
   }
 
-  Future<void> test_allows_each_named_app_lifetime_provider() async {
-    const names = [
-      'settingsRootViewModelProvider',
-      'enrollmentFlowOpenProvider',
-      'syncEnrollmentViewModelProvider',
-      'backendPickerViewModelProvider',
-    ];
-    final members = [
-      for (final name in names) declare(name, 'Provider<int>((Ref ref) => 0)'),
-    ];
-    await expectCleanIn(uiFile, withMember(members.join('\n')));
-  }
-
-  Future<void>
-  test_reports_a_name_that_only_resembles_a_named_provider() async {
-    await expectReportIn(
-      uiFile,
-      withMember(
-        declare(
-          'settingsRootViewModelProvider2',
-          'Provider<int>((Ref ref) => 0)',
-        ),
-      ),
-      'settingsRootViewModelProvider2',
-    );
+  Future<void> test_allows_providers_outside_the_ui_layer() async {
+    const form = 'Provider<int>((Ref ref) => 0)';
+    for (final directory in ['ledger', 'settings', 'persistence']) {
+      final path = '$checkedPackageRoot/app/lib/$directory/sample.dart';
+      await expectCleanIn(path, withMember(declare('kept', form)));
+    }
   }
 
   Future<void> test_ignores_top_level_values_that_are_not_providers() async {
@@ -104,13 +85,12 @@ final plain = <int>[];'''),
     await expectCleanIn(uiFile, withMember('late Provider<int> deferred;'));
   }
 
-  Future<void>
-  test_reports_a_provider_declared_after_a_named_one_in_a_list() async {
+  Future<void> test_reports_every_provider_in_one_declaration_list() async {
     const form = 'Provider<int>((Ref ref) => 0)';
-    await expectReportIn(
+    await expectReportsAt(
       uiFile,
-      withMember('final settingsRootViewModelProvider = $form, other = $form;'),
-      'other',
+      withMember('final first = $form, second = $form;'),
+      ['first', 'second'],
     );
   }
 

@@ -8,13 +8,7 @@ import 'package:analyzer/error/error.dart';
 import 'money_support.dart';
 import 'riverpod_support.dart';
 
-const _bootSeams = ['app/lib/boot/'];
-const _lifetimeProviders = {
-  'settingsRootViewModelProvider',
-  'enrollmentFlowOpenProvider',
-  'syncEnrollmentViewModelProvider',
-  'backendPickerViewModelProvider',
-};
+const _screenProviderRoots = ['app/lib/ui/'];
 
 class BannedNonAutoDisposeProvider extends AnalysisRule {
   BannedNonAutoDisposeProvider()
@@ -27,7 +21,7 @@ class BannedNonAutoDisposeProvider extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'river_9',
-    'RIVER-9: a non-autoDispose provider is banned',
+    'RIVER-9: a non-autoDispose provider in app/lib/ui is banned',
     correctionMessage: 'Use autoDispose.',
   );
 
@@ -41,7 +35,7 @@ class BannedNonAutoDisposeProvider extends AnalysisRule {
   ) {
     final path = context.definingUnit.file.path;
     if (!isProductionFile(path)) return;
-    if (pathInAny(path, _bootSeams)) return;
+    if (!pathInAny(path, _screenProviderRoots)) return;
     registry.addTopLevelVariableDeclaration(this, _Visitor(this));
   }
 }
@@ -62,7 +56,6 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) {
     for (final variable in node.variables.variables) {
-      if (_lifetimeProviders.contains(variable.name.lexeme)) continue;
       if (_keepsAlive(variable)) rule.reportAtToken(variable.name);
     }
   }

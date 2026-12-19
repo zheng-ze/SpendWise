@@ -40,9 +40,9 @@ the same PR.
 | DATE-5 | DateTime.now() outside the boot clock | use an injected clock | regex | app/lib/boot/providers.dart | #710 | enforced |
 | DATE-6 | DateTime.add, DateTime.subtract and difference(...).inDays | use addDays, subtractDays or daysBetween from package:domain/domain.dart | plugin | packages/domain/lib/src/time/ | #710 | enforced |
 | DATE-8 | DateTime.now().millisecondsSinceEpoch as an ID or time source | use the injected clock and newID() | regex | none | #710 | enforced |
-| ENUM-1 | .index on an enum | use the explicit code | plugin | none | #712 | enforced |
-| ENUM-2 | .name, values.byName and values[...] on an enum | use the explicit code and fromCode | plugin | none | #712 | enforced |
-| ENUM-3 | enum.toString() and enum interpolation | use the explicit code | plugin | none | #712 | enforced |
+| ENUM-1 | .index on an enum in persistence mappers, settings and domain | use the explicit code | plugin | none | #712 | enforced |
+| ENUM-2 | .name, values.byName and values[...] on an enum in persistence mappers, settings and domain | use the explicit code and fromCode | plugin | none | #712 | enforced |
+| ENUM-3 | enum.toString() and enum interpolation in persistence mappers, settings and domain | use the explicit code | plugin | none | #712 | enforced |
 | ENUM-4 | values.firstWhere to decode an enum | use fromCode | regex | none | #712 | enforced |
 | ENUM-5 | enum in persistence mappers, settings and domain without an int or String code and a static fromCode returning it | add code and fromCode | plugin | none | #712 | enforced |
 | ENUM-6 | default: and _ => in a switch over an enum or sealed type | list every case so the analyzer checks exhaustiveness (no_default_cases) | plugin | none | #712 | enforced |
@@ -53,7 +53,7 @@ the same PR.
 | WIDG-5 | scrollable nested in a scrollable on the same axis | use one CustomScrollView with slivers | plugin | none | #713 | enforced |
 | WIDG-6 | Opacity, BackdropFilter, ClipPath, ShaderMask, ColorFiltered and ImageFiltered | use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox | regex | none | #713 | enforced |
 | WIDG-7 | UniqueKey() or GlobalKey() created in build, and index-based keys | use a stable ValueKey of the item id | plugin | none | #713 | enforced |
-| WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
+| WIDG-8 | Image.network, Image.file and Image.memory without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size in physical pixels, and errorBuilder on Image.network | plugin | none | #713 | enforced |
 | WIDG-9 | Container without a decoration | use ColoredBox, Padding, SizedBox, Align or DecoratedBox | plugin | none | #713 | enforced |
 | WIDG-10 | a dynamic Column inside SingleChildScrollView | use ListView.builder or a CustomScrollView with slivers | plugin | none | #713 | enforced |
 | LIFE-1 | TextEditingController, FocusNode, AnimationController, Timer or subscription created inside build | create it in State and dispose it | plugin | none | #714 | enforced |
@@ -74,7 +74,7 @@ the same PR.
 | RIVER-6 | ref.read inside build | use ref.watch | plugin | none | #715 | enforced |
 | RIVER-7 | AsyncValue.value! and requireValue | use when or a switch | plugin | none | #715 | enforced |
 | RIVER-8 | ProviderContainer in lib | use the provider scope through WidgetRef or Ref | regex | none | #715 | enforced |
-| RIVER-9 | a non-autoDispose provider | use autoDispose | plugin | app/lib/boot/ | #715 | enforced |
+| RIVER-9 | a non-autoDispose provider in app/lib/ui | use autoDispose | plugin | none | #715 | enforced |
 | RIVER-10 | singletons and top-level or static mutable state | use constructor injection | plugin | none | #715 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
 
@@ -91,7 +91,7 @@ the lint's alternative in its message.
 
 RIVER-5 and RIVER-6 treat a widget or notifier `build`, its builder closures and the create callback
 of a provider as "build". `ref.read(x.notifier)` is allowed there for one-time command access.
-RIVER-9 also allows the four named exceptions in `.agents/rules/code-quality.md`. RIVER-10 bans
+RIVER-9 checks `app/lib/ui` only; providers in `boot/`, `ledger/`, `settings/` and `persistence/` live for the app and stay keep-alive. RIVER-10 bans
 singletons declared in project code; Flutter framework `.instance` bindings stay allowed.
 The RIVER rules check `app/lib` only; tests may use `ProviderContainer` and `requireValue`.
 `riverpod_lint` 3.2.0 was evaluated and not adopted: its `protected_notifier_properties` overlaps

@@ -10,7 +10,7 @@ import 'widget_support.dart';
 
 const _image = 'Image';
 const _network = 'network';
-const _sizedConstructors = {'network', 'asset', 'file', 'memory'};
+const _decodedConstructors = {'network', 'file', 'memory'};
 const _cacheWidth = 'cacheWidth';
 const _cacheHeight = 'cacheHeight';
 const _errorBuilder = 'errorBuilder';
@@ -20,16 +20,18 @@ class BannedUnsizedImage extends AnalysisRule {
     : super(
         name: 'widg_8',
         description:
-            'An Image decodes at full resolution unless it has a cache size, '
-            'and a network Image without errorBuilder shows nothing on failure.',
+            'A network, file or memory Image decodes at full resolution unless '
+            'it has a cache size, and a network Image without errorBuilder '
+            'shows nothing on failure.',
       );
 
   static const LintCode code = LintCode(
     'widg_8',
-    'WIDG-8: Image without cacheWidth or cacheHeight, and Image.network '
-        'without errorBuilder, are banned',
+    'WIDG-8: Image.network, Image.file and Image.memory without cacheWidth or '
+        'cacheHeight, and Image.network without errorBuilder, are banned',
     correctionMessage:
-        'Set a cache size on every Image, and errorBuilder on Image.network.',
+        'Set a cache size in physical pixels, and errorBuilder on '
+        'Image.network.',
   );
 
   @override
@@ -58,7 +60,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   bool _isBanned(InstanceCreationExpression node) {
     final constructor = node.constructorName.name?.name;
-    if (!_sizedConstructors.contains(constructor)) return true;
+    if (!_decodedConstructors.contains(constructor)) return false;
     final arguments = node.argumentList;
     final hasCacheSize =
         namedArgumentOf(arguments, _cacheWidth) != null ||

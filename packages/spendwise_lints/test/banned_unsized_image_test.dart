@@ -8,22 +8,36 @@ class BannedUnsizedImageTest extends WidgetRuleTest {
   @override
   BannedUnsizedImage createRule() => BannedUnsizedImage();
 
-  Future<void> test_reports_a_plain_image() async {
-    const source =
-        '''
+  Future<void> test_allows_a_plain_image() async {
+    await expectCleanIn(uiFile, '''
 $widgetClasses
 Widget f() => Image(image: 1);
-''';
-    await expectReportIn(uiFile, source, 'Image', last: true);
+''');
   }
 
-  Future<void> test_reports_an_asset_without_a_cache_size() async {
+  Future<void> test_allows_an_asset_without_a_cache_size() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => Image.asset('a');
+''');
+  }
+
+  Future<void> test_reports_a_file_image_without_a_cache_size() async {
     const source =
         '''
 $widgetClasses
-Widget f() => Image.asset('a');
+Widget f() => Image.file('f');
 ''';
-    await expectReportIn(uiFile, source, 'Image.asset', last: true);
+    await expectReportIn(uiFile, source, 'Image.file', last: true);
+  }
+
+  Future<void> test_reports_a_memory_image_without_a_cache_size() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => Image.memory('m');
+''';
+    await expectReportIn(uiFile, source, 'Image.memory', last: true);
   }
 
   Future<void> test_reports_a_network_image_without_a_cache_size() async {

@@ -4,6 +4,8 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 
+import 'money_support.dart';
+
 const codedEnumRoots = [
   'app/lib/persistence/mappers/',
   'app/lib/settings/',
@@ -11,6 +13,9 @@ const codedEnumRoots = [
 ];
 
 const _valuesName = 'values';
+
+bool isCodedEnumFile(String path) =>
+    isCheckedFile(path) && pathInAny(path, codedEnumRoots);
 
 bool isEnumType(DartType? type) {
   if (type is! InterfaceType) return false;

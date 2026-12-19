@@ -78,22 +78,18 @@ int f() => Kind.values.length;
 ''');
   }
 
-  Future<void> test_reports_name_in_ui_code() async {
-    const source =
-        '''
+  Future<void> test_allows_name_in_ui_code() async {
+    await expectCleanIn(uiFile, '''
 $kindEnum
 String f(Kind kind) => kind.name;
-''';
-    await expectReportIn(uiFile, source, 'kind.name');
+''');
   }
 
-  Future<void> test_reports_name_in_tests() async {
-    const source =
-        '''
+  Future<void> test_allows_name_in_tests() async {
+    await expectCleanIn(testFile, '''
 $kindEnum
 String f(Kind kind) => kind.name;
-''';
-    await expectReportIn(testFile, source, 'kind.name');
+''');
   }
 
   Future<void> test_allows_other_methods_on_values() async {
@@ -151,7 +147,7 @@ int f(Map<Kind, int> values) => values[Kind.a]!;
 import 'package:test/holder.dart' as holder;
 holder.Kind f(int i) => holder.Kind.values[i];
 ''';
-    await expectReportIn(uiFile, source, 'holder.Kind.values[i]');
+    await expectReportIn(settingsFile, source, 'holder.Kind.values[i]');
   }
 
   Future<void> test_reports_indexing_values_inside_the_enum() async {
