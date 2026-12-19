@@ -1,0 +1,2 @@
+final bootProvider = NotifierProvider<AppBootNotifier, AppBootState>(AppBootNotifier.new);
+class AppBoot extends ChangeNotifier {}

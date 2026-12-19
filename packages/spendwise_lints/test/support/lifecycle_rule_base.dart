@@ -60,7 +60,7 @@ class WidgetsBinding extends SchedulerBinding {
   void removeObserver(WidgetsBindingObserver observer) {}
 }
 class Builder extends Widget {
-  Builder({Widget Function(BuildContext)? builder});
+  Builder({Widget Function(BuildContext)? builder, Widget Function(BuildContext)? build});
 }
 class Button extends Widget {
   Button({void Function()? onPressed});

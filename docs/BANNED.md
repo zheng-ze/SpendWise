@@ -66,6 +66,16 @@ the same PR.
 | LIFE-8 | a WidgetsBindingObserver that is never removed | remove it in dispose | plugin | none | #714 | enforced |
 | LIFE-9 | Timer.periodic in app/lib/ui | use a Ticker or an implicit animation | plugin | none | #714 | enforced |
 | LIFE-10 | MediaQuery.of(context) | use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes | regex | none | #714 | enforced |
+| RIVER-1 | assigning .state from outside the notifier | use a notifier method | plugin | none | #715 | enforced |
+| RIVER-2 | StateProvider and StateNotifierProvider | use NotifierProvider | regex | none | #715 | enforced |
+| RIVER-3 | ChangeNotifierProvider | use NotifierProvider | regex | none | #715 | enforced |
+| RIVER-4 | a provider created inside build or a function | use a top-level provider | plugin | none | #715 | enforced |
+| RIVER-5 | ref.watch and ref.listen outside build | use ref.read in callbacks | plugin | none | #715 | enforced |
+| RIVER-6 | ref.read inside build | use ref.watch | plugin | none | #715 | enforced |
+| RIVER-7 | AsyncValue.value! and requireValue | use when or a switch | plugin | none | #715 | enforced |
+| RIVER-8 | ProviderContainer in lib | use the provider scope through WidgetRef or Ref | regex | none | #715 | enforced |
+| RIVER-9 | a non-autoDispose provider | use autoDispose | plugin | app/lib/boot/ | #715 | enforced |
+| RIVER-10 | singletons and top-level or static mutable state | use constructor injection | plugin | none | #715 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
@@ -78,3 +88,11 @@ no row of its own.
 ENUM-6 is a plugin rule, not the `no_default_cases` lint. That lint reports `default:` only and
 does not see `_ =>` or `case _:`. The plugin rule checks all three forms and sealed types, and keeps
 the lint's alternative in its message.
+
+RIVER-5 and RIVER-6 treat a widget or notifier `build`, its builder closures and the create callback
+of a provider as "build". `ref.read(x.notifier)` is allowed there for one-time command access.
+RIVER-9 also allows the four named exceptions in `.agents/rules/code-quality.md`. RIVER-10 bans
+singletons declared in project code; Flutter framework `.instance` bindings stay allowed.
+The RIVER rules check `app/lib` only; tests may use `ProviderContainer` and `requireValue`.
+`riverpod_lint` 3.2.0 was evaluated and not adopted: its `protected_notifier_properties` overlaps
+RIVER-1 only for notifier types, and the package needs Dart 3.13 and a pinned `riverpod`.

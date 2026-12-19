@@ -1,0 +1,2 @@
+final bootProvider = ChangeNotifierProvider<AppBoot>((ref) => AppBoot());
+final queriesProvider = ChangeNotifierProvider.autoDispose<Queries>((ref) => Queries());

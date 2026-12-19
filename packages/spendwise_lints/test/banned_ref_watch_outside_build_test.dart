@@ -1,0 +1,231 @@
+import 'package:spendwise_lints/src/rules/banned_ref_watch_outside_build.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import 'support/riverpod_rule_base.dart';
+
+@reflectiveTest
+class BannedRefWatchOutsideBuildTest extends RiverpodRuleTest {
+  @override
+  BannedRefWatchOutsideBuild createRule() => BannedRefWatchOutsideBuild();
+
+  String withMember(String member) =>
+      '''
+$riverpodClasses
+final source = Provider<int>((Ref ref) => 0);
+$member
+''';
+
+  String inWidgetBuild(String body) => withMember('''
+class Screen {
+  Widget build(BuildContext context, WidgetRef ref) {
+    $body
+    return Widget();
+  }
+}''');
+
+  String inNotifier(String members) => withMember('''
+class Owner extends Counter {
+  $members
+}''');
+
+  Future<void> test_reports_watch_in_a_widget_callback() async {
+    await expectReportOnName(
+      uiFile,
+      inWidgetBuild(
+        'Button(onPressed: () {\n      ref.watch(source);\n    });',
+      ),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  Future<void> test_reports_listen_in_a_widget_callback() async {
+    await expectReportOnName(
+      uiFile,
+      inWidgetBuild(
+        'Button(onPressed: () {\n      ref.listen(source, (a, b) {});\n    });',
+      ),
+      'ref.listen(source, (a, b) {});',
+      'listen',
+    );
+  }
+
+  Future<void> test_reports_watch_in_a_notifier_method() async {
+    await expectReportOnName(
+      uiFile,
+      inNotifier('void refresh() {\n    ref.watch(source);\n  }'),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  Future<void> test_reports_listen_in_a_notifier_method() async {
+    await expectReportOnName(
+      uiFile,
+      inNotifier('void refresh() {\n    ref.listen(source, (a, b) {});\n  }'),
+      'ref.listen(source, (a, b) {});',
+      'listen',
+    );
+  }
+
+  Future<void> test_reports_watch_in_a_top_level_function() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('void helper(WidgetRef ref) {\n  ref.watch(source);\n}'),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  Future<void> test_reports_watch_in_a_provider_on_dispose_callback() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+final holder = Provider<int>((Ref ref) {
+  ref.onDispose(() {
+    ref.watch(source);
+  });
+  return 0;
+});'''),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  Future<void> test_reports_watch_in_an_init_state_style_method() async {
+    await expectReportOnName(
+      uiFile,
+      withMember('''
+class State {
+  late WidgetRef ref;
+  void initState() {
+    ref.watch(source);
+  }
+}'''),
+      'ref.watch(source);',
+      'watch',
+    );
+  }
+
+  Future<void> test_allows_watch_and_listen_in_a_widget_build() async {
+    await expectCleanIn(
+      uiFile,
+      inWidgetBuild('ref.watch(source);\n    ref.listen(source, (a, b) {});'),
+    );
+  }
+
+  Future<void> test_allows_watch_in_notifier_build() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+class Owner extends Counter {
+  int build() {
+    ref.listen(source, (a, b) {});
+    return ref.watch(source);
+  }
+}'''),
+    );
+  }
+
+  Future<void> test_allows_watch_in_every_provider_create_callback() async {
+    for (final name in providerNames) {
+      final path = '/home/test/app/lib/ui/create_$name.dart';
+      final create = name.contains('Notifier') || name.contains('Change')
+          ? '() => Counter()'
+          : '(Ref ref) { ref.watch(source); return 0; }';
+      await expectCleanIn(path, withMember('final p = $name($create);'));
+    }
+  }
+
+  Future<void>
+  test_allows_watch_in_auto_dispose_and_family_create_callbacks() async {
+    await expectCleanIn(
+      uiFile,
+      withMember(
+        '''
+final a = Provider.autoDispose<int>((Ref ref) => ref.watch(source));
+final b = Provider.family<int, int>((Ref ref, int x) => ref.watch(source));
+final c = Provider.autoDispose.family<int, int>((Ref ref, int x) => ref.watch(source));''',
+      ),
+    );
+  }
+
+  Future<void> test_allows_watch_in_a_builder_callback_inside_build() async {
+    await expectCleanIn(
+      uiFile,
+      inWidgetBuild('''
+Builder(builder: (BuildContext inner) {
+      ref.watch(source);
+      return Widget();
+    });'''),
+    );
+  }
+
+  Future<void> test_allows_watch_in_a_build_named_closure_inside_build() async {
+    await expectCleanIn(
+      uiFile,
+      inWidgetBuild('''
+Builder(build: (BuildContext inner) {
+      ref.watch(source);
+      return Widget();
+    });'''),
+    );
+  }
+
+  Future<void> test_allows_listen_manual_everywhere() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+void helper(WidgetRef ref) {
+  ref.listenManual(source, (a, b) {});
+}
+class Owner extends Counter {
+  void refresh() {
+    ref.listenManual(source, (a, b) {});
+  }
+}'''),
+    );
+  }
+
+  Future<void> test_allows_read_everywhere() async {
+    await expectCleanIn(
+      uiFile,
+      inNotifier('void refresh() {\n    ref.read(source);\n  }'),
+    );
+  }
+
+  Future<void> test_ignores_watch_on_a_type_that_is_not_a_ref() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+class Cache {
+  int watch(int key) => key;
+  void listen(int key) {}
+}
+void helper(Cache cache) {
+  cache.watch(1);
+  cache.listen(2);
+}'''),
+    );
+  }
+
+  Future<void> test_ignores_test_files() async {
+    await expectCleanIn(
+      testFile,
+      withMember('void helper(WidgetRef ref) {\n  ref.watch(source);\n}'),
+    );
+  }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(
+      generatedFile,
+      withMember('void helper(WidgetRef ref) {\n  ref.watch(source);\n}'),
+    );
+  }
+}
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(BannedRefWatchOutsideBuildTest);
+  });
+}
