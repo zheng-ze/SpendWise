@@ -14,6 +14,22 @@ class ListView extends Widget {
 class SingleChildScrollView extends Widget {
   SingleChildScrollView({Widget? child, Axis? scrollDirection});
 }
+extension IndexedList<T> on List<T> {
+  Iterable<(int, T)> get indexed => [];
+}
+class UniqueKey {}
+class GlobalKey {}
+class ValueKey {
+  ValueKey(Object value);
+}
+class Image extends Widget {
+  Image({Object? image});
+  Image.network(String url, {int? cacheWidth, int? cacheHeight, Object? errorBuilder});
+  Image.asset(String name, {int? cacheWidth, int? cacheHeight});
+}
+class Keyed extends Widget {
+  Keyed({Object? key});
+}
 class CustomScrollView extends Widget {
   CustomScrollView({List<Widget> slivers = const []});
 }

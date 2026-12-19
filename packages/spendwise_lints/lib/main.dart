@@ -14,6 +14,8 @@ import 'src/rules/banned_nested_scrollable.dart';
 import 'src/rules/banned_private_widget_function.dart';
 import 'src/rules/banned_unscaled_decimal_division.dart';
 import 'src/rules/banned_unscaled_decimal_rounding.dart';
+import 'src/rules/banned_unsized_image.dart';
+import 'src/rules/banned_unstable_key.dart';
 import 'src/rules/enum_requires_code.dart';
 
 final plugin = SpendwiseLintsPlugin();
@@ -37,6 +39,8 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedPrivateWidgetFunction());
     registry.registerWarningRule(BannedUnscaledDecimalDivision());
     registry.registerWarningRule(BannedUnscaledDecimalRounding());
+    registry.registerWarningRule(BannedUnsizedImage());
+    registry.registerWarningRule(BannedUnstableKey());
     registry.registerWarningRule(EnumRequiresCode());
   }
 }

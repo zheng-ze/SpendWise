@@ -52,6 +52,8 @@ the same PR.
 | WIDG-4 | ListView(children: ...) over dynamic children | use ListView.builder | plugin | none | #713 | enforced |
 | WIDG-5 | scrollable nested in a scrollable on the same axis | use one CustomScrollView with slivers | plugin | none | #713 | enforced |
 | WIDG-6 | Opacity, BackdropFilter and ClipPath | use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox | regex | none | #713 | enforced |
+| WIDG-7 | UniqueKey() or GlobalKey() created in build, and index-based keys | use a stable ValueKey of the item id | plugin | none | #713 | enforced |
+| WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package
