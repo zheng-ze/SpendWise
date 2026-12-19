@@ -50,26 +50,25 @@ class _Assignments extends RecursiveAstVisitor<void> {
 
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
-    final target = node.leftHandSide;
-    final name = switch (target) {
-      SimpleIdentifier() => target.name,
-      PropertyAccess() => target.propertyName.name,
-      _ => null,
-    };
+    final name = fieldName(node.leftHandSide);
     if (name != null && _createsValue(node.rightHandSide)) created.add(name);
     super.visitAssignmentExpression(node);
   }
 }
 
-Set<String> _releasedNames(ClassDeclaration node) {
-  final released = <String>{};
-  for (final call in callsInMethod(node, disposeName, _releaseNames)) {
-    final target = call.target;
-    if (target is SimpleIdentifier) released.add(target.name);
-    if (target is PropertyAccess) released.add(target.propertyName.name);
-  }
-  return released;
-}
+Set<String> _releasedNames(ClassDeclaration node) => {
+  for (final call in callsInMethod(node, disposeName, _releaseNames))
+    ?fieldName(call.target),
+};
+
+List<VariableDeclaration> _disposableFields(ClassDeclaration node) => [
+  for (final member in node.body.childEntities.whereType<FieldDeclaration>())
+    for (final variable in member.fields.variables)
+      if (disposableTypes.contains(
+        typeName(variable.declaredFragment?.element.type),
+      ))
+        variable,
+];
 
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
@@ -78,26 +77,16 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
+    final fields = _disposableFields(node);
+    if (fields.isEmpty) return;
     final assignments = _Assignments();
     node.accept(assignments);
     final released = _releasedNames(node);
-    for (final member
-        in node.body.childEntities.whereType<FieldDeclaration>()) {
-      _checkField(member, assignments.created, released);
-    }
-  }
-
-  void _checkField(
-    FieldDeclaration field,
-    Set<String> assigned,
-    Set<String> released,
-  ) {
-    for (final variable in field.fields.variables) {
-      final type = variable.declaredFragment?.element.type;
-      if (!disposableTypes.contains(typeName(type))) continue;
+    for (final variable in fields) {
       final name = variable.name.lexeme;
       final created =
-          _createsValue(variable.initializer) || assigned.contains(name);
+          _createsValue(variable.initializer) ||
+          assignments.created.contains(name);
       final leaked = created && !released.contains(name);
       if (leaked) rule.reportAtToken(variable.name);
     }

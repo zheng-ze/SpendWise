@@ -8,8 +8,6 @@ import 'package:analyzer/error/error.dart';
 import 'money_support.dart';
 import 'widget_support.dart';
 
-const _timerName = 'Timer';
-const _periodicName = 'periodic';
 const _uiSeam = ['app/lib/ui/'];
 
 class BannedPeriodicTimer extends AnalysisRule {
@@ -48,8 +46,8 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (createdClassName(node) != _timerName) return;
-    if (node.constructorName.name?.name == _periodicName) {
+    final periodic = node.constructorName.name?.name == 'periodic';
+    if (periodic && createdClassName(node) == 'Timer') {
       rule.reportAtNode(node.constructorName);
     }
   }

@@ -9,7 +9,7 @@ import 'lifecycle_support.dart';
 import 'money_support.dart';
 
 const _addName = 'addObserver';
-const _removeNames = {'removeObserver'};
+const _removeName = 'removeObserver';
 const _bindingName = 'WidgetsBinding';
 
 class BannedUnremovedObserver extends AnalysisRule {
@@ -51,7 +51,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (typeName(node.target?.staticType) != _bindingName) return;
     final cls = node.thisOrAncestorOfType<ClassDeclaration>();
     if (cls == null) return;
-    final removals = callsInMethod(cls, disposeName, _removeNames);
+    final removals = callsInMethod(cls, disposeName, {_removeName});
     if (removals.isEmpty) rule.reportAtNode(node.methodName);
   }
 }

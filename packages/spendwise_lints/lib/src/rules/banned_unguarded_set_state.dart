@@ -9,8 +9,6 @@ import 'package:analyzer/error/error.dart';
 import 'lifecycle_support.dart';
 import 'money_support.dart';
 
-const _setStateName = 'setState';
-
 class BannedUnguardedSetState extends AnalysisRule {
   BannedUnguardedSetState()
     : super(
@@ -55,30 +53,27 @@ class _Awaits extends RecursiveAstVisitor<void> {
   }
 }
 
-bool _isNegatedMounted(Expression expression) {
+bool _checksMounted(Expression expression, {required bool positive}) {
   if (expression is ParenthesizedExpression) {
-    return _isNegatedMounted(expression.expression);
+    return _checksMounted(expression.expression, positive: positive);
   }
-  if (expression is PrefixExpression) {
+  if (positive && isMountedCheck(expression)) return true;
+  if (!positive && expression is PrefixExpression) {
     return expression.operator.type == TokenType.BANG &&
         isMountedCheck(expression.operand);
   }
   if (expression is! BinaryExpression) return false;
-  if (expression.operator.type != TokenType.BAR_BAR) return false;
-  return _isNegatedMounted(expression.leftOperand) ||
-      _isNegatedMounted(expression.rightOperand);
+  final joiner = positive ? TokenType.AMPERSAND_AMPERSAND : TokenType.BAR_BAR;
+  if (expression.operator.type != joiner) return false;
+  return _checksMounted(expression.leftOperand, positive: positive) ||
+      _checksMounted(expression.rightOperand, positive: positive);
 }
 
-bool _isPositiveMounted(Expression expression) {
-  if (isMountedCheck(expression)) return true;
-  if (expression is ParenthesizedExpression) {
-    return _isPositiveMounted(expression.expression);
-  }
-  if (expression is! BinaryExpression) return false;
-  if (expression.operator.type != TokenType.AMPERSAND_AMPERSAND) return false;
-  return _isPositiveMounted(expression.leftOperand) ||
-      _isPositiveMounted(expression.rightOperand);
-}
+bool _isNegatedMounted(Expression expression) =>
+    _checksMounted(expression, positive: false);
+
+bool _isPositiveMounted(Expression expression) =>
+    _checksMounted(expression, positive: true);
 
 bool _exits(Statement statement) {
   if (statement is ReturnStatement) return true;
@@ -131,11 +126,11 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _setStateName || node.target != null) return;
-    final cls = node.thisOrAncestorOfType<ClassDeclaration>();
-    if (cls == null || !isStateClass(cls)) return;
+    if (!isImplicitSetState(node)) return;
     final body = node.thisOrAncestorOfType<FunctionBody>();
     if (body == null || !body.isAsynchronous) return;
+    final cls = node.thisOrAncestorOfType<ClassDeclaration>();
+    if (cls == null || !isStateClass(cls)) return;
     final awaits = _Awaits(node.offset);
     body.accept(awaits);
     final awaitEnd = awaits.lastEnd;

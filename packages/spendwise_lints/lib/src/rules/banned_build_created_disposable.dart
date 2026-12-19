@@ -9,9 +9,6 @@ import 'lifecycle_support.dart';
 import 'money_support.dart';
 import 'widget_support.dart';
 
-const _listenName = 'listen';
-const _subscriptionName = 'StreamSubscription';
-
 class BannedBuildCreatedDisposable extends AnalysisRule {
   BannedBuildCreatedDisposable()
     : super(
@@ -56,8 +53,8 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _listenName) return;
-    if (typeName(node.staticType) != _subscriptionName) return;
-    if (isBuildPhase(node)) rule.reportAtNode(node.methodName);
+    if (isStreamListen(node) && isBuildPhase(node)) {
+      rule.reportAtNode(node.methodName);
+    }
   }
 }

@@ -9,12 +9,10 @@ import 'lifecycle_support.dart';
 import 'money_support.dart';
 import 'widget_support.dart';
 
-const _setStateName = 'setState';
 const _navigatorName = 'Navigator';
 const _navigatorStateName = 'NavigatorState';
 const _futureName = 'Future';
 const _createdTypes = {'Random', 'Future'};
-const _listenName = 'listen';
 const _navigationPrefixes = ['push', 'pop', 'maybePop', 'replace', 'remove'];
 const _presenters = {
   'showDialog',
@@ -71,8 +69,8 @@ bool _navigates(MethodInvocation node) {
 
 bool _isSideEffect(MethodInvocation node) {
   final name = node.methodName.name;
-  if (name == _listenName) return false;
-  if (name == _setStateName && node.target == null) return true;
+  if (isStreamListen(node)) return false;
+  if (isImplicitSetState(node)) return true;
   if (_presenters.contains(name)) return true;
   if (_navigates(node)) return true;
   return typeName(node.staticType) == _futureName;
@@ -91,7 +89,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (_isSideEffect(node) && isBuildPhase(node)) {
+    if (isBuildPhase(node) && _isSideEffect(node)) {
       rule.reportAtNode(node.methodName);
     }
   }

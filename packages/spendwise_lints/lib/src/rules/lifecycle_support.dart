@@ -2,9 +2,13 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 
-const buildMethodName = 'build';
+import 'widget_support.dart';
+
 const initStateName = 'initState';
 const disposeName = 'dispose';
+const setStateName = 'setState';
+const listenName = 'listen';
+const _buildName = 'build';
 const _stateClassName = 'State';
 const _buildContextName = 'BuildContext';
 const _builderSuffix = 'builder';
@@ -24,51 +28,28 @@ const disposableTypes = {
 
 bool isStateClass(ClassDeclaration node) {
   final element = node.declaredFragment?.element;
-  if (element == null) return false;
-  return element.allSupertypes.any(
-    (type) => type.element.name == _stateClassName,
-  );
+  return element != null &&
+      hasSupertypeNamed(element.thisType, _stateClassName);
 }
 
-bool _isBuilderArgument(FunctionExpression function) {
-  final parent = function.parent;
-  if (parent is! NamedArgument) return false;
-  return parent.name.lexeme.toLowerCase().endsWith(_builderSuffix);
-}
-
-bool isBuildPhase(AstNode node) {
-  for (var parent = node.parent; parent != null; parent = parent.parent) {
-    if (parent is MethodDeclaration) {
-      return parent.name.lexeme == buildMethodName;
-    }
-    if (parent is FunctionDeclaration) return false;
-    if (parent is FunctionExpression && !_isBuilderArgument(parent)) {
-      return false;
-    }
-  }
-  return false;
-}
-
-bool isDirectlyIn(AstNode node, String methodName) {
-  for (var parent = node.parent; parent != null; parent = parent.parent) {
-    if (parent is MethodDeclaration) return parent.name.lexeme == methodName;
-    if (parent is FunctionDeclaration || parent is FunctionExpression) {
-      return false;
-    }
-  }
-  return false;
-}
-
-bool isBuildContextType(DartType? type) {
-  if (type is! InterfaceType) return false;
-  if (type.element.name == _buildContextName) return true;
-  return type.allSupertypes.any(
-    (supertype) => supertype.element.name == _buildContextName,
-  );
-}
+bool isBuildContextType(DartType? type) =>
+    hasSupertypeNamed(type, _buildContextName);
 
 String? typeName(DartType? type) =>
     type is InterfaceType ? type.element.name : null;
+
+bool isImplicitSetState(MethodInvocation node) =>
+    node.methodName.name == setStateName && node.target == null;
+
+bool isStreamListen(MethodInvocation node) =>
+    node.methodName.name == listenName &&
+    typeName(node.staticType) == 'StreamSubscription';
+
+String? fieldName(Expression? expression) => switch (expression) {
+  SimpleIdentifier() => expression.name,
+  PropertyAccess() => expression.propertyName.name,
+  _ => null,
+};
 
 bool isMountedCheck(Expression expression) => switch (expression) {
   SimpleIdentifier() => expression.name == _mountedName,
@@ -78,19 +59,39 @@ bool isMountedCheck(Expression expression) => switch (expression) {
   _ => false,
 };
 
-List<MethodInvocation> callsIn(AstNode root, Set<String> names) {
-  final collector = _InvocationCollector(names);
-  root.accept(collector);
-  return collector.found;
+bool _isBuilderArgument(FunctionExpression function) {
+  final parent = function.parent;
+  if (parent is! NamedArgument) return false;
+  return parent.name.lexeme.toLowerCase().endsWith(_builderSuffix);
 }
+
+String? _owningMethodName(AstNode node, {required bool throughBuilders}) {
+  for (var parent = node.parent; parent != null; parent = parent.parent) {
+    if (parent is MethodDeclaration) return parent.name.lexeme;
+    if (parent is FunctionDeclaration) return null;
+    if (parent is! FunctionExpression) continue;
+    if (!throughBuilders || !_isBuilderArgument(parent)) return null;
+  }
+  return null;
+}
+
+bool isBuildPhase(AstNode node) =>
+    _owningMethodName(node, throughBuilders: true) == _buildName;
+
+bool isDirectlyIn(AstNode node, String methodName) =>
+    _owningMethodName(node, throughBuilders: false) == methodName;
 
 List<MethodInvocation> callsInMethod(
   ClassDeclaration node,
   String methodName,
   Set<String> names,
 ) {
-  final collector = _MethodCallCollector(methodName, names);
-  node.accept(collector);
+  final collector = _InvocationCollector(names);
+  for (final member in node.body.childEntities) {
+    if (member is MethodDeclaration && member.name.lexeme == methodName) {
+      member.accept(collector);
+    }
+  }
   return collector.found;
 }
 
@@ -106,21 +107,3 @@ class _InvocationCollector extends RecursiveAstVisitor<void> {
     super.visitMethodInvocation(node);
   }
 }
-
-class _MethodCallCollector extends RecursiveAstVisitor<void> {
-  _MethodCallCollector(this.methodName, this.names);
-
-  final String methodName;
-  final Set<String> names;
-  final found = <MethodInvocation>[];
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    final matches = names.contains(node.methodName.name);
-    if (matches && isDirectlyOrNestedIn(node, methodName)) found.add(node);
-    super.visitMethodInvocation(node);
-  }
-}
-
-bool isDirectlyOrNestedIn(AstNode node, String methodName) =>
-    node.thisOrAncestorOfType<MethodDeclaration>()?.name.lexeme == methodName;
