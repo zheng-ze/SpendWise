@@ -275,6 +275,16 @@ final conventionRules = <ConventionRule>[
     skipComments: true,
   ),
   ConventionRule(
+    id: 'WIDG-6',
+    group: _widgetsGroup,
+    banned: 'Opacity, BackdropFilter and ClipPath',
+    alternative:
+        'use AnimatedOpacity, FadeTransition, color alpha or DecoratedBox',
+    pattern: RegExp(r'(?<![\w.])(Opacity|BackdropFilter|ClipPath)\('),
+    include: _uiRoots,
+    skipComments: true,
+  ),
+  ConventionRule(
     id: 'lint-suppression',
     group: 'source',
     banned: 'ignore or ignore_for_file comment',

@@ -81,10 +81,12 @@ class _StepperArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    Color faded(Color color) =>
+        color.withValues(alpha: color.a * _disabledOpacity);
     final glyph = Icon(
       icon,
       size: _iconSize,
-      color: enabled ? colors.action : colors.subtext,
+      color: enabled ? colors.action : faded(colors.subtext),
     );
     final face = enabled
         ? DecoratedBox(
@@ -94,18 +96,15 @@ class _StepperArrow extends StatelessWidget {
             ),
             child: Center(child: glyph),
           )
-        : Opacity(
-            opacity: _disabledOpacity,
-            child: CustomPaint(
-              painter: _DashedOutline(
-                color: colors.edge,
-                radius: _radius,
-                dash: _dashLength,
-                gap: _dashGap,
-                width: edgeThickness,
-              ),
-              child: Center(child: glyph),
+        : CustomPaint(
+            painter: _DashedOutline(
+              color: faded(colors.edge),
+              radius: _radius,
+              dash: _dashLength,
+              gap: _dashGap,
+              width: edgeThickness,
             ),
+            child: Center(child: glyph),
           );
     final tile = InkWell(
       borderRadius: BorderRadius.circular(_radius),

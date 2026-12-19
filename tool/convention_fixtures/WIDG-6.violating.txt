@@ -1,0 +1,3 @@
+return Opacity(opacity: 0.6, child: face);
+final blur = BackdropFilter(filter: filter, child: face);
+final clip = ClipPath(clipper: clipper, child: face);
