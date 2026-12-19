@@ -4,10 +4,12 @@ import 'package:analyzer/dart/element/type.dart';
 
 const _widgetName = 'Widget';
 
-bool isWidgetType(DartType? type) {
+bool isWidgetType(DartType? type) => hasSupertypeNamed(type, _widgetName);
+
+bool hasSupertypeNamed(DartType? type, String name) {
   if (type is! InterfaceType) return false;
-  if (type.element.name == _widgetName) return true;
-  return type.allSupertypes.any((type) => type.element.name == _widgetName);
+  if (type.element.name == name) return true;
+  return type.allSupertypes.any((supertype) => supertype.element.name == name);
 }
 
 String? createdClassName(InstanceCreationExpression node) =>

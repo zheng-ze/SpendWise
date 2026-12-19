@@ -56,6 +56,16 @@ the same PR.
 | WIDG-8 | Image without cacheWidth or cacheHeight, and Image.network without errorBuilder | set a cache size on every Image, and errorBuilder on Image.network | plugin | none | #713 | enforced |
 | WIDG-9 | Container without a decoration | use ColoredBox, Padding, SizedBox, Align or DecoratedBox | plugin | none | #713 | enforced |
 | WIDG-10 | a dynamic Column inside SingleChildScrollView | use ListView.builder or a CustomScrollView with slivers | plugin | none | #713 | enforced |
+| LIFE-1 | TextEditingController, FocusNode, AnimationController, Timer or subscription created inside build | create it in State and dispose it | plugin | none | #714 | enforced |
+| LIFE-2 | a controller, focus node, animation controller, timer or subscription field with no dispose() or cancel() | dispose it in State.dispose | plugin | none | #714 | enforced |
+| LIFE-3 | setState after await without a mounted check | check mounted first | plugin | none | #714 | enforced |
+| LIFE-4 | Theme.of, MediaQuery.of and other inherited lookups in initState | use didChangeDependencies | plugin | none | #714 | enforced |
+| LIFE-5 | a BuildContext stored in a field or captured by a static | pass it per call | plugin | none | #714 | enforced |
+| LIFE-6 | a side effect in build: Random, a future, navigation, a dialog or setState | move it out of build | plugin | none | #714 | enforced |
+| LIFE-7 | addPostFrameCallback inside build | register it in initState | plugin | none | #714 | enforced |
+| LIFE-8 | a WidgetsBindingObserver that is never removed | remove it in dispose | plugin | none | #714 | enforced |
+| LIFE-9 | Timer.periodic in app/lib/ui | use a Ticker or an implicit animation | plugin | none | #714 | enforced |
+| LIFE-10 | MediaQuery.of(context) | use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes | regex | none | #714 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that

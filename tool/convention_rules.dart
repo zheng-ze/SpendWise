@@ -112,6 +112,7 @@ const _domainAndAnalysisCodeRoots = [
 ];
 const _uiRoots = ['app/lib/ui/'];
 const _widgetsGroup = 'widgets';
+const _lifecycleGroup = 'lifecycle';
 const allDartRoots = [
   'app/lib/',
   'app/test/',
@@ -282,6 +283,15 @@ final conventionRules = <ConventionRule>[
       r'(?<![\w.])(Opacity|BackdropFilter|ClipPath|ShaderMask|ColorFiltered|'
       r'ImageFiltered)\(',
     ),
+    include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'LIFE-10',
+    group: _lifecycleGroup,
+    banned: 'MediaQuery.of(context)',
+    alternative:
+        'use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes',
+    pattern: RegExp(r'\bMediaQuery\.of\('),
     include: _uiRoots,
   ),
   ConventionRule(
