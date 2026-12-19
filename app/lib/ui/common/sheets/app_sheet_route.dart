@@ -205,16 +205,18 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
   @override
   Widget build(BuildContext context) {
     final presentation = widget.route.syncPresentation(context);
-    final media = MediaQuery.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final viewInsets = MediaQuery.viewInsetsOf(context);
     final phone = presentation == AppSheetPresentation.phone;
     final desktop = presentation == AppSheetPresentation.desktop;
     final open = presentation == AppSheetPresentation.open;
     final sheet = Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: viewInsets.bottom),
       child: Builder(builder: widget.route.builder),
     );
-    final bounds = phone ? null : _dockedBounds(media, desktop);
-    final placement = bounds ?? Offset.zero & media.size;
+    final bounds = phone ? null : _dockedBounds(size, padding, desktop);
+    final placement = bounds ?? Offset.zero & size;
     final alignment = bounds == null
         ? Alignment.bottomCenter
         : Alignment.topRight;
@@ -228,7 +230,7 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
       child: Align(alignment: alignment, child: sized),
     );
     final alertTop =
-        media.padding.top + (desktop ? _desktopAlertTop : _compactAlertTop);
+        padding.top + (desktop ? _desktopAlertTop : _compactAlertTop);
     final overlay = _SheetAlertOverlay(
       alerts: widget.route._alerts,
       alertAction: widget.route._alertAction,
@@ -245,12 +247,12 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
     );
   }
 
-  Rect _dockedBounds(MediaQueryData media, bool desktop) {
+  Rect _dockedBounds(Size size, EdgeInsets padding, bool desktop) {
     final mode = desktop ? ShellLayoutMode.desktop : ShellLayoutMode.open;
     return resolveShellPaneGeometry(
       mode: mode,
-      windowSize: media.size,
-      padding: media.padding,
+      windowSize: size,
+      padding: padding,
     ).sheetBounds;
   }
 }

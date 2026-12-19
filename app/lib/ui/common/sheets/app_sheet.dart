@@ -146,16 +146,14 @@ class _AppSheetState extends State<AppSheet> {
     }
     final presentation = slot.presentation;
     final phone = presentation == AppSheetPresentation.phone;
-    final media = MediaQuery.of(context);
-    final available =
-        media.size.height - media.padding.top - media.viewInsets.bottom;
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final viewInsets = MediaQuery.viewInsetsOf(context);
+    final available = size.height - padding.top - viewInsets.bottom;
     final cap = widget.phoneMaxHeightFraction * available;
     final openHeight = math.max(
       _noSheetInset,
-      media.size.height -
-          media.padding.top -
-          media.padding.bottom -
-          media.viewInsets.bottom,
+      size.height - padding.top - padding.bottom - viewInsets.bottom,
     );
     final hasBottom = widget.footer != null || widget.inputSurface != null;
     final top = _SheetTop(header: widget.header, showHandle: phone);
@@ -184,7 +182,7 @@ class _AppSheetState extends State<AppSheet> {
     final chrome = _SheetChrome(
       presentation: presentation,
       variant: widget.variant,
-      bottomInset: phone ? media.padding.bottom : _noSheetInset,
+      bottomInset: phone ? padding.bottom : _noSheetInset,
       child: scrollBody,
     );
     final constrainedSheet = ConstrainedBox(
