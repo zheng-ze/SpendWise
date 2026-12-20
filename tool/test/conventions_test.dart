@@ -358,15 +358,6 @@ void main() {
       });
     });
 
-    test('SEAM-9 ignores every member named compute', () {
-      final rule = conventionRules.firstWhere((rule) => rule.id == 'SEAM-9');
-      expect(
-        rule.isViolation('final t = CategoryTotals.compute(items);'),
-        isFalse,
-      );
-      expect(rule.isViolation('final t = anything.compute(items);'), isFalse);
-    });
-
     test('SEAM-11 does not apply to packages/ocr', () {
       final rule = conventionRules.firstWhere((rule) => rule.id == 'SEAM-11');
       final found = violationsIn(rule, 'packages/ocr/lib/sample.dart', [

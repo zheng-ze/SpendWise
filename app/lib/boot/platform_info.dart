@@ -24,6 +24,6 @@ class PlatformInfo {
   };
 }
 
-final platformInfoProvider = Provider.autoDispose<PlatformInfo>(
+final platformInfoProvider = Provider<PlatformInfo>(
   (ref) => PlatformInfo.current(),
 );

@@ -5,3 +5,4 @@ final result = await runner.run(parse, data);
 final result = await ref.read(computeRunnerProvider).run(parse, data);
 final value = recompute(state);
 final value = precompute(state);
+final t = anything.compute(items);

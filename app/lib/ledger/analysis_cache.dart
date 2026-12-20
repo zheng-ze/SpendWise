@@ -23,9 +23,10 @@ class AnalysisCacheFailure {
 }
 
 class AnalysisCache extends ChangeNotifier {
-  AnalysisCache({AnalysisRunner? runner, AppLogger? logger})
-    : _runner = runner ?? isolateComputeRunner,
-      _logger = logger ?? defaultAppLogger;
+  AnalysisCache({
+    this._runner = isolateComputeRunner,
+    this._logger = defaultAppLogger,
+  });
 
   static const _uncomputedRevision = -1;
 

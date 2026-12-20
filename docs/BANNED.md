@@ -93,7 +93,7 @@ the same PR.
 | DEPR-1 | use of a deprecated member | use the replacement the deprecation message names; deprecated_member_use is an error | lint | none | #717 | enforced |
 | DEPR-2 | use of a member deprecated in the same package | use the replacement API the deprecation message names; deprecated_member_use_from_same_package is an error | lint | none | #717 | enforced |
 | DEPR-3 | import or export of dart:html, dart:js, dart:js_util, dart:mirrors and the other web-only libraries | use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter | regex | none | #717 | enforced |
-| DEPR-4 | a bare or import-prefixed compute( call | use ComputeRunner (Isolate.run) | regex | none | #717 | enforced |
+| DEPR-4 | a bare or import-prefixed compute( call | use runInIsolate from app/lib/boot/compute_runner.dart | regex | none | #717 | enforced |
 | I18N-5 | DateFormat and NumberFormat without an explicit locale, and any use outside app/lib/ui/format/ | use app/lib/ui/format/ with an explicit locale | plugin | app/lib/ui/format/ | #718 | enforced |
 | I18N-6 | IconButton without tooltip | set tooltip | plugin | none | #718 | enforced |
 | I18N-7 | a tappable Icon or Image without a semantic label | set semanticLabel | plugin | none | #718 | enforced |
@@ -107,7 +107,7 @@ the same PR.
 | SEAM-6 | Uuid(), .v4() and .v5( | use newID() or deriveID from packages/domain/lib/src/ids.dart | regex | packages/domain/lib/src/ids.dart | #719 | enforced |
 | SEAM-7 | toLowerCase on an ID outside normalizedID | use normalizedID | plugin | packages/domain/lib/src/ids.dart (normalizedID) | #719 | enforced |
 | SEAM-8 | Random | use an injected source | regex | none | #719 | enforced |
-| SEAM-9 | Isolate.run, Isolate.spawn and Flutter compute( | use ComputeRunner in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
+| SEAM-9 | Isolate.run, Isolate.spawn and Flutter compute( | use runInIsolate in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
 | SEAM-10 | jsonEncode and jsonDecode | use app/lib/persistence/mappers/ | regex | app/lib/persistence/mappers/ | #719 | enforced |
 | SEAM-11 | MethodChannel, EventChannel and dart:ffi outside packages/ocr | use the OCR package seam in packages/ocr | regex | packages/ocr/lib/ | #719 | enforced |
 | SEAM-12 | String.fromEnvironment, bool.fromEnvironment and int.fromEnvironment | use one config seam in app/lib/boot/; do_not_use_environment is an error | lint | none | #719 | enforced |
