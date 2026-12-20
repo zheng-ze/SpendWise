@@ -13,6 +13,7 @@ const _smallSize = 12.0;
 const _smallLetterSpacing = 0.0;
 const _captionSize = 10.0;
 const _titleSize = 14.0;
+const _largeSize = 20.0;
 
 TextStyle _amount(double size, FontWeight weight, double letterSpacing) {
   return const TextStyle().copyWith(
@@ -33,6 +34,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
     required this.caption,
     required this.body,
     required this.title,
+    required this.large,
   });
 
   static const semibold = FontWeight.w600;
@@ -47,6 +49,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
     caption: const TextStyle(fontSize: _captionSize),
     body: const TextStyle(fontSize: bodySize),
     title: const TextStyle(fontSize: _titleSize),
+    large: const TextStyle(fontSize: _largeSize),
   );
 
   final TextStyle hero;
@@ -56,6 +59,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
   final TextStyle caption;
   final TextStyle body;
   final TextStyle title;
+  final TextStyle large;
 
   @override
   SpendWiseText copyWith({
@@ -66,6 +70,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
     TextStyle? caption,
     TextStyle? body,
     TextStyle? title,
+    TextStyle? large,
   }) {
     return SpendWiseText(
       hero: hero ?? this.hero,
@@ -75,6 +80,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
       caption: caption ?? this.caption,
       body: body ?? this.body,
       title: title ?? this.title,
+      large: large ?? this.large,
     );
   }
 
@@ -89,6 +95,7 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
       caption: TextStyle.lerp(caption, other.caption, t)!,
       body: TextStyle.lerp(body, other.body, t)!,
       title: TextStyle.lerp(title, other.title, t)!,
+      large: TextStyle.lerp(large, other.large, t)!,
     );
   }
 }

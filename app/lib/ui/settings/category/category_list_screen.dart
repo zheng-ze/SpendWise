@@ -115,7 +115,7 @@ class _CategoryListScreenBody extends StatelessWidget {
   static const _contentPadding = EdgeInsets.all(12);
   static const _sectionGap = 10.0;
   static const _addLabel = 'Add category';
-  static const _fabPadding = EdgeInsets.only(right: 12, bottom: 12);
+  static const _fabPadding = EdgeInsetsDirectional.only(end: 12, bottom: 12);
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +152,7 @@ class _CategoryListScreenBody extends StatelessWidget {
       onPressed: viewModel.requestNewCategory,
     );
     final floatingAction = Align(
-      alignment: Alignment.bottomRight,
+      alignment: AlignmentDirectional.bottomEnd,
       child: Padding(padding: _fabPadding, child: addButton),
     );
 
@@ -293,8 +293,8 @@ class _CategoryRow extends StatelessWidget {
       trailing: trailing,
     );
     final padded = Padding(
-      padding: EdgeInsets.only(
-        left: indent,
+      padding: EdgeInsetsDirectional.only(
+        start: indent,
         top: _rowVerticalPadding,
         bottom: _rowVerticalPadding,
       ),
@@ -303,7 +303,10 @@ class _CategoryRow extends StatelessWidget {
 
     return Material(
       color: colors.surface,
-      child: InkWell(onTap: onTap, child: padded),
+      child: Semantics(
+        button: true,
+        child: InkWell(onTap: onTap, child: padded),
+      ),
     );
   }
 }

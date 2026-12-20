@@ -77,7 +77,9 @@ class UpcomingRowContent extends StatelessWidget {
     final kind = row.amountKind;
     final Widget trailing = amount == null || kind == null
         ? Padding(
-            padding: const EdgeInsets.only(left: overviewRowTrailingGap),
+            padding: const EdgeInsetsDirectional.only(
+              start: overviewRowTrailingGap,
+            ),
             child: Icon(
               symbolIcon(overviewStatementSymbol),
               size: _statementIconSize,

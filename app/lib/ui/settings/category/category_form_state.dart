@@ -2,8 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-const defaultCategoryColor = Color(0xFF007AFF);
-
 bool isKindLocked({
   required bool isEditing,
   required bool hasPresetParent,

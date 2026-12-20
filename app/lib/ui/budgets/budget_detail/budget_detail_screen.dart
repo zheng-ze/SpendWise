@@ -30,7 +30,7 @@ class BudgetDetailScreen extends ConsumerWidget {
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, stackTrace) =>
-          Scaffold(body: Center(child: Text('$error'))),
+          Scaffold(body: Center(child: Text(error.toString()))),
     );
   }
 }

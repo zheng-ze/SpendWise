@@ -30,9 +30,12 @@ class HistoryBiggestEntriesTile extends StatelessWidget {
         for (final (index, row) in rows.indexed)
           _BiggestEntryRowFrame(
             isLast: index == rows.length - 1,
-            child: InkWell(
-              onTap: () => onOpenEntry(row.entryId),
-              child: _BiggestEntryRowContent(row: row),
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => onOpenEntry(row.entryId),
+                child: _BiggestEntryRowContent(row: row),
+              ),
             ),
           ),
       ],

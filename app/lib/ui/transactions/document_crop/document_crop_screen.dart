@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
+import 'package:spendwise/ui/strings/a11y_labels.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 import 'document_crop_execution.dart';
@@ -86,6 +87,7 @@ class _DocumentCropScreenState extends State<DocumentCropScreen> {
     final corners = _corners;
     final confirm = IconButton(
       onPressed: corners == null ? null : _confirm,
+      tooltip: cropConfirmTooltip,
       icon: const Icon(Icons.check),
     );
     final header = PageHeader(
@@ -220,24 +222,25 @@ class _CornerHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      left: position.dx - _handleRadius,
-      top: position.dy - _handleRadius,
-      child: GestureDetector(
-        onPanUpdate: (details) => onDrag(details.delta / scale),
-        child: Container(
-          width: _handleSize,
-          height: _handleSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: context.colors.action.withValues(alpha: _handleFillOpacity),
-            border: Border.all(
-              color: context.colors.onAction,
-              width: _handleBorderWidth,
-            ),
+    final handle = GestureDetector(
+      onPanUpdate: (details) => onDrag(details.delta / scale),
+      child: Container(
+        width: _handleSize,
+        height: _handleSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: context.colors.action.withValues(alpha: _handleFillOpacity),
+          border: Border.all(
+            color: context.colors.onAction,
+            width: _handleBorderWidth,
           ),
         ),
       ),
+    );
+    return PositionedDirectional(
+      start: position.dx - _handleRadius,
+      top: position.dy - _handleRadius,
+      child: Semantics(label: cropCornerHandleLabel, child: handle),
     );
   }
 }

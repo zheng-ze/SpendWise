@@ -1,0 +1,2 @@
+return ExcludeSemantics(child: child);
+child: ExcludeSemantics(excluding: true, child: icon),

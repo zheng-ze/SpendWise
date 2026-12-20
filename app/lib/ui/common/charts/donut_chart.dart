@@ -39,7 +39,7 @@ class DonutChart extends StatelessWidget {
 
   static const _sectionsSpace = 1.5;
 
-  static const _transparent = Color(0x00000000);
+  static const _transparent = Colors.transparent;
 
   static const _noBorder = BorderSide(width: 0, color: _transparent);
 

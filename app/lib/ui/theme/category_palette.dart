@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_colors.dart';
 
 abstract final class CategoryPalette {
@@ -27,15 +28,15 @@ abstract final class CategoryPalette {
     _CategoryMark.housing,
   ];
 
-  static const _savedMarks = <int, _CategoryMark>{
-    0xFF34C759: _CategoryMark.groceries,
-    0xFFFF9500: _CategoryMark.dining,
-    0xFF5856D6: _CategoryMark.transport,
-    0xFF007AFF: _CategoryMark.salary,
-    0xFF30D158: _CategoryMark.supermarket,
-    0xFF63E6BE: _CategoryMark.freshMarket,
-    0xFFAF52DE: _CategoryMark.fitness,
-    0xFF8E8E93: _CategoryMark.housing,
+  static final _savedMarks = <int, _CategoryMark>{
+    greenSwatch.toARGB32(): _CategoryMark.groceries,
+    orangeSwatch.toARGB32(): _CategoryMark.dining,
+    indigoSwatch.toARGB32(): _CategoryMark.transport,
+    defaultCategoryColor.toARGB32(): _CategoryMark.salary,
+    lightGreenSwatch.toARGB32(): _CategoryMark.supermarket,
+    tealSwatch.toARGB32(): _CategoryMark.freshMarket,
+    purpleSwatch.toARGB32(): _CategoryMark.fitness,
+    neutralSwatch.toARGB32(): _CategoryMark.housing,
   };
 
   static const _lightMinimumLightness = 72 / 255;

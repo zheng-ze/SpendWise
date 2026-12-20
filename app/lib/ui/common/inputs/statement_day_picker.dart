@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -20,7 +21,6 @@ const _doneLabel = 'Done';
 const _rowHeight = 48.0;
 const _visibleRows = 5;
 const _selectionRadius = 14.0;
-const _dayFontSize = 20.0;
 const _wheelPadding = EdgeInsets.symmetric(horizontal: 16);
 const _fieldBorderWidth = 2.0;
 const _editIconSize = 20.0;
@@ -62,8 +62,8 @@ class StatementDayPicker extends StatelessWidget {
       type: MaterialType.transparency,
       child: ListTile(
         contentPadding: _noPadding,
-        title: const Text('Statement Day'),
-        trailing: Text(selected?.toString() ?? 'Select'),
+        title: const Text(statementDayFieldLabel),
+        trailing: Text(selected?.toString() ?? statementDayUnsetLabel),
         onTap: () => _pick(context),
       ),
     );
@@ -165,7 +165,7 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
       onChanged: _onTyped,
     );
     final pencil = Align(
-      alignment: Alignment.centerRight,
+      alignment: AlignmentDirectional.centerEnd,
       child: _EditButton(onPressed: _startEditing),
     );
     final fieldRow = SizedBox(height: itemExtent, child: field);
@@ -206,6 +206,7 @@ class _EditButton extends StatelessWidget {
     final button = IconButton(
       onPressed: onPressed,
       icon: icon,
+      tooltip: _editLabel,
       padding: _noPadding,
       constraints: const BoxConstraints.tightFor(
         width: _editTapTarget,
@@ -261,9 +262,8 @@ class _DayWheel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
+    final style = context.text.large.copyWith(
       color: context.colors.text,
-      fontSize: _dayFontSize,
       fontWeight: SpendWiseText.semibold,
     );
     final picker = CupertinoPicker.builder(
@@ -273,7 +273,7 @@ class _DayWheel extends StatelessWidget {
       onSelectedItemChanged: (index) => onChanged(index + _firstDay),
       childCount: _lastDay - _firstDay + 1,
       itemBuilder: (_, index) =>
-          Center(child: Text('${index + _firstDay}', style: style)),
+          Center(child: Text((index + _firstDay).toString(), style: style)),
     );
     final behavior = ScrollConfiguration.of(context)
         .copyWith(dragDevices: _wheelDragDevices);
@@ -316,9 +316,8 @@ class _DayField extends StatelessWidget {
       borderSide: edgeSide(colors),
     );
     final border = valid ? bandBorder : errorBorder;
-    final style = TextStyle(
+    final style = context.text.large.copyWith(
       color: valid ? colors.text : colors.error,
-      fontSize: _dayFontSize,
       fontWeight: SpendWiseText.semibold,
     );
     final decoration = InputDecoration(

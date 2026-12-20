@@ -7,7 +7,7 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
 const _blockRadius = Radius.circular(12.0);
 
-const _blockPadding = EdgeInsets.fromLTRB(10.0, 6.0, 10.0, 8.0);
+const _blockPadding = EdgeInsetsDirectional.fromSTEB(10.0, 6.0, 10.0, 8.0);
 
 const _labelGap = 0.0;
 

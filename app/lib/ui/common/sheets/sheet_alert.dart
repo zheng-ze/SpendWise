@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 enum SheetAlertSeverity { error, warning }
@@ -33,7 +34,7 @@ class SheetAlert extends StatelessWidget {
 
   static const _cornerRadius = 10.0;
 
-  static const _shadowColor = Color(0x1F000000);
+  static const _shadowColor = sheetAlertShadowColor;
 
   static const _shadowBlur = 14.0;
 

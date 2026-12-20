@@ -5,6 +5,7 @@ import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 const _lineGap = 4.0;
 const _labelGap = 10.0;
@@ -94,6 +95,8 @@ class AccountBalanceRow extends StatelessWidget {
     final name = Text(
       row.name,
       style: text.body.copyWith(fontWeight: SpendWiseText.semibold),
+      maxLines: userNameMaxLines,
+      overflow: TextOverflow.ellipsis,
     );
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -129,7 +132,7 @@ class AccountBalanceBreakdown extends StatelessWidget {
     ];
     final note = OverviewEmptyCopy(breakdown.note);
     return Padding(
-      padding: const EdgeInsets.only(left: _breakdownIndent),
+      padding: const EdgeInsetsDirectional.only(start: _breakdownIndent),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

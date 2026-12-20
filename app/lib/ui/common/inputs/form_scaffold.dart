@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/strings/app_strings.dart';
+
 const _unboundedExtent = double.infinity;
 
 const _sheetPadding = 16.0;
@@ -58,7 +60,7 @@ class FormScaffold extends StatelessWidget {
           width: _unboundedExtent,
           child: FilledButton(
             onPressed: canSave ? onSave : null,
-            child: const Text('Save'),
+            child: const Text(formSaveLabel),
           ),
         ),
       ],

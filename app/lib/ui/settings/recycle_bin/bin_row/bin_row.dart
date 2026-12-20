@@ -18,7 +18,8 @@ class BinRestoreAction extends StatelessWidget {
         color: context.colors.action,
       ),
     );
-    return ExcludeSemantics(
+    return Semantics(
+      button: true,
       child: InkWell(
         onTap: onRestore,
         child: ConstrainedBox(

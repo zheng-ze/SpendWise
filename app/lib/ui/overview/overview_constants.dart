@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const overviewPagePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
+const overviewPagePadding = EdgeInsetsDirectional.fromSTEB(14, 12, 14, 14);
 
 const overviewTrayGap = 10.0;
 

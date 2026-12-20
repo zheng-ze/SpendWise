@@ -12,7 +12,8 @@ class _Tappable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (onTap == null) return child;
-    return GestureDetector(onTap: onTap, child: child);
+    final tappable = GestureDetector(onTap: onTap, child: child);
+    return Semantics(button: true, child: tappable);
   }
 }
 
@@ -20,13 +21,14 @@ TextPainter _measure(
   String text,
   TextStyle style,
   TextScaler scaler,
+  TextDirection direction,
   double maxWidth,
   int maxLines,
   String? ellipsis,
 ) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
+    textDirection: direction,
     textScaler: scaler,
     maxLines: maxLines,
     ellipsis: ellipsis,
@@ -44,6 +46,7 @@ bool _labelFits(
   String share,
   TextScaler scaler,
   TextStyle style,
+  TextDirection direction,
 ) {
   final available = Size(rect.width - _labelInset, rect.height - _labelInset);
   if (available.width <= _emptyExtent || available.height <= _emptyExtent) {
@@ -53,6 +56,7 @@ bool _labelFits(
     name,
     style,
     scaler,
+    direction,
     available.width,
     _nameMaxLines,
     '...',
@@ -62,6 +66,7 @@ bool _labelFits(
     share,
     style,
     scaler,
+    direction,
     available.width,
     _shareMaxLines,
     null,

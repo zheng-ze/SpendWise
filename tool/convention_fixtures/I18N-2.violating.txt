@@ -1,0 +1,2 @@
+textDirection: TextDirection.ltr,
+final direction = TextDirection.ltr;

@@ -1,0 +1,3 @@
+return toUpperCaseFor(name, locale);
+final lower = capitalizeFirstFor(name, locale);
+final toUpperCaseFlag = true;

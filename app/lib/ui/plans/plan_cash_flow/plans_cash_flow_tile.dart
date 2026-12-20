@@ -133,7 +133,7 @@ class PlansCashFlowRowView extends StatelessWidget {
       color: AmountStyle.of(context, kind: row.kind).color,
     );
     final amount = Padding(
-      padding: const EdgeInsets.only(left: plansCashFlowAmountGap),
+      padding: const EdgeInsetsDirectional.only(start: plansCashFlowAmountGap),
       child: Text(row.amount, style: amountStyle),
     );
     final content = MedallionRow(

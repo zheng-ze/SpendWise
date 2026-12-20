@@ -6,6 +6,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/settings/category/category_form_state.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 
 export 'package:spendwise/ui/settings/category/category_form_state.dart';
 

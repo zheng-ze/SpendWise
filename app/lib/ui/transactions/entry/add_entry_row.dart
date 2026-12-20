@@ -56,7 +56,7 @@ class AddEntryRow extends StatelessWidget {
       child: value,
     );
     final chevronIcon = Padding(
-      padding: const EdgeInsets.only(left: _chevronGap),
+      padding: const EdgeInsetsDirectional.only(start: _chevronGap),
       child: Icon(
         Icons.chevron_right,
         size: _chevronSize,
@@ -111,10 +111,11 @@ class AddEntryRow extends StatelessWidget {
                   valueCell,
                 ],
               );
-        return InkWell(
+        final tappable = InkWell(
           onTap: onTap,
           child: Padding(padding: padding, child: content),
         );
+        return Semantics(button: true, child: tappable);
       },
     );
   }

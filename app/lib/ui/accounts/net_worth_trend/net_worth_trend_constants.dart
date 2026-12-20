@@ -34,6 +34,11 @@ const netWorthTrendLegendLineHeight = 2.0;
 
 const netWorthTrendLegendDotSize = 8.0;
 
-const netWorthTrendColumnPadding = EdgeInsets.fromLTRB(0, 14, 14, 14);
+const netWorthTrendColumnPadding = EdgeInsetsDirectional.fromSTEB(
+  0,
+  14,
+  14,
+  14,
+);
 
 const netWorthTrendInlineGap = 10.0;

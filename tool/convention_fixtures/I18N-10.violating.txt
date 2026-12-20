@@ -1,0 +1,5 @@
+style: TextStyle(fontSize: 12),
+fontSize: context.text.body.fontSize,
+fontSize:14,
+textScaler: TextScaler.noScaling,
+textScaleFactor: 1.0,

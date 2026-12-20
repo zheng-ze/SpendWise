@@ -67,15 +67,18 @@ void main() {
 
   group('symbolDisplayName', () {
     test('converts snake_case to sentence case', () {
-      expect(symbolDisplayName('shopping_cart'), 'Shopping cart');
+      expect(
+        symbolDisplayName('shopping_cart', const Locale('en')),
+        'Shopping cart',
+      );
     });
 
     test('capitalises a single word', () {
-      expect(symbolDisplayName('cart'), 'Cart');
+      expect(symbolDisplayName('cart', const Locale('en')), 'Cart');
     });
 
     test('returns an empty string for an empty name', () {
-      expect(symbolDisplayName(''), '');
+      expect(symbolDisplayName('', const Locale('en')), '');
     });
   });
 }

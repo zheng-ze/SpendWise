@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -10,8 +11,8 @@ const shellDetailPaneKey = ValueKey('shell-detail-pane');
 const shellDetailDividerKey = ValueKey('shell-detail-divider');
 const shellDetailCloseKey = ValueKey('shell-detail-close');
 
-const _detailHeaderPadding = EdgeInsets.fromLTRB(16, 14, 16, 12);
-const _detailBodyPadding = EdgeInsets.fromLTRB(16, 0, 16, 16);
+const _detailHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12);
+const _detailBodyPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16);
 const _detailHeaderGap = 8.0;
 const _detailSubtitleGap = 2.0;
 const _detailCloseIconSize = 18.0;
@@ -158,7 +159,7 @@ class _ShellPaneLayout extends StatelessWidget {
     );
     final page = Align(
       key: _pageSlotKey,
-      alignment: Alignment.topLeft,
+      alignment: AlignmentDirectional.topStart,
       child: SizedBox(
         width: pageWidth,
         height: constraints.maxHeight,
@@ -173,7 +174,9 @@ class _ShellPaneLayout extends StatelessWidget {
         ? null
         : Align(
             key: _detailSlotKey,
-            alignment: shifted ? Alignment.topLeft : Alignment.topRight,
+            alignment: shifted
+                ? AlignmentDirectional.topStart
+                : AlignmentDirectional.topEnd,
             child: SizedBox(
               width: shifted ? splitOffset : detailWidth,
               height: constraints.maxHeight,
@@ -195,18 +198,18 @@ class _ShellPaneLayout extends StatelessWidget {
         ? null
         : Align(
             key: shellDetailDividerKey,
-            alignment: Alignment.topLeft,
+            alignment: AlignmentDirectional.topStart,
             child: Padding(
-              padding: EdgeInsets.only(left: splitOffset),
+              padding: EdgeInsetsDirectional.only(start: splitOffset),
               child: dividerLine,
             ),
           );
     final action = floatingAction;
     final floating = action == null
         ? null
-        : Positioned(
+        : PositionedDirectional(
             key: _floatingActionSlotKey,
-            right: _floatingActionRightInset,
+            end: _floatingActionRightInset,
             bottom: _floatingActionBottomInset,
             child: action,
           );
@@ -334,7 +337,7 @@ class _DetailHeader extends StatelessWidget {
             key: shellDetailCloseKey,
             onPressed: detail.onClose,
             icon: Icon(Icons.close, size: _detailCloseIconSize),
-            label: const Text('Close'),
+            label: const Text(shellCloseLabel),
           );
     final actions = [
       for (final action in detail.headerActions) ...[

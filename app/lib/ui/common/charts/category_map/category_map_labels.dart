@@ -80,8 +80,9 @@ class _AdjacentLabelRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(_swatchRadius),
       ),
     );
+    final caption = '${label.tile.label} ${label.tile.shareText}';
     final labelText = Text(
-      '${label.tile.label} ${label.tile.shareText}',
+      caption,
       style: context.text.caption.copyWith(color: colors.subtext),
       maxLines: _captionMaxLines,
       overflow: TextOverflow.ellipsis,

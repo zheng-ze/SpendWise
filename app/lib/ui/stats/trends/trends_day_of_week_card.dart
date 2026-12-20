@@ -127,7 +127,7 @@ class _PeakHeadline extends StatelessWidget {
     );
     final fittedAmount = FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerRight,
+      alignment: AlignmentDirectional.centerEnd,
       child: amount,
     );
     return Row(

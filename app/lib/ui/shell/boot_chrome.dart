@@ -158,9 +158,8 @@ class _LoadFailure extends ConsumerWidget {
     );
     final message = Text(
       _failureMessage,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        fontSize: context.text.body.fontSize,
-        color: colors.subtext,
+      style: theme.textTheme.bodyMedium?.merge(
+        context.text.body.copyWith(color: colors.subtext),
       ),
       textAlign: TextAlign.center,
     );

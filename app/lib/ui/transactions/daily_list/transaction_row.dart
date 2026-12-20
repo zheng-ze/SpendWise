@@ -5,12 +5,12 @@ import 'package:flutter/foundation.dart' show immutable;
 
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/transactions/entry/fields/entry_transfer_scope.dart';
 
 const _unknownHolderLabel = 'Unknown';
 const _uncategorizedSymbol = 'help_outline';
 const _transferSymbol = 'swap_horiz';
-const _transferChipColor = Color(0xFF8E8E93);
 
 @immutable
 class TransactionRow {
@@ -92,7 +92,7 @@ TransactionRow _transferRow(
     note: entry.name,
     accountLine: '$source > $destination',
     symbolName: _transferSymbol,
-    color: _transferChipColor,
+    color: neutralSwatch,
     amount: entry.amount.abs(),
     amountKind: _transferAmountKind(entry, scopeIDs),
   );

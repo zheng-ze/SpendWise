@@ -49,8 +49,9 @@ class _MapLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final caption = '${tile.label}\n${tile.shareText}';
     return Text(
-      '${tile.label}\n${tile.shareText}',
+      caption,
       style: _blockLabelStyle(context).copyWith(color: foregroundOn(fill)),
       maxLines: _labelMaxLines,
       overflow: TextOverflow.ellipsis,

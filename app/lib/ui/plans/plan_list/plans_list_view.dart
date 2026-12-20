@@ -192,7 +192,7 @@ class _PlanRow extends StatelessWidget {
       color: AmountStyle.of(context, kind: row.kind).color,
     );
     final amount = Padding(
-      padding: const EdgeInsets.only(left: _amountGap),
+      padding: const EdgeInsetsDirectional.only(start: _amountGap),
       child: Text(row.amount, style: amountStyle),
     );
     final content = MedallionRow(

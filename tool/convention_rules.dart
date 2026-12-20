@@ -1,4 +1,6 @@
 import 'comment_lines.dart';
+import 'i18n_lines.dart';
+import 'text_literal_lines.dart';
 
 const dartExtension = '.dart';
 const generatedSuffix = '.g.dart';
@@ -116,7 +118,10 @@ const _lifecycleGroup = 'lifecycle';
 const _riverpodGroup = 'riverpod';
 const _navigationGroup = 'navigation';
 const _deprecatedGroup = 'deprecated';
+const _i18nGroup = 'i18n-a11y';
+const _themeSeam = ['app/lib/ui/theme/'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
+const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const allDartRoots = [
   'app/lib/',
@@ -386,6 +391,71 @@ final conventionRules = <ConventionRule>[
     alternative: 'use PopScope',
     pattern: RegExp(r'\bWillPopScope\b'),
     include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'I18N-1',
+    group: _i18nGroup,
+    banned:
+        'EdgeInsets.only(left/right), EdgeInsets.fromLTRB, Alignment left and right constants, TextAlign.left/right and Positioned(left/right)',
+    alternative:
+        'use EdgeInsetsDirectional, AlignmentDirectional, TextAlign.start/end and PositionedDirectional',
+    lineFinder: directionalLineNumbers,
+    include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'I18N-2',
+    group: _i18nGroup,
+    banned: 'hardcoded TextDirection.ltr',
+    alternative: 'use the ambient Directionality',
+    pattern: RegExp(r'\bTextDirection\.ltr\b'),
+    include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'I18N-9',
+    group: _i18nGroup,
+    banned: 'ExcludeSemantics',
+    alternative: 'label the widget instead',
+    pattern: RegExp(r'\bExcludeSemantics\b'),
+    include: _uiRoots,
+  ),
+  ConventionRule(
+    id: 'I18N-10',
+    group: _i18nGroup,
+    banned:
+        'a fixed fontSize outside the theme, TextScaler.noScaling and textScaleFactor',
+    alternative: 'use the text styles in app/lib/ui/theme and TextScaler',
+    pattern: RegExp(
+      r'(?<![\w.])fontSize\s*:|\bTextScaler\.noScaling\b|\btextScaleFactor\b',
+    ),
+    include: _uiRoots,
+    exclude: _themeSeam,
+  ),
+  ConventionRule(
+    id: 'I18N-3',
+    group: _i18nGroup,
+    banned: 'hardcoded user-visible Text string literal',
+    alternative: 'use the constants in app/lib/ui/strings/',
+    lineFinder: textLiteralLineNumbers,
+    include: _uiRoots,
+    exclude: _stringsSeam,
+  ),
+  ConventionRule(
+    id: 'I18N-4',
+    group: _i18nGroup,
+    banned: 'toUpperCase and toLowerCase for display',
+    alternative: 'use a locale-aware helper in app/lib/ui/format/',
+    pattern: RegExp(r'\.(toUpperCase|toLowerCase)\('),
+    include: _uiRoots,
+    exclude: _formatSeam,
+  ),
+  ConventionRule(
+    id: 'I18N-12',
+    group: _i18nGroup,
+    banned: 'Color(0x...) literal outside app/lib/ui/theme/',
+    alternative: 'use a SpendwiseColors token',
+    pattern: RegExp(r'\bColor\(\s*0x'),
+    include: _uiRoots,
+    exclude: _themeSeam,
   ),
   ConventionRule(
     id: 'COMMENT-1',

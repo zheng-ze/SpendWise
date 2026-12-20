@@ -9,6 +9,7 @@ import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 
 const _loadingTitle = 'Edit Account';
 const _loadErrorTitle = "Couldn't load this account";
@@ -82,18 +83,15 @@ class _SourceEditFormBody extends StatelessWidget {
     final title = formState.isAccount ? _accountTitle : _subpocketTitle;
     final transferSwitch = SwitchListTile(
       contentPadding: _fieldContentPadding,
-      title: const Text('Transfers in count as expenses'),
-      subtitle: const Text(
-        'When on, money transferred into this holder is treated as '
-        'spending in analysis.',
-      ),
+      title: const Text(sourceTransfersInTitle),
+      subtitle: const Text(sourceTransfersInSubtitle),
       value: formState.incomingTransfersAsExpenses,
       onChanged: (value) =>
           viewModel.setIncomingTransfersAsExpenses(value: value),
     );
     final netWorthSwitch = SwitchListTile(
       contentPadding: _fieldContentPadding,
-      title: const Text('Include in net worth'),
+      title: const Text(sourceNetWorthTitle),
       value: formState.includeInNetWorth,
       onChanged: (value) => viewModel.setIncludeInNetWorth(value: value),
     );

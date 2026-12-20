@@ -178,7 +178,7 @@ class _TransactionsReadyLayout extends StatelessWidget {
     final paddedSearch = search == null
         ? null
         : Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               _pageHorizontalInset,
               0,
               _pageHorizontalInset,
@@ -247,7 +247,7 @@ class _TransactionsHeader extends StatelessWidget {
     final viewSegment = currentView == null
         ? null
         : Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               _pageHorizontalInset,
               _segmentTopGap,
               _pageHorizontalInset,
@@ -263,7 +263,7 @@ class _TransactionsHeader extends StatelessWidget {
     final paddedSearch = currentSearch == null
         ? null
         : Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               _pageHorizontalInset,
               _searchTopGap,
               _pageHorizontalInset,
@@ -356,7 +356,7 @@ class _MoneyCalendarSlot extends ConsumerWidget {
       ref.watch(todayProvider),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         historyPageHorizontalInset,
         _moneyCalendarTopGap,
         historyPageHorizontalInset,

@@ -1,0 +1,14 @@
+padding: const EdgeInsets.only(top: 8, bottom: 4),
+padding: const EdgeInsetsDirectional.only(start: 8),
+padding: const EdgeInsetsDirectional.fromSTEB(1, 2, 3, 4),
+padding: const EdgeInsets.symmetric(horizontal: 8),
+alignment: Alignment.center,
+alignment: Alignment.topCenter,
+alignment: AlignmentDirectional.centerStart,
+textAlign: TextAlign.start,
+textAlign: TextAlign.end,
+textAlign: TextAlign.center,
+return Positioned.fill(child: child);
+return Positioned(top: 2, bottom: 4, child: child);
+return PositionedDirectional(start: 4, top: 2, child: child);
+padding: EdgeInsets.only(top: offset.left),

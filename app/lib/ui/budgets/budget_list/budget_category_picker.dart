@@ -78,7 +78,7 @@ class _ScopeRow extends StatelessWidget {
     );
     if (!isChild) return tile;
     return Padding(
-      padding: const EdgeInsets.only(left: _childRowIndent),
+      padding: const EdgeInsetsDirectional.only(start: _childRowIndent),
       child: tile,
     );
   }

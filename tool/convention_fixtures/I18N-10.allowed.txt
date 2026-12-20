@@ -1,0 +1,4 @@
+style: context.text.body,
+final size = style.fontSize;
+const _dayFontSize = 12.0;
+textScaler: MediaQuery.textScalerOf(context),

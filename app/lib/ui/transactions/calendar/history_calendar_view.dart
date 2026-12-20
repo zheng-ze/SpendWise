@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
@@ -12,8 +11,10 @@ import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 import 'package:spendwise/ui/transactions/calendar/calendar_dates.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
@@ -25,15 +26,15 @@ import 'package:spendwise/ui/transactions/top_categories_section.dart';
 const historyCalendarErrorMessage = "Couldn't load your calendar";
 const historyCalendarEmptyDayCopy = 'Nothing on this day';
 
-final DateFormat _dayKeyFormat = DateFormat('yyyy-MM-dd');
+const _isoDateLength = 10;
 
-Key historyCalendarDayKey(DateTime day) =>
-    Key('history-calendar-day-${_dayKeyFormat.format(day)}');
+Key historyCalendarDayKey(DateTime day) => Key(
+  'history-calendar-day-${day.toIso8601String().substring(0, _isoDateLength)}',
+);
 
 const _recordedLegendLabel = 'Recorded';
 const _planLegendLabel = 'Plan';
 const _planRowCaption = 'Plan';
-const _nextPlanPrefix = 'Next plan: ';
 const _entryIcon = Icons.receipt_long_outlined;
 const _planIcon = Icons.event_repeat_outlined;
 const _trayTopGap = 10.0;
@@ -111,10 +112,10 @@ class _CalendarTray extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        left: historyPageHorizontalInset,
+      padding: const EdgeInsetsDirectional.only(
+        start: historyPageHorizontalInset,
         top: _trayTopGap,
-        right: historyPageHorizontalInset,
+        end: historyPageHorizontalInset,
       ),
       child: Tray(title: title, trailing: trailing, child: child),
     );
@@ -243,17 +244,16 @@ class _DayCell extends StatelessWidget {
       borderRadius: BorderRadius.circular(_cellRadius),
       side: outline,
     );
-    final label = ExcludeSemantics(
-      child: Text(
-        '${day.day}',
-        style: context.text.body.copyWith(color: colors.text),
-      ),
-    );
     final description = calendarDaySemanticsLabel(
       day,
       isToday: isToday,
       isRecorded: isRecorded,
       isPlan: isPlan,
+    );
+    final label = Text(
+      day.day.toString(),
+      semanticsLabel: description,
+      style: context.text.body.copyWith(color: colors.text),
     );
     final layers = [
       Center(child: label),
@@ -271,12 +271,7 @@ class _DayCell extends StatelessWidget {
         child: Stack(fit: StackFit.expand, children: layers),
       ),
     );
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: description,
-      child: cell,
-    );
+    return Semantics(button: true, selected: isSelected, child: cell);
   }
 }
 
@@ -426,9 +421,13 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = _EntryRowContent(row: row, kind: kind);
+    final tappable = InkWell(
+      onTap: () => onOpenEntry(row.entryId),
+      child: content,
+    );
     return _RowFrame(
       isLast: isLast,
-      child: InkWell(onTap: () => onOpenEntry(row.entryId), child: content),
+      child: Semantics(button: true, child: tappable),
     );
   }
 }
@@ -534,14 +533,16 @@ class _NextPlanLine extends StatelessWidget {
     final date = formatEntryDate(plan.date);
     final amount = formatMoney(plan.amount, symbol: false);
     return Padding(
-      padding: const EdgeInsets.only(
-        left: historyPageHorizontalInset,
+      padding: const EdgeInsetsDirectional.only(
+        start: historyPageHorizontalInset,
         top: _nextPlanTopGap,
-        right: historyPageHorizontalInset,
+        end: historyPageHorizontalInset,
       ),
       child: Text(
-        '$_nextPlanPrefix${plan.name} on $date, $amount.',
+        nextPlanSentence(name: plan.name, date: date, amount: amount),
         style: style,
+        maxLines: userNoteMaxLines,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

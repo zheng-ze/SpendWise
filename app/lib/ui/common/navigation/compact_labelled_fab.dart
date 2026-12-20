@@ -38,19 +38,17 @@ class CompactLabelledFab extends StatelessWidget {
         color: colors.onAction,
       ),
     );
-    final glyph = ExcludeSemantics(
-      child: Icon(icon, size: _iconSize, color: colors.onAction),
-    );
+    final glyph = Icon(icon, size: _iconSize, color: colors.onAction);
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         glyph,
         const SizedBox(width: _iconLabelGap),
-        ExcludeSemantics(child: Text(label)),
+        Text(label),
       ],
     );
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         _leftPadding,
         _verticalPadding,
         _rightPadding,
@@ -60,7 +58,6 @@ class CompactLabelledFab extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: label,
       child: Material(
         color: colors.action,
         textStyle: labelStyle ?? TextStyle(color: colors.onAction),

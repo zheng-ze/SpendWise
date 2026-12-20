@@ -45,7 +45,7 @@ class OverviewAmountText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: overviewRowTrailingGap),
+      padding: const EdgeInsetsDirectional.only(start: overviewRowTrailingGap),
       child: AmountText(amount: amount, kind: kind),
     );
   }

@@ -58,7 +58,9 @@ const _allDartRoots = [
 ];
 const _formatSeam = ['app/lib/ui/format/'];
 const _none = <String>[];
+const _stringsSeam = ['app/lib/ui/strings/'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
+const _themeSeam = ['app/lib/ui/theme/'];
 const _expectedScopes = {
   'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
   'MONEY-2': (include: _allCodeRoots, exclude: _none),
@@ -104,6 +106,13 @@ const _expectedScopes = {
   'golden-test': (include: _testRoots, exclude: _none),
   'then-chain': (include: _allLibRoots, exclude: _none),
   'ui-boundary-import': (include: _uiRoots, exclude: _none),
+  'I18N-1': (include: _uiRoots, exclude: _none),
+  'I18N-2': (include: _uiRoots, exclude: _none),
+  'I18N-9': (include: _uiRoots, exclude: _none),
+  'I18N-10': (include: _uiRoots, exclude: _themeSeam),
+  'I18N-3': (include: _uiRoots, exclude: _stringsSeam),
+  'I18N-4': (include: _uiRoots, exclude: _formatSeam),
+  'I18N-12': (include: _uiRoots, exclude: _themeSeam),
   'COMMENT-1': (include: _allDartRoots, exclude: _none),
   'DEPR-3': (include: _allDartRoots, exclude: _none),
   'DEPR-4': (include: _appLibRoots, exclude: _none),
@@ -138,6 +147,13 @@ const _expectedGroups = {
   'golden-test': 'source',
   'then-chain': 'source',
   'ui-boundary-import': 'ui',
+  'I18N-1': 'i18n-a11y',
+  'I18N-2': 'i18n-a11y',
+  'I18N-9': 'i18n-a11y',
+  'I18N-10': 'i18n-a11y',
+  'I18N-3': 'i18n-a11y',
+  'I18N-4': 'i18n-a11y',
+  'I18N-12': 'i18n-a11y',
   'COMMENT-1': 'source',
   'DEPR-3': 'deprecated',
   'DEPR-4': 'deprecated',

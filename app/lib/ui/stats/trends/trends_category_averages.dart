@@ -232,11 +232,10 @@ class _CategoryAverageMetadata extends StatelessWidget {
     final parentText = parent == null
         ? null
         : Text(parent, style: captionStyle);
+    final averageCaption =
+        '$averageLabel$_captionSeparator${comparison.formattedMean}';
     final averageText = stacked
-        ? Text(
-            '$averageLabel$_captionSeparator${comparison.formattedMean}',
-            style: captionStyle,
-          )
+        ? Text(averageCaption, style: captionStyle)
         : null;
     return Column(
       crossAxisAlignment: _startCrossAxisAlignment,

@@ -10,7 +10,7 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_sections.dart
 import 'package:spendwise/ui/stats/category_detail/category_detail_trend.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 
-const _pagePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
+const _pagePadding = EdgeInsetsDirectional.fromSTEB(14, 12, 14, 14);
 const _sectionGap = 12.0;
 const _statusPadding = EdgeInsets.all(24);
 const _errorMessage = 'Could not load category details';

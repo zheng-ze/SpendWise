@@ -33,7 +33,7 @@ class ShareBar extends StatelessWidget {
       ),
     );
     final filled = FractionallySizedBox(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       widthFactor: ratio,
       child: fill,
     );

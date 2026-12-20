@@ -4,6 +4,7 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 const _rowPadding = EdgeInsets.symmetric(vertical: 7);
 const _rowGap = 8.0;
@@ -12,7 +13,7 @@ const _swatchSize = 10.0;
 const _swatchRadius = 3.0;
 const _chevron = Icons.chevron_right;
 const _chevronSize = 14.0;
-const _chevronPadding = EdgeInsets.only(left: 4);
+const _chevronPadding = EdgeInsetsDirectional.only(start: 4);
 
 class BreakdownRow extends StatelessWidget {
   const BreakdownRow({
@@ -52,6 +53,8 @@ class BreakdownRow extends StatelessWidget {
         Text(
           name,
           style: context.text.body.copyWith(fontWeight: SpendWiseText.semibold),
+          maxLines: userNameMaxLines,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: _captionGap),
         Text(caption, style: captionStyle),

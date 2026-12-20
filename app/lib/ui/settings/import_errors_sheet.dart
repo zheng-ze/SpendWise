@@ -9,7 +9,7 @@ const _sheetTitle = "Couldn't import";
 const _listHorizontalInset = 20.0;
 const _listTopInset = 8.0;
 const _listBottomInset = 20.0;
-const _listPadding = EdgeInsets.fromLTRB(
+const _listPadding = EdgeInsetsDirectional.fromSTEB(
   _listHorizontalInset,
   _listTopInset,
   _listHorizontalInset,

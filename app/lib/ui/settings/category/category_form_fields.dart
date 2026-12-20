@@ -8,7 +8,6 @@ import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/pickers/symbol_picker.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
-import 'package:spendwise/ui/settings/category/category_form_state.dart';
 import 'package:spendwise/ui/settings/category/parent_picker.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -23,17 +22,6 @@ const _chevronIcon = Icons.chevron_right;
 const _analysisTitle = 'Count in Trends and budgets';
 const _categoryTypeHint = 'The type is fixed once entries use this category.';
 const _subcategoryCountHint = 'Include this subcategory in totals';
-
-const categorySwatches = [
-  Color(0xFFFF9500),
-  Color(0xFF34C759),
-  Color(0xFF5856D6),
-  Color(0xFF30D158),
-  Color(0xFF63E6BE),
-  defaultCategoryColor,
-  Color(0xFFAF52DE),
-  Color(0xFF8E8E93),
-];
 
 class CategoryFormNameField extends StatelessWidget {
   const CategoryFormNameField({
@@ -111,7 +99,7 @@ class CategorySymbolTile extends StatelessWidget {
       spacing: _trailingGap,
       children: [
         CategoryIcon(symbolName: symbol, color: displayColor, size: _iconSize),
-        Text(symbolDisplayName(symbol)),
+        Text(symbolDisplayName(symbol, Localizations.localeOf(context))),
         const _TrailingChevron(),
       ],
     );

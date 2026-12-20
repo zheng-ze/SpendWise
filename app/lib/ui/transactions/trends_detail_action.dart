@@ -25,6 +25,6 @@ class TrendsDetailAction extends StatelessWidget {
       child: button,
     );
 
-    return Align(alignment: Alignment.centerRight, child: flush);
+    return Align(alignment: AlignmentDirectional.centerEnd, child: flush);
   }
 }
