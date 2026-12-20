@@ -24,14 +24,14 @@ Future<PickerOutcome?> showCategoryPickerSheet({
   );
   final roots = ofKind.where((category) => category.parentID == null).toList()
     ..sort((a, b) => a.name.compareTo(b.name));
+  final children =
+      ofKind.where((category) => category.parentID != null).toList()
+        ..sort((a, b) => a.name.compareTo(b.name));
   final byParent = <String, List<TransactionCategory>>{};
-  for (final category in ofKind) {
+  for (final category in children) {
     final parentID = category.parentID;
     if (parentID == null) continue;
     (byParent[parentID] ??= []).add(category);
-  }
-  for (final children in byParent.values) {
-    children.sort((a, b) => a.name.compareTo(b.name));
   }
 
   final groups = [

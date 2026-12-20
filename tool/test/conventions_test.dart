@@ -163,6 +163,10 @@ const _expectedScopes = {
   'ERR-2': (include: _allDartRoots, exclude: _boundarySeams),
   'ERR-4': (include: _allDartRoots, exclude: _none),
   'ERR-8': (include: _allDartRoots, exclude: _none),
+  'TYPE-6': (include: _seamRoots, exclude: _none),
+  'TYPE-7': (include: _seamRoots, exclude: _none),
+  'TYPE-10': (include: _seamRoots, exclude: _none),
+  'TYPE-17': (include: ['app/lib/', 'packages/analysis/lib/'], exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -220,6 +224,10 @@ const _expectedGroups = {
   'ERR-2': 'errors',
   'ERR-4': 'errors',
   'ERR-8': 'errors',
+  'TYPE-6': 'types',
+  'TYPE-7': 'types',
+  'TYPE-10': 'types',
+  'TYPE-17': 'types',
 };
 
 List<String> _fixture(String id, String kind) =>

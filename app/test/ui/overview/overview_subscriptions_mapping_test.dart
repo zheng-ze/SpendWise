@@ -141,11 +141,11 @@ void main() {
 
       expect(
         rows[0].caption,
-        '${addFrequencyLabels[RecurrenceFrequency.monthly]} / Amex Card',
+        '${RecurrenceFrequency.monthly.addLabel} / Amex Card',
       );
       expect(
         rows[1].caption,
-        '${addFrequencyLabels[RecurrenceFrequency.yearly]} / Checking',
+        '${RecurrenceFrequency.yearly.addLabel} / Checking',
       );
     });
 

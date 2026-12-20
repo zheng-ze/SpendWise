@@ -52,8 +52,7 @@ sealed class TrendsPeriod {
   final PeriodBreakdown breakdown;
   final CategoryPeriodAverages averages;
 
-  BreakdownRow? get largestRow =>
-      breakdown.rows.isEmpty ? null : breakdown.rows.first;
+  BreakdownRow? get largestRow => breakdown.rows.firstOrNull;
 }
 
 final class MonthTrendsPeriod extends TrendsPeriod {
@@ -101,10 +100,7 @@ YearTrendsPeriod yearTrendsPeriod({
     firstRecordMonth: first,
     today: day,
   );
-  final wholeWindow = DateRange(
-    spread.slots.first.window.start,
-    spread.slots.last.window.end,
-  );
+  final wholeWindow = spread.wholeWindow;
   final breakdown = categoryBreakdown(
     items: items,
     state: state,
@@ -152,10 +148,7 @@ MonthTrendsPeriod trendsPeriod({
     firstRecordMonth: first,
     today: day,
   );
-  final wholeWindow = DateRange(
-    spread.slots.first.window.start,
-    spread.slots.last.window.end,
-  );
+  final wholeWindow = spread.wholeWindow;
   final breakdown = categoryBreakdown(
     items: items,
     state: state,
@@ -206,7 +199,9 @@ CategoryPeriodAverages _categoryPeriodAverages({
       )
       .toList();
   final count = completeWindows.length;
-  if (count == 0) {
+  final firstComplete = completeWindows.firstOrNull;
+  final lastComplete = completeWindows.lastOrNull;
+  if (firstComplete == null || lastComplete == null) {
     return CategoryPeriodAverages(
       completePeriodCount: count,
       rows: List.unmodifiable([
@@ -224,7 +219,7 @@ CategoryPeriodAverages _categoryPeriodAverages({
   final numeratorBreakdown = categoryBreakdown(
     items: items,
     state: state,
-    window: DateRange(completeWindows.first.start, completeWindows.last.end),
+    window: DateRange(firstComplete.start, lastComplete.end),
     kind: wholePeriod.kind,
     level: wholePeriod.level,
   );

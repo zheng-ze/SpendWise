@@ -100,19 +100,17 @@ extension LedgerStateQueries on LedgerView {
           (category) => active.contains(category.id) && category.kind == kind,
         )
         .toList();
+    matching.sort(_byName);
 
-    final roots =
-        matching.where((category) => category.parentID == null).toList()
-          ..sort(_byName);
+    final roots = matching
+        .where((category) => category.parentID == null)
+        .toList();
     final childrenByParent = <String, List<TransactionCategory>>{};
     for (final category in matching) {
       final parentID = category.parentID;
       if (parentID == null) continue;
 
       childrenByParent.putIfAbsent(parentID, () => []).add(category);
-    }
-    for (final children in childrenByParent.values) {
-      children.sort(_byName);
     }
 
     return [

@@ -122,8 +122,13 @@ final overviewThisMonthProvider =
         days,
       ], revision);
       if (unready != null) return unready;
+      final summaryValue = summary.value;
+      final daysValue = days.value;
+      if (summaryValue == null || daysValue == null) {
+        return SectionFailed<OverviewThisMonth>();
+      }
       return SectionReady(
-        overviewThisMonth(summary.value!, days.value!, month.start),
+        overviewThisMonth(summaryValue, daysValue, month.start),
       );
     });
 
@@ -146,8 +151,13 @@ final overviewBudgetWatchProvider =
         forecasts,
       ], revision);
       if (unready != null) return unready;
+      final budgetsValue = budgets.value;
+      final forecastsValue = forecasts.value;
+      if (budgetsValue == null || forecastsValue == null) {
+        return SectionFailed<OverviewBudgetWatch>();
+      }
       return SectionReady(
-        overviewBudgetWatch(budgets.value!, forecasts.value!, ledger),
+        overviewBudgetWatch(budgetsValue, forecastsValue, ledger),
       );
     });
 

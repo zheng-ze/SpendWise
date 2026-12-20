@@ -202,6 +202,7 @@ class _AllSpendingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final summary = viewState.summary;
+    if (summary == null) return const SizedBox.shrink();
     final colors = context.colors;
     final amountStyle = context.text.headline.copyWith(
       color: summary.overLimit ? colors.expense : colors.text,

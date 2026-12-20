@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class CardStatement {
+class CardStatement extends Equatable {
   CardStatement({
     required String accountID,
     required this.currentCycle,
@@ -18,18 +17,13 @@ class CardStatement {
   final Decimal payable;
 
   @override
-  bool operator ==(Object other) {
-    return other is CardStatement &&
-        other.accountID == accountID &&
-        other.currentCycle == currentCycle &&
-        other.nextCut == nextCut &&
-        other.cycleAmount == cycleAmount &&
-        other.payable == payable;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(accountID, currentCycle, nextCut, cycleAmount, payable);
+  List<Object?> get props => [
+    accountID,
+    currentCycle,
+    nextCut,
+    cycleAmount,
+    payable,
+  ];
 
   @override
   String toString() =>

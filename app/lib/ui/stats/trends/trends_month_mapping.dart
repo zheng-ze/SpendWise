@@ -13,12 +13,16 @@ SectionState<TrendsBody> mapMonthPage(
 ) {
   final slots = page.period.spread.slots;
   final selected = slots[page.selectedIndex];
+  final first = slots.firstOrNull;
+  final last = slots.lastOrNull;
   final breakdown = mapping.breakdown();
   final averageComparison = mapping.averageComparison(breakdown);
-  if (averageComparison == null) return const SectionFailed();
+  if (first == null || last == null || averageComparison == null) {
+    return const SectionFailed();
+  }
   final rangeLabel = mapping.rangeLabel(
-    formatMonthLabel(slots.first.month),
-    formatMonthLabel(slots.last.month),
+    formatMonthLabel(first.month),
+    formatMonthLabel(last.month),
   );
   final period = mapping.periodRow(rangeLabel);
   final bars = _bars(slots);

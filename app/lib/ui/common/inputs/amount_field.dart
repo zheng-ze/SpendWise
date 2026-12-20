@@ -23,7 +23,9 @@ class AmountField extends StatefulWidget {
 }
 
 class _AmountFieldState extends State<AmountField> {
-  late bool _hasText = widget.controller.text.isNotEmpty;
+  bool? _typedText;
+
+  bool get _hasText => _typedText ?? widget.controller.text.isNotEmpty;
 
   @override
   void initState() {
@@ -49,7 +51,7 @@ class _AmountFieldState extends State<AmountField> {
 
   void _syncPrefix() {
     final hasText = widget.controller.text.isNotEmpty;
-    if (hasText != _hasText) setState(() => _hasText = hasText);
+    if (hasText != _hasText) setState(() => _typedText = hasText);
   }
 
   @override

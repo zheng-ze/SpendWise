@@ -1,0 +1,3 @@
+final kind = kinds.firstWhere((kind) => kind.code == code, orElse: () => fallback);
+final kind = kinds.lastWhere((kind) => kind.code == code, orElse: () => fallback);
+  orElse: () => fallback,

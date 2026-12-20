@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class SafeToSpend {
+class SafeToSpend extends Equatable {
   SafeToSpend({
     required this.spendableBalance,
     required this.cardsOwed,
@@ -24,25 +23,14 @@ class SafeToSpend {
   final Decimal amount;
 
   @override
-  bool operator ==(Object other) {
-    return other is SafeToSpend &&
-        other.spendableBalance == spendableBalance &&
-        other.cardsOwed == cardsOwed &&
-        other.plannedOutflows == plannedOutflows &&
-        other.window == window &&
-        other.incomeAnchor == incomeAnchor &&
-        other.amount == amount;
-  }
-
-  @override
-  int get hashCode => Object.hash(
+  List<Object?> get props => [
     spendableBalance,
     cardsOwed,
     plannedOutflows,
     window,
     incomeAnchor,
     amount,
-  );
+  ];
 
   @override
   String toString() =>

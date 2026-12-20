@@ -29,9 +29,9 @@ DateTime extractDate(
 }
 
 DateTime? _resolveDate(RegExpMatch match, String? locale) {
-  final first = int.tryParse(match.group(1)!);
-  final second = int.tryParse(match.group(2)!);
-  final year = _fullYear(match.group(3)!);
+  final first = int.tryParse(match[1] ?? '');
+  final second = int.tryParse(match[2] ?? '');
+  final year = _fullYear(match[3] ?? '');
   if (first == null || second == null || year == null) return null;
 
   int day;
@@ -71,5 +71,5 @@ bool _localeIsDayFirst(String? locale) {
 
 String? _regionOf(String locale) {
   final parts = locale.split(RegExp('[_-]'));
-  return parts.length > 1 ? parts.last.toUpperCase() : null;
+  return parts.skip(1).lastOrNull?.toUpperCase();
 }

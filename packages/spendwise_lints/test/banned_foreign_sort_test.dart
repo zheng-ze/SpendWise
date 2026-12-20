@@ -1,0 +1,147 @@
+import 'package:spendwise_lints/src/rules/banned_foreign_sort.dart';
+import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import 'support/type_rule_base.dart';
+
+@reflectiveTest
+class BannedForeignSortTest extends TypeRuleTest {
+  @override
+  BannedForeignSort createRule() => BannedForeignSort();
+
+  Future<void> test_reports_sort_on_a_parameter() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a) {
+  a.sort();
+}
+''', 'sort');
+  }
+
+  Future<void> test_reports_sort_on_a_field() async {
+    await expectReportIn(domainFile, '''
+class A {
+  final List<int> a = [];
+  void f() {
+    a.sort();
+  }
+}
+''', 'sort');
+  }
+
+  Future<void> test_reports_sort_on_a_getter_result() async {
+    await expectReportIn(uiFile, '''
+class A {
+  List<int> get a => [];
+  void f() {
+    a.sort();
+  }
+}
+''', 'sort');
+  }
+
+  Future<void> test_reports_sort_on_a_local_aliasing_a_parameter() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a) {
+  final b = a;
+  b.sort();
+}
+''', 'sort');
+  }
+
+  Future<void> test_allows_sort_on_a_copy_in_a_cascade() async {
+    await expectCleanIn(uiFile, '''
+List<int> f(List<int> a) => a.toList()..sort();
+''');
+  }
+
+  Future<void> test_allows_sort_on_a_list_literal_in_a_cascade() async {
+    await expectCleanIn(uiFile, '''
+List<int> f(List<int> a) => [...a]..sort();
+''');
+  }
+
+  Future<void> test_allows_sort_on_a_local_copy() async {
+    await expectCleanIn(uiFile, '''
+List<int> f(List<int> a) {
+  final copy = a.toList();
+  copy.sort();
+  return copy;
+}
+''');
+  }
+
+  Future<void> test_allows_sort_on_a_local_built_in_the_function() async {
+    await expectCleanIn(domainFile, '''
+List<int> f(Iterable<int> a) {
+  final result = <int>[];
+  for (final value in a) {
+    result.add(value);
+  }
+  result.sort();
+  return result;
+}
+''');
+  }
+
+  Future<void> test_allows_sort_on_a_local_created_by_list_of() async {
+    await expectCleanIn(uiFile, '''
+List<int> f(List<int> a) {
+  final copy = List<int>.of(a);
+  copy.sort();
+  return copy;
+}
+''');
+  }
+
+  Future<void> test_reports_sort_on_a_local_declared_outside_a_closure() async {
+    await expectReportIn(uiFile, '''
+void f() {
+  final copy = <int>[];
+  void g() {
+    copy.sort();
+  }
+  g();
+}
+''', 'sort');
+  }
+
+  Future<void> test_ignores_sort_on_a_non_list() async {
+    await expectCleanIn(uiFile, '''
+class Bag {
+  void sort() {}
+}
+void f(Bag a) {
+  a.sort();
+}
+''');
+  }
+
+  Future<void> test_ignores_test_files() async {
+    await expectCleanIn(testFile, '''
+void f(List<int> a) {
+  a.sort();
+}
+''');
+  }
+
+  Future<void> test_ignores_files_outside_lib_and_test() async {
+    await expectCleanIn(outsideFile, '''
+void f(List<int> a) {
+  a.sort();
+}
+''');
+  }
+
+  Future<void> test_ignores_generated_files() async {
+    await expectCleanIn(generatedFile, '''
+void f(List<int> a) {
+  a.sort();
+}
+''');
+  }
+}
+
+void main() {
+  defineReflectiveSuite(() {
+    defineReflectiveTests(BannedForeignSortTest);
+  });
+}

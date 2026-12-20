@@ -1,0 +1,4 @@
+  List<Object?> get props => [id, name];
+final bool isEqual = first == second;
+final int code = hashCodeOf(value);
+class Plan extends Equatable {}

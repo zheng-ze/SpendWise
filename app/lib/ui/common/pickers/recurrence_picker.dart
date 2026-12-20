@@ -9,13 +9,15 @@ const _titleLabel = 'Repeat';
 
 const addNoRepeatLabel = 'Does not repeat';
 
-const Map<RecurrenceFrequency, String> addFrequencyLabels = {
-  RecurrenceFrequency.weekly: 'Every week',
-  RecurrenceFrequency.biweekly: 'Every two weeks',
-  RecurrenceFrequency.monthly: 'Every month',
-  RecurrenceFrequency.quarterly: 'Every three months',
-  RecurrenceFrequency.yearly: 'Every year',
-};
+extension RecurrenceFrequencyLabel on RecurrenceFrequency {
+  String get addLabel => switch (this) {
+    RecurrenceFrequency.weekly => 'Every week',
+    RecurrenceFrequency.biweekly => 'Every two weeks',
+    RecurrenceFrequency.monthly => 'Every month',
+    RecurrenceFrequency.quarterly => 'Every three months',
+    RecurrenceFrequency.yearly => 'Every year',
+  };
+}
 
 Future<RecurrenceFrequency?> showRecurrencePickerSheet({
   required BuildContext context,
@@ -59,7 +61,7 @@ List<Widget> _recurrenceRows(
       ),
     for (final frequency in RecurrenceFrequency.values)
       ChoiceTile<_RecurrenceOutcome>(
-        label: addFrequencyLabels[frequency]!,
+        label: frequency.addLabel,
         value: _RecurrenceOutcome(frequency),
         selected: selected == frequency,
       ),

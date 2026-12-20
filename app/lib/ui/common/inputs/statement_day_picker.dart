@@ -95,8 +95,10 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
   );
   late final TextEditingController _field = TextEditingController();
   final FocusNode _focus = FocusNode();
-  late int _day = widget.initialDay;
+  int? _chosenDay;
   bool _editing = false;
+
+  int get _day => _chosenDay ?? widget.initialDay;
 
   bool get _valid => !_editing || parseStatementDay(_field.text) != null;
 
@@ -128,7 +130,7 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
   void _onTyped(String text) {
     final day = parseStatementDay(text);
     if (day != null) {
-      _day = day;
+      _chosenDay = day;
       _wheel.jumpToItem(day - _firstDay);
     }
     setState(() {});
@@ -153,7 +155,7 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
     final wheel = _DayWheel(
       controller: _wheel,
       itemExtent: itemExtent,
-      onChanged: (day) => _day = day,
+      onChanged: (day) => _chosenDay = day,
       onScrollStart: _onScroll,
       onPointerDown: _stopEditing,
     );

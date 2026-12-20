@@ -287,17 +287,17 @@ void main() {
       expect(result.cards.first.marks.limitLine, 0.625);
       expect(result.cards.first.marks.forecastLine, isNull);
       expect(
-        result.summary.allowance,
+        result.summary?.allowance,
         budgetAllowanceNote(result.overview!.allSpending.allowance),
       );
-      expect(result.summary.allowance?.over, isFalse);
+      expect(result.summary?.allowance?.over, isFalse);
       container
           .read(budgetsMonthChoiceProvider.notifier)
           .set(DateTime.utc(2026, 4));
       await container.pump();
       final april = container.read(budgetsListViewModelProvider).requireValue;
       expect(april.overview!.allSpending.spent, Decimal.zero);
-      expect(april.summary.allowance, isNull);
+      expect(april.summary?.allowance, isNull);
     },
   );
 
@@ -323,7 +323,7 @@ void main() {
         .analysisCache
         .refresh(ledger.state, sourceRevision: ledger.revision);
     final result = await container.read(budgetsListViewModelProvider.future);
-    expect(result.summary.allowance, (text: 'Over budget', over: true));
+    expect(result.summary?.allowance, (text: 'Over budget', over: true));
   });
 
   test('initial query stays loading until computation completes', () async {
@@ -477,11 +477,11 @@ void main() {
   test('the summary carries the All spending forecast and legend', () async {
     final state = await paceState(paceLedger());
 
-    expect(state.summary.forecast?.chip, 'Over by S\$7.30 at this pace');
-    expect(state.summary.showsForecastLegend, isTrue);
-    expect(state.summary.legendForecast, isTrue);
-    expect(state.summary.legendLimit, isTrue);
-    expect(state.summary.marks?.forecastLine, isNotNull);
+    expect(state.summary?.forecast?.chip, 'Over by S\$7.30 at this pace');
+    expect(state.summary?.showsForecastLegend, isTrue);
+    expect(state.summary?.legendForecast, isTrue);
+    expect(state.summary?.legendLimit, isTrue);
+    expect(state.summary?.marks?.forecastLine, isNotNull);
   });
 
   test('a month other than the current one has no forecast parts', () async {
@@ -489,10 +489,10 @@ void main() {
 
     expect(state.forecasts, isNull);
     expect(state.cards.every((card) => card.forecast == null), isTrue);
-    expect(state.summary.forecast, isNull);
-    expect(state.summary.showsForecastLegend, isFalse);
-    expect(state.summary.legendForecast, isFalse);
-    expect(state.summary.legendLimit, isFalse);
+    expect(state.summary?.forecast, isNull);
+    expect(state.summary?.showsForecastLegend, isFalse);
+    expect(state.summary?.legendForecast, isFalse);
+    expect(state.summary?.legendLimit, isFalse);
   });
 
   test('without a baseline rows keep the allowance but no forecast', () async {
@@ -502,8 +502,8 @@ void main() {
     expect(dining.forecast, isNull);
     expect(dining.allowance?.over, isFalse);
     expect(dining.allowance, isNotNull);
-    expect(state.summary.forecast, isNull);
-    expect(state.summary.showsForecastLegend, isFalse);
+    expect(state.summary?.forecast, isNull);
+    expect(state.summary?.showsForecastLegend, isFalse);
   });
 
   test('Over budget comes from whole-month spend, the chip from the '
@@ -559,6 +559,6 @@ void main() {
     expect(state.overview, isNotNull);
     expect(state.forecasts, isNull);
     expect(state.cards.every((card) => card.forecast == null), isTrue);
-    expect(state.summary.forecast, isNull);
+    expect(state.summary?.forecast, isNull);
   });
 }

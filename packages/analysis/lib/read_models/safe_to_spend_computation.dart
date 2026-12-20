@@ -63,8 +63,8 @@ DateTime? _incomeAnchor(
   for (final plan in ledger.plans.values) {
     if (!_isSpendableIncome(plan, spendable)) continue;
     final next = nextProjectedOccurrences(ledger, plan, today: today, count: 1);
-    if (next.isEmpty) continue;
-    final date = next.first.date;
+    final date = next.firstOrNull?.date;
+    if (date == null) continue;
     if (earliest == null || date.isBefore(earliest)) earliest = date;
   }
   return earliest;

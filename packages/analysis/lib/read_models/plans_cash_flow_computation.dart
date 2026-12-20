@@ -33,21 +33,23 @@ PlansCashFlow plansCashFlow({
   }
 
   var balance = bookedSpendableBalance(ledger, spendable, day);
-  final points = <CashFlowPoint>[];
-  for (var offset = 0; offset < _windowDays; offset++) {
-    final date = addDays(day, offset);
+  CashFlowPoint pointOn(DateTime date) {
     balance += effectByDate[date] ?? Decimal.zero;
-    points.add(CashFlowPoint(date: date, balance: balance));
+    return CashFlowPoint(date: date, balance: balance);
   }
 
-  var lowest = points.first;
-  for (final point in points) {
-    if (point.balance < lowest.balance) lowest = point;
+  var end = pointOn(day);
+  var lowest = end;
+  final points = [end];
+  for (var offset = 1; offset < _windowDays; offset++) {
+    end = pointOn(addDays(day, offset));
+    points.add(end);
+    if (end.balance < lowest.balance) lowest = end;
   }
   occurrences.sort(_byDateNamePlan);
   return PlansCashFlow(
     days: points,
-    end: points.last,
+    end: end,
     lowest: lowest,
     occurrences: occurrences,
   );

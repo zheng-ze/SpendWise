@@ -136,14 +136,14 @@ class _SidebarDestination extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                destinationIcons[destination],
+                destination.icon,
                 size: _sidebarIconSize,
                 color: isSelected ? colors.action : colors.subtext,
               ),
               const SizedBox(width: _sidebarLabelGap),
               Expanded(
                 child: Text(
-                  destinationLabels[destination]!,
+                  destination.label,
                   style: context.text.body.copyWith(
                     fontWeight: isSelected
                         ? SpendWiseText.semibold

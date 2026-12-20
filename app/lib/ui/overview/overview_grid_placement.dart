@@ -47,7 +47,7 @@ int overviewColumnSpan(OverviewWidgetKind kind) => overviewCardSpan;
   var bestWaste = double.infinity;
   for (var column = 0; column <= columnBottoms.length - clampedSpan; column++) {
     final covered = columnBottoms.sublist(column, column + clampedSpan);
-    final top = covered.reduce(math.max);
+    final top = covered.fold(double.negativeInfinity, math.max);
     final waste = covered.fold(0.0, (sum, bottom) => sum + top - bottom);
     final isLessWaste = waste < bestWaste - _placementTolerance;
     final isTieWithLowerTop =
@@ -94,6 +94,7 @@ class OverviewWaterfallColumns {
     return placement;
   }
 
-  double get height =>
-      _isEmpty ? _emptyGridHeight : _bottoms.reduce(math.max) - rowGap;
+  double get height => _isEmpty
+      ? _emptyGridHeight
+      : _bottoms.fold(double.negativeInfinity, math.max) - rowGap;
 }

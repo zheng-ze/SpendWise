@@ -28,15 +28,16 @@ class BudgetCountedEntryList extends StatelessWidget {
     for (final row in counted) {
       (byDay[startOfDayUtc(row.entry.date)] ??= []).add(row);
     }
-    final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+    final days = byDay.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
 
     return Column(
       children: [
-        for (final (index, day) in days.indexed) ...[
+        for (final (index, MapEntry(key: day, value: rows))
+            in days.indexed) ...[
           if (index > 0) const SizedBox(height: _registerDayGap),
           _BudgetDayGroup(
             day: day,
-            rows: byDay[day]!,
+            rows: rows,
             onDeleteEntry: onDeleteEntry,
             state: state,
           ),

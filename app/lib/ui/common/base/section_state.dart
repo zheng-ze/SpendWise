@@ -59,7 +59,8 @@ SectionState<T> sectionStateOf<V, T>(
 }) {
   final unready = unreadySectionOf<T>([read], revision);
   if (unready != null) return unready;
-  final value = read.value as V;
+  final value = read.value;
+  if (value == null) return SectionFailed<T>();
   if (isValid != null && !isValid(value)) return SectionFailed<T>();
   return SectionReady(map(value));
 }

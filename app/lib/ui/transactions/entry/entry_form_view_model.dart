@@ -237,7 +237,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   }
 
   Future<void> _persist(EntryFormViewState current) async {
-    final magnitude = current.parsedAmount!.abs();
+    final parsedAmount = current.parsedAmount;
+    final sourceId = current.sourceId;
+    if (parsedAmount == null || sourceId == null) return;
+
+    final magnitude = parsedAmount.abs();
     final isEditing = current.mode == EntryFormMode.editing;
     final signedEntry = signedEntryForSave(
       kind: current.kind,
@@ -246,7 +250,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
       date: current.date,
       name: current.nameText.trim(),
       categoryId: current.categoryId,
-      sourceId: current.sourceId!,
+      sourceId: sourceId,
       destinationId: current.destinationId,
       includeInAnalysis: current.includeInAnalysis,
       note: current.noteText,
@@ -295,7 +299,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   void requestScan(ReceiptScanSource source, {Uint8List? preCapturedBytes}) {
     if (!_addActive) return;
     unawaited(
-      _coordinator!.requestScan(
+      _coordinator?.requestScan(
         source,
         preCapturedBytes: preCapturedBytes,
         onPrefill: _applyScanResult,
@@ -337,12 +341,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   void applyCroppedDocument(Uint8List bytes) {
     if (!_addActive) return;
     unawaited(
-      _coordinator!.applyCroppedDocument(bytes, onPrefill: _applyScanResult),
+      _coordinator?.applyCroppedDocument(bytes, onPrefill: _applyScanResult),
     );
   }
 
   @override
-  void clearScanStop() => _coordinator!.clearScanStop();
+  void clearScanStop() => _coordinator?.clearScanStop();
 }
 
 final entryFormViewModelProvider = AsyncNotifierProvider.autoDispose

@@ -87,15 +87,17 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
   @override
   SpendWiseText lerp(ThemeExtension<SpendWiseText>? other, double t) {
     if (other is! SpendWiseText) return this;
+    TextStyle lerpStyle(TextStyle a, TextStyle b) =>
+        TextStyle.lerp(a, b, t) ?? b;
     return SpendWiseText(
-      hero: TextStyle.lerp(hero, other.hero, t)!,
-      headline: TextStyle.lerp(headline, other.headline, t)!,
-      row: TextStyle.lerp(row, other.row, t)!,
-      small: TextStyle.lerp(small, other.small, t)!,
-      caption: TextStyle.lerp(caption, other.caption, t)!,
-      body: TextStyle.lerp(body, other.body, t)!,
-      title: TextStyle.lerp(title, other.title, t)!,
-      large: TextStyle.lerp(large, other.large, t)!,
+      hero: lerpStyle(hero, other.hero),
+      headline: lerpStyle(headline, other.headline),
+      row: lerpStyle(row, other.row),
+      small: lerpStyle(small, other.small),
+      caption: lerpStyle(caption, other.caption),
+      body: lerpStyle(body, other.body),
+      title: lerpStyle(title, other.title),
+      large: lerpStyle(large, other.large),
     );
   }
 }

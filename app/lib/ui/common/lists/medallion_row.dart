@@ -33,7 +33,10 @@ class MedallionRow extends StatelessWidget {
     final colors = context.colors;
     final icon = this.icon;
     final medallion =
-        leading ?? IconMedallion.row(icon: icon!, iconColor: iconColor);
+        leading ??
+        (icon == null
+            ? const SizedBox.shrink()
+            : IconMedallion.row(icon: icon, iconColor: iconColor));
     final subtitle = this.subtitle;
     final titleText = Text(
       title,

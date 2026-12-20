@@ -226,20 +226,20 @@ CardAmounts _cardAmounts(
 }
 
 SectionHeader _header(AccountType type, List<AccountRow> rows) {
+  final amounts = rows.map((row) => row.amount);
   if (type == AccountType.card) {
-    var payableSum = Decimal.zero;
-    var cycleSum = Decimal.zero;
-    for (final row in rows) {
-      final amount = row.amount as CardAmounts;
-      payableSum += amount.payable;
-      cycleSum += amount.cycleAmount ?? Decimal.zero;
-    }
-    return CardHeader(payable: payableSum, cycleAmount: cycleSum);
+    final cards = amounts.whereType<CardAmounts>();
+    return CardHeader(
+      payable: cards.fold(Decimal.zero, (sum, card) => sum + card.payable),
+      cycleAmount: cards.fold(
+        Decimal.zero,
+        (sum, card) => sum + (card.cycleAmount ?? Decimal.zero),
+      ),
+    );
   }
 
-  var subtotal = Decimal.zero;
-  for (final row in rows) {
-    subtotal += (row.amount as SingleTotal).total;
-  }
-  return SubtotalHeader(subtotal);
+  final totals = amounts.whereType<SingleTotal>();
+  return SubtotalHeader(
+    totals.fold(Decimal.zero, (sum, single) => sum + single.total),
+  );
 }

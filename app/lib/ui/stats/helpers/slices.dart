@@ -35,9 +35,10 @@ class Slice {
 
   bool get isNavigable => bucketID != null && !isSynthetic;
 
-  bool get isSynthetic =>
-      bucketID != null &&
-      syntheticTransferExpenseAccountType(bucketID!) != null;
+  bool get isSynthetic {
+    final id = bucketID;
+    return id != null && syntheticTransferExpenseAccountType(id) != null;
+  }
 }
 
 List<Slice> slices(

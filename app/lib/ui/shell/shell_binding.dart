@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+const _missingScopeMessage =
+    'ShellLayoutMode.of() was called with a context that has no '
+    'ShellLayoutModeScope ancestor.';
+
 class ShellLayoutModeScope extends InheritedWidget {
   const ShellLayoutModeScope({
     super.key,
@@ -15,8 +19,8 @@ class ShellLayoutModeScope extends InheritedWidget {
   static ShellLayoutMode of(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<ShellLayoutModeScope>();
-    assert(scope != null);
-    return scope!.mode;
+    if (scope == null) throw FlutterError(_missingScopeMessage);
+    return scope.mode;
   }
 
   static ShellLayoutMode? maybeOf(BuildContext context) {

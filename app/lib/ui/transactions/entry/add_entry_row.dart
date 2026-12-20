@@ -22,7 +22,7 @@ const _restVerticalPadding = 10.0;
 
 TextStyle addRowValueStyle(BuildContext context) {
   final body = context.text.body.copyWith(fontWeight: SpendWiseText.medium);
-  return Theme.of(context).textTheme.bodyMedium!
+  return (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
       .merge(body)
       .copyWith(color: context.colors.text);
 }
@@ -48,9 +48,10 @@ class AddEntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final labelStyle = Theme.of(context).textTheme.bodyMedium!
-        .merge(context.text.body)
-        .copyWith(color: colors.subtext);
+    final labelStyle =
+        (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+            .merge(context.text.body)
+            .copyWith(color: colors.subtext);
     final styledValue = DefaultTextStyle.merge(
       style: addRowValueStyle(context),
       child: value,

@@ -189,6 +189,21 @@ void main() {
       },
     );
 
+    test(
+      'a line without a numeric bound is a TextRecognitionFailure',
+      () async {
+        final engine = _FakeAndroidEngine([
+          {'text': 'line', 'left': 1.0, 'top': 2.0, 'right': 3.0},
+        ]);
+        final recognizer = AndroidTextRecognizer(engine: engine);
+
+        await expectLater(
+          recognizer.recognize(RecognizableImage(Uint8List(0))),
+          throwsA(isA<TextRecognitionFailure>()),
+        );
+      },
+    );
+
     test('a missing plugin is wrapped in TextRecognitionFailure', () async {
       final engine = _ThrowingAndroidEngine(
         MissingPluginException('no plugin'),

@@ -157,10 +157,11 @@ class _BreakdownHeading extends StatelessWidget {
       subtitle,
       style: context.text.caption.copyWith(color: context.colors.subtext),
     );
-    final totalText = total == null
+    final totalLabel = total;
+    final totalText = totalLabel == null
         ? null
         : Text(
-            total!,
+            totalLabel,
             style: context.text.title.copyWith(
               fontWeight: SpendWiseText.semibold,
             ),
@@ -250,8 +251,8 @@ class _BreakdownChart extends StatelessWidget {
           child: DonutChart(
             size: _regularDonutSize,
             segments: _donutSegments(rows),
-            centerLabel: rows.first.row.formattedShare,
-            centerValue: rows.first.row.name,
+            centerLabel: rows.firstOrNull?.row.formattedShare,
+            centerValue: rows.firstOrNull?.row.name,
             onSelect: onSelect,
           ),
         );

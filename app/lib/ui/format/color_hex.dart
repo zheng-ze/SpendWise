@@ -24,7 +24,7 @@ Color? tryParseColorHex(String hex) {
   final match = _sixDigitHex.firstMatch(hex.trim());
   if (match == null) return null;
 
-  final rgb = int.tryParse(match.group(1)!, radix: _hexRadix);
+  final rgb = int.tryParse(match[1] ?? '', radix: _hexRadix);
   if (rgb == null) return null;
 
   return Color(_opaqueAlphaBits | rgb);

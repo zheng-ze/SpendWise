@@ -66,28 +66,31 @@ List<PlanAttentionNotice> planAttentionNotices(
 ) {
   final known = [
     for (final item in blocked)
-      if (state.plans[item.planID] != null) item,
+      if (state.plans[item.planID] case final plan?)
+        (blocked: item, plan: plan),
   ];
-  known.sort((a, b) => _compareBlocked(state, a, b));
+  known.sort(_compareKnown);
 
-  return [for (final item in known) _notice(state, item)];
+  return [for (final item in known) _notice(state, item.blocked, item.plan)];
 }
 
-int _compareBlocked(LedgerView state, BlockedPlan a, BlockedPlan b) {
-  final byDate = a.firstMissed.compareTo(b.firstMissed);
+typedef _KnownBlock = ({BlockedPlan blocked, RecurringPlan plan});
+
+int _compareKnown(_KnownBlock a, _KnownBlock b) {
+  final byDate = a.blocked.firstMissed.compareTo(b.blocked.firstMissed);
   if (byDate != 0) return byDate;
 
-  final byName = _planName(state, a).compareTo(_planName(state, b));
+  final byName = a.plan.template.name.compareTo(b.plan.template.name);
   if (byName != 0) return byName;
 
-  return a.planID.compareTo(b.planID);
+  return a.blocked.planID.compareTo(b.blocked.planID);
 }
 
-String _planName(LedgerView state, BlockedPlan blocked) =>
-    state.plans[blocked.planID]!.template.name;
-
-PlanAttentionNotice _notice(LedgerView state, BlockedPlan blocked) {
-  final plan = state.plans[blocked.planID]!;
+PlanAttentionNotice _notice(
+  LedgerView state,
+  BlockedPlan blocked,
+  RecurringPlan plan,
+) {
   final actions = _actions(state, blocked);
 
   return PlanAttentionNotice(

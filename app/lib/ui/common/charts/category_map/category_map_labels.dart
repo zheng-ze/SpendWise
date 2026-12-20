@@ -36,7 +36,10 @@ class _AdjacentLabels extends StatelessWidget {
             _AdjacentLabelRow(
               label: label,
               selected: label.index == selectedIndex,
-              onTap: onSelect == null ? null : () => onSelect!(label.index),
+              onTap: switch (onSelect) {
+                final select? => () => select(label.index),
+                null => null,
+              },
               maxWidth: maxWidth,
             ),
         ],

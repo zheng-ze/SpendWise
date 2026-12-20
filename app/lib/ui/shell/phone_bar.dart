@@ -148,14 +148,10 @@ class _BarDestination extends StatelessWidget {
       selected: isSelected,
       onTap: () => onSelected(destination),
       children: [
-        Icon(
-          destinationIcons[destination],
-          size: _barIconSize,
-          color: foreground,
-        ),
+        Icon(destination.icon, size: _barIconSize, color: foreground),
         const SizedBox(height: _barLabelGap),
         Text(
-          destinationLabels[destination]!,
+          destination.label,
           maxLines: _barLabelMaxLines,
           overflow: TextOverflow.ellipsis,
           style: context.text.caption.copyWith(

@@ -65,17 +65,17 @@ TrendsPeriodRow _trendPeriodRow(
   TrendsBasis basis,
   TrendsContext context,
 ) {
-  final first = slots.first.period;
-  final last = slots.last.period;
-  final startLabel = mode == AnalysisPeriodMode.month
-      ? formatMonthLabel(first)
-      : formatYearLabel(first);
-  final endLabel = mode == AnalysisPeriodMode.month
-      ? formatMonthLabel(last)
-      : formatYearLabel(last);
+  final first = slots.firstOrNull?.period;
+  final last = slots.lastOrNull?.period;
+  String label(DateTime period) => mode == AnalysisPeriodMode.month
+      ? formatMonthLabel(period)
+      : formatYearLabel(period);
+  final rangeLabel = first == null || last == null
+      ? ''
+      : '${label(first)} - ${label(last)}';
   final grid = context.grid(mode);
   return TrendsPeriodRow(
-    rangeLabel: '$startLabel - $endLabel',
+    rangeLabel: rangeLabel,
     previousEnabled: grid.canPage(basis.end, -1),
     nextEnabled: grid.canPage(basis.end, 1),
   );

@@ -18,11 +18,15 @@ final paceGroceriesLimit = Decimal.fromInt(450);
 final paceTransportLimit = Decimal.fromInt(120);
 
 final paceAccountID = testId(1);
+final _diningID = testId(2);
+final _groceriesID = testId(3);
+final _transportID = testId(4);
+final _salaryID = testId(5);
 final paceCategoryIDs = {
-  paceDining: testId(2),
-  paceGroceries: testId(3),
-  paceTransport: testId(4),
-  paceSalary: testId(5),
+  paceDining: _diningID,
+  paceGroceries: _groceriesID,
+  paceTransport: _transportID,
+  paceSalary: _salaryID,
 };
 
 const _historyMonthCount = 10;
@@ -98,8 +102,8 @@ List<PaceRow> paceRows() {
   ];
 }
 
-TransactionCategory _category(String key, CategoryKind kind) {
-  return testCategory(id: paceCategoryIDs[key]!, name: key, kind: kind);
+TransactionCategory _category(String key, String id, CategoryKind kind) {
+  return testCategory(id: id, name: key, kind: kind);
 }
 
 Entry _entry(int index, PaceRow row) {
@@ -125,9 +129,10 @@ Account paceAccount() {
 
 List<TransactionCategory> paceCategories() {
   return [
-    for (final key in [paceDining, paceGroceries, paceTransport])
-      _category(key, CategoryKind.expense),
-    _category(paceSalary, CategoryKind.income),
+    _category(paceDining, _diningID, CategoryKind.expense),
+    _category(paceGroceries, _groceriesID, CategoryKind.expense),
+    _category(paceTransport, _transportID, CategoryKind.expense),
+    _category(paceSalary, _salaryID, CategoryKind.income),
   ];
 }
 

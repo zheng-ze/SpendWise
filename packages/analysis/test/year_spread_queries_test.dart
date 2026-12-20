@@ -324,4 +324,39 @@ void main() {
     expect(first, isNot(otherKind));
     expect(first, isNot(otherYear));
   });
+
+  test('the whole window runs from the first slot to the last', () {
+    final first = DateRange(DateTime.utc(2025), DateTime.utc(2026));
+    final last = DateRange(DateTime.utc(2027), DateTime.utc(2028));
+    YearSlot slot(DateRange window) => YearSlot(
+      year: window.start.year,
+      window: window,
+      total: Decimal.zero,
+      itemCount: 0,
+    );
+    final spread = YearSpread(
+      endYear: _endYear,
+      kind: CategoryKind.expense,
+      currentYear: _endYear,
+      earliestSpreadEndYear: _endYear,
+      slots: [slot(first), slot(last)],
+    );
+
+    expect(spread.wholeWindow, DateRange(first.start, last.end));
+  });
+
+  test('a spread without slots has an empty whole window', () {
+    final spread = YearSpread(
+      endYear: _endYear,
+      kind: CategoryKind.expense,
+      currentYear: _endYear,
+      earliestSpreadEndYear: _endYear,
+      slots: const [],
+    );
+
+    expect(
+      spread.wholeWindow,
+      DateRange(DateTime.utc(_endYear), DateTime.utc(_endYear)),
+    );
+  });
 }

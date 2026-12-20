@@ -62,7 +62,7 @@ class BinEntryRowContent extends StatelessWidget {
     return Padding(
       padding: _contentPadding,
       child: MedallionRow(
-        icon: symbolIcon(row.symbolName),
+        icon: symbolIcon(row.symbolName ?? ''),
         iconColor: row.color,
         title: row.name,
         subtitle: row.caption,

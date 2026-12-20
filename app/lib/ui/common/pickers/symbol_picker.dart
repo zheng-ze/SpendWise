@@ -107,12 +107,15 @@ class SymbolPicker extends StatefulWidget {
 }
 
 class _SymbolPickerState extends State<SymbolPicker> {
-  late String _symbol = widget.symbol;
-  late Color _color = widget.color;
+  String? _chosenSymbol;
+  Color? _chosenColor;
 
-  void _chooseSymbol(String name) => setState(() => _symbol = name);
+  String get _symbol => _chosenSymbol ?? widget.symbol;
+  Color get _color => _chosenColor ?? widget.color;
 
-  void _chooseColor(Color swatch) => setState(() => _color = swatch);
+  void _chooseSymbol(String name) => setState(() => _chosenSymbol = name);
+
+  void _chooseColor(Color swatch) => setState(() => _chosenColor = swatch);
 
   void _done() {
     final result = SymbolPickerResult(symbol: _symbol, color: _color);

@@ -29,8 +29,8 @@ SectionState<TrendsBody> projectTrends({
   );
   final unready = unreadySectionOf<TrendsBody>([read], ledgerRevision);
   if (unready != null) return unready;
-  final page = read.value as TrendsPage;
-  if (page.today != today) return const SectionLoading();
+  final page = read.value;
+  if (page == null || page.today != today) return const SectionLoading();
   TrendsTiles readTiles() => projectTrendsTiles(
     queries: queries,
     endMonth: trendsTilesEndMonth(

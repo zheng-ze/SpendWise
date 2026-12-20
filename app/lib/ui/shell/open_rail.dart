@@ -69,8 +69,8 @@ class OpenRail extends StatelessWidget {
               for (final (index, destination) in _openRailOrder.indexed) ...[
                 if (index > 0) const SizedBox(height: _railItemGap),
                 _RailItem(
-                  label: destinationLabels[destination]!,
-                  icon: destinationIcons[destination],
+                  label: destination.label,
+                  icon: destination.icon,
                   selected: destination == selected,
                   onTap: () => onDestinationSelected(destination),
                 ),

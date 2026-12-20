@@ -101,7 +101,8 @@ TrendsWholePeriod projectWholePeriod(
     range: rangeLabel,
     total: formatSignedMoney(source.total, kind: amountKind),
   );
-  final largest = rows.isEmpty ? null : _largestInsight(rows.first, kind);
+  final firstRow = rows.firstOrNull;
+  final largest = firstRow == null ? null : _largestInsight(firstRow, kind);
   final highest = _highestInsight(summary, kind);
   final insights = TrendsInsights(observations: [?largest, ?highest]);
   return TrendsWholePeriod(

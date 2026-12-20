@@ -1,0 +1,3 @@
+final seen = HashSet<String>();
+final lookup = HashMap<String, int>();
+final lookup = <String, int>{} as HashMap<String, int>;

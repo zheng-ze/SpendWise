@@ -17,6 +17,16 @@ analyzer:
     use_rethrow_when_possible: error
     throw_in_finally: error
     control_flow_in_finally: error
+    unrelated_type_equality_checks: error
+    collection_methods_unrelated_type: error
+    cast_nullable_to_non_nullable: error
+    null_check_on_nullable_type_parameter: error
+    parameter_assignments: error
+    avoid_futureor_void: error
+    avoid_void_async: error
+    hash_and_equals: error
+    avoid_implementing_value_types: error
+    test_types_in_equals: error
 
 linter:
   rules:
@@ -59,3 +69,13 @@ linter:
     - use_decorated_box
     - use_rethrow_when_possible
     - use_string_buffers
+    - unrelated_type_equality_checks
+    - collection_methods_unrelated_type
+    - cast_nullable_to_non_nullable
+    - null_check_on_nullable_type_parameter
+    - parameter_assignments
+    - avoid_futureor_void
+    - avoid_void_async
+    - hash_and_equals
+    - avoid_implementing_value_types
+    - test_types_in_equals

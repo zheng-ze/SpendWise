@@ -52,19 +52,17 @@ class EditOverviewSheet extends ConsumerStatefulWidget {
 }
 
 class _EditOverviewSheetState extends ConsumerState<EditOverviewSheet> {
-  late OverviewEditDraft _draft;
+  late final OverviewEditDraft _initial = OverviewEditDraft(
+    kinds: overviewWidgetsOrDefault(
+      ref.read(displayPreferencesProvider).overviewWidgets,
+    ),
+    cardKinds: overviewCardKinds,
+  );
+  OverviewEditDraft? _edited;
 
-  @override
-  void initState() {
-    super.initState();
-    final stored = ref.read(displayPreferencesProvider).overviewWidgets;
-    _draft = OverviewEditDraft(
-      kinds: overviewWidgetsOrDefault(stored),
-      cardKinds: overviewCardKinds,
-    );
-  }
+  OverviewEditDraft get _draft => _edited ?? _initial;
 
-  void _update(OverviewEditDraft next) => setState(() => _draft = next);
+  void _update(OverviewEditDraft next) => setState(() => _edited = next);
 
   void _done() {
     final current = ref.read(displayPreferencesProvider);
@@ -178,7 +176,7 @@ class _EditList extends StatelessWidget {
 
     Widget rowItem(OverviewWidgetKind kind, int index, {required bool isLast}) {
       final slot = isLast ? OverviewEditSlot.last : OverviewEditSlot.middle;
-      final row = OverviewEditRow(index: index, card: overviewCardFor(kind)!);
+      final row = OverviewEditRow(index: index, card: overviewCardFor(kind));
       return slotted(ValueKey(kind), slot, row);
     }
 

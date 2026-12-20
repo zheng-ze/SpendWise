@@ -68,7 +68,7 @@ class OverviewEditDraft {
         ? kinds.indexOf(shownCards[to - 1]) + 1
         : shownCards.isEmpty
         ? kinds.length
-        : kinds.indexOf(shownCards.first);
+        : kinds.indexOf(shownCards.firstOrNull ?? kind);
     next.insert(insertAt, kind);
     return _withKinds(next);
   }

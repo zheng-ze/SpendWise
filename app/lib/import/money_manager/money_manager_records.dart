@@ -144,10 +144,11 @@ const _firstSerialEpoch1904 = (1904, 1, 1);
 
 MoneyManagerParseResult parseMoneyManagerSheet(XlsxSheet sheet) {
   final rows = sheet.rows;
-  if (rows.length <= _headerRowCount) {
+  final headerRow = rows.firstOrNull;
+  if (headerRow == null || rows.length <= _headerRowCount) {
     return const MoneyManagerRecordsFailed([NoRows()]);
   }
-  final header = _trimmedHeader(rows.first);
+  final header = _trimmedHeader(headerRow);
   final missing = _missingHeaders(header);
   if (missing.isNotEmpty) {
     return MoneyManagerRecordsFailed([MissingColumns(missing)]);
@@ -169,7 +170,7 @@ MoneyManagerParseResult parseMoneyManagerSheet(XlsxSheet sheet) {
 
 List<String> _trimmedHeader(List<String> header) {
   final trimmed = [for (final cell in header) cell.trim()];
-  while (trimmed.isNotEmpty && trimmed.last.isEmpty) {
+  while (trimmed.lastOrNull?.isEmpty ?? false) {
     trimmed.removeLast();
   }
   return trimmed;
@@ -232,17 +233,19 @@ MoneyManagerRow? _parseRow(
     errors.add(UnsupportedCurrency(sheetRow, currency));
   }
 
-  if (errors.length > before) return null;
+  final invalid =
+      errors.length > before || type == null || date == null || amount == null;
+  if (invalid) return null;
   return MoneyManagerRow(
     sheetRow: sheetRow,
-    type: type!,
-    date: date!,
+    type: type,
+    date: date,
     account: account,
     category: category,
     subcategory: cells[_subcategoryColumn],
     note: cells[_noteColumn],
     description: cells[_descriptionColumn],
-    amount: amount!,
+    amount: amount,
   );
 }
 

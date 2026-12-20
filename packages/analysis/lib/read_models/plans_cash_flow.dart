@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class CashFlowPoint {
+class CashFlowPoint extends Equatable {
   CashFlowPoint({required DateTime date, required this.balance})
     : date = startOfDayUtc(date);
 
@@ -10,22 +9,14 @@ class CashFlowPoint {
   final Decimal balance;
 
   @override
-  bool operator ==(Object other) {
-    return other is CashFlowPoint &&
-        other.date == date &&
-        other.balance == balance;
-  }
-
-  @override
-  int get hashCode => Object.hash(date, balance);
+  List<Object?> get props => [date, balance];
 
   @override
   String toString() =>
       'CashFlowPoint(date: $date, balance: ${decimalText(balance)})';
 }
 
-@immutable
-class CashFlowOccurrence {
+class CashFlowOccurrence extends Equatable {
   CashFlowOccurrence({
     required String planID,
     required DateTime date,
@@ -40,24 +31,14 @@ class CashFlowOccurrence {
   final Decimal effect;
 
   @override
-  bool operator ==(Object other) {
-    return other is CashFlowOccurrence &&
-        other.planID == planID &&
-        other.date == date &&
-        other.entry == entry &&
-        other.effect == effect;
-  }
-
-  @override
-  int get hashCode => Object.hash(planID, date, entry, effect);
+  List<Object?> get props => [planID, date, entry, effect];
 
   @override
   String toString() =>
       'CashFlowOccurrence(planID: $planID, date: $date, effect: ${decimalText(effect)})';
 }
 
-@immutable
-class PlansCashFlow {
+class PlansCashFlow extends Equatable {
   PlansCashFlow({
     required List<CashFlowPoint> days,
     required this.end,
@@ -72,40 +53,10 @@ class PlansCashFlow {
   final List<CashFlowOccurrence> occurrences;
 
   @override
-  bool operator ==(Object other) {
-    return other is PlansCashFlow &&
-        _samePoints(other.days, days) &&
-        other.end == end &&
-        other.lowest == lowest &&
-        _sameOccurrences(other.occurrences, occurrences);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    Object.hashAll(days),
-    end,
-    lowest,
-    Object.hashAll(occurrences),
-  );
+  List<Object?> get props => [days, end, lowest, occurrences];
 
   @override
   String toString() =>
       'PlansCashFlow(days: ${days.length}, end: $end, lowest: $lowest, '
       'occurrences: ${occurrences.length})';
-}
-
-bool _samePoints(List<CashFlowPoint> a, List<CashFlowPoint> b) {
-  if (a.length != b.length) return false;
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) return false;
-  }
-  return true;
-}
-
-bool _sameOccurrences(List<CashFlowOccurrence> a, List<CashFlowOccurrence> b) {
-  if (a.length != b.length) return false;
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) return false;
-  }
-  return true;
 }

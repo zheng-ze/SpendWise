@@ -96,7 +96,7 @@ PlanDetailViewState _shownState(
     name: template.name,
     amount: template.amount,
     kind: planAmountKind(template),
-    frequencyLabel: addFrequencyLabels[plan.frequency]!,
+    frequencyLabel: plan.frequency.addLabel,
     next: nextDate == null ? _endedLabel : formatEntryDate(nextDate),
     account: planAccountName(ledgerState, template.sourceID),
     relationRow: _relationRow(template, ledgerState),

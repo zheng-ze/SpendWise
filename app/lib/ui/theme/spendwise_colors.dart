@@ -215,7 +215,7 @@ class SpendWiseColors extends ThemeExtension<SpendWiseColors> {
   @override
   SpendWiseColors lerp(ThemeExtension<SpendWiseColors>? other, double t) {
     if (other is! SpendWiseColors) return this;
-    Color lerpColor(Color a, Color b) => Color.lerp(a, b, t)!;
+    Color lerpColor(Color a, Color b) => Color.lerp(a, b, t) ?? b;
     return SpendWiseColors(
       base: lerpColor(base, other.base),
       surface: lerpColor(surface, other.surface),

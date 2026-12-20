@@ -51,13 +51,7 @@ class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
 
   @override
   BudgetDetailContext build() {
-    DateTime? firstMonth;
-    ref.listen(
-      budgetsMonthProvider,
-      (_, month) => firstMonth ??= month,
-      fireImmediately: true,
-    );
-    final month = firstMonth!;
+    final month = ref.listen(budgetsMonthProvider, (_, _) {}).read();
     return (
       displayedYear: DateTime.utc(month.year),
       selectedMonth: startOfMonthUtc(month),

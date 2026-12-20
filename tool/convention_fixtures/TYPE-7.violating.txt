@@ -1,0 +1,3 @@
+final names = values.cast<String>();
+final names = values.cast();
+final entries = map.cast<String, int>();

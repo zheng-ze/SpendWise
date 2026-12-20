@@ -159,6 +159,18 @@ void main() {
       },
     );
 
+    test('a line without a confidence is a TextRecognitionFailure', () async {
+      final engine = _FakeVisionEngine([
+        {'text': 'line', 'left': 1.0, 'top': 2.0, 'right': 3.0, 'bottom': 4.0},
+      ]);
+      final recognizer = VisionTextRecognizer(engine: engine);
+
+      await expectLater(
+        recognizer.recognize(RecognizableImage(Uint8List(0))),
+        throwsA(isA<TextRecognitionFailure>()),
+      );
+    });
+
     test('a missing plugin is wrapped in TextRecognitionFailure', () async {
       final engine = _ThrowingVisionEngine(MissingPluginException('no plugin'));
       final recognizer = VisionTextRecognizer(engine: engine);

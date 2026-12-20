@@ -136,6 +136,8 @@ const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _errorsGroup = 'errors';
+const _typesGroup = 'types';
+const _appAndAnalysisLibRoots = ['app/lib/', 'packages/analysis/lib/'];
 const _boundarySeams = [
   'app/lib/main.dart',
   'app/lib/boot/app_boot.dart',
@@ -670,5 +672,39 @@ final conventionRules = <ConventionRule>[
     alternative: 'set exitCode and return from main',
     pattern: RegExp(r'(?<![\w.])exit\s*\(|\bio\.exit\s*\('),
     include: allDartRoots,
+  ),
+  ConventionRule(
+    id: 'TYPE-6',
+    group: _typesGroup,
+    banned: 'firstWhere with orElse',
+    alternative: 'use firstWhereOrNull',
+    pattern: RegExp(
+      r'\b(first|last|single)Where\b[^;]*\borElse\b|^\s*orElse\s*:',
+    ),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'TYPE-7',
+    group: _typesGroup,
+    banned: 'cast<T>()',
+    alternative: 'use whereType<T>()',
+    pattern: RegExp(r'\.cast\s*[<(]'),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'TYPE-10',
+    group: _typesGroup,
+    banned: 'HashMap and HashSet',
+    alternative: 'use LinkedHashMap or Map for deterministic order',
+    pattern: RegExp(r'\bHash(Map|Set)\b'),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'TYPE-17',
+    group: _typesGroup,
+    banned: 'hand-written == and hashCode in app and analysis code',
+    alternative: 'use Equatable; domain keeps hand-written equality',
+    pattern: RegExp(r'\boperator\s*==|\bint\s+get\s+hashCode\b'),
+    include: _appAndAnalysisLibRoots,
   ),
 ];

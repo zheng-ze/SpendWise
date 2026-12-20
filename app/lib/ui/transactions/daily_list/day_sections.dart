@@ -36,11 +36,11 @@ List<DaySection> daySections(
     (byDay[day] ??= []).add(entry);
   }
 
-  final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+  final days = byDay.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
 
   return [
-    for (final day in days)
-      _section(day, byDay[day]!.reversed.toList(), state, sourceScope),
+    for (final MapEntry(key: day, value: entries) in days)
+      _section(day, entries.reversed.toList(), state, sourceScope),
   ];
 }
 

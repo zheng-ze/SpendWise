@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class SubscriptionPlan {
+class SubscriptionPlan extends Equatable {
   SubscriptionPlan({
     required String planID,
     required this.name,
@@ -18,18 +17,7 @@ class SubscriptionPlan {
   final Decimal monthlyAmount;
 
   @override
-  bool operator ==(Object other) {
-    return other is SubscriptionPlan &&
-        other.planID == planID &&
-        other.name == name &&
-        other.frequency == frequency &&
-        other.amount == amount &&
-        other.monthlyAmount == monthlyAmount;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(planID, name, frequency, amount, monthlyAmount);
+  List<Object?> get props => [planID, name, frequency, amount, monthlyAmount];
 
   @override
   String toString() =>
@@ -37,8 +25,7 @@ class SubscriptionPlan {
       'amount: ${decimalText(amount)}, monthlyAmount: ${decimalText(monthlyAmount)})';
 }
 
-@immutable
-class UpcomingCharge {
+class UpcomingCharge extends Equatable {
   UpcomingCharge({
     required String planID,
     required this.name,
@@ -53,16 +40,7 @@ class UpcomingCharge {
   final DateTime date;
 
   @override
-  bool operator ==(Object other) {
-    return other is UpcomingCharge &&
-        other.planID == planID &&
-        other.name == name &&
-        other.amount == amount &&
-        other.date == date;
-  }
-
-  @override
-  int get hashCode => Object.hash(planID, name, amount, date);
+  List<Object?> get props => [planID, name, amount, date];
 
   @override
   String toString() =>
@@ -70,8 +48,7 @@ class UpcomingCharge {
       'date: $date)';
 }
 
-@immutable
-class Subscriptions {
+class Subscriptions extends Equatable {
   Subscriptions({
     required List<SubscriptionPlan> plans,
     required this.monthlyTotal,
@@ -86,30 +63,10 @@ class Subscriptions {
   int get planCount => plans.length;
 
   @override
-  bool operator ==(Object other) {
-    return other is Subscriptions &&
-        _sameItems(other.plans, plans) &&
-        other.monthlyTotal == monthlyTotal &&
-        _sameItems(other.nextCharges, nextCharges);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    Object.hashAll(plans),
-    monthlyTotal,
-    Object.hashAll(nextCharges),
-  );
+  List<Object?> get props => [plans, monthlyTotal, nextCharges];
 
   @override
   String toString() =>
       'Subscriptions(plans: ${plans.length}, monthlyTotal: ${decimalText(monthlyTotal)}, '
       'nextCharges: $nextCharges)';
-}
-
-bool _sameItems<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var index = 0; index < a.length; index++) {
-    if (a[index] != b[index]) return false;
-  }
-  return true;
 }

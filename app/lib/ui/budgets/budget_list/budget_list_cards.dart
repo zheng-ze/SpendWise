@@ -71,7 +71,7 @@ BudgetTrackMarks budgetTrackMarks({
     limit,
     spend,
     projectedAmount,
-  ].reduce((largest, value) => value > largest ? value : largest);
+  ].fold(limit, (largest, value) => value > largest ? value : largest);
   final overLimit = trackEnd > limit;
   return (
     fill: chartRatio(spend, trackEnd),

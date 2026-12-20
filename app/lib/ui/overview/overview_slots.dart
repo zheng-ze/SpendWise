@@ -49,11 +49,7 @@ final _attentionVisible = Provider.autoDispose<bool>(
   (ref) => ref.watch(overviewAttentionProvider) != null,
 );
 
-final _cards = {
-  for (final kind in OverviewWidgetKind.values) kind: _cardFor(kind),
-};
-
-OverviewCard? overviewCardFor(OverviewWidgetKind kind) => _cards[kind];
+OverviewCard overviewCardFor(OverviewWidgetKind kind) => _cardFor(kind);
 
 OverviewCard _cardFor(OverviewWidgetKind kind) => switch (kind) {
   OverviewWidgetKind.today => OverviewCard(
@@ -220,10 +216,9 @@ class _TodaySlot extends ConsumerWidget {
   );
 }
 
-final overviewCardKinds = [
-  for (final kind in OverviewWidgetKind.values)
-    if (overviewCardFor(kind) != null) kind,
-];
+final overviewCardKinds = List<OverviewWidgetKind>.unmodifiable(
+  OverviewWidgetKind.values,
+);
 
 List<OverviewWidgetKind> overviewWidgetsOrDefault(
   List<OverviewWidgetKind> stored,
