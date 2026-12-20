@@ -120,6 +120,13 @@ final f = DateFormat('yMd');
 ''');
   }
 
+  Future<void> test_ignores_generated_files_in_the_app() async {
+    await expectCleanIn(generatedFile, '''
+$_imports
+final f = DateFormat('yMd');
+''');
+  }
+
   Future<void> test_ignores_files_outside_the_app() async {
     await expectCleanIn(outsideFile, '''
 $_imports
