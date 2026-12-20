@@ -218,7 +218,7 @@ void main() {
         final engine = PluginVisionEngine();
         await expectLater(
           engine.recognizeText(Uint8List(0)),
-          throwsA(isA<StateError>()),
+          throwsA(isA<TextRecognitionFailure>()),
         );
       },
     );

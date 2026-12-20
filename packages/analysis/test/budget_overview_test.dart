@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/budgets/budget_overview.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
@@ -274,7 +275,7 @@ void main() {
     test('a budget on a missing category fails the read', () {
       final orphan = budget('a0000000-0000-0000-0000-0000000000ee', '100');
 
-      expect(() => overview([orphan]), throwsStateError);
+      expect(() => overview([orphan]), throwsA(isA<InconsistentLedger>()));
     });
 
     test('rows carry the parent name for subcategories', () {

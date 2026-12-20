@@ -16,6 +16,7 @@ import 'package:domain/src/entries/transaction_category.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/ledger_change.dart';
 import 'package:domain/src/ledger_error.dart';
+import 'package:domain/src/ledger_invariant_violation.dart';
 import 'package:domain/src/lifecycle_state.dart';
 import 'package:domain/src/plans/blocked_plan.dart';
 import 'package:domain/src/plans/plan_failure.dart';

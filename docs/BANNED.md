@@ -160,3 +160,6 @@ applied to `packages/ocr`, which owns the platform channels.
 | ERR-5 | throw or control flow inside finally | move the logic out of finally; throw_in_finally and control_flow_in_finally are errors | lint | none | #720 | enforced |
 | ERR-1 | catch without an on clause | catch a specific type | regex | none | #720 | enforced |
 | ERR-9 | empty catch block | handle the error or rethrow | regex | none | #720 | enforced |
+| ERR-2 | a catch clause on type Object outside the boundary files | catch a specific type | regex | app/lib/main.dart, app/lib/boot/app_boot.dart, app/lib/ledger/analysis_cache.dart, app/lib/persistence/store/drift_store_scheduling.dart, packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart | #720 | enforced |
+| ERR-4 | Future.catchError | use try and catch | regex | none | #720 | enforced |
+| ERR-8 | dart:io exit calls | set exitCode and return from main | regex | none | #720 | enforced |

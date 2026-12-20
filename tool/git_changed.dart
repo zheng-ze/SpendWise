@@ -2,11 +2,16 @@ import 'dart:io';
 
 const gitFailureExitCode = 2;
 
+final class GitFailure implements Exception {
+  const GitFailure(this.message);
+
+  final String message;
+}
+
 String _git(List<String> arguments) {
   final result = Process.runSync('git', arguments);
   if (result.exitCode != 0) {
-    stderr.writeln('git ${arguments.join(' ')} failed: ${result.stderr}');
-    exit(gitFailureExitCode);
+    throw GitFailure('git ${arguments.join(' ')} failed: ${result.stderr}');
   }
   return result.stdout as String;
 }

@@ -133,7 +133,7 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
     if (importer == null) return const ImportFailedUnexpectedly();
     try {
       return await importer.run(bytes);
-    } on Object catch (_) {
+    } on Exception catch (_) {
       return const ImportFailedUnexpectedly();
     }
   }

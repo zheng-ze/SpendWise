@@ -102,7 +102,7 @@ void main() {
       () => LedgerState.replaying([
         UpsertEntry(entry(id: uuid(3), sourceID: uuid(1))),
       ]),
-      throwsStateError,
+      throwsA(isA<LedgerInvariantViolation>()),
     );
   });
 

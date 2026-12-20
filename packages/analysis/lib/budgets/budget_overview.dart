@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/budgets/budget_spend.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:decimal/decimal.dart';
@@ -156,7 +157,7 @@ CategoryBudgetRow _row(
 ) {
   final category = state.categories[categoryID];
   if (category == null) {
-    throw StateError('Budget ${budget.id} names a missing category.');
+    throw InconsistentLedger('Budget ${budget.id} names a missing category.');
   }
   final parentID = category.parentID;
   final spend = budgetSpend(budget, month, items, state);

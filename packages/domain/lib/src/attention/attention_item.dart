@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/accounting/decimal_text.dart';
+import 'package:domain/src/unknown_code.dart';
 import 'package:meta/meta.dart';
 
 enum AttentionFix {
@@ -12,7 +13,7 @@ enum AttentionFix {
   static AttentionFix fromCode(int code) {
     return switch (code) {
       0 => chooseCategory,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown AttentionFix'),
+      _ => throw UnknownCode(code, 'AttentionFix'),
     };
   }
 }

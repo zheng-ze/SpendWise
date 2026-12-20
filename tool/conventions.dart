@@ -101,15 +101,24 @@ List<Violation> _check(List<String> files, List<ConventionRule> rules) {
 }
 
 void main(List<String> arguments) {
+  try {
+    exitCode = _run(arguments);
+  } on GitFailure catch (failure) {
+    stderr.writeln(failure.message);
+    exitCode = gitFailureExitCode;
+  }
+}
+
+int _run(List<String> arguments) {
   final options = _parse(arguments);
   if (options == null) {
     stderr.writeln(_usage);
-    exit(_usageExitCode);
+    return _usageExitCode;
   }
   final files = _selectFiles(options).where(_isCheckedSource).toList()..sort();
   if (options.printFiles) {
     files.forEach(stdout.writeln);
-    return;
+    return 0;
   }
   final group = options.group;
   final rules = conventionRules
@@ -117,14 +126,14 @@ void main(List<String> arguments) {
       .toList();
   if (rules.isEmpty) {
     stderr.writeln('conventions: no rule in group "$group"');
-    exit(_usageExitCode);
+    return _usageExitCode;
   }
   final violations = _check(files, rules);
   if (violations.isEmpty) {
     stdout.writeln('conventions: ${files.length} files follow the rules');
-    return;
+    return 0;
   }
   violations.forEach(stderr.writeln);
   stderr.writeln('conventions: fix every violation in the files you edited.');
-  exit(1);
+  return 1;
 }

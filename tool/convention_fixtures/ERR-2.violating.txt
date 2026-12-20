@@ -1,0 +1,3 @@
+} on Object catch (error) {
+} on Object {
+} on Object catch (error, stackTrace) {

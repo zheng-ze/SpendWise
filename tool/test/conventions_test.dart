@@ -76,6 +76,13 @@ const _seamRootsWithoutOcr = [
 ];
 const _nativeConnectionSeam =
     'app/lib/persistence/database/database_connection_native.dart';
+const _boundarySeams = [
+  'app/lib/main.dart',
+  'app/lib/boot/app_boot.dart',
+  'app/lib/ledger/analysis_cache.dart',
+  'app/lib/persistence/store/drift_store_scheduling.dart',
+  'packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart',
+];
 const _expectedScopes = {
   'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
   'MONEY-2': (include: _allCodeRoots, exclude: _none),
@@ -153,6 +160,9 @@ const _expectedScopes = {
   'SEAM-13': (include: _seamRoots, exclude: _none),
   'ERR-1': (include: _allDartRoots, exclude: _none),
   'ERR-9': (include: _allDartRoots, exclude: _none),
+  'ERR-2': (include: _allDartRoots, exclude: _boundarySeams),
+  'ERR-4': (include: _allDartRoots, exclude: _none),
+  'ERR-8': (include: _allDartRoots, exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -207,6 +217,9 @@ const _expectedGroups = {
   'SEAM-13': 'seams',
   'ERR-1': 'errors',
   'ERR-9': 'errors',
+  'ERR-2': 'errors',
+  'ERR-4': 'errors',
+  'ERR-8': 'errors',
 };
 
 List<String> _fixture(String id, String kind) =>
@@ -455,6 +468,12 @@ void main() {
     test('an unknown group fails', () async {
       final result = await _runCli(repo, ['--all', '--group', 'nope']);
       expect(result.exitCode, 2);
+    });
+
+    test('a git failure names the command and exits with 2', () async {
+      final result = await _runCli(repo, ['--base', 'no-such-branch']);
+      expect(result.exitCode, 2);
+      expect(result.stderr, contains('git diff'));
     });
 
     test('no arguments print usage', () async {

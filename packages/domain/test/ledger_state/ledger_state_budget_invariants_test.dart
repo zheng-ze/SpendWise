@@ -13,7 +13,7 @@ void main() {
       LedgerState(budgets: {budget.id: budget});
 
   Matcher violationOf(int clause) => throwsA(
-    isA<StateError>().having(
+    isA<LedgerInvariantViolation>().having(
       (error) => error.message,
       'message',
       contains('invariant $clause'),
@@ -28,7 +28,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(

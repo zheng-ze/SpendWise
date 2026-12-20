@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -35,7 +36,7 @@ void main() {
     test('throws for a type that does not allow transfers as expense', () {
       expect(
         () => syntheticTransferExpenseBucketID(AccountType.cash),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
     });
   });

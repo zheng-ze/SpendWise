@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../text_recognition_failure.dart';
+
 abstract class VisionEngine {
   Future<List<Map<Object?, Object?>>> recognizeText(Uint8List imageBytes);
 }
@@ -18,7 +20,7 @@ class PluginVisionEngine implements VisionEngine {
       imageBytes,
     );
     if (result == null) {
-      throw StateError('Vision channel returned null');
+      throw TextRecognitionFailure('Vision channel returned null');
     }
     return result;
   }

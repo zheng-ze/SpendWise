@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/queries/biggest_entries_query.dart';
 import 'package:analysis/queries/by_account_query.dart';
 import 'package:analysis/summaries/biggest_entries.dart';
@@ -114,7 +115,7 @@ void main() {
 
     expect(
       () => evaluate(ByAccountQuery(window: reversed), _setup(), today: _today),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 }

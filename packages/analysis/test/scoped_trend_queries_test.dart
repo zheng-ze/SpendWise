@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/scoped_trend_query.dart';
@@ -225,7 +226,10 @@ void main() {
     final state = _populated();
 
     test('a future month period throws only for that query', () {
-      expect(() => evaluate(_query(period: _june), state), throwsArgumentError);
+      expect(
+        () => evaluate(_query(period: _june), state),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
       expect(evaluate(_query(), state).endMonth, _may);
     });
 
@@ -235,7 +239,10 @@ void main() {
         scope: AnalysisCategoryScope.subcategory(_childAID),
       );
 
-      expect(() => evaluate(invalid, state), throwsArgumentError);
+      expect(
+        () => evaluate(invalid, state),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
     });
   });
 }

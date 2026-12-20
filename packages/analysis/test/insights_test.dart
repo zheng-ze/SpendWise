@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/insights/matched_day_insights.dart';
 import 'package:analysis/read_models/analysis_item.dart';
@@ -421,20 +422,23 @@ void main() {
     test('invalidConstructionThrows', () {
       expect(
         () => InsightRules(minimumUsual: Decimal.zero),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
       expect(
         () => InsightRules(minimumAbsoluteChange: dec('-1')),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
       expect(
         () => InsightRules(minimumRelativeChange: dec('-0.1')),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
-      expect(() => InsightRules(minimumExpenseCount: 0), throwsArgumentError);
+      expect(
+        () => InsightRules(minimumExpenseCount: 0),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
       expect(
         () => InsightRules(maximumCategoryChanges: 0),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
     });
 

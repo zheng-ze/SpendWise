@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/percent_shares.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
@@ -107,7 +108,7 @@ Account _owningAccount(String holderID, LedgerView ledger) {
       ledger.moneySources[holderID]?.asAccount ??
       ledger.owningAccount(holderID);
   if (account == null) {
-    throw StateError('Holder $holderID has no owning account.');
+    throw InconsistentLedger('Holder $holderID has no owning account.');
   }
   return account;
 }

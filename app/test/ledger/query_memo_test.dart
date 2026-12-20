@@ -54,7 +54,7 @@ void main() {
     test('failedEvaluationKeepsThePreviousValueAndReportsTheFailure', () {
       final memo = QueryMemo();
       _read(memo, () => 7, key: 'a', revision: 1);
-      final boom = StateError('boom');
+      final boom = Exception('boom');
 
       final failed = _read(memo, () => throw boom, key: 'b', revision: 2);
 
@@ -67,7 +67,7 @@ void main() {
     test('failedEvaluationWithoutHistoryHasNoValue', () {
       final memo = QueryMemo();
 
-      final failed = _read(memo, () => throw StateError('boom'));
+      final failed = _read(memo, () => throw Exception('boom'));
 
       expect(failed.state, AnalysisQueryState.failed);
       expect(failed.value, isNull);
@@ -79,7 +79,7 @@ void main() {
       var calls = 0;
       int failing() {
         calls++;
-        throw StateError('boom');
+        throw Exception('boom');
       }
 
       _read(memo, failing);
@@ -96,7 +96,7 @@ void main() {
 
       expect(memo.clearFailures(), isFalse);
 
-      _read(memo, () => throw StateError('boom'));
+      _read(memo, () => throw Exception('boom'));
 
       expect(memo.clearFailures(), isTrue);
       expect(memo.clearFailures(), isFalse);
@@ -127,7 +127,7 @@ void main() {
 
     test('theCallerDecidesThePendingState', () {
       final memo = QueryMemo();
-      final cacheError = StateError('cache');
+      final cacheError = Exception('cache');
 
       final pending = _read(
         memo,

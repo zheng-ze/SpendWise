@@ -60,7 +60,14 @@ void main(List<String> arguments) {
   final package = options['package']!;
   final minimum = double.parse(options['min']!);
   final hitsBySource = _readHits(File(options['lcov']!));
-  final changed = _changedLibraryFiles(package, options['base']!);
+  final List<String> changed;
+  try {
+    changed = _changedLibraryFiles(package, options['base']!);
+  } on GitFailure catch (failure) {
+    stderr.writeln(failure.message);
+    exitCode = gitFailureExitCode;
+    return;
+  }
 
   final failures = <String>[];
   for (final path in changed) {

@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/compared_with_usual.dart';
 import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
@@ -175,7 +176,7 @@ void main() {
         firstRecordMonth: _firstRecord,
         today: _today,
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
     expect(
       () => previousCompleteMonthWindows(
@@ -184,7 +185,7 @@ void main() {
         firstRecordMonth: _firstRecord,
         today: _today,
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 

@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/read_models/classification.dart';
@@ -631,7 +632,7 @@ void main() {
           scope: const AnalysisCategoryScope.all(),
           period: DateTime.utc(2027, 6, 1),
         ),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
     });
 
@@ -646,7 +647,7 @@ void main() {
           period: DateTime.utc(2028, 3, 1),
           mode: AnalysisPeriodMode.year,
         ),
-        throwsArgumentError,
+        throwsA(isA<InvalidAnalysisInput>()),
       );
     });
 
@@ -766,11 +767,20 @@ void main() {
         scope: AnalysisCategoryScope.subcategory(child),
       );
 
-      expect(() => trend(_other, _childA), throwsArgumentError);
-      expect(() => trend(null, _childA), throwsArgumentError);
-      expect(() => trend(_main, testId(99)), throwsArgumentError);
-      expect(() => trend(_main, _main), throwsArgumentError);
-      expect(() => trend(_childB, _childA), throwsArgumentError);
+      expect(
+        () => trend(_other, _childA),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
+      expect(() => trend(null, _childA), throwsA(isA<InvalidAnalysisInput>()));
+      expect(
+        () => trend(_main, testId(99)),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
+      expect(() => trend(_main, _main), throwsA(isA<InvalidAnalysisInput>()));
+      expect(
+        () => trend(_childB, _childA),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
     });
 
     test('null main works for all and direct', () {

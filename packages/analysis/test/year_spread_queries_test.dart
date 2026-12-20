@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/queries/first_record_month_query.dart';
 import 'package:analysis/queries/year_spread_query.dart';
 import 'package:analysis/read_models/classification.dart';
@@ -209,7 +210,7 @@ void main() {
 
     expect(
       () => _spread(state, CategoryKind.expense, endYear: 2028),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 

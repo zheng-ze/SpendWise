@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/ledger_not_ready.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
@@ -30,9 +31,22 @@ final ledgerDatabaseProvider = Provider<LedgerDatabase>((ref) {
   final database = LedgerDatabase(
     LazyDatabase(() => ref.read(databaseConnectionProvider)),
   );
-  ref.onDispose(() => database.close().catchError((_) {}));
+  final logger = ref.watch(appLoggerProvider);
+  ref.onDispose(() => unawaited(_closeDatabase(database, logger)));
   return database;
 });
+
+Future<void> _closeDatabase(LedgerDatabase database, AppLogger logger) async {
+  try {
+    await database.close();
+  } on Exception catch (error, stackTrace) {
+    logger.error(
+      'Ledger database close failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  }
+}
 
 final storeProvider = Provider<LedgerStore>((ref) {
   return DriftLedgerStore(ref.watch(ledgerDatabaseProvider));
@@ -161,7 +175,7 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
 final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
-    throw StateError('Ledger commands require a ready ledger.');
+    throw LedgerNotReady('Ledger commands require a ready ledger.');
   }
   return ledger.commands;
 });

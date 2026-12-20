@@ -49,7 +49,7 @@ void main() {
 
   test('a failing write keeps the new state and logs the failure', () async {
     final logger = RecordingAppLogger();
-    final failure = StateError('no prefs');
+    final failure = Exception('no prefs');
     final container = ProviderContainer(
       overrides: [
         initialDisplayPreferencesProvider.overrideWithValue(
@@ -111,7 +111,7 @@ void main() {
 
   test('a read that throws still boots with defaults', () async {
     final loaded = await loadInitialDisplayPreferences(
-      () async => throw StateError('storage unavailable'),
+      () async => throw Exception('storage unavailable'),
     );
 
     expect(loaded, DisplayPreferences.defaults);

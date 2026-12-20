@@ -136,6 +136,14 @@ const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _errorsGroup = 'errors';
+const _boundarySeams = [
+  'app/lib/main.dart',
+  'app/lib/boot/app_boot.dart',
+  'app/lib/ledger/analysis_cache.dart',
+  'app/lib/persistence/store/drift_store_scheduling.dart',
+  'packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart',
+];
+
 const _seamRoots = [
   'app/lib/',
   'packages/domain/lib/',
@@ -636,6 +644,31 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(
       r'\bcatch\s*\([^)]*\)\s*\{\s*\}|\}\s*on\s+[\w<>?,.\s]+?\s*\{\s*\}',
     ),
+    include: allDartRoots,
+  ),
+  ConventionRule(
+    id: 'ERR-2',
+    group: _errorsGroup,
+    banned: 'a catch clause on type Object outside the boundary files',
+    alternative: 'catch a specific type',
+    pattern: RegExp(r'\bon\s+Object\b'),
+    include: allDartRoots,
+    exclude: _boundarySeams,
+  ),
+  ConventionRule(
+    id: 'ERR-4',
+    group: _errorsGroup,
+    banned: 'Future.catchError',
+    alternative: 'use try and catch',
+    pattern: RegExp(r'\.catchError\s*\('),
+    include: allDartRoots,
+  ),
+  ConventionRule(
+    id: 'ERR-8',
+    group: _errorsGroup,
+    banned: 'dart:io exit calls',
+    alternative: 'set exitCode and return from main',
+    pattern: RegExp(r'(?<![\w.])exit\s*\(|\bio\.exit\s*\('),
     include: allDartRoots,
   ),
 ];

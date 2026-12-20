@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/entries/category_kind.dart';
+import 'package:domain/src/unknown_code.dart';
 
 enum EntryKind {
   income(0),
@@ -15,7 +16,7 @@ enum EntryKind {
       0 => income,
       1 => expense,
       2 => transfer,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown EntryKind'),
+      _ => throw UnknownCode(code, 'EntryKind'),
     };
   }
 }

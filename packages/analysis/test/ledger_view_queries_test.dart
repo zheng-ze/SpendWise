@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/queries/calendar_days_query.dart';
 import 'package:analysis/queries/card_statement_query.dart';
 import 'package:analysis/queries/period_query.dart';
@@ -343,7 +344,7 @@ void main() {
 
     expect(
       () => evaluate(RecentQuery(limit: -1), state, today: _today),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
     expect(evaluate(RecentQuery(), state, today: _today), hasLength(4));
   });

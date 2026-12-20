@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
@@ -70,7 +71,7 @@ ScopedTrend scopedTrend({
   final todayDay = startOfDayUtc(today);
   final anchor = scopedTrendAnchor(day, mode);
   if (isFuturePeriod(anchor, mode, todayDay)) {
-    throw ArgumentError.value(period, 'period', switch (mode) {
+    throw InvalidAnalysisInput(period, 'period', switch (mode) {
       AnalysisPeriodMode.month => 'Month is in the future.',
       AnalysisPeriodMode.year => 'Year is in the future.',
     });
@@ -125,7 +126,7 @@ List<AnalysisItem> _subscopedItems(
 ) {
   final child = state.categories[subID];
   if (main == null || child == null || child.parentID != main) {
-    throw ArgumentError.value(
+    throw InvalidAnalysisInput(
       subID,
       'scope',
       'Not a subcategory of the main bucket.',

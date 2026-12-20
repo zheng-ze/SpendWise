@@ -1,3 +1,5 @@
+import 'package:domain/src/unknown_code.dart';
+
 enum CategoryKind {
   income(0),
   expense(1);
@@ -10,7 +12,7 @@ enum CategoryKind {
     return switch (code) {
       0 => income,
       1 => expense,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown CategoryKind'),
+      _ => throw UnknownCode(code, 'CategoryKind'),
     };
   }
 }

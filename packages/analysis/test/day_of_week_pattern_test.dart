@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/day_of_week_pattern.dart';
 import 'package:domain/domain.dart';
@@ -323,7 +324,7 @@ void main() {
         window: DateRange(DateTime.utc(2027, 2, 1), DateTime.utc(2027, 1, 1)),
         today: _januaryEnd,
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 

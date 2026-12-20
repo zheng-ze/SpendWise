@@ -250,7 +250,7 @@ void main() {
         final engine = PluginAndroidEngine();
         await expectLater(
           engine.recognizeText(Uint8List(0)),
-          throwsA(isA<StateError>()),
+          throwsA(isA<TextRecognitionFailure>()),
         );
       },
     );

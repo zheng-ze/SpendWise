@@ -150,7 +150,7 @@ void main() {
       if (changes.single != UpsertAccount(a)) return;
       try {
         bus.publish([UpsertAccount(b)]);
-      } on Object catch (error) {
+      } on StateError catch (error) {
         caught = error;
       }
     });

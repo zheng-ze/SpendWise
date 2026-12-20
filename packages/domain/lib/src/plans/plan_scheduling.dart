@@ -1,4 +1,5 @@
 import 'package:domain/src/time/calendar_day.dart';
+import 'package:domain/src/unknown_code.dart';
 
 enum RecurrenceFrequency {
   weekly(0),
@@ -18,11 +19,7 @@ enum RecurrenceFrequency {
       2 => monthly,
       3 => quarterly,
       4 => yearly,
-      _ => throw ArgumentError.value(
-        code,
-        'code',
-        'Unknown RecurrenceFrequency',
-      ),
+      _ => throw UnknownCode(code, 'RecurrenceFrequency'),
     };
   }
 

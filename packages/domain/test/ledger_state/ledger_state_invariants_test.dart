@@ -82,7 +82,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           contains('invariant 3'),
@@ -101,7 +101,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 2'), contains('unresolved')),
@@ -130,7 +130,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 2'), contains('linked by')),
@@ -174,7 +174,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 11'), contains('has no reference')),
@@ -192,7 +192,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 7'), contains(uuid(9))),
@@ -210,7 +210,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 7'), contains(planID)),
@@ -229,7 +229,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 10'), contains(accountID)),
@@ -257,7 +257,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 10'), contains(uuid(5))),
@@ -275,7 +275,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 8'), contains(planID)),
@@ -298,7 +298,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(contains('invariant 14'), contains('referenceOnly')),
@@ -339,7 +339,7 @@ void main() {
     expect(
       state.assertInvariants,
       throwsA(
-        isA<StateError>().having(
+        isA<LedgerInvariantViolation>().having(
           (error) => error.message,
           'message',
           allOf(
@@ -369,7 +369,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 11'), contains(accountID)),
@@ -419,7 +419,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 15'), contains(pocketID)),
@@ -466,7 +466,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 5'), contains(childID)),
@@ -525,7 +525,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 5'), contains('unknown parent')),
@@ -546,7 +546,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 5'), contains('depth 2')),
@@ -574,7 +574,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 5'), contains('kind differs')),
@@ -596,7 +596,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 11'), contains('unreferenced')),
@@ -621,7 +621,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 14'), contains(accountID)),
@@ -651,7 +651,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 1'), contains(uuid(9))),
@@ -669,7 +669,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 1'), contains(uuid(9))),
@@ -696,7 +696,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 1'), contains(uuid(9))),
@@ -713,7 +713,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 4'), contains(accountID)),
@@ -733,7 +733,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 4'), contains(uuid(9))),
@@ -777,7 +777,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 6'), contains('carries a category')),
@@ -798,7 +798,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 6'), contains('kind differs')),
@@ -824,7 +824,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             allOf(contains('invariant 13'), contains('31')),
@@ -850,7 +850,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             contains('invariant 13'),
@@ -986,7 +986,7 @@ void main() {
       expect(
         () => state.deleteCategory(uuid(5)),
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (error) => error.message,
             'message',
             contains('invariant 12'),

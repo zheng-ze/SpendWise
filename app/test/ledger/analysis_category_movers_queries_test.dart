@@ -36,7 +36,7 @@ class _ThrowingRules extends InsightRules {
     int baselineExpenseCount,
   ) {
     calls++;
-    if (throwing) throw StateError('rules failed');
+    if (throwing) throw Exception('rules failed');
     return super.qualifies(observedTotal, baselineTotal, baselineExpenseCount);
   }
 }

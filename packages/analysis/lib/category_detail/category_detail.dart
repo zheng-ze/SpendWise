@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail_scope.dart';
@@ -149,7 +150,7 @@ CategoryDetailSpread categoryDetailSpread({
   final anchor = categoryDetailWindow(endPeriod, mode).start;
   final day = startOfDayUtc(today);
   if (mode == AnalysisPeriodMode.year && isFuturePeriod(anchor, mode, day)) {
-    throw ArgumentError.value(
+    throw InvalidAnalysisInput(
       endPeriod,
       'endPeriod',
       'Period is in the future.',

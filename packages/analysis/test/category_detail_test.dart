@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/category_detail/category_detail.dart';
@@ -330,7 +331,7 @@ void main() {
         selectedPeriod: null,
         today: today,
       );
-      expect(futureSpread, throwsArgumentError);
+      expect(futureSpread, throwsA(isA<InvalidAnalysisInput>()));
       final result = categoryDetailPeriod(
         state: state,
         items: const [],

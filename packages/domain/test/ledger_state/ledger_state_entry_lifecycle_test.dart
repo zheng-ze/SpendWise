@@ -218,7 +218,7 @@ void main() {
             ),
           ]),
           throwsA(
-            isA<StateError>().having(
+            isA<LedgerInvariantViolation>().having(
               (e) => e.message,
               'message',
               contains('invariant 9'),
@@ -241,7 +241,7 @@ void main() {
       expect(
         state.assertInvariants,
         throwsA(
-          isA<StateError>().having(
+          isA<LedgerInvariantViolation>().having(
             (e) => e.message,
             'message',
             contains('invariant 18'),
@@ -260,16 +260,16 @@ void main() {
             ).settingLifecycle(LifecycleState.archived),
           ),
         ]),
-        throwsA(isA<StateError>()),
+        throwsA(isA<LedgerInvariantViolation>()),
       );
     });
   });
 
   group('invariants over binned entries', () {
-    StateError violation(LedgerState state) {
+    LedgerInvariantViolation violation(LedgerState state) {
       try {
         state.assertInvariants();
-      } on StateError catch (error) {
+      } on LedgerInvariantViolation catch (error) {
         return error;
       }
       fail('expected an invariant violation');

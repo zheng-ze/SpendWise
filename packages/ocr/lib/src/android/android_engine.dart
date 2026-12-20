@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../text_recognition_failure.dart';
+
 abstract class AndroidEngine {
   Future<List<Map<Object?, Object?>>> recognizeText(Uint8List imageBytes);
 }
@@ -18,7 +20,9 @@ class PluginAndroidEngine implements AndroidEngine {
       imageBytes,
     );
     if (result == null) {
-      throw StateError('Android text-recognition channel returned null');
+      throw TextRecognitionFailure(
+        'Android text-recognition channel returned null',
+      );
     }
     return result;
   }

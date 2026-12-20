@@ -357,7 +357,10 @@ void main() {
         },
       );
 
-      expect(() => state.updatePocket(pocket(uuid(2))), throwsStateError);
+      expect(
+        () => state.updatePocket(pocket(uuid(2))),
+        throwsA(isA<LedgerInvariantViolation>()),
+      );
       expect(state.moneySources[uuid(2)]?.lifecycle, LifecycleState.active);
     });
 

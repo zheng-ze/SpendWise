@@ -875,7 +875,7 @@ void main() {
         Account(id: accountID, name: 'Everyday', type: AccountType.cash),
       ).copyWith(type: 99);
 
-      expect(() => accountFromRow(row), throwsArgumentError);
+      expect(() => accountFromRow(row), throwsA(isA<UnknownCode>()));
     });
 
     test('an unknown category kind is rejected', () {
@@ -891,7 +891,7 @@ void main() {
         ),
       ).copyWith(kind: 42);
 
-      expect(() => categoryFromRow(row), throwsArgumentError);
+      expect(() => categoryFromRow(row), throwsA(isA<UnknownCode>()));
     });
 
     test('an unknown lifecycle is rejected on every row type', () {
@@ -903,11 +903,11 @@ void main() {
           lifecycle: LifecycleState.archived,
         ),
       ).copyWith(lifecycle: 77);
-      expect(() => accountFromRow(account), throwsArgumentError);
+      expect(() => accountFromRow(account), throwsA(isA<UnknownCode>()));
 
       final pocket = pocketToRow(SubPocket(id: pocketID, name: 'Groceries'))
           .copyWith(lifecycle: -1);
-      expect(() => pocketFromRow(pocket), throwsArgumentError);
+      expect(() => pocketFromRow(pocket), throwsA(isA<UnknownCode>()));
 
       final category = categoryToRow(
         TransactionCategory(
@@ -920,7 +920,7 @@ void main() {
           symbol: 'cup',
         ),
       ).copyWith(lifecycle: 77);
-      expect(() => categoryFromRow(category), throwsArgumentError);
+      expect(() => categoryFromRow(category), throwsA(isA<UnknownCode>()));
 
       final entry = entryToRow(
         Entry(
@@ -931,7 +931,7 @@ void main() {
           sourceID: accountID,
         ),
       ).copyWith(lifecycle: 77);
-      expect(() => entryFromRow(entry), throwsArgumentError);
+      expect(() => entryFromRow(entry), throwsA(isA<UnknownCode>()));
     });
 
     test('an unknown frequency is rejected', () {
@@ -949,7 +949,7 @@ void main() {
         ),
       ).copyWith(frequency: 99);
 
-      expect(() => planFromRow(row), throwsArgumentError);
+      expect(() => planFromRow(row), throwsA(isA<UnknownCode>()));
     });
 
     test('a known code still decodes', () {

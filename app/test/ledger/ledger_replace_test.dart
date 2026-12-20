@@ -76,7 +76,7 @@ void main() {
 
     expect(
       () => ledger.replaceContents(_invalidReplacement()),
-      throwsA(isA<StateError>()),
+      throwsA(isA<LedgerInvariantViolation>()),
     );
 
     expect(ledger.revision, 1);

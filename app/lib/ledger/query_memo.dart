@@ -69,7 +69,7 @@ class QueryMemo {
       );
       _retain(identity, _Stored(key, result));
       return result;
-    } on Object catch (error) {
+    } on Exception catch (error) {
       _failures[key] = error;
       return null;
     }

@@ -6,6 +6,7 @@ import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/ledger_not_ready.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
@@ -310,17 +311,20 @@ void main() {
       expect(harness.ready.headline.emptyMessage, 'No income recorded');
     });
 
-    test('a missing session surfaces the ledger-backed StateError', () async {
-      final container = ProviderContainer(
-        overrides: [ledgerProvider.overrideWithValue(null)],
-      );
-      addTearDown(container.dispose);
-      container.listen(trendsViewModelProvider, (_, _) {});
+    test(
+      'a missing session surfaces the ledger-backed LedgerNotReady',
+      () async {
+        final container = ProviderContainer(
+          overrides: [ledgerProvider.overrideWithValue(null)],
+        );
+        addTearDown(container.dispose);
+        container.listen(trendsViewModelProvider, (_, _) {});
 
-      final state = container.read(trendsViewModelProvider);
+        final state = container.read(trendsViewModelProvider);
 
-      expect(state.hasError, isTrue);
-      expect(state.error, isA<StateError>());
-    });
+        expect(state.hasError, isTrue);
+        expect(state.error, isA<LedgerNotReady>());
+      },
+    );
   });
 }

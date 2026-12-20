@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
@@ -55,7 +56,7 @@ Decimal? _monthlyCap(LedgerView ledger) {
   for (final candidate in ledger.budgets.values) {
     if (candidate.categoryID != null) continue;
     if (budget != null) {
-      throw StateError('More than one unscoped budget exists.');
+      throw InconsistentLedger('More than one unscoped budget exists.');
     }
     budget = candidate;
   }

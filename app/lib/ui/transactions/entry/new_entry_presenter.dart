@@ -100,10 +100,16 @@ class NewEntryPresentationController {
         pickRecurrence,
       );
       if (!presented) _release(session);
-    } on Object catch (error, stack) {
-      if (!session.retired) _report(error, stack);
-      _abort(session);
+    } on FlutterError catch (error, stack) {
+      _fail(session, error, stack);
+    } on Exception catch (error, stack) {
+      _fail(session, error, stack);
     }
+  }
+
+  void _fail(_AddSession session, Object error, StackTrace stack) {
+    if (!session.retired) _report(error, stack);
+    _abort(session);
   }
 
   void _abort(_AddSession session) {
@@ -267,7 +273,7 @@ class _AddSession {
     try {
       try {
         await start.future;
-      } on Object catch (_) {
+      } on Exception catch (_) {
         return;
       }
       if (!eligible || _attempt != start.attempt || _prefillApplied) return;

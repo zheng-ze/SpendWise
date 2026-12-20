@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/recent_query.dart';
@@ -116,7 +117,7 @@ void main() {
       );
 
       expect(result.state, AnalysisQueryState.failed);
-      expect(result.failure, isA<ArgumentError>());
+      expect(result.failure, isA<InvalidAnalysisInput>());
       expect(result.value, isNull);
     },
   );

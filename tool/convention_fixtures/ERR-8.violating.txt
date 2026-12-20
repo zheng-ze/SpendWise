@@ -1,0 +1,4 @@
+exit(1);
+  exit(_usageExitCode);
+io.exit(2);
+if (failed) exit(1);
