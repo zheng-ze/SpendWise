@@ -26,8 +26,11 @@ import 'package:spendwise/ui/transactions/top_categories_section.dart';
 const historyCalendarErrorMessage = "Couldn't load your calendar";
 const historyCalendarEmptyDayCopy = 'Nothing on this day';
 
-Key historyCalendarDayKey(DateTime day) =>
-    Key('history-calendar-day-${day.year}-${day.month}-${day.day}');
+const _isoDateLength = 10;
+
+Key historyCalendarDayKey(DateTime day) => Key(
+  'history-calendar-day-${day.toIso8601String().substring(0, _isoDateLength)}',
+);
 
 const _recordedLegendLabel = 'Recorded';
 const _planLegendLabel = 'Plan';

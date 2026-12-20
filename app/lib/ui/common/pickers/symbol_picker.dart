@@ -276,7 +276,7 @@ class _IconTile extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        label: symbolName,
+        label: symbolDisplayName(symbolName, Localizations.localeOf(context)),
         child: tappable,
       ),
     );

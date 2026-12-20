@@ -1,3 +1,5 @@
+import 'line_matches.dart';
+
 final _directionalPattern = RegExp(
   r'(?<![\w.])(?:EdgeInsets\.only|Positioned)\('
   r'(?:[^()]|\([^()]*\))*?(?<![\w.])(?:left|right)\s*:'
@@ -6,10 +8,5 @@ final _directionalPattern = RegExp(
   r'|\bTextAlign\.(?:left|right)\b',
 );
 
-List<int> directionalLineNumbers(List<String> lines) {
-  final text = lines.join('\n');
-  return [
-    for (final match in _directionalPattern.allMatches(text))
-      '\n'.allMatches(text.substring(0, match.start)).length + 1,
-  ];
-}
+List<int> directionalLineNumbers(List<String> lines) =>
+    regexLineNumbers(lines, _directionalPattern);

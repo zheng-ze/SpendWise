@@ -4,14 +4,21 @@ const neutralSwatch = Color(0xFF8E8E93);
 
 const defaultCategoryColor = Color(0xFF007AFF);
 
+const orangeSwatch = Color(0xFFFF9500);
+const greenSwatch = Color(0xFF34C759);
+const indigoSwatch = Color(0xFF5856D6);
+const lightGreenSwatch = Color(0xFF30D158);
+const tealSwatch = Color(0xFF63E6BE);
+const purpleSwatch = Color(0xFFAF52DE);
+
 const categorySwatches = [
-  Color(0xFFFF9500),
-  Color(0xFF34C759),
-  Color(0xFF5856D6),
-  Color(0xFF30D158),
-  Color(0xFF63E6BE),
+  orangeSwatch,
+  greenSwatch,
+  indigoSwatch,
+  lightGreenSwatch,
+  tealSwatch,
   defaultCategoryColor,
-  Color(0xFFAF52DE),
+  purpleSwatch,
   neutralSwatch,
 ];
 

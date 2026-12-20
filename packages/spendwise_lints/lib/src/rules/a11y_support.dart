@@ -74,9 +74,15 @@ FunctionBody? _outermostBody(AstNode node) {
   return outermost;
 }
 
+final _initializerCache = Expando<Map<Element, Expression>>();
+
 Map<Element, Expression> _initializersOf(AstNode node) {
   final body = _outermostBody(node);
   if (body == null) return const {};
+  return _initializerCache[body] ??= _collectInitializers(body);
+}
+
+Map<Element, Expression> _collectInitializers(FunctionBody body) {
   final collector = _InitializerCollector();
   body.accept(collector);
   return collector.initializers;
@@ -113,6 +119,7 @@ class _SubtreeFinder extends RecursiveAstVisitor<void> {
 
   final bool Function(AstNode) test;
   final Map<Element, Expression> initializers;
+  final Set<Element> _visited = {};
   bool found = false;
 
   @override
@@ -125,7 +132,7 @@ class _SubtreeFinder extends RecursiveAstVisitor<void> {
   void visitSimpleIdentifier(SimpleIdentifier node) {
     final element = node.element;
     final initializer = initializers[element];
-    if (found || initializer == null) return;
+    if (found || initializer == null || !_visited.add(element!)) return;
     initializer.accept(this);
   }
 }
