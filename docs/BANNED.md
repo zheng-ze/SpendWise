@@ -156,3 +156,5 @@ The SEAM rules check lib code only (`app/lib` and the `packages/*/lib` directori
 `ID`, anywhere except inside `normalizedID`; names, queries and file strings are not IDs. SEAM-9
 matches a bare `compute(` and never a member such as `CategoryTotals.compute(`. SEAM-11 is not
 applied to `packages/ocr`, which owns the platform channels.
+| ERR-3 | throw of the caught value inside a catch block | use rethrow; use_rethrow_when_possible is an error | lint | none | #720 | enforced |
+| ERR-5 | throw or control flow inside finally | move the logic out of finally; throw_in_finally and control_flow_in_finally are errors | lint | none | #720 | enforced |
