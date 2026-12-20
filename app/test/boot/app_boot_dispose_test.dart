@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:domain/domain.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
@@ -90,6 +91,20 @@ void main() {
 
     expect(logger.errors.single.message, 'AppBoot teardown flush failed');
     expect(logger.errors.single.error, isA<StateError>());
+  });
+
+  test('aFlushErrorWhenTheAppIsBackgroundedIsLogged', () async {
+    final logger = RecordingAppLogger();
+    final app = boot(_FailingFlushStore(hasSeeded: true), logger: logger);
+    await app.start();
+
+    app.didChangeAppLifecycleState(AppLifecycleState.paused);
+    await pumpEventQueue();
+
+    expect(
+      logger.errors.map((entry) => entry.message),
+      contains('AppBoot backgrounding flush failed'),
+    );
   });
 
   test('aFlushErrorDuringSynchronousDisposeIsLogged', () async {
