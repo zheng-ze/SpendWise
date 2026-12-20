@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'convention_rules.dart';
 import 'git_changed.dart';
+import 'git_rules.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
-    '[--group <key>] [--print-files]';
+    '[--group <key>] [--print-files] [--diff-rules]';
 const _usageExitCode = 2;
 const _skippedDirectories = {'build', '.dart_tool', 'coverage'};
 
@@ -16,6 +17,7 @@ class _Options {
     required this.files,
     required this.group,
     required this.printFiles,
+    required this.diffRulesOnly,
   });
 
   final String? mode;
@@ -23,6 +25,7 @@ class _Options {
   final List<String> files;
   final String? group;
   final bool printFiles;
+  final bool diffRulesOnly;
 }
 
 _Options? _parse(List<String> arguments) {
@@ -30,6 +33,7 @@ _Options? _parse(List<String> arguments) {
   String? value;
   String? group;
   var printFiles = false;
+  var diffRulesOnly = false;
   final files = <String>[];
   for (var i = 0; i < arguments.length; i++) {
     final argument = arguments[i];
@@ -42,6 +46,8 @@ _Options? _parse(List<String> arguments) {
       mode = argument;
     } else if (argument == '--print-files') {
       printFiles = true;
+    } else if (argument == '--diff-rules') {
+      diffRulesOnly = true;
     } else if (argument.startsWith('--')) {
       return null;
     } else {
@@ -55,6 +61,7 @@ _Options? _parse(List<String> arguments) {
     files: files,
     group: group,
     printFiles: printFiles,
+    diffRulesOnly: diffRulesOnly,
   );
 }
 
@@ -115,20 +122,29 @@ int _run(List<String> arguments) {
     stderr.writeln(_usage);
     return _usageExitCode;
   }
-  final files = _selectFiles(options).where(_isCheckedSource).toList()..sort();
+  final selected = options.diffRulesOnly
+      ? const <String>[]
+      : _selectFiles(options);
+  final files = selected.where(_isCheckedSource).toList()..sort();
   if (options.printFiles) {
     files.forEach(stdout.writeln);
     return 0;
   }
   final group = options.group;
-  final rules = conventionRules
-      .where((rule) => group == null || rule.group == group)
-      .toList();
-  if (rules.isEmpty) {
+  final rules = options.diffRulesOnly
+      ? const <ConventionRule>[]
+      : conventionRules
+            .where((rule) => group == null || rule.group == group)
+            .toList();
+  final groupHasGitRule = gitRules.any((rule) => rule.group == group);
+  if (rules.isEmpty && !groupHasGitRule && !options.diffRulesOnly) {
     stderr.writeln('conventions: no rule in group "$group"');
     return _usageExitCode;
   }
-  final violations = _check(files, rules);
+  final violations = <Object>[
+    ..._check(files, rules),
+    ...gitViolations(mode: options.mode, value: options.value, group: group),
+  ];
   if (violations.isEmpty) {
     stdout.writeln('conventions: ${files.length} files follow the rules');
     return 0;

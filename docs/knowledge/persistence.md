@@ -1,6 +1,6 @@
 # Persistence
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-20
 
 ## Feature overview
 
@@ -109,10 +109,14 @@ which cancels the timed retry) commits that set, and the disk ends equal to the 
 
 ## Deleting rows and load
 
-A delete change issues a SQL `DELETE` by id and the row is gone. `DeleteMoneySource` deletes from
-`accounts` first and, when no account row matched, from `sub_pockets`. `load()` reads every row from
-every table with `SELECT *`, maps each via the row mappers, and rebuilds in the order accounts,
-pockets, categories, entries, plans, budgets (`drift_store_loading.dart:loadChanges`).
+A delete change issues a typed drift `DELETE` by id and the row is gone. `DeleteMoneySource` deletes
+the id from `accounts` and from `sub_pockets` in one atomic `batch`; money-source ids are unique
+UUIDs, so at most one table holds a row. `load()` reads every row of every table with a typed select,
+maps each via the row mappers, and rebuilds in the order accounts, pockets, categories, entries,
+plans, budgets (`drift_store_loading.dart:loadChanges`). It is the one read without a `limit`
+(DATA-3 seam) because `LedgerState` holds the whole ledger in memory. Raw SQL (`customSelect`,
+`customStatement` and the other `custom*` calls) lives only in `app/lib/persistence/database/`
+(DATA-1), and a function that writes twice wraps the writes in `transaction` or a `batch` (DATA-4).
 
 ## Archived entries
 
@@ -177,6 +181,19 @@ upgrade from any version below 9 does not migrate: `onUpgrade` lists every table
 is discarded and the app seeds again on first launch because `store_meta` is recreated empty. Row
 models are regenerated through `build_runner`, never edited by hand. (tests in `schema_reset_test.dart`
 and `schema_test.dart`)
+
+## Schema snapshots
+
+`app/drift_schemas/drift_schema_v<N>.json` is the drift snapshot of schema version `N`, dumped by
+`dart run drift_dev schema dump lib/persistence/database/ledger_database.dart
+drift_schemas/drift_schema_v<N>.json` from `app/`. The file name carries the version because
+`schemaVersion` reads a constant that drift cannot parse. Version 9 is the baseline; no build below 9
+was released, so the drop-all upgrade above stays for them and needs no snapshot. A schema change
+bumps `schemaVersion`, dumps the new snapshot as a new file and adds a migration step for the
+previous version. A snapshot already on the base branch is never edited, deleted or renamed: DATA-6
+fails the check when one is, because a released snapshot is the only description of what is on users'
+devices. `schema_snapshot_test.dart` fails when the tables and columns in code differ from the
+snapshot of the current `schemaVersion`, which catches a column change that forgot the bump.
 
 ## Seeding
 

@@ -1,0 +1,3 @@
+final rows = await db.select(db.entries).get();
+await db.delete(db.entries).go();
+final customSelection = 1;

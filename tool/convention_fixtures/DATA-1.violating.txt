@@ -1,0 +1,5 @@
+final rows = await db.customSelect('SELECT 1').get();
+await db.customStatement('DELETE FROM entries');
+await db.customUpdate('DELETE FROM entries');
+await db.customInsert('INSERT INTO entries DEFAULT VALUES');
+await db.customWriteReturning('DELETE FROM entries RETURNING id');

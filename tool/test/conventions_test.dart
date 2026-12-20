@@ -13,6 +13,10 @@ const _thenCall = 'then';
 const _violatingLine = 'load().$_thenCall((value) => use(value));\n';
 const _cleanLine = 'final value = await load();\n';
 const _mainBranch = 'main';
+const _snapshotPath = 'app/drift_schemas/drift_schema_v1.json';
+const _nextSnapshotPath = 'app/drift_schemas/drift_schema_v2.json';
+const _persistenceGroupKey = 'persistence';
+const _migrationAlternative = 'add a new migration step';
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
 const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
 const _allCodeRoots = [
@@ -149,6 +153,7 @@ const _expectedScopes = {
   ),
   'SEAM-10': (include: _seamRoots, exclude: ['app/lib/persistence/mappers/']),
   'SEAM-11': (include: _seamRootsWithoutOcr, exclude: _none),
+  'DATA-1': (include: _appLibRoots, exclude: ['app/lib/persistence/database/']),
   'SEAM-13': (include: _seamRoots, exclude: _none),
   'ASYNC-5': (include: _seamRoots, exclude: _none),
   'ASYNC-6': (include: _seamRoots, exclude: _none),
@@ -212,6 +217,7 @@ const _expectedGroups = {
   'SEAM-9': 'seams',
   'SEAM-10': 'seams',
   'SEAM-11': 'seams',
+  'DATA-1': 'persistence',
   'SEAM-13': 'seams',
   'ASYNC-5': 'async',
   'ASYNC-6': 'async',
@@ -256,6 +262,24 @@ Future<Directory> _repoWithLegacyViolation() async {
   await _git(repo, ['commit', '-q', '-m', 'legacy']);
   return repo;
 }
+
+Future<Directory> _repoWithSnapshot() async {
+  final repo = await _repoWithLegacyViolation();
+  _write(repo, _snapshotPath, '{}\n');
+  await _git(repo, ['add', '.']);
+  await _git(repo, ['commit', '-q', '-m', 'snapshot']);
+  return repo;
+}
+
+Future<void> _commitOnFeature(Directory repo, void Function() change) async {
+  await _git(repo, ['switch', '-q', '-c', 'feature']);
+  change();
+  await _git(repo, ['add', '-A']);
+  await _git(repo, ['commit', '-q', '-m', 'change']);
+}
+
+Future<ProcessResult> _runPersistence(Directory repo, List<String> mode) =>
+    _runCli(repo, [...mode, '--group', _persistenceGroupKey]);
 
 Future<ProcessResult> _runCli(Directory repo, List<String> arguments) {
   final script = File(_cliPath).absolute.path;
@@ -496,6 +520,119 @@ void main() {
     test('explicit files are checked', () async {
       final result = await _runCli(repo, [_legacyPath]);
       expect(result.exitCode, 1);
+    });
+  });
+  group('released drift schema snapshots', () {
+    late Directory repo;
+
+    setUp(() async => repo = await _repoWithSnapshot());
+    tearDown(() => repo.deleteSync(recursive: true));
+
+    test(
+      '--base fails when a snapshot already on the base is edited',
+      () async {
+        await _commitOnFeature(
+          repo,
+          () => _write(repo, _snapshotPath, '{"edited": true}\n'),
+        );
+        final result = await _runPersistence(repo, ['--base', _mainBranch]);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
+        expect(result.stderr, contains(_migrationAlternative));
+      },
+    );
+
+    test(
+      '--base fails when a snapshot already on the base is deleted',
+      () async {
+        await _commitOnFeature(
+          repo,
+          () => File('${repo.path}/$_snapshotPath').deleteSync(),
+        );
+        final result = await _runPersistence(repo, ['--base', _mainBranch]);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
+      },
+    );
+
+    test('--base passes when a new snapshot is added', () async {
+      await _commitOnFeature(
+        repo,
+        () => _write(repo, _nextSnapshotPath, '{}\n'),
+      );
+      final result = await _runPersistence(repo, ['--base', _mainBranch]);
+      expect(result.exitCode, 0);
+    });
+
+    test(
+      '--staged fails when a snapshot already committed is edited',
+      () async {
+        _write(repo, _snapshotPath, '{"edited": true}\n');
+        await _git(repo, ['add', _snapshotPath]);
+        final result = await _runPersistence(repo, ['--staged']);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
+      },
+    );
+
+    test('--staged passes when only a new snapshot is staged', () async {
+      _write(repo, _nextSnapshotPath, '{}\n');
+      await _git(repo, ['add', _nextSnapshotPath]);
+      final result = await _runPersistence(repo, ['--staged']);
+      expect(result.exitCode, 0);
+    });
+
+    test(
+      '--all fails against origin/main when a snapshot was edited',
+      () async {
+        await _git(repo, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+        await _commitOnFeature(
+          repo,
+          () => _write(repo, _snapshotPath, '{"edited": true}\n'),
+        );
+        final result = await _runPersistence(repo, ['--all']);
+        expect(result.exitCode, 1);
+        expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
+      },
+    );
+
+    test('--all ignores snapshots that main added after the branch', () async {
+      await _git(repo, ['switch', '-q', '-c', 'feature']);
+      await _git(repo, ['switch', '-q', _mainBranch]);
+      _write(repo, _nextSnapshotPath, '{}\n');
+      await _git(repo, ['add', '-A']);
+      await _git(repo, ['commit', '-q', '-m', 'next']);
+      await _git(repo, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+      await _git(repo, ['switch', '-q', 'feature']);
+      final result = await _runPersistence(repo, ['--all']);
+      expect(result.exitCode, 0);
+    });
+
+    test('--all passes when origin/main does not exist', () async {
+      _write(repo, _snapshotPath, '{"edited": true}\n');
+      final result = await _runPersistence(repo, ['--all']);
+      expect(result.exitCode, 0);
+    });
+
+    test('--diff-rules checks the snapshots and no source rule', () async {
+      await _commitOnFeature(repo, () {
+        _write(repo, _snapshotPath, '{"edited": true}\n');
+        _write(repo, _editedPath, _violatingLine);
+      });
+      final result = await _runCli(repo, [
+        '--base',
+        _mainBranch,
+        '--diff-rules',
+      ]);
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
+      expect(result.stderr, isNot(contains('ASYNC-7')));
+    });
+
+    test('explicit files run no immutability check', () async {
+      _write(repo, _snapshotPath, '{"edited": true}\n');
+      final result = await _runCli(repo, [_snapshotPath]);
+      expect(result.exitCode, 0);
     });
   });
 }

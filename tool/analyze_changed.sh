@@ -65,6 +65,7 @@ else
   if [[ ${#edited[@]} -gt 0 ]]; then
     dart tool/conventions.dart "${edited[@]}" || failed=1
   fi
+  dart tool/conventions.dart "${mode[@]}" --diff-rules || failed=1
 fi
 
 if [[ "$failed" -ne 0 ]]; then
