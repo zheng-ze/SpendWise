@@ -1,7 +1,8 @@
 # Banned patterns
 
 One row per ban that tooling enforces or will enforce. `tool/conventions.dart` runs the `regex`
-rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rules. Both check edited
+rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rules; the `git` rules in
+`tool/git_rules.dart` compare files with the base branch. Regex and plugin rules check edited
 files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. The failure message names the rule id and the alternative.
 
@@ -188,6 +189,12 @@ applied to `packages/ocr`, which owns the platform channels.
 | ASYNC-5 | sync file IO in lib | use the async variants | regex | none | #722 | enforced |
 | ASYNC-6 | sleep() and Isolate.spawn | use Future.delayed through app/lib/boot/app_timer.dart, and runInIsolate from app/lib/boot/compute_runner.dart | regex | none | #722 | enforced |
 | ASYNC-7 | Future.then chain | use async and await | regex | none | #722 | enforced |
+| DATA-1 | customStatement, customSelect, customUpdate, customInsert and customWriteReturning outside app/lib/persistence/database/ | use typed drift queries | regex | app/lib/persistence/database/ | #723 | enforced |
+| DATA-3 | a drift .get() without a limit | paginate or limit | plugin | app/lib/persistence/store/drift_store_loading.dart | #723 | enforced |
+| DATA-4 | more than one drift write in one function outside a transaction | wrap in transaction | plugin | none | #723 | enforced |
+| DATA-5 | a drift .watch() stream whose result is dropped | cancel it | plugin | none | #723 | enforced |
+| DATA-6 | editing or deleting a released drift schema snapshot | add a new migration step | git | none | #723 | enforced |
+| DATA-8 | Map<String, dynamic> and Map<String, Object?> outside the JSON mappers | use a typed model | plugin | app/lib/persistence/mappers/ | #723 | enforced |
 
 The TYPE rules check lib code only (`app/lib` and the `packages/*/lib` directories except
 `spendwise_lints`); tests, `tool/` and `app/tool/` are out of scope. TYPE-1 and TYPE-5 have no guard
@@ -215,3 +222,17 @@ from a local stays allowed. ASYNC-5 matches the `*Sync(` file, directory and lin
 `Process.runSync` and `Process.startSync`; `avoid_slow_async_io` is not used because it flags the
 async calls this rule asks for. ASYNC-6 reports `sleep(` and `Isolate.spawn`; SEAM-9 keeps
 `Isolate.run` and `compute(`.
+
+DATA-2 is MONEY-13 and DATA-7 is SEAM-10; no second check reports them. DATA-1 covers the whole raw SQL
+family and checks `app/lib` only, because tests build corrupt databases with raw SQL. DATA-3 reports a
+`get()` on a drift select whose chain, cascade or stored query has no `limit`; `getSingle` and
+`getSingleOrNull` are exempt, and `drift_store_loading.dart` is the one place that reads whole tables
+because `LedgerState` holds the full ledger in memory. DATA-4 counts the writes on each execution path of
+one function (a `switch` or `if` takes its widest branch, a write in a loop counts twice, a same-file
+helper that writes counts once per call, and a `batch` counts once) and skips the callback of a
+`transaction`. DATA-5 reports a drift `watch`, `watchSingle` or `watchSingleOrNull` chain that ends as a
+statement; ASYNC-3 enforces the cancel of a stored subscription. DATA-6 is the `git` mechanism:
+`tool/git_rules.dart` fails when a file under `app/drift_schemas/` is modified, deleted or renamed
+against `--base`, the staged index, or the merge base with `origin/main` for `--all` (skipped when
+`origin/main` does not exist). `analyze_changed.sh` runs it through `--diff-rules`. DATA-8 also bans
+`Map<String, Object?>` and `Map<String, Object>`, because TYPE-4 already reports the `dynamic` form.

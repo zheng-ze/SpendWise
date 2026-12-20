@@ -70,16 +70,15 @@ extension _DriftStoreWrites on DriftLedgerStore {
       case UpsertBudget(:final budget):
         await db.into(db.budgets).insertOnConflictUpdate(budgetToRow(budget));
       case DeleteMoneySource(:final id):
-        if (await _delete(db.accounts, id)) return;
-        await _delete(db.subPockets, id);
+        await _deleteMoneySource(id);
       case DeleteCategory(:final id):
-        await _delete(db.categories, id);
+        await _delete(db.categories, db.categories.id, id);
       case DeleteEntry(:final id):
-        await _delete(db.entries, id);
+        await _delete(db.entries, db.entries.id, id);
       case DeletePlan(:final id):
-        await _delete(db.plans, id);
+        await _delete(db.plans, db.plans.id, id);
       case DeleteBudget(:final id):
-        await _delete(db.budgets, id);
+        await _delete(db.budgets, db.budgets.id, id);
     }
   }
 
@@ -95,15 +94,19 @@ extension _DriftStoreWrites on DriftLedgerStore {
     db.categories,
   )..where((row) => row.id.equals(normalizedID(id)))).getSingleOrNull();
 
-  Future<bool> _delete<T extends Table, D extends DataClass>(
+  Future<void> _deleteMoneySource(String id) => db.batch((batch) {
+    final key = normalizedID(id);
+    batch.deleteWhere(db.accounts, (row) => row.id.equals(key));
+    batch.deleteWhere(db.subPockets, (row) => row.id.equals(key));
+  });
+
+  Future<void> _delete<T extends Table, D extends DataClass>(
     TableInfo<T, D> table,
+    GeneratedColumn<String> idColumn,
     String id,
   ) async {
-    final affected = await db.customUpdate(
-      'DELETE FROM ${table.actualTableName} WHERE id = ?',
-      variables: [Variable<String>(normalizedID(id))],
-      updates: {table},
-    );
-    return affected > 0;
+    await (db.delete(
+      table,
+    )..where((row) => idColumn.equals(normalizedID(id)))).go();
   }
 }

@@ -138,6 +138,8 @@ const _seamsGroup = 'seams';
 const _errorsGroup = 'errors';
 const _typesGroup = 'types';
 const _asyncGroup = 'async';
+const _persistenceGroup = 'persistence';
+const _databaseSeam = ['app/lib/persistence/database/'];
 const _appAndAnalysisLibRoots = ['app/lib/', 'packages/analysis/lib/'];
 const _boundarySeams = [
   'app/lib/main.dart',
@@ -606,6 +608,18 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'\b(jsonEncode|jsonDecode)\b'),
     include: _seamRoots,
     exclude: const ['app/lib/persistence/mappers/'],
+  ),
+  ConventionRule(
+    id: 'DATA-1',
+    group: _persistenceGroup,
+    banned:
+        'customStatement, customSelect, customUpdate, customInsert and customWriteReturning outside app/lib/persistence/database/',
+    alternative: 'use typed drift queries',
+    pattern: RegExp(
+      r'\b(customStatement|customSelect|customUpdate|customInsert|customWriteReturning)\b',
+    ),
+    include: _appLibRoots,
+    exclude: _databaseSeam,
   ),
   ConventionRule(
     id: 'SEAM-11',

@@ -11,6 +11,7 @@ import 'src/rules/banned_cast.dart';
 import 'src/rules/banned_date_arithmetic.dart';
 import 'src/rules/banned_decimal_text.dart';
 import 'src/rules/banned_decimal_to_double.dart';
+import 'src/rules/banned_dropped_watch.dart';
 import 'src/rules/banned_dynamic.dart';
 import 'src/rules/banned_dynamic_list_view_children.dart';
 import 'src/rules/banned_eager_scroll_column.dart';
@@ -45,6 +46,8 @@ import 'src/rules/banned_ref_watch_outside_build.dart';
 import 'src/rules/banned_route_arguments.dart';
 import 'src/rules/banned_singleton_state.dart';
 import 'src/rules/banned_stored_build_context.dart';
+import 'src/rules/banned_unbatched_writes.dart';
+import 'src/rules/banned_unbounded_select.dart';
 import 'src/rules/banned_unbounded_user_text.dart';
 import 'src/rules/banned_undisposed_field.dart';
 import 'src/rules/banned_unguarded_pop.dart';
@@ -56,6 +59,7 @@ import 'src/rules/banned_unscaled_decimal_division.dart';
 import 'src/rules/banned_unscaled_decimal_rounding.dart';
 import 'src/rules/banned_unsized_image.dart';
 import 'src/rules/banned_unstable_key.dart';
+import 'src/rules/banned_untyped_map.dart';
 import 'src/rules/banned_validation_assert.dart';
 import 'src/rules/enum_requires_code.dart';
 
@@ -124,5 +128,9 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedIsolateCapture());
     registry.registerWarningRule(BannedNullAssertion());
     registry.registerWarningRule(BannedUnsafeElementAccess());
+    registry.registerWarningRule(BannedUnboundedSelect());
+    registry.registerWarningRule(BannedUnbatchedWrites());
+    registry.registerWarningRule(BannedDroppedWatch());
+    registry.registerWarningRule(BannedUntypedMap());
   }
 }

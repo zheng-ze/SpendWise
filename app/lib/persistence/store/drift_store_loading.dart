@@ -3,17 +3,7 @@ part of 'drift_ledger_store.dart';
 Future<List<LedgerChange>> loadChanges(rows.LedgerDatabase db) async {
   Future<List<D>> every<T extends Table, D extends DataClass>(
     TableInfo<T, D> table,
-  ) async {
-    final found = await db
-        .customSelect(
-          'SELECT * FROM ${table.actualTableName}',
-          readsFrom: {table},
-        )
-        .get();
-    return Future.wait([
-      for (final row in found) Future<D>.value(table.map(row.data)),
-    ]);
-  }
+  ) => db.select(table).get();
 
   final accounts = await every(db.accounts);
   final pockets = await every(db.subPockets);

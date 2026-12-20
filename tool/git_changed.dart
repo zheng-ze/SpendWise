@@ -16,14 +16,10 @@ String _git(List<String> arguments) {
   return result.stdout as String;
 }
 
-bool _isMerging() =>
-    Process.runSync('git', [
-      'rev-parse',
-      '-q',
-      '--verify',
-      'MERGE_HEAD',
-    ]).exitCode ==
-    0;
+bool _refExists(String ref) =>
+    Process.runSync('git', ['rev-parse', '-q', '--verify', ref]).exitCode == 0;
+
+bool _isMerging() => _refExists('MERGE_HEAD');
 
 List<String> _lines(String output) =>
     output.split('\n').where((line) => line.isNotEmpty).toList();
@@ -40,3 +36,15 @@ List<String> stagedFiles() => _lines(
     if (_isMerging()) 'MERGE_HEAD',
   ]),
 );
+
+const _defaultBranchRef = 'origin/main';
+
+List<String> alteredPaths(List<String> range, List<String> paths) => _lines(
+  _git(['diff', '--name-only', '--diff-filter=MDR', ...range, '--', ...paths]),
+);
+
+List<String> alteredSinceDefaultBranch(List<String> paths) {
+  if (!_refExists(_defaultBranchRef)) return const [];
+  final mergeBase = _git(['merge-base', _defaultBranchRef, 'HEAD']).trim();
+  return alteredPaths([mergeBase], paths);
+}

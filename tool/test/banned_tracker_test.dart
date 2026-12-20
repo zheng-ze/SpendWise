@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../git_rules.dart';
 
 const _trackerFile = '../docs/BANNED.md';
 const _pluginRulesDirectory = '../packages/spendwise_lints/lib/src/rules';
@@ -16,6 +17,7 @@ const _libDirectory = 'lib';
 const _regexMechanism = 'regex';
 const _pluginMechanism = 'plugin';
 const _lintMechanism = 'lint';
+const _gitMechanism = 'git';
 const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
@@ -166,8 +168,18 @@ void main() {
       expect(stale, isEmpty);
     });
 
+    test('every git rule has an enforced row and every row has a rule', () {
+      final registered = gitRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_gitMechanism), registered);
+    });
+
     test('every row names a known mechanism', () {
-      final known = {_regexMechanism, _pluginMechanism, _lintMechanism};
+      final known = {
+        _regexMechanism,
+        _pluginMechanism,
+        _lintMechanism,
+        _gitMechanism,
+      };
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
     });
@@ -176,6 +188,18 @@ void main() {
       final byId = {for (final rule in conventionRules) rule.id: rule};
       final mismatched = _rows
           .where((row) => row.mechanism == _regexMechanism)
+          .where((row) {
+            final rule = byId[row.id];
+            return rule?.alternative != row.alternative ||
+                rule?.banned != row.banned;
+          });
+      expect(mismatched.map((row) => row.id), isEmpty);
+    });
+
+    test('the git row text matches the failure message', () {
+      final byId = {for (final rule in gitRules) rule.id: rule};
+      final mismatched = _rows
+          .where((row) => row.mechanism == _gitMechanism)
           .where((row) {
             final rule = byId[row.id];
             return rule?.alternative != row.alternative ||
