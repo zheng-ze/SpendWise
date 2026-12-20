@@ -10,6 +10,7 @@ import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_state.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -20,7 +21,7 @@ const historyTopCategoriesErrorMessage = "Couldn't load your top categories";
 
 const historyPageHorizontalInset = 14.0;
 const _compactHorizontalInset = Tray.contentPadding + edgeThickness;
-const _cardPadding = EdgeInsets.fromLTRB(
+const _cardPadding = EdgeInsetsDirectional.fromSTEB(
   Tray.contentPadding,
   Tray.contentPadding,
   Tray.contentPadding,
@@ -190,7 +191,14 @@ class _TopCategoryRowView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = context.text;
     final medallion = IconMedallion.row(icon: row.icon, iconColor: row.color);
-    final name = Expanded(child: Text(row.name, style: text.body));
+    final name = Expanded(
+      child: Text(
+        row.name,
+        style: text.body,
+        maxLines: userNameMaxLines,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     final amount = Text(formatMoney(row.amount), style: text.small);
     final header = Row(
       spacing: _nameAmountGap,

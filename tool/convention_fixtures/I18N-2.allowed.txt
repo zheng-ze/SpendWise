@@ -1,0 +1,3 @@
+textDirection: Directionality.of(context),
+final direction = TextDirection.rtl;
+final ltrIsFine = myTextDirection.ltrish;

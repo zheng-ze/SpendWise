@@ -5,6 +5,7 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 const _labelGap = 10.0;
 
@@ -53,6 +54,8 @@ class SavingsPocketContent extends StatelessWidget {
     final name = Text(
       pocket.name,
       style: text.body.copyWith(fontWeight: SpendWiseText.semibold),
+      maxLines: userNameMaxLines,
+      overflow: TextOverflow.ellipsis,
     );
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,

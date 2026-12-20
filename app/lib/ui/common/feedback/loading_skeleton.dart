@@ -52,7 +52,7 @@ class _Bar extends StatelessWidget {
       ),
     );
     final fraction = FractionallySizedBox(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       widthFactor: wide ? _wideFactor : _narrowFactor,
       child: fill,
     );

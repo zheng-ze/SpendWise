@@ -5,6 +5,7 @@ import 'package:spendwise/ui/common/feedback/inline_spinner.dart';
 import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -36,7 +37,7 @@ class SettingsScreen extends ConsumerWidget {
         const SectionLabel('Receipt Scanning', padding: _headerPadding),
         SwitchListTile(
           secondary: const Icon(Icons.document_scanner_outlined),
-          title: const Text('Show scan/upload on new entry'),
+          title: const Text(settingsScanStripTitle),
           value: scanStripEnabled.value ?? true,
           onChanged: (value) => viewModel.setScanStripEnabled(value: value),
         ),
@@ -44,9 +45,9 @@ class SettingsScreen extends ConsumerWidget {
         const SectionLabel('Currency', padding: _headerPadding),
         const ListTile(
           leading: Icon(Icons.attach_money),
-          title: Text('Currency'),
-          subtitle: Text('Amounts display in Singapore dollars'),
-          trailing: Text('SGD'),
+          title: Text(settingsCurrencyTitle),
+          subtitle: Text(settingsCurrencySubtitle),
+          trailing: Text(settingsCurrencyCode),
         ),
         const Divider(height: edgeThickness),
         const SectionLabel('Data', padding: _headerPadding),
@@ -68,7 +69,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-const _headerPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
+const _headerPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4);
 
 class _SettingsLink extends StatelessWidget {
   const _SettingsLink({

@@ -1,0 +1,20 @@
+padding: const EdgeInsets.only(left: 8),
+padding: EdgeInsets.only(top: 4, right: 12),
+padding: const EdgeInsets.fromLTRB(1, 2, 3, 4),
+alignment: Alignment.centerLeft,
+alignment: Alignment.centerRight,
+alignment: Alignment.topLeft,
+alignment: Alignment.topRight,
+alignment: Alignment.bottomLeft,
+alignment: Alignment.bottomRight,
+textAlign: TextAlign.left,
+textAlign: TextAlign.right,
+return Positioned(left: 4, top: 2, child: child);
+return Positioned(
+  top: 2,
+  right: 4,
+  child: child,
+);
+padding: EdgeInsets.only(
+  left: Spacing.small(2),
+),

@@ -13,6 +13,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 class TopCategoriesTray extends ConsumerWidget {
   const TopCategoriesTray({
@@ -142,9 +143,16 @@ class OverviewTopCategoryRowView extends StatelessWidget {
       size: overviewTopCategoryIconSize,
       color: colors.text,
     );
-    final name = Expanded(child: Text(row.name, style: text.body));
+    final name = Expanded(
+      child: Text(
+        row.name,
+        style: text.body,
+        maxLines: userNameMaxLines,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     final amount = Padding(
-      padding: const EdgeInsets.only(left: overviewRowTrailingGap),
+      padding: const EdgeInsetsDirectional.only(start: overviewRowTrailingGap),
       child: Text(row.amount, style: text.small),
     );
     final header = Row(

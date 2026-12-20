@@ -41,8 +41,8 @@ class LoadErrorView extends StatelessWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$title'),
-        Text('$error'),
+        Text(title.toString()),
+        Text(error.toString()),
         const SizedBox(height: _contentGap),
         if (onRetry != null)
           PrimaryButton(label: loadErrorRetryLabel, onPressed: onRetry),
@@ -82,7 +82,7 @@ class _LoadErrorBox extends StatelessWidget {
             ),
           );
     final message = Text(
-      '${view.error}',
+      view.error.toString(),
       style: context.text.body.copyWith(color: colors.error),
     );
     final content = <Widget>[

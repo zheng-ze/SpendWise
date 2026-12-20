@@ -8,8 +8,9 @@ import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
-const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
+const _bodyPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16);
 
 const _rowVerticalPadding = 4.0;
 
@@ -121,14 +122,21 @@ class _ChoiceRow extends StatelessWidget {
       color: context.colors.subtext,
     );
     final checkbox = Checkbox(value: isChosen, onChanged: (_) => onToggle());
-    final name = Expanded(child: Text(choice.name, style: nameStyle));
+    final name = Expanded(
+      child: Text(
+        choice.name,
+        style: nameStyle,
+        maxLines: userNameMaxLines,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     final total = Text(choice.total, style: totalStyle);
     final indent = choice.isPocket ? _pocketIndent : _accountIndent;
     return InkWell(
       onTap: onToggle,
       child: Padding(
-        padding: EdgeInsets.only(
-          left: indent,
+        padding: EdgeInsetsDirectional.only(
+          start: indent,
           top: _rowVerticalPadding,
           bottom: _rowVerticalPadding,
         ),

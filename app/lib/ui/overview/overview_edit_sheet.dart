@@ -15,11 +15,11 @@ import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
+const _bodyPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16);
 
 const _sectionGap = 14.0;
 
-const _restoreAlignment = Alignment.centerLeft;
+const _restoreAlignment = AlignmentDirectional.centerStart;
 
 const _dragElevation = 6.0;
 

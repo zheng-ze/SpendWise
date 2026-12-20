@@ -6,6 +6,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_status_line.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 enum BudgetCardDensity { regular, compact }
 
@@ -57,6 +58,8 @@ class BudgetCard extends StatelessWidget {
     final label = Text(
       name,
       style: context.text.body.copyWith(fontWeight: SpendWiseText.semibold),
+      maxLines: userNameMaxLines,
+      overflow: TextOverflow.ellipsis,
     );
     final amount = Text(amounts, style: context.text.small);
     final labels = Wrap(

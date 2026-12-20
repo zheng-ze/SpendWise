@@ -82,6 +82,13 @@ the same PR.
 | NAV-4 | pop after await without a mounted check | check mounted first | plugin | none | #716 | enforced |
 | NAV-5 | showDialog, showModalBottomSheet, showCupertinoDialog, showCupertinoModalPopup, showBottomSheet and showGeneralDialog | use AppSheet or the destructive confirmation helper | regex | app/lib/ui/common/sheets/ | #716 | enforced |
 | NAV-6 | WillPopScope | use PopScope | regex | none | #716 | enforced |
+| I18N-1 | EdgeInsets.only(left/right), EdgeInsets.fromLTRB, Alignment left and right constants, TextAlign.left/right and Positioned(left/right) | use EdgeInsetsDirectional, AlignmentDirectional, TextAlign.start/end and PositionedDirectional | regex | none | #718 | enforced |
+| I18N-2 | hardcoded TextDirection.ltr | use the ambient Directionality | regex | none | #718 | enforced |
+| I18N-9 | ExcludeSemantics | label the widget instead | regex | none | #718 | enforced |
+| I18N-10 | a fixed fontSize outside the theme, TextScaler.noScaling and textScaleFactor | use the text styles in app/lib/ui/theme and TextScaler | regex | app/lib/ui/theme/ | #718 | enforced |
+| I18N-3 | hardcoded user-visible Text string literal | use the constants in app/lib/ui/strings/ | regex | app/lib/ui/strings/ | #718 | enforced |
+| I18N-4 | toUpperCase and toLowerCase for display | use a locale-aware helper in app/lib/ui/format/ | regex | app/lib/ui/format/ | #718 | enforced |
+| I18N-12 | Color(0x...) literal outside app/lib/ui/theme/ | use a SpendwiseColors token | regex | app/lib/ui/theme/ | #718 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge | regex | none | #700 | enforced |
 | DEPR-1 | use of a deprecated member | use the replacement the deprecation message names; deprecated_member_use is an error | lint | none | #717 | enforced |
 | DEPR-2 | use of a member deprecated in the same package | use the replacement API the deprecation message names; deprecated_member_use_from_same_package is an error | lint | none | #717 | enforced |
@@ -106,6 +113,15 @@ no row of its own.
 ENUM-6 is a plugin rule, not the `no_default_cases` lint. That lint reports `default:` only and
 does not see `_ =>` or `case _:`. The plugin rule checks all three forms and sealed types, and keeps
 the lint's alternative in its message.
+
+I18N-5 checks `app/lib` and allows `DateFormat` and `NumberFormat` only in `app/lib/ui/format/`, where every
+construction passes a locale (`formatLocale` in `format_locale.dart`). I18N-7 reports an `Icon` or `Image` inside a tap
+target (an `onTap`, `onPressed`, `onLongPress` or `onDoubleTap` handler) unless it has a `semanticLabel`, a `Semantics`,
+`Tooltip` or `IconButton(tooltip:)` ancestor, or the tap target contains a `Text`. I18N-8 passes a `GestureDetector` or
+`InkWell` with a `Semantics` ancestor, a `Semantics` descendant or a `Text` descendant. Both follow local variables
+within one member. I18N-11 reports a `Text` whose first argument reads a `String` getter named `name`, `title`, `label`,
+`note`, `memo`, `description` or `payee` declared in `package:domain`, or `name`, `note`, `memo` or `payee` declared in
+`package:spendwise`, when it lacks `maxLines` or `overflow`.
 
 RIVER-5 and RIVER-6 treat a widget or notifier `build`, its builder closures and the create callback
 of a provider as "build". `ref.read(x.notifier)` is allowed there for one-time command access.

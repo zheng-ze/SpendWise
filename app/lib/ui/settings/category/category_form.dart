@@ -22,6 +22,7 @@ import 'package:spendwise/ui/settings/category/category_subcategories_section.da
 import 'package:spendwise/ui/settings/category/confirm_move_category_to_bin.dart';
 import 'package:spendwise/ui/settings/category/parent_picker.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 
 const _loadingTitle = 'Category';
 const _saveLabel = 'Save';

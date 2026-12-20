@@ -40,7 +40,7 @@ class MonthBars extends StatelessWidget {
 
   static const _barWidth = 16.0;
 
-  static const _transparent = Color(0x00000000);
+  static const _transparent = Colors.transparent;
 
   static const _noStroke = BorderSide(width: 0, color: _transparent);
 
@@ -56,7 +56,7 @@ class MonthBars extends StatelessWidget {
     top: Radius.circular(_topRadius),
   );
 
-  static const _tooltipTransparent = Color(0x00000000);
+  static const _tooltipTransparent = Colors.transparent;
 
   final List<MonthBarSlot> slots;
 

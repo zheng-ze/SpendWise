@@ -245,7 +245,7 @@ class _StackedGroups extends StatelessWidget {
     final indented = [
       for (final child in children)
         Padding(
-          padding: const EdgeInsets.only(left: _stackedChildIndent),
+          padding: const EdgeInsetsDirectional.only(start: _stackedChildIndent),
           child: child,
         ),
     ];
@@ -259,6 +259,7 @@ class _StackedGroups extends StatelessWidget {
 double _longestWordWidth(BuildContext context, List<PickerOption> groups) {
   final style = Theme.of(context).textTheme.bodyLarge;
   final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
   final labels = [
     for (final group in groups) ...[
       group.label,
@@ -269,7 +270,7 @@ double _longestWordWidth(BuildContext context, List<PickerOption> groups) {
   for (final word in labels.expand((label) => label.split(' '))) {
     final painter = TextPainter(
       text: TextSpan(text: word, style: style),
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
       textScaler: scaler,
     )..layout();
     if (painter.width > widest) widest = painter.width;

@@ -9,6 +9,7 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/format/text_measure.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
@@ -121,11 +122,11 @@ class _ColumnsHeader extends StatelessWidget {
     final style = context.text.caption.copyWith(color: context.colors.subtext);
     final spent = SizedBox(
       width: columns.spent,
-      child: Text(_spentLabel, textAlign: TextAlign.right, style: style),
+      child: Text(_spentLabel, textAlign: TextAlign.end, style: style),
     );
     final income = SizedBox(
       width: columns.income,
-      child: Text(_incomeLabel, textAlign: TextAlign.right, style: style),
+      child: Text(_incomeLabel, textAlign: TextAlign.end, style: style),
     );
     final row = Row(
       spacing: _columnGap,
@@ -158,6 +159,8 @@ class _AccountRow extends StatelessWidget {
     final name = Text(
       row.name,
       style: text.body.copyWith(fontWeight: SpendWiseText.semibold),
+      maxLines: userNameMaxLines,
+      overflow: TextOverflow.ellipsis,
     );
     final figures = twoColumns
         ? _BesideFigures(row: row, columns: columns, name: name)
@@ -171,8 +174,9 @@ class _AccountRow extends StatelessWidget {
       row.sharePercent,
       fractionDigits: _sharePercentFractionDigits,
     );
+    final shareCaption = '$share$_shareCaptionSuffix';
     final caption = Text(
-      '$share$_shareCaptionSuffix',
+      shareCaption,
       style: text.caption.copyWith(color: colors.subtext),
     );
     final content = Column(
@@ -232,7 +236,7 @@ class _AmountColumn extends StatelessWidget {
     final guard = FittedBox(fit: BoxFit.scaleDown, child: figure);
     return SizedBox(
       width: width,
-      child: Align(alignment: Alignment.centerRight, child: guard),
+      child: Align(alignment: AlignmentDirectional.centerEnd, child: guard),
     );
   }
 }

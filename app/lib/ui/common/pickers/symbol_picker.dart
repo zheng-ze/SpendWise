@@ -5,6 +5,7 @@ import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
+import 'package:spendwise/ui/format/text_case.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -21,17 +22,17 @@ const _gridColumns = 6;
 
 const _gridSpacing = 8.0;
 
-const _previewPadding = EdgeInsets.fromLTRB(16, 0, 16, 0);
+const _previewPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 0);
 
 const _previewSize = 44.0;
 
 const _previewGap = 12.0;
 
-const _sectionLabelPadding = EdgeInsets.fromLTRB(16, 16, 16, 8);
+const _sectionLabelPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8);
 
 const _gridPadding = EdgeInsets.symmetric(horizontal: 16);
 
-const _transparent = Color(0x00000000);
+const _transparent = Colors.transparent;
 
 const _tileRadius = 14.0;
 
@@ -41,7 +42,7 @@ const _tileGlyphSize = 24.0;
 
 const _checkSymbol = 'check';
 
-const _swatchesPadding = EdgeInsets.fromLTRB(16, 0, 16, 16);
+const _swatchesPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16);
 
 const _swatchSpacing = 12.0;
 
@@ -62,11 +63,8 @@ class SymbolPickerResult {
   final Color color;
 }
 
-String symbolDisplayName(String name) {
-  final words = name.replaceAll('_', ' ');
-  if (words.isEmpty) return '';
-  return '${words[0].toUpperCase()}${words.substring(1)}';
-}
+String symbolDisplayName(String name, Locale locale) =>
+    capitalizeFirstFor(name.replaceAll('_', ' '), locale);
 
 Future<SymbolPickerResult?> showSymbolPickerSheet({
   required BuildContext context,
@@ -176,7 +174,9 @@ class _Preview extends StatelessWidget {
       size: _previewSize,
     );
     final trimmedName = categoryName.trim();
-    final label = trimmedName.isEmpty ? symbolDisplayName(symbol) : trimmedName;
+    final label = trimmedName.isEmpty
+        ? symbolDisplayName(symbol, Localizations.localeOf(context))
+        : trimmedName;
     final name = Expanded(
       child: Text(
         label,
@@ -264,14 +264,20 @@ class _IconTile extends StatelessWidget {
       color: selected ? colors.action : colors.text,
     );
 
+    final tappable = InkWell(
+      key: ValueKey(symbolName),
+      borderRadius: radius,
+      onTap: onTap,
+      child: Center(child: glyph),
+    );
     return Material(
       color: colors.tint,
       shape: RoundedRectangleBorder(borderRadius: radius, side: side),
-      child: InkWell(
-        key: ValueKey(symbolName),
-        borderRadius: radius,
-        onTap: onTap,
-        child: Center(child: glyph),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: symbolName,
+        child: tappable,
       ),
     );
   }
@@ -354,10 +360,16 @@ class _Swatch extends StatelessWidget {
     );
     final chip = DecoratedBox(decoration: fill, child: selected ? mark : null);
 
-    return InkWell(
+    final tappable = InkWell(
       customBorder: const CircleBorder(),
       onTap: onTap,
       child: SizedBox(width: _swatchSize, height: _swatchSize, child: chip),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: toColorHex(swatch),
+      child: tappable,
     );
   }
 }

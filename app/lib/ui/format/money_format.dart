@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
+import 'package:spendwise/ui/format/format_locale.dart';
 
 enum AmountKind { income, expense, transfer }
 
@@ -13,7 +14,7 @@ final _fractionOverflow = BigInt.from(100);
 
 const _signedPercentFractionDigits = 1;
 
-final NumberFormat _percent = NumberFormat.percentPattern()
+final NumberFormat _percent = NumberFormat.percentPattern(formatLocale)
   ..maximumFractionDigits = 0;
 
 String _groupedInteger(String digits) {

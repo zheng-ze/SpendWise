@@ -8,12 +8,13 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
-const _bodyPadding = EdgeInsets.fromLTRB(16, 4, 16, 16);
+const _bodyPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16);
 
 const _rowVerticalPadding = 12.0;
 
-const _labelPadding = EdgeInsets.fromLTRB(4, 0, 4, 6);
+const _labelPadding = EdgeInsetsDirectional.fromSTEB(4, 0, 4, 6);
 
 const _groupGap = 16.0;
 
@@ -105,7 +106,12 @@ class PocketRow extends StatelessWidget {
       onTap: () => Navigator.of(context).pop(pocket.id),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: _rowVerticalPadding),
-        child: Text(pocket.name, style: style),
+        child: Text(
+          pocket.name,
+          style: style,
+          maxLines: userNameMaxLines,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

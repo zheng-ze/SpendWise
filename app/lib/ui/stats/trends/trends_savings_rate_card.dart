@@ -120,7 +120,7 @@ class _SavingsHeadline extends StatelessWidget {
     );
     final fittedValue = FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerRight,
+      alignment: AlignmentDirectional.centerEnd,
       child: value,
     );
     return Row(

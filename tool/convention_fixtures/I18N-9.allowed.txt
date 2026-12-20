@@ -1,0 +1,3 @@
+return Semantics(label: label, child: child);
+final MyExcludeSemanticsHelper = 1;
+return const BlockSemantics(child: child);

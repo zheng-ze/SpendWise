@@ -10,6 +10,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 class AccountRowTile extends StatelessWidget {
   const AccountRowTile({
@@ -118,7 +119,12 @@ class _AccountRowBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(row.name, style: theme.textTheme.bodyLarge),
+          Text(
+            row.name,
+            style: theme.textTheme.bodyLarge,
+            maxLines: userNameMaxLines,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: _titleCaptionGap),
           Text(
             accountTypeLabel(row.type),
@@ -218,7 +224,7 @@ class _SubRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(border: bottomEdgeBorder(context.colors)),
-        padding: const EdgeInsets.fromLTRB(
+        padding: const EdgeInsetsDirectional.fromSTEB(
           _subRowLeftInset,
           _subRowVerticalPadding,
           _subRowRightPadding,

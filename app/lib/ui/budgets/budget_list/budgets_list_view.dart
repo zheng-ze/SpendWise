@@ -16,12 +16,13 @@ import 'package:spendwise/ui/common/navigation/compact_labelled_fab.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _contentPadding = EdgeInsets.all(12);
 const _sectionGap = 10.0;
 const _actionPadding = EdgeInsets.all(12);
-const _openActionPadding = EdgeInsets.only(right: 3, bottom: 10);
+const _openActionPadding = EdgeInsetsDirectional.only(end: 3, bottom: 10);
 const _summaryGap = 4.0;
 const _summaryBarHeight = 7.0;
 const _summaryBarRadius = 4.0;
@@ -71,13 +72,14 @@ class BudgetsRoot extends ConsumerWidget {
     final dismissSelection = (open || desktop) && !sheetPresented
         ? ref.read(selectedBudgetProvider.notifier).clear
         : null;
+    final dismissArea = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: dismissSelection,
+      child: body,
+    );
     return Material(
       color: Colors.transparent,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: dismissSelection,
-        child: body,
-      ),
+      child: Semantics(onTap: dismissSelection, child: dismissArea),
     );
   }
 }
@@ -104,7 +106,7 @@ class BudgetsListView extends StatelessWidget {
   final bool desktop;
   final int columns;
   final bool showFloatingAction;
-  final EdgeInsets actionPadding;
+  final EdgeInsetsGeometry actionPadding;
   final List<BudgetsSection> sections;
 
   @override
@@ -137,7 +139,7 @@ class BudgetsListView extends StatelessWidget {
       if (desktop) {
         content.add(
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: PrimaryButton(
               label: 'Add budget',
               onPressed: viewModel.requestNewBudget,
@@ -180,7 +182,7 @@ class BudgetsListView extends StatelessWidget {
       children: [
         list,
         Align(
-          alignment: Alignment.bottomRight,
+          alignment: AlignmentDirectional.bottomEnd,
           child: Padding(padding: actionPadding, child: action),
         ),
       ],
@@ -225,7 +227,7 @@ class _AllSpendingSection extends StatelessWidget {
     final spentRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Spent so far', style: captionStyle),
+        Text(budgetsSpentSoFarCaption, style: captionStyle),
         Text(summary.spent, style: context.text.small),
       ],
     );
@@ -308,13 +310,12 @@ class _CategoryBudgetsSection extends StatelessWidget {
         selected: row.id == viewState.selectedBudgetID,
         child: card,
       );
-      cards.add(
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => viewModel.requestBudgetDetail(row.id),
-          child: tray,
-        ),
+      final tappable = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => viewModel.requestBudgetDetail(row.id),
+        child: tray,
       );
+      cards.add(Semantics(button: true, child: tappable));
     }
     final content = _BudgetCardLayout(columns: columns, children: cards);
     return Column(
@@ -323,7 +324,7 @@ class _CategoryBudgetsSection extends StatelessWidget {
         TrayHeader(
           title: 'Category budgets',
           trailing: Text(
-            'Most used first',
+            budgetsMostUsedFirstCaption,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

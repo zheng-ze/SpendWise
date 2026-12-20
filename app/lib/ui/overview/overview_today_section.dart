@@ -93,6 +93,7 @@ class TodayContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final label = context.text.caption.copyWith(color: colors.subtext);
+    final todayCaption = '$overviewTodayCaption${formatDayMonthLong(day)}';
     final headline = recorded
         ? Text(formatMoney(summary.spent), style: context.text.hero)
         : Text(
@@ -104,7 +105,7 @@ class TodayContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$overviewTodayCaption${formatDayMonthLong(day)}', style: label),
+        Text(todayCaption, style: label),
         const SizedBox(height: _heroVerticalGap),
         headline,
         const SizedBox(height: _heroBottomGap),
@@ -143,17 +144,17 @@ class DailyGuide extends StatelessWidget {
         ],
       );
     }
+    final guideCaption = '$overviewGuideLabel${_wholeWhenExact(guide)}';
+    final capCaption =
+        '$overviewCapCaptionPrefix${_wholeWhenExact(cap)}$overviewCapCaptionSuffix';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '$overviewGuideLabel${_wholeWhenExact(guide)}',
+          guideCaption,
           style: context.text.body.copyWith(fontWeight: SpendWiseText.semibold),
         ),
-        Text(
-          '$overviewCapCaptionPrefix${_wholeWhenExact(cap)}$overviewCapCaptionSuffix',
-          style: label,
-        ),
+        Text(capCaption, style: label),
       ],
     );
   }
@@ -167,7 +168,7 @@ class MonthlyCapAction extends StatelessWidget {
   static const _minWidth = 48.0;
   static const _minHeight = 48.0;
   static const _padding = EdgeInsets.zero;
-  static const _alignment = Alignment.centerLeft;
+  static const _alignment = AlignmentDirectional.centerStart;
 
   @override
   Widget build(BuildContext context) {

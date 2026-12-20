@@ -76,8 +76,9 @@ class PaceVsUsualContent extends StatelessWidget {
     final isAhead = pace.direction == OverviewPaceDirection.ahead;
     final suffix = isAhead ? overviewPaceAheadSuffix : overviewPaceBehindSuffix;
     final kind = isAhead ? AmountKind.expense : AmountKind.income;
+    final gapCaption = '${pace.gap}$suffix';
     final gap = Text(
-      '${pace.gap}$suffix',
+      gapCaption,
       style: context.text.small.copyWith(
         color: AmountStyle.of(context, kind: kind).color,
       ),

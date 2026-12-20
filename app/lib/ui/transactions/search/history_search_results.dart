@@ -24,10 +24,10 @@ const _rowIcon = Icons.receipt_long_outlined;
 const _incomeLabel = 'Income';
 const _expenseLabel = 'Expense';
 const _trayTopGap = 10.0;
-const _trayPadding = EdgeInsets.only(
-  left: historyPageHorizontalInset,
+const _trayPadding = EdgeInsetsDirectional.only(
+  start: historyPageHorizontalInset,
   top: _trayTopGap,
-  right: historyPageHorizontalInset,
+  end: historyPageHorizontalInset,
 );
 const _totalsBottomGap = 6.0;
 const _totalsGap = 12.0;
@@ -169,10 +169,11 @@ class _SearchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void open() => onOpenEntry(row.entryId);
-    final content = InkWell(
+    final tappable = InkWell(
       onTap: open,
       child: _SearchRowContent(row: row),
     );
+    final content = Semantics(button: true, child: tappable);
     return _SearchRowFrame(isLast: isLast, child: content);
   }
 }

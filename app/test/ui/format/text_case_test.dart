@@ -1,0 +1,42 @@
+import 'dart:ui' show Locale;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ui/format/text_case.dart';
+
+const _english = Locale('en');
+const _turkish = Locale('tr');
+const _azeri = Locale('az', 'AZ');
+
+void main() {
+  group('toUpperCaseFor', () {
+    test('upper-cases with the default rules outside Turkic locales', () {
+      expect(toUpperCaseFor('wifi', _english), 'WIFI');
+    });
+
+    test('maps lowercase i to dotted capital I in Turkish', () {
+      expect(toUpperCaseFor('wifi', _turkish), 'WİFİ');
+    });
+
+    test('maps lowercase i to dotted capital I in Azeri', () {
+      expect(toUpperCaseFor('izmir', _azeri), 'İZMİR');
+    });
+
+    test('keeps dotless lowercase i as plain capital I in Turkish', () {
+      expect(toUpperCaseFor('ışık', _turkish), 'IŞIK');
+    });
+  });
+
+  group('capitalizeFirstFor', () {
+    test('returns empty text unchanged', () {
+      expect(capitalizeFirstFor('', _english), '');
+    });
+
+    test('capitalizes only the first character', () {
+      expect(capitalizeFirstFor('credit card', _english), 'Credit card');
+    });
+
+    test('uses the locale rules for the first character', () {
+      expect(capitalizeFirstFor('istanbul', _turkish), 'İstanbul');
+    });
+  });
+}

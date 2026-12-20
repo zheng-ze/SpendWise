@@ -9,10 +9,13 @@ import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 
 const _paintOrigin = Offset.zero;
-const _railRightPadding = EdgeInsets.only(right: openRailRightInset);
-const _railBottomPadding = EdgeInsets.only(bottom: openRailBottomInset);
+const _railRightPadding = EdgeInsetsDirectional.only(end: openRailRightInset);
+const _railBottomPadding = EdgeInsetsDirectional.only(
+  bottom: openRailBottomInset,
+);
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
@@ -44,9 +47,9 @@ class AppSheetRoute<T> extends ModalRoute<T> {
 
   static const _transitionDuration = Duration(milliseconds: _transitionMillis);
 
-  static const _barrierColor = Color(0x52101212);
+  static const _barrierColor = sheetBarrierColor;
 
-  static const _openBarrierColor = Color(0x00000000);
+  static const _openBarrierColor = Colors.transparent;
 
   static const _slideBeginDy = 0.06;
 
@@ -219,7 +222,7 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
     final placement = bounds ?? Offset.zero & size;
     final alignment = bounds == null
         ? Alignment.bottomCenter
-        : Alignment.topRight;
+        : AlignmentDirectional.topEnd;
     final sized = SizedBox(
       width: bounds?.width,
       height: bounds?.height,
@@ -271,7 +274,7 @@ class _OpenRailOverlay extends ConsumerWidget {
     );
     final safeRail = SafeArea(left: false, right: false, child: rail);
     final positioned = Align(
-      alignment: Alignment.bottomRight,
+      alignment: AlignmentDirectional.bottomEnd,
       child: Padding(
         padding: _railRightPadding + _railBottomPadding,
         child: safeRail,
@@ -320,16 +323,16 @@ class _SheetAlertOverlay extends StatelessWidget {
     final centered = Center(child: banner);
     final bounds = this.bounds;
     if (bounds == null) {
-      return Positioned(
+      return PositionedDirectional(
         top: alertTop,
-        left: _overlayHorizontalInset,
-        right: _overlayHorizontalInset,
+        start: _overlayHorizontalInset,
+        end: _overlayHorizontalInset,
         child: centered,
       );
     }
-    return Positioned(
+    return PositionedDirectional(
       top: alertTop,
-      left: bounds.left + _overlayHorizontalInset,
+      start: bounds.left + _overlayHorizontalInset,
       width: bounds.width - 2 * _overlayHorizontalInset,
       child: centered,
     );

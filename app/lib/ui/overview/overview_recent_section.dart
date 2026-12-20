@@ -62,9 +62,12 @@ class RecentRows extends StatelessWidget {
         for (final (index, row) in rows.indexed)
           OverviewRowFrame(
             isLast: index == rows.length - 1,
-            child: InkWell(
-              onTap: () => onOpen(row.entryId),
-              child: RecentEntryRowContent(row: row),
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => onOpen(row.entryId),
+                child: RecentEntryRowContent(row: row),
+              ),
             ),
           ),
       ],

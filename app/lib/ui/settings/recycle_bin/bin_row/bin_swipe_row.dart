@@ -54,7 +54,7 @@ class BinRestoreBackground extends StatelessWidget {
       color: context.colors.action,
       child: Padding(
         padding: _backgroundPadding,
-        child: Align(alignment: Alignment.centerLeft, child: glyph),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: glyph),
       ),
     );
   }
@@ -72,7 +72,7 @@ class BinPurgeBackground extends StatelessWidget {
       color: Theme.of(context).colorScheme.error,
       child: Padding(
         padding: _backgroundPadding,
-        child: Align(alignment: Alignment.centerRight, child: glyph),
+        child: Align(alignment: AlignmentDirectional.centerEnd, child: glyph),
       ),
     );
   }

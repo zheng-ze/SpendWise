@@ -205,16 +205,16 @@ class _ShellStack extends StatelessWidget {
       child: destinationBody,
     );
     final viewport = Padding(
-      padding: EdgeInsets.only(
-        left: rail == null ? _noSafeLeftInset : padding.left,
-        right: gutter,
+      padding: EdgeInsetsDirectional.only(
+        start: rail == null ? _noSafeLeftInset : padding.left,
+        end: gutter,
       ),
       child: viewportChild,
     );
     final docked = rail == null
         ? null
-        : Positioned(
-            right: openRailRightInset,
+        : PositionedDirectional(
+            end: openRailRightInset,
             bottom: openRailBottomInset,
             child: _ShellRailViewport(rail: rail),
           );

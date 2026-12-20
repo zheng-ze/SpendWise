@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-const Color colorHexFallback = Color(0xFF8E8E93);
+import 'package:spendwise/ui/theme/palette_colors.dart';
+
+const Color colorHexFallback = neutralSwatch;
 
 final RegExp _sixDigitHex = RegExp(r'^#?([0-9a-fA-F]{6})$');
 

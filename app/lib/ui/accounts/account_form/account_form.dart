@@ -14,6 +14,7 @@ import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 
 const _loadingTitle = 'New Account';
 const _loadErrorTitle = "Couldn't load the account form";
@@ -109,10 +110,13 @@ class _AccountFormBody extends StatelessWidget {
       ignoring: formState.isLockedToAccount,
       child: SegmentedButton<AccountFormKind>(
         segments: const [
-          ButtonSegment(value: AccountFormKind.account, label: Text('Account')),
+          ButtonSegment(
+            value: AccountFormKind.account,
+            label: Text(accountKindAccountLabel),
+          ),
           ButtonSegment(
             value: AccountFormKind.subpocket,
-            label: Text('Subpocket'),
+            label: Text(accountKindSubpocketLabel),
           ),
         ],
         selected: {formState.effectiveKind},

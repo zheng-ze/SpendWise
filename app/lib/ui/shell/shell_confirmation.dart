@@ -18,7 +18,7 @@ const shellConfirmationPhoneDimOpacity = 0.32;
 
 const shellConfirmationNoInset = 0.0;
 
-const shellConfirmationBarrier = Color(0x00000000);
+const shellConfirmationBarrier = Colors.transparent;
 
 const shellConfirmationTransitionMillis = 260;
 

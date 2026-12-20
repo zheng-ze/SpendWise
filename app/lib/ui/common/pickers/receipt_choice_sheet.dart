@@ -13,7 +13,7 @@ const _scanLabel = 'Scan receipt';
 
 const _photoLabel = 'Choose photo';
 
-const _hintPadding = EdgeInsets.fromLTRB(16, 2, 16, 8);
+const _hintPadding = EdgeInsetsDirectional.fromSTEB(16, 2, 16, 8);
 
 enum ReceiptChoice { scan, photo }
 

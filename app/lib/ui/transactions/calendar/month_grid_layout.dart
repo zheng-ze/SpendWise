@@ -86,7 +86,7 @@ class _CellSlot extends StatelessWidget {
     final gap = isFirst ? 0.0 : monthGridCellGap;
     return Expanded(
       child: Padding(
-        padding: EdgeInsets.only(left: gap),
+        padding: EdgeInsetsDirectional.only(start: gap),
         child: child,
       ),
     );

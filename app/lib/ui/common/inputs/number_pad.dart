@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -48,7 +49,7 @@ class NumberPad extends StatelessWidget {
     final decimal = _PadKey(
       semanticLabel: _decimalLabel,
       onTap: guard(onDecimal),
-      child: Text('.', style: context.text.row),
+      child: Text(numberPadDecimalLabel, style: context.text.row),
     );
     final backspace = _PadKey(
       semanticLabel: _backspaceLabel,

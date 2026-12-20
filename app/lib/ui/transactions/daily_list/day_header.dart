@@ -153,7 +153,7 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.day,
     required this.net,
     this.registerStyle = false,
-    this.textScaler = TextScaler.noScaling,
+    required this.textScaler,
   });
 
   final DateTime day;

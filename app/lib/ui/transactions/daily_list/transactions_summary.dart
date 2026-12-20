@@ -50,9 +50,9 @@ class TransactionsSummary extends StatelessWidget {
     );
 
     return Padding(
-      padding: EdgeInsets.only(
-        left: _summaryPageHorizontalInset,
-        right: _summaryPageHorizontalInset,
+      padding: EdgeInsetsDirectional.only(
+        start: _summaryPageHorizontalInset,
+        end: _summaryPageHorizontalInset,
         bottom: bottomSpacing,
       ),
       child: card,

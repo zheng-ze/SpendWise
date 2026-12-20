@@ -114,9 +114,9 @@ class _Segment extends StatelessWidget {
           )
         : null;
     final underline = selected
-        ? Positioned(
-            left: 0,
-            right: 0,
+        ? PositionedDirectional(
+            start: 0,
+            end: 0,
             bottom: 0,
             height: _selectedUnderlineWidth,
             child: ColoredBox(color: colors.action),

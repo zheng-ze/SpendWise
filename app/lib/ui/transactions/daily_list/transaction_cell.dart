@@ -6,6 +6,7 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 import 'package:spendwise/ui/transactions/daily_list/register_insets.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
@@ -61,7 +62,13 @@ class TransactionCell extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(row.title, style: theme.textTheme.bodyMedium),
-                  if (row.note.isNotEmpty) Text(row.note, style: captionStyle),
+                  if (row.note.isNotEmpty)
+                    Text(
+                      row.note,
+                      style: captionStyle,
+                      maxLines: userNoteMaxLines,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   Text(row.accountLine, style: captionStyle),
                 ],
               ),

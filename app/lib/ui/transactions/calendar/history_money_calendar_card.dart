@@ -108,7 +108,7 @@ class _MoneyDayCell extends StatelessWidget {
       semantic: colors.text,
     );
     final dayLabel = Text(
-      '${cell.date.day}',
+      cell.date.day.toString(),
       style: context.text.caption.copyWith(color: textColor),
     );
     final column = Column(
@@ -119,9 +119,9 @@ class _MoneyDayCell extends StatelessWidget {
       ],
     );
     final lines = FittedBox(fit: BoxFit.scaleDown, child: column);
-    final dot = Positioned(
+    final dot = PositionedDirectional(
       top: _dotInset,
-      right: _dotInset,
+      end: _dotInset,
       child: const _IncomeDot(),
     );
     return DecoratedBox(
@@ -300,7 +300,7 @@ class _FooterStat extends StatelessWidget {
         const SizedBox(height: _footerLabelGap),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: figure,
         ),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 
 const _emptyContentPadding = EdgeInsets.zero;
 
@@ -26,7 +27,7 @@ class AccountTypePicker extends StatelessWidget {
       type: MaterialType.transparency,
       child: ListTile(
         contentPadding: _emptyContentPadding,
-        title: const Text('Type'),
+        title: const Text(accountTypeFieldLabel),
         trailing: Text(accountTypeLabel(selected)),
         onTap: () => _pick(context),
       ),

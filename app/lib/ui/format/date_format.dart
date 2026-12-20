@@ -1,19 +1,23 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:spendwise/ui/format/format_locale.dart';
 
-final DateFormat _dayCaption = DateFormat('MMM yyyy EEE');
-final DateFormat _monthLabel = DateFormat('MMM yyyy');
-final DateFormat _yearLabel = DateFormat('yyyy');
-final DateFormat _fullDay = DateFormat('d MMM yyyy');
-final DateFormat _rangeDay = DateFormat('d MMM');
-final DateFormat _weekdayDate = DateFormat('EEEE, d MMMM');
-final DateFormat _weekdayFullDate = DateFormat('EEEE, d MMMM yyyy');
-final DateFormat _dayMonthLong = DateFormat('d MMMM');
-final DateFormat _monthShort = DateFormat('MMM');
-final DateFormat _monthFull = DateFormat('MMMM');
-final DateFormat _monthFullYear = DateFormat('MMMM yyyy');
-final DateFormat _monthInitial = DateFormat('MMMMM');
+final DateFormat _dayCaption = DateFormat('MMM yyyy EEE', formatLocale);
+final DateFormat _monthLabel = DateFormat('MMM yyyy', formatLocale);
+final DateFormat _yearLabel = DateFormat('yyyy', formatLocale);
+final DateFormat _fullDay = DateFormat('d MMM yyyy', formatLocale);
+final DateFormat _rangeDay = DateFormat('d MMM', formatLocale);
+final DateFormat _weekdayDate = DateFormat('EEEE, d MMMM', formatLocale);
+final DateFormat _weekdayFullDate = DateFormat(
+  'EEEE, d MMMM yyyy',
+  formatLocale,
+);
+final DateFormat _dayMonthLong = DateFormat('d MMMM', formatLocale);
+final DateFormat _monthShort = DateFormat('MMM', formatLocale);
+final DateFormat _monthFull = DateFormat('MMMM', formatLocale);
+final DateFormat _monthFullYear = DateFormat('MMMM yyyy', formatLocale);
+final DateFormat _monthInitial = DateFormat('MMMMM', formatLocale);
 
 @immutable
 class DayHeaderLabel {

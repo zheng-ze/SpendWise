@@ -7,6 +7,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/settings/category/category_form_view_model.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../../support/step_recorder.dart';

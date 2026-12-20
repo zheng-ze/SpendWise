@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/shell/shell_confirmation.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 Future<bool> showDeleteConfirmation(
@@ -72,7 +73,7 @@ class _DeleteTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Delete $itemName?',
+      deleteTitle(itemName),
       style: context.text.title.copyWith(fontWeight: SpendWiseText.semibold),
     );
   }
@@ -90,7 +91,7 @@ class _DeleteActions extends StatelessWidget {
     final colors = context.colors;
     final cancel = TextButton(
       onPressed: () => Navigator.of(context).pop(false),
-      child: const Text('Cancel'),
+      child: const Text(deleteCancelLabel),
     );
     final confirmStyle = FilledButton.styleFrom(
       backgroundColor: colors.error,
@@ -99,7 +100,7 @@ class _DeleteActions extends StatelessWidget {
     final confirm = FilledButton(
       style: confirmStyle,
       onPressed: () => Navigator.of(context).pop(true),
-      child: const Text('Delete'),
+      child: const Text(deleteConfirmLabel),
     );
     return OverflowBar(
       alignment: MainAxisAlignment.end,

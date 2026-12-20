@@ -16,6 +16,7 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 bool accountsSplitComposition({
@@ -51,7 +52,12 @@ class _AccountsList extends ConsumerWidget {
   final AccountsViewModel viewModel;
 
   static const _listPadding = EdgeInsets.all(14);
-  static const _splitListPadding = EdgeInsets.fromLTRB(14, 14, 0, 14);
+  static const _splitListPadding = EdgeInsetsDirectional.fromSTEB(
+    14,
+    14,
+    0,
+    14,
+  );
   static const _sectionGap = 10.0;
   static const _emptyTopPadding = 28.0;
   @override
@@ -89,7 +95,7 @@ class _AccountsList extends ConsumerWidget {
             padding: const EdgeInsets.only(top: _emptyTopPadding),
             child: Center(
               child: Text(
-                'No accounts yet',
+                accountsEmptyTitle,
                 style: context.text.title.copyWith(
                   color: context.colors.subtext,
                 ),

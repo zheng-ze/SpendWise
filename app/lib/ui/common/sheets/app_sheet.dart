@@ -6,6 +6,7 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/common/sheets/sheet_drag_dismiss.dart';
 import 'package:spendwise/ui/common/sheets/sheet_pinned_layout.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
+import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 export 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
@@ -300,7 +301,7 @@ class _SheetChrome extends StatelessWidget {
   static const _dockedDesktopPadding = EdgeInsets.all(16);
 
   static const _formShadow = BoxShadow(
-    color: Color(0x1A000000),
+    color: sheetFormShadowColor,
     offset: Offset(0, -8),
     blurRadius: 22.0,
   );
@@ -358,19 +359,19 @@ class _SheetChrome extends StatelessWidget {
     final contentRightInset = clearsRail
         ? _formOpenContentRightInset
         : _openRightInset;
-    final railClearance = EdgeInsets.only(
-      right: clearsRail ? _openRightInset : 0,
+    final railClearance = EdgeInsetsDirectional.only(
+      end: clearsRail ? _openRightInset : 0,
     );
     final padding = desktop
         ? _dockedDesktopPadding
         : open
-        ? EdgeInsets.fromLTRB(
+        ? EdgeInsetsDirectional.fromSTEB(
             _openLeftPadding,
             _openTopPadding,
             contentRightInset,
             bottomInset,
           )
-        : EdgeInsets.fromLTRB(
+        : EdgeInsetsDirectional.fromSTEB(
             _horizontalPadding,
             _topPadding,
             _horizontalPadding,

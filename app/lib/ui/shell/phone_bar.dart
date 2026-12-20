@@ -10,13 +10,13 @@ const _barKey = ValueKey('phone-bar');
 const _barHorizontalMargin = 8.0;
 const _barBottomMargin = 8.0;
 const _barVerticalPadding = 6.0;
-const _barMargin = EdgeInsets.fromLTRB(
+const _barMargin = EdgeInsetsDirectional.fromSTEB(
   _barHorizontalMargin,
   0,
   _barHorizontalMargin,
   _barBottomMargin,
 );
-const _barPadding = EdgeInsets.fromLTRB(
+const _barPadding = EdgeInsetsDirectional.fromSTEB(
   4,
   _barVerticalPadding,
   4,

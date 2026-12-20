@@ -36,6 +36,7 @@ class CategoryMap extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final scaler = MediaQuery.textScalerOf(context);
+        final direction = Directionality.of(context);
         final labelStyle = _blockLabelStyle(context);
         final shares = [for (final tile in tiles) tile.share];
         final rects = layoutCategoryMap(shares, Size(width, height));
@@ -48,6 +49,7 @@ class CategoryMap extends StatelessWidget {
                   tiles[i].shareText,
                   scaler,
                   labelStyle,
+                  direction,
                 ),
         ];
         final blocks = [

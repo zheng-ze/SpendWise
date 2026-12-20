@@ -71,7 +71,10 @@ class CategorySubcategoriesSection extends StatelessWidget {
     );
     final addRow = Padding(
       padding: _addPadding,
-      child: Align(alignment: Alignment.centerLeft, child: addButton),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: addButton,
+      ),
     );
     final card = FormSectionCard(children: [...rows, addRow]);
     return Column(
@@ -113,9 +116,10 @@ class _SubcategoryRow extends StatelessWidget {
       title: subcategory.name,
       trailing: chevron,
     );
-    return InkWell(
+    final tappable = InkWell(
       onTap: onTap,
       child: Padding(padding: padding, child: row),
     );
+    return Semantics(button: true, child: tappable);
   }
 }

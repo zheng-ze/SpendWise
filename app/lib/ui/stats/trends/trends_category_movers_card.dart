@@ -8,6 +8,7 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 const _headingText = 'Category movers';
 const _errorTitle = "Couldn't load Category movers";
@@ -105,6 +106,8 @@ class _MoverRowView extends StatelessWidget {
     final name = Text(
       row.name,
       style: context.text.body.copyWith(fontWeight: SpendWiseText.semibold),
+      maxLines: userNameMaxLines,
+      overflow: TextOverflow.ellipsis,
     );
     final caption = Text(
       row.caption,

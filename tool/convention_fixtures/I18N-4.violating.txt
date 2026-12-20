@@ -1,0 +1,4 @@
+return name.toUpperCase();
+final lower = name.toLowerCase();
+'${words[0].toUpperCase()}${words.substring(1)}'
+label.toUpperCase( )

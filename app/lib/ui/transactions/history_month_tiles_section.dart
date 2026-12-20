@@ -168,10 +168,10 @@ class _TileTray extends StatelessWidget {
       },
     );
     return Padding(
-      padding: const EdgeInsets.only(
-        left: historyPageHorizontalInset,
+      padding: const EdgeInsetsDirectional.only(
+        start: historyPageHorizontalInset,
         top: _trayTopGap,
-        right: historyPageHorizontalInset,
+        end: historyPageHorizontalInset,
       ),
       child: tray,
     );
