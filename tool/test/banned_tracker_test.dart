@@ -28,7 +28,8 @@ final _lintNames = RegExp(
   r'|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
   r'|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
   r'|null_check_on_nullable_type_parameter|parameter_assignments'
-  r'|hash_and_equals|test_types_in_equals)',
+  r'|hash_and_equals|test_types_in_equals|unawaited_futures'
+  r'|cancel_subscriptions|close_sinks)',
 );
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 

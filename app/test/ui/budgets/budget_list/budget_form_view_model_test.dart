@@ -9,6 +9,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/settle_quietly.dart';
 import '../../../support/step_recorder.dart';
 
 TransactionCategory _category(String name) =>
@@ -32,7 +33,7 @@ Future<_Fixture> _open(Ledger? ledger) async {
   final key = BudgetDraftKey();
   final provider = budgetFormViewModelProvider(key);
   container.listen(provider, (_, _) {});
-  await container.read(provider.future).then((_) {}, onError: (_) {});
+  await settleQuietly(container.read(provider.future));
   return (
     container: container,
     key: key,
@@ -219,12 +220,12 @@ void main() {
       final provider = budgetFormViewModelProvider(BudgetDraftKey());
       final seen = <AsyncValue<BudgetFormViewState>>[];
       container.listen(provider, (_, next) => seen.add(next));
-      await container.read(provider.future).then((_) {}, onError: (_) {});
+      await settleQuietly(container.read(provider.future));
       expect(container.read(provider).error, isA<LedgerNotReady>());
       seen.clear();
 
       container.read(provider.notifier).retry();
-      await container.read(provider.future).then((_) {}, onError: (_) {});
+      await settleQuietly(container.read(provider.future));
 
       expect(seen.first.isLoading, isTrue);
       expect(seen.where((value) => value.isLoading), hasLength(1));

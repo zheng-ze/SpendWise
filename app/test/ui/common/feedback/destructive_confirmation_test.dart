@@ -76,7 +76,12 @@ void main() {
   testWidgets('returns only after the dialog route completed', (tester) async {
     final context = await _pumpHost(tester);
     var returned = false;
-    unawaited(_show(context).then((_) => returned = true));
+    Future<void> show() async {
+      await _show(context);
+      returned = true;
+    }
+
+    unawaited(show());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Delete'));

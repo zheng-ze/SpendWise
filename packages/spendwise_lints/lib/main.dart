@@ -3,6 +3,7 @@ import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/rules/banned_async_for_each.dart';
 import 'src/rules/banned_async_value_unwrap.dart';
+import 'src/rules/banned_await_in_loop.dart';
 import 'src/rules/banned_build_created_disposable.dart';
 import 'src/rules/banned_build_post_frame_callback.dart';
 import 'src/rules/banned_build_side_effect.dart';
@@ -25,6 +26,7 @@ import 'src/rules/banned_icon_button_without_tooltip.dart';
 import 'src/rules/banned_id_lowercase.dart';
 import 'src/rules/banned_initial_inherited_lookup.dart';
 import 'src/rules/banned_intl_format.dart';
+import 'src/rules/banned_isolate_capture.dart';
 import 'src/rules/banned_lazy_iterable_field.dart';
 import 'src/rules/banned_money_operators.dart';
 import 'src/rules/banned_mutation_while_iterating.dart';
@@ -66,6 +68,7 @@ class SpendwiseLintsPlugin extends Plugin {
   @override
   void register(PluginRegistry registry) {
     registry.registerWarningRule(BannedAsyncValueUnwrap());
+    registry.registerWarningRule(BannedAwaitInLoop());
     registry.registerWarningRule(BannedBuildCreatedDisposable());
     registry.registerWarningRule(BannedBuildPostFrameCallback());
     registry.registerWarningRule(BannedBuildSideEffect());
@@ -118,6 +121,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedLazyIterableField());
     registry.registerWarningRule(BannedMutationWhileIterating());
     registry.registerWarningRule(BannedNonFinalLate());
+    registry.registerWarningRule(BannedIsolateCapture());
     registry.registerWarningRule(BannedNullAssertion());
     registry.registerWarningRule(BannedUnsafeElementAccess());
   }

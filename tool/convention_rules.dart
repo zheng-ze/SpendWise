@@ -137,6 +137,7 @@ const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _errorsGroup = 'errors';
 const _typesGroup = 'types';
+const _asyncGroup = 'async';
 const _appAndAnalysisLibRoots = ['app/lib/', 'packages/analysis/lib/'];
 const _boundarySeams = [
   'app/lib/main.dart',
@@ -392,14 +393,6 @@ final conventionRules = <ConventionRule>[
     include: _testRoots,
   ),
   ConventionRule(
-    id: 'then-chain',
-    group: 'source',
-    banned: '.then() chain',
-    alternative: 'use async/await',
-    pattern: RegExp(r'\.then\('),
-    include: _allLibRoots,
-  ),
-  ConventionRule(
     id: 'ui-boundary-import',
     group: 'ui',
     banned: 'app/lib/ui import from ledger/ or settings/',
@@ -599,9 +592,9 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'SEAM-9',
     group: _seamsGroup,
-    banned: 'Isolate.run, Isolate.spawn and Flutter compute(',
+    banned: 'Isolate.run and Flutter compute(',
     alternative: 'use runInIsolate in app/lib/boot/compute_runner.dart',
-    pattern: RegExp(r'\bIsolate\.(run|spawn)\b|(?<![.\w])compute\('),
+    pattern: RegExp(r'\bIsolate\.run\b|(?<![.\w])compute\('),
     include: _seamRoots,
     exclude: const ['app/lib/boot/compute_runner.dart'],
   ),
@@ -629,6 +622,37 @@ final conventionRules = <ConventionRule>[
     alternative: 'none; ban',
     pattern: RegExp(r'\bProcess\b'),
     include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'ASYNC-5',
+    group: _asyncGroup,
+    banned: 'sync file IO in lib',
+    alternative: 'use the async variants',
+    pattern: RegExp(
+      r'\b(readAs(String|Bytes|Lines)|writeAs(String|Bytes)|exists|create|'
+      r'delete|rename|copy|length|stat|open|list|lastModified|lastAccessed|'
+      r'setLastModified|setLastAccessed|resolveSymbolicLinks)Sync\(|'
+      r'\bProcess\.(run|start)Sync\b',
+    ),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'ASYNC-6',
+    group: _asyncGroup,
+    banned: 'sleep() and Isolate.spawn',
+    alternative:
+        'use Future.delayed through app/lib/boot/app_timer.dart, and '
+        'runInIsolate from app/lib/boot/compute_runner.dart',
+    pattern: RegExp(r'(?<![.\w])sleep\(|\bIsolate\.spawn\b'),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'ASYNC-7',
+    group: _asyncGroup,
+    banned: 'Future.then chain',
+    alternative: 'use async and await',
+    pattern: RegExp(r'\.then\('),
+    include: allDartRoots,
   ),
   ConventionRule(
     id: 'ERR-1',

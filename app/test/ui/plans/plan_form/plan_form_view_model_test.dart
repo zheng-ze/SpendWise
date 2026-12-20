@@ -6,6 +6,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
 
+import '../../../support/settle_quietly.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -562,7 +563,7 @@ void main() {
     final container = buildContainer(ledger);
     final provider = planFormViewModelProvider(plan.id);
     container.listen(provider, (_, _) {});
-    await container.read(provider.future).then((_) {}, onError: (_) {});
+    await settleQuietly(container.read(provider.future));
 
     expect(container.read(provider), isA<AsyncError<PlanFormViewState>>());
   });
@@ -575,7 +576,7 @@ void main() {
     addTearDown(container.dispose);
     final provider = planFormViewModelProvider(plan.id);
     container.listen(provider, (_, _) {});
-    await container.read(provider.future).then((_) {}, onError: (_) {});
+    await settleQuietly(container.read(provider.future));
 
     expect(container.read(provider), isA<AsyncError<PlanFormViewState>>());
   });

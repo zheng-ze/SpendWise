@@ -10,7 +10,9 @@ Future<List<LedgerChange>> loadChanges(rows.LedgerDatabase db) async {
           readsFrom: {table},
         )
         .get();
-    return [for (final row in found) await table.map(row.data)];
+    return Future.wait([
+      for (final row in found) Future<D>.value(table.map(row.data)),
+    ]);
   }
 
   final accounts = await every(db.accounts);

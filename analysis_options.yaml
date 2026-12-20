@@ -24,6 +24,9 @@ analyzer:
     parameter_assignments: error
     avoid_futureor_void: error
     avoid_void_async: error
+    unawaited_futures: error
+    cancel_subscriptions: error
+    close_sinks: error
     hash_and_equals: error
     avoid_implementing_value_types: error
     test_types_in_equals: error

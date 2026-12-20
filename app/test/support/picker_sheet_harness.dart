@@ -17,6 +17,11 @@ class PickerOpener<T> {
   Future<T?>? pending;
   bool completed = false;
   T? result;
+
+  Future<void> record(Future<T?> future) async {
+    result = await future;
+    completed = true;
+  }
 }
 
 Future<PickerOpener<T>> openPicker<T>(
@@ -32,12 +37,7 @@ Future<PickerOpener<T>> openPicker<T>(
       onPressed: () {
         final pending = open(context);
         opener.pending = pending;
-        unawaited(
-          pending.then((value) {
-            opener.completed = true;
-            opener.result = value;
-          }),
-        );
+        unawaited(opener.record(pending));
       },
       child: const Text('open picker'),
     ),

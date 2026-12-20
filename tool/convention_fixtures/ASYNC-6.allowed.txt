@@ -1,0 +1,4 @@
+await Future<void>.delayed(const Duration(seconds: 1));
+await runInIsolate(() => work(state));
+final value = widget.sleep(1);
+final slept = hasSleep(1);
