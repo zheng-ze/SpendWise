@@ -10,7 +10,6 @@ const recoverableFailureRoots = [
   'app/lib/',
 ];
 
-const _uiRoot = 'app/lib/ui/';
 const _coreLibrary = 'dart:core';
 const _errorName = 'Error';
 const _debugAssertPrefix = 'debugAssert';
@@ -18,7 +17,7 @@ const _debugAssertPrefix = 'debugAssert';
 bool isRecoverableFailureFile(String path) =>
     isProductionFile(path) &&
     pathInAny(path, recoverableFailureRoots) &&
-    !path.contains(_uiRoot);
+    !isUiProductionFile(path);
 
 bool isCoreError(InterfaceType type) =>
     type.element.name == _errorName &&
