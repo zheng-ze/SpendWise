@@ -8,6 +8,11 @@ final initialDisplayPreferencesProvider = Provider<DisplayPreferences>(
   (ref) => DisplayPreferences.defaults,
 );
 
+final displayPreferencesStoreOpenerProvider =
+    Provider<Future<DisplayPreferencesStore> Function()>(
+      (ref) => DisplayPreferencesStore.open,
+    );
+
 final displayPreferencesProvider =
     NotifierProvider<DisplayPreferencesNotifier, DisplayPreferences>(
       DisplayPreferencesNotifier.new,
@@ -20,7 +25,7 @@ class DisplayPreferencesNotifier extends Notifier<DisplayPreferences> {
   Future<void> replace(DisplayPreferences next) async {
     state = next;
     try {
-      final store = await DisplayPreferencesStore.open();
+      final store = await ref.read(displayPreferencesStoreOpenerProvider)();
       await store.save(next);
     } on Object catch (error, stackTrace) {
       ref
