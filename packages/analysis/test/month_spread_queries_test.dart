@@ -361,4 +361,36 @@ void main() {
     expect(first.hashCode, same.hashCode);
     expect(first, isNot(other));
   });
+
+  test('the whole window runs from the first slot to the last', () {
+    final first = DateRange(DateTime.utc(2026, 6, 1), DateTime.utc(2026, 7, 1));
+    final last = DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1));
+    MonthSlot slot(DateRange window) => MonthSlot(
+      month: window.start,
+      window: window,
+      total: Decimal.zero,
+      itemCount: 0,
+    );
+    final spread = MonthSpread(
+      endMonth: _endMonth,
+      kind: CategoryKind.expense,
+      currentMonth: _endMonth,
+      earliestSpreadEndMonth: _endMonth,
+      slots: [slot(first), slot(last)],
+    );
+
+    expect(spread.wholeWindow, DateRange(first.start, last.end));
+  });
+
+  test('a spread without slots has an empty whole window', () {
+    final spread = MonthSpread(
+      endMonth: _endMonth,
+      kind: CategoryKind.expense,
+      currentMonth: _endMonth,
+      earliestSpreadEndMonth: _endMonth,
+      slots: const [],
+    );
+
+    expect(spread.wholeWindow, DateRange(_endMonth, _endMonth));
+  });
 }

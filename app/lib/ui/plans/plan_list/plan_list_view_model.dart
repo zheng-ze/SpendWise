@@ -52,7 +52,7 @@ PlanRowView _planRow(
     id: plan.id,
     name: template.name,
     nextDate: nextDate,
-    caption: '${addFrequencyLabels[plan.frequency]} / $place',
+    caption: '${plan.frequency.addLabel} / $place',
     amount: formatSignedMoney(template.amount, kind: kind, symbol: false),
     kind: kind,
   );

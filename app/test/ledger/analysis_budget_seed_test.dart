@@ -127,7 +127,7 @@ void main() {
           .allowance;
 
       expect(allowance, isA<DailyAllowance>());
-      final perDay = (allowance as DailyAllowance).perDay;
+      final perDay = (allowance! as DailyAllowance).perDay;
       expect(formatMoney(perDay), formatMoney(dec('36.88')));
     });
 

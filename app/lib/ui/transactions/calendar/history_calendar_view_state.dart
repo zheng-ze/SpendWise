@@ -34,8 +34,7 @@ class HistoryCalendarMonth extends Equatable {
   List<Object?> get props => [recordedDays, planDays, days, nextPlan];
 }
 
-@immutable
-class HistoryCalendarDay {
+class HistoryCalendarDay extends Equatable {
   HistoryCalendarDay({
     required List<HistoryCalendarEntryRow> entries,
     required List<HistoryCalendarPlanRow> plans,
@@ -46,18 +45,10 @@ class HistoryCalendarDay {
   final List<HistoryCalendarPlanRow> plans;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarDay &&
-      listEquals(other.entries, entries) &&
-      listEquals(other.plans, plans);
-
-  @override
-  int get hashCode =>
-      Object.hash(Object.hashAll(entries), Object.hashAll(plans));
+  List<Object?> get props => [entries, plans];
 }
 
-@immutable
-class HistoryCalendarEntryRow {
+class HistoryCalendarEntryRow extends Equatable {
   HistoryCalendarEntryRow({
     required String entryId,
     required this.title,
@@ -71,19 +62,10 @@ class HistoryCalendarEntryRow {
   final Decimal amount;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarEntryRow &&
-      other.entryId == entryId &&
-      other.title == title &&
-      other.caption == caption &&
-      other.amount == amount;
-
-  @override
-  int get hashCode => Object.hash(entryId, title, caption, amount);
+  List<Object?> get props => [entryId, title, caption, amount];
 }
 
-@immutable
-class HistoryCalendarPlanRow {
+class HistoryCalendarPlanRow extends Equatable {
   const HistoryCalendarPlanRow({
     required this.date,
     required this.name,
@@ -95,12 +77,5 @@ class HistoryCalendarPlanRow {
   final Decimal amount;
 
   @override
-  bool operator ==(Object other) =>
-      other is HistoryCalendarPlanRow &&
-      other.date == date &&
-      other.name == name &&
-      other.amount == amount;
-
-  @override
-  int get hashCode => Object.hash(date, name, amount);
+  List<Object?> get props => [date, name, amount];
 }

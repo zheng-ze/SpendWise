@@ -46,8 +46,10 @@ class BudgetsListViewState {
   final ChartColours chartColours;
   final String? selectedBudgetID;
 
-  BudgetListSummary get summary {
-    final all = overview!.allSpending;
+  BudgetListSummary? get summary {
+    final current = overview;
+    if (current == null) return null;
+    final all = current.allSpending;
     final cap = all.cap;
     final remaining = all.remaining;
     final forecast = budgetRowForecast(
@@ -118,13 +120,14 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     final error =
         result.failure ??
         (showsForecastFailure ? forecastResult.failure : null);
+    final overview = result.value;
     return BudgetsListViewState(
-      overview: result.value,
+      overview: overview,
       forecasts: forecasts,
-      cards: result.value == null
+      cards: overview == null
           ? const []
           : budgetListCards(
-              result.value!.categoryBudgets,
+              overview.categoryBudgets,
               currentLedger.state,
               forecasts: forecasts,
               copy: BudgetForecastCopy.budgets,

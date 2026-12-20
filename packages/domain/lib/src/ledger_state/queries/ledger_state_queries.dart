@@ -65,11 +65,9 @@ extension LedgerStateQueries on LedgerView {
       _entries.values.followedBy(_binnedEntries.values);
 
   bool _isHolderReferenced(String holderID) {
-    final source = _moneySources[holderID];
-    if (source == null) return false;
     if (entriesReferencing(holderID) > 0) return true;
 
-    final account = source.asAccount;
+    final account = _moneySources[holderID]?.asAccount;
     if (account == null) return false;
 
     return account.subPocketIDs
@@ -100,19 +98,17 @@ extension LedgerStateQueries on LedgerView {
           (category) => active.contains(category.id) && category.kind == kind,
         )
         .toList();
+    matching.sort(_byName);
 
-    final roots =
-        matching.where((category) => category.parentID == null).toList()
-          ..sort(_byName);
+    final roots = matching
+        .where((category) => category.parentID == null)
+        .toList();
     final childrenByParent = <String, List<TransactionCategory>>{};
     for (final category in matching) {
       final parentID = category.parentID;
       if (parentID == null) continue;
 
       childrenByParent.putIfAbsent(parentID, () => []).add(category);
-    }
-    for (final children in childrenByParent.values) {
-      children.sort(_byName);
     }
 
     return [

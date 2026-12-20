@@ -41,6 +41,16 @@ class YearSpread extends Equatable {
 
   final List<YearSlot> slots;
 
+  DateRange get wholeWindow {
+    final first = slots.firstOrNull;
+    final last = slots.lastOrNull;
+    if (first == null || last == null) {
+      final empty = DateTime.utc(endYear);
+      return DateRange(empty, empty);
+    }
+    return DateRange(first.window.start, last.window.end);
+  }
+
   @override
   List<Object?> get props => [
     endYear,

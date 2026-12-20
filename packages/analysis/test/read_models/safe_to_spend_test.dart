@@ -243,6 +243,17 @@ void main() {
       expect(_safe(ledger).incomeAnchor, _oct(25));
     });
 
+    test('a zero amount plan is not income', () {
+      final ledger = _world(
+        plans: [
+          _plan(1, amount: '0', anchor: _oct(10)),
+          _salary(n: 2),
+        ],
+      );
+
+      expect(_safe(ledger).incomeAnchor, _oct(25));
+    });
+
     test('an income transfer is ignored', () {
       final ledger = _world(
         plans: [

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -57,9 +59,9 @@ Rect boundingRect(DocumentCorners corners) {
   final xs = corners.points.map((p) => p.dx);
   final ys = corners.points.map((p) => p.dy);
   return Rect.fromLTRB(
-    xs.reduce((a, b) => a < b ? a : b),
-    ys.reduce((a, b) => a < b ? a : b),
-    xs.reduce((a, b) => a > b ? a : b),
-    ys.reduce((a, b) => a > b ? a : b),
+    xs.fold(double.infinity, math.min),
+    ys.fold(double.infinity, math.min),
+    xs.fold(double.negativeInfinity, math.max),
+    ys.fold(double.negativeInfinity, math.max),
   );
 }

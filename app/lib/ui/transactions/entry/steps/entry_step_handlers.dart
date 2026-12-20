@@ -332,15 +332,17 @@ Future<void> _pickEnds(
 }) async {
   final provider = entryFormViewModelProvider(formKey);
   final formState = ref.read(provider).value;
-  final addable =
-      formState?.mode == EntryFormMode.newEntry &&
-      formState?.recurrence != null;
-  if (!addable || !_isCurrent(isCurrent)) return;
+  if (formState == null ||
+      formState.mode != EntryFormMode.newEntry ||
+      formState.recurrence == null ||
+      !_isCurrent(isCurrent)) {
+    return;
+  }
   if (!context.mounted) return;
   final choice = await showEndsChoiceSheet(
     context: context,
     presentation: sheetPresentation,
-    hasEndDate: formState!.hasEndDate,
+    hasEndDate: formState.hasEndDate,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;

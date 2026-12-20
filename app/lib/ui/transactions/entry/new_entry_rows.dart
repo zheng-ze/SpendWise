@@ -189,9 +189,7 @@ class NewEntryRows extends StatelessWidget {
         picker(
           'repeat',
           'Repeat',
-          recurrence == null
-              ? addNoRepeatLabel
-              : addFrequencyLabels[recurrence]!,
+          recurrence?.addLabel ?? addNoRepeatLabel,
           viewModel.requestPickRecurrence,
         ),
       if (recurrence != null)
@@ -227,7 +225,7 @@ class NewEntryRows extends StatelessWidget {
     final underlined = {nameRow: nameFocus, noteRow: noteFocus};
     final children = <Widget>[];
     for (final row in rows) {
-      final above = children.isEmpty ? null : underlined[children.last];
+      final above = children.isEmpty ? null : underlined[children.lastOrNull];
       if (children.isNotEmpty) {
         children.add(
           above == null ? const EdgeDivider() : _FocusDivider(focusNode: above),
@@ -395,7 +393,7 @@ class _RecurringHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium!
+    final style = context.baseBodyStyle
         .merge(context.text.caption)
         .copyWith(color: context.colors.subtext);
     return Padding(

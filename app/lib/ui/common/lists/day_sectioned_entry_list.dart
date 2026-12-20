@@ -59,7 +59,7 @@ class DaySectionedEntryList extends StatelessWidget {
   final ValueChanged<String> onDeleteEntry;
   final LedgerView state;
   final DateRange? window;
-  final Iterable<Entry> entries;
+  final List<Entry> entries;
   final List<DaySection>? sections;
 
   static const _emptyVerticalPadding = 32.0;

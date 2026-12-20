@@ -39,9 +39,7 @@ class _ReceiptChoiceBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle =
-        Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
-    final hintStyle = baseStyle
+    final hintStyle = context.baseBodyStyle
         .merge(context.text.body)
         .copyWith(color: context.colors.subtext);
     final hint = Padding(

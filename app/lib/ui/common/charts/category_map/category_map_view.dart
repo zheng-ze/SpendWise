@@ -61,7 +61,10 @@ class CategoryMap extends StatelessWidget {
                   tile: tiles[i],
                   labelInside: fits[i],
                   selected: i == selectedIndex,
-                  onTap: onSelect == null ? null : () => onSelect!(i),
+                  onTap: switch (onSelect) {
+                    final select? => () => select(i),
+                    null => null,
+                  },
                 ),
               ),
         ];

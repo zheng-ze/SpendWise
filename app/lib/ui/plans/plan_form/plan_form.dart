@@ -293,7 +293,7 @@ class _PlanFormBody extends StatelessWidget {
     );
     final repeat = FormSheetRow(
       label: _repeatLabel,
-      trailing: Text(addFrequencyLabels[formState.frequency]!),
+      trailing: Text(formState.frequency.addLabel),
       onTap: viewModel.requestPickRecurrence,
     );
     final firstDate = FormSheetRow(

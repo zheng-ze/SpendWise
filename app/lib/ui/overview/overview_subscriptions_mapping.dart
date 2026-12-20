@@ -61,7 +61,7 @@ OverviewUpcomingRow _chargeRow(
   RecurringPlan plan,
   LedgerView ledger,
 ) {
-  final frequency = addFrequencyLabels[plan.frequency];
+  final frequency = plan.frequency.addLabel;
   final account = planAccountName(ledger, plan.template.sourceID);
   return OverviewUpcomingRow(
     day: '${charge.date.day}',

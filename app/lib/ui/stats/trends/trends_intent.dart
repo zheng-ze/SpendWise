@@ -8,13 +8,8 @@ import 'package:spendwise/boot/providers.dart';
 class TrendsIntentNotifier extends Notifier<TrendsIntent> {
   @override
   TrendsIntent build() {
-    DateTime? firstDay;
-    ref.listen(
-      todayProvider,
-      (_, today) => firstDay ??= today,
-      fireImmediately: true,
-    );
-    return TrendsIntent.initial(firstDay!);
+    final firstDay = ref.listen(todayProvider, (_, _) {}).read();
+    return TrendsIntent.initial(firstDay);
   }
 
   void setKind(CategoryKind kind, TrendsContext context) =>

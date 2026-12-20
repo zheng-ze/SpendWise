@@ -78,7 +78,7 @@ class DonutChart extends StatelessWidget {
           touchCallback: (event, response) {
             if (event is! FlTapUpEvent) return;
             final index = response?.touchedSection?.touchedSectionIndex;
-            if (index != null && index >= 0) onSelect!(index);
+            if (index != null && index >= 0) onSelect?.call(index);
           },
         ),
       ),

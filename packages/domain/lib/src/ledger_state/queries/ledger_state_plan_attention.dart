@@ -9,10 +9,12 @@ typedef _PlanBlock = ({
 extension LedgerStatePlanAttention on LedgerView {
   List<BlockedPlan> blockedPlans({required DateTime today}) {
     final day = startOfDayUtc(today);
-    final planIDs = _plans.keys.toList()..sort();
-
-    return [for (final planID in planIDs) ?_blockedPlan(_plans[planID]!, day)];
+    return [for (final plan in _plansByID) ?_blockedPlan(plan, day)];
   }
+
+  List<RecurringPlan> get _plansByID => [
+    for (final id in _plans.keys.toList()..sort()) ?_plans[id],
+  ];
 
   BlockedPlan? _blockedPlan(RecurringPlan plan, DateTime day) {
     final due = plan.occurrences(after: plan.lastResolvedDate, upTo: day);
@@ -24,9 +26,10 @@ extension LedgerStatePlanAttention on LedgerView {
       final block = _blockOf(entry);
       if (block != null) failing.add((date, block));
     }
-    if (failing.isEmpty) return null;
+    final first = failing.firstOrNull;
+    if (first == null) return null;
 
-    final (firstMissed, firstBlock) = failing.first;
+    final (firstMissed, firstBlock) = first;
     return BlockedPlan(
       planID: plan.id,
       firstMissed: firstMissed,

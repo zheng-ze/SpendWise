@@ -13,7 +13,10 @@ RecurringPlan planFromRow(rows.Plan row) => RecurringPlan(
   ),
   frequency: RecurrenceFrequency.fromCode(row.frequency),
   anchor: dayFromMillis(row.anchor),
-  endDate: row.endDate == null ? null : dayFromMillis(row.endDate!),
+  endDate: switch (row.endDate) {
+    final millis? => dayFromMillis(millis),
+    null => null,
+  },
   lastResolvedDate: dayFromMillis(row.lastResolvedDate),
 );
 
@@ -22,7 +25,10 @@ rows.Plan planToRow(RecurringPlan plan) => rows.Plan(
   id: plan.id,
   frequency: plan.frequency.code,
   anchor: millisFromDay(plan.anchor),
-  endDate: plan.endDate == null ? null : millisFromDay(plan.endDate!),
+  endDate: switch (plan.endDate) {
+    final end? => millisFromDay(end),
+    null => null,
+  },
   lastResolvedDate: millisFromDay(plan.lastResolvedDate),
   templateAmount: plan.template.amount.toString(),
   templateName: plan.template.name,

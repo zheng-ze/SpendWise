@@ -22,6 +22,11 @@ const _accountTitle = 'New Account';
 const _subpocketTitle = 'New Subpocket';
 const _balanceHint = 'Opening balance';
 
+void _applyKind(AccountFormViewModel viewModel, Set<AccountFormKind> chosen) {
+  final kind = chosen.firstOrNull;
+  if (kind != null) viewModel.setKind(kind);
+}
+
 Future<void> showAccountFormSheet({required BuildContext context}) {
   return showAppSheet<void>(
     context,
@@ -122,7 +127,7 @@ class _AccountFormBody extends StatelessWidget {
         selected: {formState.effectiveKind},
         onSelectionChanged: formState.isLockedToAccount
             ? null
-            : (selection) => viewModel.setKind(selection.first),
+            : (selection) => _applyKind(viewModel, selection),
       ),
     );
     final parentRow = FormSheetRow(

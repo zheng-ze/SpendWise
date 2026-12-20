@@ -67,17 +67,21 @@ NetWorthTrendTileView? netWorthTrendTile({
   if (series == null) return null;
   final points = series.points;
   final change = series.change;
-  if (points.length < netWorthTrendMinimumPoints || change == null) {
+  final first = points.firstOrNull;
+  final last = points.lastOrNull;
+  if (points.length < netWorthTrendMinimumPoints ||
+      change == null ||
+      first == null ||
+      last == null) {
     return null;
   }
   final range =
-      '${formatMonthLabel(points.first.month)} - '
-      '${formatMonthLabel(points.last.month)}';
+      '${formatMonthLabel(first.month)} - ${formatMonthLabel(last.month)}';
   return NetWorthTrendTileView(
     aside: range,
     subLine: 'Now, ${formatDayMonthLong(today)}',
-    headline: formatSignedMoney(points.last.value),
-    headlineValue: points.last.value,
+    headline: formatSignedMoney(last.value),
+    headlineValue: last.value,
     change: _changeLine(change),
     changeKind: amountKindOfSign(change.amount),
     chart: _chart(points),

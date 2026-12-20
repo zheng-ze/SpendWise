@@ -48,7 +48,9 @@ class SheetPinnedLayout
     BuildContext context,
     SlottedContainerRenderObjectMixin<SheetPinnedSlot, RenderBox> renderObject,
   ) {
-    (renderObject as _SheetPinnedRenderLayout).maxHeight = maxHeight;
+    if (renderObject case final _SheetPinnedRenderLayout layout) {
+      layout.maxHeight = maxHeight;
+    }
   }
 }
 
@@ -67,9 +69,13 @@ class _SheetPinnedRenderLayout extends RenderBox
   @override
   void performLayout() {
     final childConstraints = BoxConstraints(maxWidth: constraints.maxWidth);
-    final top = childForSlot(SheetPinnedSlot.top)!;
-    final body = childForSlot(SheetPinnedSlot.body)!;
+    final top = childForSlot(SheetPinnedSlot.top);
+    final body = childForSlot(SheetPinnedSlot.body);
     final bottom = childForSlot(SheetPinnedSlot.bottom);
+    if (top == null || body == null) {
+      size = constraints.smallest;
+      return;
+    }
 
     final pinnedHeight = _layoutPinned(childConstraints, top, bottom);
     _layoutBody(childConstraints, body, pinnedHeight);
@@ -114,22 +120,25 @@ class _SheetPinnedRenderLayout extends RenderBox
   double _positionChildren(List<RenderBox> ordered, double width) {
     var y = _emptyExtent;
     for (final child in ordered) {
-      (child.parentData! as BoxParentData).offset = Offset(
-        (width - child.size.width) / _centerDivisor,
-        y,
-      );
+      _place(child, Offset((width - child.size.width) / _centerDivisor, y));
       y += child.size.height;
     }
     return y;
   }
 
+  Offset _offsetOf(RenderBox child) => switch (child.parentData) {
+    final BoxParentData data => data.offset,
+    _ => Offset.zero,
+  };
+
+  void _place(RenderBox child, Offset offset) {
+    if (child.parentData case final BoxParentData data) data.offset = offset;
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     for (final child in children) {
-      context.paintChild(
-        child,
-        offset + (child.parentData! as BoxParentData).offset,
-      );
+      context.paintChild(child, offset + _offsetOf(child));
     }
   }
 
@@ -137,7 +146,7 @@ class _SheetPinnedRenderLayout extends RenderBox
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     for (final child in children) {
       final hit = result.addWithPaintOffset(
-        offset: (child.parentData! as BoxParentData).offset,
+        offset: _offsetOf(child),
         position: position,
         hitTest: (result, transformed) =>
             child.hitTest(result, position: transformed),

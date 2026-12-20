@@ -92,7 +92,7 @@ class MonthBars extends StatelessWidget {
       touchCallback: (event, response) {
         if (event is! FlTapUpEvent) return;
         final index = response?.spot?.touchedBarGroupIndex;
-        if (index != null) onSelect!(index);
+        if (index != null) onSelect?.call(index);
       },
     );
     final limitLine = limit;

@@ -57,8 +57,9 @@ BigInt _halfEvenQuotient(Decimal numerator, Decimal denominator) {
 String _body(ComparedWithUsual usual, {required bool currentMonth}) {
   final mean = formatMoney(usual.usualMean ?? Decimal.zero);
   final windows = usual.baselineWindows;
-  final firstStart = windows.first.start;
-  final lastStart = windows.last.start;
+  final firstStart = windows.firstOrNull?.start;
+  final lastStart = windows.lastOrNull?.start;
+  if (firstStart == null || lastStart == null) return 'Usual is $mean.';
   final crossesYear = firstStart.year != lastStart.year;
   final format = crossesYear ? formatMonthNameYear : formatMonthName;
   final range = '${format(firstStart)} to ${format(lastStart)}';

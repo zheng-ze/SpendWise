@@ -29,13 +29,12 @@ class LineChartAxis extends Equatable {
 
 LineChartAxis lineChartAxis(List<double> balances) {
   final values = balances.isEmpty ? const [emptyAxisValue] : balances;
-  final lo = values.reduce(math.min);
-  final hi = values.reduce(math.max);
+  final lo = values.fold(double.infinity, math.min);
+  final hi = values.fold(double.negativeInfinity, math.max);
   final span = [
     hi - lo,
     hi.abs() * flatSpanFraction,
-    minimumAxisStep,
-  ].reduce(math.max);
+  ].fold(minimumAxisStep, math.max);
   final step = _niceStepAtLeast(
     math.max(span / maxAxisIntervals, minimumAxisStep),
   );

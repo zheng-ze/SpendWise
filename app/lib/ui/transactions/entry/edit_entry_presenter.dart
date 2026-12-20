@@ -74,7 +74,7 @@ class EditEntryPresentationController {
         _keepAlive.release();
       }
     }
-    return created!.completed;
+    return created?.completed ?? Future<void>.value();
   }
 
   Object claim(String entryId) {

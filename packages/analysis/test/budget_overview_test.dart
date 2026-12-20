@@ -310,7 +310,7 @@ void main() {
 
     Decimal perDay(BudgetAllowance? value) {
       expect(value, isA<DailyAllowance>());
-      return (value as DailyAllowance).perDay;
+      return (value! as DailyAllowance).perDay;
     }
 
     test('divides the remaining allowance over the days after today', () {

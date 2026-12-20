@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 
 class HistoryMonthTilesKey extends Equatable {
@@ -50,8 +49,7 @@ final class HistoryMonthTilesShown extends HistoryMonthTilesBody
   List<Object?> get props => [biggest, byAccount];
 }
 
-@immutable
-class BiggestEntryRow {
+class BiggestEntryRow extends Equatable {
   BiggestEntryRow({
     required String entryId,
     required this.date,
@@ -67,20 +65,10 @@ class BiggestEntryRow {
   final Decimal amount;
 
   @override
-  bool operator ==(Object other) =>
-      other is BiggestEntryRow &&
-      other.entryId == entryId &&
-      other.date == date &&
-      other.title == title &&
-      other.caption == caption &&
-      other.amount == amount;
-
-  @override
-  int get hashCode => Object.hash(entryId, date, title, caption, amount);
+  List<Object?> get props => [entryId, date, title, caption, amount];
 }
 
-@immutable
-class AccountActivityRow {
+class AccountActivityRow extends Equatable {
   AccountActivityRow({
     required String accountID,
     required this.name,
@@ -96,14 +84,5 @@ class AccountActivityRow {
   final Decimal sharePercent;
 
   @override
-  bool operator ==(Object other) =>
-      other is AccountActivityRow &&
-      other.accountID == accountID &&
-      other.name == name &&
-      other.spent == spent &&
-      other.income == income &&
-      other.sharePercent == sharePercent;
-
-  @override
-  int get hashCode => Object.hash(accountID, name, spent, income, sharePercent);
+  List<Object?> get props => [accountID, name, spent, income, sharePercent];
 }

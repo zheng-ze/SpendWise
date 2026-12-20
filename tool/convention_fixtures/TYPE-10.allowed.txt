@@ -1,0 +1,3 @@
+final seen = <String>{};
+final lookup = LinkedHashMap<String, int>();
+final lookup = <String, int>{};

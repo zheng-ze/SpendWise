@@ -104,7 +104,9 @@ PlansCashFlowTileView? plansCashFlowTile({
   if (spendable.isEmpty) return null;
   if (flow == null) return null;
 
-  final first = flow.days.first;
+  final first = flow.days.firstOrNull;
+  if (first == null) return null;
+
   final subLine =
       '$_cashFlowSubLinePrefix${formatDayMonthShort(flow.end.date)}'
       '$_cashFlowSubLineMiddle${formatMoney(first.balance)}'
@@ -126,12 +128,12 @@ PlansCashFlowTileView? plansCashFlowTile({
     endBalance: formatMoney(flow.end.balance),
     subLine: subLine,
     lowestLabel: lowestLabel,
-    chart: _chart(flow),
+    chart: _chart(flow, first),
     rows: rows,
   );
 }
 
-PlansCashFlowChart _chart(PlansCashFlow flow) {
+PlansCashFlowChart _chart(PlansCashFlow flow, CashFlowPoint first) {
   final balances = [for (final day in flow.days) chartValue(day.balance)];
   final axis = lineChartAxis(balances);
   final lowestIndex = flow.days.indexWhere(
@@ -139,7 +141,7 @@ PlansCashFlowChart _chart(PlansCashFlow flow) {
   );
   return PlansCashFlowChart(
     balances: balances,
-    todayBalance: balances.first,
+    todayBalance: chartValue(first.balance),
     lowestIndex: lowestIndex,
     minY: axis.minY,
     maxY: axis.maxY,

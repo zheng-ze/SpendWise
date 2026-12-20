@@ -5,9 +5,7 @@ extension LedgerStatePlanResolution on LedgerState {
     final changes = <LedgerChange>[];
     final failures = <PlanFailure>[];
 
-    final planIDs = _plans.keys.toList()..sort();
-    for (final planID in planIDs) {
-      final plan = _plans[planID]!;
+    for (final plan in _plansByID) {
       final due = plan.occurrences(after: plan.lastResolvedDate, upTo: now);
 
       var cursor = plan.lastResolvedDate;

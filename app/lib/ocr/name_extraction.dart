@@ -44,8 +44,8 @@ String? extractName(RecognizedText text) {
 
   for (final line in scanned) {
     final effective = line.text.replaceFirst(_trailingStoreNumber, '');
-    final tooUncertain =
-        line.confidence != null && line.confidence! < _minConfidence;
+    final confidence = line.confidence;
+    final tooUncertain = confidence != null && confidence < _minConfidence;
     if (effective.isEmpty || tooUncertain || _isSkippable(effective)) {
       consecutiveSkips++;
       if (bestCandidate == null && consecutiveSkips >= _maxConsecutiveSkips) {

@@ -84,7 +84,8 @@ CategoryDetailViewState projectCategoryDetailPage({
   if (unready != null) {
     return _unreadyState(args, intent.scope, fallbackContext, unready);
   }
-  final page = result.value as CategoryDetailPage;
+  final page = result.value;
+  if (page == null) return _unreadyState(args, intent.scope, fallbackContext);
   final scope = _presentationScope(page.period.scope);
   if (page.today != today) {
     return _unreadyState(args, scope, page.context);

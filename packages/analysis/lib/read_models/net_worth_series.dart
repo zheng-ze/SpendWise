@@ -1,9 +1,7 @@
-import 'package:collection/collection.dart';
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class NetWorthPoint {
+class NetWorthPoint extends Equatable {
   NetWorthPoint({required DateTime month, required this.value})
     : month = startOfMonthUtc(month);
 
@@ -11,22 +9,14 @@ class NetWorthPoint {
   final Decimal value;
 
   @override
-  bool operator ==(Object other) {
-    return other is NetWorthPoint &&
-        other.month == month &&
-        other.value == value;
-  }
-
-  @override
-  int get hashCode => Object.hash(month, value);
+  List<Object?> get props => [month, value];
 
   @override
   String toString() =>
       'NetWorthPoint(month: $month, value: ${decimalText(value)})';
 }
 
-@immutable
-class NetWorthChange {
+class NetWorthChange extends Equatable {
   const NetWorthChange({
     required this.amount,
     required this.percent,
@@ -40,23 +30,14 @@ class NetWorthChange {
   final Decimal? percent;
 
   @override
-  bool operator ==(Object other) {
-    return other is NetWorthChange &&
-        other.amount == amount &&
-        other.percent == percent &&
-        other.months == months;
-  }
-
-  @override
-  int get hashCode => Object.hash(amount, percent, months);
+  List<Object?> get props => [amount, percent, months];
 
   @override
   String toString() =>
       'NetWorthChange(amount: ${decimalText(amount)}, percent: ${decimalText(percent)}, months: $months)';
 }
 
-@immutable
-class NetWorthSeries {
+class NetWorthSeries extends Equatable {
   NetWorthSeries({
     required List<NetWorthPoint> points,
     this.excludesDatedAhead = false,
@@ -69,30 +50,25 @@ class NetWorthSeries {
   final bool excludesDatedAhead;
 
   @override
-  bool operator ==(Object other) {
-    return other is NetWorthSeries &&
-        other.excludesDatedAhead == excludesDatedAhead &&
-        _pointsEquality.equals(other.points, points);
-  }
-
-  @override
-  int get hashCode => Object.hash(excludesDatedAhead, Object.hashAll(points));
+  List<Object?> get props => [excludesDatedAhead, points];
 
   @override
   String toString() =>
       'NetWorthSeries(points: $points, excludesDatedAhead: $excludesDatedAhead)';
 }
 
-const _pointsEquality = ListEquality<NetWorthPoint>();
-
 const int _percentScale = -1;
 const int _monthsPerYear = 12;
 final Decimal _tenthsOfPercentPerUnit = Decimal.fromInt(1000);
 
 NetWorthChange? _changeOf(List<NetWorthPoint> points) {
-  if (points.length < 2) return null;
-  final first = points.first;
-  final last = points.last;
+  if (points case [final first, ..., final last]) {
+    return _changeBetween(first, last);
+  }
+  return null;
+}
+
+NetWorthChange _changeBetween(NetWorthPoint first, NetWorthPoint last) {
   final amount = last.value - first.value;
   final months =
       (last.month.year - first.month.year) * _monthsPerYear +

@@ -38,10 +38,14 @@ class OverviewSpendingMonth extends Equatable {
 
 OverviewSpendingOverTime overviewSpendingOverTime(MonthSpread spread) {
   final slots = spread.slots;
-  final first = formatMonthLabel(slots.first.month);
-  final last = formatMonthLabel(slots.last.month);
+  final first = slots.firstOrNull;
+  final last = slots.lastOrNull;
+  final rangeTitle = first == null || last == null
+      ? ''
+      : '${formatMonthLabel(first.month)}$_rangeSeparator'
+            '${formatMonthLabel(last.month)}';
   return OverviewSpendingOverTime(
-    rangeTitle: '$first$_rangeSeparator$last',
+    rangeTitle: rangeTitle,
     months: [for (final slot in slots) _spendingMonth(slot)],
     isEmpty: slots.every((slot) => slot.total == Decimal.zero),
   );

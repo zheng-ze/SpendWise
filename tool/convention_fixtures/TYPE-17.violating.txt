@@ -1,0 +1,4 @@
+  bool operator ==(Object other) => other is Plan && other.id == id;
+  int get hashCode => id.hashCode;
+  bool operator==(Object other) => identical(this, other);
+  int get hashCode => Object.hash(id, name);

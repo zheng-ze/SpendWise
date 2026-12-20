@@ -122,10 +122,11 @@ class CategoryAnalysisSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hint = this.hint;
     return SwitchListTile(
       contentPadding: _emptyContentPadding,
       title: const Text(_title),
-      subtitle: hint == null ? null : Text(hint!),
+      subtitle: hint == null ? null : Text(hint),
       value: value,
       onChanged: onChanged,
     );

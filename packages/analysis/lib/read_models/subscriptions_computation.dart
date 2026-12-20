@@ -48,7 +48,8 @@ _Listed? _listedOrNull(LedgerView ledger, RecurringPlan plan, DateTime day) {
     today: day,
     count: _charges,
   );
-  if (upcoming.isEmpty) return null;
+  final nextDate = upcoming.firstOrNull?.date;
+  if (nextDate == null) return null;
 
   final magnitude = -template.amount;
   final subscription = SubscriptionPlan(
@@ -67,7 +68,7 @@ _Listed? _listedOrNull(LedgerView ledger, RecurringPlan plan, DateTime day) {
         date: occurrence.date,
       ),
   ];
-  return (plan: subscription, nextDate: upcoming.first.date, charges: charges);
+  return (plan: subscription, nextDate: nextDate, charges: charges);
 }
 
 Decimal _monthlyAmount(Decimal magnitude, RecurrenceFrequency frequency) {

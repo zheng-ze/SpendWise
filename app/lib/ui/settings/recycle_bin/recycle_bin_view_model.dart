@@ -40,9 +40,6 @@ class BinEntryRow extends BinRow {
     required this.amountKind,
   }) : super(kind: BinRowKind.entry);
 
-  @override
-  String get symbolName => super.symbolName!;
-
   final String caption;
   final Decimal amount;
   final AmountKind amountKind;

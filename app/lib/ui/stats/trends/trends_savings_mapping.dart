@@ -144,11 +144,12 @@ String? _monthsSentence(
   return '${_joinList(names)}$_wordSeparator$verb';
 }
 
-String _joinList(List<String> items) {
-  if (items.length == 1) return items.single;
-  final head = items.sublist(0, items.length - 1).join(_listSeparator);
-  return '$head$_listLastSeparator${items.last}';
-}
+String _joinList(List<String> items) => switch (items) {
+  [] => '',
+  [final only] => only,
+  [...final head, final last] =>
+    '${head.join(_listSeparator)}$_listLastSeparator$last',
+};
 
 String _monthRateLabel(SavingsRateMonth month) {
   final name = formatMonthName(month.month);

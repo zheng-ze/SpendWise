@@ -201,7 +201,7 @@ class _SummaryContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        metrics.first,
+        ...metrics.take(1),
         SizedBox(height: _summaryStackGap),
         supportingRow,
       ],

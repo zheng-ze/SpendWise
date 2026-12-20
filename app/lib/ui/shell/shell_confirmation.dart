@@ -59,8 +59,11 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
   Color? get barrierColor => shellConfirmationBarrier;
 
   @override
-  String? get barrierLabel =>
-      MaterialLocalizations.of(navigator!.context).modalBarrierDismissLabel;
+  String? get barrierLabel {
+    final navigatorContext = navigator?.context;
+    if (navigatorContext == null) return null;
+    return MaterialLocalizations.of(navigatorContext).modalBarrierDismissLabel;
+  }
 
   @override
   bool get maintainState => true;

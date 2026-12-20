@@ -58,16 +58,11 @@ List<SearchMonth> searchEntries({
     final month = YearMonth.fromUtc(item.entry.date);
     (byMonth[month] ??= []).add(item.entry);
   }
-  final months = byMonth.keys.toList()..sort((a, b) => b.compareTo(a));
+  final months = byMonth.entries.toList()
+    ..sort((a, b) => b.key.compareTo(a.key));
   return List.unmodifiable([
-    for (final month in months)
-      _searchMonth(
-        ledger,
-        month,
-        byMonth[month]!,
-        complete: complete,
-        scope: scope,
-      ),
+    for (final MapEntry(key: month, value: matches) in months)
+      _searchMonth(ledger, month, matches, complete: complete, scope: scope),
   ]);
 }
 

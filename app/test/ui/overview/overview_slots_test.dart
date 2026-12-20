@@ -25,97 +25,75 @@ void main() {
     OverviewWidgetKind.paceVsUsual,
     OverviewWidgetKind.subscriptions,
   ];
-  const cardKinds = [
-    OverviewWidgetKind.today,
-    OverviewWidgetKind.thisMonth,
-    OverviewWidgetKind.recentEntries,
-    OverviewWidgetKind.topCategories,
-    OverviewWidgetKind.cardStatement,
-    OverviewWidgetKind.comingUp,
-    OverviewWidgetKind.accountBalances,
-    OverviewWidgetKind.spendingOverTime,
-    OverviewWidgetKind.savingsPocket,
-    OverviewWidgetKind.budgetWatch,
-    OverviewWidgetKind.insights,
-    OverviewWidgetKind.weekSoFar,
-    OverviewWidgetKind.safeToSpend,
-    OverviewWidgetKind.paceVsUsual,
-    OverviewWidgetKind.subscriptions,
-    OverviewWidgetKind.needsAttention,
-  ];
-
-  test('overviewCardKinds lists the card kinds in declaration order', () {
-    expect(overviewCardKinds, cardKinds);
-  });
 
   test('overviewCardFor subscriptions carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.subscriptions)!;
+    final card = overviewCardFor(OverviewWidgetKind.subscriptions);
     expect(card.title, overviewSubscriptionsTitle);
     expect(card.subtitle, overviewSubscriptionsSubtitle);
   });
 
   test('overviewCardFor paceVsUsual carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.paceVsUsual)!;
+    final card = overviewCardFor(OverviewWidgetKind.paceVsUsual);
     expect(card.title, overviewPaceTitle);
     expect(card.subtitle, overviewPaceSubtitle);
   });
 
   test('overviewCardFor safeToSpend carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.safeToSpend)!;
+    final card = overviewCardFor(OverviewWidgetKind.safeToSpend);
     expect(card.title, overviewSafeToSpendTitle);
     expect(card.subtitle, overviewSafeToSpendSubtitle);
   });
 
   test('accountBalances comes right after comingUp', () {
-    final comingUpIndex = overviewCardKinds.indexOf(
+    final comingUpIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.comingUp,
     );
     expect(
-      overviewCardKinds[comingUpIndex + 1],
+      OverviewWidgetKind.values[comingUpIndex + 1],
       OverviewWidgetKind.accountBalances,
     );
   });
 
   test('overviewCardFor accountBalances carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.accountBalances)!;
+    final card = overviewCardFor(OverviewWidgetKind.accountBalances);
     expect(card.title, 'Account balances');
     expect(card.subtitle, 'Balances of the accounts you choose');
   });
 
   test('topCategories comes right after recentEntries', () {
-    final recentIndex = overviewCardKinds.indexOf(
+    final recentIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.recentEntries,
     );
     expect(
-      overviewCardKinds[recentIndex + 1],
+      OverviewWidgetKind.values[recentIndex + 1],
       OverviewWidgetKind.topCategories,
     );
   });
 
   test('savingsPocket comes right after spendingOverTime', () {
-    final spendingIndex = overviewCardKinds.indexOf(
+    final spendingIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.spendingOverTime,
     );
     expect(
-      overviewCardKinds[spendingIndex + 1],
+      OverviewWidgetKind.values[spendingIndex + 1],
       OverviewWidgetKind.savingsPocket,
     );
   });
 
   test('overviewCardFor savingsPocket carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.savingsPocket)!;
+    final card = overviewCardFor(OverviewWidgetKind.savingsPocket);
     expect(card.title, overviewSavingsPocketTitle);
     expect(card.subtitle, overviewSavingsPocketSubtitle);
   });
 
   test('overviewCardFor spendingOverTime carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.spendingOverTime)!;
+    final card = overviewCardFor(OverviewWidgetKind.spendingOverTime);
     expect(card.title, 'Spending over time');
     expect(card.subtitle, 'Your monthly totals for the past year');
   });
 
   test('overviewCardFor needsAttention carries its title and subtitle', () {
-    final card = overviewCardFor(OverviewWidgetKind.needsAttention)!;
+    final card = overviewCardFor(OverviewWidgetKind.needsAttention);
     expect(card.title, overviewAttentionTitle);
     expect(card.subtitle, overviewAttentionSubtitle);
   });
@@ -193,12 +171,12 @@ void main() {
     }
 
     bool visible(ProviderContainer container, OverviewWidgetKind kind) =>
-        container.read(overviewCardFor(kind)!.visible!);
+        container.read(overviewCardFor(kind).visible!);
 
     test('only insights and needsAttention can be hidden', () {
       final hideable = [
-        for (final kind in overviewCardKinds)
-          if (overviewCardFor(kind)!.visible != null) kind,
+        for (final kind in OverviewWidgetKind.values)
+          if (overviewCardFor(kind).visible != null) kind,
       ];
       expect(hideable, [
         OverviewWidgetKind.insights,

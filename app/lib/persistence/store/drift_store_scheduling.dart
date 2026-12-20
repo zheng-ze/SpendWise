@@ -5,13 +5,13 @@ extension _DriftStoreIngest on DriftLedgerStore {
     if (_ingest.isEmpty) return;
     var buffered = false;
     while (_ingest.isNotEmpty) {
-      final item = _ingest.removeFirst();
-      if (item is _Barrier) {
-        item.reached.complete();
-        continue;
+      switch (_ingest.removeFirst()) {
+        case _Barrier(:final reached):
+          reached.complete();
+        case _ChangeBatch(:final changes):
+          _pending.addAll(changes);
+          buffered = true;
       }
-      _pending.addAll(item as List<LedgerChange>);
-      buffered = true;
     }
     if (buffered) _armDebounce();
   }

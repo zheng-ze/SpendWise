@@ -25,7 +25,7 @@ class DriftLedgerStore implements LedgerStore {
 
   final ArmTimer _armTimer;
 
-  final Queue<Object> _ingest = Queue();
+  final Queue<_IngestItem> _ingest = Queue();
 
   final List<LedgerChange> _pending = [];
 
@@ -64,7 +64,7 @@ class DriftLedgerStore implements LedgerStore {
   @override
   void enqueue(List<LedgerChange> changes) {
     if (changes.isEmpty) return;
-    _ingest.add(List<LedgerChange>.of(changes));
+    _ingest.add(_ChangeBatch(List<LedgerChange>.of(changes)));
     if (_started) _drain();
   }
 

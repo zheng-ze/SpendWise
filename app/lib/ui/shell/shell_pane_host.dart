@@ -7,6 +7,9 @@ import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
+const _missingScopeMessage =
+    'ShellPaneScope.of() was called with a context that has no '
+    'ShellPaneScope ancestor.';
 const shellDetailPaneKey = ValueKey('shell-detail-pane');
 const shellDetailDividerKey = ValueKey('shell-detail-divider');
 const shellDetailCloseKey = ValueKey('shell-detail-close');
@@ -43,8 +46,8 @@ class ShellPaneScope extends InheritedWidget {
 
   static ShellPaneScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ShellPaneScope>();
-    assert(scope != null);
-    return scope!;
+    if (scope == null) throw FlutterError(_missingScopeMessage);
+    return scope;
   }
 
   static ShellPaneScope? maybeOf(BuildContext context) =>

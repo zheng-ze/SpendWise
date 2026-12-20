@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:meta/meta.dart';
+import 'package:equatable/equatable.dart';
 
-@immutable
-class AnalysisItem {
+class AnalysisItem extends Equatable {
   AnalysisItem({
     required this.bucketID,
     required this.amount,
@@ -18,16 +17,7 @@ class AnalysisItem {
   final CategoryKind kind;
 
   @override
-  bool operator ==(Object other) {
-    return other is AnalysisItem &&
-        other.bucketID == bucketID &&
-        other.amount == amount &&
-        other.date == date &&
-        other.kind == kind;
-  }
-
-  @override
-  int get hashCode => Object.hash(bucketID, amount, date, kind);
+  List<Object?> get props => [bucketID, amount, date, kind];
 
   @override
   String toString() =>

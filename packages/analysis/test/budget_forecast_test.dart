@@ -246,6 +246,17 @@ void main() {
       expect(result.completeMonthCount, 2);
     });
 
+    test('exactly three complete months is enough for forecasts', () {
+      final result = _forecasts(
+        _paceBudgets(),
+        firstRecordMonth: DateTime.utc(2026, 7, 1),
+      );
+
+      expect(result.hasBaseline, isTrue);
+      expect(result.completeMonthCount, 3);
+      expect(result.allSpending, isNotNull);
+    });
+
     test('no first record month gives no forecasts', () {
       final result = budgetForecasts(
         state: _state(_paceBudgets()),

@@ -10,13 +10,14 @@ SectionState<TrendsBody> mapYearPage(
 ) {
   final slots = page.period.spread.slots;
   final selected = slots[page.selectedIndex];
+  final first = slots.firstOrNull;
+  final last = slots.lastOrNull;
   final breakdown = mapping.breakdown();
   final averageComparison = mapping.averageComparison(breakdown);
-  if (averageComparison == null) return const SectionFailed();
-  final rangeLabel = mapping.rangeLabel(
-    '${slots.first.year}',
-    '${slots.last.year}',
-  );
+  if (first == null || last == null || averageComparison == null) {
+    return const SectionFailed();
+  }
+  final rangeLabel = mapping.rangeLabel('${first.year}', '${last.year}');
   final period = mapping.periodRow(rangeLabel);
   if (page.isEmptyLedger) {
     return SectionReady(TrendsEmptyBody(period: period, bounds: page.bounds));

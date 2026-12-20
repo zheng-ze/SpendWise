@@ -41,6 +41,13 @@ class MonthSpread extends Equatable {
 
   final List<MonthSlot> slots;
 
+  DateRange get wholeWindow {
+    final first = slots.firstOrNull;
+    final last = slots.lastOrNull;
+    if (first == null || last == null) return DateRange(endMonth, endMonth);
+    return DateRange(first.window.start, last.window.end);
+  }
+
   @override
   List<Object?> get props => [
     endMonth,

@@ -165,3 +165,31 @@ applied to `packages/ocr`, which owns the platform channels.
 | ERR-8 | dart:io exit calls | set exitCode and return from main | regex | none | #720 | enforced |
 | ERR-6 | throwing an Error subtype for a recoverable failure in domain, analysis, ocr and app code outside ui | use a typed exception such as LedgerError | plugin | none | #720 | enforced |
 | ERR-7 | assert used for input validation in domain, analysis, ocr and app code outside ui | use a typed exception; release builds strip assert | plugin | none | #720 | enforced |
+| TYPE-1 | the null assertion operator ! | use firstOrNull, a guard clause, or pattern matching | plugin | none | #721 | enforced |
+| TYPE-2 | as casts outside the JSON mappers | use an is check or a switch on a sealed type | plugin | app/lib/persistence/mappers/ | #721 | enforced |
+| TYPE-3 | non-final late | use late final or a constructor argument | plugin | none | #721 | enforced |
+| TYPE-4 | dynamic outside the JSON mappers, except as the type argument of a Flutter route type | use Object? with an is check | plugin | app/lib/persistence/mappers/ | #721 | enforced |
+| TYPE-5 | first, last, single, reduce and elementAt on an iterable | use firstOrNull, lastOrNull, singleOrNull, fold | plugin | none | #721 | enforced |
+| TYPE-6 | firstWhere with orElse | use firstWhereOrNull | regex | none | #721 | enforced |
+| TYPE-7 | cast<T>() | use whereType<T>() | regex | none | #721 | enforced |
+| TYPE-8 | .sort on a list the function does not own | sort a copy | plugin | none | #721 | enforced |
+| TYPE-9 | mutating a collection while iterating it | iterate a copy | plugin | none | #721 | enforced |
+| TYPE-10 | HashMap and HashSet | use LinkedHashMap or Map for deterministic order | regex | none | #721 | enforced |
+| TYPE-11 | a lazy Iterable stored in a field | use toList() or toSet() | plugin | none | #721 | enforced |
+| TYPE-12 | forEach with an async closure | use a for loop with await | plugin | none | #721 | enforced |
+| TYPE-13 | comparing or removing unrelated types | use unrelated_type_equality_checks and collection_methods_unrelated_type, which are errors | lint | none | #721 | enforced |
+| TYPE-14 | null-handling pitfalls | use cast_nullable_to_non_nullable, null_check_on_nullable_type_parameter, parameter_assignments, which are errors | lint | none | #721 | enforced |
+| TYPE-15 | future-typing pitfalls | use avoid_futureor_void, avoid_void_async, which are errors | lint | none | #721 | enforced |
+| TYPE-16 | equality pitfalls | use hash_and_equals, avoid_implementing_value_types, test_types_in_equals, which are errors | lint | none | #721 | enforced |
+| TYPE-17 | hand-written == and hashCode in app and analysis code | use Equatable; domain keeps hand-written equality | regex | none | #721 | enforced |
+
+The TYPE rules check lib code only (`app/lib` and the `packages/*/lib` directories except
+`spendwise_lints`); tests, `tool/` and `app/tool/` are out of scope. TYPE-1 and TYPE-5 have no guard
+exemption: a null check or `isEmpty` guard in the same function does not allow `!` or `.first`.
+TYPE-4 allows `dynamic` only as a type argument of a type that extends Flutter's `Route`, such as
+`ModalRoute<dynamic>` and `AppSheetRoute<dynamic>`. TYPE-8 allows `.sort` only on a local variable
+initialized in the same function from a fresh list (a list literal, `toList()`, `sublist(...)` or a
+`List` constructor), or directly on such an expression in a cascade. TYPE-13 names
+`collection_methods_unrelated_type`, which replaced `iterable_contains_unrelated_type` and
+`list_remove_unrelated_type`. The TYPE lints are errors in every file, tests included. TYPE-17 covers
+`app/lib` and `packages/analysis/lib`; `packages/domain` keeps hand-written equality.

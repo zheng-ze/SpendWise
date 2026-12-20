@@ -38,15 +38,25 @@ RecognizedText _toRecognizedText(List<Map<Object?, Object?>> result) {
 }
 
 RecognizedLine _toRecognizedLine(Map<Object?, Object?> entry) {
-  return RecognizedLine(
-    text: entry['text'] as String,
-    bounds: RecognizedLineBounds(
-      top: entry['top'] as double,
-      bottom: entry['bottom'] as double,
-      left: entry['left'] as double,
-      right: entry['right'] as double,
-    ),
-    confidence: entry['confidence'] as double,
-    recognizedLanguages: const [],
-  );
+  if (entry case {
+    'text': final String text,
+    'confidence': final double confidence,
+    'top': final double top,
+    'bottom': final double bottom,
+    'left': final double left,
+    'right': final double right,
+  }) {
+    return RecognizedLine(
+      text: text,
+      bounds: RecognizedLineBounds(
+        top: top,
+        bottom: bottom,
+        left: left,
+        right: right,
+      ),
+      confidence: confidence,
+      recognizedLanguages: const [],
+    );
+  }
+  throw TextRecognitionFailure('Vision: malformed line $entry');
 }

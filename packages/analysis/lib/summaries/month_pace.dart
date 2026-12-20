@@ -114,8 +114,10 @@ MonthPace monthPace({
 }
 
 Decimal _baselineTotal(List<DateTime> months, Iterable<AnalysisItem> items) {
-  if (months.isEmpty) return Decimal.zero;
-  final span = DateRange(months.first, monthWindow(months.last).end);
+  final first = months.firstOrNull;
+  final last = months.lastOrNull;
+  if (first == null || last == null) return Decimal.zero;
+  final span = DateRange(first, monthWindow(last).end);
   final inSpan = items.where((i) => span.contains(i.date)).toList();
   return months.fold(
     Decimal.zero,

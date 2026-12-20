@@ -21,14 +21,17 @@ class QueryMemo {
     Object? Function()? cacheFailure,
   }) {
     final stored = _touch(identity);
-    if (stored != null && stored.key == key) {
-      return stored.result as AnalysisQueryResult<T>;
+    final cached = stored?.result;
+    if (stored != null &&
+        stored.key == key &&
+        cached is AnalysisQueryResult<T>) {
+      return cached;
     }
     if (cacheReady && !_failures.containsKey(key)) {
       final fresh = _evaluate(identity, key, revision, evaluate);
       if (fresh != null) return fresh;
     }
-    final previous = stored?.result as AnalysisQueryResult<T>?;
+    final previous = cached is AnalysisQueryResult<T> ? cached : null;
     final failed = _failures.containsKey(key);
     final state = failed
         ? AnalysisQueryState.failed
@@ -83,8 +86,10 @@ class QueryMemo {
 
   void _retain(Object identity, _Stored stored) {
     _stored[identity] = stored;
-    while (_stored.length > maxRetained) {
-      _stored.remove(_stored.keys.first);
+    final excess = _stored.length - maxRetained;
+    if (excess <= 0) return;
+    for (final oldest in _stored.keys.take(excess).toList()) {
+      _stored.remove(oldest);
     }
   }
 }
@@ -94,5 +99,5 @@ class _Stored {
 
   final Object key;
 
-  final AnalysisQueryResult<dynamic> result;
+  final AnalysisQueryResult<Object?> result;
 }

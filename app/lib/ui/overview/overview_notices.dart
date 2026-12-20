@@ -69,7 +69,8 @@ OverviewNotice? overviewPlanNotice(
 ) {
   final known = [
     for (final item in visible)
-      if (state.plans[item.planID] != null) item,
+      if (state.plans[item.planID] case final plan?)
+        (blocked: item, plan: plan),
   ];
   if (known.isEmpty) return null;
 
@@ -77,7 +78,10 @@ OverviewNotice? overviewPlanNotice(
   return OverviewNotice(
     kind: OverviewNoticeKind.planAttention,
     title: single ? _singlePlanTitle : '${known.length}$_manyPlansTitleSuffix',
-    body: single ? _singlePlanBody(state, known.single) : null,
+    body: switch (known) {
+      [final only] => _singlePlanBody(only.blocked, only.plan),
+      _ => null,
+    },
     primaryAction: OverviewNoticeAction.reviewPlans,
     primaryLabel: _reviewLabel,
     secondaryAction: OverviewNoticeAction.dismissPlans,
@@ -85,8 +89,8 @@ OverviewNotice? overviewPlanNotice(
   );
 }
 
-String _singlePlanBody(LedgerView state, BlockedPlan blocked) {
-  final name = state.plans[blocked.planID]!.template.name;
+String _singlePlanBody(BlockedPlan blocked, RecurringPlan plan) {
+  final name = plan.template.name;
   final date = formatDayMonthLong(blocked.firstMissed);
 
   return '$name$_missedInfix$date$_sentenceEnd';

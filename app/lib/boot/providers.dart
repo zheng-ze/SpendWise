@@ -118,7 +118,7 @@ final analysisQueriesProvider =
     );
 
 class AppBootNotifier extends Notifier<AppPhase> {
-  late AppBoot _boot;
+  AppBoot? _boot;
 
   @override
   AppPhase build() {
@@ -144,7 +144,9 @@ class AppBootNotifier extends Notifier<AppPhase> {
     return boot.phase;
   }
 
-  Future<void> retry() => _boot.retry();
+  Future<void> retry() async {
+    await _boot?.retry();
+  }
 }
 
 final appBootProvider = NotifierProvider<AppBootNotifier, AppPhase>(

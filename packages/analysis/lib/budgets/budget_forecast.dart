@@ -91,7 +91,8 @@ BudgetForecasts budgetForecasts({
     today: day,
   );
   final monthCount = baselineMonths.length;
-  if (monthCount < usualMinimumCompleteMonths) {
+  final firstBaselineMonth = baselineMonths.firstOrNull;
+  if (firstBaselineMonth == null || monthCount < usualMinimumCompleteMonths) {
     return BudgetForecasts(
       month: month,
       completeMonthCount: monthCount,
@@ -105,7 +106,7 @@ BudgetForecasts budgetForecasts({
     for (final item in items)
       if (elapsed.contains(item.date)) item,
   ];
-  final baselineWindow = DateRange(baselineMonths.first, month);
+  final baselineWindow = DateRange(firstBaselineMonth, month);
   final baselineItems = [
     for (final item in items)
       if (baselineWindow.contains(item.date)) item,

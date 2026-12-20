@@ -44,10 +44,12 @@ class _AccountPickerSheet extends StatefulWidget {
 }
 
 class _AccountPickerSheetState extends State<_AccountPickerSheet> {
-  late Set<String> _draft = {...widget.chosen};
+  Set<String>? _toggled;
+
+  Set<String> get _draft => _toggled ?? widget.chosen;
 
   void _toggle(String id) {
-    setState(() => _draft = toggledAccountChoice(_draft, id));
+    setState(() => _toggled = toggledAccountChoice(_draft, id));
   }
 
   @override

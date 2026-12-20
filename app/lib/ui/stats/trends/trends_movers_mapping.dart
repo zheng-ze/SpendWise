@@ -21,7 +21,6 @@ const _percentSuffix = '%';
 const _plusSign = '+';
 const _percentFractionDigits = 1;
 const _singleDayCount = 1;
-const _lastMonthOffset = 1;
 
 TrendsCategoryMovers mapCategoryMovers(
   MatchedDayInsights insights, {
@@ -94,8 +93,9 @@ String _qualifier(List<DateRange> baselineWindows) {
 }
 
 String _joinMonths(List<String> months) {
-  if (months.length <= _lastMonthOffset) return months.join();
-  final leading = months.sublist(0, months.length - _lastMonthOffset);
-  final last = months.last;
-  return '${leading.join(_monthSeparator)}$_lastMonthJoiner$last';
+  return switch (months) {
+    [...final leading, final last] when leading.isNotEmpty =>
+      '${leading.join(_monthSeparator)}$_lastMonthJoiner$last',
+    _ => months.join(),
+  };
 }

@@ -73,6 +73,7 @@ class AddAmountBlock extends StatelessWidget {
     final style = context.text.hero.copyWith(color: _tone(colors));
     final labelStyle = context.text.caption.copyWith(color: colors.subtext);
     final label = Text(_amountLabel, style: labelStyle);
+    final fontSize = style.fontSize;
     final field = TextField(
       controller: controller,
       focusNode: focusNode,
@@ -86,7 +87,7 @@ class AddAmountBlock extends StatelessWidget {
       style: style,
       cursorColor: colors.focus,
       cursorWidth: _caretWidth,
-      cursorHeight: style.fontSize! * _caretHeightFactor,
+      cursorHeight: fontSize == null ? null : fontSize * _caretHeightFactor,
       decoration: const InputDecoration.collapsed(hintText: _amountHint),
     );
     final sign = Text(_sign, style: style);

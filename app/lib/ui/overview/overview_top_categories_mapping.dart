@@ -47,7 +47,7 @@ OverviewTopCategories overviewTopCategories(
   DateTime monthStart,
 ) {
   final shown = breakdown.rows.take(_topCategoriesRowLimit).toList();
-  final topAmount = shown.isEmpty ? Decimal.zero : shown.first.amount;
+  final topAmount = shown.firstOrNull?.amount ?? Decimal.zero;
   return OverviewTopCategories(
     caption: '${formatMonthName(monthStart)}$_soFarSuffix',
     rows: [for (final row in shown) _topCategoryRow(row, state, topAmount)],

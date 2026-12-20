@@ -56,7 +56,7 @@ ByAccount byAccount({required LedgerView ledger, required DateRange window}) {
     _addItems(entry, ledger, sourceIDs, spent, income);
   }
 
-  final listed = _listedAccounts(ledger, spent, income)..sort(_rowOrder);
+  final listed = _orderedListedAccounts(ledger, spent, income);
   final spendAmounts = [
     for (final account in listed) spent[account.id] ?? Decimal.zero,
   ];
@@ -113,16 +113,18 @@ Account _owningAccount(String holderID, LedgerView ledger) {
   return account;
 }
 
-List<Account> _listedAccounts(
+List<Account> _orderedListedAccounts(
   LedgerView ledger,
   Map<String, Decimal> spent,
   Map<String, Decimal> income,
 ) {
-  return [
+  final listed = [
     for (final source in ledger.moneySources.values)
       if (source.asAccount case final account?)
         if (_isListed(account, spent, income)) account,
   ];
+  listed.sort(_rowOrder);
+  return listed;
 }
 
 bool _isListed(

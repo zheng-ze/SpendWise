@@ -53,8 +53,9 @@ class Account {
   }
 
   Account withNormalizedStatementDay() {
-    final normalized = type == AccountType.card && statementDay != null
-        ? statementDay!.clamp(minStatementDay, maxStatementDay)
+    final day = statementDay;
+    final normalized = type == AccountType.card && day != null
+        ? day.clamp(minStatementDay, maxStatementDay)
         : null;
     return normalized == statementDay
         ? this

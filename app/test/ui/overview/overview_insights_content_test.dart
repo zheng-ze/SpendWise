@@ -128,7 +128,7 @@ Future<OverviewSnapshot> _settled(LedgerState state, {DateTime? today}) async {
 }
 
 bool _insightsVisible(ProviderContainer container) =>
-    container.read(overviewCardFor(OverviewWidgetKind.insights)!.visible!);
+    container.read(overviewCardFor(OverviewWidgetKind.insights).visible!);
 
 List<_RowLine> _lines(OverviewSnapshot viewState) {
   final insights = viewState.insights.valueOrNull;

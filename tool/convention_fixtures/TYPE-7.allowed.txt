@@ -1,0 +1,3 @@
+final names = values.whereType<String>().toList();
+final forecast = broadcast();
+final castCount = 1;

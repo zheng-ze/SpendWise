@@ -48,7 +48,9 @@ class DatePickerSheet extends ConsumerStatefulWidget {
 }
 
 class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
-  late DateTime _draft = widget.initialDate;
+  DateTime? _picked;
+
+  DateTime get _draft => _picked ?? widget.initialDate;
   int _calendarGeneration = 0;
 
   bool _isTodayInRange(DateTime now) {
@@ -60,7 +62,7 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
 
   void _selectToday() {
     setState(() {
-      _draft = DateUtils.dateOnly(ref.read(todayProvider));
+      _picked = DateUtils.dateOnly(ref.read(todayProvider));
       _calendarGeneration++;
     });
   }
@@ -83,7 +85,7 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
       initialDate: _draft,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
-      onDateChanged: (value) => _draft = value,
+      onDateChanged: (value) => _picked = value,
     );
 
     final calendar = MediaQuery.removePadding(

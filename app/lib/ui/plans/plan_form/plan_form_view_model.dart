@@ -223,7 +223,10 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     }
 
     final originalTemplate = stored.template;
-    final magnitude = current.parsedAmount!.abs();
+    final parsedAmount = current.parsedAmount;
+    if (parsedAmount == null) return;
+
+    final magnitude = parsedAmount.abs();
     final amount = applyOriginalSign(
       magnitude: magnitude,
       originalAmount: originalTemplate.amount,

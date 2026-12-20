@@ -24,7 +24,8 @@ class OverviewWaterfallSlot
 
   @override
   void applyParentData(RenderObject renderObject) {
-    final parentData = renderObject.parentData! as OverviewWaterfallParentData;
+    final parentData = renderObject.parentData;
+    if (parentData is! OverviewWaterfallParentData) return;
     if (parentData.span == span) {
       return;
     }
@@ -139,7 +140,8 @@ class RenderOverviewWaterfall extends RenderBox
     );
     var child = firstChild;
     while (child != null) {
-      final parentData = child.parentData! as OverviewWaterfallParentData;
+      final parentData = child.parentData;
+      if (parentData is! OverviewWaterfallParentData) break;
       final span = parentData.span;
       final size = measure(child, _childConstraints(columnWidth, span));
       final placement = columns.place(span: span, height: size.height);
@@ -162,7 +164,9 @@ class RenderOverviewWaterfall extends RenderBox
         return child.size;
       },
       position: (child, offset) {
-        (child.parentData! as OverviewWaterfallParentData).offset = offset;
+        if (child.parentData case final OverviewWaterfallParentData data) {
+          data.offset = offset;
+        }
       },
     );
   }
