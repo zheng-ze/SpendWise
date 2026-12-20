@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -20,7 +21,10 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     this.onSaveState,
     this.onRetry,
     required this.now,
+    this.logger = defaultAppLogger,
   });
+
+  final AppLogger logger;
 
   final DateTime Function() now;
 
@@ -74,6 +78,11 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
       ledger.commands.resolvePlans(now());
     } on Object catch (error, stackTrace) {
+      logger.error(
+        'AppBoot failed to load',
+        error: error,
+        stackTrace: stackTrace,
+      );
       _setPhase(Failed(error, stackTrace));
     }
   }
@@ -99,8 +108,10 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
             Object error,
             StackTrace stackTrace,
           ) {
-            debugPrint(
-              'AppBoot backgrounding flush failed: $error\n$stackTrace',
+            logger.error(
+              'AppBoot backgrounding flush failed',
+              error: error,
+              stackTrace: stackTrace,
             );
           }),
         );
@@ -115,7 +126,11 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
       try {
         await persistence.flush();
       } on Object catch (error, stackTrace) {
-        debugPrint('AppBoot teardown flush failed: $error\n$stackTrace');
+        logger.error(
+          'AppBoot teardown flush failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }
       await persistence.dispose();
     }
@@ -145,7 +160,11 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     _disposed = true;
     unawaited(
       _teardown().catchError((Object error, StackTrace stackTrace) {
-        debugPrint('AppBoot dispose teardown failed: $error\n$stackTrace');
+        logger.error(
+          'AppBoot dispose teardown failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }),
     );
     super.dispose();

@@ -1,0 +1,4 @@
+final value = source.nextInt(10);
+final random = ref.read(randomSourceProvider);
+final secure = SecureRandomSource();
+final isRandomized = true;

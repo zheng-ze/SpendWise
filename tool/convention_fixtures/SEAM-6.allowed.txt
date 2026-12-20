@@ -1,0 +1,5 @@
+final id = newID();
+final id = deriveID(parent, name);
+final id = normalizedID(raw);
+final version = packageV4;
+final uuid = UuidValue.fromString(raw);

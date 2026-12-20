@@ -63,7 +63,7 @@ class _ManualRunner {
 
 ({ProviderContainer container, InMemoryLedgerStore store}) _container({
   required LedgerState? state,
-  required ComputeRunner runner,
+  required AnalysisRunner runner,
   required DateTime Function() clock,
 }) {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/main.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
+
+import '../support/recording_app_logger.dart';
 
 final _darkCustom = DisplayPreferences(
   appearance: Appearance.dark,
@@ -42,6 +45,31 @@ void main() {
     expect(container.read(displayPreferencesProvider), _darkCustom);
     final prefs = await SharedPreferences.getInstance();
     expect(DisplayPreferencesStore(prefs).load(), _darkCustom);
+  });
+
+  test('a failing write keeps the new state and logs the failure', () async {
+    final logger = RecordingAppLogger();
+    final failure = StateError('no prefs');
+    final container = ProviderContainer(
+      overrides: [
+        initialDisplayPreferencesProvider.overrideWithValue(
+          DisplayPreferences.defaults,
+        ),
+        displayPreferencesStoreOpenerProvider.overrideWithValue(
+          () => throw failure,
+        ),
+        appLoggerProvider.overrideWithValue(logger),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(displayPreferencesProvider.notifier)
+        .replace(_darkCustom);
+
+    expect(container.read(displayPreferencesProvider), _darkCustom);
+    expect(logger.errors.single.message, 'Display preferences write failed');
+    expect(logger.errors.single.error, same(failure));
   });
 
   test('a restart keeps Dark and a custom widget order', () async {

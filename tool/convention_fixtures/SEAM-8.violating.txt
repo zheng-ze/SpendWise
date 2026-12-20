@@ -1,0 +1,4 @@
+final random = Random();
+final random = Random.secure();
+final value = math.Random(seed).nextInt(10);
+import 'dart:math' show Random;

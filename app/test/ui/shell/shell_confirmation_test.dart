@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/delete_confirmation.dart';
@@ -65,8 +66,8 @@ Future<ProviderContainer> _pumpBoundShell(
   useShellWindow(tester, size);
   final container = ProviderContainer(
     overrides: [
-      shellPlatformProvider.overrideWith(
-        (ref) => (isWeb: false, targetPlatform: TargetPlatform.iOS),
+      platformInfoProvider.overrideWith(
+        (ref) => PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
       ),
     ],
   );

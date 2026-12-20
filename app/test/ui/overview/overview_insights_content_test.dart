@@ -97,7 +97,7 @@ LedgerState _emptyBaselineState() {
 
 ProviderContainer _listen(
   Ledger ledger, {
-  ComputeRunner runner = syncComputeRunner,
+  AnalysisRunner runner = syncComputeRunner,
   DateTime? today,
 }) {
   final container = overviewContainer(
@@ -111,7 +111,7 @@ ProviderContainer _listen(
 
 Future<ProviderContainer> _open(
   Ledger ledger, {
-  ComputeRunner runner = syncComputeRunner,
+  AnalysisRunner runner = syncComputeRunner,
   DateTime? today,
 }) async {
   final container = _listen(ledger, runner: runner, today: today);

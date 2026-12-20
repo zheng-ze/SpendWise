@@ -47,7 +47,7 @@ class _ManualRunner {
 
 ProviderContainer _containerFor(
   InMemoryLedgerStore store,
-  ComputeRunner runner,
+  AnalysisRunner runner,
 ) {
   TestWidgetsFlutterBinding.ensureInitialized();
   final container = ProviderContainer(

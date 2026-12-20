@@ -1,13 +1,17 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 
 final initialDisplayPreferencesProvider = Provider<DisplayPreferences>(
   (ref) => DisplayPreferences.defaults,
 );
+
+final displayPreferencesStoreOpenerProvider =
+    Provider<Future<DisplayPreferencesStore> Function()>(
+      (ref) => DisplayPreferencesStore.open,
+    );
 
 final displayPreferencesProvider =
     NotifierProvider<DisplayPreferencesNotifier, DisplayPreferences>(
@@ -21,10 +25,16 @@ class DisplayPreferencesNotifier extends Notifier<DisplayPreferences> {
   Future<void> replace(DisplayPreferences next) async {
     state = next;
     try {
-      await DisplayPreferencesStore(await SharedPreferences.getInstance())
-          .save(next);
+      final store = await ref.read(displayPreferencesStoreOpenerProvider)();
+      await store.save(next);
     } on Object catch (error, stackTrace) {
-      debugPrint('Display preferences write failed: $error\n$stackTrace');
+      ref
+          .read(appLoggerProvider)
+          .error(
+            'Display preferences write failed',
+            error: error,
+            stackTrace: stackTrace,
+          );
     }
   }
 }

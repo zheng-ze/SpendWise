@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:test_support/test_support.dart';
 
-import 'analysis_test_support.dart' show silenceDebugPrint;
+import '../support/recording_app_logger.dart';
 
 LedgerView _stateWithExpense(String amount) {
   final state = LedgerState();
@@ -140,15 +140,16 @@ void main() {
 
   test('aFailedComputeNotifiesAndStopsRefreshing', () async {
     final runner = _ManualRunner();
-    final cache = AnalysisCache(runner: runner.call);
+    final logger = RecordingAppLogger();
+    final cache = AnalysisCache(runner: runner.call, logger: logger);
     var notifications = 0;
     cache.addListener(() => notifications++);
-    silenceDebugPrint();
 
     unawaited(cache.refresh(_stateWithExpense('-10'), sourceRevision: 1));
     runner.pending.single.completeError(StateError('boom'));
     await pumpEventQueue();
 
+    expect(logger.errors.single.error, isA<StateError>());
     expect(cache.lastFailure?.sourceRevision, 1);
     expect(cache.isRefreshing(1), isFalse);
     expect(notifications, 1);

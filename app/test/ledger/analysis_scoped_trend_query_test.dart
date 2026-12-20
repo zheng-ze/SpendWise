@@ -243,8 +243,6 @@ Future<int> _editTwiceAndAcceptFirst(
 }
 
 void main() {
-  setUp(silenceDebugPrint);
-
   test('trendFollowsMixedMemoAndRevisionGate', () async {
     final setup = setupAnalysis();
     final ledger = setup.ledger;

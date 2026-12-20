@@ -185,7 +185,7 @@ Future<void> settleAnalysis(ProviderContainer container, Ledger ledger) async {
 
 ProviderContainer overviewContainer(
   Ledger ledger, {
-  ComputeRunner runner = syncComputeRunner,
+  AnalysisRunner runner = syncComputeRunner,
   DisplayPreferences? preferences,
   DateTime Function()? clock,
   List<Override> extraOverrides = const [],

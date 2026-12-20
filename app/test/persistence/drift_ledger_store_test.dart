@@ -3,6 +3,7 @@ import 'package:domain/domain.dart' as domain;
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_timer.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
 import 'package:spendwise/persistence/mappers/mappers.dart';
@@ -17,7 +18,7 @@ class ManualClock {
 
   List<Duration> get armedDelays => [for (final a in _armed) a.delay];
 
-  StoreTimer arm(Duration delay, void Function() onFire) {
+  AppTimer arm(Duration delay, void Function() onFire) {
     final armed = _Armed(delay, onFire, this);
     _armed.add(armed);
     return armed;
@@ -32,7 +33,7 @@ class ManualClock {
   }
 }
 
-class _Armed implements StoreTimer {
+class _Armed implements AppTimer {
   _Armed(this.delay, this.onFire, this.owner);
 
   final Duration delay;

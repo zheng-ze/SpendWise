@@ -1,0 +1,4 @@
+final recognizer = ref.watch(receiptRecognizerProvider);
+import 'package:ocr/ocr.dart';
+final channelName = 'ocr';
+final isFfiReady = true;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
@@ -175,10 +176,9 @@ Future<_PaneHarness> _pumpPane(
   useShellWindow(tester, _openSize);
   final container = ProviderContainer(
     overrides: [
-      shellPlatformProvider.overrideWithValue((
-        isWeb: false,
-        targetPlatform: platform,
-      )),
+      platformInfoProvider.overrideWithValue(
+        PlatformInfo(isWeb: false, targetPlatform: platform),
+      ),
     ],
   );
   addTearDown(container.dispose);

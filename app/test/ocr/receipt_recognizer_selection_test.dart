@@ -1,25 +1,28 @@
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ocr/ocr.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ocr/receipt_recognizer_selection.dart';
+
+const _ios = PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS);
+const _android = PlatformInfo(
+  isWeb: false,
+  targetPlatform: TargetPlatform.android,
+);
+const _desktop = PlatformInfo(
+  isWeb: false,
+  targetPlatform: TargetPlatform.linux,
+);
 
 void main() {
   group('receiptTextReadingSupported', () {
     test('is true on iOS and android', () {
-      expect(
-        receiptTextReadingSupported(isIOS: true, isAndroid: false),
-        isTrue,
-      );
-      expect(
-        receiptTextReadingSupported(isIOS: false, isAndroid: true),
-        isTrue,
-      );
+      expect(receiptTextReadingSupported(platform: _ios), isTrue);
+      expect(receiptTextReadingSupported(platform: _android), isTrue);
     });
 
     test('is false on every other platform', () {
-      expect(
-        receiptTextReadingSupported(isIOS: false, isAndroid: false),
-        isFalse,
-      );
+      expect(receiptTextReadingSupported(platform: _desktop), isFalse);
     });
   });
 
@@ -28,7 +31,7 @@ void main() {
       final fakeVision = FakeTextRecognizer();
 
       final recognizer = selectRecognizer(
-        isIOS: true,
+        platform: _ios,
         visionFactory: () => fakeVision,
       );
 
@@ -39,8 +42,7 @@ void main() {
       final fakeAndroid = FakeTextRecognizer();
 
       final recognizer = selectRecognizer(
-        isIOS: false,
-        isAndroid: true,
+        platform: _android,
         androidFactory: () => fakeAndroid,
       );
 
@@ -48,7 +50,7 @@ void main() {
     });
 
     test('returns null when neither iOS nor android is selected', () {
-      final recognizer = selectRecognizer(isIOS: false, isAndroid: false);
+      final recognizer = selectRecognizer(platform: _desktop);
 
       expect(recognizer, isNull);
     });

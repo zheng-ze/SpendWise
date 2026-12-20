@@ -70,7 +70,7 @@ The recycle bin lists binned items in four titled cards (Entries, Accounts, Pock
 
 Appearance, the Overview widget order, the Trends breakdown choices, chart
 colours, the savings pocket id, and the accounts chosen for the Overview Account
-balances card persist in SharedPreferences under the `display.v1.*` keys and stay device-local.
+balances card persist in SharedPreferences, reached only through `DisplayPreferencesStore` (`DisplayPreferencesStore.open()`), under the `display.v1.*` keys and stay device-local.
 `DisplayPreferences` is immutable with stable string codes. Decoding of the
 older keys falls back for unknown values: an unknown code falls back to its
 default, and unknown or duplicate widget codes are dropped. It is not total,

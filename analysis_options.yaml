@@ -11,6 +11,7 @@ analyzer:
     non_exhaustive_switch_statement: error
     avoid_js_rounded_ints: error
     avoid_double_and_int_checks: error
+    do_not_use_environment: error
     deprecated_member_use: error
     deprecated_member_use_from_same_package: error
 
@@ -33,6 +34,7 @@ linter:
     - deprecated_member_use_from_same_package
     - directives_ordering
     - discarded_futures
+    - do_not_use_environment
     - exhaustive_cases
     - literal_only_boolean_expressions
     - missing_whitespace_between_adjacent_strings

@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:domain/domain.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:spendwise/boot/app_timer.dart';
 import 'package:spendwise/persistence/database/ledger_database.dart' as rows;
 import 'package:spendwise/persistence/mappers/mappers.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
@@ -12,14 +13,13 @@ part 'drift_store_loading.dart';
 part 'drift_store_scheduling.dart';
 part 'drift_store_writes.dart';
 part 'store_failures.dart';
-part 'store_timer.dart';
 
 const _debounce = Duration(milliseconds: 250);
 const _maxRetries = 2;
 const _retryBackoff = Duration(milliseconds: 200);
 
 class DriftLedgerStore implements LedgerStore {
-  DriftLedgerStore(this.db, {this._armTimer = _armRealTimer});
+  DriftLedgerStore(this.db, {this._armTimer = armRealTimer});
 
   final rows.LedgerDatabase db;
 
@@ -33,9 +33,9 @@ class DriftLedgerStore implements LedgerStore {
 
   bool _started = false;
 
-  StoreTimer? _debounceTimer;
+  AppTimer? _debounceTimer;
 
-  StoreTimer? _retryTimer;
+  AppTimer? _retryTimer;
 
   Future<void>? _inFlightSave;
 

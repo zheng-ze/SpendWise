@@ -7,8 +7,6 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:test_support/test_support.dart';
 
-import 'analysis_test_support.dart';
-
 LedgerState _fullState() {
   final state = LedgerState();
   final account = testAccount();
@@ -62,8 +60,6 @@ class _ManualRunner {
 }
 
 void main() {
-  setUp(silenceDebugPrint);
-
   test('sourceStampStartsUncomputedWithNoFailure', () {
     final cache = AnalysisCache();
 

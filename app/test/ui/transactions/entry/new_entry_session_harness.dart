@@ -6,6 +6,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -251,10 +252,9 @@ Future<EntryHarness> pumpShell(
   final container = ProviderContainer(
     observers: [log],
     overrides: [
-      shellPlatformProvider.overrideWithValue((
-        isWeb: false,
-        targetPlatform: platform,
-      )),
+      platformInfoProvider.overrideWithValue(
+        PlatformInfo(isWeb: false, targetPlatform: platform),
+      ),
       ledgerProvider.overrideWithValue(ledger),
       scanStripEnabledProvider.overrideWith((ref) async => scanEnabled),
       entryFormViewModelProvider(null).overrideWith(() => CountingForm(faults)),

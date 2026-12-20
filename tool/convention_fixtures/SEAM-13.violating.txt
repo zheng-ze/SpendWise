@@ -1,0 +1,4 @@
+final result = await Process.run('ls', []);
+final process = await Process.start('ls', []);
+Process.runSync('ls', []);
+final Process process;

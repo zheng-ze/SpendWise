@@ -75,7 +75,7 @@ class DetailClock {
 ProviderContainer detailContainer({
   required Ledger ledger,
   required DetailClock clock,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -138,7 +138,7 @@ class GatedComputeRunner {
 Future<ProviderContainer> pumpDetailScreen(
   WidgetTester tester, {
   required Ledger ledger,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
 }) async {
   final container = await tester.runAsync(() async {
     final created = detailContainer(

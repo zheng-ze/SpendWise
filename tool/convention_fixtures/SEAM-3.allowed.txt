@@ -1,0 +1,5 @@
+logger.info('saved');
+final output = ref.read(appLoggerProvider);
+printer.print(value);
+final blueprint = 1;
+void reprint() {}

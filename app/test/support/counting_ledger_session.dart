@@ -67,7 +67,7 @@ class Counted {
 
 Counted countedSession({
   required LedgerState state,
-  ComputeRunner runner = syncComputeRunner,
+  AnalysisRunner runner = syncComputeRunner,
 }) {
   final ledger = CountingLedger(state: state);
   final cache = CountingCache(runner: runner);

@@ -1,0 +1,3 @@
+final store = ref.watch(displayPreferencesStoreProvider);
+final prefs = ref.watch(displayPreferencesProvider);
+import 'package:spendwise/settings/display_preferences_store.dart';

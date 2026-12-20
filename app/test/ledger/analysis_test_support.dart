@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -66,10 +65,4 @@ Future<void> settle(
 }) async {
   runner.pending.last.complete(items ?? analysisItems(ledger.state));
   await pumpEventQueue();
-}
-
-void silenceDebugPrint() {
-  final original = debugPrint;
-  debugPrint = (String? message, {int? wrapWidth}) {};
-  addTearDown(() => debugPrint = original);
 }

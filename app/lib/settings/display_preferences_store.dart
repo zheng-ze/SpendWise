@@ -5,6 +5,9 @@ import 'package:spendwise/settings/display_preferences.dart';
 class DisplayPreferencesStore {
   DisplayPreferencesStore(this.prefs);
 
+  static Future<DisplayPreferencesStore> open() async =>
+      DisplayPreferencesStore(await SharedPreferences.getInstance());
+
   final SharedPreferences prefs;
 
   static const appearanceKey = 'display.v1.appearance';
@@ -14,7 +17,13 @@ class DisplayPreferencesStore {
   static const chartColoursKey = 'display.v1.chartColours';
   static const savingsPocketKey = 'display.v1.savingsPocket';
   static const accountBalancesKey = 'display.v1.accountBalances';
+  static const scanStripEnabledKey = 'scanStripEnabled';
   static const retiredSafeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
+
+  bool scanStripEnabled() => prefs.getBool(scanStripEnabledKey) ?? true;
+
+  Future<void> setScanStripEnabled({required bool value}) =>
+      prefs.setBool(scanStripEnabledKey, value);
 
   DisplayPreferences load() {
     final widgetsRaw = prefs.getString(overviewWidgetsKey);

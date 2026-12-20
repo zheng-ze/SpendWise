@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 
@@ -14,7 +15,9 @@ const _partialPump = Duration(milliseconds: 10);
 
 Future<BuildContext> _pumpHost(WidgetTester tester) async {
   await tester.pumpWidget(
-    const MaterialApp(home: Scaffold(body: Text(_hostLabel))),
+    const ProviderScope(
+      child: MaterialApp(home: Scaffold(body: Text(_hostLabel))),
+    ),
   );
   return tester.element(find.text(_hostLabel));
 }

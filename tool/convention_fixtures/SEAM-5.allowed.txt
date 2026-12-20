@@ -1,0 +1,4 @@
+final text = formatDay(date);
+final text = formatMoney(amount);
+import 'package:intl/intl.dart';
+final f = MyDateFormatter();

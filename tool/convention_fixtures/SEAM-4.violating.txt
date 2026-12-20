@@ -1,0 +1,4 @@
+final prefs = await SharedPreferences.getInstance();
+final prefs = SharedPreferencesAsync();
+SharedPreferences.setMockInitialValues({});
+final SharedPreferences prefs;

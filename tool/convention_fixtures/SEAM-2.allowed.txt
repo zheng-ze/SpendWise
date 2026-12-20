@@ -1,0 +1,4 @@
+final timer = ref.read(appTimerProvider);
+await Future.value();
+final delayed = Future<void>.value();
+final isTimerRunning = false;

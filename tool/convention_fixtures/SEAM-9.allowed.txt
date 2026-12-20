@@ -1,0 +1,8 @@
+final totals = CategoryTotals.compute(items);
+final totals = ledger.CategoryTotals.compute(items);
+final recompute = (LedgerState state) => CategoryTotals.compute(state);
+final result = await runner.run(parse, data);
+final result = await ref.read(computeRunnerProvider).run(parse, data);
+final value = recompute(state);
+final value = precompute(state);
+final t = anything.compute(items);

@@ -61,6 +61,21 @@ const _none = <String>[];
 const _stringsSeam = ['app/lib/ui/strings/'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _themeSeam = ['app/lib/ui/theme/'];
+const _seamRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+];
+const _seamRootsWithoutOcr = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/test_support/lib/',
+];
+const _nativeConnectionSeam =
+    'app/lib/persistence/database/database_connection_native.dart';
 const _expectedScopes = {
   'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
   'MONEY-2': (include: _allCodeRoots, exclude: _none),
@@ -116,6 +131,26 @@ const _expectedScopes = {
   'COMMENT-1': (include: _allDartRoots, exclude: _none),
   'DEPR-3': (include: _allDartRoots, exclude: _none),
   'DEPR-4': (include: _appLibRoots, exclude: _none),
+  'SEAM-1': (include: _seamRoots, exclude: ['app/lib/boot/platform_info.dart']),
+  'SEAM-2': (include: _seamRoots, exclude: ['app/lib/boot/app_timer.dart']),
+  'SEAM-3': (include: _seamRoots, exclude: ['app/lib/boot/app_logger.dart']),
+  'SEAM-4': (
+    include: _seamRoots,
+    exclude: ['app/lib/settings/display_preferences_store.dart'],
+  ),
+  'SEAM-5': (include: _seamRoots, exclude: _formatSeam),
+  'SEAM-6': (
+    include: _seamRoots,
+    exclude: ['packages/domain/lib/src/ids.dart'],
+  ),
+  'SEAM-8': (include: _seamRoots, exclude: _none),
+  'SEAM-9': (
+    include: _seamRoots,
+    exclude: ['app/lib/boot/compute_runner.dart'],
+  ),
+  'SEAM-10': (include: _seamRoots, exclude: ['app/lib/persistence/mappers/']),
+  'SEAM-11': (include: _seamRootsWithoutOcr, exclude: _none),
+  'SEAM-13': (include: _seamRoots, exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -157,6 +192,17 @@ const _expectedGroups = {
   'COMMENT-1': 'source',
   'DEPR-3': 'deprecated',
   'DEPR-4': 'deprecated',
+  'SEAM-1': 'seams',
+  'SEAM-2': 'seams',
+  'SEAM-3': 'seams',
+  'SEAM-4': 'seams',
+  'SEAM-5': 'seams',
+  'SEAM-6': 'seams',
+  'SEAM-8': 'seams',
+  'SEAM-9': 'seams',
+  'SEAM-10': 'seams',
+  'SEAM-11': 'seams',
+  'SEAM-13': 'seams',
 };
 
 List<String> _fixture(String id, String kind) =>
@@ -283,6 +329,42 @@ void main() {
       _defineIncludeRootTests(rule, violating);
       _defineExcludeTests(rule, violating);
     }
+
+    group('SEAM-1 in the native database connection', () {
+      final rule = conventionRules.firstWhere((rule) => rule.id == 'SEAM-1');
+
+      test('allows dart:io there', () {
+        final found = violationsIn(rule, _nativeConnectionSeam, [
+          "import 'dart:io';",
+        ]);
+        expect(found, isEmpty);
+      });
+
+      for (final line in [
+        'if (Platform.isIOS) return;',
+        'final target = defaultTargetPlatform;',
+        'if (kIsWeb) return;',
+      ]) {
+        test('still bans $line there', () {
+          final found = violationsIn(rule, _nativeConnectionSeam, [line]);
+          expect(found, hasLength(1));
+        });
+      }
+
+      test('bans dart:io in a sibling file', () {
+        final sibling = _nativeConnectionSeam.replaceFirst('_native', '_web');
+        final found = violationsIn(rule, sibling, ["import 'dart:io';"]);
+        expect(found, hasLength(1));
+      });
+    });
+
+    test('SEAM-11 does not apply to packages/ocr', () {
+      final rule = conventionRules.firstWhere((rule) => rule.id == 'SEAM-11');
+      final found = violationsIn(rule, 'packages/ocr/lib/sample.dart', [
+        "const channel = MethodChannel('x');",
+      ]);
+      expect(found, isEmpty);
+    });
 
     test('every rule has its documented scope', () {
       final scopes = {

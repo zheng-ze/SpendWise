@@ -6,6 +6,7 @@ import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/enum_labels.dart';
+import '../support/recording_app_logger.dart';
 import '../support/recording_ledger_store.dart';
 
 List<LedgerChange> _seed(Account account) => [UpsertAccount(account)];
@@ -101,6 +102,22 @@ void main() {
     await boot.start();
 
     expect((boot.phase as Failed).error, same(failure));
+  });
+
+  test('logsTheFailureWhenStoreCreationThrows', () async {
+    final failure = StateError('no store');
+    final logger = RecordingAppLogger();
+    final boot = AppBoot(
+      now: () => DateTime.utc(2026),
+      createStore: () async => throw failure,
+      seedChanges: () => const [],
+      logger: logger,
+    );
+
+    await boot.start();
+
+    expect(logger.errors.single.message, 'AppBoot failed to load');
+    expect(logger.errors.single.error, same(failure));
   });
 
   test('failsWhenSeedBuilderThrows', () async {

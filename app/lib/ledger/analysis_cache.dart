@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/ledger/analysis_compute.dart';
 
 export 'package:spendwise/ledger/analysis_compute.dart';
@@ -22,12 +23,16 @@ class AnalysisCacheFailure {
 }
 
 class AnalysisCache extends ChangeNotifier {
-  AnalysisCache({ComputeRunner? runner})
-    : _runner = runner ?? isolateComputeRunner;
+  AnalysisCache({
+    this._runner = isolateComputeRunner,
+    this._logger = defaultAppLogger,
+  });
 
   static const _uncomputedRevision = -1;
 
-  final ComputeRunner _runner;
+  final AnalysisRunner _runner;
+
+  final AppLogger _logger;
 
   bool _disposed = false;
 
@@ -93,9 +98,10 @@ class AnalysisCache extends ChangeNotifier {
       _forget(request);
       if (_disposed || request <= _itemsSourceRevision) return;
 
-      debugPrint(
-        'AnalysisCache refresh failed for source revision '
-        '$request: $error\n$stackTrace',
+      _logger.error(
+        'AnalysisCache refresh failed for source revision $request',
+        error: error,
+        stackTrace: stackTrace,
       );
       final previous = _lastFailure;
       if (previous != null && request < previous.sourceRevision) return;

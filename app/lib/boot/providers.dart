@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show protected, visibleForOverriding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/app_boot.dart';
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/boot/seed_data.dart';
@@ -41,14 +42,17 @@ final saveStateProvider = NotifierProvider<SaveStateNotifier, SaveBannerState>(
   SaveStateNotifier.new,
 );
 
-final analysisComputeRunnerProvider = Provider<ComputeRunner>(
+final analysisComputeRunnerProvider = Provider<AnalysisRunner>(
   (ref) => isolateComputeRunner,
 );
 
 final ledgerSessionProvider = Provider<LedgerSession?>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) return null;
-  final cache = AnalysisCache(runner: ref.watch(analysisComputeRunnerProvider));
+  final cache = AnalysisCache(
+    runner: ref.watch(analysisComputeRunnerProvider),
+    logger: ref.watch(appLoggerProvider),
+  );
   ref.onDispose(cache.dispose);
   return LedgerSession(ledger: ledger, analysisCache: cache);
 });

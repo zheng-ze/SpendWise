@@ -1,0 +1,4 @@
+const channel = MethodChannel('spendwise/ocr');
+const events = EventChannel('spendwise/events');
+import 'dart:ffi';
+final channel = MethodChannel(name);

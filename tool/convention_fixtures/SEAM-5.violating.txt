@@ -1,0 +1,4 @@
+final f = DateFormat.yMd(locale);
+final f = NumberFormat.percentPattern(locale);
+import 'package:intl/intl.dart' show DateFormat;
+final NumberFormat format;

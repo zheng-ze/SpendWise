@@ -280,8 +280,6 @@ Future<int> _editTwiceAndAcceptFirst(
 }
 
 void main() {
-  setUp(silenceDebugPrint);
-
   test('breakdownFollowsMixedMemoAndRevisionGate', () async {
     final setup = setupAnalysis();
     final ledger = setup.ledger;

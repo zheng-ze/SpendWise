@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -63,7 +64,7 @@ Ledger buildShellLedger() => Ledger(
 
 ProviderContainer buildShellContainer({
   required Ledger ledger,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
   List<Override> overrides = const [],
 }) {
   final providerOverrides = <Override>[
@@ -90,15 +91,15 @@ const _wideViewSize = Size(1024, 800);
 
 ProviderContainer _shellContainer({
   required Ledger ledger,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
   TargetPlatform? platform,
 }) {
   final overrides = <Override>[
     moneySegmentProvider.overrideWithBuild((ref, _) => MoneySegment.budgets),
   ];
   if (platform != null) {
-    final facts = (isWeb: false, targetPlatform: platform);
-    overrides.add(shellPlatformProvider.overrideWithValue(facts));
+    final facts = PlatformInfo(isWeb: false, targetPlatform: platform);
+    overrides.add(platformInfoProvider.overrideWithValue(facts));
   }
   return buildShellContainer(
     ledger: ledger,
@@ -110,7 +111,7 @@ ProviderContainer _shellContainer({
 Future<ProviderContainer> pumpBudgetShell(
   WidgetTester tester, {
   required ShellLayoutMode mode,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
   Ledger? ledger,
   TargetPlatform? platform,
 }) async {
