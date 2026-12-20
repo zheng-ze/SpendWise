@@ -175,7 +175,10 @@ void main() {
       'an engine exception is wrapped in TextRecognitionFailure, never escapes as-is',
       () async {
         final engine = _ThrowingAndroidEngine(
-          StateError('native recognizer crashed'),
+          PlatformException(
+            code: 'crash',
+            message: 'native recognizer crashed',
+          ),
         );
         final recognizer = AndroidTextRecognizer(engine: engine);
 
@@ -186,11 +189,26 @@ void main() {
       },
     );
 
+    test('a missing plugin is wrapped in TextRecognitionFailure', () async {
+      final engine = _ThrowingAndroidEngine(
+        MissingPluginException('no plugin'),
+      );
+      final recognizer = AndroidTextRecognizer(engine: engine);
+
+      await expectLater(
+        recognizer.recognize(RecognizableImage(Uint8List(0))),
+        throwsA(isA<TextRecognitionFailure>()),
+      );
+    });
+
     test(
       'the failure message names the engine and the underlying cause',
       () async {
         final engine = _ThrowingAndroidEngine(
-          StateError('native recognizer crashed'),
+          PlatformException(
+            code: 'crash',
+            message: 'native recognizer crashed',
+          ),
         );
         final recognizer = AndroidTextRecognizer(engine: engine);
 
@@ -232,7 +250,7 @@ void main() {
         final engine = PluginAndroidEngine();
         await expectLater(
           engine.recognizeText(Uint8List(0)),
-          throwsA(isA<StateError>()),
+          throwsA(isA<TextRecognitionFailure>()),
         );
       },
     );
@@ -255,7 +273,7 @@ class _FakeAndroidEngine implements AndroidEngine {
 class _ThrowingAndroidEngine implements AndroidEngine {
   _ThrowingAndroidEngine(this._error);
 
-  final Error _error;
+  final Exception _error;
 
   @override
   Future<List<Map<Object?, Object?>>> recognizeText(

@@ -1,13 +1,14 @@
 import 'package:analysis/analysis_reads.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/ledger_not_ready.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
 LedgerSession requireLedgerSession(LedgerSession? current, Object owner) {
   if (current == null) {
-    throw StateError('$owner requires a ready ledger.');
+    throw LedgerNotReady('$owner requires a ready ledger.');
   }
   return current;
 }
@@ -17,7 +18,7 @@ LedgerView requireLedgerView(LedgerSession? current, Object owner) =>
 
 AnalysisReads requireReads(AnalysisReads? queries, Object owner) {
   if (queries == null) {
-    throw StateError('$owner requires ready analysis queries.');
+    throw LedgerNotReady('$owner requires ready analysis queries.');
   }
   return queries;
 }

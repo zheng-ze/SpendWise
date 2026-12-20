@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/queries/month_completeness_query.dart';
 import 'package:analysis/queries/month_spread_query.dart';
@@ -217,7 +218,7 @@ void main() {
         CategoryKind.expense,
         endMonth: DateTime.utc(2027, 6, 1),
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 

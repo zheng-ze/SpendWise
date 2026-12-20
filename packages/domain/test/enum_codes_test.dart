@@ -28,7 +28,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => LifecycleState.fromCode(-1), throwsArgumentError);
+      expect(() => LifecycleState.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
 
     test('labels name each state for diagnostics', () {
@@ -62,7 +62,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => AccountType.fromCode(-1), throwsArgumentError);
+      expect(() => AccountType.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
 
     test('a new type is appended, so old codes still load the same type', () {
@@ -94,7 +94,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => CategoryKind.fromCode(-1), throwsArgumentError);
+      expect(() => CategoryKind.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
   });
 
@@ -112,7 +112,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => EntryKind.fromCode(-1), throwsArgumentError);
+      expect(() => EntryKind.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
   });
 
@@ -123,7 +123,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => AttentionFix.fromCode(-1), throwsArgumentError);
+      expect(() => AttentionFix.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
   });
 
@@ -144,7 +144,7 @@ void main() {
     });
 
     test('fromCode rejects an unknown code', () {
-      expect(() => PlanBlockCause.fromCode(-1), throwsArgumentError);
+      expect(() => PlanBlockCause.fromCode(-1), throwsA(isA<UnknownCode>()));
     });
   });
 }

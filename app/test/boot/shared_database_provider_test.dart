@@ -83,7 +83,7 @@ class _FlakyOpener {
 
   Future<QueryExecutor> open() async {
     calls += 1;
-    if (calls == 1) throw StateError('connection failed');
+    if (calls == 1) throw Exception('connection failed');
     return NativeDatabase.memory();
   }
 }

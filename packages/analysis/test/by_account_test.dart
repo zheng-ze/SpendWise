@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:analysis/summaries/by_account.dart';
 import 'package:analysis/summaries/period_summary.dart';
@@ -386,7 +387,10 @@ void main() {
   test('reversedWindowThrows', () {
     final reversed = DateRange(DateTime.utc(2026, 11), DateTime.utc(2026, 10));
 
-    expect(() => _Book().read(window: reversed), throwsA(isA<ArgumentError>()));
+    expect(
+      () => _Book().read(window: reversed),
+      throwsA(isA<InvalidAnalysisInput>()),
+    );
   });
 
   test('holderWithoutAnOwningAccountThrows', () {
@@ -404,7 +408,7 @@ void main() {
 
     expect(
       () => byAccount(ledger: state, window: _window),
-      throwsA(isA<StateError>()),
+      throwsA(isA<InconsistentLedger>()),
     );
   });
 

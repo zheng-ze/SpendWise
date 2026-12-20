@@ -1,0 +1,6 @@
+try {
+  await load();
+} on StateError catch (error) {
+  report(error);
+}
+final catchErrorCount = 1;

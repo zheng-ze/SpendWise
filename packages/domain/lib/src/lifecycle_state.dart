@@ -1,3 +1,5 @@
+import 'package:domain/src/unknown_code.dart';
+
 enum LifecycleState {
   active(0),
   archived(1),
@@ -15,7 +17,7 @@ enum LifecycleState {
       1 => archived,
       2 => referenceOnly,
       3 => tombstoned,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown LifecycleState'),
+      _ => throw UnknownCode(code, 'LifecycleState'),
     };
   }
 

@@ -44,6 +44,7 @@ class EditEntryPresentationController {
     _providerRef.invalidate(entryFormViewModelProvider(entryId));
     _keepAlive.acquire(_providerRef);
     AppSheetRoute<void>? created;
+    var shown = false;
     void close() => _close(created);
     Widget buildHost(BuildContext _) => EditEntryHost(
       entryId: entryId,
@@ -65,11 +66,13 @@ class EditEntryPresentationController {
           builder: buildHost,
         ),
       );
-    } catch (_) {
-      created?.dispose();
-      _route = null;
-      _keepAlive.release();
-      rethrow;
+      shown = true;
+    } finally {
+      if (!shown) {
+        created?.dispose();
+        _route = null;
+        _keepAlive.release();
+      }
     }
     return created!.completed;
   }

@@ -55,8 +55,8 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
     Uint8List? bytes;
     try {
       bytes = await picker.pick();
-    } on Object catch (e) {
-      notifier.applyPickedFile(pickerError: e);
+    } on Exception catch (error) {
+      notifier.applyPickedFile(pickerError: error);
       return;
     }
     notifier.applyPickedFile(bytes: bytes);

@@ -1,0 +1,3 @@
+load().catchError((error) => null);
+future.catchError(handle);
+await save().catchError((_) {});

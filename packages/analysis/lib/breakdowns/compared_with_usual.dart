@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/insights/completeness.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:decimal/decimal.dart';
@@ -64,7 +65,7 @@ List<DateRange>? previousCompleteMonthWindows({
   final selected = monthWindow(selectedMonth).start;
   final selectedLength = daysInMonth(selected);
   if (elapsedDayCount < 1 || elapsedDayCount > selectedLength) {
-    throw ArgumentError.value(
+    throw InvalidAnalysisInput(
       elapsedDayCount,
       'elapsedDayCount',
       'Must be within the selected month.',

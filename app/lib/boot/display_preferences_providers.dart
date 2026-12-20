@@ -27,7 +27,7 @@ class DisplayPreferencesNotifier extends Notifier<DisplayPreferences> {
     try {
       final store = await ref.read(displayPreferencesStoreOpenerProvider)();
       await store.save(next);
-    } on Object catch (error, stackTrace) {
+    } on Exception catch (error, stackTrace) {
       ref
           .read(appLoggerProvider)
           .error(

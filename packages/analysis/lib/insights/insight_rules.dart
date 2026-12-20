@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
 
@@ -32,14 +33,18 @@ class InsightRules {
        minimumAbsoluteChange = minimumAbsoluteChange ?? Decimal.fromInt(20),
        minimumRelativeChange = minimumRelativeChange ?? Decimal.parse('0.20') {
     if (this.minimumUsual <= Decimal.zero) {
-      throw ArgumentError.value(minimumUsual, 'minimumUsual', 'Must be > 0.');
+      throw InvalidAnalysisInput(minimumUsual, 'minimumUsual', 'Must be > 0.');
     }
     if (this.minimumAbsoluteChange < Decimal.zero ||
         this.minimumRelativeChange < Decimal.zero) {
-      throw ArgumentError('Change thresholds must not be negative.');
+      throw InvalidAnalysisInput(
+        null,
+        'changeThresholds',
+        'Must not be negative.',
+      );
     }
     if (minimumExpenseCount < 1 || maximumCategoryChanges < 1) {
-      throw ArgumentError('Counts must be positive.');
+      throw InvalidAnalysisInput(null, 'counts', 'Must be positive.');
     }
   }
 

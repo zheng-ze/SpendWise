@@ -1,3 +1,5 @@
+import 'package:domain/src/unknown_code.dart';
+
 enum AccountType {
   cash(0),
   checking(1),
@@ -36,7 +38,7 @@ enum AccountType {
       7 => other,
       8 => loan,
       9 => overdraft,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown AccountType'),
+      _ => throw UnknownCode(code, 'AccountType'),
     };
   }
 }

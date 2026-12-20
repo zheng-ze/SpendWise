@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:spendwise/boot/ledger_not_ready.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
@@ -117,7 +118,7 @@ void main() {
       budgetLimitEditorViewModelProvider(fixture.key),
     );
 
-    expect(value.error, isA<StateError>());
+    expect(value.error, isA<LedgerNotReady>());
   });
 
   test('keys with equal fields resolve to separate drafts', () {

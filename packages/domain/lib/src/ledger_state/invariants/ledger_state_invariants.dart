@@ -61,6 +61,6 @@ extension LedgerStateInvariants on LedgerState {
   Iterable<Account> get _accounts =>
       _moneySources.values.map((source) => source.asAccount).nonNulls;
 
-  StateError _violation(int clause, String detail) =>
-      StateError('Ledger invariant $clause violated: $detail');
+  LedgerInvariantViolation _violation(int clause, String detail) =>
+      LedgerInvariantViolation(clause, detail);
 }

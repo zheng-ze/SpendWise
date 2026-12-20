@@ -182,7 +182,7 @@ void main() {
     test('an unknown code is rejected', () {
       expect(
         () => RecurrenceFrequency.fromCode(5),
-        throwsA(isA<ArgumentError>()),
+        throwsA(isA<UnknownCode>()),
       );
     });
   });

@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
@@ -45,7 +46,7 @@ PeriodSummary periodSummary({
   final start = startOfDayUtc(window.start);
   final end = startOfDayUtc(window.end);
   if (end.isBefore(start)) {
-    throw ArgumentError.value(window, 'window', 'End is before start.');
+    throw InvalidAnalysisInput(window, 'window', 'End is before start.');
   }
   final effectiveWindow = DateRange(start, end);
 

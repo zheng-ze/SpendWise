@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:spendwise/boot/ledger_not_ready.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
@@ -219,7 +220,7 @@ void main() {
       final seen = <AsyncValue<BudgetFormViewState>>[];
       container.listen(provider, (_, next) => seen.add(next));
       await container.read(provider.future).then((_) {}, onError: (_) {});
-      expect(container.read(provider).error, isA<StateError>());
+      expect(container.read(provider).error, isA<LedgerNotReady>());
       seen.clear();
 
       container.read(provider.notifier).retry();
@@ -227,7 +228,7 @@ void main() {
 
       expect(seen.first.isLoading, isTrue);
       expect(seen.where((value) => value.isLoading), hasLength(1));
-      expect(container.read(provider).error, isA<StateError>());
+      expect(container.read(provider).error, isA<LedgerNotReady>());
     },
   );
 }

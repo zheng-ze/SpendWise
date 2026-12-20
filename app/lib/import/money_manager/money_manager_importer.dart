@@ -96,7 +96,7 @@ final class MoneyManagerImporter {
       }
       snapshot = ledger.state.snapshot();
       ledger.replaceContents(imported);
-    } on Object catch (_) {
+    } on Exception catch (_) {
       return const ImportFailedUnexpectedly();
     }
     return _save(snapshot);
@@ -105,7 +105,7 @@ final class MoneyManagerImporter {
   Future<ImportOutcome> _save(LedgerState snapshot) async {
     try {
       await flush();
-    } on Object catch (_) {
+    } on Exception catch (_) {
       ledger.replaceContents(snapshot);
       return const ImportSaveFailed();
     }

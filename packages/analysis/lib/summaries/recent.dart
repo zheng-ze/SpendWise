@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/entry_record.dart';
 import 'package:analysis/scope.dart';
 import 'package:domain/domain.dart';
@@ -11,7 +12,7 @@ List<EntryRecord> recentEntries({
   Set<String>? sourceIDs,
 }) {
   if (limit < 0) {
-    throw ArgumentError.value(limit, 'limit', 'Limit is negative.');
+    throw InvalidAnalysisInput(limit, 'limit', 'Limit is negative.');
   }
   if (limit == 0) return const [];
   final horizon = addDays(startOfDayUtc(today), 1);

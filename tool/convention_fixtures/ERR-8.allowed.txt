@@ -1,0 +1,5 @@
+exitCode = 1;
+return;
+Isolate.exit(port, result);
+final onExit = handler;
+system.exit(0);

@@ -103,18 +103,7 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
-        unawaited(
-          phase.persistence.flush().catchError((
-            Object error,
-            StackTrace stackTrace,
-          ) {
-            logger.error(
-              'AppBoot backgrounding flush failed',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }),
-        );
+        unawaited(_flushInBackground(phase.persistence));
       case AppLifecycleState.detached:
         break;
     }
@@ -158,16 +147,32 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     _observing = false;
     if (_disposed) return;
     _disposed = true;
-    unawaited(
-      _teardown().catchError((Object error, StackTrace stackTrace) {
-        logger.error(
-          'AppBoot dispose teardown failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }),
-    );
+    unawaited(_teardownLogged());
     super.dispose();
+  }
+
+  Future<void> _flushInBackground(PersistenceProcessor persistence) async {
+    try {
+      await persistence.flush();
+    } on Object catch (error, stackTrace) {
+      logger.error(
+        'AppBoot backgrounding flush failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  Future<void> _teardownLogged() async {
+    try {
+      await _teardown();
+    } on Object catch (error, stackTrace) {
+      logger.error(
+        'AppBoot dispose teardown failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   void _stopObserving() {

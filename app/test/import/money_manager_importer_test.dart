@@ -21,7 +21,7 @@ class _FlushProbe {
 
   Future<void> flush() async {
     calls++;
-    if (shouldThrow) throw StateError('disk full');
+    if (shouldThrow) throw Exception('disk full');
   }
 }
 
@@ -73,7 +73,7 @@ ImportBuildRunner _runnerReturning(ImportBuildResult result) {
   return (bytes) async => result;
 }
 
-ImportBuildRunner _runnerThrowing(Error error) {
+ImportBuildRunner _runnerThrowing(Exception error) {
   return (bytes) async => throw error;
 }
 
@@ -152,8 +152,8 @@ void main() {
     expectUntouched();
   });
 
-  test('builderStateErrorFailsUnexpectedly', () async {
-    final runner = _runnerThrowing(StateError('builder'));
+  test('builderFailureFailsUnexpectedly', () async {
+    final runner = _runnerThrowing(Exception('builder'));
 
     final outcome = await _importer(
       ledger,
@@ -167,7 +167,7 @@ void main() {
 
   test('runnerFailureFailsUnexpectedly', () async {
     Future<ImportBuildResult> runner(Uint8List bytes) {
-      throw StateError('isolate lost');
+      throw Exception('isolate lost');
     }
 
     final outcome = await _importer(

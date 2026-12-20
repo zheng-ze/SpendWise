@@ -1,10 +1,11 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:domain/domain.dart';
 
 const _prefix = 'transfer-expense:';
 
 String syntheticTransferExpenseBucketID(AccountType type) {
   if (!type.allowsTransfersAsExpense) {
-    throw ArgumentError.value(
+    throw InvalidAnalysisInput(
       type,
       'type',
       'does not allow transfers as expense',

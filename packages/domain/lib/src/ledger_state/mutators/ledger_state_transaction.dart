@@ -5,7 +5,7 @@ extension LedgerStateTransaction on LedgerState {
     final backup = snapshot();
     try {
       final result = body();
-      assert(result is! Future, 'transaction body must not be async');
+      if (result is Future) throw const AsyncTransactionBody();
       return result;
     } on Object {
       replaceContents(backup);

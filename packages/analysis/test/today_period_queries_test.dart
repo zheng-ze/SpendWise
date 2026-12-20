@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/today_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
@@ -154,7 +155,7 @@ void main() {
 
     expect(
       () => todaySummary(ledger: ledger, items: const [], today: _today),
-      throwsStateError,
+      throwsA(isA<InconsistentLedger>()),
     );
   });
 
@@ -369,9 +370,12 @@ void main() {
     );
     expect(
       () => periodSummary(ledger: state, items: const [], window: reversed),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
-    expect(() => _period(state, reversed), throwsArgumentError);
+    expect(
+      () => _period(state, reversed),
+      throwsA(isA<InvalidAnalysisInput>()),
+    );
   });
 
   test('sourceScopeIntersectsAndEmptyScopeMeansNone', () {

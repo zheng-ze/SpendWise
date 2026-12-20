@@ -1,3 +1,4 @@
+import 'package:domain/src/unknown_code.dart';
 import 'package:meta/meta.dart';
 
 enum PlanBlockCause {
@@ -20,7 +21,7 @@ enum PlanBlockCause {
       3 => categoryKindMismatch,
       4 => holderInBin,
       5 => holderUnavailable,
-      _ => throw ArgumentError.value(code, 'code', 'Unknown PlanBlockCause'),
+      _ => throw UnknownCode(code, 'PlanBlockCause'),
     };
   }
 }

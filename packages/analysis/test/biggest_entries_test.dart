@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/summaries/biggest_entries.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -235,7 +236,7 @@ void main() {
   test('reversedWindowThrows', () {
     final reversed = DateRange(_window.end, _window.start);
 
-    expect(() => _Book().read(reversed), throwsArgumentError);
+    expect(() => _Book().read(reversed), throwsA(isA<InvalidAnalysisInput>()));
   });
 
   test('equalBiggestEntriesCompareEqual', () {

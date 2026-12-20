@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_breakdown_query.dart';
@@ -264,7 +265,7 @@ void main() {
         YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
         state,
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 
@@ -443,7 +444,7 @@ void main() {
         MonthSpreadQuery(endMonth: _june, kind: CategoryKind.expense),
         state,
       ),
-      throwsArgumentError,
+      throwsA(isA<InvalidAnalysisInput>()),
     );
 
     final july = _breakdown(

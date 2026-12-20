@@ -70,7 +70,26 @@ void main() {
 
       expect(
         () => state.transaction(Future<void>.value),
-        throwsA(isA<AssertionError>()),
+        throwsA(isA<AsyncTransactionBody>()),
+      );
+    });
+
+    test('a rejected async body leaves the state unchanged', () {
+      final state = LedgerState();
+      final before = state.snapshot();
+
+      expect(
+        () => state.transaction(() async => state.addAccount(checking)),
+        throwsA(isA<AsyncTransactionBody>()),
+      );
+
+      expect(state.moneySources, before.moneySources);
+    });
+
+    test('the async body failure prints its reason', () {
+      expect(
+        const AsyncTransactionBody().toString(),
+        contains('must not be async'),
       );
     });
   });

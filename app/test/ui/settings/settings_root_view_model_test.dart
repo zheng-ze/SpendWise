@@ -26,7 +26,7 @@ class _FlushProbe {
 
   Future<void> flush() async {
     calls++;
-    if (shouldThrow) throw StateError('disk full');
+    if (shouldThrow) throw Exception('disk full');
   }
 }
 
@@ -36,7 +36,7 @@ class _RollbackFailingLedger extends Ledger {
   @override
   List<LedgerChange> replaceContents(LedgerState replacement) {
     replaceCalls++;
-    if (replaceCalls > 1) throw StateError('rollback failed');
+    if (replaceCalls > 1) throw Exception('rollback failed');
     return super.replaceContents(replacement);
   }
 }

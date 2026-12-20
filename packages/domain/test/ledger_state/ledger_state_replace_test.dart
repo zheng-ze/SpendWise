@@ -151,7 +151,10 @@ void main() {
       entries: {hexID(0x30): entry(id: hexID(0x30), sourceID: hexID(0x31))},
     );
 
-    expect(() => state.replaceContents(invalid), throwsStateError);
+    expect(
+      () => state.replaceContents(invalid),
+      throwsA(isA<LedgerInvariantViolation>()),
+    );
 
     expectSameSixMaps(state, before);
   });

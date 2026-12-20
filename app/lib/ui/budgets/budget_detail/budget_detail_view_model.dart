@@ -108,6 +108,15 @@ class BudgetDetailProjection {
       selectedMonth == context.selectedMonth;
 }
 
+final class BudgetDetailUnavailable implements Exception {
+  const BudgetDetailUnavailable(this.budgetId);
+
+  final String budgetId;
+
+  @override
+  String toString() => 'Budget $budgetId has no detail summary.';
+}
+
 BudgetDetailProjection _captureProjection({
   required LedgerView ledgerState,
   required Budget budget,
@@ -116,7 +125,7 @@ BudgetDetailProjection _captureProjection({
 }) {
   final summary = projection.summary;
   if (summary == null) {
-    throw StateError('Budget ${budget.id} has no detail summary.');
+    throw BudgetDetailUnavailable(budget.id);
   }
   return BudgetDetailProjection(
     ledgerState: ledgerState,
@@ -265,7 +274,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
           projection: accepted,
           error: null,
         );
-      } on Object catch (reason) {
+      } on BudgetDetailUnavailable catch (reason) {
         return (
           phase: BudgetDetailPhase.failed,
           projection: _retainedFor(context, ledgerState),

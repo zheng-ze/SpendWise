@@ -1,0 +1,4 @@
+} catch (error) {
+} catch (_) {
+} catch (error, stackTrace) {
+  try { load(); } catch (e) { report(e); }

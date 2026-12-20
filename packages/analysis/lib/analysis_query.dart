@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/insights/insight_rules.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/first_record_month.dart';
@@ -58,5 +59,5 @@ void rejectFuture({
   required String name,
   required String message,
 }) {
-  if (isFuture) throw ArgumentError.value(value, name, message);
+  if (isFuture) throw InvalidAnalysisInput(value, name, message);
 }

@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:domain/domain.dart';
 
 Set<String>? normalizedScope(Set<String>? sourceIDs) {
@@ -13,7 +14,7 @@ DateRange normalizedWindow(DateRange window) {
   final start = startOfDayUtc(window.start);
   final end = startOfDayUtc(window.end);
   if (end.isBefore(start)) {
-    throw ArgumentError.value(window, 'window', 'End is before start.');
+    throw InvalidAnalysisInput(window, 'window', 'End is before start.');
   }
   return DateRange(start, end);
 }

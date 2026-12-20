@@ -156,3 +156,12 @@ The SEAM rules check lib code only (`app/lib` and the `packages/*/lib` directori
 `ID`, anywhere except inside `normalizedID`; names, queries and file strings are not IDs. SEAM-9
 matches a bare `compute(` and never a member such as `CategoryTotals.compute(`. SEAM-11 is not
 applied to `packages/ocr`, which owns the platform channels.
+| ERR-3 | throw of the caught value inside a catch block | use rethrow; use_rethrow_when_possible is an error | lint | none | #720 | enforced |
+| ERR-5 | throw or control flow inside finally | move the logic out of finally; throw_in_finally and control_flow_in_finally are errors | lint | none | #720 | enforced |
+| ERR-1 | catch without an on clause | catch a specific type | regex | none | #720 | enforced |
+| ERR-9 | empty catch block | handle the error or rethrow | regex | none | #720 | enforced |
+| ERR-2 | a catch clause on type Object outside the boundary files | catch a specific type | regex | app/lib/main.dart, app/lib/boot/app_boot.dart, app/lib/ledger/analysis_cache.dart, app/lib/persistence/store/drift_store_scheduling.dart, packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart | #720 | enforced |
+| ERR-4 | Future.catchError | use try and catch | regex | none | #720 | enforced |
+| ERR-8 | dart:io exit calls | set exitCode and return from main | regex | none | #720 | enforced |
+| ERR-6 | throwing an Error subtype for a recoverable failure in domain, analysis, ocr and app code outside ui | use a typed exception such as LedgerError | plugin | none | #720 | enforced |
+| ERR-7 | assert used for input validation in domain, analysis, ocr and app code outside ui | use a typed exception; release builds strip assert | plugin | none | #720 | enforced |
