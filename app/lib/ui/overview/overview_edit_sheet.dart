@@ -56,7 +56,7 @@ class _EditOverviewSheetState extends ConsumerState<EditOverviewSheet> {
     kinds: overviewWidgetsOrDefault(
       ref.read(displayPreferencesProvider).overviewWidgets,
     ),
-    cardKinds: overviewCardKinds,
+    cardKinds: OverviewWidgetKind.values,
   );
   OverviewEditDraft? _edited;
 

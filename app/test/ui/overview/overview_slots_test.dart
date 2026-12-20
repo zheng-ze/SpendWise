@@ -25,28 +25,6 @@ void main() {
     OverviewWidgetKind.paceVsUsual,
     OverviewWidgetKind.subscriptions,
   ];
-  const cardKinds = [
-    OverviewWidgetKind.today,
-    OverviewWidgetKind.thisMonth,
-    OverviewWidgetKind.recentEntries,
-    OverviewWidgetKind.topCategories,
-    OverviewWidgetKind.cardStatement,
-    OverviewWidgetKind.comingUp,
-    OverviewWidgetKind.accountBalances,
-    OverviewWidgetKind.spendingOverTime,
-    OverviewWidgetKind.savingsPocket,
-    OverviewWidgetKind.budgetWatch,
-    OverviewWidgetKind.insights,
-    OverviewWidgetKind.weekSoFar,
-    OverviewWidgetKind.safeToSpend,
-    OverviewWidgetKind.paceVsUsual,
-    OverviewWidgetKind.subscriptions,
-    OverviewWidgetKind.needsAttention,
-  ];
-
-  test('overviewCardKinds lists the card kinds in declaration order', () {
-    expect(overviewCardKinds, cardKinds);
-  });
 
   test('overviewCardFor subscriptions carries its title and subtitle', () {
     final card = overviewCardFor(OverviewWidgetKind.subscriptions);
@@ -67,11 +45,11 @@ void main() {
   });
 
   test('accountBalances comes right after comingUp', () {
-    final comingUpIndex = overviewCardKinds.indexOf(
+    final comingUpIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.comingUp,
     );
     expect(
-      overviewCardKinds[comingUpIndex + 1],
+      OverviewWidgetKind.values[comingUpIndex + 1],
       OverviewWidgetKind.accountBalances,
     );
   });
@@ -83,21 +61,21 @@ void main() {
   });
 
   test('topCategories comes right after recentEntries', () {
-    final recentIndex = overviewCardKinds.indexOf(
+    final recentIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.recentEntries,
     );
     expect(
-      overviewCardKinds[recentIndex + 1],
+      OverviewWidgetKind.values[recentIndex + 1],
       OverviewWidgetKind.topCategories,
     );
   });
 
   test('savingsPocket comes right after spendingOverTime', () {
-    final spendingIndex = overviewCardKinds.indexOf(
+    final spendingIndex = OverviewWidgetKind.values.indexOf(
       OverviewWidgetKind.spendingOverTime,
     );
     expect(
-      overviewCardKinds[spendingIndex + 1],
+      OverviewWidgetKind.values[spendingIndex + 1],
       OverviewWidgetKind.savingsPocket,
     );
   });
@@ -197,7 +175,7 @@ void main() {
 
     test('only insights and needsAttention can be hidden', () {
       final hideable = [
-        for (final kind in overviewCardKinds)
+        for (final kind in OverviewWidgetKind.values)
           if (overviewCardFor(kind).visible != null) kind,
       ];
       expect(hideable, [

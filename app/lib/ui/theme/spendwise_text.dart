@@ -106,6 +106,9 @@ extension SpendWiseThemeContext on BuildContext {
   SpendWiseColors get colors =>
       Theme.of(this).extension<SpendWiseColors>() ?? SpendWiseColors.light;
 
+  TextStyle get baseBodyStyle =>
+      Theme.of(this).textTheme.bodyMedium ?? const TextStyle();
+
   SpendWiseText get text =>
       Theme.of(this).extension<SpendWiseText>() ?? SpendWiseText.standard;
 }

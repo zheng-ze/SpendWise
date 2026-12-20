@@ -8,7 +8,6 @@ import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
-import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../support/shell_sheet_harness.dart';
@@ -27,7 +26,7 @@ const _dragStepDistance = 12.0;
 
 const _hintScrollDelta = 100.0;
 
-final _seededKinds = overviewCardKinds;
+const _seededKinds = OverviewWidgetKind.values;
 
 final _hiddenHint = find.byType(OverviewEditHiddenHint);
 
@@ -35,12 +34,12 @@ final _sheetBodyScrollable = find
     .descendant(of: find.byType(AppSheet), matching: find.byType(Scrollable))
     .last;
 
-final _hiddenKind = overviewCardKinds.last;
+final _hiddenKind = OverviewWidgetKind.values.last;
 
 final _swappedKinds = [
-  overviewCardKinds[1],
-  overviewCardKinds[0],
-  ...overviewCardKinds.skip(2),
+  OverviewWidgetKind.values[1],
+  OverviewWidgetKind.values[0],
+  ...OverviewWidgetKind.values.skip(2),
 ];
 
 void main() {

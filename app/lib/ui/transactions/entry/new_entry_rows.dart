@@ -393,7 +393,7 @@ class _RecurringHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+    final style = context.baseBodyStyle
         .merge(context.text.caption)
         .copyWith(color: context.colors.subtext);
     return Padding(

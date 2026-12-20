@@ -64,11 +64,11 @@ class OverviewEditDraft {
     int to,
   ) {
     final next = [...kinds];
-    final insertAt = to > 0
-        ? kinds.indexOf(shownCards[to - 1]) + 1
-        : shownCards.isEmpty
-        ? kinds.length
-        : kinds.indexOf(shownCards.firstOrNull ?? kind);
+    final insertAt = switch (shownCards) {
+      _ when to > 0 => kinds.indexOf(shownCards[to - 1]) + 1,
+      [] => kinds.length,
+      [final head, ...] => kinds.indexOf(head),
+    };
     next.insert(insertAt, kind);
     return _withKinds(next);
   }

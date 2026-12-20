@@ -228,7 +228,7 @@ CardAmounts _cardAmounts(
 SectionHeader _header(AccountType type, List<AccountRow> rows) {
   final amounts = rows.map((row) => row.amount);
   if (type == AccountType.card) {
-    final cards = amounts.whereType<CardAmounts>();
+    final cards = amounts.whereType<CardAmounts>().toList();
     return CardHeader(
       payable: cards.fold(Decimal.zero, (sum, card) => sum + card.payable),
       cycleAmount: cards.fold(
