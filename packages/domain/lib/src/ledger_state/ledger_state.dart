@@ -6,6 +6,7 @@ import 'package:domain/src/accounts/account.dart';
 import 'package:domain/src/accounts/account_type.dart';
 import 'package:domain/src/accounts/money_source.dart';
 import 'package:domain/src/accounts/sub_pocket.dart';
+import 'package:domain/src/async_transaction_body.dart';
 import 'package:domain/src/attention/attention_item.dart';
 import 'package:domain/src/budgets/budget.dart';
 import 'package:domain/src/entries/category_kind.dart';

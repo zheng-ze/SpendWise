@@ -11,6 +11,7 @@ export 'src/accounts/account.dart';
 export 'src/accounts/account_type.dart';
 export 'src/accounts/money_source.dart';
 export 'src/accounts/sub_pocket.dart';
+export 'src/async_transaction_body.dart';
 export 'src/attention/attention_item.dart';
 export 'src/budgets/budget.dart';
 export 'src/commands/ledger_commands.dart';

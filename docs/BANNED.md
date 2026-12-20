@@ -163,3 +163,5 @@ applied to `packages/ocr`, which owns the platform channels.
 | ERR-2 | a catch clause on type Object outside the boundary files | catch a specific type | regex | app/lib/main.dart, app/lib/boot/app_boot.dart, app/lib/ledger/analysis_cache.dart, app/lib/persistence/store/drift_store_scheduling.dart, packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart | #720 | enforced |
 | ERR-4 | Future.catchError | use try and catch | regex | none | #720 | enforced |
 | ERR-8 | dart:io exit calls | set exitCode and return from main | regex | none | #720 | enforced |
+| ERR-6 | throwing an Error subtype for a recoverable failure in domain, analysis, ocr and app code outside ui | use a typed exception such as LedgerError | plugin | none | #720 | enforced |
+| ERR-7 | assert used for input validation in domain, analysis, ocr and app code outside ui | use a typed exception; release builds strip assert | plugin | none | #720 | enforced |

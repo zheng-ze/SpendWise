@@ -14,6 +14,7 @@ import 'src/rules/banned_enum_default_case.dart';
 import 'src/rules/banned_enum_index.dart';
 import 'src/rules/banned_enum_name.dart';
 import 'src/rules/banned_enum_to_string.dart';
+import 'src/rules/banned_error_throw.dart';
 import 'src/rules/banned_external_state_assignment.dart';
 import 'src/rules/banned_gesture_without_semantics.dart';
 import 'src/rules/banned_icon_button_without_tooltip.dart';
@@ -44,6 +45,7 @@ import 'src/rules/banned_unscaled_decimal_division.dart';
 import 'src/rules/banned_unscaled_decimal_rounding.dart';
 import 'src/rules/banned_unsized_image.dart';
 import 'src/rules/banned_unstable_key.dart';
+import 'src/rules/banned_validation_assert.dart';
 import 'src/rules/enum_requires_code.dart';
 
 final plugin = SpendwiseLintsPlugin();
@@ -67,6 +69,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedEnumIndex());
     registry.registerWarningRule(BannedEnumName());
     registry.registerWarningRule(BannedEnumToString());
+    registry.registerWarningRule(BannedErrorThrow());
     registry.registerWarningRule(BannedExternalStateAssignment());
     registry.registerWarningRule(BannedInitialInheritedLookup());
     registry.registerWarningRule(BannedMoneyOperators());
@@ -91,6 +94,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedUnscaledDecimalRounding());
     registry.registerWarningRule(BannedUnsizedImage());
     registry.registerWarningRule(BannedUnstableKey());
+    registry.registerWarningRule(BannedValidationAssert());
     registry.registerWarningRule(BannedGestureWithoutSemantics());
     registry.registerWarningRule(BannedIconButtonWithoutTooltip());
     registry.registerWarningRule(BannedIntlFormat());
