@@ -1,12 +1,12 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_boot.dart';
-import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/enum_labels.dart';
+import '../support/recording_app_logger.dart';
 import '../support/recording_ledger_store.dart';
 
 List<LedgerChange> _seed(Account account) => [UpsertAccount(account)];
@@ -19,15 +19,6 @@ AppBoot _boot(
   createStore: () async => store,
   seedChanges: () => seed,
 );
-
-class _RecordingLogger implements AppLogger {
-  final errors = <({String message, Object? error})>[];
-
-  @override
-  void error(String message, {Object? error, StackTrace? stackTrace}) {
-    errors.add((message: message, error: error));
-  }
-}
 
 void main() {
   test('storeIsWiredForErrorsBeforeSeedingAndSeededBeforeLoad', () async {
@@ -115,7 +106,7 @@ void main() {
 
   test('logsTheFailureWhenStoreCreationThrows', () async {
     final failure = StateError('no store');
-    final logger = _RecordingLogger();
+    final logger = RecordingAppLogger();
     final boot = AppBoot(
       now: () => DateTime.utc(2026),
       createStore: () async => throw failure,
@@ -125,6 +116,7 @@ void main() {
 
     await boot.start();
 
+    expect(logger.errors.single.message, 'AppBoot failed to load');
     expect(logger.errors.single.error, same(failure));
   });
 

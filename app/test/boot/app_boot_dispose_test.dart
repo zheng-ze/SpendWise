@@ -7,6 +7,7 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 
 import '../support/in_memory_ledger_store.dart';
+import '../support/recording_app_logger.dart';
 
 class _GatedFlushStore extends InMemoryLedgerStore {
   _GatedFlushStore({super.hasSeeded});
@@ -31,10 +32,11 @@ class _GatedFlushStore extends InMemoryLedgerStore {
 void main() {
   final account = Account(name: 'after boot', type: AccountType.savings);
 
-  AppBoot boot(LedgerStore store) => AppBoot(
+  AppBoot boot(LedgerStore store, {RecordingAppLogger? logger}) => AppBoot(
     now: () => DateTime.utc(2026),
     createStore: () async => store,
     seedChanges: () => const [],
+    logger: logger ?? RecordingAppLogger(),
   );
 
   test('disposeAndFlushWaitsForAFlushInFlightSoTheWriteSurvives', () async {
@@ -78,6 +80,31 @@ void main() {
       expect(app.dispose, returnsNormally);
     },
   );
+
+  test('aFlushErrorDuringDisposeAndFlushIsLoggedAndTheBootCompletes', () async {
+    final logger = RecordingAppLogger();
+    final app = boot(_FailingFlushStore(hasSeeded: true), logger: logger);
+    await app.start();
+
+    await app.disposeAndFlush();
+
+    expect(logger.errors.single.message, 'AppBoot teardown flush failed');
+    expect(logger.errors.single.error, isA<StateError>());
+  });
+
+  test('aFlushErrorDuringSynchronousDisposeIsLogged', () async {
+    final logger = RecordingAppLogger();
+    final app = boot(_FailingFlushStore(hasSeeded: true), logger: logger);
+    await app.start();
+
+    app.dispose();
+    await pumpEventQueue();
+
+    expect(
+      logger.errors.map((entry) => entry.message),
+      contains('AppBoot teardown flush failed'),
+    );
+  });
 
   test('aFlushErrorDuringSynchronousDisposeIsCaughtNotUnhandled', () async {
     final store = _FailingFlushStore(hasSeeded: true);
