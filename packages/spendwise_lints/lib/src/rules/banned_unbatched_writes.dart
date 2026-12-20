@@ -58,23 +58,10 @@ class _Declarations extends RecursiveAstVisitor<void> {
   }
 }
 
-class _Contains extends RecursiveAstVisitor<void> {
-  _Contains(this.helpers);
-
-  final WriteHelpers helpers;
-  var found = false;
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    if (isWriteCall(node, helpers)) found = true;
-    super.visitMethodInvocation(node);
-  }
-}
-
 bool _containsWrite(FunctionBody body, WriteHelpers helpers) {
-  final scan = _Contains(helpers);
-  body.accept(scan);
-  return scan.found;
+  final finder = WriteFinder(helpers, shallow: false);
+  body.accept(finder);
+  return finder.found != null;
 }
 
 WriteHelpers _writeHelpers(Map<Element, FunctionBody> bodies) {
@@ -83,6 +70,7 @@ WriteHelpers _writeHelpers(Map<Element, FunctionBody> bodies) {
   while (grew) {
     final before = helpers.length;
     for (final entry in bodies.entries) {
+      if (helpers.contains(entry.key)) continue;
       if (_containsWrite(entry.value, helpers)) helpers.add(entry.key);
     }
     grew = helpers.length > before;
@@ -120,7 +108,7 @@ class _Checker extends RecursiveAstVisitor<void> {
 
   void _check(FunctionBody body) {
     if (counter.count(body) <= _maxWrites) return;
-    final first = FirstWrite(helpers);
+    final first = WriteFinder(helpers, shallow: true);
     body.accept(first);
     final write = first.found;
     if (write != null) rule.reportAtNode(write);

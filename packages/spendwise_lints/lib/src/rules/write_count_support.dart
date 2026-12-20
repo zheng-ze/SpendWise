@@ -50,10 +50,10 @@ class WriteCounter {
     SwitchExpression() => _branch(node.expression, [
       for (final switchCase in node.cases) switchCase.expression,
     ]),
-    ForStatement() => _loop(node, node.body),
-    ForElement() => _loop(node, node.body),
-    WhileStatement() => _loop(node, node.body),
-    DoStatement() => _loop(node, node.body),
+    ForStatement() => _loop(node.forLoopParts, node.body),
+    ForElement() => _loop(node.forLoopParts, node.body),
+    WhileStatement() => _loop(node.condition, node.body),
+    DoStatement() => _loop(node.condition, node.body),
     _ => _sum(node),
   };
 
@@ -78,11 +78,8 @@ class WriteCounter {
     return count(condition) + counts.fold(0, max);
   }
 
-  int _loop(AstNode loop, AstNode body) {
-    final bodyCount = count(body);
-    final rest = _sum(loop) - bodyCount;
-    return rest + bodyCount * _loopFactor;
-  }
+  int _loop(AstNode header, AstNode body) =>
+      count(header) + count(body) * _loopFactor;
 
   int _list(List<Statement> statements, int index) {
     if (index >= statements.length) return 0;
@@ -99,19 +96,26 @@ class WriteCounter {
       statement.elseStatement == null && _exits(statement.thenStatement);
 }
 
-class FirstWrite extends RecursiveAstVisitor<void> {
-  FirstWrite(this.helpers);
+class WriteFinder extends RecursiveAstVisitor<void> {
+  WriteFinder(this.helpers, {required this.shallow});
 
   final WriteHelpers helpers;
+  final bool shallow;
   MethodInvocation? found;
 
   @override
-  void visitFunctionExpression(FunctionExpression node) {}
+  void visitFunctionExpression(FunctionExpression node) {
+    if (!shallow) super.visitFunctionExpression(node);
+  }
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (found == null && isWriteCall(node, helpers)) found = node;
-    if (isDriftTransaction(node)) return;
+    if (found != null) return;
+    if (isWriteCall(node, helpers)) {
+      found = node;
+      return;
+    }
+    if (shallow && isDriftTransaction(node)) return;
     super.visitMethodInvocation(node);
   }
 }

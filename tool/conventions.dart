@@ -141,9 +141,14 @@ int _run(List<String> arguments) {
     stderr.writeln('conventions: no rule in group "$group"');
     return _usageExitCode;
   }
-  final violations = <Object>[
-    ..._check(files, rules),
-    ...gitViolations(mode: options.mode, value: options.value, group: group),
+  final violations = <String>[
+    for (final violation in _check(files, rules)) '$violation',
+    for (final violation in gitViolations(
+      mode: options.mode,
+      value: options.value,
+      group: group,
+    ))
+      '$violation',
   ];
   if (violations.isEmpty) {
     stdout.writeln('conventions: ${files.length} files follow the rules');

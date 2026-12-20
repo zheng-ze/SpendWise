@@ -45,8 +45,6 @@ bool _isDatabaseMember(MethodInvocation node, String name) {
 bool isDriftTransaction(MethodInvocation node) =>
     _isDatabaseMember(node, _transactionName);
 
-bool isDriftBatch(MethodInvocation node) => _isDatabaseMember(node, _batchName);
-
 bool isDriftWrite(MethodInvocation node) {
   final targetType = node.realTarget?.staticType;
   final name = node.methodName.name;
@@ -54,7 +52,7 @@ bool isDriftWrite(MethodInvocation node) {
     (entry) =>
         entry.value.contains(name) && _isDriftNamed(targetType, entry.key),
   );
-  return statementWrite || isDriftBatch(node);
+  return statementWrite || _isDatabaseMember(node, _batchName);
 }
 
 bool _isLimitCall(Expression section) =>

@@ -48,8 +48,8 @@ List<GitViolation> gitViolations({
 
 List<GitViolation> _violationsOf(GitRule rule, String? mode, String? value) {
   final altered = switch (mode) {
-    '--base' when value != null => alteredSince(value, rule.paths),
-    '--staged' => alteredInStaged(rule.paths),
+    '--base' when value != null => alteredPaths(['$value...HEAD'], rule.paths),
+    '--staged' => alteredPaths(['--cached'], rule.paths),
     '--all' => alteredSinceDefaultBranch(rule.paths),
     _ => const <String>[],
   };
