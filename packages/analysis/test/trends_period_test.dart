@@ -189,6 +189,26 @@ void main() {
       expect(summary.highestMonth?.month, DateTime.utc(2026, 9));
     });
 
+    test('equal highest months keep the earliest month', () {
+      final state = _stateWithAccount();
+      _addCategory(state, foodID, 'Food');
+      final bookings = [
+        ('-40', DateTime.utc(2026, 7, 2)),
+        ('-40', DateTime.utc(2026, 8, 2)),
+      ];
+      for (var i = 0; i < bookings.length; i++) {
+        _addEntry(
+          state,
+          'e0000000-0000-0000-0000-0000000003${i}0',
+          bookings[i].$1,
+          bookings[i].$2,
+          foodID,
+        );
+      }
+
+      expect(_month(state).highestMonth?.month, DateTime.utc(2026, 7));
+    });
+
     test('future month periods anchor to their own month', () {
       final state = _populated();
       _addEntry(
@@ -403,6 +423,27 @@ void main() {
         expect(summary.highestYear?.year, 2024);
       },
     );
+
+    test('equal highest years keep the earliest year', () {
+      final state = _stateWithAccount();
+      _addCategory(state, foodID, 'Food');
+      final bookings = [
+        ('-10', DateTime.utc(2023, 3, 2)),
+        ('-50', DateTime.utc(2024, 3, 2)),
+        ('-50', DateTime.utc(2025, 3, 2)),
+      ];
+      for (var i = 0; i < bookings.length; i++) {
+        _addEntry(
+          state,
+          'e0000000-0000-0000-0000-0000000002${i}0',
+          bookings[i].$1,
+          bookings[i].$2,
+          foodID,
+        );
+      }
+
+      expect(_year(state).highestYear?.year, 2024);
+    });
 
     test('the highest year is the largest complete year', () {
       final state = _stateWithAccount();

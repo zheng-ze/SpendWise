@@ -8,6 +8,17 @@ class BannedAsyncForEachTest extends TypeRuleTest {
   @override
   BannedAsyncForEach createRule() => BannedAsyncForEach();
 
+  Future<void> test_ignores_an_unqualified_call_to_an_own_for_each() async {
+    await expectCleanIn(uiFile, '''
+class A {
+  void forEach(Object f) {}
+  void g() {
+    forEach(() async {});
+  }
+}
+''');
+  }
+
   Future<void> test_reports_an_async_closure_on_a_list() async {
     await expectReportIn(uiFile, '''
 void f(List<int> a) {

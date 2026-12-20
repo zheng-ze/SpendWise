@@ -43,7 +43,7 @@ bool _isFreshList(Expression expression) {
   final inner = unwrapParentheses(expression);
   if (inner is ListLiteral) return true;
   if (inner is InstanceCreationExpression) {
-    return inner.staticType?.isDartCoreList ?? false;
+    return isListType(inner.staticType);
   }
   if (inner is MethodInvocation) {
     return _copyingMethods.contains(inner.methodName.name);
@@ -56,7 +56,6 @@ bool _isOwnedLocal(Expression target, AstNode context) {
   final element = target.element;
   if (element is! LocalVariableElement) return false;
   final body = context.thisOrAncestorOfType<FunctionBody>();
-  if (body == null) return false;
   final initializer = declarationIn(body, element)?.initializer;
   return initializer != null && _isFreshList(initializer);
 }

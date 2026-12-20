@@ -17,6 +17,13 @@ class ModalRoute<T> extends Route<T> {}
     super.setUp();
   }
 
+  Future<void> test_reports_only_the_alias_declaration_of_dynamic() async {
+    await expectReportIn(uiFile, '''
+typedef Loose = dynamic;
+void f(Loose a) {}
+''', 'dynamic');
+  }
+
   Future<void> test_reports_a_dynamic_parameter() async {
     await expectReportIn(uiFile, '''
 void f(dynamic a) {}

@@ -27,6 +27,17 @@ class A {
 ''', 'sort');
   }
 
+  Future<void> test_reports_sort_on_a_field_of_a_parameter() async {
+    await expectReportIn(domainFile, '''
+class A {
+  final List<int> items = [];
+}
+void f(A a) {
+  a.items.sort();
+}
+''', 'sort');
+  }
+
   Future<void> test_reports_sort_on_a_getter_result() async {
     await expectReportIn(uiFile, '''
 class A {

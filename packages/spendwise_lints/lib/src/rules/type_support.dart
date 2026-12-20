@@ -77,8 +77,8 @@ class VariableDeclarationFinder extends RecursiveAstVisitor<void> {
   }
 }
 
-VariableDeclaration? declarationIn(AstNode scope, Element element) {
+VariableDeclaration? declarationIn(AstNode? scope, Element element) {
   final finder = VariableDeclarationFinder(element);
-  scope.accept(finder);
+  scope?.accept(finder);
   return finder.found;
 }

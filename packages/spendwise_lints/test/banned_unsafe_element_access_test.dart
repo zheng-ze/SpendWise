@@ -70,6 +70,32 @@ int f(Pair a) => a.first;
 ''');
   }
 
+  Future<void> test_ignores_first_on_a_non_iterable_call_result() async {
+    await expectCleanIn(uiFile, '''
+class Pair {
+  int get first => 1;
+}
+Pair g() => Pair();
+int f() => g().first;
+''');
+  }
+
+  Future<void> test_allows_safe_members_on_an_iterable_call_result() async {
+    await expectCleanIn(uiFile, '''
+List<int> g() => [];
+int f() => g().length;
+''');
+  }
+
+  Future<void> test_ignores_reduce_on_a_non_iterable() async {
+    await expectCleanIn(uiFile, '''
+class Folder {
+  int reduce() => 1;
+}
+int f(Folder a) => a.reduce();
+''');
+  }
+
   Future<void> test_ignores_test_files() async {
     await expectCleanIn(testFile, '''
 int f(List<int> a) => a.first;

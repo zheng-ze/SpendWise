@@ -65,11 +65,9 @@ extension LedgerStateQueries on LedgerView {
       _entries.values.followedBy(_binnedEntries.values);
 
   bool _isHolderReferenced(String holderID) {
-    final source = _moneySources[holderID];
-    if (source == null) return false;
     if (entriesReferencing(holderID) > 0) return true;
 
-    final account = source.asAccount;
+    final account = _moneySources[holderID]?.asAccount;
     if (account == null) return false;
 
     return account.subPocketIDs

@@ -159,6 +159,17 @@ void main() {
       expect(_names(_subs(ledger)), ['coffee']);
     });
 
+    test('a zero amount plan is excluded', () {
+      final ledger = _world(
+        plans: [
+          _plan(1, amount: '0', name: 'free'),
+          _plan(2, name: 'paid'),
+        ],
+      );
+
+      expect(_names(_subs(ledger)), ['paid']);
+    });
+
     test('a card-sourced plan is included', () {
       final ledger = _world(
         plans: [_plan(1, amount: '-19.98', name: 'Netflix', source: _card)],

@@ -386,6 +386,27 @@ void main() {
       expect(failure.error, InactiveReference(pocketID));
     });
 
+    test('the cursor stops after an already booked occurrence that precedes '
+        'a failure', () {
+      final state = withFrozenPocket();
+      state.addEntry(
+        Entry(
+          id: OccurrenceID.make(planID, DateTime.utc(2026, 2, 15)),
+          date: DateTime.utc(2026, 2, 15),
+          amount: Decimal.fromInt(-25),
+          name: 'rent',
+          sourceID: accountID,
+        ),
+      );
+
+      final result = state.resolvePlans(DateTime.utc(2026, 3, 20));
+
+      expect(result.failures.map((failure) => failure.occurrence), [
+        DateTime.utc(2026, 3, 15),
+      ]);
+      expect(state.plans[planID]!.lastResolvedDate, DateTime.utc(2026, 2, 15));
+    });
+
     test('a failing occurrence does not abort the remaining sweep', () {
       final state = withFrozenPocket();
 
