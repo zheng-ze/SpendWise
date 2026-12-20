@@ -1,0 +1,2 @@
+sleep(const Duration(seconds: 1));
+await Isolate.spawn(entry, message);

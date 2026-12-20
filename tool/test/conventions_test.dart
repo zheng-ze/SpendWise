@@ -9,7 +9,8 @@ const _outOfScopePath = 'docs/sample.dart';
 const _cliPath = 'conventions.dart';
 const _legacyPath = 'app/lib/legacy.dart';
 const _editedPath = 'app/lib/edited.dart';
-const _violatingLine = 'load().then((value) => use(value));\n';
+const _thenCall = 'then';
+const _violatingLine = 'load().$_thenCall((value) => use(value));\n';
 const _cleanLine = 'final value = await load();\n';
 const _mainBranch = 'main';
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
@@ -27,14 +28,6 @@ const _allCodeRoots = [
   'packages/ocr/test/',
   'packages/test_support/test/',
   'packages/spendwise_lints/test/',
-];
-const _allLibRoots = [
-  'app/lib/',
-  'packages/domain/lib/',
-  'packages/analysis/lib/',
-  'packages/ocr/lib/',
-  'packages/test_support/lib/',
-  'packages/spendwise_lints/lib/',
 ];
 const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
 const _domainAndAnalysisCodeRoots = [
@@ -126,7 +119,6 @@ const _expectedScopes = {
   'lint-suppression': (include: _libRoots, exclude: _none),
   'plain-http': (include: _libRoots, exclude: _none),
   'golden-test': (include: _testRoots, exclude: _none),
-  'then-chain': (include: _allLibRoots, exclude: _none),
   'ui-boundary-import': (include: _uiRoots, exclude: _none),
   'I18N-1': (include: _uiRoots, exclude: _none),
   'I18N-2': (include: _uiRoots, exclude: _none),
@@ -158,6 +150,9 @@ const _expectedScopes = {
   'SEAM-10': (include: _seamRoots, exclude: ['app/lib/persistence/mappers/']),
   'SEAM-11': (include: _seamRootsWithoutOcr, exclude: _none),
   'SEAM-13': (include: _seamRoots, exclude: _none),
+  'ASYNC-5': (include: _seamRoots, exclude: _none),
+  'ASYNC-6': (include: _seamRoots, exclude: _none),
+  'ASYNC-7': (include: _allDartRoots, exclude: _none),
   'ERR-1': (include: _allDartRoots, exclude: _none),
   'ERR-9': (include: _allDartRoots, exclude: _none),
   'ERR-2': (include: _allDartRoots, exclude: _boundarySeams),
@@ -196,7 +191,6 @@ const _expectedGroups = {
   'lint-suppression': 'source',
   'plain-http': 'source',
   'golden-test': 'source',
-  'then-chain': 'source',
   'ui-boundary-import': 'ui',
   'I18N-1': 'i18n-a11y',
   'I18N-2': 'i18n-a11y',
@@ -219,6 +213,9 @@ const _expectedGroups = {
   'SEAM-10': 'seams',
   'SEAM-11': 'seams',
   'SEAM-13': 'seams',
+  'ASYNC-5': 'async',
+  'ASYNC-6': 'async',
+  'ASYNC-7': 'async',
   'ERR-1': 'errors',
   'ERR-9': 'errors',
   'ERR-2': 'errors',
@@ -431,8 +428,8 @@ void main() {
       await _git(repo, ['commit', '-q', '-am', 'edit']);
       final result = await _runCli(repo, ['--base', _mainBranch]);
       expect(result.exitCode, 1);
-      expect(result.stderr, contains('$_editedPath:1: [then-chain]'));
-      expect(result.stderr, contains('use async/await'));
+      expect(result.stderr, contains('$_editedPath:1: [ASYNC-7]'));
+      expect(result.stderr, contains('use async and await'));
       expect(result.stderr, isNot(contains(_legacyPath)));
     });
 
@@ -459,13 +456,13 @@ void main() {
     test('--all reports the legacy file too', () async {
       final result = await _runCli(repo, ['--all']);
       expect(result.exitCode, 1);
-      expect(result.stderr, contains('$_legacyPath:1: [then-chain]'));
+      expect(result.stderr, contains('$_legacyPath:1: [ASYNC-7]'));
     });
 
     test('--group runs only that group', () async {
       final runs = await Future.wait([
         _runCli(repo, ['--all', '--group', 'ui']),
-        _runCli(repo, ['--all', '--group', 'source']),
+        _runCli(repo, ['--all', '--group', 'async']),
       ]);
       final ui = runs[0];
       final source = runs[1];

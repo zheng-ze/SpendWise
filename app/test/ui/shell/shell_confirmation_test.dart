@@ -87,6 +87,25 @@ Future<bool?> _openTestDialog(BuildContext context) {
   );
 }
 
+class _DeleteConfirmation {
+  _DeleteConfirmation(this.context) {
+    result = _confirm();
+  }
+
+  final BuildContext context;
+  late final Future<bool> result;
+  var mutated = false;
+
+  Future<bool> _confirm() async {
+    final confirmed = await showDeleteConfirmation(
+      context,
+      itemName: 'Groceries',
+    );
+    if (confirmed) mutated = true;
+    return confirmed;
+  }
+}
+
 void main() {
   testWidgets('the dialog lives on the root navigator from any pane', (
     tester,
@@ -249,11 +268,14 @@ void main() {
 
     var completed = false;
     bool? result;
-    final future = _openTestDialog(context).then((value) {
+    Future<bool?> openDialog() async {
+      final value = await _openTestDialog(context);
       completed = true;
       result = value;
       return value;
-    });
+    }
+
+    final future = openDialog();
     await tester.pumpAndSettle();
     expect(find.text('confirm body'), findsOneWidget);
 
@@ -284,21 +306,15 @@ void main() {
     await _pumpBoundShell(tester, size: _openSize);
     final context = tester.element(find.text('overview probe'));
 
-    var mutated = false;
-    final future = showDeleteConfirmation(context, itemName: 'Groceries').then((
-      confirmed,
-    ) {
-      if (confirmed) mutated = true;
-      return confirmed;
-    });
+    final confirmation = _DeleteConfirmation(context);
     await tester.pumpAndSettle();
     expect(find.text('Delete Groceries?'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(await future, isFalse);
-    expect(mutated, isFalse);
+    expect(await confirmation.result, isFalse);
+    expect(confirmation.mutated, isFalse);
     expect(find.text('Delete Groceries?'), findsNothing);
   }, timeout: uiTestTimeout);
 
@@ -306,40 +322,28 @@ void main() {
     await _pumpBoundShell(tester, size: _openSize);
     final context = tester.element(find.text('overview probe'));
 
-    var mutated = false;
-    final future = showDeleteConfirmation(context, itemName: 'Groceries').then((
-      confirmed,
-    ) {
-      if (confirmed) mutated = true;
-      return confirmed;
-    });
+    final confirmation = _DeleteConfirmation(context);
     await tester.pumpAndSettle();
 
     await tester.tapAt(const Offset(100, 360));
     await tester.pumpAndSettle();
 
-    expect(await future, isFalse);
-    expect(mutated, isFalse);
+    expect(await confirmation.result, isFalse);
+    expect(confirmation.mutated, isFalse);
   }, timeout: uiTestTimeout);
 
   testWidgets('back cancels with no mutation', (tester) async {
     await _pumpBoundShell(tester, size: _openSize);
     final context = tester.element(find.text('overview probe'));
 
-    var mutated = false;
-    final future = showDeleteConfirmation(context, itemName: 'Groceries').then((
-      confirmed,
-    ) {
-      if (confirmed) mutated = true;
-      return confirmed;
-    });
+    final confirmation = _DeleteConfirmation(context);
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(await future, isFalse);
-    expect(mutated, isFalse);
+    expect(await confirmation.result, isFalse);
+    expect(confirmation.mutated, isFalse);
   }, timeout: uiTestTimeout);
 
   testWidgets('a rail tap behind the dim layer is inert', (tester) async {

@@ -32,10 +32,13 @@ class LedgerDatabase extends _$LedgerDatabase {
     onUpgrade: (m, from, to) async {
       if (from >= _freshSchemaVersion) return;
       final rows = await m.database.customSelect(_listTablesSql).get();
-      for (final row in rows) {
-        final name = row.read<String>('name');
-        await m.database.customStatement('DROP TABLE IF EXISTS "$name"');
-      }
+      final drops = [
+        for (final row in rows)
+          m.database.customStatement(
+            'DROP TABLE IF EXISTS "${row.read<String>('name')}"',
+          ),
+      ];
+      await Future.wait(drops);
       await m.createAll();
     },
   );

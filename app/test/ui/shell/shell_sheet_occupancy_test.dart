@@ -174,7 +174,12 @@ void main() {
       final first = harness.push();
       await tester.pumpAndSettle();
       harness.builds.clear();
-      final next = first.completed.then((_) => harness.push());
+      Future<AppSheetRoute<void>> pushAfterCompletion() async {
+        await first.completed;
+        return harness.push();
+      }
+
+      final next = pushAfterCompletion();
       harness.navigator.currentState!.pop();
       await tester.pumpAndSettle();
       final second = await next.timeout(_completionTimeout);

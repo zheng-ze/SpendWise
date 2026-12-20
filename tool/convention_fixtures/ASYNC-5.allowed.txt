@@ -1,0 +1,7 @@
+final text = await file.readAsString();
+await file.writeAsString(text);
+final found = await directory.exists();
+final children = directory.list();
+final value = await loadSync;
+final handler = didSync(item);
+final x = readAsStringSyncSomething;

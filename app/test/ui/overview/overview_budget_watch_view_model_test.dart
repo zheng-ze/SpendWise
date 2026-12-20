@@ -45,7 +45,7 @@ Future<OverviewSnapshot> _settled(Ledger ledger) async {
 
 Future<OverviewSnapshot> _settledWithForecastRead(
   ForecastReadTransform transform,
-) {
+) async {
   final ledger = _paceLedger();
   final container = overviewContainer(
     ledger,
@@ -53,10 +53,8 @@ Future<OverviewSnapshot> _settledWithForecastRead(
     extraOverrides: [forecastReadOverride(transform)],
   );
   container.listen(overviewViewModelProvider, (_, _) {});
-  return settleAnalysis(
-    container,
-    ledger,
-  ).then((_) => OverviewSnapshot(container));
+  await settleAnalysis(container, ledger);
+  return OverviewSnapshot(container);
 }
 
 void main() {

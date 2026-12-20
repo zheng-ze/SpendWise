@@ -19,7 +19,6 @@ the same PR.
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
 | plain-http | plain http:// URL | use https:// | regex | none | #709 | enforced |
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
-| then-chain | .then() chain | use async/await | regex | none | #709 | enforced |
 | ui-boundary-import | app/lib/ui import from ledger/ or settings/ | read through a view model; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #709 | enforced |
 | MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
 | MONEY-3 | Decimal.toDouble() outside the chart helper | use chartValue or chartRatio from app/lib/ui/format/chart_value.dart | plugin | app/lib/ui/format/chart_value.dart | #711 | enforced |
@@ -107,7 +106,7 @@ the same PR.
 | SEAM-6 | Uuid(), .v4() and .v5( | use newID() or deriveID from packages/domain/lib/src/ids.dart | regex | packages/domain/lib/src/ids.dart | #719 | enforced |
 | SEAM-7 | toLowerCase on an ID outside normalizedID | use normalizedID | plugin | packages/domain/lib/src/ids.dart (normalizedID) | #719 | enforced |
 | SEAM-8 | Random | use an injected source | regex | none | #719 | enforced |
-| SEAM-9 | Isolate.run, Isolate.spawn and Flutter compute( | use runInIsolate in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
+| SEAM-9 | Isolate.run and Flutter compute( | use runInIsolate in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
 | SEAM-10 | jsonEncode and jsonDecode | use app/lib/persistence/mappers/ | regex | app/lib/persistence/mappers/ | #719 | enforced |
 | SEAM-11 | MethodChannel, EventChannel and dart:ffi outside packages/ocr | use the OCR package seam in packages/ocr | regex | packages/ocr/lib/ | #719 | enforced |
 | SEAM-12 | String.fromEnvironment, bool.fromEnvironment and int.fromEnvironment | use one config seam in app/lib/boot/; do_not_use_environment is an error | lint | none | #719 | enforced |
@@ -182,6 +181,13 @@ applied to `packages/ocr`, which owns the platform channels.
 | TYPE-15 | future-typing pitfalls | use avoid_futureor_void, avoid_void_async, which are errors | lint | none | #721 | enforced |
 | TYPE-16 | equality pitfalls | use hash_and_equals, avoid_implementing_value_types, test_types_in_equals, which are errors | lint | none | #721 | enforced |
 | TYPE-17 | hand-written == and hashCode in app and analysis code | use Equatable; domain keeps hand-written equality | regex | none | #721 | enforced |
+| ASYNC-1 | an unawaited future | await it, or mark deliberate fire-and-forget with unawaited(...); unawaited_futures is an error | lint | none | #722 | enforced |
+| ASYNC-2 | await in a for-in loop over independent work outside a transaction | use Future.wait | plugin | none | #722 | enforced |
+| ASYNC-3 | a Stream subscription without cancel and a sink without close | cancel and close them; cancel_subscriptions and close_sinks are errors | lint | none | #722 | enforced |
+| ASYNC-4 | an Isolate.run or runInIsolate closure that captures this, ref or context | pass data as arguments | plugin | none | #722 | enforced |
+| ASYNC-5 | sync file IO in lib | use the async variants | regex | none | #722 | enforced |
+| ASYNC-6 | sleep() and Isolate.spawn | use Future.delayed through app/lib/boot/app_timer.dart, and runInIsolate from app/lib/boot/compute_runner.dart | regex | none | #722 | enforced |
+| ASYNC-7 | Future.then chain | use async and await | regex | none | #722 | enforced |
 
 The TYPE rules check lib code only (`app/lib` and the `packages/*/lib` directories except
 `spendwise_lints`); tests, `tool/` and `app/tool/` are out of scope. TYPE-1 and TYPE-5 have no guard
@@ -193,3 +199,19 @@ initialized in the same function from a fresh list (a list literal, `toList()`, 
 `collection_methods_unrelated_type`, which replaced `iterable_contains_unrelated_type` and
 `list_remove_unrelated_type`. The TYPE lints are errors in every file, tests included. TYPE-17 covers
 `app/lib` and `packages/analysis/lib`; `packages/domain` keeps hand-written equality.
+
+The ASYNC rules check lib code (`app/lib` and the `packages/*/lib` directories except
+`spendwise_lints`), except ASYNC-7, which checks every Dart file in the tree, tests and `tool/`
+included. ASYNC-1 keeps `unawaited(...)` as the marker for deliberate fire-and-forget calls; the
+reason is the name of the enclosing method, because Dart source carries no comments. ASYNC-2 reports
+a for-in loop or a collection `for` whose body awaits one call that reads the loop variable (or a
+local derived from it) and discards or collects its result, with no other await, assignment,
+increment, `return`, `break`, `continue` or `throw` in the body. It never reports an index or
+`while` loop, an `await for`, or any loop inside a `transaction` callback, where writes must run in
+order. ASYNC-3 names `cancel_subscriptions` and `close_sinks`, which are errors. ASYNC-4 checks the
+closure passed to `Isolate.run` or `runInIsolate` and reports `this`, an implicit instance member,
+or any variable whose type is `Ref`, `WidgetRef`, `BuildContext` or a `State`; plain data captured
+from a local stays allowed. ASYNC-5 matches the `*Sync(` file, directory and link calls and
+`Process.runSync` and `Process.startSync`; `avoid_slow_async_io` is not used because it flags the
+async calls this rule asks for. ASYNC-6 reports `sleep(` and `Isolate.spawn`; SEAM-9 keeps
+`Isolate.run` and `compute(`.
