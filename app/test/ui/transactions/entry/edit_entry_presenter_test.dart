@@ -65,6 +65,26 @@ void main() {
     expect(_state(host, entry).categoryId, editCoffee.id);
   }, timeout: uiTestTimeout);
 
+  testWidgets('a failed open releases the presentation so a later open works', (
+    tester,
+  ) async {
+    final entry = editableEntry();
+    final host = await pumpEditHost(tester, editLedger([entry]));
+    final aboveNavigator = tester.element(find.byType(MaterialApp));
+
+    expect(
+      () => openEditEntry(
+        context: aboveNavigator,
+        ref: host.ref,
+        entryId: entry.id,
+      ),
+      throwsFlutterError,
+    );
+    await _open(tester, host, entry);
+
+    expect(find.byType(AppSheet), findsOneWidget);
+  }, timeout: uiTestTimeout);
+
   testWidgets('a second open while installed is ignored', (tester) async {
     final entry = editableEntry();
     final host = await pumpEditHost(tester, editLedger([entry]));

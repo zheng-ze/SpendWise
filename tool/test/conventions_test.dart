@@ -151,6 +151,8 @@ const _expectedScopes = {
   'SEAM-10': (include: _seamRoots, exclude: ['app/lib/persistence/mappers/']),
   'SEAM-11': (include: _seamRootsWithoutOcr, exclude: _none),
   'SEAM-13': (include: _seamRoots, exclude: _none),
+  'ERR-1': (include: _allDartRoots, exclude: _none),
+  'ERR-9': (include: _allDartRoots, exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -203,6 +205,8 @@ const _expectedGroups = {
   'SEAM-10': 'seams',
   'SEAM-11': 'seams',
   'SEAM-13': 'seams',
+  'ERR-1': 'errors',
+  'ERR-9': 'errors',
 };
 
 List<String> _fixture(String id, String kind) =>

@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import '../recognizable_image.dart';
 import '../recognized_line.dart';
 import '../recognized_line_bounds.dart';
@@ -17,8 +19,10 @@ class AndroidTextRecognizer implements TextRecognizer {
     try {
       final result = await _engine.recognizeText(image.bytes);
       return _toRecognizedText(result);
-    } catch (e) {
-      throw TextRecognitionFailure('ML Kit: $e');
+    } on PlatformException catch (error) {
+      throw TextRecognitionFailure('ML Kit: $error');
+    } on MissingPluginException catch (error) {
+      throw TextRecognitionFailure('ML Kit: $error');
     }
   }
 

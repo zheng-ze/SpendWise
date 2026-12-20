@@ -6,6 +6,7 @@ import 'package:xml/xml.dart';
 
 import 'xlsx_sheet.dart';
 
+const _unreadableMessage = 'The file is not a readable xlsx.';
 const _zipSignature = [0x50, 0x4B, 0x03, 0x04];
 const _contentTypesPath = '[Content_Types].xml';
 const _workbookContentType =
@@ -37,8 +38,8 @@ final class XlsxReader {
       return _parse(bytes, maxCells);
     } on XlsxReadFailure {
       rethrow;
-    } catch (error) {
-      throw XlsxReadFailure('The file is not a readable xlsx.', cause: error);
+    } on FormatException catch (error) {
+      throw XlsxReadFailure(_unreadableMessage, cause: error);
     }
   }
 }

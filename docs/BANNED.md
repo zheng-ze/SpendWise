@@ -158,3 +158,5 @@ matches a bare `compute(` and never a member such as `CategoryTotals.compute(`. 
 applied to `packages/ocr`, which owns the platform channels.
 | ERR-3 | throw of the caught value inside a catch block | use rethrow; use_rethrow_when_possible is an error | lint | none | #720 | enforced |
 | ERR-5 | throw or control flow inside finally | move the logic out of finally; throw_in_finally and control_flow_in_finally are errors | lint | none | #720 | enforced |
+| ERR-1 | catch without an on clause | catch a specific type | regex | none | #720 | enforced |
+| ERR-9 | empty catch block | handle the error or rethrow | regex | none | #720 | enforced |

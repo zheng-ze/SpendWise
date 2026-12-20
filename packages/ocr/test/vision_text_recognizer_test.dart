@@ -145,7 +145,10 @@ void main() {
       'an engine exception is wrapped in TextRecognitionFailure, never escapes as-is',
       () async {
         final engine = _ThrowingVisionEngine(
-          StateError('native recognizer crashed'),
+          PlatformException(
+            code: 'crash',
+            message: 'native recognizer crashed',
+          ),
         );
         final recognizer = VisionTextRecognizer(engine: engine);
 
@@ -156,11 +159,24 @@ void main() {
       },
     );
 
+    test('a missing plugin is wrapped in TextRecognitionFailure', () async {
+      final engine = _ThrowingVisionEngine(MissingPluginException('no plugin'));
+      final recognizer = VisionTextRecognizer(engine: engine);
+
+      await expectLater(
+        recognizer.recognize(RecognizableImage(Uint8List(0))),
+        throwsA(isA<TextRecognitionFailure>()),
+      );
+    });
+
     test(
       'the failure message names the engine and the underlying cause',
       () async {
         final engine = _ThrowingVisionEngine(
-          StateError('native recognizer crashed'),
+          PlatformException(
+            code: 'crash',
+            message: 'native recognizer crashed',
+          ),
         );
         final recognizer = VisionTextRecognizer(engine: engine);
 
@@ -225,7 +241,7 @@ class _FakeVisionEngine implements VisionEngine {
 class _ThrowingVisionEngine implements VisionEngine {
   _ThrowingVisionEngine(this._error);
 
-  final Error _error;
+  final Exception _error;
 
   @override
   Future<List<Map<Object?, Object?>>> recognizeText(

@@ -135,6 +135,7 @@ const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
+const _errorsGroup = 'errors';
 const _seamRoots = [
   'app/lib/',
   'packages/domain/lib/',
@@ -618,5 +619,23 @@ final conventionRules = <ConventionRule>[
     alternative: 'none; ban',
     pattern: RegExp(r'\bProcess\b'),
     include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'ERR-1',
+    group: _errorsGroup,
+    banned: 'catch without an on clause',
+    alternative: 'catch a specific type',
+    pattern: RegExp(r'^(?!.*\bon\s+[\w<>?,.\s]+?\s+catch\s*\().*\bcatch\s*\('),
+    include: allDartRoots,
+  ),
+  ConventionRule(
+    id: 'ERR-9',
+    group: _errorsGroup,
+    banned: 'empty catch block',
+    alternative: 'handle the error or rethrow',
+    pattern: RegExp(
+      r'\bcatch\s*\([^)]*\)\s*\{\s*\}|\}\s*on\s+[\w<>?,.\s]+?\s*\{\s*\}',
+    ),
+    include: allDartRoots,
   ),
 ];
