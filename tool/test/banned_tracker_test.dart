@@ -23,7 +23,7 @@ const _separator = '|';
 
 const _pureDiagnosticNames = {'deprecated_member_use'};
 
-final _lintNames = RegExp(r'(?:avoid|deprecated)_[a-z_]+');
+final _lintNames = RegExp(r'(?:avoid|deprecated|do_not_use)_[a-z_]+');
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
 class _Row {

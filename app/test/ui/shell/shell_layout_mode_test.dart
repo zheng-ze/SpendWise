@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _openSize = Size(600, 480);
 
-ShellPlatformFacts _facts(TargetPlatform platform, {bool isWeb = false}) =>
-    (isWeb: isWeb, targetPlatform: platform);
+PlatformInfo _facts(TargetPlatform platform, {bool isWeb = false}) =>
+    PlatformInfo(isWeb: isWeb, targetPlatform: platform);
 
 void main() {
   setUp(() {
@@ -107,7 +108,7 @@ void main() {
     test('Size.zero defaults mobile to phone and desktop to desktop', () {
       final mobile = ProviderContainer(
         overrides: [
-          shellPlatformProvider.overrideWithValue(_facts(TargetPlatform.iOS)),
+          platformInfoProvider.overrideWithValue(_facts(TargetPlatform.iOS)),
         ],
       );
       addTearDown(mobile.dispose);
@@ -115,7 +116,7 @@ void main() {
 
       final desktop = ProviderContainer(
         overrides: [
-          shellPlatformProvider.overrideWithValue(_facts(TargetPlatform.macOS)),
+          platformInfoProvider.overrideWithValue(_facts(TargetPlatform.macOS)),
         ],
       );
       addTearDown(desktop.dispose);
@@ -123,7 +124,7 @@ void main() {
 
       final web = ProviderContainer(
         overrides: [
-          shellPlatformProvider.overrideWithValue(
+          platformInfoProvider.overrideWithValue(
             _facts(TargetPlatform.iOS, isWeb: true),
           ),
         ],
@@ -135,7 +136,7 @@ void main() {
     test('an explicit unbound window-size override feeds the resolver', () {
       final container = ProviderContainer(
         overrides: [
-          shellPlatformProvider.overrideWithValue(_facts(TargetPlatform.iOS)),
+          platformInfoProvider.overrideWithValue(_facts(TargetPlatform.iOS)),
           shellWindowSizeProvider.overrideWithValue(_openSize),
         ],
       );

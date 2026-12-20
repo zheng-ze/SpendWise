@@ -1,0 +1,5 @@
+const _uuid = Uuid();
+final id = Uuid().v4();
+final id = _uuid.v4();
+final id = _uuid.v5(namespace, name);
+final id = const Uuid().v4();

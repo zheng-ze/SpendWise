@@ -1,26 +1,23 @@
-import 'package:flutter/foundation.dart';
 import 'package:ocr/ocr.dart';
+import 'package:spendwise/boot/platform_info.dart';
 
 import 'platform_adapter_selection.dart';
 
 typedef TextRecognizerFactory = TextRecognizer Function();
 
-bool receiptTextReadingSupported({bool? isIOS, bool? isAndroid}) =>
-    (isIOS ?? defaultTargetPlatform == TargetPlatform.iOS) ||
-    (isAndroid ?? defaultTargetPlatform == TargetPlatform.android);
+bool receiptTextReadingSupported({PlatformInfo? platform}) {
+  final info = platform ?? PlatformInfo.current();
+  return info.isIOS || info.isAndroid;
+}
 
 TextRecognizer? selectRecognizer({
-  bool? isIOS,
-  bool? isAndroid,
+  PlatformInfo? platform,
   TextRecognizerFactory visionFactory = VisionTextRecognizer.new,
   TextRecognizerFactory androidFactory = AndroidTextRecognizer.new,
 }) {
+  final info = platform ?? PlatformInfo.current();
   return selectPlatformAdapter<TextRecognizer>(<TextRecognizer? Function()>[
-    () => (isIOS ?? defaultTargetPlatform == TargetPlatform.iOS)
-        ? visionFactory()
-        : null,
-    () => (isAndroid ?? defaultTargetPlatform == TargetPlatform.android)
-        ? androidFactory()
-        : null,
+    () => info.isIOS ? visionFactory() : null,
+    () => info.isAndroid ? androidFactory() : null,
   ]);
 }

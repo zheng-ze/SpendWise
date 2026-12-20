@@ -27,7 +27,6 @@ import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles_projection.dart';
 
-import '../../ledger/analysis_test_support.dart';
 import '../../support/query_stubs.dart';
 import 'trends_test_support.dart';
 
@@ -236,8 +235,6 @@ void _expectNoTileReads(_Scripted scripted) {
 }
 
 void main() {
-  setUp(silenceDebugPrint);
-
   group('trendsTilesEndMonth', () {
     final current = monthSerial(_today);
 

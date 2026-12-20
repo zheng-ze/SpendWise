@@ -203,7 +203,8 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   loading, no domain import. `shellLayoutModeProvider`
   (`app/lib/ui/shell/shell_providers.dart`) resolves `ShellLayoutMode.phone`,
   `ShellLayoutMode.open` or `ShellLayoutMode.desktop` from fixed platform
-  facts (`shellPlatformProvider` captures `isWeb` and `TargetPlatform` once
+  facts (`platformInfoProvider` in `app/lib/boot/platform_info.dart`, the only
+  reader of `kIsWeb` and `defaultTargetPlatform`, captures `isWeb` and `TargetPlatform` once
   per root container) plus the current logical window size
   (`shellWindowSizeProvider`). Web, macOS, Windows and Linux always resolve
   to desktop at any window size; the Fuchsia desktop fallback is preserved. Native desktop windows have a 900 by 600 logical minimum so a docked sheet column stays usable.

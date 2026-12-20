@@ -146,8 +146,6 @@ class _LoadFailure extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.colors;
 
-    debugPrint('AppBoot failed to load: $error');
-
     final title = Text(
       _failureTitle,
       style: context.text.title.copyWith(

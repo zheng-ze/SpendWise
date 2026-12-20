@@ -1,17 +1,15 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
-const _scanStripEnabledKey = 'scanStripEnabled';
+import 'package:spendwise/settings/display_preferences_store.dart';
 
 class AppSettings {
   const AppSettings();
 
   Future<bool> scanStripEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_scanStripEnabledKey) ?? true;
+    final store = await DisplayPreferencesStore.open();
+    return store.scanStripEnabled();
   }
 
   Future<void> setScanStripEnabled({required bool value}) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_scanStripEnabledKey, value);
+    final store = await DisplayPreferencesStore.open();
+    await store.setScanStripEnabled(value: value);
   }
 }

@@ -1,0 +1,4 @@
+final result = await runner.run(task);
+final isProcessing = true;
+final processed = handle(item);
+final ProcessResult result;

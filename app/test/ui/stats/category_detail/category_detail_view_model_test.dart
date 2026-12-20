@@ -13,15 +13,12 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
-import '../../../ledger/analysis_test_support.dart';
 import '../../../support/enum_labels.dart';
 
 const _readyTimeout = Duration(seconds: 5);
 const _maxReadyPumps = 100;
 
 void main() {
-  setUp(silenceDebugPrint);
-
   Decimal dec(String value) => Decimal.parse(value);
 
   final account = Account(
@@ -60,7 +57,7 @@ void main() {
     );
   }
 
-  ProviderContainer buildContainer(Ledger ledger, {ComputeRunner? runner}) {
+  ProviderContainer buildContainer(Ledger ledger, {AnalysisRunner? runner}) {
     final container = ProviderContainer(
       overrides: [
         ledgerProvider.overrideWithValue(ledger),

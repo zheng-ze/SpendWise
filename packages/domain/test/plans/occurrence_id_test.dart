@@ -5,6 +5,13 @@ import 'package:test_support/test_support.dart';
 void main() {
   const planID = '00000000-0000-4000-8000-000000000001';
 
+  test('the id value is stable across releases', () {
+    expect(
+      OccurrenceID.make(planID, DateTime.utc(2026, 3, 15)),
+      '2f9f4c2a-e987-5fc1-aafb-fe8835f457b9',
+    );
+  });
+
   test('the same plan and day give the same id', () {
     expect(
       OccurrenceID.make(planID, DateTime.utc(2026, 3, 15)),

@@ -1,7 +1,7 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:domain/domain.dart';
+import 'package:spendwise/boot/compute_runner.dart';
 import 'package:spendwise/import/money_manager/money_manager_ledger_builder.dart';
 import 'package:spendwise/import/money_manager/money_manager_records.dart';
 import 'package:spendwise/import/xlsx/xlsx_reader.dart';
@@ -53,7 +53,7 @@ Future<ImportBuildResult> syncImportBuildRunner(Uint8List bytes) async {
 }
 
 Future<ImportBuildResult> isolateImportBuildRunner(Uint8List bytes) {
-  return Isolate.run(() => readAndBuildMoneyManagerLedger(bytes));
+  return runInIsolate(() => readAndBuildMoneyManagerLedger(bytes));
 }
 
 ImportBuildResult readAndBuildMoneyManagerLedger(Uint8List bytes) {

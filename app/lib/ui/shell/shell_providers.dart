@@ -1,13 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
 enum ShellDestination { overview, history, money, settings }
 
 enum ShellLayoutMode { phone, open, desktop }
-
-typedef ShellPlatformFacts = ({bool isWeb, TargetPlatform targetPlatform});
 
 const openModeMinWidth = 600.0;
 const openModeMinHeight = 480.0;
@@ -34,20 +32,16 @@ ShellLayoutMode resolveShellLayoutMode({
   }
 }
 
-final shellPlatformProvider = Provider.autoDispose<ShellPlatformFacts>(
-  (ref) => (isWeb: kIsWeb, targetPlatform: defaultTargetPlatform),
-);
-
 final shellWindowSizeProvider = Provider.autoDispose<Size>((ref) => Size.zero);
 
 final shellLayoutModeProvider = Provider.autoDispose<ShellLayoutMode>((ref) {
-  final platform = ref.watch(shellPlatformProvider);
+  final platform = ref.watch(platformInfoProvider);
   return resolveShellLayoutMode(
     isWeb: platform.isWeb,
     targetPlatform: platform.targetPlatform,
     windowSize: ref.watch(shellWindowSizeProvider),
   );
-}, dependencies: [shellPlatformProvider, shellWindowSizeProvider]);
+}, dependencies: [platformInfoProvider, shellWindowSizeProvider]);
 
 class SelectedDestinationNotifier
     extends ValueSelectionNotifier<ShellDestination> {

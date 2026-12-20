@@ -1,8 +1,5 @@
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/time/calendar_day.dart';
-import 'package:uuid/uuid.dart';
-
-const _uuid = Uuid();
 
 const _namespace = '8b9e0c42-5f3a-4d71-9c2e-1a6b7f0d3e85';
 
@@ -13,6 +10,6 @@ abstract final class OccurrenceID {
     final day = startOfDayUtc(occurrenceDay);
     final seconds = day.difference(DateTime.utc(_epochYear)).inSeconds;
     final name = '${normalizedID(planID)}|$seconds';
-    return normalizedID(_uuid.v5(_namespace, name));
+    return deriveID(_namespace, name);
   }
 }

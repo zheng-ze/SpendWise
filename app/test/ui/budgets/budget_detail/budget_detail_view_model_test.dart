@@ -12,13 +12,10 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 
-import '../../../ledger/analysis_test_support.dart';
 import '../../../support/step_recorder.dart';
 import 'budget_detail_test_support.dart';
 
 void main() {
-  setUp(silenceDebugPrint);
-
   final october = DateTime.utc(2026, 10, 28);
   final september = DateTime.utc(2026, 9);
 

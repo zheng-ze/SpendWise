@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
@@ -29,13 +29,17 @@ Future<void> main() async {
 
 @visibleForTesting
 Future<DisplayPreferences> loadInitialDisplayPreferences([
-  Future<SharedPreferences> Function()? read,
+  Future<DisplayPreferencesStore> Function()? open,
 ]) async {
   try {
-    final prefs = await (read ?? SharedPreferences.getInstance)();
-    return DisplayPreferencesStore(prefs).load();
+    final store = await (open ?? DisplayPreferencesStore.open)();
+    return store.load();
   } on Object catch (error, stackTrace) {
-    debugPrint('Display preferences preload failed: $error\n$stackTrace');
+    defaultAppLogger.error(
+      'Display preferences preload failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
     return DisplayPreferences.defaults;
   }
 }

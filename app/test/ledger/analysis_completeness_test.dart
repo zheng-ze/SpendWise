@@ -15,8 +15,6 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
-import 'analysis_test_support.dart';
-
 const _accountID = '11111111-1111-1111-1111-111111111111';
 const _foodID = '33333333-3333-3333-3333-333333333333';
 
@@ -90,8 +88,6 @@ void _addExpense(
 }
 
 void main() {
-  setUp(silenceDebugPrint);
-
   test('ledgerOnlyReadsAreReadyWhileCacheIsPending', () async {
     final setup = _setup();
     final queries = setup.queries;

@@ -98,4 +98,22 @@ void main() {
     expect(entry.references(_lower), isTrue);
     expect(entry.holderIDs, {_lower});
   });
+
+  group('deriveID', () {
+    const namespace = '8b9e0c42-5f3a-4d71-9c2e-1a6b7f0d3e85';
+
+    test('is deterministic', () {
+      expect(deriveID(namespace, 'name'), deriveID(namespace, 'name'));
+    });
+
+    test('returns a lowercase id', () {
+      final id = deriveID(namespace, 'name');
+
+      expect(id, id.toLowerCase());
+    });
+
+    test('differing names give differing ids', () {
+      expect(deriveID(namespace, 'a'), isNot(deriveID(namespace, 'b')));
+    });
+  });
 }

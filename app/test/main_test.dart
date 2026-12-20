@@ -4,12 +4,6 @@ import 'package:spendwise/main.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 
 void main() {
-  setUp(() {
-    final original = debugPrint;
-    debugPrint = (String? message, {int? wrapWidth}) {};
-    addTearDown(() => debugPrint = original);
-  });
-
   test('themeModeFor maps every appearance to its theme mode', () {
     expect(themeModeFor(Appearance.system), ThemeMode.system);
     expect(themeModeFor(Appearance.light), ThemeMode.light);

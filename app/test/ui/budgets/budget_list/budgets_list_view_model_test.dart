@@ -15,14 +15,11 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
-import '../../../ledger/analysis_test_support.dart';
 import '../../../support/fixed_budgets_month_choice.dart';
 import '../../../support/forecast_read_queries.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
-  setUp(silenceDebugPrint);
-
   Decimal dec(String value) => Decimal.parse(value);
 
   final account = Account(

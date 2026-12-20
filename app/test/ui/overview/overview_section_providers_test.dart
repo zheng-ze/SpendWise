@@ -11,7 +11,6 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_safe_to_spend_mapping.dart';
 import 'package:spendwise/ui/overview/overview_section_providers.dart';
 
-import '../../ledger/analysis_test_support.dart';
 import 'overview_fixture.dart';
 
 class _FailingRunner {
@@ -23,7 +22,6 @@ class _FailingRunner {
 
 void main() {
   setUp(() {
-    silenceDebugPrint();
     SharedPreferences.setMockInitialValues({});
   });
 

@@ -130,7 +130,7 @@ registers `ref.onDispose(cache.dispose)`; a replacement Ledger rebuilds the sess
 the outgoing cache. Boot does not acquire or start the cache (`app/lib/boot/providers.dart`,
 `app/lib/ledger/ledger_session.dart`; provider identity and retry coverage in
 `app/test/boot/ledger_session_provider_test.dart`). `analysisComputeRunnerProvider` supplies the
-watched `ComputeRunner`, defaults to `isolateComputeRunner`, and supports a `syncComputeRunner`
+watched `AnalysisRunner`, defaults to `isolateComputeRunner` (which runs through `runInIsolate` in `app/lib/boot/compute_runner.dart`, the only `Isolate.run` seam), and supports a `syncComputeRunner`
 override while preserving session lifecycle wiring (`app/lib/boot/providers.dart`,
 `app/test/boot/ledger_session_provider_test.dart`).
 
@@ -576,8 +576,8 @@ a failed lazy connection. Source: `app/lib/boot/providers.dart` - provider defin
 (the wordmark, headline "Couldn't load your data", the friendly explanation, and a filled Retry
 button that resets phase to `loading` and re-runs the whole boot). The Loading and Failed states
 use the theme background, mount no shell navigation or destination Flows, and keep raw errors out
-of the UI. The Failed content scrolls on short windows. `BootChrome` logs the raw error through
-`debugPrint` for diagnostics (`app/lib/ui/shell/boot_chrome.dart`).
+of the UI. The Failed content scrolls on short windows. `AppBoot` logs the raw error through
+`AppLogger` (`app/lib/boot/app_logger.dart`, the only logging seam) when it enters Failed.
 
 ## Lifecycle hooks
 

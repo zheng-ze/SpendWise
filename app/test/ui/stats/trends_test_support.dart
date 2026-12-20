@@ -86,7 +86,7 @@ class TrendsHarness {
   TrendsHarness({
     required this.ledger,
     required this.today,
-    ComputeRunner? runner,
+    AnalysisRunner? runner,
     DisplayPreferences? preferences,
     List<Override> overrides = const [],
   }) {
@@ -157,7 +157,7 @@ Future<void> pumpTrends(
   WidgetTester tester, {
   required Ledger? ledger,
   required DateTime today,
-  ComputeRunner? runner,
+  AnalysisRunner? runner,
   DisplayPreferences? preferences,
   Widget home = const TrendsScreen(),
   Size size = trendsPhoneSize,

@@ -16,6 +16,7 @@ class ConventionRule {
     this.lineFinder,
     this.exclude = const [],
     this.allowedLines = const [],
+    this.seamPatterns = const {},
   }) : assert(
          (pattern == null) != (lineFinder == null),
          'a rule sets exactly one of pattern and lineFinder',
@@ -33,6 +34,8 @@ class ConventionRule {
 
   final List<String> allowedLines;
 
+  final Map<String, RegExp> seamPatterns;
+
   String get samplePath => '${include.first}sample.dart';
 
   bool appliesTo(String path) {
@@ -41,8 +44,16 @@ class ConventionRule {
     return include.any(path.startsWith);
   }
 
-  bool isViolation(String line) {
-    final pattern = this.pattern;
+  RegExp? patternFor(String? path) {
+    if (path == null) return pattern;
+    for (final seam in seamPatterns.entries) {
+      if (path.startsWith(seam.key)) return seam.value;
+    }
+    return pattern;
+  }
+
+  bool isViolation(String line, {String? path}) {
+    final pattern = patternFor(path);
     if (pattern == null || !pattern.hasMatch(line)) return false;
     return !allowedLines.any(line.contains);
   }
@@ -72,7 +83,7 @@ List<Violation> violationsIn(
   }
   return [
     for (var i = 0; i < lines.length; i++)
-      if (rule.isViolation(lines[i])) Violation(rule, path, i + 1),
+      if (rule.isViolation(lines[i], path: path)) Violation(rule, path, i + 1),
   ];
 }
 
@@ -123,6 +134,23 @@ const _themeSeam = ['app/lib/ui/theme/'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
+const _seamsGroup = 'seams';
+const _seamRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+];
+const _seamRootsWithoutOcr = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/test_support/lib/',
+];
+const _platformInfoSeam = 'app/lib/boot/platform_info.dart';
+const _nativeConnectionSeam =
+    'app/lib/persistence/database/database_connection_native.dart';
 const allDartRoots = [
   'app/lib/',
   'app/test/',
@@ -486,5 +514,109 @@ final conventionRules = <ConventionRule>[
     alternative: 'use ComputeRunner (Isolate.run)',
     pattern: RegExp(r'(?<![.\w])compute\(|\b[a-z]\w*\.compute\('),
     include: _appLibRoots,
+  ),
+  ConventionRule(
+    id: 'SEAM-1',
+    group: _seamsGroup,
+    banned: 'Platform, defaultTargetPlatform, kIsWeb and dart:io',
+    alternative: 'use PlatformInfo from app/lib/boot/platform_info.dart',
+    pattern: RegExp(
+      r'\bPlatform\b|\bdefaultTargetPlatform\b|\bkIsWeb\b|dart:io',
+    ),
+    include: _seamRoots,
+    exclude: const [_platformInfoSeam],
+    seamPatterns: {
+      _nativeConnectionSeam: RegExp(
+        r'\bPlatform\b|\bdefaultTargetPlatform\b|\bkIsWeb\b',
+      ),
+    },
+  ),
+  ConventionRule(
+    id: 'SEAM-2',
+    group: _seamsGroup,
+    banned: 'Timer and Future.delayed',
+    alternative: 'use app_timer.dart in app/lib/boot/app_timer.dart',
+    pattern: RegExp(r'\bTimer\b|\bFuture\.delayed\b'),
+    include: _seamRoots,
+    exclude: const ['app/lib/boot/app_timer.dart'],
+  ),
+  ConventionRule(
+    id: 'SEAM-3',
+    group: _seamsGroup,
+    banned: 'print and debugPrint',
+    alternative: 'use AppLogger in app/lib/boot/app_logger.dart',
+    pattern: RegExp(r'\bdebugPrint\b|(?<![\w.$])print\('),
+    include: _seamRoots,
+    exclude: const ['app/lib/boot/app_logger.dart'],
+  ),
+  ConventionRule(
+    id: 'SEAM-4',
+    group: _seamsGroup,
+    banned: 'SharedPreferences',
+    alternative: 'use app/lib/settings/display_preferences_store.dart',
+    pattern: RegExp(r'\bSharedPreferences'),
+    include: _seamRoots,
+    exclude: const ['app/lib/settings/display_preferences_store.dart'],
+  ),
+  ConventionRule(
+    id: 'SEAM-5',
+    group: _seamsGroup,
+    banned: 'DateFormat and NumberFormat',
+    alternative: 'use the format helpers in app/lib/ui/format/',
+    pattern: RegExp(r'\b(DateFormat|NumberFormat)\b'),
+    include: _seamRoots,
+    exclude: _formatSeam,
+  ),
+  ConventionRule(
+    id: 'SEAM-6',
+    group: _seamsGroup,
+    banned: 'Uuid(), .v4() and .v5(',
+    alternative:
+        'use newID() or deriveID from packages/domain/lib/src/ids.dart',
+    pattern: RegExp(r'\bUuid\(|\.v[45]\('),
+    include: _seamRoots,
+    exclude: const ['packages/domain/lib/src/ids.dart'],
+  ),
+  ConventionRule(
+    id: 'SEAM-8',
+    group: _seamsGroup,
+    banned: 'Random',
+    alternative: 'use an injected source',
+    pattern: RegExp(r'\bRandom\b'),
+    include: _seamRoots,
+  ),
+  ConventionRule(
+    id: 'SEAM-9',
+    group: _seamsGroup,
+    banned: 'Isolate.run, Isolate.spawn and Flutter compute(',
+    alternative: 'use ComputeRunner in app/lib/boot/compute_runner.dart',
+    pattern: RegExp(r'\bIsolate\.(run|spawn)\b|(?<![.\w])compute\('),
+    include: _seamRoots,
+    exclude: const ['app/lib/boot/compute_runner.dart'],
+  ),
+  ConventionRule(
+    id: 'SEAM-10',
+    group: _seamsGroup,
+    banned: 'jsonEncode and jsonDecode',
+    alternative: 'use app/lib/persistence/mappers/',
+    pattern: RegExp(r'\b(jsonEncode|jsonDecode)\b'),
+    include: _seamRoots,
+    exclude: const ['app/lib/persistence/mappers/'],
+  ),
+  ConventionRule(
+    id: 'SEAM-11',
+    group: _seamsGroup,
+    banned: 'MethodChannel, EventChannel and dart:ffi outside packages/ocr',
+    alternative: 'use the OCR package seam in packages/ocr',
+    pattern: RegExp(r'\b(MethodChannel|EventChannel)\b|dart:ffi'),
+    include: _seamRootsWithoutOcr,
+  ),
+  ConventionRule(
+    id: 'SEAM-13',
+    group: _seamsGroup,
+    banned: 'Process and Process.run',
+    alternative: 'none; ban',
+    pattern: RegExp(r'\bProcess\b'),
+    include: _seamRoots,
   ),
 ];

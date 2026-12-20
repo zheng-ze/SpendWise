@@ -17,6 +17,7 @@ import 'src/rules/banned_enum_to_string.dart';
 import 'src/rules/banned_external_state_assignment.dart';
 import 'src/rules/banned_gesture_without_semantics.dart';
 import 'src/rules/banned_icon_button_without_tooltip.dart';
+import 'src/rules/banned_id_lowercase.dart';
 import 'src/rules/banned_initial_inherited_lookup.dart';
 import 'src/rules/banned_intl_format.dart';
 import 'src/rules/banned_money_operators.dart';
@@ -95,6 +96,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedIntlFormat());
     registry.registerWarningRule(BannedUnboundedUserText());
     registry.registerWarningRule(BannedUnlabelledTappableIcon());
+    registry.registerWarningRule(BannedIdLowercase());
     registry.registerWarningRule(EnumRequiresCode());
   }
 }

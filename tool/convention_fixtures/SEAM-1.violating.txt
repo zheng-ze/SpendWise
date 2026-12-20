@@ -1,0 +1,6 @@
+if (Platform.isIOS) return;
+final target = defaultTargetPlatform;
+if (kIsWeb) return;
+import 'dart:io';
+import 'dart:io' show File;
+final os = io.Platform.operatingSystem;

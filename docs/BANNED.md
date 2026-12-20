@@ -99,6 +99,19 @@ the same PR.
 | I18N-7 | a tappable Icon or Image without a semantic label | set semanticLabel | plugin | none | #718 | enforced |
 | I18N-8 | GestureDetector and InkWell without Semantics | wrap in Semantics | plugin | none | #718 | enforced |
 | I18N-11 | Text showing user-entered data without maxLines or overflow | set overflow: TextOverflow.ellipsis and maxLines | plugin | none | #718 | enforced |
+| SEAM-1 | Platform, defaultTargetPlatform, kIsWeb and dart:io | use PlatformInfo from app/lib/boot/platform_info.dart | regex | app/lib/boot/platform_info.dart, app/lib/persistence/database/database_connection_native.dart (dart:io only) | #719 | enforced |
+| SEAM-2 | Timer and Future.delayed | use app_timer.dart in app/lib/boot/app_timer.dart | regex | app/lib/boot/app_timer.dart | #719 | enforced |
+| SEAM-3 | print and debugPrint | use AppLogger in app/lib/boot/app_logger.dart | regex | app/lib/boot/app_logger.dart | #719 | enforced |
+| SEAM-4 | SharedPreferences | use app/lib/settings/display_preferences_store.dart | regex | app/lib/settings/display_preferences_store.dart | #719 | enforced |
+| SEAM-5 | DateFormat and NumberFormat | use the format helpers in app/lib/ui/format/ | regex | app/lib/ui/format/ | #719 | enforced |
+| SEAM-6 | Uuid(), .v4() and .v5( | use newID() or deriveID from packages/domain/lib/src/ids.dart | regex | packages/domain/lib/src/ids.dart | #719 | enforced |
+| SEAM-7 | toLowerCase on an ID outside normalizedID | use normalizedID | plugin | packages/domain/lib/src/ids.dart (normalizedID) | #719 | enforced |
+| SEAM-8 | Random | use an injected source | regex | none | #719 | enforced |
+| SEAM-9 | Isolate.run, Isolate.spawn and Flutter compute( | use ComputeRunner in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
+| SEAM-10 | jsonEncode and jsonDecode | use app/lib/persistence/mappers/ | regex | app/lib/persistence/mappers/ | #719 | enforced |
+| SEAM-11 | MethodChannel, EventChannel and dart:ffi outside packages/ocr | use the OCR package seam in packages/ocr | regex | packages/ocr/lib/ | #719 | enforced |
+| SEAM-12 | String.fromEnvironment, bool.fromEnvironment and int.fromEnvironment | use one config seam in app/lib/boot/; do_not_use_environment is an error | lint | none | #719 | enforced |
+| SEAM-13 | Process and Process.run | none; ban | regex | none | #719 | enforced |
 
 DEPR-1 and DEPR-2 report the analyzer's own deprecation message, which names the replacement; they
 do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_member_use` is a pure
@@ -135,3 +148,11 @@ singletons declared in project code; Flutter framework `.instance` bindings stay
 The RIVER rules check `app/lib` only; tests may use `ProviderContainer` and `requireValue`.
 `riverpod_lint` 3.2.0 was evaluated and not adopted: its `protected_notifier_properties` overlaps
 RIVER-1 only for notifier types, and the package needs Dart 3.13 and a pinned `riverpod`.
+
+The SEAM rules check lib code only (`app/lib` and the `packages/*/lib` directories except
+`spendwise_lints`); tests, `tool/` and `app/tool/` are out of scope. SEAM-1 allows `dart:io` in
+`database_connection_native.dart`, which still may not use `Platform`, `defaultTargetPlatform` or
+`kIsWeb`. SEAM-7 reports `toLowerCase()` on a `String` receiver named `id`, or ending in `Id` or
+`ID`, anywhere except inside `normalizedID`; names, queries and file strings are not IDs. SEAM-9
+matches a bare `compute(` and never a member such as `CategoryTotals.compute(`. SEAM-11 is not
+applied to `packages/ocr`, which owns the platform channels.

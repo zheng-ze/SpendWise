@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/platform_info.dart';
 
 import 'package:spendwise/ui/shell/shell_binding.dart';
 import 'package:spendwise/ui/shell/shell_confirmation.dart';
@@ -47,7 +48,7 @@ Future<bool> showDestructiveConfirmation(
   return confirmed ?? false;
 }
 
-class _DestructiveDialog extends StatelessWidget {
+class _DestructiveDialog extends ConsumerWidget {
   const _DestructiveDialog({
     required this.title,
     required this.body,
@@ -61,17 +62,11 @@ class _DestructiveDialog extends StatelessWidget {
   final String confirmLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final phone =
         ShellLayoutModeScope.maybeOf(context) == ShellLayoutMode.phone;
-    final isApple = switch (defaultTargetPlatform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => true,
-      TargetPlatform.android ||
-      TargetPlatform.fuchsia ||
-      TargetPlatform.linux ||
-      TargetPlatform.windows => false,
-    };
+    final isApple = ref.watch(platformInfoProvider).isApple;
     final navigator = Navigator.of(context);
     final actionText = context.text.body.copyWith(
       fontWeight: SpendWiseText.semibold,

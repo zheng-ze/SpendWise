@@ -6,8 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:test_support/test_support.dart';
 
-import 'analysis_test_support.dart' show silenceDebugPrint;
-
 LedgerView _stateWithExpense(String amount) {
   final state = LedgerState();
   final account = testAccount();
@@ -143,7 +141,6 @@ void main() {
     final cache = AnalysisCache(runner: runner.call);
     var notifications = 0;
     cache.addListener(() => notifications++);
-    silenceDebugPrint();
 
     unawaited(cache.refresh(_stateWithExpense('-10'), sourceRevision: 1));
     runner.pending.single.completeError(StateError('boom'));

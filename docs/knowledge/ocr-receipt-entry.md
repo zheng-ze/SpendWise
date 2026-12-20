@@ -63,8 +63,8 @@ receipt-agnostic) and receipt-specific field-extraction heuristics in `app/`.
   engine and document-scanner selection.
 - `app/lib/ocr/platform_adapter_selection.dart` — `selectPlatformAdapter`, the shared "first
   non-null candidate wins, in order" router both helpers delegate to.
-- `app/lib/ocr/document_scanner_channel.dart` — the shared `DocumentScannerChannel` MethodChannel
-  wrapper.
+- `packages/ocr/lib/src/scanner/document_scanner_channel.dart` - the shared `DocumentScannerChannel`
+  MethodChannel wrapper, inside the OCR package (the only `MethodChannel` seam).
 - `app/lib/ui/transactions/document_crop/` - the retained 4-point crop screen and its Step
   dispatch, reserved for a future desktop crop feature. The current receipt chooser launches
   camera or gallery capture directly rather than requesting this screen.

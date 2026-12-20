@@ -1,0 +1,5 @@
+final info = PlatformInfo.current;
+final info = ref.watch(platformInfoProvider);
+final target = TargetPlatform.android;
+import 'package:spendwise/boot/platform_info.dart';
+final platform = info.platform;

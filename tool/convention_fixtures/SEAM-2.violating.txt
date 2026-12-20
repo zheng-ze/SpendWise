@@ -1,0 +1,4 @@
+final timer = Timer(delay, flush);
+_timer = Timer.periodic(interval, tick);
+await Future.delayed(delay);
+import 'dart:async' show Timer;

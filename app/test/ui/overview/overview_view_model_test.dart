@@ -27,7 +27,6 @@ import 'package:spendwise/ui/overview/overview_steps.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
-import '../../ledger/analysis_test_support.dart';
 import '../../support/step_recorder.dart';
 import 'overview_fixture.dart';
 
@@ -148,7 +147,6 @@ OverviewPaceVsUsual _expectedPace(LedgerView state) => overviewPaceVsUsual(
 
 void main() {
   setUp(() {
-    silenceDebugPrint();
     SharedPreferences.setMockInitialValues({});
   });
 
