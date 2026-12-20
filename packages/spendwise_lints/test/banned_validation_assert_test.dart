@@ -34,6 +34,11 @@ class Box {
     await expectReportIn(appFile, source, 'assert(x > 0);');
   }
 
+  Future<void> test_reports_a_call_through_a_function_variable() async {
+    const source = 'void f(bool Function() check) { assert(check()); }';
+    await expectReportIn(domainFile, source, 'assert(check());');
+  }
+
   Future<void> test_allows_a_debug_only_closure_block() async {
     await expectCleanIn(domainFile, '''
 void f() {
