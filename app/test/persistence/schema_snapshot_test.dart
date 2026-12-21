@@ -99,10 +99,12 @@ void main() {
 
   group('a changed table definition no longer matches the snapshot', () {
     late Map<String, _Json> live;
+    late Map<String, _Json> snapshot;
     late MapEntry<String, _Json> table;
 
     setUp(() {
       live = _liveTables(db);
+      snapshot = _snapshotTables(db, db.schemaVersion);
       table = live.entries.first;
     });
 
@@ -115,19 +117,19 @@ void main() {
       final columns = Map<String, Object?>.of(_object(table.value['columns']));
       columns[columns.keys.first] = '"id" BLOB NOT NULL';
       final changed = withTable({'columns': columns});
-      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+      expect(changed, isNot(snapshot));
     });
 
     test('the primary key', () {
       final changed = withTable({
         'primaryKey': const <String>['other'],
       });
-      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+      expect(changed, isNot(snapshot));
     });
 
     test('the rowid mode', () {
       final changed = withTable({'withoutRowId': true});
-      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+      expect(changed, isNot(snapshot));
     });
   });
 }
