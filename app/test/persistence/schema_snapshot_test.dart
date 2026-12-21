@@ -54,18 +54,29 @@ _Json _snapshotTable(LedgerDatabase db, _Json table) => {
   },
 };
 
-Map<String, _Json> _snapshotTables(LedgerDatabase db, int version) {
+_Json _loadSnapshot(int version) {
   final file = File('$_snapshotDirectory/drift_schema_v$version.json');
-  final snapshot = _object(jsonDecode(file.readAsStringSync()));
-  return {
-    for (final entity in _list(snapshot['entities']).map(_object))
-      if (entity['type'] == _tableType)
-        '${_object(entity['data'])['name']}': _snapshotTable(
-          db,
-          _object(entity['data']),
-        ),
-  };
+  return _object(jsonDecode(file.readAsStringSync()));
 }
+
+Map<String, _Json> _snapshotTables(LedgerDatabase db, _Json snapshot) => {
+  for (final entity in _list(snapshot['entities']).map(_object))
+    if (entity['type'] == _tableType)
+      '${_object(entity['data'])['name']}': _snapshotTable(
+        db,
+        _object(entity['data']),
+      ),
+};
+
+_Json _table(_Json snapshot, String name) =>
+    _list(snapshot['entities'])
+        .map((entity) => _object(_object(entity)['data']))
+        .firstWhere((table) => table['name'] == name);
+
+_Json _column(_Json snapshot, String table, String name) =>
+    _list(_table(snapshot, table)['columns'])
+        .map(_object)
+        .firstWhere((column) => column['name'] == name);
 
 String _liveDefinition(LedgerDatabase db, GeneratedColumn<Object> column) {
   final context = GenerationContext.fromDb(db);
@@ -94,42 +105,33 @@ void main() {
   tearDown(() => db.close());
 
   test('the current schema matches the snapshot of its version', () {
-    expect(_liveTables(db), _snapshotTables(db, db.schemaVersion));
+    final snapshot = _loadSnapshot(db.schemaVersion);
+    expect(_liveTables(db), _snapshotTables(db, snapshot));
   });
 
-  group('a changed table definition no longer matches the snapshot', () {
-    late Map<String, _Json> live;
-    late Map<String, _Json> snapshot;
-    late MapEntry<String, _Json> table;
+  final changes = <String, void Function(_Json snapshot)>{
+    'a column type': (snapshot) =>
+        _column(snapshot, 'accounts', 'id')['moor_type'] = 'int',
+    'a column nullability': (snapshot) =>
+        _column(snapshot, 'accounts', 'name')['nullable'] = true,
+    'a check constraint': (snapshot) => _column(
+      snapshot,
+      'accounts',
+      'include_in_net_worth',
+    )['defaultConstraints'] = 'CHECK ("include_in_net_worth" IN (0, 1, 2))',
+    'a column default': (snapshot) =>
+        _column(snapshot, 'store_meta', 'has_seeded')['default_dart'] = null,
+    'the primary key': (snapshot) =>
+        _table(snapshot, 'accounts')['explicit_pk'] = ['name'],
+    'the rowid mode': (snapshot) =>
+        _table(snapshot, 'accounts')['without_rowid'] = true,
+  };
 
-    setUp(() {
-      live = _liveTables(db);
-      snapshot = _snapshotTables(db, db.schemaVersion);
-      table = live.entries.first;
+  for (final change in changes.entries) {
+    test('${change.key} in the snapshot no longer matches the schema', () {
+      final snapshot = _loadSnapshot(db.schemaVersion);
+      change.value(snapshot);
+      expect(_snapshotTables(db, snapshot), isNot(_liveTables(db)));
     });
-
-    Map<String, _Json> withTable(_Json changes) => {
-      ...live,
-      table.key: {...table.value, ...changes},
-    };
-
-    test('a column definition', () {
-      final columns = Map<String, Object?>.of(_object(table.value['columns']));
-      columns[columns.keys.first] = '"id" BLOB NOT NULL';
-      final changed = withTable({'columns': columns});
-      expect(changed, isNot(snapshot));
-    });
-
-    test('the primary key', () {
-      final changed = withTable({
-        'primaryKey': const <String>['other'],
-      });
-      expect(changed, isNot(snapshot));
-    });
-
-    test('the rowid mode', () {
-      final changed = withTable({'withoutRowId': true});
-      expect(changed, isNot(snapshot));
-    });
-  });
+  }
 }
