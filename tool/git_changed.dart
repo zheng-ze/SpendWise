@@ -24,15 +24,25 @@ bool _isMerging() => _refExists('MERGE_HEAD');
 List<String> _lines(String output) =>
     output.split('\n').where((line) => line.isNotEmpty).toList();
 
-List<String> filesChangedSince(String base) =>
-    _lines(_git(['diff', '--name-only', '--diff-filter=ACMR', '$base...HEAD']));
+String _filter({required bool includeDeleted}) =>
+    includeDeleted ? '--diff-filter=ACDMR' : '--diff-filter=ACMR';
 
-List<String> stagedFiles() => _lines(
+List<String> filesChangedSince(String base, {bool includeDeleted = false}) =>
+    _lines(
+      _git([
+        'diff',
+        '--name-only',
+        _filter(includeDeleted: includeDeleted),
+        '$base...HEAD',
+      ]),
+    );
+
+List<String> stagedFiles({bool includeDeleted = false}) => _lines(
   _git([
     'diff',
     '--cached',
     '--name-only',
-    '--diff-filter=ACMR',
+    _filter(includeDeleted: includeDeleted),
     if (_isMerging()) 'MERGE_HEAD',
   ]),
 );

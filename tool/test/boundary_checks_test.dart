@@ -57,10 +57,14 @@ Future<ProcessResult> _run(Directory repo, List<String> arguments) {
 
 Future<ProcessResult> _runOnFeature(
   Directory repo,
-  Map<String, String> edits,
-) async {
+  Map<String, String> edits, {
+  List<String> deletes = const [],
+}) async {
   await _git(repo, ['switch', '-q', '-c', 'feature']);
   edits.forEach((path, content) => _write(repo, path, content));
+  for (final path in deletes) {
+    File('${repo.path}/$path').deleteSync();
+  }
   await _git(repo, ['add', '-A']);
   await _git(repo, ['commit', '-q', '-m', 'change']);
   return _run(repo, ['--base', _mainBranch, '--group', 'boundaries']);
@@ -122,9 +126,8 @@ void main() {
   });
 
   group('parsePubspec', () {
-    test('reads sections, names, lines, values and nested lines', () {
-      final entries = parsePubspec(
-        '''
+    test('reads sections, names, lines, values and sources', () {
+      final entries = parsePubspec('''
 name: sample
 dependencies:
   flutter:
@@ -136,9 +139,7 @@ dev_dependencies:
     path: ../test_support
 flutter:
   uses-material-design: true
-'''
-            .split('\n'),
-      );
+''');
       expect(entries.map((e) => e.name), [
         'flutter',
         'meta',
@@ -149,8 +150,20 @@ flutter:
       expect(entries[0].isFlutterSdk, isTrue);
       expect(entries[1].value, '^1.0.0');
       expect(entries[2].value, 'any');
-      expect(entries[3].body, ['path: ../test_support']);
+      expect(entries[3].source, {'path': '../test_support'});
       expect(entries[3].section, 'dev_dependencies');
+    });
+
+    test('reads flow-style sections and sources', () {
+      final entries = parsePubspec(
+        'dependencies: {provider: ^6.0.0, xml: {git: https://example.com/x.git}}\n',
+      );
+      expect(entries.map((e) => e.name), ['provider', 'xml']);
+      expect(entries[1].source.containsKey('git'), isTrue);
+    });
+
+    test('a file with no map reads as no entries', () {
+      expect(parsePubspec('- a\n'), isEmpty);
     });
   });
 
@@ -220,6 +233,14 @@ flutter:
         '${_appHeader}dependencies:\n  test_support:\n    path: ../packages/test_support\n',
       );
       expect(text, contains('app/pubspec.yaml:3: [BOUND-19]'));
+    });
+
+    test('BOUND-9 and BOUND-20 read flow-style dependencies', () async {
+      final text = await reported(
+        '${_appHeader}dependencies: {provider: ^6.0.0, xml: {git: https://example.com/x.git}}\n',
+      );
+      expect(text, contains('app/pubspec.yaml:2: [BOUND-9]'));
+      expect(text, contains('app/pubspec.yaml:2: [BOUND-20]'));
     });
 
     test('BOUND-20 bans any, git and overrides', () async {
@@ -352,6 +373,34 @@ flutter:
       });
       final result = await _run(repo, _boundaries);
       expect(result.exitCode, 0);
+    });
+
+    test('BOUND-21 ignores a package: string that is not an import', () async {
+      repo = await _repo({
+        _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
+        _importerPath: "const text = 'package:xml/xml.dart';\n",
+      });
+      final result = await _run(repo, _boundaries);
+      expect('${result.stderr}', contains('$_appPubspec:3: [BOUND-21]'));
+    });
+
+    test('BOUND-21 counts a conditional import', () async {
+      repo = await _repo({
+        _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
+        _importerPath:
+            "import 'dart:async'\n    if (dart.library.io) 'package:xml/xml.dart';\n",
+      });
+      final result = await _run(repo, _boundaries);
+      expect('${result.stderr}', isNot(contains('[BOUND-21]')));
+    });
+
+    test('BOUND-21 checks a package whose only change is a deletion', () async {
+      repo = await _repo({
+        _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
+        _importerPath: "import 'package:xml/xml.dart';\n",
+      });
+      final result = await _runOnFeature(repo, {}, deletes: [_importerPath]);
+      expect('${result.stderr}', contains('$_appPubspec:3: [BOUND-21]'));
     });
 
     test('BOUND-21 skips overrides and command-line tools', () async {

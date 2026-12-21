@@ -128,7 +128,6 @@ const _domainAndAnalysisCodeRoots = [
 ];
 const _uiRoots = ['app/lib/ui/'];
 
-const _directive = r'^\s*(?:import|export)\s+';
 const _layeredPackageRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
@@ -355,7 +354,7 @@ final conventionRules = <ConventionRule>[
     group: boundariesGroup,
     banned: 'Flutter, dart:ui or dart:io import in domain and analysis code',
     alternative: 'keep domain and analysis pure Dart',
-    pattern: RegExp(_directive + r"'(?:package:flutter|dart:(?:ui|io))"),
+    pattern: RegExp(directivePrefix + r"'(?:package:flutter|dart:(?:ui|io))"),
     include: _domainAndAnalysisRoots,
   ),
   ConventionRule(
@@ -523,7 +522,9 @@ final conventionRules = <ConventionRule>[
     banned: 'app/lib/ui import from ledger/ or settings/',
     alternative:
         'read through a view model in the owning feature; only settings/display_preferences.dart is allowed',
-    pattern: RegExp(_directive + r"'package:spendwise/(?:ledger|settings)/"),
+    pattern: RegExp(
+      directivePrefix + r"'package:spendwise/(?:ledger|settings)/",
+    ),
     include: _uiRoots,
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
@@ -535,12 +536,14 @@ final conventionRules = <ConventionRule>[
     banned:
         'a package importing a package above or beside it in the layer order',
     alternative: 'depend downward only: app, then analysis, then domain',
-    pattern: RegExp(_directive + r"'package:(?:analysis|ocr|spendwise)/"),
+    pattern: RegExp(directivePrefix + r"'package:(?:analysis|ocr|spendwise)/"),
     include: _layeredPackageRoots,
     seamPatterns: {
-      'packages/analysis/': RegExp(_directive + r"'package:(?:ocr|spendwise)/"),
+      'packages/analysis/': RegExp(
+        directivePrefix + r"'package:(?:ocr|spendwise)/",
+      ),
       'packages/ocr/': RegExp(
-        _directive + r"'package:(?:domain|analysis|spendwise)/",
+        directivePrefix + r"'package:(?:domain|analysis|spendwise)/",
       ),
     },
   ),
@@ -551,7 +554,9 @@ final conventionRules = <ConventionRule>[
         'persistence or drift import outside app/lib/boot/ and app/lib/persistence/',
     alternative:
         'depend on the domain contracts and register the store in app/lib/boot/',
-    pattern: RegExp(_directive + r"'package:(?:spendwise/persistence/|drift/)"),
+    pattern: RegExp(
+      directivePrefix + r"'package:(?:spendwise/persistence/|drift/)",
+    ),
     include: _appLibRoots,
     exclude: _persistenceSeams,
   ),
@@ -571,7 +576,7 @@ final conventionRules = <ConventionRule>[
         'Flutter widget library import outside app/lib/ui/ and app/lib/main.dart',
     alternative: 'keep widgets and rendering in app/lib/ui/',
     pattern: RegExp(
-      _directive +
+      directivePrefix +
           r"'package:flutter/(?:material|widgets|cupertino|rendering|painting)\.dart'",
     ),
     include: _appLibRoots,

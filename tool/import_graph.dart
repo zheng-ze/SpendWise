@@ -75,12 +75,8 @@ String? _resolve(String uri, String from, Map<String, RepoPackage> byName) {
   return _normalize('${package.libPath}/$inside');
 }
 
-List<_Edge> _edgesOf(
-  String path,
-  String text,
-  Map<String, RepoPackage> byName,
-) {
-  final edges = <_Edge>[];
+List<({int line, String uri})> _directiveUris(String text) {
+  final found = <({int line, String uri})>[];
   var line = 1;
   var scanned = 0;
   for (final match in _directive.allMatches(text)) {
@@ -91,10 +87,20 @@ List<_Edge> _edgesOf(
       for (final configured in _configuredUri.allMatches(match.group(2)!))
         configured.group(1)!,
     ];
-    for (final uri in uris) {
-      final target = _resolve(uri, path, byName);
-      if (target != null) edges.add(_Edge(target, line));
-    }
+    found.addAll([for (final uri in uris) (line: line, uri: uri)]);
+  }
+  return found;
+}
+
+List<_Edge> _edgesOf(
+  String path,
+  String text,
+  Map<String, RepoPackage> byName,
+) {
+  final edges = <_Edge>[];
+  for (final directive in _directiveUris(text)) {
+    final target = _resolve(directive.uri, path, byName);
+    if (target != null) edges.add(_Edge(target, directive.line));
   }
   return edges;
 }
@@ -181,18 +187,22 @@ List<Finding> cycleFindings({
   return findings;
 }
 
+Set<String> _importedPackages(String file) => {
+  for (final directive in _directiveUris(File(file).readAsStringSync()))
+    if (directive.uri.startsWith(_packagePrefix))
+      _packageReference.firstMatch(directive.uri)!.group(1)!,
+};
+
 Set<String> _referencedPackages(RepoPackage package) {
-  final files = [
-    ..._dartFilesUnder(package.path),
-    '${package.path}/$_optionsFile',
-  ];
+  final options = File('${package.path}/$_optionsFile');
   return {
-    for (final file in files)
-      if (File(file).existsSync())
-        for (final match in _packageReference.allMatches(
-          File(file).readAsStringSync(),
-        ))
-          match.group(1)!,
+    for (final file in _dartFilesUnder(package.path))
+      ..._importedPackages(file),
+    if (options.existsSync())
+      for (final match in _packageReference.allMatches(
+        options.readAsStringSync(),
+      ))
+        match.group(1)!,
   };
 }
 
@@ -207,7 +217,7 @@ List<Finding> unusedDependencyFindings({
   final findings = <Finding>[];
   for (final package in packages.where((p) => _isTouched(p, selected))) {
     final referenced = _referencedPackages(package);
-    final entries = parsePubspec(File(package.pubspecPath).readAsLinesSync());
+    final entries = parsePubspec(File(package.pubspecPath).readAsStringSync());
     for (final entry in entries) {
       if (entry.section == overridesSection) continue;
       if (_commandLineOnlyDependencies.contains(entry.name)) continue;

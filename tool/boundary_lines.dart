@@ -1,5 +1,7 @@
+const directivePrefix = r'(?:^\s*(?:import|export)\s+|\bif\s*\([^)]*\)\s*)';
+
 final _designSystemImport = RegExp(
-  r"^\s*(?:import|export)\s+'package:flutter/(material|cupertino)\.dart'",
+  directivePrefix + r"'package:flutter/(material|cupertino)\.dart'",
 );
 
 List<int> mixedDesignSystemLines(List<String> lines) {

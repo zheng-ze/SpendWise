@@ -142,12 +142,19 @@ bool _hasRepoRule(String? group) =>
     gitRules.any((rule) => rule.group == group) ||
     pubspecRules.any((rule) => rule.group == group);
 
+List<String> _changedPaths(_Options options, List<String> selected) =>
+    switch (options.mode) {
+      '--staged' => stagedFiles(includeDeleted: true),
+      '--base' => filesChangedSince(options.value!, includeDeleted: true),
+      _ => selected,
+    };
+
 List<Object> _repoFindings(_Options options, List<String> selected) {
   final mode = options.mode;
   final group = options.group;
   if (mode == null || !_hasRepoRule(group)) return const [];
   final packages = repoPackages();
-  final scope = mode == '--all' ? null : {...selected};
+  final scope = mode == '--all' ? null : {..._changedPaths(options, selected)};
   final graphInGroup =
       group == null || graphRules.any((rule) => rule.group == group);
   return [

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:yaml/yaml.dart';
+
 import 'findings.dart';
 import 'repo_packages.dart';
 
@@ -21,14 +23,10 @@ const _bannedDependencies = {
 };
 const _testSupportPackage = 'test_support';
 const _flutterPackage = 'flutter';
-const _flutterSdkLine = 'sdk: flutter';
 const _anyVersion = 'any';
-const _gitKey = 'git:';
-final _topLevelKey = RegExp(r'^([A-Za-z_]+):');
-final _entryKey = RegExp(r'^  ([A-Za-z0-9_]+):\s*(.*)$');
-final _nestedLine = RegExp(r'^\s{4,}\S');
-final _trailingComment = RegExp(r'\s+#.*$');
-final _quotes = RegExp('[\'"]');
+const _sdkKey = 'sdk';
+const _versionKey = 'version';
+const _gitKey = 'git';
 
 class PubspecEntry {
   PubspecEntry({
@@ -36,16 +34,17 @@ class PubspecEntry {
     required this.name,
     required this.line,
     required this.value,
+    required this.source,
   });
 
   final String section;
   final String name;
   final int line;
   final String value;
-  final List<String> body = [];
+  final Map<String, Object?> source;
 
   bool get isFlutterSdk =>
-      name == _flutterPackage || body.contains(_flutterSdkLine);
+      name == _flutterPackage || source[_sdkKey] == _flutterPackage;
 }
 
 class PubspecRule extends RepoRule {
@@ -65,30 +64,32 @@ class PubspecRule extends RepoRule {
       include.isEmpty || include.any(path.startsWith);
 }
 
-List<PubspecEntry> parsePubspec(List<String> lines) {
+List<PubspecEntry> parsePubspec(String text) {
+  final root = loadYamlNode(text);
+  if (root is! YamlMap) return const [];
   final entries = <PubspecEntry>[];
-  var section = '';
-  PubspecEntry? current;
-  for (var i = 0; i < lines.length; i++) {
-    final text = lines[i].replaceFirst(_trailingComment, '');
-    final top = _topLevelKey.firstMatch(text);
-    final entry = _entryKey.firstMatch(text);
-    if (top != null) {
-      section = top.group(1)!;
-      current = null;
-    } else if (entry != null && _dependencySections.contains(section)) {
-      current = PubspecEntry(
-        section: section,
-        name: entry.group(1)!,
-        line: i + 1,
-        value: entry.group(2)!.replaceAll(_quotes, '').trim(),
-      );
-      entries.add(current);
-    } else if (_nestedLine.hasMatch(text)) {
-      current?.body.add(text.trim());
+  for (final section in _dependencySections) {
+    final declared = root[section];
+    if (declared is! YamlMap) continue;
+    for (final node in declared.nodes.entries) {
+      final key = node.key as YamlScalar;
+      entries.add(_entryFor(section, key, node.value));
     }
   }
   return entries;
+}
+
+PubspecEntry _entryFor(String section, YamlScalar key, YamlNode value) {
+  final source = value is YamlMap
+      ? {for (final item in value.entries) '${item.key}': item.value}
+      : const <String, Object?>{};
+  return PubspecEntry(
+    section: section,
+    name: '${key.value}',
+    line: key.span.start.line + 1,
+    value: value is YamlScalar ? '${value.value}' : '',
+    source: source,
+  );
 }
 
 bool _isFlutterDependency(PubspecEntry entry) =>
@@ -96,12 +97,9 @@ bool _isFlutterDependency(PubspecEntry entry) =>
 
 bool _isLoosePin(PubspecEntry entry) =>
     entry.section == overridesSection ||
-    [entry.value, ...entry.body].any(_isAnyOrGit);
-
-bool _isAnyOrGit(String text) =>
-    text == _anyVersion ||
-    text == 'version: $_anyVersion' ||
-    text.startsWith(_gitKey);
+    entry.value == _anyVersion ||
+    entry.source[_versionKey] == _anyVersion ||
+    entry.source.containsKey(_gitKey);
 
 const pubspecRules = <PubspecRule>[
   PubspecRule(
@@ -148,7 +146,7 @@ bool _isTestSupportOutsideDev(PubspecEntry entry) =>
 List<Finding> pubspecFindings(List<String> pubspecPaths, {String? group}) {
   final findings = <Finding>[];
   for (final path in pubspecPaths) {
-    final entries = parsePubspec(File(path).readAsLinesSync());
+    final entries = parsePubspec(File(path).readAsStringSync());
     for (final rule in pubspecRules) {
       if (group != null && rule.group != group) continue;
       if (!rule.appliesTo(path)) continue;
