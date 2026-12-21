@@ -41,7 +41,7 @@ class LoadErrorView extends StatelessWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title.toString()),
+        Text(title ?? loadErrorDefaultTitle),
         Text(error.toString()),
         const SizedBox(height: _contentGap),
         if (onRetry != null)

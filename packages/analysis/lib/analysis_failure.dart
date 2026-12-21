@@ -1,3 +1,5 @@
+import 'package:domain/domain.dart';
+
 final class InvalidAnalysisInput implements Exception {
   const InvalidAnalysisInput(this.value, this.name, this.message);
 
@@ -8,7 +10,7 @@ final class InvalidAnalysisInput implements Exception {
   final String message;
 
   @override
-  String toString() => 'Invalid $name ($value): $message';
+  String toString() => 'Invalid $name (${nullableText(value)}): $message';
 }
 
 final class InconsistentLedger implements Exception {

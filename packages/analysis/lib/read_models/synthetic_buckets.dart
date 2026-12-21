@@ -17,7 +17,7 @@ String syntheticTransferExpenseBucketID(AccountType type) {
 AccountType? syntheticTransferExpenseAccountType(String bucketID) {
   if (!bucketID.startsWith(_prefix)) return null;
 
-  final code = int.tryParse(bucketID.substring(_prefix.length));
+  final code = int.tryParse(bucketID.replaceFirst(_prefix, ''));
   for (final type in AccountType.values) {
     if (type.code == code && type.allowsTransfersAsExpense) return type;
   }

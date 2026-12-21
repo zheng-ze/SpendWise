@@ -1,0 +1,7 @@
+final _digits = RegExp('[0-9]');
+final RegExp _digits = RegExp('[0-9]');
+final _digits = RegExp(
+  '[0-9]',
+);
+final x = RegExp.escape(text);
+bool f(String s) => _digits.hasMatch(s);

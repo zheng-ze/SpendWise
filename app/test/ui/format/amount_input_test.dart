@@ -9,6 +9,16 @@ String _positive(String text) => sanitizeAmount(text, allowsNegative: false);
 String _signed(String text) => sanitizeAmount(text, allowsNegative: true);
 
 void main() {
+  group('sanitizeAmount non-ASCII text', () {
+    test('drops an emoji and keeps the digits around it', () {
+      expect(_positive('1\u{1F600}2'), '12');
+    });
+
+    test('drops a combining accent together with its digit', () {
+      expect(_positive('1\u03012'), '2');
+    });
+  });
+
   group('sanitizeAmount fraction digits', () {
     test('drops the third fraction digit and leaves the first two intact', () {
       expect(_positive('1.005'), '1.00');

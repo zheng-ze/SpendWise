@@ -203,6 +203,7 @@ class CategoryMoreOptionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const label = SectionLabel(_label, padding: _labelPadding);
+    final parentLabel = this.parentLabel;
     final typeHint = isSubcategory
         ? (parentLabel == null ? null : 'Set by $parentLabel')
         : _categoryTypeHint;

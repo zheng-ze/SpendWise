@@ -1,8 +1,9 @@
+import 'package:characters/characters.dart';
 import 'package:flutter/services.dart';
+import 'package:spendwise/ui/format/text_offsets.dart';
 
 const int _maxFractionDigits = 2;
-const int _zero = 0x30;
-const int _nine = 0x39;
+const _digits = '0123456789';
 
 final _decimalCommaPattern = RegExp('^[^.,]*,\\d{0,$_maxFractionDigits}\\D*\$');
 
@@ -16,9 +17,7 @@ String _sanitize(String text, bool allowsNegative, bool commaIsDecimal) {
   var seenPoint = false;
   var fractionDigits = 0;
 
-  for (var i = 0; i < text.length; i++) {
-    final char = text[i];
-
+  for (final char in text.characters) {
     if (char == '-') {
       if (allowsNegative && buffer.isEmpty) buffer.write(char);
       continue;
@@ -31,7 +30,7 @@ String _sanitize(String text, bool allowsNegative, bool commaIsDecimal) {
       continue;
     }
 
-    if (char.codeUnitAt(0) < _zero || char.codeUnitAt(0) > _nine) continue;
+    if (!_digits.contains(char)) continue;
 
     if (seenPoint) {
       if (fractionDigits == _maxFractionDigits) continue;
@@ -54,18 +53,22 @@ class AmountEdit {
 bool _dropsExistingText(String candidate, String inserted) {
   final keptCandidate = sanitizeAmount(candidate, allowsNegative: false);
   final keptInserted = sanitizeAmount(inserted, allowsNegative: false);
-  final expected = candidate.length - inserted.length + keptInserted.length;
-  return keptCandidate.length != expected;
+  final expected =
+      utf16Length(candidate) -
+      utf16Length(inserted) +
+      utf16Length(keptInserted);
+  return utf16Length(keptCandidate) != expected;
 }
 
 TextEditingValue applyAmountEdit(TextEditingValue current, AmountEdit edit) {
-  final length = current.text.length;
+  final length = utf16Length(current.text);
   final selection = current.selection.isValid
       ? current.selection
       : TextSelection.collapsed(offset: length);
   final inserted = edit.text;
   var start = selection.start.clamp(0, length);
   final end = selection.end.clamp(start, length);
+  final insertedLength = inserted == null ? 0 : utf16Length(inserted);
   if (inserted == null && selection.isCollapsed) {
     if (start == 0) return current;
     start -= 1;
@@ -73,7 +76,7 @@ TextEditingValue applyAmountEdit(TextEditingValue current, AmountEdit edit) {
   final replaced = current.text.replaceRange(start, end, inserted ?? '');
   final candidate = TextEditingValue(
     text: replaced,
-    selection: TextSelection.collapsed(offset: start + (inserted?.length ?? 0)),
+    selection: TextSelection.collapsed(offset: start + insertedLength),
   );
   if (inserted != null && _dropsExistingText(replaced, inserted)) {
     return current;
@@ -97,19 +100,19 @@ class AmountInputFormatter extends TextInputFormatter {
 
     final commaIsDecimal = _decimalCommaPattern.hasMatch(newValue.text);
     final keptBeforeCaret = _sanitize(
-      newValue.text.substring(0, newValue.selection.baseOffset),
+      utf16Prefix(newValue.text, newValue.selection.baseOffset),
       allowsNegative,
       commaIsDecimal,
     );
     final removedBeforeCaret =
-        newValue.selection.baseOffset - keptBeforeCaret.length;
+        newValue.selection.baseOffset - utf16Length(keptBeforeCaret);
 
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(
         offset: (newValue.selection.baseOffset - removedBeforeCaret).clamp(
           0,
-          text.length,
+          utf16Length(text),
         ),
       ),
     );

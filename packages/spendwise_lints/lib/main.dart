@@ -37,6 +37,7 @@ import 'src/rules/banned_non_auto_dispose_provider.dart';
 import 'src/rules/banned_non_final_late.dart';
 import 'src/rules/banned_non_top_level_provider.dart';
 import 'src/rules/banned_null_assertion.dart';
+import 'src/rules/banned_nullable_text.dart';
 import 'src/rules/banned_periodic_timer.dart';
 import 'src/rules/banned_plain_container.dart';
 import 'src/rules/banned_private_widget_function.dart';
@@ -61,6 +62,7 @@ import 'src/rules/banned_unsized_image.dart';
 import 'src/rules/banned_unstable_key.dart';
 import 'src/rules/banned_untyped_map.dart';
 import 'src/rules/banned_unvalidated_launch_url.dart';
+import 'src/rules/banned_utf16_string_access.dart';
 import 'src/rules/banned_validation_assert.dart';
 import 'src/rules/enum_requires_code.dart';
 
@@ -111,6 +113,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedUnscaledDecimalRounding());
     registry.registerWarningRule(BannedUnsizedImage());
     registry.registerWarningRule(BannedUnstableKey());
+    registry.registerWarningRule(BannedUtf16StringAccess());
     registry.registerWarningRule(BannedValidationAssert());
     registry.registerWarningRule(BannedGestureWithoutSemantics());
     registry.registerWarningRule(BannedIconButtonWithoutTooltip());
@@ -128,6 +131,7 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedNonFinalLate());
     registry.registerWarningRule(BannedIsolateCapture());
     registry.registerWarningRule(BannedNullAssertion());
+    registry.registerWarningRule(BannedNullableText());
     registry.registerWarningRule(BannedUnsafeElementAccess());
     registry.registerWarningRule(BannedUnboundedSelect());
     registry.registerWarningRule(BannedUnbatchedWrites());

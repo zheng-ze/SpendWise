@@ -137,6 +137,7 @@ const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _securityGroup = 'security';
+const _stringsGroup = 'strings';
 const _secretNames = 'token|password|secret|apikey|credential';
 const _callArguments = r'(?:[^()]|\([^()]*\))*?';
 const _secretNamesWithPii = '$_secretNames|payload|email';
@@ -475,6 +476,16 @@ final conventionRules = <ConventionRule>[
       r'Java[sS]criptMode\.unrestricted|javaScriptEnabled\s*:\s*true',
     ),
     include: _allCodeRoots,
+  ),
+  ConventionRule(
+    id: 'STR-2',
+    group: _stringsGroup,
+    banned: 'RegExp( outside a top-level final',
+    alternative: 'use a top-level final',
+    pattern: RegExp(
+      r'^(?!final\s+(?:RegExp\s+)?\w+\s*=\s*RegExp\().*\bRegExp\(',
+    ),
+    include: _allLibRoots,
   ),
   ConventionRule(
     id: 'golden-test',

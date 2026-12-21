@@ -100,10 +100,11 @@ BudgetListCard _card(
   BudgetForecastCopy copy,
 ) {
   final percentUsed = row.utilizationRatio * _percentScale;
+  final parentName = row.parentName;
   return (
     id: row.budgetID,
     savedHex: state.categories[row.categoryID]?.colorHex,
-    name: row.parentName == null ? row.name : '${row.parentName} / ${row.name}',
+    name: parentName == null ? row.name : '$parentName / ${row.name}',
     amounts: '${formatMoney(row.spend)} of ${formatMoney(row.limit)}',
     status:
         '${formatMoney(row.remaining)} left / '

@@ -44,6 +44,15 @@ void main() {
     expect(budget(budgetID: null).id, isNotEmpty);
   });
 
+  test('toString prints a missing category as null', () {
+    final uncategorised = Budget(
+      id: id,
+      categoryID: null,
+      limit: Decimal.fromInt(100),
+    );
+    expect(uncategorised.toString(), 'Budget($id, null, 100)');
+  });
+
   test('toString names id, category and limit', () {
     expect(budget().toString(), 'Budget($id, $categoryID, 100)');
   });

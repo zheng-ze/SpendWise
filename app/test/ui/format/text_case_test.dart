@@ -35,6 +35,14 @@ void main() {
       expect(capitalizeFirstFor('credit card', _english), 'Credit card');
     });
 
+    test('keeps a combining accent with its base character', () {
+      expect(capitalizeFirstFor('e\u0301cole', _english), 'E\u0301cole');
+    });
+
+    test('keeps an emoji whole', () {
+      expect(capitalizeFirstFor('\u{1F4B3} card', _english), '\u{1F4B3} card');
+    });
+
     test('uses the locale rules for the first character', () {
       expect(capitalizeFirstFor('istanbul', _turkish), 'İstanbul');
     });
