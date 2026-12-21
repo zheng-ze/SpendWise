@@ -148,6 +148,31 @@ void main() {
     );
   });
 
+  group('day change while a draft is open', () {
+    test('keeps the typed draft and the date the draft opened on', () async {
+      var now = DateTime.utc(2026, 3, 1, 23, 59);
+      final container = ProviderContainer(
+        overrides: [
+          ledgerProvider.overrideWithValue(buildLedger()),
+          clockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(container.dispose);
+      final opened = await stateOf(container, null);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..setName('Lunch')
+        ..setAmount('12');
+
+      now = DateTime.utc(2026, 3, 2, 0, 1);
+      container.invalidate(todayProvider);
+      final after = await stateOf(container, null);
+
+      expect(after.nameText, 'Lunch');
+      expect(after.amountText, '12');
+      expect(after.date, opened.date);
+    });
+  });
+
   group('opening an existing entry', () {
     test('opens in editing, seeded including the note', () async {
       final entry = notedEntry(note: 'memo');

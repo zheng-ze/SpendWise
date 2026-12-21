@@ -9,37 +9,82 @@ import 'package:spendwise/persistence/database/ledger_database.dart';
 const _snapshotDirectory = 'drift_schemas';
 const _tableType = 'table';
 
-typedef _Columns = Map<String, bool>;
+final _customExpression = RegExp(r"^const CustomExpression\('(.*)'\)$");
 
-Map<String, Object?> _object(Object? value) =>
-    value is Map<String, Object?> ? value : const {};
+typedef _Json = Map<String, Object?>;
+
+_Json _object(Object? value) => value is _Json ? value : const {};
 
 List<Object?> _list(Object? value) => value is List<Object?> ? value : const [];
 
-_Columns _snapshotColumns(Object? table) => {
-  for (final column in _list(_object(table)['columns']))
-    '${_object(column)['name']}': _object(column)['nullable'] == true,
+List<String> _sortedNames(Iterable<Object?> names) =>
+    [for (final name in names) '$name']..sort();
+
+String _snapshotDefinition(GenerationContext context, _Json column) {
+  final sqlType = DriftSqlType.values
+      .byName('${column['moor_type']}')
+      .sqlTypeName(context);
+  final head = '"${column['name']}" $sqlType';
+  final custom = column['customConstraints'];
+  if (custom is String) return custom.isEmpty ? head : '$head $custom';
+  final nullability = column['nullable'] == true ? 'NULL' : 'NOT NULL';
+  final constraints = column['defaultConstraints'];
+  return [
+    head,
+    nullability,
+    ?_snapshotDefault(column['default_dart']),
+    if (constraints is String) constraints,
+  ].join(' ');
+}
+
+String? _snapshotDefault(Object? defaultDart) {
+  final literal = _customExpression.firstMatch('$defaultDart')?.group(1);
+  return literal == null ? null : 'DEFAULT $literal';
+}
+
+_Json _snapshotTable(LedgerDatabase db, _Json table) => {
+  'withoutRowId': table['without_rowid'] == true,
+  'primaryKey': _sortedNames(_list(table['explicit_pk'])),
+  'columns': {
+    for (final column in _list(table['columns']).map(_object))
+      '${column['name']}': _snapshotDefinition(
+        GenerationContext.fromDb(db),
+        column,
+      ),
+  },
 };
 
-Map<String, _Columns> _snapshotTables(int version) {
+Map<String, _Json> _snapshotTables(LedgerDatabase db, int version) {
   final file = File('$_snapshotDirectory/drift_schema_v$version.json');
   final snapshot = _object(jsonDecode(file.readAsStringSync()));
-  final tables = [
-    for (final entity in _list(snapshot['entities']))
-      if (_object(entity)['type'] == _tableType)
-        _object(_object(entity)['data']),
-  ];
   return {
-    for (final table in tables) '${table['name']}': _snapshotColumns(table),
+    for (final entity in _list(snapshot['entities']).map(_object))
+      if (entity['type'] == _tableType)
+        '${_object(entity['data'])['name']}': _snapshotTable(
+          db,
+          _object(entity['data']),
+        ),
   };
 }
 
-_Columns _liveColumns(TableInfo<Table, dynamic> table) => {
-  for (final column in table.$columns) column.name: column.$nullable,
+String _liveDefinition(LedgerDatabase db, GeneratedColumn<Object> column) {
+  final context = GenerationContext.fromDb(db);
+  column.writeColumnDefinition(context);
+  return context.buffer.toString();
+}
+
+_Json _liveTable(LedgerDatabase db, TableInfo<Table, dynamic> table) => {
+  'withoutRowId': table.withoutRowId,
+  'primaryKey': _sortedNames(table.$primaryKey.map((column) => column.name)),
+  'columns': {
+    for (final column in table.$columns)
+      column.name: _liveDefinition(db, column),
+  },
 };
 
-Map<String, _Columns> _liveTables(LedgerDatabase db) => {
-  for (final table in db.allTables) table.actualTableName: _liveColumns(table),
+Map<String, _Json> _liveTables(LedgerDatabase db) => {
+  for (final table in db.allTables)
+    table.actualTableName: _liveTable(db, table),
 };
 
 void main() {
@@ -49,6 +94,40 @@ void main() {
   tearDown(() => db.close());
 
   test('the current schema matches the snapshot of its version', () {
-    expect(_liveTables(db), _snapshotTables(db.schemaVersion));
+    expect(_liveTables(db), _snapshotTables(db, db.schemaVersion));
+  });
+
+  group('a changed table definition no longer matches the snapshot', () {
+    late Map<String, _Json> live;
+    late MapEntry<String, _Json> table;
+
+    setUp(() {
+      live = _liveTables(db);
+      table = live.entries.first;
+    });
+
+    Map<String, _Json> withTable(_Json changes) => {
+      ...live,
+      table.key: {...table.value, ...changes},
+    };
+
+    test('a column definition', () {
+      final columns = Map<String, Object?>.of(_object(table.value['columns']));
+      columns[columns.keys.first] = '"id" BLOB NOT NULL';
+      final changed = withTable({'columns': columns});
+      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+    });
+
+    test('the primary key', () {
+      final changed = withTable({
+        'primaryKey': const <String>['other'],
+      });
+      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+    });
+
+    test('the rowid mode', () {
+      final changed = withTable({'withoutRowId': true});
+      expect(changed, isNot(_snapshotTables(db, db.schemaVersion)));
+    });
   });
 }

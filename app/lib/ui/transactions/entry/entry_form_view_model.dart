@@ -73,7 +73,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   Future<EntryFormViewState> build() async {
     ref.watch(ledgerSessionProvider);
     final entry = _persisted;
-    final today = ref.watch(todayProvider);
+    final today = startOfDayUtc(ref.watch(clockProvider)());
     _coordinator = ref.read<ReceiptEntryCoordinator>(
       receiptEntryCoordinatorProvider(entryId).notifier,
     );
