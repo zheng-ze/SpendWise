@@ -1,8 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-
-import 'type_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _driftLibraryPrefix = 'package:drift/';
 const _selectableName = 'Selectable';

@@ -3,9 +3,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:characters/characters.dart';
+import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 import 'package:xml/xml.dart';
-
-import 'xlsx_sheet.dart';
 
 const _unreadableMessage = 'The file is not a readable xlsx.';
 const _zipSignature = [0x50, 0x4B, 0x03, 0x04];

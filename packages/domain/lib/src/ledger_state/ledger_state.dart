@@ -1,7 +1,6 @@
 import 'dart:collection';
 
 import 'package:decimal/decimal.dart';
-import 'package:domain/src/accounting.dart';
 import 'package:domain/src/accounts/account.dart';
 import 'package:domain/src/accounts/account_type.dart';
 import 'package:domain/src/accounts/money_source.dart';
@@ -11,6 +10,7 @@ import 'package:domain/src/attention/attention_item.dart';
 import 'package:domain/src/budgets/budget.dart';
 import 'package:domain/src/entries/category_kind.dart';
 import 'package:domain/src/entries/category_resolution.dart';
+import 'package:domain/src/entries/category_resolver.dart';
 import 'package:domain/src/entries/entry.dart';
 import 'package:domain/src/entries/system_entry_kind.dart';
 import 'package:domain/src/entries/transaction_category.dart';

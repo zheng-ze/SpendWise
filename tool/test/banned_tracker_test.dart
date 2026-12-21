@@ -4,6 +4,8 @@ import 'package:test/test.dart';
 
 import '../convention_rules.dart';
 import '../git_rules.dart';
+import '../import_graph.dart';
+import '../pubspec_rules.dart';
 
 const _trackerFile = '../docs/BANNED.md';
 const _pluginRulesDirectory = '../packages/spendwise_lints/lib/src/rules';
@@ -18,12 +20,18 @@ const _regexMechanism = 'regex';
 const _pluginMechanism = 'plugin';
 const _lintMechanism = 'lint';
 const _gitMechanism = 'git';
+const _pubspecMechanism = 'pubspec';
+const _graphMechanism = 'graph';
 const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
 const _separator = '|';
 
-const _pureDiagnosticNames = {'deprecated_member_use'};
+const _pureDiagnosticNames = {
+  'deprecated_member_use',
+  'duplicate_import',
+  'unnecessary_import',
+};
 
 final _lintNames = RegExp(
   r'(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
@@ -32,7 +40,10 @@ final _lintNames = RegExp(
   r'|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
   r'|null_check_on_nullable_type_parameter|parameter_assignments'
   r'|hash_and_equals|test_types_in_equals|unawaited_futures'
-  r'|cancel_subscriptions|close_sinks)',
+  r'|cancel_subscriptions|close_sinks|implementation_imports'
+  r'|always_use_package_imports|depend_on_referenced_packages'
+  r'|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
+  r'|duplicate_import|unnecessary_import)',
 );
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
@@ -174,12 +185,24 @@ void main() {
       expect(_rowIds(_gitMechanism), registered);
     });
 
+    test('every pubspec rule has an enforced row and every row has a rule', () {
+      final registered = pubspecRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_pubspecMechanism), registered);
+    });
+
+    test('every graph rule has an enforced row and every row has a rule', () {
+      final registered = graphRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_graphMechanism), registered);
+    });
+
     test('every row names a known mechanism', () {
       final known = {
         _regexMechanism,
         _pluginMechanism,
         _lintMechanism,
         _gitMechanism,
+        _pubspecMechanism,
+        _graphMechanism,
       };
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
@@ -206,6 +229,22 @@ void main() {
             return rule?.alternative != row.alternative ||
                 rule?.banned != row.banned;
           });
+      expect(mismatched.map((row) => row.id), isEmpty);
+    });
+
+    test('the pubspec and graph row text matches the failure message', () {
+      final texts = {
+        for (final rule in pubspecRules)
+          rule.id: (rule.banned, rule.alternative),
+        for (final rule in graphRules) rule.id: (rule.banned, rule.alternative),
+      };
+      final mismatched = _rows
+          .where(
+            (row) =>
+                row.mechanism == _pubspecMechanism ||
+                row.mechanism == _graphMechanism,
+          )
+          .where((row) => texts[row.id] != (row.banned, row.alternative));
       expect(mismatched.map((row) => row.id), isEmpty);
     });
 

@@ -3,12 +3,14 @@ import 'dart:io';
 import 'convention_rules.dart';
 import 'git_changed.dart';
 import 'git_rules.dart';
+import 'import_graph.dart';
+import 'pubspec_rules.dart';
+import 'repo_packages.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
-    '[--group <key>] [--print-files] [--diff-rules]';
+    '[--group <key>] [--print-files] [--repo-rules]';
 const _usageExitCode = 2;
-const _skippedDirectories = {'build', '.dart_tool', 'coverage'};
 
 class _Options {
   _Options({
@@ -17,7 +19,7 @@ class _Options {
     required this.files,
     required this.group,
     required this.printFiles,
-    required this.diffRulesOnly,
+    required this.repoRulesOnly,
   });
 
   final String? mode;
@@ -25,7 +27,7 @@ class _Options {
   final List<String> files;
   final String? group;
   final bool printFiles;
-  final bool diffRulesOnly;
+  final bool repoRulesOnly;
 }
 
 _Options? _parse(List<String> arguments) {
@@ -33,7 +35,7 @@ _Options? _parse(List<String> arguments) {
   String? value;
   String? group;
   var printFiles = false;
-  var diffRulesOnly = false;
+  var repoRulesOnly = false;
   final files = <String>[];
   for (var i = 0; i < arguments.length; i++) {
     final argument = arguments[i];
@@ -46,8 +48,8 @@ _Options? _parse(List<String> arguments) {
       mode = argument;
     } else if (argument == '--print-files') {
       printFiles = true;
-    } else if (argument == '--diff-rules') {
-      diffRulesOnly = true;
+    } else if (argument == '--repo-rules') {
+      repoRulesOnly = true;
     } else if (argument.startsWith('--')) {
       return null;
     } else {
@@ -61,30 +63,13 @@ _Options? _parse(List<String> arguments) {
     files: files,
     group: group,
     printFiles: printFiles,
-    diffRulesOnly: diffRulesOnly,
+    repoRulesOnly: repoRulesOnly,
   );
 }
 
-List<String> _allFiles() {
-  final found = <String>[];
-  for (final root in allDartRoots) {
-    final directory = Directory(root);
-    if (!directory.existsSync()) continue;
-    found.addAll(_walk(directory));
-  }
-  return found;
-}
-
-Iterable<String> _walk(Directory directory) sync* {
-  for (final entity in directory.listSync()) {
-    final name = entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
-    if (entity is Directory && !_skippedDirectories.contains(name)) {
-      yield* _walk(entity);
-    } else if (entity is File) {
-      yield entity.path;
-    }
-  }
-}
+List<String> _allFiles() => [
+  for (final root in allDartRoots) ...walkFiles(Directory(root)),
+];
 
 List<String> _selectFiles(_Options options) {
   final mode = options.mode;
@@ -122,33 +107,25 @@ int _run(List<String> arguments) {
     stderr.writeln(_usage);
     return _usageExitCode;
   }
-  final selected = options.diffRulesOnly
-      ? const <String>[]
-      : _selectFiles(options);
+  final selected = _selectFiles(options);
   final files = selected.where(_isCheckedSource).toList()..sort();
   if (options.printFiles) {
     files.forEach(stdout.writeln);
     return 0;
   }
   final group = options.group;
-  final rules = options.diffRulesOnly
+  final rules = options.repoRulesOnly
       ? const <ConventionRule>[]
       : conventionRules
             .where((rule) => group == null || rule.group == group)
             .toList();
-  final groupHasGitRule = gitRules.any((rule) => rule.group == group);
-  if (rules.isEmpty && !groupHasGitRule && !options.diffRulesOnly) {
+  if (rules.isEmpty && !_hasRepoRule(group) && !options.repoRulesOnly) {
     stderr.writeln('conventions: no rule in group "$group"');
     return _usageExitCode;
   }
   final violations = <String>[
     for (final violation in _check(files, rules)) '$violation',
-    for (final violation in gitViolations(
-      mode: options.mode,
-      value: options.value,
-      group: group,
-    ))
-      '$violation',
+    for (final finding in _repoFindings(options, selected)) '$finding',
   ];
   if (violations.isEmpty) {
     stdout.writeln('conventions: ${files.length} files follow the rules');
@@ -157,4 +134,27 @@ int _run(List<String> arguments) {
   violations.forEach(stderr.writeln);
   stderr.writeln('conventions: fix every violation in the files you edited.');
   return 1;
+}
+
+bool _hasRepoRule(String? group) =>
+    group == null ||
+    graphRules.any((rule) => rule.group == group) ||
+    gitRules.any((rule) => rule.group == group) ||
+    pubspecRules.any((rule) => rule.group == group);
+
+List<Object> _repoFindings(_Options options, List<String> selected) {
+  final mode = options.mode;
+  final group = options.group;
+  if (mode == null || !_hasRepoRule(group)) return const [];
+  final packages = repoPackages();
+  final scope = mode == '--all' ? null : {...selected};
+  final graphInGroup =
+      group == null || graphRules.any((rule) => rule.group == group);
+  return [
+    ...gitViolations(mode: mode, value: options.value, group: group),
+    ...pubspecFindings(pubspecPathsIn(packages, scope), group: group),
+    if (graphInGroup) ...cycleFindings(packages: packages, selected: scope),
+    if (graphInGroup)
+      ...unusedDependencyFindings(packages: packages, selected: scope),
+  ];
 }

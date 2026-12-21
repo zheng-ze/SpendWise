@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/ui/accounts/account_form/account_form.dart';
 import 'package:spendwise/ui/accounts/accounts_screen.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
@@ -13,6 +12,7 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
+import 'package:spendwise/ui/transactions/transactions_scope.dart';
 
 class AccountsFlow extends FlowBase<AccountsStep> {
   const AccountsFlow({super.key, super.navigatorKey, required this.header});

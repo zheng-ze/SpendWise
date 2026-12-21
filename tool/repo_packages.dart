@@ -1,0 +1,47 @@
+import 'dart:io';
+
+const _packagesFile = 'tool/packages.txt';
+const pubspecFileName = 'pubspec.yaml';
+const _commentMarker = '#';
+final _packageName = RegExp(r'^name:\s*(\S+)', multiLine: true);
+
+class RepoPackage {
+  const RepoPackage({required this.path, required this.name});
+
+  final String path;
+  final String name;
+
+  String get pubspecPath => '$path/$pubspecFileName';
+  String get libPath => '$path/lib';
+}
+
+List<RepoPackage> repoPackages() {
+  final listing = File(_packagesFile);
+  if (!listing.existsSync()) return const [];
+  final packages = <RepoPackage>[];
+  for (final line in listing.readAsLinesSync()) {
+    if (line.isEmpty || line.startsWith(_commentMarker)) continue;
+    final path = line.split(' ').first;
+    final pubspec = File('$path/$pubspecFileName');
+    if (!pubspec.existsSync()) continue;
+    final name = _packageName.firstMatch(pubspec.readAsStringSync());
+    if (name != null) {
+      packages.add(RepoPackage(path: path, name: name.group(1)!));
+    }
+  }
+  return packages;
+}
+
+const _skippedDirectories = {'build', '.dart_tool', 'coverage', '.git'};
+
+Iterable<String> walkFiles(Directory directory) sync* {
+  if (!directory.existsSync()) return;
+  for (final entity in directory.listSync()) {
+    final name = entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    if (entity is Directory && !_skippedDirectories.contains(name)) {
+      yield* walkFiles(entity);
+    } else if (entity is File) {
+      yield entity.path;
+    }
+  }
+}

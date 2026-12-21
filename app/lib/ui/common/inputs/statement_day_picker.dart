@@ -1,11 +1,9 @@
 import 'dart:math' as math;
-import 'dart:ui' show PointerDeviceKind;
 
 import 'package:domain/domain.dart' show Account;
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:spendwise/ui/common/inputs/day_wheel.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
@@ -30,12 +28,6 @@ const _maxWheelShare = 0.4;
 const _editLabel = 'Type the day';
 const _fieldLabel = 'Statement day, $_firstDay to $_lastDay';
 const _invalidHint = 'Enter a day from $_firstDay to $_lastDay';
-const _wheelDragDevices = {
-  PointerDeviceKind.touch,
-  PointerDeviceKind.mouse,
-  PointerDeviceKind.stylus,
-  PointerDeviceKind.trackpad,
-};
 
 int? parseStatementDay(String text) {
   final day = int.tryParse(text);
@@ -154,7 +146,7 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final fitExtent = screenHeight * _maxWheelShare / _visibleRows;
     final itemExtent = math.max(_rowHeight, math.min(scaledRow, fitExtent));
-    final wheel = _DayWheel(
+    final wheel = DayWheel(
       controller: _wheel,
       itemExtent: itemExtent,
       onChanged: (day) => _chosenDay = day,
@@ -245,49 +237,6 @@ class _SelectionHighlight extends StatelessWidget {
       width: _fullWidth,
       height: height,
       child: DecoratedBox(decoration: decoration),
-    );
-  }
-}
-
-class _DayWheel extends StatelessWidget {
-  const _DayWheel({
-    required this.controller,
-    required this.itemExtent,
-    required this.onChanged,
-    required this.onScrollStart,
-    required this.onPointerDown,
-  });
-
-  final FixedExtentScrollController controller;
-  final double itemExtent;
-  final ValueChanged<int> onChanged;
-  final bool Function(ScrollStartNotification) onScrollStart;
-  final VoidCallback onPointerDown;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.large.copyWith(
-      color: context.colors.text,
-      fontWeight: SpendWiseText.semibold,
-    );
-    final picker = CupertinoPicker.builder(
-      scrollController: controller,
-      itemExtent: itemExtent,
-      selectionOverlay: null,
-      onSelectedItemChanged: (index) => onChanged(index + _firstDay),
-      childCount: _lastDay - _firstDay + 1,
-      itemBuilder: (_, index) =>
-          Center(child: Text((index + _firstDay).toString(), style: style)),
-    );
-    final behavior = ScrollConfiguration.of(context)
-        .copyWith(dragDevices: _wheelDragDevices);
-
-    return Listener(
-      onPointerDown: (_) => onPointerDown(),
-      child: NotificationListener<ScrollStartNotification>(
-        onNotification: onScrollStart,
-        child: ScrollConfiguration(behavior: behavior, child: picker),
-      ),
     );
   }
 }

@@ -5,8 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'money_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _shiftOperators = {TokenType.LT_LT, TokenType.GT_GT, TokenType.GT_GT_GT};
 const _equalityOperators = {TokenType.EQ_EQ, TokenType.BANG_EQ};

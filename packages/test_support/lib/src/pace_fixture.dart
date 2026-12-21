@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
-
-import 'ledger_fixtures.dart';
-import 'test_ids.dart';
+import 'package:test_support/src/ledger_fixtures.dart';
+import 'package:test_support/src/test_ids.dart';
 
 typedef PaceRow = ({String categoryKey, DateTime date, String amount});
 

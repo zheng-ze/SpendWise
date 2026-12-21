@@ -1,6 +1,5 @@
 import 'package:meta/meta.dart';
-
-import 'recognized_line.dart';
+import 'package:ocr/src/recognized_line.dart';
 
 @immutable
 class RecognizedText {

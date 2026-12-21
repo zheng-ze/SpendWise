@@ -4,9 +4,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'a11y_support.dart';
-import 'money_support.dart';
+import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _formatClasses = {'DateFormat', 'NumberFormat'};
 const _appRoot = 'app/lib/';

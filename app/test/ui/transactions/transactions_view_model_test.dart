@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
-import 'package:spendwise/ui/transactions/transactions_flow.dart';
+import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 import '../../support/step_recorder.dart';

@@ -5,8 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'type_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _forEachName = 'forEach';
 

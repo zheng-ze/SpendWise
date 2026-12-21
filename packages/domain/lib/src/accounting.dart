@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:domain/src/accounting/net_worth.dart';
 import 'package:domain/src/accounts/account.dart';
 import 'package:domain/src/entries/category_resolution.dart';
+import 'package:domain/src/entries/category_resolver.dart';
 import 'package:domain/src/entries/entry.dart';
 import 'package:domain/src/entries/holder_referencing.dart';
 import 'package:domain/src/ids.dart';
@@ -119,22 +120,8 @@ abstract final class Accounting {
     }
   }
 
-  static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) {
-    final categoryID = entry.categoryID;
-    if (categoryID == null) return const Uncategorized();
-
-    final category = ledger.categories[categoryID];
-    if (category == null) return const Uncategorized();
-    if (!category.includeInAnalysis) return const Excluded();
-
-    final parentID = category.parentID;
-    if (parentID != null &&
-        ledger.categories[parentID]?.includeInAnalysis == false) {
-      return const Excluded();
-    }
-
-    return InCategory(categoryID);
-  }
+  static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) =>
+      resolveEntryCategory(entry, ledger.categories);
 
   static bool includedInAnalysis(Entry entry, LedgerView ledger) {
     if (!entry.includeInAnalysis) return false;

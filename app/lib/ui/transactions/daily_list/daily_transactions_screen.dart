@@ -24,7 +24,7 @@ import 'package:spendwise/ui/transactions/money_calendar_visibility.dart';
 import 'package:spendwise/ui/transactions/search/history_search_field.dart';
 import 'package:spendwise/ui/transactions/search/history_search_results.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
-import 'package:spendwise/ui/transactions/transactions_flow.dart';
+import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 const _headerHeightFactor = 2.0;

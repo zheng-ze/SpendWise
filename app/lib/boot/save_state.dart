@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 
 class SaveStateNotifier extends Notifier<SaveBannerState> {
   @override

@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
-
-import 'ledger_fixtures.dart';
-import 'standard_ids.dart';
+import 'package:test_support/src/ledger_fixtures.dart';
+import 'package:test_support/src/standard_ids.dart';
 
 void addStandardAccounts(LedgerState state) {
   state

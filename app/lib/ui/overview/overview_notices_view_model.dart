@@ -1,9 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/persistence/store/ledger_store.dart'
-    show SaveBannerState;
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
 
 class PlanNoticeDismissalsNotifier extends Notifier<Set<PlanNoticeKey>> {

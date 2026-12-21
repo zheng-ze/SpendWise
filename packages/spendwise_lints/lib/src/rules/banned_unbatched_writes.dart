@@ -5,10 +5,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'drift_support.dart';
-import 'type_support.dart';
-import 'write_count_support.dart';
+import 'package:spendwise_lints/src/rules/drift_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/write_count_support.dart';
 
 const _maxWrites = 1;
 

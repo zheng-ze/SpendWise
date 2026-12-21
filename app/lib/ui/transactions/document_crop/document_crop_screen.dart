@@ -6,9 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/strings/a11y_labels.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
-
-import 'document_crop_execution.dart';
-import 'document_crop_geometry.dart';
+import 'package:spendwise/ui/transactions/document_crop/document_crop_execution.dart';
+import 'package:spendwise/ui/transactions/document_crop/document_crop_geometry.dart';
 
 enum _Corner {
   topLeft,

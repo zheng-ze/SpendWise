@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:spendwise/ui/shell/app_lifecycle_observer.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _missingScopeMessage =
@@ -65,5 +65,5 @@ class _ShellLayoutModePublisher extends ConsumerWidget {
 }
 
 Widget buildShellAppContent(BuildContext context, Widget? child) {
-  return ShellWindowBinding(child: child);
+  return AppLifecycleObserver(child: ShellWindowBinding(child: child));
 }

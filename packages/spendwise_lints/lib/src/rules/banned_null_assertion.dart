@@ -5,8 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'type_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 class BannedNullAssertion extends AnalysisRule {
   BannedNullAssertion()

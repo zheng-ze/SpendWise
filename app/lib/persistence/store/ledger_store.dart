@@ -1,8 +1,5 @@
 import 'package:domain/domain.dart';
-
-enum SaveBannerState { clear, retrying, failedWillRetry }
-
-typedef SaveErrorHandler = void Function(SaveBannerState state);
+import 'package:spendwise/boot/save_banner_state.dart';
 
 abstract class LedgerStore {
   Future<LedgerState> load();

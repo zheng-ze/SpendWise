@@ -3,8 +3,7 @@ import 'dart:math';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-
-import 'drift_support.dart';
+import 'package:spendwise_lints/src/rules/drift_support.dart';
 
 const _loopFactor = 2;
 

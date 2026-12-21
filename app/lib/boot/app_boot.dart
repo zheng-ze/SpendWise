@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:domain/domain.dart';
-import 'package:flutter/widgets.dart';
-
+import 'package:flutter/foundation.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
@@ -14,7 +15,7 @@ typedef StoreFactory = Future<LedgerStore> Function();
 
 typedef SeedBuilder = List<LedgerChange> Function();
 
-class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
+class AppBoot extends ChangeNotifier {
   AppBoot({
     required this.createStore,
     required this.seedChanges,
@@ -46,13 +47,7 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
 
   Ledger? _ledger;
 
-  bool _observing = false;
-
-  void launch() {
-    _observing = true;
-    WidgetsBinding.instance.addObserver(this);
-    unawaited(start());
-  }
+  void launch() => unawaited(start());
 
   Future<void> start() async {
     await _teardown();
@@ -92,8 +87,7 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
     return start();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
+  void handleLifecycle(AppLifecycleState state) {
     final phase = _phase;
     if (phase is! Ready) return;
 
@@ -136,15 +130,12 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> disposeAndFlush() async {
     if (_disposed) return;
     _disposed = true;
-    _stopObserving();
     await _teardown();
     super.dispose();
   }
 
   @override
   void dispose() {
-    if (_observing) WidgetsBinding.instance.removeObserver(this);
-    _observing = false;
     if (_disposed) return;
     _disposed = true;
     unawaited(_teardownLogged());
@@ -173,12 +164,6 @@ class AppBoot extends ChangeNotifier with WidgetsBindingObserver {
         stackTrace: stackTrace,
       );
     }
-  }
-
-  void _stopObserving() {
-    if (!_observing) return;
-    _observing = false;
-    WidgetsBinding.instance.removeObserver(this);
   }
 
   void _handleSaveState(SaveBannerState state) => onSaveState?.call(state);

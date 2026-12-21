@@ -1,9 +1,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-
-import 'money_support.dart';
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const semanticsClass = 'Semantics';
 const tooltipClass = 'Tooltip';

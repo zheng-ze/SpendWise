@@ -21,7 +21,7 @@ extension LedgerStateAttention on LedgerView {
     if (entry.isTransfer) return false;
     if (!entry.includeInAnalysis) return false;
 
-    return Accounting.resolveCategory(entry, this) is Uncategorized;
+    return resolveEntryCategory(entry, categories) is Uncategorized;
   }
 
   static int _byDateThenID(Entry a, Entry b) {

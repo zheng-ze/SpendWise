@@ -1,7 +1,6 @@
 import 'package:ocr/ocr.dart';
 import 'package:spendwise/boot/platform_info.dart';
-
-import 'platform_adapter_selection.dart';
+import 'package:spendwise/ocr/platform_adapter_selection.dart';
 
 const _documentScannerChannelName = 'spendwise/document_scanner';
 
