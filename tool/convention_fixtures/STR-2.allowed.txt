@@ -5,3 +5,9 @@ final _digits = RegExp(
 );
 final x = RegExp.escape(text);
 bool f(String s) => _digits.hasMatch(s);
+final _digits =
+    RegExp('[0-9]');
+final RegExp _wrapped =
+    RegExp(
+  '[0-9]',
+);

@@ -138,6 +138,10 @@ const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _securityGroup = 'security';
 const _stringsGroup = 'strings';
+final _inlineRegExpPattern = RegExp(
+  r'(?<!^final\s+(?:RegExp\s+)?\w+\s*=\s*)\bRegExp\(',
+  multiLine: true,
+);
 const _secretNames = 'token|password|secret|apikey|credential';
 const _callArguments = r'(?:[^()]|\([^()]*\))*?';
 const _secretNamesWithPii = '$_secretNames|payload|email';
@@ -482,9 +486,7 @@ final conventionRules = <ConventionRule>[
     group: _stringsGroup,
     banned: 'RegExp( outside a top-level final',
     alternative: 'use a top-level final',
-    pattern: RegExp(
-      r'^(?!final\s+(?:RegExp\s+)?\w+\s*=\s*RegExp\().*\bRegExp\(',
-    ),
+    lineFinder: (lines) => regexLineNumbers(lines, _inlineRegExpPattern),
     include: _allLibRoots,
   ),
   ConventionRule(

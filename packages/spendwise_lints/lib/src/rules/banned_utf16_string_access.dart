@@ -12,6 +12,7 @@ import 'type_support.dart';
 const _offsetSeams = ['app/lib/ui/format/text_offsets.dart'];
 const _bannedMethods = {'substring', 'codeUnitAt'};
 const _bannedProperties = {'length', 'codeUnits', 'runes'};
+const _bannedMembers = {..._bannedMethods, ..._bannedProperties};
 const _splitMethod = 'split';
 
 class BannedUtf16StringAccess extends AnalysisRule {
@@ -64,13 +65,13 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    if (!_bannedProperties.contains(node.identifier.name)) return;
+    if (!_bannedMembers.contains(node.identifier.name)) return;
     if (isStringType(node.prefix.staticType)) rule.reportAtNode(node);
   }
 
   @override
   void visitPropertyAccess(PropertyAccess node) {
-    if (!_bannedProperties.contains(node.propertyName.name)) return;
+    if (!_bannedMembers.contains(node.propertyName.name)) return;
     if (isStringType(node.realTarget.staticType)) rule.reportAtNode(node);
   }
 

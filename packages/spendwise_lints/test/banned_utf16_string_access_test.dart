@@ -50,6 +50,34 @@ List<int> f(String s) => s.codeUnits;
 ''', 's.codeUnits');
   }
 
+  Future<void> test_reports_a_saved_substring_method() async {
+    await expectReportIn(uiFile, '''
+int Function(int) f(String s) => s.codeUnitAt;
+''', 's.codeUnitAt');
+    await expectReportIn(domainFile, '''
+String Function(int) f(String s) => s.substring;
+''', 's.substring');
+  }
+
+  Future<void> test_reports_a_saved_method_on_a_property_access() async {
+    await expectReportIn(uiFile, '''
+class Box {
+  Box(this.text);
+  final String text;
+}
+String Function(int) f(Box b) => (b).text.substring;
+''', '(b).text.substring');
+  }
+
+  Future<void> test_allows_a_saved_method_on_another_type() async {
+    await expectCleanIn(uiFile, '''
+class Slice {
+  String substring(int i) => '';
+}
+String Function(int) f(Slice s) => s.substring;
+''');
+  }
+
   Future<void> test_allows_a_non_empty_split() async {
     await expectCleanIn(uiFile, '''
 List<String> f(String s) => s.split(',');
