@@ -1,5 +1,6 @@
 import 'comment_lines.dart';
 import 'i18n_lines.dart';
+import 'line_matches.dart';
 import 'text_literal_lines.dart';
 
 const dartExtension = '.dart';
@@ -135,6 +136,18 @@ const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _stringsSeam = ['app/lib/ui/strings/'];
 const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
+const _securityGroup = 'security';
+const _secretNames = 'token|password|secret|apikey|credential';
+const _callArguments = r'(?:[^()]|\([^()]*\))*?';
+final _loggedSecretPattern = RegExp(
+  '(?:\\bdeveloper\\.log|logger\\.\\w+)\\($_callArguments($_secretNames|payload|email)',
+  caseSensitive: false,
+);
+final _builtUriPattern = RegExp(
+  r'Uri\.parse\(' + _callArguments + r'(?:\+|\$)',
+);
+const _xmlNamespaceSeam = ['app/test/support/xlsx_namespaces.dart'];
+const _configSeam = ['app/lib/boot/app_config.dart'];
 const _errorsGroup = 'errors';
 const _typesGroup = 'types';
 const _asyncGroup = 'async';
@@ -379,12 +392,79 @@ final conventionRules = <ConventionRule>[
     include: _libRoots,
   ),
   ConventionRule(
-    id: 'plain-http',
-    group: 'source',
+    id: 'SEC-2',
+    group: _securityGroup,
+    banned: 'md5 and sha1',
+    alternative: 'use a current hash such as sha256',
+    pattern: RegExp(r'\b(md5|sha1)\b', caseSensitive: false),
+    include: _allCodeRoots,
+  ),
+  ConventionRule(
+    id: 'SEC-3',
+    group: _securityGroup,
+    banned: 'badCertificateCallback',
+    alternative: 'use none; ban',
+    pattern: RegExp(r'\bbadCertificateCallback\b'),
+    include: _allCodeRoots,
+  ),
+  ConventionRule(
+    id: 'SEC-4',
+    group: _securityGroup,
     banned: 'plain http:// URL',
     alternative: 'use https://',
     pattern: RegExp(r"""['"]http://"""),
-    include: _libRoots,
+    include: _allCodeRoots,
+    exclude: _xmlNamespaceSeam,
+  ),
+  ConventionRule(
+    id: 'SEC-5',
+    group: _securityGroup,
+    banned:
+        'hardcoded keys, passwords, tokens and URLs outside app/lib/boot/app_config.dart',
+    alternative: 'use --dart-define through one config seam',
+    pattern: RegExp(
+      """($_secretNames|passwd|privatekey)\\s*[:=]\\s*r?['"][^'"]{4,}['"]|['"]https://""",
+      caseSensitive: false,
+    ),
+    include: _allLibRoots,
+    exclude: _configSeam,
+  ),
+  ConventionRule(
+    id: 'SEC-6',
+    group: _securityGroup,
+    banned: 'a secret-named column in the drift schema',
+    alternative: 'use a platform keychain wrapper',
+    pattern: RegExp(
+      '\\bget\\s+\\w*($_secretNames)\\w*\\s*=>',
+      caseSensitive: false,
+    ),
+    include: _databaseSeam,
+  ),
+  ConventionRule(
+    id: 'SEC-7',
+    group: _securityGroup,
+    banned: 'logging tokens, passwords, payloads or PII',
+    alternative: 'log an error type only',
+    lineFinder: (lines) => regexLineNumbers(lines, _loggedSecretPattern),
+    include: _allLibRoots,
+  ),
+  ConventionRule(
+    id: 'SEC-8',
+    group: _securityGroup,
+    banned: 'string-concatenated or interpolated Uri.parse',
+    alternative: 'use Uri(...) or Uri.https',
+    lineFinder: (lines) => regexLineNumbers(lines, _builtUriPattern),
+    include: _allCodeRoots,
+  ),
+  ConventionRule(
+    id: 'SEC-10',
+    group: _securityGroup,
+    banned: 'WebView with unrestricted JavaScript',
+    alternative: 'restrict it',
+    pattern: RegExp(
+      r'Java[sS]criptMode\.unrestricted|javaScriptEnabled\s*:\s*true',
+    ),
+    include: _allCodeRoots,
   ),
   ConventionRule(
     id: 'golden-test',
@@ -587,7 +667,8 @@ final conventionRules = <ConventionRule>[
     id: 'SEAM-8',
     group: _seamsGroup,
     banned: 'Random',
-    alternative: 'use an injected source',
+    alternative:
+        'use an injected source; build a token or ID source with Random.secure()',
     pattern: RegExp(r'\bRandom\b'),
     include: _seamRoots,
   ),

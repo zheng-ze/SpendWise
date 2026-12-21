@@ -1,0 +1,3 @@
+TextColumn get apiToken => text()();
+TextColumn get password => text()();
+TextColumn get clientSecret => text().nullable()();

@@ -6,15 +6,8 @@ import 'package:spendwise/import/xlsx/xlsx_reader.dart';
 import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 
 import '../support/xlsx_fixture.dart';
+import '../support/xlsx_namespaces.dart';
 
-const _mainNamespace =
-    'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-const _relsNamespace =
-    'http://schemas.openxmlformats.org/package/2006/relationships';
-const _officeRelsNamespace =
-    'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-const _contentTypesNamespace =
-    'http://schemas.openxmlformats.org/package/2006/content-types';
 const _workbookContentType =
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml';
 const _macroEnabledContentType =
@@ -26,7 +19,7 @@ const _reader = XlsxReader();
 
 String _contentTypesXml(String overridesXml) {
   return [
-    '<Types xmlns="$_contentTypesNamespace">',
+    '<Types xmlns="$xlsxContentTypesNamespace">',
     '<Default Extension="xml" ContentType="application/xml"/>',
     '$overridesXml</Types>',
   ].join();
@@ -42,25 +35,25 @@ Uint8List _xlsxWithWorkbookContentType(String contentType) {
 
 String _sheetXml(String rowsXml) {
   return [
-    '<worksheet xmlns="$_mainNamespace">',
+    '<worksheet xmlns="$xlsxMainNamespace">',
     '<dimension ref="A1"/><sheetData>$rowsXml</sheetData></worksheet>',
   ].join();
 }
 
 String _sharedStringsXml(String itemsXml) {
-  return '<sst xmlns="$_mainNamespace">$itemsXml</sst>';
+  return '<sst xmlns="$xlsxMainNamespace">$itemsXml</sst>';
 }
 
 String _workbookXml(String sheetsXml) {
   return [
-    '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">',
+    '<workbook xmlns="$xlsxMainNamespace" xmlns:r="$xlsxOfficeRelsNamespace">',
     '<sheets>$sheetsXml</sheets></workbook>',
   ].join();
 }
 
 String _relsXml(String relationshipsXml) {
   return [
-    '<Relationships xmlns="$_relsNamespace">$relationshipsXml',
+    '<Relationships xmlns="$xlsxRelsNamespace">$relationshipsXml',
     '</Relationships>',
   ].join();
 }
@@ -254,14 +247,14 @@ void main() {
   group('prefixed spreadsheetML', () {
     test('reads rows, cells, values and inline strings', () {
       final prefixedSheet = [
-        '<x:worksheet xmlns:x="$_mainNamespace"><x:sheetData>',
+        '<x:worksheet xmlns:x="$xlsxMainNamespace"><x:sheetData>',
         '<x:row r="1"><x:c r="A1"><x:v>7</x:v></x:c>',
         '<x:c r="B1" t="inlineStr"><x:is><x:t>Hi</x:t></x:is></x:c>',
         '<x:c r="C1" t="s"><x:v>0</x:v></x:c></x:row>',
         '</x:sheetData></x:worksheet>',
       ].join();
       final sharedStrings = [
-        '<x:sst xmlns:x="$_mainNamespace">',
+        '<x:sst xmlns:x="$xlsxMainNamespace">',
         '<x:si><x:r><x:t>Rich</x:t></x:r><x:r><x:t>Text</x:t></x:r></x:si>',
         '</x:sst>',
       ].join();
@@ -279,12 +272,12 @@ void main() {
 
     test('reads a prefixed workbook and relationships', () {
       final workbook = [
-        '<x:workbook xmlns:x="$_mainNamespace" ',
-        'xmlns:r="$_officeRelsNamespace"><x:workbookPr date1904="1"/>',
+        '<x:workbook xmlns:x="$xlsxMainNamespace" ',
+        'xmlns:r="$xlsxOfficeRelsNamespace"><x:workbookPr date1904="1"/>',
         '<x:sheets><x:sheet name="S" r:id="rId1"/></x:sheets></x:workbook>',
       ].join();
       final rels = [
-        '<p:Relationships xmlns:p="$_relsNamespace">',
+        '<p:Relationships xmlns:p="$xlsxRelsNamespace">',
         '<p:Relationship Id="rId1" Type="worksheet" ',
         'Target="worksheets/sheet1.xml"/></p:Relationships>',
       ].join();

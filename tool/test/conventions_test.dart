@@ -33,6 +33,14 @@ const _allCodeRoots = [
   'packages/test_support/test/',
   'packages/spendwise_lints/test/',
 ];
+const _allLibRoots = [
+  'app/lib/',
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/test_support/lib/',
+  'packages/spendwise_lints/lib/',
+];
 const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
 const _domainAndAnalysisCodeRoots = [
   'packages/domain/lib/',
@@ -121,7 +129,17 @@ const _expectedScopes = {
   'RIVER-3': (include: _appLibRoots, exclude: _none),
   'RIVER-8': (include: _appLibRoots, exclude: _none),
   'lint-suppression': (include: _libRoots, exclude: _none),
-  'plain-http': (include: _libRoots, exclude: _none),
+  'SEC-2': (include: _allCodeRoots, exclude: _none),
+  'SEC-3': (include: _allCodeRoots, exclude: _none),
+  'SEC-4': (
+    include: _allCodeRoots,
+    exclude: ['app/test/support/xlsx_namespaces.dart'],
+  ),
+  'SEC-5': (include: _allLibRoots, exclude: ['app/lib/boot/app_config.dart']),
+  'SEC-6': (include: ['app/lib/persistence/database/'], exclude: _none),
+  'SEC-7': (include: _allLibRoots, exclude: _none),
+  'SEC-8': (include: _allCodeRoots, exclude: _none),
+  'SEC-10': (include: _allCodeRoots, exclude: _none),
   'golden-test': (include: _testRoots, exclude: _none),
   'ui-boundary-import': (include: _uiRoots, exclude: _none),
   'I18N-1': (include: _uiRoots, exclude: _none),
@@ -194,7 +212,14 @@ const _expectedGroups = {
   'RIVER-3': 'riverpod',
   'RIVER-8': 'riverpod',
   'lint-suppression': 'source',
-  'plain-http': 'source',
+  'SEC-2': 'security',
+  'SEC-3': 'security',
+  'SEC-4': 'security',
+  'SEC-5': 'security',
+  'SEC-6': 'security',
+  'SEC-7': 'security',
+  'SEC-8': 'security',
+  'SEC-10': 'security',
   'golden-test': 'source',
   'ui-boundary-import': 'ui',
   'I18N-1': 'i18n-a11y',
@@ -410,6 +435,70 @@ void main() {
         "const channel = MethodChannel('x');",
       ]);
       expect(found, isEmpty);
+    });
+
+    group('multi-line calls', () {
+      ConventionRule byId(String id) =>
+          conventionRules.firstWhere((rule) => rule.id == id);
+
+      List<int> linesOf(String id, List<String> lines) => [
+        for (final found in violationsIn(byId(id), byId(id).samplePath, lines))
+          found.lineNumber,
+      ];
+
+      for (final id in ['SEC-7', 'SEC-8']) {
+        test('$id reports every statement of its violating sample', () {
+          final lines = _nonEmpty(_fixture(id, 'violating')).toList();
+          final starts = lines.where(
+            (line) => !line.startsWith(' ') && !line.startsWith(')'),
+          );
+          expect(linesOf(id, lines), hasLength(starts.length));
+        });
+      }
+
+      test('SEC-7 reports the line where the call starts', () {
+        final lines = [
+          'final a = 1;',
+          'logger.error(',
+          "  'x',",
+          '  e: token,',
+          ');',
+        ];
+        expect(linesOf('SEC-7', lines), [2]);
+      });
+
+      test('SEC-7 ignores a secret name after the call closes', () {
+        final lines = ["logger.error('x');", 'final token = read();'];
+        expect(linesOf('SEC-7', lines), isEmpty);
+      });
+
+      test('SEC-7 reports each call that carries a secret name', () {
+        final lines = ['logger.error(token);', 'logger.error(email);'];
+        expect(linesOf('SEC-7', lines), [1, 2]);
+      });
+
+      test('SEC-8 reports the line where the call starts', () {
+        final lines = [
+          'final a = 1;',
+          'final u = Uri.parse(',
+          '  base + path,',
+          ');',
+        ];
+        expect(linesOf('SEC-8', lines), [2]);
+      });
+
+      test('SEC-8 ignores a plus after the call closes', () {
+        final lines = [
+          "final u = Uri.parse('https://a.b/');",
+          'final n = a + b;',
+        ];
+        expect(linesOf('SEC-8', lines), isEmpty);
+      });
+
+      test('SEC-8 sees a plus after a nested call', () {
+        final lines = ['final u = Uri.parse(', '  host(a) + path,', ');'];
+        expect(linesOf('SEC-8', lines), [1]);
+      });
     });
 
     test('every rule has its documented scope', () {

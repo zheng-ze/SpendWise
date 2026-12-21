@@ -1,0 +1,8 @@
+const apiKey = 'sk_live_abcdef';
+final password = "hunter22";
+final client = Client(token: 'abcdef123');
+const authSecret = r'abcd1234';
+const endpoint = 'https://api.example.com/v1';
+final url = "https://example.com";
+const passwd = 'hunter22';
+final privateKey = 'abcd1234';

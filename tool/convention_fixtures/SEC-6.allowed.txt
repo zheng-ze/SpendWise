@@ -1,0 +1,5 @@
+TextColumn get title => text()();
+final tokenCount = 3;
+IntColumn get amount => integer()();
+password => 'Password',
+bool get tokenCount;

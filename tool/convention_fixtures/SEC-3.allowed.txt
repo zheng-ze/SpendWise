@@ -1,0 +1,3 @@
+final client = HttpClient();
+final badCertificates = 0;
+final badCertificateCallbackCount = 0;

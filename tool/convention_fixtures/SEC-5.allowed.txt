@@ -1,0 +1,8 @@
+const apiKey = String.fromEnvironment('API_KEY');
+final password = controller.text;
+final client = Client(token: tokenFromConfig);
+final tokenType = 'bearer';
+if (token == 'abcdef') return;
+const emptyToken = '';
+const shortToken = 'ab';
+final scheme = 'http';

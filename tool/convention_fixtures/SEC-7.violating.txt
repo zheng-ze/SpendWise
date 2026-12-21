@@ -1,0 +1,13 @@
+developer.log('payload: $payload');
+logger.error('failed for $email');
+appLogger.error(apiKey);
+_logger.error('login $password');
+logger.error(
+  'failed',
+  error: error,
+  payload: body,
+);
+developer.log(
+  'login',
+  name: password,
+);

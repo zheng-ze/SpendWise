@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import 'xlsx_namespaces.dart';
+
 const List<String> moneyManagerHeader = [
   'Date',
   'Account',
@@ -35,12 +37,6 @@ const String sheetPart = 'xl/worksheets/sheet1.xml';
 
 const String _xmlDeclaration =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
-const String _mainNamespace =
-    'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-const String _relsNamespace =
-    'http://schemas.openxmlformats.org/package/2006/relationships';
-const String _officeRelsNamespace =
-    'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const int _firstColumnCode = 65;
 
 List<Object> moneyManagerRow({
@@ -135,7 +131,7 @@ Map<String, String> _sheetParts(List<List<Object>> allRows) {
 String _contentTypesXml() {
   return [
     _xmlDeclaration,
-    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '<Types xmlns="$xlsxContentTypesNamespace">',
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
     '<Default Extension="xml" ContentType="application/xml"/>',
     '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
@@ -148,8 +144,8 @@ String _contentTypesXml() {
 String _rootRelsXml() {
   return [
     _xmlDeclaration,
-    '<Relationships xmlns="$_relsNamespace">',
-    '<Relationship Id="rId1" Type="$_officeRelsNamespace/officeDocument" Target="xl/workbook.xml"/>',
+    '<Relationships xmlns="$xlsxRelsNamespace">',
+    '<Relationship Id="rId1" Type="$xlsxOfficeRelsNamespace/officeDocument" Target="xl/workbook.xml"/>',
     '</Relationships>',
   ].join();
 }
@@ -157,7 +153,7 @@ String _rootRelsXml() {
 String _workbookXml(bool date1904) {
   return [
     _xmlDeclaration,
-    '<workbook xmlns="$_mainNamespace" xmlns:r="$_officeRelsNamespace">',
+    '<workbook xmlns="$xlsxMainNamespace" xmlns:r="$xlsxOfficeRelsNamespace">',
     '<workbookPr date1904="$date1904"/>',
     '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>',
     '</workbook>',
@@ -167,9 +163,9 @@ String _workbookXml(bool date1904) {
 String _workbookRelsXml() {
   return [
     _xmlDeclaration,
-    '<Relationships xmlns="$_relsNamespace">',
-    '<Relationship Id="rId1" Type="$_officeRelsNamespace/worksheet" Target="worksheets/sheet1.xml"/>',
-    '<Relationship Id="rId2" Type="$_officeRelsNamespace/sharedStrings" Target="sharedStrings.xml"/>',
+    '<Relationships xmlns="$xlsxRelsNamespace">',
+    '<Relationship Id="rId1" Type="$xlsxOfficeRelsNamespace/worksheet" Target="worksheets/sheet1.xml"/>',
+    '<Relationship Id="rId2" Type="$xlsxOfficeRelsNamespace/sharedStrings" Target="sharedStrings.xml"/>',
     '</Relationships>',
   ].join();
 }
@@ -178,7 +174,7 @@ String _sharedStringsXml(List<String> strings) {
   final items = strings.map(_sharedStringItem).join();
   return [
     _xmlDeclaration,
-    '<sst xmlns="$_mainNamespace" count="${strings.length}" uniqueCount="${strings.length}">',
+    '<sst xmlns="$xlsxMainNamespace" count="${strings.length}" uniqueCount="${strings.length}">',
     '$items</sst>',
   ].join();
 }
@@ -194,7 +190,7 @@ String _sheetXml(List<List<Object>> allRows, List<String> strings) {
   }
   return [
     _xmlDeclaration,
-    '<worksheet xmlns="$_mainNamespace">',
+    '<worksheet xmlns="$xlsxMainNamespace">',
     '<dimension ref="A1"/>',
     '<sheetData>$rowsXml</sheetData>',
     '</worksheet>',
