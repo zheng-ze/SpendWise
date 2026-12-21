@@ -1,0 +1,4 @@
+final digest = md5.convert(bytes);
+final digest = sha1.convert(bytes);
+import 'package:crypto/crypto.dart' show md5;
+final hash = Sha1().hash(bytes);

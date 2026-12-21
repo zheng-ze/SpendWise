@@ -1,0 +1,9 @@
+final uri = Uri.https('example.com', '/path');
+final uri = Uri(scheme: 'https', host: host, path: path);
+final uri = Uri.parse(raw);
+final uri = Uri.parse('https://example.com/');
+final uri = Uri.parse(
+  'https://example.com/',
+);
+final total = first + second;
+final uri = Uri.parse(join(base, path));

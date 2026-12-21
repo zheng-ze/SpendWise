@@ -1,0 +1,14 @@
+final uri = Uri.parse(base + path);
+final uri = Uri.parse('https://example.com/' + path);
+final uri = Uri.parse('https://example.com/$path');
+final uri = Uri.parse("https://example.com/${path}");
+final uri = Uri.parse(
+  base + path,
+);
+final uri = Uri.parse(
+  'https://example.com/'
+  '$path',
+);
+final uri = Uri.parse(join(base + path));
+final uri = Uri.parse(join(wrap(base + path)));
+final uri = Uri.parse(join('$base'));

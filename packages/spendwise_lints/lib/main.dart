@@ -60,6 +60,7 @@ import 'src/rules/banned_unscaled_decimal_rounding.dart';
 import 'src/rules/banned_unsized_image.dart';
 import 'src/rules/banned_unstable_key.dart';
 import 'src/rules/banned_untyped_map.dart';
+import 'src/rules/banned_unvalidated_launch_url.dart';
 import 'src/rules/banned_validation_assert.dart';
 import 'src/rules/enum_requires_code.dart';
 
@@ -132,5 +133,6 @@ class SpendwiseLintsPlugin extends Plugin {
     registry.registerWarningRule(BannedUnbatchedWrites());
     registry.registerWarningRule(BannedDroppedWatch());
     registry.registerWarningRule(BannedUntypedMap());
+    registry.registerWarningRule(BannedUnvalidatedLaunchUrl());
   }
 }

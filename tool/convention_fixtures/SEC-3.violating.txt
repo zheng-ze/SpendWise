@@ -1,0 +1,2 @@
+client.badCertificateCallback = (cert, host, port) => true;
+..badCertificateCallback = (_, _, _) => true;

@@ -1,0 +1,2 @@
+controller.setJavaScriptMode(JavaScriptMode.disabled);
+settings: InAppWebViewSettings(javaScriptEnabled: false),

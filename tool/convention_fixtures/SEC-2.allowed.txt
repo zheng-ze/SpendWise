@@ -1,0 +1,3 @@
+final digest = sha256.convert(bytes);
+final digest = sha512.convert(bytes);
+final md5ish = 1;

@@ -1,0 +1,3 @@
+controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+..setJavaScriptMode(JavascriptMode.unrestricted);
+settings: InAppWebViewSettings(javaScriptEnabled: true),

@@ -18,7 +18,6 @@ the same PR.
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
 | domain-flutter-import | Flutter or dart:ui import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #709 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
-| plain-http | plain http:// URL | use https:// | regex | none | #709 | enforced |
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
 | ui-boundary-import | app/lib/ui import from ledger/ or settings/ | read through a view model; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #709 | enforced |
 | MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
@@ -106,12 +105,32 @@ the same PR.
 | SEAM-5 | DateFormat and NumberFormat | use the format helpers in app/lib/ui/format/ | regex | app/lib/ui/format/ | #719 | enforced |
 | SEAM-6 | Uuid(), .v4() and .v5( | use newID() or deriveID from packages/domain/lib/src/ids.dart | regex | packages/domain/lib/src/ids.dart | #719 | enforced |
 | SEAM-7 | toLowerCase on an ID outside normalizedID | use normalizedID | plugin | packages/domain/lib/src/ids.dart (normalizedID) | #719 | enforced |
-| SEAM-8 | Random | use an injected source | regex | none | #719 | enforced |
+| SEAM-8 | Random | use an injected source; build a token or ID source with Random.secure() | regex | none | #719 | enforced |
 | SEAM-9 | Isolate.run and Flutter compute( | use runInIsolate in app/lib/boot/compute_runner.dart | regex | app/lib/boot/compute_runner.dart | #719 | enforced |
 | SEAM-10 | jsonEncode and jsonDecode | use app/lib/persistence/mappers/ | regex | app/lib/persistence/mappers/ | #719 | enforced |
 | SEAM-11 | MethodChannel, EventChannel and dart:ffi outside packages/ocr | use the OCR package seam in packages/ocr | regex | packages/ocr/lib/ | #719 | enforced |
 | SEAM-12 | String.fromEnvironment, bool.fromEnvironment and int.fromEnvironment | use one config seam in app/lib/boot/; do_not_use_environment is an error | lint | none | #719 | enforced |
 | SEAM-13 | Process and Process.run | none; ban | regex | none | #719 | enforced |
+| SEC-2 | md5 and sha1 | use a current hash such as sha256 | regex | none | #724 | enforced |
+| SEC-3 | badCertificateCallback | use none; ban | regex | none | #724 | enforced |
+| SEC-4 | plain http:// URL | use https:// | regex | app/test/support/xlsx_namespaces.dart | #724 | enforced |
+| SEC-5 | hardcoded keys, passwords, tokens and URLs outside app/lib/boot/app_config.dart | use --dart-define through one config seam | regex | app/lib/boot/app_config.dart | #724 | enforced |
+| SEC-6 | a secret-named column in the drift schema | use a platform keychain wrapper | regex | none | #724 | enforced |
+| SEC-7 | logging tokens, passwords, payloads or PII | log an error type only | regex | none | #724 | enforced |
+| SEC-8 | string-concatenated or interpolated Uri.parse | use Uri(...) or Uri.https | regex | none | #724 | enforced |
+| SEC-9 | launchUrl on unvalidated input | validate the scheme and host first, with validatedExternalUri from app/lib/ui/common/external_link.dart | plugin | app/lib/ui/common/external_link.dart | #724 | enforced |
+| SEC-10 | WebView with unrestricted JavaScript | restrict it | regex | none | #724 | enforced |
+
+SEC-4 replaces the earlier `plain-http` rule and also checks tests. The XML namespace URIs of the xlsx
+test fixtures are identifiers, not network addresses; they live in `app/test/support/xlsx_namespaces.dart`,
+the one seam file. SEC-1 is SEAM-8, which bans every `Random` and now names `Random.secure()` for token and ID sources; no second check reports it. SEC-6 covers `SharedPreferences` through SEAM-4, which confines it to `display_preferences_store.dart`, and checks only drift column names in `app/lib/persistence/database/`. SEC-7 checks `developer.log` and logger calls; `print` and `debugPrint` are SEAM-3. SEC-5 to SEC-7 match names (`apiKey`, `secret`, `password`, `token`, `payload`,
+`email`, `credential`), so they are a guard against the common slip, not a proof. SEC-5 also bans URL
+literals in lib code; the seam `app/lib/boot/app_config.dart` is created by the first feature that
+needs configuration. A `--dart-define` value is compiled into the binary and can be extracted, so it
+may carry endpoints and public settings, never a real secret. SEC-9 checks the argument of every `launchUrl`
+and `launchUrlString` call in production code, on any receiver: only a direct call to `validatedExternalUri`, which belongs
+in `app/lib/ui/common/external_link.dart`, passes. `url_launcher` and a WebView package are not
+dependencies yet, so SEC-9 and SEC-10 are guards with no current violation.
 
 DEPR-1 and DEPR-2 report the analyzer's own deprecation message, which names the replacement; they
 do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_member_use` is a pure
