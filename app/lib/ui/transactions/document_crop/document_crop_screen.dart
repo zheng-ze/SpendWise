@@ -237,9 +237,8 @@ class _CornerHandle extends StatelessWidget {
         ),
       ),
     );
-    return PositionedDirectional(
-      start: position.dx - _handleRadius,
-      top: position.dy - _handleRadius,
+    return Positioned.fromRect(
+      rect: Rect.fromCircle(center: position, radius: _handleRadius),
       child: Semantics(label: cropCornerHandleLabel, child: handle),
     );
   }
