@@ -1,16 +1,17 @@
+import 'package:characters/characters.dart';
 import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 import 'package:spendwise/ui/format/format_locale.dart';
 
 enum AmountKind { income, expense, transfer }
 
-const _groupSize = 3;
-
 const _keptFractionDigits = 2;
 
 const _inspectedFractionDigits = 3;
 
 final _fractionOverflow = BigInt.from(100);
+final _nonZeroDigit = RegExp('[1-9]');
+final _groupBoundary = RegExp(r'\B(?=(\d{3})+(?!\d))');
 
 const _signedPercentFractionDigits = 1;
 
@@ -18,15 +19,8 @@ final NumberFormat _percent = NumberFormat.percentPattern(formatLocale)
   ..maximumFractionDigits = 0;
 
 String _groupedInteger(String digits) {
-  final buffer = StringBuffer();
-  final offset = digits.length % _groupSize;
-  if (offset > 0) buffer.write(digits.substring(0, offset));
-  for (var i = offset; i < digits.length; i += _groupSize) {
-    if (buffer.isNotEmpty) buffer.write(',');
-    buffer.write(digits.substring(i, i + _groupSize));
-  }
-  if (buffer.isEmpty) buffer.write('0');
-  return buffer.toString();
+  if (digits.isEmpty) return '0';
+  return digits.replaceAll(_groupBoundary, ',');
 }
 
 String _roundedTwoPlaces(Decimal magnitude, {required bool grouped}) {
@@ -36,13 +30,14 @@ String _roundedTwoPlaces(Decimal magnitude, {required bool grouped}) {
     _inspectedFractionDigits,
     '0',
   );
-  var kept = BigInt.parse(fraction.substring(0, _keptFractionDigits));
-  final rest = fraction.substring(_keptFractionDigits);
-  final first = rest[0];
-  final tail = rest.substring(1);
+  final fractionCharacters = fraction.characters;
+  var kept = BigInt.parse(fractionCharacters.take(_keptFractionDigits).string);
+  final rest = fractionCharacters.skip(_keptFractionDigits);
+  final first = rest.take(1).string;
+  final tail = rest.skip(1).string;
   final roundUp =
       first.compareTo('5') > 0 ||
-      (first == '5' && (tail.contains(RegExp('[1-9]')) || kept.isOdd));
+      (first == '5' && (tail.contains(_nonZeroDigit) || kept.isOdd));
   var integer = BigInt.parse(intPart.isEmpty ? '0' : intPart);
   if (roundUp) {
     kept += BigInt.one;
@@ -61,11 +56,12 @@ BigInt _roundedWhole(Decimal magnitude) {
   var integer = BigInt.parse(parts[0].isEmpty ? '0' : parts[0]);
   final fraction = parts.length > 1 ? parts[1] : '';
   if (fraction.isEmpty) return integer;
-  final first = fraction[0];
-  final tail = fraction.substring(1);
+  final fractionCharacters = fraction.characters;
+  final first = fractionCharacters.take(1).string;
+  final tail = fractionCharacters.skip(1).string;
   final roundUp =
       first.compareTo('5') > 0 ||
-      (first == '5' && (tail.contains(RegExp('[1-9]')) || integer.isOdd));
+      (first == '5' && (tail.contains(_nonZeroDigit) || integer.isOdd));
   if (roundUp) integer += BigInt.one;
   return integer;
 }

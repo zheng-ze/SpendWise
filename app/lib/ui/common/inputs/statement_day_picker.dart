@@ -58,12 +58,14 @@ class StatementDayPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final day = selected;
+    final dayLabel = day == null ? statementDayUnsetLabel : '$day';
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
         contentPadding: _noPadding,
         title: const Text(statementDayFieldLabel),
-        trailing: Text(selected?.toString() ?? statementDayUnsetLabel),
+        trailing: Text(dayLabel),
         onTap: () => _pick(context),
       ),
     );

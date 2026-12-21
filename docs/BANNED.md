@@ -120,6 +120,10 @@ the same PR.
 | SEC-8 | string-concatenated or interpolated Uri.parse | use Uri(...) or Uri.https | regex | none | #724 | enforced |
 | SEC-9 | launchUrl on unvalidated input | validate the scheme and host first, with validatedExternalUri from app/lib/ui/common/external_link.dart | plugin | app/lib/ui/common/external_link.dart | #724 | enforced |
 | SEC-10 | WebView with unrestricted JavaScript | restrict it | regex | none | #724 | enforced |
+| STR-1 | substring, length, codeUnitAt, codeUnits, runes and split('') on a String | use characters | plugin | app/lib/ui/format/text_offsets.dart | #725 | enforced |
+| STR-2 | RegExp( outside a top-level final | use a top-level final | regex | none | #725 | enforced |
+| STR-3 | string + concatenation in a loop | use StringBuffer (use_string_buffers) | lint | none | #725 | enforced |
+| STR-4 | interpolating a nullable value and toString() on one | handle the null case | plugin | none | #725 | enforced |
 
 SEC-4 replaces the earlier `plain-http` rule and also checks tests. The XML namespace URIs of the xlsx
 test fixtures are identifiers, not network addresses; they live in `app/test/support/xlsx_namespaces.dart`,
@@ -131,6 +135,14 @@ may carry endpoints and public settings, never a real secret. SEC-9 checks the a
 and `launchUrlString` call in production code, on any receiver: only a direct call to `validatedExternalUri`, which belongs
 in `app/lib/ui/common/external_link.dart`, passes. `url_launcher` and a WebView package are not
 dependencies yet, so SEC-9 and SEC-10 are guards with no current violation.
+
+STR-1 counts UTF-16 units in `String.length`, `substring`, `codeUnitAt`, `codeUnits`, `runes` and
+`split('')`, so it cuts emoji and accented characters in half. It applies to every `String` in
+production code, because no type marks user text. Flutter's `TextSelection` offsets are UTF-16 units,
+so `utf16Length` in `app/lib/ui/format/text_offsets.dart` is the one place that reads `String.length`.
+STR-2 allows only a top-level `final x = RegExp(...)`; a `static final` field is also a violation.
+STR-4 flags a statically nullable type; `dynamic` is not flagged. STR-5 is MONEY-7, which already bans
+`Decimal.toString()` and Decimal interpolation outside its three seams; no second check reports it.
 
 DEPR-1 and DEPR-2 report the analyzer's own deprecation message, which names the replacement; they
 do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_member_use` is a pure

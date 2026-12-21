@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:ocr/ocr.dart';
 
 const _scanDepth = 5;
@@ -29,6 +30,7 @@ final _boilerplateKeywords = [
 final _greetingKeywords = ['WELCOME TO', 'CUSTOMER COPY', 'DUPLICATE'];
 final _alphabeticCharacter = RegExp(r'[a-zA-Z]');
 final _digit = RegExp(r'\d');
+final _whitespaceRun = RegExp(r'\s+');
 
 final _trailingStoreNumber = RegExp(
   r'\s*store\s*#\s*\d+\s*$',
@@ -81,13 +83,14 @@ bool _isSkippable(String line) {
 
 bool _looksLikeAName(String line) {
   final trimmed = line.trim();
-  if (trimmed.length < _minLength || trimmed.length > _maxLength) return false;
-  if (trimmed.split(RegExp(r'\s+')).length > _maxWords) return false;
+  final length = trimmed.characters.length;
+  if (length < _minLength || length > _maxLength) return false;
+  if (trimmed.split(_whitespaceRun).length > _maxWords) return false;
   if (!_alphabeticCharacter.hasMatch(trimmed)) return false;
   return _digitDensity(trimmed) < _maxDigitDensity;
 }
 
 double _digitDensity(String text) {
   final digitCount = _digit.allMatches(text).length;
-  return digitCount / text.length;
+  return digitCount / text.characters.length;
 }

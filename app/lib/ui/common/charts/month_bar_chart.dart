@@ -121,7 +121,7 @@ class _AxisCell extends StatelessWidget {
     final colors = context.colors;
     final light = Theme.of(context).brightness == Brightness.light;
     final selectedColor = light ? colors.action : colors.text;
-    final isYear = column.label.length == _yearLabelLength;
+    final isYear = column.label.characters.length == _yearLabelLength;
     final label = Text(
       column.label,
       style: (isYear ? context.text.body : context.text.caption).copyWith(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:characters/characters.dart';
 import 'package:xml/xml.dart';
 
 import 'xlsx_sheet.dart';
@@ -21,8 +22,7 @@ const _date1904Values = {'1', 'true'};
 const _sharedStringType = 's';
 const _inlineStringType = 'inlineStr';
 const _letterBase = 26;
-const _asciiCaseBit = 0x20;
-const _asciiBeforeA = 96;
+const _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const _maxRowNumber = 1048576;
 const _maxColumnNumber = 16384;
 const _defaultMaxCells = 10000000;
@@ -80,7 +80,7 @@ bool _declaresWorkbook(XmlElement override) {
   final partName = override.getAttribute('PartName')?.toLowerCase() ?? '';
   final contentType = override.getAttribute('ContentType')?.toLowerCase();
   final relativeName = partName.startsWith(_absoluteTargetPrefix)
-      ? partName.substring(_absoluteTargetPrefix.length)
+      ? partName.replaceFirst(_absoluteTargetPrefix, '')
       : partName;
   return relativeName == _workbookPath && contentType == _workbookContentType;
 }
@@ -140,7 +140,7 @@ String _sheetPath(XmlDocument workbook, XmlDocument rels) {
     throw const XlsxReadFailure('The sheet relationship is missing.');
   }
   if (target.startsWith(_absoluteTargetPrefix)) {
-    return target.substring(_absoluteTargetPrefix.length);
+    return target.replaceFirst(_absoluteTargetPrefix, '');
   }
   return '$_workbookDirectory$target';
 }
@@ -191,8 +191,9 @@ int? _column(String? reference) {
       : _columnLetters.stringMatch(reference);
   if (letters == null) return null;
   var number = 0;
-  for (final unit in letters.codeUnits) {
-    number = number * _letterBase + ((unit | _asciiCaseBit) - _asciiBeforeA);
+  for (final letter in letters.characters) {
+    final position = _alphabet.indexOf(letter.toUpperCase()) + 1;
+    number = number * _letterBase + position;
     if (number > _maxColumnNumber) {
       throw XlsxReadFailure(
         'Column $letters is beyond column $_maxColumnNumber.',

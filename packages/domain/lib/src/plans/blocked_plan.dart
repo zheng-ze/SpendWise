@@ -1,3 +1,4 @@
+import 'package:domain/src/nullable_text.dart';
 import 'package:domain/src/unknown_code.dart';
 import 'package:meta/meta.dart';
 
@@ -66,5 +67,5 @@ class BlockedPlan {
 
   @override
   String toString() =>
-      'BlockedPlan($planID, $firstMissed, $missedCount, ${cause.code}, $referenceID, $restoreID)';
+      'BlockedPlan($planID, $firstMissed, $missedCount, ${cause.code}, ${nullableText(referenceID)}, ${nullableText(restoreID)})';
 }

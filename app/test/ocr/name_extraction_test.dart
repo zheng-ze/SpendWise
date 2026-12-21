@@ -26,7 +26,33 @@ RecognizedText textOf(
   return RecognizedText(recognizedLines);
 }
 
+const _accentedE = 'e\u0301';
+
 void main() {
+  test('countsACombiningAccentWithItsLetterTowardTheMaximumLength', () {
+    final fits = textOf([_accentedE * 35]);
+    final tooLong = textOf([_accentedE * 36]);
+
+    expect(extractName(fits), _accentedE * 35);
+    expect(extractName(tooLong), isNull);
+  });
+
+  test('countsACombiningAccentWithItsLetterTowardTheMinimumLength', () {
+    final tooShort = textOf([_accentedE * 2]);
+    final fits = textOf([_accentedE * 3]);
+
+    expect(extractName(tooShort), isNull);
+    expect(extractName(fits), _accentedE * 3);
+  });
+
+  test('measuresDigitDensityPerCharacterNotPerUtf16Unit', () {
+    final atTheLimit = textOf(['${_accentedE * 4}1']);
+    final belowTheLimit = textOf(['${_accentedE * 5}1']);
+
+    expect(extractName(atTheLimit), isNull);
+    expect(extractName(belowTheLimit), '${_accentedE * 5}1');
+  });
+
   test('skipsAddressAndPhoneLinesBeforeFindingCandidate', () {
     final text = textOf(['123 Main Street', '(555) 123-4567', 'Kopi Tiam']);
 

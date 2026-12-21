@@ -36,5 +36,5 @@ class SafeToSpend extends Equatable {
   String toString() =>
       'SafeToSpend(spendableBalance: ${decimalText(spendableBalance)}, cardsOwed: ${decimalText(cardsOwed)}, '
       'plannedOutflows: ${decimalText(plannedOutflows)}, window: $window, '
-      'incomeAnchor: $incomeAnchor, amount: ${decimalText(amount)})';
+      'incomeAnchor: ${nullableText(incomeAnchor)}, amount: ${decimalText(amount)})';
 }

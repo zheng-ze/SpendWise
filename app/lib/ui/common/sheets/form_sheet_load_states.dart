@@ -55,8 +55,9 @@ class FormSheetLoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final error = this.error;
     final alert = SheetAlertData(
-      message: '$message\n$error',
+      message: error == null ? message : '$message\n$error',
       severity: SheetAlertSeverity.error,
     );
 

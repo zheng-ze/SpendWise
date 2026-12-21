@@ -1,0 +1,5 @@
+bool f(String s) => s.contains(RegExp('[1-9]'));
+final parts = s.split(RegExp(r'\s+'));
+  final pattern = RegExp('x');
+  static final pattern = RegExp('x');
+final value = other(RegExp('x'));

@@ -28,9 +28,10 @@ const historyCalendarEmptyDayCopy = 'Nothing on this day';
 
 const _isoDateLength = 10;
 
-Key historyCalendarDayKey(DateTime day) => Key(
-  'history-calendar-day-${day.toIso8601String().substring(0, _isoDateLength)}',
-);
+Key historyCalendarDayKey(DateTime day) {
+  final isoDate = day.toIso8601String().characters.take(_isoDateLength);
+  return Key('history-calendar-day-$isoDate');
+}
 
 const _recordedLegendLabel = 'Recorded';
 const _planLegendLabel = 'Plan';

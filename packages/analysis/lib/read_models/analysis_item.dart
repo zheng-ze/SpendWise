@@ -21,6 +21,6 @@ class AnalysisItem extends Equatable {
 
   @override
   String toString() =>
-      'AnalysisItem(bucketID: $bucketID, amount: ${decimalText(amount)}, date: $date, '
+      'AnalysisItem(bucketID: ${nullableText(bucketID)}, amount: ${decimalText(amount)}, date: $date, '
       'kind: ${kind.code})';
 }

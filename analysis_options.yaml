@@ -15,6 +15,7 @@ analyzer:
     deprecated_member_use: error
     deprecated_member_use_from_same_package: error
     use_rethrow_when_possible: error
+    use_string_buffers: error
     throw_in_finally: error
     control_flow_in_finally: error
     unrelated_type_equality_checks: error
