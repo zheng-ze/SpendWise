@@ -446,7 +446,7 @@ void main() {
           found.lineNumber,
       ];
 
-      for (final id in ['SEC-7', 'SEC-8']) {
+      for (final id in ['SEC-5', 'SEC-7', 'SEC-8']) {
         test('$id reports every statement of its violating sample', () {
           final lines = _nonEmpty(_fixture(id, 'violating')).toList();
           final starts = lines.where(
@@ -475,6 +475,40 @@ void main() {
       test('SEC-7 reports each call that carries a secret name', () {
         final lines = ['logger.error(token);', 'logger.error(email);'];
         expect(linesOf('SEC-7', lines), [1, 2]);
+      });
+
+      test('SEC-5 reports the line where a wrapped assignment starts', () {
+        final lines = [
+          'final a = 1;',
+          'const apiToken =',
+          "    'abcdef123456';",
+        ];
+        expect(linesOf('SEC-5', lines), [2]);
+      });
+
+      test('SEC-5 ignores a wrapped assignment of a config value', () {
+        final lines = ['const apiToken =', "    String.fromEnvironment('X');"];
+        expect(linesOf('SEC-5', lines), isEmpty);
+      });
+
+      test('SEC-7 sees a secret name inside a nested call', () {
+        final lines = ["logger.error('x', error: StateError(token));"];
+        expect(linesOf('SEC-7', lines), [1]);
+      });
+
+      test('SEC-7 sees a secret name three calls deep', () {
+        final lines = ["logger.error('x', error: a(b(c(token))));"];
+        expect(linesOf('SEC-7', lines), [1]);
+      });
+
+      test('SEC-7 ignores a secret name after a nested call closes', () {
+        final lines = ['logger.error(a(b));', 'final token = read();'];
+        expect(linesOf('SEC-7', lines), isEmpty);
+      });
+
+      test('SEC-8 sees a plus inside a nested call', () {
+        final lines = ['final u = Uri.parse(join(base + path));'];
+        expect(linesOf('SEC-8', lines), [1]);
       });
 
       test('SEC-8 reports the line where the call starts', () {

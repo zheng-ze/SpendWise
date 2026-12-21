@@ -6,3 +6,7 @@ if (token == 'abcdef') return;
 const emptyToken = '';
 const shortToken = 'ab';
 final scheme = 'http';
+const apiToken =
+    String.fromEnvironment('API_TOKEN');
+final tokenType =
+    'bearer';

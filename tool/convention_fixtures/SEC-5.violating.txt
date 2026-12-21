@@ -6,3 +6,7 @@ const endpoint = 'https://api.example.com/v1';
 final url = "https://example.com";
 const passwd = 'hunter22';
 final privateKey = 'abcd1234';
+const apiToken =
+    'abcdef123456';
+final password =
+    r"hunter22";

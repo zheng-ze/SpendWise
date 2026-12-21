@@ -12,3 +12,5 @@ logger.error(
   'save failed',
 );
 final token = read();
+logger.error('failed', error: StateError(message));
+logger.error('failed', error: wrap(inner(StateError(message))));

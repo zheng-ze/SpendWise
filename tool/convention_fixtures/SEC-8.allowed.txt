@@ -6,3 +6,4 @@ final uri = Uri.parse(
   'https://example.com/',
 );
 final total = first + second;
+final uri = Uri.parse(join(base, path));

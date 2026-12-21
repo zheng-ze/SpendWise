@@ -139,12 +139,25 @@ const _seamsGroup = 'seams';
 const _securityGroup = 'security';
 const _secretNames = 'token|password|secret|apikey|credential';
 const _callArguments = r'(?:[^()]|\([^()]*\))*?';
+const _secretNamesWithPii = '$_secretNames|payload|email';
+const _nestingDepth = 3;
+
+String _withinCall(String target) {
+  var found = '$_callArguments(?:$target)';
+  for (var depth = 0; depth < _nestingDepth; depth++) {
+    found = '$_callArguments(?:$target|\\($found)';
+  }
+  return found;
+}
+
 final _loggedSecretPattern = RegExp(
-  '(?:\\bdeveloper\\.log|logger\\.\\w+)\\($_callArguments($_secretNames|payload|email)',
+  '(?:\\bdeveloper\\.log|logger\\.\\w+)\\(${_withinCall(_secretNamesWithPii)}',
   caseSensitive: false,
 );
-final _builtUriPattern = RegExp(
-  r'Uri\.parse\(' + _callArguments + r'(?:\+|\$)',
+final _builtUriPattern = RegExp(r'Uri\.parse\(' + _withinCall(r'\+|\$'));
+final _hardcodedSecretPattern = RegExp(
+  """($_secretNames|passwd|privatekey)\\s*[:=]\\s*r?['"][^'"]{4,}['"]|['"]https://""",
+  caseSensitive: false,
 );
 const _xmlNamespaceSeam = ['app/test/support/xlsx_namespaces.dart'];
 const _configSeam = ['app/lib/boot/app_config.dart'];
@@ -422,10 +435,7 @@ final conventionRules = <ConventionRule>[
     banned:
         'hardcoded keys, passwords, tokens and URLs outside app/lib/boot/app_config.dart',
     alternative: 'use --dart-define through one config seam',
-    pattern: RegExp(
-      """($_secretNames|passwd|privatekey)\\s*[:=]\\s*r?['"][^'"]{4,}['"]|['"]https://""",
-      caseSensitive: false,
-    ),
+    lineFinder: (lines) => regexLineNumbers(lines, _hardcodedSecretPattern),
     include: _allLibRoots,
     exclude: _configSeam,
   ),

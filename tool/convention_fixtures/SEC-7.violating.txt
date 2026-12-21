@@ -11,3 +11,6 @@ developer.log(
   'login',
   name: password,
 );
+logger.error('failed', error: StateError(token));
+logger.error('failed', error: wrap(StateError(token)));
+logger.error('failed', error: wrap(inner(StateError(token))));
