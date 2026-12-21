@@ -347,7 +347,7 @@ jobs:
 
       - name: Set up Dart
         if: needs.changes.outputs.app_coverage == 'true'
-        uses: dart-lang/setup-dart@v1.8.2
+        uses: dart-lang/setup-dart@v1.9.0
 
       - name: Download shard coverage
         if: needs.changes.outputs.app_coverage == 'true'
