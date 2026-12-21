@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppLifecycleState;
 
 import 'package:domain/domain.dart';
 import 'package:drift/drift.dart';
@@ -8,6 +9,7 @@ import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/ledger_not_ready.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
@@ -147,6 +149,9 @@ class AppBootNotifier extends Notifier<AppPhase> {
   Future<void> retry() async {
     await _boot?.retry();
   }
+
+  void handleLifecycle(AppLifecycleState state) =>
+      _boot?.handleLifecycle(state);
 }
 
 final appBootProvider = NotifierProvider<AppBootNotifier, AppPhase>(

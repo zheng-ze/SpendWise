@@ -1,12 +1,11 @@
 import 'package:flutter/services.dart';
-
-import '../recognizable_image.dart';
-import '../recognized_line.dart';
-import '../recognized_line_bounds.dart';
-import '../recognized_text.dart';
-import '../text_recognition_failure.dart';
-import '../text_recognizer.dart';
-import 'vision_engine.dart';
+import 'package:ocr/src/recognizable_image.dart';
+import 'package:ocr/src/recognized_line.dart';
+import 'package:ocr/src/recognized_line_bounds.dart';
+import 'package:ocr/src/recognized_text.dart';
+import 'package:ocr/src/text_recognition_failure.dart';
+import 'package:ocr/src/text_recognizer.dart';
+import 'package:ocr/src/vision/vision_engine.dart';
 
 class VisionTextRecognizer implements TextRecognizer {
   VisionTextRecognizer({VisionEngine? engine})

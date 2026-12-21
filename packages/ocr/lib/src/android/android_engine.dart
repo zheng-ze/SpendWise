@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
-
-import '../text_recognition_failure.dart';
+import 'package:ocr/src/text_recognition_failure.dart';
 
 abstract class AndroidEngine {
   Future<List<Map<Object?, Object?>>> recognizeText(Uint8List imageBytes);

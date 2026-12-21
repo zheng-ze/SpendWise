@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-19
+Last reconciled: 2026-12-21
 
 ## Feature overview
 
@@ -151,7 +151,9 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 - **Shared Edit presenter** - `openEditEntry`
   (`app/lib/ui/transactions/entry/edit_entry_presenter.dart`) opens an existing entry directly as an
   editable `AppSheet` with no read-only step. The container-scoped
-  `EditEntryPresentationController` (`editEntryPresentationControllerProvider`) guards duplicate
+  `EditEntryPresentationController` (`edit_entry_presentation_controller.dart`,
+  `editEntryPresentationControllerProvider`) takes the host builder from `openEditEntry`, so the host and
+  the presenter never import each other. It guards duplicate
   opens, invalidates `entryFormViewModelProvider(entryId)` on every open so each open starts from
   persisted values, and tracks one owner per entry through claim tokens. `EditEntryHost` claims
   ownership, listens to the form view model's Steps and dispatches them from its own context with

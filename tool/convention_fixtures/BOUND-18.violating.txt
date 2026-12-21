@@ -1,0 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart';
+export 'package:flutter/painting.dart';
+import 'package:flutter/foundation.dart' if (dart.library.io) 'package:flutter/material.dart';
+    if (dart.library.io) 'package:flutter/widgets.dart';

@@ -4,10 +4,9 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'lifecycle_support.dart';
-import 'money_support.dart';
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _routeSeam = 'app/lib/ui/common/navigation/app_page_route.dart';
 

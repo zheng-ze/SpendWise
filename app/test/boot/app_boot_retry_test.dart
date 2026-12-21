@@ -155,7 +155,7 @@ void main() {
     await app.retry();
     store.calls.clear();
 
-    app.didChangeAppLifecycleState(AppLifecycleState.paused);
+    app.handleLifecycle(AppLifecycleState.paused);
     await Future<void>.delayed(Duration.zero);
 
     expect(store.calls, contains(StoreCall.flushNow));

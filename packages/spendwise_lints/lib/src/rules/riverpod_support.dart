@@ -1,8 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/type.dart';
-
-import 'lifecycle_support.dart';
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _providerConstructors = {
   'Provider',

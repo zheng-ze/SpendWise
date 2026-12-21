@@ -5,10 +5,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'a11y_support.dart';
-import 'money_support.dart';
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _domainLibrary = 'package:domain/';
 const _appLibrary = 'package:spendwise/';

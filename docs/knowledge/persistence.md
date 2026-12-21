@@ -1,6 +1,6 @@
 # Persistence
 
-Last reconciled: 2026-12-20
+Last reconciled: 2026-12-21
 
 ## Feature overview
 
@@ -11,8 +11,9 @@ Lives in `app/lib/persistence/`.
 
 ## Key files
 
-- `app/lib/persistence/store/ledger_store.dart` - the `LedgerStore` abstract contract,
-  `SaveBannerState` (`clear`, `retrying`, `failedWillRetry`), and `SaveErrorHandler`.
+- `app/lib/persistence/store/ledger_store.dart` - the `LedgerStore` abstract contract.
+- `app/lib/boot/save_banner_state.dart` - `SaveBannerState` (`clear`, `retrying`, `failedWillRetry`) and
+  `SaveErrorHandler`; it lives in `boot/` so `app/lib/ui/` reads it without importing `persistence/`.
 - `app/lib/persistence/store/drift_ledger_store.dart` - the Drift implementation: configuration
   constants, state fields, `start`, `enqueue`, `seedIfFirstLaunch`, `flushNow`. Split into parts:
   `drift_store_loading.dart` (`loadChanges`), `drift_store_scheduling.dart` (ingest, debounce, save
@@ -52,7 +53,7 @@ seeding.
 | `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches ingest in call order. |
 | `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Throws `PersistenceBarrierFailure` if a save cycle gives up with writes still pending. |
 | `setErrorHandler(h)` | Registers the single save-state callback; replaces it; no multicast. |
-| `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`ledger_store.dart:SaveBannerState`, `SaveErrorHandler`) |
+| `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`save_banner_state.dart:SaveBannerState`, `SaveErrorHandler`) |
 
 Ledger-row conventions (tables mixing in `LedgerRow` in `tables.dart`): `LedgerRow` holds only
 `lifecycle`, an `INTEGER` raw value. IDs are lowercase `TEXT` PKs; money is `Decimal` `TEXT` (never

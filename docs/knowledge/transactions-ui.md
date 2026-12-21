@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-19
+Last reconciled: 2026-12-21
 
 ## Feature overview
 
@@ -60,7 +60,8 @@ History also has a List / Calendar segment and a search field; scoped lists have
 - `app/lib/ui/transactions/monthly/month_summaries.dart` - shared month/week projection helper;
   it remains available to other consumers although Transactions no longer presents that view.
 - `app/lib/ui/transactions/entry/` - the entry form, shared by Add and Edit entry.
-- `app/lib/ui/transactions/entry/edit_entry_presenter.dart` - `openEditEntry` and the
+- `app/lib/ui/transactions/entry/edit_entry_presenter.dart` - `openEditEntry`, which supplies the
+  `EditEntryHost` builder. `edit_entry_presentation_controller.dart` - the
   container-scoped `EditEntryPresentationController`: duplicate-open guard, invalidation of
   `entryFormViewModelProvider(entryId)` on every open so each open starts from persisted values, and
   one owner per entry through claim tokens (`claim`, `owns`, `release`).
@@ -97,7 +98,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
 - `app/lib/ui/transactions/transactions_flow.dart` - the Flow that owns this list's nested navigator.
   Its screen's `PageHeader` back control is Flutter's icon-only `BackButton`, given `goBack` when
   `showsOwnBackButton` is set. `transactionsViewModelProvider`
-  is an autoDispose family keyed by the optional `TransactionsScope`, so History and each scoped list
+  is an autoDispose family keyed by the optional `TransactionsScope` (`transactions_scope.dart`), so History and each scoped list
   keep separate state that lasts while their Flow is mounted. `TransactionsFlow`
   handles its screen `Step`s directly. `HistoryTrendsRequested` pushes one tracked
   `TrendsRoute` (holding `TrendsFlow(onEnded: ...)`) through `pushAppRoute` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at

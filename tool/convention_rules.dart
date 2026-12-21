@@ -1,4 +1,6 @@
+import 'boundary_lines.dart';
 import 'comment_lines.dart';
+import 'findings.dart';
 import 'i18n_lines.dart';
 import 'line_matches.dart';
 import 'text_literal_lines.dart';
@@ -125,6 +127,23 @@ const _domainAndAnalysisCodeRoots = [
   'packages/analysis/test/',
 ];
 const _uiRoots = ['app/lib/ui/'];
+
+const _layeredPackageRoots = [
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/domain/test/',
+  'packages/analysis/test/',
+  'packages/ocr/test/',
+];
+const _persistenceSeams = ['app/lib/boot/', 'app/lib/persistence/'];
+const _widgetSeams = ['app/lib/ui/', 'app/lib/main.dart'];
+const _flutterRoots = [
+  'app/lib/',
+  'app/test/',
+  'packages/ocr/lib/',
+  'packages/ocr/test/',
+];
 const _widgetsGroup = 'widgets';
 const _lifecycleGroup = 'lifecycle';
 const _riverpodGroup = 'riverpod';
@@ -331,11 +350,11 @@ final conventionRules = <ConventionRule>[
     include: _allSourceRoots,
   ),
   ConventionRule(
-    id: 'domain-flutter-import',
-    group: 'domain',
-    banned: 'Flutter or dart:ui import in domain and analysis code',
+    id: 'BOUND-2',
+    group: boundariesGroup,
+    banned: 'Flutter, dart:ui or dart:io import in domain and analysis code',
     alternative: 'keep domain and analysis pure Dart',
-    pattern: RegExp(r"import\s+'(package:flutter|dart:ui)"),
+    pattern: RegExp(directivePrefix + r"'(?:package:flutter|dart:(?:ui|io))"),
     include: _domainAndAnalysisRoots,
   ),
   ConventionRule(
@@ -498,16 +517,70 @@ final conventionRules = <ConventionRule>[
     include: _testRoots,
   ),
   ConventionRule(
-    id: 'ui-boundary-import',
-    group: 'ui',
+    id: 'BOUND-1',
+    group: boundariesGroup,
     banned: 'app/lib/ui import from ledger/ or settings/',
     alternative:
-        'read through a view model; only settings/display_preferences.dart is allowed',
-    pattern: RegExp(r"^import 'package:spendwise/(ledger|settings)/"),
+        'read through a view model in the owning feature; only settings/display_preferences.dart is allowed',
+    pattern: RegExp(
+      directivePrefix + r"'package:spendwise/(?:ledger|settings)/",
+    ),
     include: _uiRoots,
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
     ],
+  ),
+  ConventionRule(
+    id: 'BOUND-3',
+    group: boundariesGroup,
+    banned:
+        'a package importing a package above or beside it in the layer order',
+    alternative: 'depend downward only: app, then analysis, then domain',
+    pattern: RegExp(directivePrefix + r"'package:(?:analysis|ocr|spendwise)/"),
+    include: _layeredPackageRoots,
+    seamPatterns: {
+      'packages/analysis/': RegExp(
+        directivePrefix + r"'package:(?:ocr|spendwise)/",
+      ),
+      'packages/ocr/': RegExp(
+        directivePrefix + r"'package:(?:domain|analysis|spendwise)/",
+      ),
+    },
+  ),
+  ConventionRule(
+    id: 'BOUND-6',
+    group: boundariesGroup,
+    banned:
+        'persistence or drift import outside app/lib/boot/ and app/lib/persistence/',
+    alternative:
+        'depend on the domain contracts and register the store in app/lib/boot/',
+    pattern: RegExp(
+      directivePrefix + r"'package:(?:spendwise/persistence/|drift/)",
+    ),
+    include: _appLibRoots,
+    exclude: _persistenceSeams,
+  ),
+  ConventionRule(
+    id: 'BOUND-7',
+    group: boundariesGroup,
+    banned:
+        'package:flutter/material.dart and cupertino.dart imported in one file',
+    alternative: 'use one design system per file',
+    lineFinder: mixedDesignSystemLines,
+    include: _flutterRoots,
+  ),
+  ConventionRule(
+    id: 'BOUND-18',
+    group: boundariesGroup,
+    banned:
+        'Flutter widget library import outside app/lib/ui/ and app/lib/main.dart',
+    alternative: 'keep widgets and rendering in app/lib/ui/',
+    pattern: RegExp(
+      directivePrefix +
+          r"'package:flutter/(?:material|widgets|cupertino|rendering|painting)\.dart'",
+    ),
+    include: _appLibRoots,
+    exclude: _widgetSeams,
   ),
   ConventionRule(
     id: 'NAV-5',

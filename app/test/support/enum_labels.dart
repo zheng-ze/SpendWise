@@ -1,5 +1,5 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
-import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';

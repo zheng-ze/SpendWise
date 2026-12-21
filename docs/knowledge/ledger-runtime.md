@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-21
 
 ## Feature overview
 
@@ -99,7 +99,8 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
   from `todayProvider` or a parameter; the day
   rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
   override in `app/lib/ui/shell/shell_providers.dart`.
-- `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState` and is
+- `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState`
+  (defined in `boot/save_banner_state.dart`) and is
   exposed as `saveStateProvider` in `providers.dart`. Overview's notice composition is its only reader
   (`overview-ui.md`).
 
@@ -581,11 +582,14 @@ of the UI. The Failed content scrolls on short windows. `AppBoot` logs the raw e
 
 ## Lifecycle hooks
 
-`AppBoot` (a `ChangeNotifier` with `WidgetsBindingObserver`) acts only when phase is `ready`: on
+`AppBoot` (a `ChangeNotifier`) acts only when phase is `ready`: `AppLifecycleObserver`
+(`app/lib/ui/shell/app_lifecycle_observer.dart`) forwards each lifecycle change through
+`AppBootNotifier.handleLifecycle` and `AppBoot.handleLifecycle`, because `boot/` imports no Flutter widget
+library. On
 `AppLifecycleState.resumed` it calls `ledger.resolvePlans(now())`; on `inactive`/`paused`/`hidden`
 it calls `persistence.flush()` (fire-and-forget). `resolvePlans` is called once explicitly inside
 `start()` when entering `ready`, and again on each lifecycle resume
-(`AppBoot.start`, `AppBoot.didChangeAppLifecycleState`). `now` is `AppBoot`'s injectable
+(`AppBoot.start`, `AppBoot.handleLifecycle`). `now` is `AppBoot`'s injectable
 `DateTime Function()` field, defaulting to the `@visibleForTesting` static
 `AppBoot.utcNowFor([DateTime? localNow]) => startOfDayUtc(localNow ?? DateTime.now())` - UTC midnight of the *local*
 calendar day, not merely "a UTC instant." Before commit `26f6cd4`, the default was
@@ -694,5 +698,5 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
   data. (`persistence.md` §7)
 - `resolvePlans` is called on entering `ready` and on resume, always with UTC midnight of the
   correct local calendar day, never a `.toUtc()`-shifted instant. (`AppBoot.utcNowFor`,
-  `AppBoot.start`, `AppBoot.didChangeAppLifecycleState`,
+  `AppBoot.start`, `AppBoot.handleLifecycle`,
   test `utcNowForKeepsTheLocalCalendarDayInsteadOfShiftingItViaToUtc`)

@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
 const _saveNoticeTitle = "Couldn't save changes";

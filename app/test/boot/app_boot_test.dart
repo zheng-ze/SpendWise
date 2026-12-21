@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/persistence/store/ledger_store.dart';
+import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/enum_labels.dart';

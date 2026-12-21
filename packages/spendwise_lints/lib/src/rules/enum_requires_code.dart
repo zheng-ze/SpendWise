@@ -5,8 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'enum_support.dart';
+import 'package:spendwise_lints/src/rules/enum_support.dart';
 
 const _codeField = 'code';
 const _decoder = 'fromCode';

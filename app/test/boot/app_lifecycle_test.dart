@@ -64,7 +64,7 @@ void main() {
       },
     );
     await app.start();
-    app.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    app.handleLifecycle(AppLifecycleState.resumed);
 
     expect(seen, hasLength(2));
     for (final instant in seen) {
@@ -90,7 +90,7 @@ void main() {
     await app.start();
     final atReady = clock.reads;
 
-    app.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    app.handleLifecycle(AppLifecycleState.resumed);
 
     expect(clock.reads, atReady + 1);
   });
@@ -107,7 +107,7 @@ void main() {
       await app.start();
       store.calls.clear();
 
-      app.didChangeAppLifecycleState(state);
+      app.handleLifecycle(state);
       await Future<void>.delayed(Duration.zero);
 
       expect(store.calls, contains(StoreCall.flushNow));
@@ -119,8 +119,8 @@ void main() {
     final clock = _FakeClock();
     final app = boot(store, now: clock.now);
 
-    app.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    app.didChangeAppLifecycleState(AppLifecycleState.paused);
+    app.handleLifecycle(AppLifecycleState.resumed);
+    app.handleLifecycle(AppLifecycleState.paused);
     await Future<void>.delayed(Duration.zero);
 
     expect(clock.reads, 0);
@@ -134,7 +134,7 @@ void main() {
 
     final zoneErrors = <Object>[];
     await runZonedGuarded(() async {
-      app.didChangeAppLifecycleState(AppLifecycleState.paused);
+      app.handleLifecycle(AppLifecycleState.paused);
       await Future<void>.delayed(Duration.zero);
     }, (error, stackTrace) => zoneErrors.add(error));
 
@@ -149,8 +149,8 @@ void main() {
     expect(app.phase, isA<Failed>());
     store.calls.clear();
 
-    app.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    app.didChangeAppLifecycleState(AppLifecycleState.paused);
+    app.handleLifecycle(AppLifecycleState.resumed);
+    app.handleLifecycle(AppLifecycleState.paused);
     await Future<void>.delayed(Duration.zero);
 
     expect(clock.reads, 0);

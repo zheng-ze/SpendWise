@@ -1,6 +1,5 @@
 import 'package:meta/meta.dart';
-
-import 'same_double.dart';
+import 'package:ocr/src/same_double.dart';
 
 @immutable
 class RecognizedLineBounds {

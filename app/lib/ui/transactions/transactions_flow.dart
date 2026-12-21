@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
@@ -17,17 +16,8 @@ import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/history_entry_selection.dart';
+import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
-
-class TransactionsScope extends Equatable {
-  const TransactionsScope({required this.title, required this.scopeIDs});
-
-  final String title;
-  final Set<String> scopeIDs;
-
-  @override
-  List<Object?> get props => [title, scopeIDs];
-}
 
 class TransactionsFlow extends FlowBase<TransactionsStep> {
   const TransactionsFlow({super.key, super.onEnded, this.initialScope});

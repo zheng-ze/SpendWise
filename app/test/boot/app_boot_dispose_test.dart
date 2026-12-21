@@ -98,7 +98,7 @@ void main() {
     final app = boot(_FailingFlushStore(hasSeeded: true), logger: logger);
     await app.start();
 
-    app.didChangeAppLifecycleState(AppLifecycleState.paused);
+    app.handleLifecycle(AppLifecycleState.paused);
     await pumpEventQueue();
 
     expect(

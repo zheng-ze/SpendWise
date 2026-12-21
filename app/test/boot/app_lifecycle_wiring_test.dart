@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/ui/shell/app_lifecycle_observer.dart';
 
 import '../support/boot_ready.dart';
 import '../support/recording_ledger_store.dart';
@@ -24,6 +25,12 @@ void main() {
       );
       addTearDown(container.dispose);
 
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const AppLifecycleObserver(child: SizedBox.shrink()),
+        ),
+      );
       await tester.runAsync(() => awaitPhase<Ready>(container));
       store.calls.clear();
 

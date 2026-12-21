@@ -1,0 +1,4 @@
+import 'package:domain/domain.dart';
+import 'package:meta/meta.dart';
+import 'package:test/test.dart';
+final text = "import 'package:spendwise/boot/providers.dart'";

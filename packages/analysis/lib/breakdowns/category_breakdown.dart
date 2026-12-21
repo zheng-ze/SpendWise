@@ -1,9 +1,8 @@
+import 'package:analysis/percent_shares.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-
-import '../percent_shares.dart';
 
 enum BreakdownLevel { categories, subcategories }
 

@@ -2,8 +2,10 @@
 
 One row per ban that tooling enforces or will enforce. `tool/conventions.dart` runs the `regex`
 rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rules; the `git` rules in
-`tool/git_rules.dart` compare files with the base branch. Regex and plugin rules check edited
-files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
+`tool/git_rules.dart` compare files with the base branch, the `pubspec` rules in
+`tool/pubspec_rules.dart` read every dependency entry of a `pubspec.yaml`, and the `graph` rules in
+`tool/import_graph.dart` read the import graph of all packages. Regex, plugin and pubspec rules
+check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. The failure message names the rule id and the alternative.
 
 A test (`tool/test/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
@@ -16,10 +18,29 @@ the same PR.
 | Rule id | Banned | Alternative | Mechanism | Seam files | Ticket | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
-| domain-flutter-import | Flutter or dart:ui import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #709 | enforced |
+| BOUND-1 | app/lib/ui import from ledger/ or settings/ | read through a view model in the owning feature; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #726 | enforced |
+| BOUND-2 | Flutter, dart:ui or dart:io import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #726 | enforced |
+| BOUND-3 | a package importing a package above or beside it in the layer order | depend downward only: app, then analysis, then domain | regex | none | #726 | enforced |
+| BOUND-4 | a deep src/ import across packages | use the package entry point (implementation_imports) | lint | none | #726 | enforced |
+| BOUND-5 | a relative ../ import in lib | use package: imports (always_use_package_imports) | lint | none | #726 | enforced |
+| BOUND-6 | persistence or drift import outside app/lib/boot/ and app/lib/persistence/ | depend on the domain contracts and register the store in app/lib/boot/ | regex | app/lib/boot/, app/lib/persistence/ | #726 | enforced |
+| BOUND-7 | package:flutter/material.dart and cupertino.dart imported in one file | use one design system per file | regex | none | #726 | enforced |
+| BOUND-8 | a circular import | extract the shared type | graph | none | #726 | enforced |
+| BOUND-9 | bloc, flutter_bloc, freezed, get_it, provider, mockito or hive in a pubspec.yaml | use the stack in .agents/rules/code-quality.md | pubspec | none | #726 | enforced |
+| BOUND-10 | Flutter dependency in the domain or analysis pubspec.yaml | keep them pure Dart | pubspec | none | #726 | enforced |
+| BOUND-11 | a non-HTTPS URL in a pubspec.yaml | use https URLs (secure_pubspec_urls) | lint | none | #726 | enforced |
+| BOUND-12 | an undeclared dependency | declare it in the pubspec.yaml (depend_on_referenced_packages) | lint | none | #726 | enforced |
+| BOUND-13 | unordered import and export directives | order the directives (directives_ordering) | lint | none | #726 | enforced |
+| BOUND-14 | the same library imported twice | import it once (duplicate_import) | lint | none | #726 | enforced |
+| BOUND-15 | an import whose names another import already provides | remove the import (unnecessary_import) | lint | none | #726 | enforced |
+| BOUND-16 | a relative import that reaches into lib/ from outside it | use a package: import (avoid_relative_lib_imports) | lint | none | #726 | enforced |
+| BOUND-17 | pubspec.yaml dependencies out of alphabetical order | sort the dependencies (sort_pub_dependencies) | lint | none | #726 | enforced |
+| BOUND-18 | Flutter widget library import outside app/lib/ui/ and app/lib/main.dart | keep widgets and rendering in app/lib/ui/ | regex | app/lib/ui/, app/lib/main.dart | #726 | enforced |
+| BOUND-19 | test_support outside dev_dependencies | declare test_support under dev_dependencies | pubspec | none | #726 | enforced |
+| BOUND-20 | an any version, a git source or dependency_overrides in a pubspec.yaml | pin a version range from pub.dev and fix the conflict instead of overriding it | pubspec | none | #726 | enforced |
+| BOUND-21 | a declared dependency that no file imports | remove it from the pubspec.yaml | graph | none | #726 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
 | golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
-| ui-boundary-import | app/lib/ui import from ledger/ or settings/ | read through a view model; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #709 | enforced |
 | MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
 | MONEY-3 | Decimal.toDouble() outside the chart helper | use chartValue or chartRatio from app/lib/ui/format/chart_value.dart | plugin | app/lib/ui/format/chart_value.dart | #711 | enforced |
 | MONEY-4 | toStringAsFixed outside app/lib/ui/format/ | use the formatting helpers in money_format.dart | regex | app/lib/ui/format/ | #711 | enforced |
@@ -156,7 +177,7 @@ DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` 
 no static check sees, and DATE-1 to DATE-5 remove every source of a non-UTC value in app and package
 code.
 
-DATE-9 is the widening of `MONEY-1` and `domain-flutter-import` to `packages/analysis/lib`. It has
+DATE-9 is the widening of `MONEY-1` and `BOUND-2` to `packages/analysis/lib`. It has
 no row of its own.
 
 ENUM-6 is a plugin rule, not the `no_default_cases` lint. That lint reports `default:` only and
@@ -265,5 +286,19 @@ helper that writes counts once per call, and a `batch` counts once) and skips th
 statement; ASYNC-3 enforces the cancel of a stored subscription. DATA-6 is the `git` mechanism:
 `tool/git_rules.dart` fails when a file under `app/drift_schemas/` is modified, deleted or renamed
 against `--base`, the staged index, or the merge base with `origin/main` for `--all` (skipped when
-`origin/main` does not exist). `analyze_changed.sh` runs it through `--diff-rules`. DATA-8 also bans
+`origin/main` does not exist). `analyze_changed.sh` runs it through `--repo-rules`. DATA-8 also bans
 `Map<String, Object?>` and `Map<String, Object>`, because TYPE-4 already reports the `dynamic` form.
+
+The BOUND rules enforce the module boundaries in `.agents/rules/code-quality.md`. BOUND-3 is the layer
+order: `domain` imports none of `analysis`, `ocr` or `app`; `analysis` imports none of `app` or
+`ocr`; `ocr` imports none of the others. BOUND-4, 5, 11 to 17 are analyzer lints promoted to errors
+in the root `analysis_options.yaml`, so they fail on every file; `duplicate_import` and
+`unnecessary_import` are compiler diagnostics raised to errors the same way. BOUND-8 and BOUND-21
+are `graph` rules: BOUND-8 reports every file of a file-level import cycle (imports and exports,
+including conditional ones, over the `lib/` files of every package) when any file of the cycle is in
+the checked set; BOUND-21 compares each `pubspec.yaml` dependency with the `package:` imports of that
+package's Dart files and its `analysis_options.yaml`, and checks a package when any of its files is
+in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line tools with no import,
+so BOUND-21 skips them. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
+`dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`.
+`analyze_changed.sh` runs the pubspec and graph rules, like the `git` rules, through `--repo-rules`.

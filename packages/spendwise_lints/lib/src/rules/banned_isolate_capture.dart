@@ -5,11 +5,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'lifecycle_support.dart';
-import 'riverpod_support.dart';
-import 'type_support.dart';
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/riverpod_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _isolateName = 'Isolate';
 const _runName = 'run';

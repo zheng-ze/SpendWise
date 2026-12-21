@@ -1,8 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-
-import 'lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 
 class _Awaits extends RecursiveAstVisitor<void> {
   _Awaits(this.before);

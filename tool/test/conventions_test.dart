@@ -53,6 +53,22 @@ const _domainAndAnalysisRoots = [
   'packages/analysis/lib/',
 ];
 const _uiRoots = ['app/lib/ui/'];
+const _layeredPackageRoots = [
+  'packages/domain/lib/',
+  'packages/analysis/lib/',
+  'packages/ocr/lib/',
+  'packages/domain/test/',
+  'packages/analysis/test/',
+  'packages/ocr/test/',
+];
+const _persistenceSeams = ['app/lib/boot/', 'app/lib/persistence/'];
+const _widgetSeams = ['app/lib/ui/', 'app/lib/main.dart'];
+const _flutterRoots = [
+  'app/lib/',
+  'app/test/',
+  'packages/ocr/lib/',
+  'packages/ocr/test/',
+];
 const _appLibRoots = ['app/lib/'];
 const _allDartRoots = [
   'app/lib/',
@@ -118,7 +134,11 @@ const _expectedScopes = {
     exclude: ['app/lib/boot/providers.dart'],
   ),
   'DATE-8': (include: _allSourceRoots, exclude: _none),
-  'domain-flutter-import': (include: _domainAndAnalysisRoots, exclude: _none),
+  'BOUND-2': (include: _domainAndAnalysisRoots, exclude: _none),
+  'BOUND-3': (include: _layeredPackageRoots, exclude: _none),
+  'BOUND-6': (include: _appLibRoots, exclude: _persistenceSeams),
+  'BOUND-7': (include: _flutterRoots, exclude: _none),
+  'BOUND-18': (include: _appLibRoots, exclude: _widgetSeams),
   'WIDG-2': (include: _uiRoots, exclude: _none),
   'WIDG-3': (include: _uiRoots, exclude: _none),
   'WIDG-6': (include: _uiRoots, exclude: _none),
@@ -142,7 +162,7 @@ const _expectedScopes = {
   'SEC-10': (include: _allCodeRoots, exclude: _none),
   'STR-2': (include: _allLibRoots, exclude: _none),
   'golden-test': (include: _testRoots, exclude: _none),
-  'ui-boundary-import': (include: _uiRoots, exclude: _none),
+  'BOUND-1': (include: _uiRoots, exclude: _none),
   'I18N-1': (include: _uiRoots, exclude: _none),
   'I18N-2': (include: _uiRoots, exclude: _none),
   'I18N-9': (include: _uiRoots, exclude: _none),
@@ -202,7 +222,11 @@ const _expectedGroups = {
   'DATE-4': 'dates',
   'DATE-5': 'dates',
   'DATE-8': 'dates',
-  'domain-flutter-import': 'domain',
+  'BOUND-2': 'boundaries',
+  'BOUND-3': 'boundaries',
+  'BOUND-6': 'boundaries',
+  'BOUND-7': 'boundaries',
+  'BOUND-18': 'boundaries',
   'WIDG-2': 'widgets',
   'WIDG-3': 'widgets',
   'WIDG-6': 'widgets',
@@ -223,7 +247,7 @@ const _expectedGroups = {
   'SEC-10': 'security',
   'STR-2': 'strings',
   'golden-test': 'source',
-  'ui-boundary-import': 'ui',
+  'BOUND-1': 'boundaries',
   'I18N-1': 'i18n-a11y',
   'I18N-2': 'i18n-a11y',
   'I18N-9': 'i18n-a11y',
@@ -610,7 +634,7 @@ void main() {
 
     test('--group runs only that group', () async {
       final runs = await Future.wait([
-        _runCli(repo, ['--all', '--group', 'ui']),
+        _runCli(repo, ['--all', '--group', 'boundaries']),
         _runCli(repo, ['--all', '--group', 'async']),
       ]);
       final ui = runs[0];
@@ -739,7 +763,7 @@ void main() {
       expect(result.exitCode, 0);
     });
 
-    test('--diff-rules checks the snapshots and no source rule', () async {
+    test('--repo-rules checks the snapshots and no source rule', () async {
       await _commitOnFeature(repo, () {
         _write(repo, _snapshotPath, '{"edited": true}\n');
         _write(repo, _editedPath, _violatingLine);
@@ -747,7 +771,7 @@ void main() {
       final result = await _runCli(repo, [
         '--base',
         _mainBranch,
-        '--diff-rules',
+        '--repo-rules',
       ]);
       expect(result.exitCode, 1);
       expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));

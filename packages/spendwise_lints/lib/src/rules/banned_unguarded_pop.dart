@@ -5,10 +5,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-
-import 'lifecycle_support.dart';
-import 'money_support.dart';
-import 'mounted_guard_support.dart';
+import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/mounted_guard_support.dart';
 
 const _routeSeamPush = 'pushAppRoute';
 const _navigatorMethods = {'pop', 'maybePop', 'popUntil'};

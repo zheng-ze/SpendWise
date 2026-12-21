@@ -1,8 +1,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-
-import 'widget_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const initStateName = 'initState';
 const disposeName = 'dispose';

@@ -8,6 +8,7 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 
@@ -35,7 +36,7 @@ Future<T?> showAppSheet<T>(
   return pushAppRoute(context, route, rootNavigator: true);
 }
 
-class AppSheetRoute<T> extends ModalRoute<T> {
+class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
   AppSheetRoute({
     required this.presentation,
     required this.builder,
@@ -57,6 +58,7 @@ class AppSheetRoute<T> extends ModalRoute<T> {
 
   final WidgetBuilder builder;
 
+  @override
   final bool showShellNavigation;
 
   final AppSheetPresentation presentation;
@@ -73,6 +75,7 @@ class AppSheetRoute<T> extends ModalRoute<T> {
   ShellSheetOccupancyNotifier? _occupancy;
   Route<dynamic>? _predecessor;
 
+  @override
   Route<dynamic>? get nearestNonSheetPredecessor {
     final predecessor = _predecessor;
     if (predecessor is AppSheetRoute<dynamic>) {

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
+import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 
 const _shareDigits = 1;
 const _directPrefix = 'Direct to ';

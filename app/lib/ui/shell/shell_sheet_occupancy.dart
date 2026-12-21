@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
+import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
 
 final shellSheetOccupancyProvider =
     NotifierProvider.autoDispose<
@@ -12,7 +11,7 @@ final shellSheetOccupancyProvider =
 class ShellSheetOccupancy {
   const ShellSheetOccupancy(this.routes);
 
-  final Set<AppSheetRoute<dynamic>> routes;
+  final Set<ShellSheetEntry> routes;
 
   bool get hasSheets => routes.isNotEmpty;
 
@@ -28,7 +27,7 @@ class ShellSheetOccupancy {
 }
 
 class ShellSheetOccupancyNotifier extends Notifier<ShellSheetOccupancy> {
-  final _routes = <AppSheetRoute<dynamic>>{};
+  final _routes = <ShellSheetEntry>{};
   bool _publishScheduled = false;
   bool _disposed = false;
 
@@ -38,11 +37,11 @@ class ShellSheetOccupancyNotifier extends Notifier<ShellSheetOccupancy> {
     return const ShellSheetOccupancy({});
   }
 
-  void register(AppSheetRoute<dynamic> route) {
+  void register(ShellSheetEntry route) {
     if (_routes.add(route)) routesChanged();
   }
 
-  void release(AppSheetRoute<dynamic> route) {
+  void release(ShellSheetEntry route) {
     if (_routes.remove(route)) routesChanged();
   }
 
