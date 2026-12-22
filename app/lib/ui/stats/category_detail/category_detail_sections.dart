@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/lists/breakdown_row.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';

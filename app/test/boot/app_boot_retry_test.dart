@@ -66,7 +66,7 @@ void main() {
       () => stale.ledger.commands.addAccount(
         Account(name: 'after dispose', type: AccountType.savings),
       ),
-      throwsFlutterError,
+      throwsStateError,
     );
   });
 
@@ -141,7 +141,7 @@ void main() {
         () => orphaned.ledger.commands.addAccount(
           Account(name: 'through the orphan', type: AccountType.savings),
         ),
-        throwsFlutterError,
+        throwsStateError,
       );
     },
   );

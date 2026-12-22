@@ -25,7 +25,7 @@ the same PR.
 | BOUND-4 | a deep src/ import across packages | use the package entry point (implementation_imports) | lint | none | #726 | enforced |
 | BOUND-5 | a relative ../ import in lib | use package: imports (always_use_package_imports) | lint | none | #726 | enforced |
 | BOUND-6 | persistence or drift import outside app/lib/boot/ and app/lib/persistence/ | depend on the domain contracts and register the store in app/lib/boot/ | regex | app/lib/boot/, app/lib/persistence/ | #726 | enforced |
-| BOUND-7 | package:flutter/material.dart and cupertino.dart imported in one file | use one design system per file | regex | none | #726 | enforced |
+| BOUND-7 | material_ui and cupertino_ui imported in one file | use one design system per file | regex | none | #726 | enforced |
 | BOUND-8 | a circular import | extract the shared type | graph | none | #726 | enforced |
 | BOUND-9 | bloc, flutter_bloc, freezed, get_it, provider, mockito or hive in a pubspec.yaml | use the stack in .agents/rules/code-quality.md | pubspec | none | #726 | enforced |
 | BOUND-10 | Flutter dependency in the domain or analysis pubspec.yaml | keep them pure Dart | pubspec | none | #726 | enforced |

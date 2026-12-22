@@ -268,7 +268,7 @@ void main() {
     Future<List<AnalysisItem>> flaky(LedgerView state) {
       calls++;
       if (calls == 1) throw StateError('sync boom');
-      return Future.value(_items(10));
+      return Future.syncValue(_items(10));
     }
 
     final cache = AnalysisCache(runner: flaky);

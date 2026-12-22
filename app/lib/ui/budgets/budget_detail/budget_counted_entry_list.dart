@@ -1,7 +1,7 @@
 import 'package:analysis/budgets/budget_counted_entries.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';

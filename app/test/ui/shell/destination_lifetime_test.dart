@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -34,6 +34,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
 import '../../support/in_memory_ledger_store.dart';
+import '../../support/material_tooltip_finder.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -53,7 +54,7 @@ void main() {
         bodies: {ShellDestination.history: (_) => const TransactionsFlow()},
       );
 
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(findMaterialTooltip('Previous month'));
       await tester.pumpAndSettle();
       final now = container.read(todayProvider);
       final previousMonth = formatMonthLabel(
@@ -102,7 +103,7 @@ void main() {
       await tester.runAsync(() => settleAnalysis(container, ledger));
       selectDestination(container, ShellDestination.history);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Previous month'));
+      await tester.tap(findMaterialTooltip('Previous month'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(trendsDetailActionLabel));
       await tester.pumpAndSettle();

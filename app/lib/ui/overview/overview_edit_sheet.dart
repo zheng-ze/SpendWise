@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';

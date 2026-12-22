@@ -1,4 +1,4 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-final text = "import 'package:flutter/material.dart'";
+final text = "import 'package:material_ui/material_ui.dart'";

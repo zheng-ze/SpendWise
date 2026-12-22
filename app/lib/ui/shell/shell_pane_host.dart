@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';

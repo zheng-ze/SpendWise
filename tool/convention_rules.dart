@@ -357,7 +357,9 @@ final conventionRules = <ConventionRule>[
     group: boundariesGroup,
     banned: 'Flutter, dart:ui or dart:io import in domain and analysis code',
     alternative: 'keep domain and analysis pure Dart',
-    pattern: RegExp("$directivePrefix'(?:package:flutter|dart:(?:ui|io))"),
+    pattern: RegExp(
+      "$directivePrefix'(?:package:(?:flutter|material_ui|cupertino_ui)|dart:(?:ui|io))",
+    ),
     include: _domainAndAnalysisRoots,
   ),
   ConventionRule(
@@ -556,8 +558,7 @@ final conventionRules = <ConventionRule>[
   const ConventionRule(
     id: 'BOUND-7',
     group: boundariesGroup,
-    banned:
-        'package:flutter/material.dart and cupertino.dart imported in one file',
+    banned: 'material_ui and cupertino_ui imported in one file',
     alternative: 'use one design system per file',
     lineFinder: mixedDesignSystemLines,
     include: _flutterRoots,
@@ -570,7 +571,7 @@ final conventionRules = <ConventionRule>[
     alternative: 'keep widgets and rendering in app/lib/ui/',
     pattern: RegExp(
       directivePrefix +
-          r"'package:flutter/(?:material|widgets|cupertino|rendering|painting)\.dart'",
+          r"'package:(?:flutter/(?:widgets|rendering|painting)\.dart'|(?:material|cupertino)_ui/)",
     ),
     include: _appLibRoots,
     exclude: _widgetSeams,

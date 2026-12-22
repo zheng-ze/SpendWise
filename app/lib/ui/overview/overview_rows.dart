@@ -1,5 +1,5 @@
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/buttons/app_link_button.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const ValueKey<String> openSplitPrimaryKey = ValueKey('open-split-primary');
 const ValueKey<String> openSplitSecondaryKey = ValueKey('open-split-secondary');

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _defaultSize = 20.0;
 const _strokeWidth = 2.0;

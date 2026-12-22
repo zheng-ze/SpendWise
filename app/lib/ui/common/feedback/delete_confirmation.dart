@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/shell/shell_confirmation.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';

@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/common/charts/trend_line_chart_constants.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';

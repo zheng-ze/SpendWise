@@ -118,8 +118,8 @@ void main() {
   });
 
   group('mixedDesignSystemLines', () {
-    const material = "import 'package:flutter/material.dart';";
-    const cupertino = "import 'package:flutter/cupertino.dart';";
+    const material = "import 'package:material_ui/material_ui.dart';";
+    const cupertino = "import 'package:cupertino_ui/cupertino_ui.dart';";
 
     test('reports the later import when both appear', () {
       expect(mixedDesignSystemLines([material, '', cupertino]), [3]);
