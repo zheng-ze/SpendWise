@@ -3,6 +3,7 @@ import 'comment_lines.dart';
 import 'findings.dart';
 import 'i18n_lines.dart';
 import 'line_matches.dart';
+import 'test_rules.dart';
 import 'text_literal_lines.dart';
 
 const dartExtension = '.dart';
@@ -102,15 +103,14 @@ const _allLibRoots = [
   'packages/test_support/lib/',
   'packages/spendwise_lints/lib/',
 ];
-const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
-const _allTestRoots = [
+const unitTestRoots = [
   'app/test/',
   'packages/domain/test/',
   'packages/analysis/test/',
   'packages/ocr/test/',
   'packages/test_support/test/',
-  'packages/spendwise_lints/test/',
 ];
+const allTestRoots = [...unitTestRoots, 'packages/spendwise_lints/test/'];
 const _datesGroup = 'dates';
 const _moneyGroup = 'money';
 const _enumsGroup = 'enums';
@@ -120,7 +120,7 @@ const _domainAndAnalysisRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
 ];
-const _allCodeRoots = [..._allLibRoots, ..._allTestRoots];
+const _allCodeRoots = [..._allLibRoots, ...allTestRoots];
 const _domainAndAnalysisCodeRoots = [
   ..._domainAndAnalysisRoots,
   'packages/domain/test/',
@@ -425,7 +425,7 @@ final conventionRules = <ConventionRule>[
     group: 'source',
     banned: 'ignore or ignore_for_file comment',
     alternative: 'fix the lint or surface the exception to the owner',
-    pattern: RegExp(r'//\s*ignore(_for_file)?:'),
+    pattern: ignoreCommentPattern,
     include: _libRoots,
   ),
   ConventionRule(
@@ -507,14 +507,6 @@ final conventionRules = <ConventionRule>[
     alternative: 'use a top-level final',
     lineFinder: (lines) => regexLineNumbers(lines, _inlineRegExpPattern),
     include: _allLibRoots,
-  ),
-  ConventionRule(
-    id: 'golden-test',
-    group: 'source',
-    banned: 'golden test during the UI revamp',
-    alternative: 'test behavior, not visuals',
-    pattern: RegExp(r'matchesGoldenFile|goldenFileComparator'),
-    include: _testRoots,
   ),
   ConventionRule(
     id: 'BOUND-1',
@@ -922,4 +914,5 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'\boperator\s*==|\bint\s+get\s+hashCode\b'),
     include: _appAndAnalysisLibRoots,
   ),
+  ...testConventionRules,
 ];

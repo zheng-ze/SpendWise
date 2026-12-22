@@ -52,7 +52,7 @@ void main() {
     state.deleteCategory(childCategoryID);
     state.purgeCategory(childCategoryID);
 
-    expect(state.budgets[budget.id], isNotNull);
+    expect(state.budgets[budget.id]?.limit, Decimal.fromInt(100));
   });
 
   test(

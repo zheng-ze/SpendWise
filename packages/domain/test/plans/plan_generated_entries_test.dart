@@ -71,8 +71,8 @@ String _idOn(DateTime date, {String planID = _planID}) =>
 Entry _postedOn(LedgerState ledger, DateTime date) {
   final id = _idOn(date);
   final posted = ledger.entries[id];
-  if (posted == null) fail('no posted entry with id $id');
-  return posted;
+  expect(posted?.id, id);
+  return posted!;
 }
 
 void main() {

@@ -86,6 +86,8 @@ void _populateHistory(Ledger ledger) {
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('theSeedAtItsPinnedDayNeedsHistoryForBothReads', () async {
     final state = LedgerState();
     buildSeed(state, today: _seedToday);

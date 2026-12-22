@@ -192,13 +192,16 @@ void main() {
         );
         final recognizer = VisionTextRecognizer(engine: engine);
 
-        try {
-          await recognizer.recognize(RecognizableImage(Uint8List(0)));
-          fail('expected TextRecognitionFailure');
-        } on TextRecognitionFailure catch (e) {
-          expect(e.message, contains('Vision'));
-          expect(e.message, contains('native recognizer crashed'));
-        }
+        await expectLater(
+          recognizer.recognize(RecognizableImage(Uint8List(0))),
+          throwsA(
+            isA<TextRecognitionFailure>().having(
+              (failure) => failure.message,
+              'message',
+              allOf(contains('Vision'), contains('native recognizer crashed')),
+            ),
+          ),
+        );
       },
     );
   });
@@ -219,13 +222,13 @@ void main() {
     test(
       'a null channel response (not an empty list) throws, per the channel contract',
       () async {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(
-              const MethodChannel('spendwise/vision_text_recognizer'),
-              (MethodCall call) async {
-                return null;
-              },
-            );
+        const channel = MethodChannel('spendwise/vision_text_recognizer');
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        messenger.setMockMethodCallHandler(channel, (MethodCall call) async {
+          return null;
+        });
 
         final engine = PluginVisionEngine();
         await expectLater(

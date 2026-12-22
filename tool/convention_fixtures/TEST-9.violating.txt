@@ -1,0 +1,4 @@
+import 'package:http/http.dart';
+
+final file = File('a');
+final image = Image.network(url);

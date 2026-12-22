@@ -40,11 +40,7 @@ const _legacyStatements = [
 ];
 
 void main() {
-  late LedgerDatabase db;
-
-  tearDown(() => db.close());
-
-  Future<Set<String>> tableNames() async {
+  Future<Set<String>> tableNames(LedgerDatabase db) async {
     final rows = await db
         .customSelect(
           "SELECT name FROM sqlite_master WHERE type='table' "
@@ -54,14 +50,19 @@ void main() {
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  Future<Set<String>> columnNames(String table) async {
+  Future<Set<String>> columnNames(LedgerDatabase db, String table) async {
     final rows = await db.customSelect('PRAGMA table_info($table)').get();
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  Future<int> userVersion() async {
+  Future<int> userVersion(LedgerDatabase db) async {
     final row = await db.customSelect('PRAGMA user_version').getSingle();
     return row.read<int>('user_version');
+  }
+
+  LedgerDatabase track(LedgerDatabase database) {
+    addTearDown(database.close);
+    return database;
   }
 
   LedgerDatabase openLegacyDatabase() => LedgerDatabase(
@@ -82,19 +83,19 @@ void main() {
   ];
 
   test('a fresh open creates exactly the ledger tables at version 9', () async {
-    db = LedgerDatabase(NativeDatabase.memory());
+    final db = track(LedgerDatabase(NativeDatabase.memory()));
 
-    expect(await tableNames(), _freshTables);
-    expect(await userVersion(), _freshVersion);
+    expect(await tableNames(db), _freshTables);
+    expect(await userVersion(db), _freshVersion);
   });
 
   test('a v8 database opens to the fresh schema with no old data', () async {
-    db = openLegacyDatabase();
+    final db = track(openLegacyDatabase());
 
-    expect(await tableNames(), _freshTables);
-    expect(await columnNames('accounts'), isNot(contains('legacy_blob')));
-    expect(await columnNames('store_meta'), {'id', 'has_seeded'});
-    expect(await userVersion(), _freshVersion);
+    expect(await tableNames(db), _freshTables);
+    expect(await columnNames(db, 'accounts'), isNot(contains('legacy_blob')));
+    expect(await columnNames(db, 'store_meta'), {'id', 'has_seeded'});
+    expect(await userVersion(db), _freshVersion);
     for (final table in _ledgerTables) {
       final count = db.customSelect('SELECT COUNT(*) AS c FROM $table');
       expect((await count.getSingle()).read<int>('c'), 0, reason: table);
@@ -102,7 +103,7 @@ void main() {
   });
 
   test('a reset v8 database seeds again on first launch', () async {
-    db = openLegacyDatabase();
+    final db = track(openLegacyDatabase());
     final store = DriftLedgerStore(db);
     await store.start();
 

@@ -1,0 +1,5 @@
+void main() {
+  expectLater(stream, emits(1));
+  expect(future, completes);
+  expect(() async => run(), throwsStateError);
+}

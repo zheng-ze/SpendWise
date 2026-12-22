@@ -27,7 +27,6 @@ const openSize = Size(960, 720);
 const checkingId = 'a0000000-0000-0000-0000-000000000001';
 const coffeeId = 'c0000000-0000-0000-0000-000000000001';
 const probeLabel = 'overview probe';
-const decodeWait = Duration(milliseconds: 500);
 const halfTransition = Duration(milliseconds: 100);
 
 class RouteRecorder extends NavigatorObserver {
@@ -242,6 +241,7 @@ Future<EntryHarness> pumpShell(
   HookedLedger? entryLedger,
   ThemeData? theme,
 }) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -308,6 +308,7 @@ VoidCallback addDismiss(WidgetTester tester) =>
     tester.widget<EntryForm>(find.byType(EntryForm)).onDismiss!;
 
 Future<void> resize(WidgetTester tester, Size size) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   await tester.pumpAndSettle();
 }

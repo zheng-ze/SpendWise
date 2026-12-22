@@ -278,7 +278,7 @@ void main() {
 
     test('empty message is set', () {
       final mapped = mapSavingsRate(_read(unrated), today: _today);
-      expect(mapped.emptyMessage, isNotNull);
+      expect(mapped.emptyMessage, 'No income recorded in this period.');
     });
 
     test('empty message is absent when a month has a rate', () {

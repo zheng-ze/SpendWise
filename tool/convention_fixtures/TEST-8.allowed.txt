@@ -1,0 +1,17 @@
+int counter = 0;
+const limit = 1;
+
+void main() {
+  late Ledger ledger;
+
+  void build() => ledger = Ledger();
+
+  setUp(() {
+    counter = 0;
+    build();
+  });
+
+  test('a', () {
+    final local = 1;
+  });
+}

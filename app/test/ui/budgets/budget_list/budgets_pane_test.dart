@@ -85,6 +85,8 @@ Future<void> _expectEditOpensEditor(WidgetTester tester) async {
   expect(_limitEditor, findsOneWidget);
 }
 
+const _midTransition = Duration(milliseconds: 50);
+
 void main() {
   testWidgets('desktop empty list space closes the retained pane', (
     tester,
@@ -270,7 +272,7 @@ void main() {
       await tapBudget(tester, 'b2');
 
       await tester.pageBack();
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(_midTransition);
       container.read(budgetShellModeFixture.notifier).state =
           ShellLayoutMode.open;
       await tester.pump();

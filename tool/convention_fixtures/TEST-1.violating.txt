@@ -1,0 +1,5 @@
+void main() {
+  test('a', () {}, skip: true);
+  group('b', () {}, solo: true);
+  test('c', () => fail('no'));
+}

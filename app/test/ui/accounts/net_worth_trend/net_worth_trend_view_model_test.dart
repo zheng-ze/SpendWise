@@ -65,6 +65,8 @@ NetWorthTrendTileView? _tile(ProviderContainer container) =>
     container.read(netWorthTrendViewModelProvider).requireValue;
 
 void main() {
+  setUp(() => _entryCount = 0);
+
   test('hidesTheTileForAnEmptyLedger', () {
     final container = _setup(_ledger());
 

@@ -11,6 +11,8 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 
 import '../../../support/phone_shell.dart';
 
+import '../../../support/ui_test_timeout.dart';
+
 const _budgetID = 'b1';
 
 final _budget = Budget(
@@ -57,7 +59,7 @@ void main() {
 
     expect(container.read(selectedBudgetProvider), _budgetID);
     expect(container.read(pendingBudgetSelectionProvider), isNull);
-  });
+  }, timeout: uiTestTimeout);
 
   testWidgets('a request set while the flow is mounted selects that budget', (
     tester,
@@ -70,7 +72,7 @@ void main() {
 
     expect(container.read(selectedBudgetProvider), _budgetID);
     expect(container.read(pendingBudgetSelectionProvider), isNull);
-  });
+  }, timeout: uiTestTimeout);
 
   testWidgets('no request selects nothing', (tester) async {
     final container = _container();
@@ -79,5 +81,5 @@ void main() {
 
     expect(container.read(selectedBudgetProvider), isNull);
     expect(container.read(pendingBudgetSelectionProvider), isNull);
-  });
+  }, timeout: uiTestTimeout);
 }

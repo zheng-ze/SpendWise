@@ -1,0 +1,7 @@
+void main() {
+  test('a', () {
+    addTearDown(container.dispose);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view.devicePixelRatio = 1;
+  });
+}

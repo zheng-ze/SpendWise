@@ -27,7 +27,6 @@ const _payID = 'bbbbbbbb-0000-4000-8000-000000000003';
 const _unnamedID = 'bbbbbbbb-0000-4000-8000-000000000004';
 const _transferID = 'bbbbbbbb-0000-4000-8000-000000000005';
 final _today = DateTime.utc(2027, 6, 1);
-const _settleDelay = Duration(milliseconds: 1);
 const _marchLabel = 'Mar 2027';
 const _aprilLabel = 'Apr 2027';
 
@@ -403,7 +402,7 @@ void main() {
       final subscription = container.listen(provider, (_, _) {});
       final viewModel = container.read(provider.notifier);
       subscription.close();
-      await Future<void>.delayed(_settleDelay);
+      await pumpEventQueue();
 
       viewModel.retry();
 

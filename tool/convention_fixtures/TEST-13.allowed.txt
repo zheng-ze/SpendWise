@@ -1,0 +1,6 @@
+void main() {
+  test('a', () {
+    expect(ready, isTrue);
+    expect(value, 1);
+  });
+}

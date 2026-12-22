@@ -123,11 +123,7 @@ void main() {
     symbol: 'fork',
   );
 
-  Future<void> settle() async {
-    for (var i = 0; i < 20; i++) {
-      await Future<void>.delayed(Duration.zero);
-    }
-  }
+  Future<void> settle() => pumpEventQueue(times: 20);
 
   Future<void> debouncedSave() async {
     await settle();
@@ -985,7 +981,10 @@ void main() {
         "VALUES ('a1', 'wallet', 0, '[]', 0, 1, 3)",
       );
 
-      await expectLater(store.load(), throwsA(anything));
+      await expectLater(
+        store.load(),
+        throwsA(isA<domain.LedgerInvariantViolation>()),
+      );
     });
     test('a storage error propagates out of load', () async {
       await db.customStatement('DROP TABLE entries');
@@ -993,7 +992,7 @@ void main() {
       await expectLater(
         store.load(),
         throwsA(
-          isA<Exception>().having(
+          isA<SqliteException>().having(
             (e) => e.toString(),
             'message',
             contains('entries'),

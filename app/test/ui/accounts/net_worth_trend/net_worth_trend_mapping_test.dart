@@ -43,7 +43,7 @@ void main() {
     });
 
     test('showsWithTwoPoints', () {
-      expect(_tile(['100', '150']), isNotNull);
+      expect(_tile(['100', '150']), isA<NetWorthTrendTileView>());
     });
   });
 

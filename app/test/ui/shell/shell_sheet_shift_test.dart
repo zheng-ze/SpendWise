@@ -260,6 +260,7 @@ Future<void> _verifyResizing(WidgetTester tester) async {
   await tester.pumpAndSettle();
   final draft = _probe(tester, _sheetKey);
   final detail = _probe(tester, const ValueKey('detail-first'));
+  addTearDown(tester.view.resetPhysicalSize);
   for (final size in [_phoneSize, _openSize, _shortSize, _openSize]) {
     tester.view.physicalSize = size;
     await tester.pumpAndSettle();

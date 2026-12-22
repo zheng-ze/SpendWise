@@ -20,7 +20,6 @@ const _foodID = '44444444-4444-4444-4444-444444444444';
 const _coffeeID = 'ABCDEF01-aaaa-4bbb-8ccc-0123456789ab';
 const _teaID = 'bbbbbbbb-0000-4000-8000-000000000002';
 final _today = DateTime.utc(2027, 6, 1);
-const _settleDelay = Duration(milliseconds: 1);
 
 final _juneKey = HistoryCalendarKey.forMonth(DateTime.utc(2027, 6, 17));
 final _gymDay = DateTime.utc(2027, 6, 5);
@@ -273,7 +272,7 @@ void main() {
       viewModel.retry();
       expect(queries.retryCount, 1);
       subscription.close();
-      await Future<void>.delayed(_settleDelay);
+      await pumpEventQueue();
       viewModel.retry();
 
       expect(queries.retryCount, 1);

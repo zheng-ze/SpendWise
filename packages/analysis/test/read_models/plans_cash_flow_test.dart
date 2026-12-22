@@ -455,7 +455,6 @@ void main() {
       expect(() => flow.days.add(flow.end), throwsUnsupportedError);
       expect(flow.toString(), startsWith('PlansCashFlow(days: 31'));
       expect(flow.end.toString(), startsWith('CashFlowPoint(date: '));
-      expect(flow.end.hashCode, flow.end.hashCode);
     });
 
     test('a local non-midnight date normalizes to its UTC day', () {

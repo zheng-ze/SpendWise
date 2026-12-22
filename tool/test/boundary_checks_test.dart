@@ -6,7 +6,10 @@ import '../boundary_lines.dart';
 import '../convention_rules.dart';
 import '../pubspec_rules.dart';
 
-const _cliPath = 'conventions.dart';
+import 'support/compiled_cli.dart';
+
+final String _cli = compileConventions();
+
 const _mainBranch = 'main';
 const _packagesListing = 'tool/packages.txt';
 const _domainPubspec = 'packages/domain/pubspec.yaml';
@@ -33,6 +36,7 @@ void _write(Directory repo, String path, String content) {
 
 Future<Directory> _repo(Map<String, String> files) async {
   final repo = Directory.systemTemp.createTempSync('boundary_checks');
+  addTearDown(() => repo.deleteSync(recursive: true));
   await _git(repo, ['init', '-q', '-b', _mainBranch]);
   await _git(repo, ['config', 'user.email', 'test@example.com']);
   await _git(repo, ['config', 'user.name', 'Test']);
@@ -48,11 +52,7 @@ Future<Directory> _repo(Map<String, String> files) async {
 }
 
 Future<ProcessResult> _run(Directory repo, List<String> arguments) {
-  final script = File(_cliPath).absolute.path;
-  return Process.run('dart', [
-    script,
-    ...arguments,
-  ], workingDirectory: repo.path);
+  return Process.run('dart', [_cli, ...arguments], workingDirectory: repo.path);
 }
 
 Future<ProcessResult> _runOnFeature(
@@ -71,6 +71,8 @@ Future<ProcessResult> _runOnFeature(
 }
 
 void main() {
+  tearDownAll(() => deleteCompiled(_cli));
+
   group('BOUND-3 per-layer patterns', () {
     final rule = _rule('BOUND-3');
     const app = "import 'package:spendwise/boot/providers.dart';";
@@ -168,12 +170,8 @@ flutter:
   });
 
   group('pubspec rules through the CLI', () {
-    late Directory repo;
-
-    tearDown(() => repo.deleteSync(recursive: true));
-
     Future<String> reported(String pubspec, {String path = _appPubspec}) async {
-      repo = await _repo({path: pubspec});
+      final repo = await _repo({path: pubspec});
       final result = await _run(repo, _boundaries);
       return '${result.stderr}';
     }
@@ -221,11 +219,7 @@ flutter:
       expect(text, contains('$_domainPubspec:3: [BOUND-10]'));
       expect(text, contains('$_domainPubspec:6: [BOUND-10]'));
       expect(text, contains('keep them pure Dart'));
-      final app = await _run(repo, _boundaries);
-      expect(
-        '${app.stderr}',
-        isNot(contains('app/pubspec.yaml:3: [BOUND-10]')),
-      );
+      expect(text, isNot(contains('app/pubspec.yaml:3: [BOUND-10]')));
     });
 
     test('BOUND-19 bans test_support outside dev_dependencies', () async {
@@ -253,13 +247,13 @@ flutter:
     });
 
     test('a clean pubspec passes', () async {
-      repo = await _repo({});
+      final repo = await _repo({});
       final result = await _run(repo, _boundaries);
       expect(result.exitCode, 0);
     });
 
     test('--base ignores a pubspec that is not edited', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  provider: ^6.0.0\n',
       });
       final result = await _runOnFeature(repo, {
@@ -269,7 +263,7 @@ flutter:
     });
 
     test('--base reports an edited pubspec', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  provider: ^6.0.0\n',
       });
       final result = await _runOnFeature(repo, {
@@ -280,12 +274,8 @@ flutter:
   });
 
   group('import graph through the CLI', () {
-    late Directory repo;
-
-    tearDown(() => repo.deleteSync(recursive: true));
-
     test('BOUND-8 reports every member of a package import cycle', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _importerPath: _crossImport,
         _importedPath: _backImport,
       });
@@ -297,7 +287,7 @@ flutter:
     });
 
     test('BOUND-8 follows relative, export and conditional edges', () async {
-      repo = await _repo({
+      final repo = await _repo({
         'app/lib/a.dart': "export 'b.dart';\n",
         'app/lib/b.dart':
             "import 'c.dart'\n    if (dart.library.io) 'a.dart';\n",
@@ -310,7 +300,7 @@ flutter:
     });
 
     test('BOUND-8 reports a file that imports itself', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _importerPath: "import 'package:spendwise/importer.dart';\n",
       });
       final result = await _run(repo, _boundaries);
@@ -320,7 +310,7 @@ flutter:
     test(
       'BOUND-8 ignores dart: libraries, parent paths and acyclic imports',
       () async {
-        repo = await _repo({
+        final repo = await _repo({
           'app/lib/x/leaf.dart':
               "import 'dart:async';\nimport '../top.dart';\n",
           'app/lib/top.dart': '',
@@ -331,7 +321,7 @@ flutter:
     );
 
     test('--base reports a cycle when a member is edited', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _importerPath: _crossImport,
         _importedPath: _backImport,
       });
@@ -342,7 +332,7 @@ flutter:
     });
 
     test('--base ignores a cycle when no member is edited', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _importerPath: _crossImport,
         _importedPath: _backImport,
       });
@@ -351,7 +341,7 @@ flutter:
     });
 
     test('BOUND-21 reports a declared dependency no file imports', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec:
             '${_appHeader}dependencies:\n  meta: ^1.0.0\n  xml: ^7.0.0\n',
         _importerPath: "import 'package:meta/meta.dart';\n",
@@ -363,7 +353,7 @@ flutter:
     });
 
     test('BOUND-21 counts imports in tests and analysis_options', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec:
             '${_appHeader}dependencies:\n  meta: ^1.0.0\ndev_dependencies:\n  lints: ^6.0.0\n  test: ^1.0.0\n  build_runner: ^2.0.0\n',
         'app/test/a_test.dart':
@@ -376,7 +366,7 @@ flutter:
     });
 
     test('BOUND-21 ignores a package: string that is not an import', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
         _importerPath: "const text = 'package:xml/xml.dart';\n",
       });
@@ -385,7 +375,7 @@ flutter:
     });
 
     test('BOUND-21 counts a conditional import', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
         _importerPath:
             "import 'dart:async'\n    if (dart.library.io) 'package:xml/xml.dart';\n",
@@ -395,7 +385,7 @@ flutter:
     });
 
     test('BOUND-21 checks a package whose only change is a deletion', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
         _importerPath: "import 'package:xml/xml.dart';\n",
       });
@@ -404,7 +394,7 @@ flutter:
     });
 
     test('BOUND-21 skips overrides and command-line tools', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec:
             '${_appHeader}dev_dependencies:\n  build_runner: ^2.0.0\n  coverage: ^1.0.0\n  drift_dev: ^2.0.0\ndependency_overrides:\n  unused: ^1.0.0\n',
       });
@@ -413,7 +403,7 @@ flutter:
     });
 
     test('BOUND-21 skips a package with no edited file under --base', () async {
-      repo = await _repo({
+      final repo = await _repo({
         _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
       });
       final result = await _runOnFeature(repo, {

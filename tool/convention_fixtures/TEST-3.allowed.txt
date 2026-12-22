@@ -1,0 +1,6 @@
+void main() {
+  test('a', () {
+    expect(failure, isA<Exception>());
+    expect(run, throwsA(isA<FormatException>()));
+  });
+}

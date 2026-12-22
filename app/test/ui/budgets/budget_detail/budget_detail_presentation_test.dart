@@ -63,7 +63,7 @@ void main() {
     final presentation = await presentationFor(
       detailLedger(budgets: [detailBudget()], entries: [income]),
     );
-    expect(presentation.emptyCopy, isNotNull);
+    expect(presentation.emptyCopy?.title, 'No spending yet this month');
   });
 
   test('entries only in another year give the selected month the empty '

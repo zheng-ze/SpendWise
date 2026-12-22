@@ -40,7 +40,22 @@ the same PR.
 | BOUND-20 | an any version, a git source or dependency_overrides in a pubspec.yaml | pin a version range from pub.dev and fix the conflict instead of overriding it | pubspec | none | #726 | enforced |
 | BOUND-21 | a declared dependency that no file imports | remove it from the pubspec.yaml | graph | none | #726 | enforced |
 | lint-suppression | ignore or ignore_for_file comment | fix the lint or surface the exception to the owner | regex | none | #709 | enforced |
-| golden-test | golden test during the UI revamp | test behavior, not visuals | regex | none | #709 | enforced |
+| TEST-1 | skip, solo, retry, fail() and markTestSkipped in tests | delete or fix the test | regex | none | #727 | enforced |
+| TEST-2 | a test whose only assertions are isNotNull or anything | assert the value | regex | none | #727 | enforced |
+| TEST-3 | throwsException and throwsA on anything, Object, Exception or Error | use a specific exception type | regex | none | #727 | enforced |
+| TEST-4 | Future.delayed, sleep and pump with an inline Duration in tests | use pumpAndSettle, pumpEventQueue or a fake timer | regex | none | #727 | enforced |
+| TEST-5 | unseeded Random in tests | use a seeded Random and an injected clock | regex | none | #727 | enforced |
+| TEST-6 | print and ignore comments in tests | remove them | regex | none | #727 | enforced |
+| TEST-7 | testWidgets without a named-constant timeout | set a timeout | regex | none | #727 | enforced |
+| TEST-8 | mutable state shared across tests | build state per test | regex | none | #727 | enforced |
+| TEST-9 | real network or disk access in unit tests | use an in-memory fake | regex | app/test/conventions/repo_conventions_test.dart, app/test/platform/orientation_config_test.dart, app/test/persistence/schema_snapshot_test.dart, app/test/persistence/database_connection_native_test.dart, app/test/import/import_file_picker_service_test.dart, app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart, packages/ocr/test/fixtures_corpus_test.dart | #727 | enforced |
+| TEST-10 | mockito and golden assertions | use hand-written fakes; no goldens during the UI revamp | regex | none | #727 | enforced |
+| TEST-11 | a test with no assertion | assert the observable result | regex | none | #727 | enforced |
+| TEST-12 | an assertion that cannot fail | assert a value the code under test produces | regex | none | #727 | enforced |
+| TEST-13 | expect inside if or catch in a test | assert the condition first or use throwsA | regex | none | #727 | enforced |
+| TEST-14 | an async matcher whose result is dropped | use await expectLater | regex | none | #727 | enforced |
+| TEST-15 | Stopwatch in tests | use a fake clock | regex | none | #727 | enforced |
+| TEST-16 | a global test override that is never reset | reset it with addTearDown or tearDown | regex | none | #727 | enforced |
 | MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
 | MONEY-3 | Decimal.toDouble() outside the chart helper | use chartValue or chartRatio from app/lib/ui/format/chart_value.dart | plugin | app/lib/ui/format/chart_value.dart | #711 | enforced |
 | MONEY-4 | toStringAsFixed outside app/lib/ui/format/ | use the formatting helpers in money_format.dart | regex | app/lib/ui/format/ | #711 | enforced |
@@ -302,3 +317,14 @@ in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line 
 so BOUND-21 skips them. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
 `dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`.
 `analyze_changed.sh` runs the pubspec and graph rules, like the `git` rules, through `--repo-rules`.
+
+The TEST rules parse test files with the `analyzer` package (syntax only, `tool/test_rules.dart`), so
+code inside string literals never matches. Their mechanism column reads `regex` because
+`tool/conventions.dart` runs them. TEST-2 reports a test whose assertions are all `isNotNull`,
+`isNot(null)` or `anything`; TEST-11 counts `expect*`, `assert*` and `verify*` calls as assertions.
+TEST-4 allows `pump` with a named constant. TEST-5 covers `Random()` only, because DATE-5 bans
+`DateTime.now()`. TEST-7 covers every `testWidgets`. TEST-8 allows state that a `setUp` of the
+declaring scope reassigns or clears, directly or through a helper. TEST-9 skips `tool/` and `spendwise_lints` tests, whose subject is
+files. TEST-10 replaces the earlier `golden-test` rule; `mocktail` is allowed and BOUND-9 covers
+`mockito` in a pubspec. TEST-13 and TEST-14 are syntactic guards: TEST-14 cannot see that a plain
+closure returns a future.

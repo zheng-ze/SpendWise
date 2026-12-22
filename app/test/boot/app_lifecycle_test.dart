@@ -108,7 +108,7 @@ void main() {
       store.calls.clear();
 
       app.handleLifecycle(state);
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue(times: 1);
 
       expect(store.calls, contains(StoreCall.flushNow));
     });
@@ -121,7 +121,7 @@ void main() {
 
     app.handleLifecycle(AppLifecycleState.resumed);
     app.handleLifecycle(AppLifecycleState.paused);
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 1);
 
     expect(clock.reads, 0);
     expect(store.calls, isNot(contains(StoreCall.flushNow)));
@@ -135,7 +135,7 @@ void main() {
     final zoneErrors = <Object>[];
     await runZonedGuarded(() async {
       app.handleLifecycle(AppLifecycleState.paused);
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue(times: 1);
     }, (error, stackTrace) => zoneErrors.add(error));
 
     expect(zoneErrors, isEmpty);
@@ -151,7 +151,7 @@ void main() {
 
     app.handleLifecycle(AppLifecycleState.resumed);
     app.handleLifecycle(AppLifecycleState.paused);
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 1);
 
     expect(clock.reads, 0);
     expect(store.calls, isNot(contains(StoreCall.flushNow)));

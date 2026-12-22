@@ -1,0 +1,6 @@
+int counter = 0;
+
+void main() {
+  late Ledger ledger;
+  setUpAll(() => ledger = Ledger());
+}

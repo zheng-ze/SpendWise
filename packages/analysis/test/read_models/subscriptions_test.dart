@@ -331,11 +331,6 @@ void main() {
         result.nextCharges.first.toString(),
         startsWith('UpcomingCharge('),
       );
-      expect(result.plans.single.hashCode, result.plans.single.hashCode);
-      expect(
-        result.nextCharges.first.hashCode,
-        result.nextCharges.first.hashCode,
-      );
     });
 
     test('a local non-midnight charge date normalizes to its UTC day', () {

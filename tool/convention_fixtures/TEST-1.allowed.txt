@@ -1,0 +1,6 @@
+void main() {
+  test('a', () {
+    probe.fail();
+    expect(skip, 1);
+  });
+}

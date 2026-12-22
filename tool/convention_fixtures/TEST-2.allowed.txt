@@ -1,0 +1,6 @@
+void main() {
+  test('a', () {
+    expect(value, isNotNull);
+    expect(value.name, 'Lunch');
+  });
+}

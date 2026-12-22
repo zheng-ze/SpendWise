@@ -1067,7 +1067,7 @@ void main() {
       viewModel.setNote('typed note');
 
       viewModel.requestScan(ReceiptScanSource.gallery);
-      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await pumpEventQueue();
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.noteText, 'typed note');
@@ -1241,7 +1241,7 @@ void main() {
             symbol: coffee.symbol,
           ),
         );
-        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await pumpEventQueue();
 
         expect(seen, hasLength(1));
         expect(seen.single.categoryLabel, 'Espresso');

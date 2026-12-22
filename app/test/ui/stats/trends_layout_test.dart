@@ -105,6 +105,7 @@ Future<_Setup> _pumpFlow(
   required ShellLayoutMode mode,
   Size size = _openSize,
 }) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -128,6 +129,7 @@ Future<void> _setShell(
   required ShellLayoutMode mode,
   required Size size,
 }) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   await tester.pumpWidget(
     _TrendsApp(container: container, mode: mode, size: size),

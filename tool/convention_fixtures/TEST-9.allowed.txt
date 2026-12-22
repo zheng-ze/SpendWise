@@ -1,0 +1,2 @@
+final database = NativeDatabase.memory();
+const note = 'File(a)';

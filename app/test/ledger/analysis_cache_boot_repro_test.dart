@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -61,14 +59,11 @@ void main() {
 
       ledger.commands.resolvePlans(DateTime.utc(2026, 7, 15));
 
-      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
-      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
+      Future<void> refresh() =>
+          cache.refresh(ledger.state, sourceRevision: ledger.revision);
 
-      await Future<void>.delayed(const Duration(seconds: 2));
-
-      unawaited(cache.refresh(ledger.state, sourceRevision: ledger.revision));
-
-      await Future<void>.delayed(const Duration(seconds: 2));
+      await Future.wait([refresh(), refresh()]);
+      await refresh();
 
       expect(cache.items, isNotEmpty);
       expect(cache.itemsRevision, greaterThan(0));

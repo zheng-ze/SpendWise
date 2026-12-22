@@ -87,11 +87,11 @@ jobs:
 
       - name: Test lint plugin
         working-directory: packages/spendwise_lints
-        run: dart test
+        run: dart test --test-randomize-ordering-seed=random
 
       - name: Test repository tools
         working-directory: tool
-        run: dart test
+        run: dart test --test-randomize-ordering-seed=random
 
       - name: Analyze
         shell: bash
@@ -192,7 +192,7 @@ jobs:
 
       - name: Run tests
         working-directory: packages/domain
-        run: dart run coverage:test_with_coverage
+        run: dart run coverage:test_with_coverage -- --test-randomize-ordering-seed=random
 
       - name: Require coverage on edited files
         shell: bash
@@ -234,7 +234,7 @@ jobs:
 
       - name: Run tests
         working-directory: packages/analysis
-        run: dart run coverage:test_with_coverage
+        run: dart run coverage:test_with_coverage -- --test-randomize-ordering-seed=random
 
       - name: Require coverage on edited files
         shell: bash
@@ -276,7 +276,7 @@ jobs:
 
       - name: Run tests
         working-directory: packages/ocr
-        run: flutter test
+        run: flutter test --test-randomize-ordering-seed=random
 
   app-tests:
     name: App tests (shard ${{ matrix.shard }})
@@ -316,7 +316,7 @@ jobs:
         run: |
           mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort |
             awk -v total=${{ strategy.job-total }} -v index_=${{ matrix.shard }} '(NR - 1) % total == index_')
-          flags=(--no-pub)
+          flags=(--no-pub --test-randomize-ordering-seed=random)
           if [ "$COVERAGE" = true ]; then flags+=(--coverage); fi
           flutter test "${flags[@]}" "${files[@]}"
 

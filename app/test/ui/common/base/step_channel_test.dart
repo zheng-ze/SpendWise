@@ -5,6 +5,8 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 
 import '../../../support/step_recorder.dart';
 
+import '../../../support/ui_test_timeout.dart';
+
 class _Emitter extends Notifier<int> with StepEmitter<String> {
   @override
   int build() => 0;
@@ -142,6 +144,6 @@ void main() {
       container.read(_autoProvider.notifier).emitStep('b');
 
       expect(received, ['a']);
-    });
+    }, timeout: uiTestTimeout);
   });
 }

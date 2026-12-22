@@ -14,9 +14,9 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.da
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 import '../../../support/enum_labels.dart';
+import '../../../support/pump_until.dart';
 
 const _readyTimeout = Duration(seconds: 5);
-const _maxReadyPumps = 100;
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
@@ -328,31 +328,28 @@ void main() {
 
 Future<CategoryDetailViewState> waitForBody<
   T extends SectionState<CategoryDetailReadyBody>
->(ProviderContainer container, CategoryDetailArgs args) async {
-  for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-    final state = container.read(categoryDetailViewModelProvider(args)).value;
-    if (state != null && state.body is T) return state;
-    await Future<void>.delayed(Duration.zero);
-  }
-  throw TimeoutException('Detail did not reach $T', _readyTimeout);
-}
+>(ProviderContainer container, CategoryDetailArgs args) => waitForState(
+  container,
+  args,
+  (state) => state.body is T,
+  reason: 'Detail did not reach $T',
+);
 
 Future<CategoryDetailViewState> waitForDetail(
   ProviderContainer container,
   CategoryDetailArgs args,
-) async {
-  for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-    final state = container.read(categoryDetailViewModelProvider(args)).value;
+) {
+  bool current(CategoryDetailViewState state) {
     final revision = container.read(ledgerSessionProvider)?.ledger.revision;
-    final body = state?.body.valueOrNull;
-    if (body != null && body.sourceRevision == revision) {
-      return state!;
-    }
-    await Future<void>.delayed(Duration.zero);
+    final body = state.body.valueOrNull;
+    return body != null && body.sourceRevision == revision;
   }
-  throw TimeoutException(
-    'Detail did not reach the current revision',
-    _readyTimeout,
+
+  return waitForState(
+    container,
+    args,
+    current,
+    reason: 'Detail did not reach the current revision',
   );
 }
 
@@ -361,21 +358,36 @@ Future<CategoryDetailViewState> waitForTrend(
   CategoryDetailArgs args,
   AnalysisPeriodMode mode,
   String highlightedPeriod,
-) async {
-  for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-    final state = container.read(categoryDetailViewModelProvider(args)).value;
-    final trend = state?.body.valueOrNull?.trend;
-    final index = trend?.selectedIndex ?? -1;
-    final highlightMatches =
-        trend != null &&
-        index >= 0 &&
-        index < trend.bars.length &&
-        trend.bars[index].semanticLabel == highlightedPeriod;
-    if (trend?.mode == mode && highlightMatches) return state!;
-    await Future<void>.delayed(Duration.zero);
+) {
+  bool highlighted(CategoryDetailViewState state) {
+    final trend = state.body.valueOrNull?.trend;
+    if (trend == null || trend.mode != mode) return false;
+    final index = trend.selectedIndex;
+    if (index < 0 || index >= trend.bars.length) return false;
+    return trend.bars[index].semanticLabel == highlightedPeriod;
   }
-  throw TimeoutException(
-    'Trend did not highlight $highlightedPeriod in ${periodModeLabel(mode)} mode',
-    _readyTimeout,
+
+  return waitForState(
+    container,
+    args,
+    highlighted,
+    reason:
+        'Trend did not highlight $highlightedPeriod in ${periodModeLabel(mode)} mode',
   );
+}
+
+Future<CategoryDetailViewState> waitForState(
+  ProviderContainer container,
+  CategoryDetailArgs args,
+  bool Function(CategoryDetailViewState) matches, {
+  required String reason,
+}) async {
+  CategoryDetailViewState? current() =>
+      container.read(categoryDetailViewModelProvider(args)).value;
+
+  await pumpUntil(() {
+    final state = current();
+    return state != null && matches(state);
+  }, reason: reason);
+  return current()!;
 }

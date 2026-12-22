@@ -74,6 +74,8 @@ FixedVsFlexible _expected(
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('twoDatesInTheSameMonthAreEqualQueries', () {
     final query = FixedVsFlexibleQuery(endMonth: _endMonth);
 

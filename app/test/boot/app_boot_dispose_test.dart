@@ -129,7 +129,7 @@ void main() {
     final zoneErrors = <Object>[];
     await runZonedGuarded(() async {
       app.dispose();
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue(times: 1);
     }, (error, stackTrace) => zoneErrors.add(error));
 
     expect(zoneErrors, isEmpty);

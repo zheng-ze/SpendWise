@@ -61,6 +61,8 @@ DayOfWeekPattern _expected(
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('twoDatesInTheSameMonthAreEqualQueries', () {
     final query = DayOfWeekPatternQuery(endMonth: _endMonth);
 

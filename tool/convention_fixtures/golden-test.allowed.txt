@@ -1,2 +1,0 @@
-expect(find.byType(Chart), findsOneWidget);
-final comparator = goldenFile;

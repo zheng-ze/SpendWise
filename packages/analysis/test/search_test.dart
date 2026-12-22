@@ -40,8 +40,6 @@ void main() {
     expect(byName.single.matches.single.entry.name, 'Lunch');
     expect(byName.single.matches.single.category, category);
     expect(byCategory.single.expense, Decimal.parse('12'));
-    expect(byName.single, byName.single);
-    expect(byName.single.hashCode, byName.single.hashCode);
     final record = byName.single.matches.single;
     final equalRecord = entryRecord(ledger, record.entry);
     expect(record, equalRecord);
@@ -85,7 +83,5 @@ void main() {
       'First',
     ]);
     expect(days.first.expense, Decimal.parse('10'));
-    expect(days.first, days.first);
-    expect(days.first.hashCode, days.first.hashCode);
   });
 }

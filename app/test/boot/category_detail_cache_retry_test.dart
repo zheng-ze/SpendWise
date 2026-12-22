@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,9 +8,9 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.da
 
 import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
+import '../support/pump_until.dart';
 
 const _readyTimeout = Duration(seconds: 5);
-const _maxReadyPumps = 100;
 
 class StoreHolder {
   StoreHolder(this.current);
@@ -117,17 +115,16 @@ Future<CategoryDetailReadyBody> readyDetail(
   ProviderContainer container,
   CategoryDetailArgs args,
 ) async {
-  for (var attempt = 0; attempt < _maxReadyPumps; attempt++) {
-    final state = container.read(categoryDetailViewModelProvider(args)).value;
+  CategoryDetailReadyBody? current() => container
+      .read(categoryDetailViewModelProvider(args))
+      .value
+      ?.body
+      .valueOrNull;
+
+  await pumpUntil(() {
     final session = container.read(ledgerSessionProvider);
-    final body = state?.body.valueOrNull;
-    if (body != null && body.sourceRevision == session?.ledger.revision) {
-      return body;
-    }
-    await Future<void>.delayed(Duration.zero);
-  }
-  throw TimeoutException(
-    'Detail did not reach the current revision',
-    _readyTimeout,
-  );
+    final body = current();
+    return body != null && body.sourceRevision == session?.ledger.revision;
+  }, reason: 'Detail did not reach the current revision');
+  return current()!;
 }

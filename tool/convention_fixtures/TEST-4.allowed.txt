@@ -1,0 +1,6 @@
+Future<void> f(WidgetTester tester) async {
+  await pumpEventQueue();
+  await tester.pump(routeTransition);
+  await tester.pump();
+  const note = 'Future.delayed';
+}

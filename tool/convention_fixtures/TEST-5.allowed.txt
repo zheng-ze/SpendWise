@@ -1,0 +1,2 @@
+final value = Random(seed);
+const note = 'Random()';

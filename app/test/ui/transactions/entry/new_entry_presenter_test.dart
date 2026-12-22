@@ -24,6 +24,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
 import '../../../support/phone_shell.dart';
+import '../../../support/pump_until.dart';
 import '../../../support/step_recorder.dart';
 import '../../../support/ui_test_timeout.dart';
 
@@ -473,18 +474,10 @@ void main() {
       container
           .read(entryFormViewModelProvider(null).notifier)
           .requestScan(ReceiptScanSource.camera);
-      for (var i = 0; i < 400; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        if (container.read(receiptEntryCoordinatorProvider(null)).scanning) {
-          break;
-        }
-      }
-      for (var i = 0; i < 400; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        if (!container.read(receiptEntryCoordinatorProvider(null)).scanning) {
-          break;
-        }
-      }
+      bool scanning() =>
+          container.read(receiptEntryCoordinatorProvider(null)).scanning;
+      await pumpUntil(scanning, reason: 'the scan did not start');
+      await pumpUntil(() => !scanning(), reason: 'the scan did not finish');
     });
     expect(stopAfterScan, ReceiptScanStop.permissionDenied);
     await closeAdd(tester);
@@ -550,9 +543,10 @@ void main() {
                 },
               ),
         );
-        for (var i = 0; i < 200 && gates.length < expected; i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 5));
-        }
+        await pumpUntil(
+          () => gates.length >= expected,
+          reason: 'the recognizer was not called',
+        );
         expect(gates, hasLength(expected));
       }
 
@@ -562,14 +556,15 @@ void main() {
       expect(read().scanning, isTrue);
 
       gates[0].complete();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await pumpEventQueue();
       expect(read().scanning, isTrue);
       expect(draft, {'name': 'fresh', 'amount': '', 'date': null});
 
       gates[1].complete();
-      for (var i = 0; i < 200 && read().scanning; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 5));
-      }
+      await pumpUntil(
+        () => !read().scanning,
+        reason: 'the newer scan did not finish',
+      );
       expect(read().scanning, isFalse);
       expect(draft['name'], 'Coffee Shop');
       expect(draft['amount'], Decimal.parse('12.50'));

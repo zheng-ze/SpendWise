@@ -11,6 +11,7 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 import '../../../support/image_picker_channel.dart';
+import '../../../support/pump_until.dart';
 
 const _cameraDenied = 'camera_access_denied';
 const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
@@ -57,6 +58,9 @@ void main() {
 
   setUp(() {
     gate = null;
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.listen(receiptEntryCoordinatorProvider(null), (_, _) {});
   });
 
   tearDown(() {
@@ -66,15 +70,7 @@ void main() {
         .setMockMethodCallHandler(_visionChannel, null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_documentScannerChannel, null);
-    container.dispose();
   });
-
-  ProviderContainer startContainer() {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    container.listen(receiptEntryCoordinatorProvider(null), (_, _) {});
-    return container;
-  }
 
   ReceiptEntryCoordinator coordinator() =>
       container.read(receiptEntryCoordinatorProvider(null).notifier);
@@ -82,19 +78,15 @@ void main() {
   ReceiptOrchestrationState state() =>
       container.read(receiptEntryCoordinatorProvider(null));
 
-  Future<void> idle() async {
-    for (var i = 0; i < 200; i++) {
-      if (!state().scanning) return;
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    fail('coordinator did not finish recognition');
-  }
+  Future<void> idle() => pumpUntil(
+    () => !state().scanning,
+    reason: 'coordinator did not finish recognition',
+  );
 
   group('recognition state', () {
     test(
       'scanning is true during recognition, then returns to false',
       () async {
-        container = startContainer();
         gate = Completer<void>();
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
@@ -122,7 +114,6 @@ void main() {
     test(
       'calls onPrefill once with the extracted fields after recognition',
       () async {
-        container = startContainer();
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
               _mlKitChannel,
@@ -159,7 +150,6 @@ void main() {
     test(
       'is set exactly once on a scan that ends without prefilling',
       () async {
-        container = startContainer();
         mockImagePickerResult(errorCode: _cameraDenied);
         var isAvailableCalled = false;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -190,7 +180,6 @@ void main() {
     test(
       'clearScanStop clears a previously set scanStop exactly once',
       () async {
-        container = startContainer();
         mockImagePickerResult(errorCode: _cameraDenied);
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(_documentScannerChannel, (call) async {
@@ -226,7 +215,6 @@ void main() {
     });
 
     test('a cancelled capture returns early without falling through', () async {
-      container = startContainer();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(_documentScannerChannel, (call) async {
             if (call.method == 'scanDocument') return null;
@@ -248,7 +236,6 @@ void main() {
     });
 
     test('an unavailable scanner falls through to the plain picker', () async {
-      container = startContainer();
       mockImagePickerResult(errorCode: _cameraDenied);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(_documentScannerChannel, (call) async {
@@ -273,7 +260,6 @@ void main() {
     });
 
     test('a captured native scan recognizes the captured bytes', () async {
-      container = startContainer();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             _visionChannel,
@@ -305,7 +291,6 @@ void main() {
 
   group('applyCroppedDocument', () {
     test('recognizes the uploaded bytes as a gallery scan', () async {
-      container = startContainer();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             _mlKitChannel,

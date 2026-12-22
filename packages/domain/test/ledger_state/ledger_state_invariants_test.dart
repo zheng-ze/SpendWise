@@ -57,7 +57,7 @@ void main() {
   test('the raw constructor stores what it is given without validating', () {
     final state = LedgerState(plans: {planID: plan(sourceID: uuid(9))});
 
-    expect(state.plans[planID], isNotNull);
+    expect(state.plans[planID]?.template.sourceID, uuid(9));
   });
 
   test('an active entry referencing an archived holder violates nothing', () {

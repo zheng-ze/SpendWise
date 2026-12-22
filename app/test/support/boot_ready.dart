@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/providers.dart';
 
@@ -10,7 +9,7 @@ Future<T> awaitPhase<T extends AppPhase>(
 }) async {
   Future<T> wait() async {
     while (container.read(appBootProvider) is! T) {
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue(times: 1);
     }
     return container.read(appBootProvider) as T;
   }
