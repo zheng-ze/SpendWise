@@ -29,6 +29,8 @@ final _firing = <String, List<String>>{
     _inTest('expect(a, isNot(isNull));'),
   ],
   'TEST-3': [
+    'final matcher = throwsA(isException);',
+    'final matcher = throwsA(isNotNull);',
     'final matcher = throwsException;',
     'final matcher = throwsA(anything);',
     'final matcher = throwsA(isA<Object>());',
@@ -54,11 +56,19 @@ final _firing = <String, List<String>>{
     _timed('5'),
   ],
   'TEST-8': [
+    'late final Ledger ledger;',
+    'void main() {\n  final log = <int>[];\n}',
+    'final seen = <String, int>{};',
     'var counter = 0;',
     'void main() {\n  late final Ledger ledger;\n}',
     "void main() {\n  group('a', () {\n    var counter = 0;\n  });\n}",
   ],
   'TEST-9': [
+    "final temp = Directory.systemTemp.createTempSync('a');",
+    'final file = File.fromUri(uri);',
+    'final file = io.File(path);',
+    'final image = Image.file(file);',
+    'final socket = WebSocket.connect(url);',
     "import 'package:http/http.dart';",
     "import 'package:dio/dio.dart';",
     "final file = File('a');",
@@ -84,11 +94,16 @@ final _firing = <String, List<String>>{
     'void f() => expect(a.b, a.b);',
   ],
   'TEST-13': [
+    _inTest('final x = switch (a) { 1 => expect(a, 1), _ => null };'),
+    _inTest('if (ready) await expectLater(a, emits(1));'),
+    _inTest('ready ? expect(a, 1) : run();'),
+    _inTest('switch (a) { case 1: expect(a, 1); }'),
     _inTest('if (ready) expect(a, 1);'),
     _inTest('try {} on StateError catch (error) { expect(error, 1); }'),
     _inTest('final list = [if (ready) expect(a, 1)];'),
   ],
   'TEST-14': [
+    'void f() => expect(() async => run(), throwsFormatException);',
     'void f() {\n  expectLater(a, emits(1));\n}',
     'void f() => expect(future, completes);',
     'void f() => expect(future, completion(1));',
@@ -98,6 +113,8 @@ final _firing = <String, List<String>>{
   ],
   'TEST-15': ['final timer = Stopwatch();'],
   'TEST-16': [
+    'void main() {\n  test(\'a\', () => addTearDown(tester.view.reset));\n  test(\'b\', () => tester.view.physicalSize = size);\n}',
+    'void f() {\n  addTearDown(tester.view.resetPhysicalSize);\n  tester.view.devicePixelRatio = 2;\n}',
     'void f() => debugDefaultTargetPlatformOverride = ios;',
     'void f() => tester.view.physicalSize = size;',
     'void f() => tester.platformDispatcher.textScaleFactorTestValue = 2;',
@@ -130,6 +147,12 @@ final _silent = <String, List<String>>{
     _timed('Config.timeouts.ui'),
   ],
   'TEST-8': [
+    'void main() {\n  final seen = <int>[];\n  setUp(seen.clear);\n}',
+    'void main() {\n  final seen = <int>[];\n  setUp(() => seen.clear());\n}',
+    'const none = <int>[];',
+    'void main() {\n  late Ledger ledger;\n  void reset() => ledger = Ledger();\n  setUp(reset);\n}',
+    'void main() {\n  late Ledger ledger;\n  void build() => ledger = Ledger();\n  void all() => build();\n  setUp(() => all());\n}',
+    'void main() {\n  final ids = <int>[1];\n  final none = const <int>[];\n}',
     '''
 void main() {
   late Ledger ledger;
@@ -153,6 +176,13 @@ void main() {
     'void f() => expect(() => run(), throwsStateError);',
   ],
   'TEST-16': [
+    'void f() {\n  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);\n  tester.platformDispatcher.textScaleFactorTestValue = 2;\n}',
+    'void f() => debugDefaultTargetPlatformOverride = null;',
+    'void f() {\n  try {\n    debugDefaultTargetPlatformOverride = ios;\n  } finally {\n    debugDefaultTargetPlatformOverride = null;\n  }\n}',
+    'void f() {\n  addTearDown(tester.view.resetDevicePixelRatio);\n  tester.view.devicePixelRatio = 2;\n}',
+    'void main() {\n  tearDown(() => tester.view.reset());\n  test(\'a\', () => tester.view.physicalSize = size);\n}',
+    'void main() {\n  setUp(() => addTearDown(tester.view.reset));\n  test(\'a\', () => tester.view.physicalSize = size);\n}',
+    'void f() => messenger.setMockMethodCallHandler(channel, null);',
     '''
 void f() {
   addTearDown(tester.view.reset);

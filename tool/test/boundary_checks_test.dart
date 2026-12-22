@@ -8,7 +8,7 @@ import '../pubspec_rules.dart';
 
 import 'support/compiled_cli.dart';
 
-late final String _cli;
+final String _cli = compileConventions();
 
 const _mainBranch = 'main';
 const _packagesListing = 'tool/packages.txt';
@@ -71,7 +71,7 @@ Future<ProcessResult> _runOnFeature(
 }
 
 void main() {
-  setUpAll(() async => _cli = await compileConventions());
+  tearDownAll(() => deleteCompiled(_cli));
 
   group('BOUND-3 per-layer patterns', () {
     final rule = _rule('BOUND-3');

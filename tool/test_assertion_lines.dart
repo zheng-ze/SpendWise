@@ -5,6 +5,7 @@ import 'test_bodies.dart';
 
 const _weakMatchers = {'isNotNull', 'anything', 'isNot(null)', 'isNot(isNull)'};
 const _broadTypes = {'isA<Object>', 'isA<Exception>', 'isA<Error>'};
+const _broadMatchers = {'anything', 'isException', 'isNotNull'};
 const _asyncMatchers = {
   'completes',
   'completion',
@@ -14,7 +15,7 @@ const _asyncMatchers = {
   'emitsDone',
   'emitsThrough',
 };
-const _throwsMatchers = {'throwsA', 'throwsStateError', 'throwsArgumentError'};
+const _throwsPrefix = 'throws';
 const _literalMatchers = {
   'true': 'isTrue',
   'false': 'isFalse',
@@ -53,7 +54,7 @@ List<int> broadExceptionLines(List<String> lines) {
 bool _isBroad(Call call) {
   if (call.positional.isEmpty) return false;
   final matcher = call.positional.first;
-  if (matcher.toSource() == 'anything') return true;
+  if (_broadMatchers.contains(matcher.toSource())) return true;
   return nodesWithin(matcher)
       .map(callOf)
       .nonNulls
@@ -94,12 +95,17 @@ List<int> conditionalAssertionLines(List<String> lines) {
       for (final node in nodesWithin(body))
         if (_isBranch(node))
           for (final call in assertionsIn(node))
-            if (call.callee == 'expect') call.node,
+            if (call.method.startsWith('expect')) call.node,
   ]);
 }
 
 bool _isBranch(AstNode node) =>
-    node is IfStatement || node is CatchClause || node is IfElement;
+    node is IfStatement ||
+    node is CatchClause ||
+    node is IfElement ||
+    node is SwitchMember ||
+    node is SwitchExpression ||
+    node is ConditionalExpression;
 
 List<int> unawaitedMatcherLines(List<String> lines) =>
     callLines(lines, _dropsAsyncResult);
@@ -113,6 +119,6 @@ bool _dropsAsyncResult(Call call) {
   final matcher = call.positional[1];
   final name = callOf(matcher)?.callee ?? matcher.toSource();
   if (_asyncMatchers.contains(name)) return true;
-  if (!_throwsMatchers.contains(name)) return false;
+  if (!name.startsWith(_throwsPrefix)) return false;
   return actual is FunctionExpression && actual.body.isAsynchronous;
 }

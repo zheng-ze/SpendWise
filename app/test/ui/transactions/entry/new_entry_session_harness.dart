@@ -241,6 +241,7 @@ Future<EntryHarness> pumpShell(
   HookedLedger? entryLedger,
   ThemeData? theme,
 }) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -307,6 +308,7 @@ VoidCallback addDismiss(WidgetTester tester) =>
     tester.widget<EntryForm>(find.byType(EntryForm)).onDismiss!;
 
 Future<void> resize(WidgetTester tester, Size size) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   await tester.pumpAndSettle();
 }

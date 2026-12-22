@@ -7,7 +7,7 @@ import '../test_rules.dart';
 
 import 'support/compiled_cli.dart';
 
-late final String _cli;
+final String _cli = compileConventions();
 
 const _fixtureDirectory = 'convention_fixtures';
 const _outOfScopePath = 'docs/sample.dart';
@@ -399,7 +399,7 @@ void _defineExcludeTests(ConventionRule rule, List<String> violating) {
 }
 
 void main() {
-  setUpAll(() async => _cli = await compileConventions());
+  tearDownAll(() => deleteCompiled(_cli));
 
   group('convention rules', () {
     for (final rule in conventionRules) {

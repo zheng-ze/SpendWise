@@ -10,16 +10,22 @@ const _suppressingCalls = {'fail', 'markTestSkipped'};
 const _groupCallees = {...testCallees, 'group'};
 const _waitCalls = {'Future.delayed', 'sleep'};
 const _timeoutType = 'Timeout';
-const _fileSystemCalls = {
+const _fileSystemTypes = {
   'File',
   'Directory',
   'Link',
   'HttpClient',
+  'FileImage',
+  'NetworkImage',
+};
+const _ioCalls = {
   'HttpServer.bind',
   'ServerSocket.bind',
   'Socket.connect',
+  'SecureSocket.connect',
+  'WebSocket.connect',
+  'Image.file',
   'Image.network',
-  'NetworkImage',
 };
 final _networkImport = RegExp(r'^package:(http|dio|web_socket_channel)/');
 final _mockingImport = RegExp(r'^package:mockito/');
@@ -92,9 +98,13 @@ List<int> externalIoLines(List<String> lines) {
     for (final directive in source.all<ImportDirective>())
       if (_imports(directive, _networkImport)) directive,
     for (final call in source.calls)
-      if (_fileSystemCalls.contains(call.callee)) call.node,
+      if (_touchesIo(call)) call.node,
   ]);
 }
+
+bool _touchesIo(Call call) =>
+    _ioCalls.contains(call.callee) ||
+    call.callee.split('.').take(2).any(_fileSystemTypes.contains);
 
 bool _imports(ImportDirective directive, RegExp pattern) =>
     pattern.hasMatch(directive.uri.stringValue ?? '');

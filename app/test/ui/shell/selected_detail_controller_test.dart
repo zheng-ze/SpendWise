@@ -114,7 +114,10 @@ class _Harness {
   void select(String id) =>
       container.read(_selectionProvider.notifier).select(id);
 
-  void setWindow(Size size) => tester.view.physicalSize = size;
+  void setWindow(Size size) {
+    addTearDown(tester.view.resetPhysicalSize);
+    tester.view.physicalSize = size;
+  }
 
   Widget buildHome(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: hostVisible,
@@ -136,8 +139,6 @@ class _Harness {
 }
 
 Future<_Harness> _pump(WidgetTester tester) async {
-  _events.clear();
-  _stepEvents.clear();
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = _phoneSize;
   addTearDown(tester.view.reset);
@@ -167,6 +168,11 @@ Future<_Harness> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    _events.clear();
+    _stepEvents.clear();
+  });
+
   testWidgets('the detail step listener follows the shown id', (tester) async {
     final harness = await _pump(tester);
 
