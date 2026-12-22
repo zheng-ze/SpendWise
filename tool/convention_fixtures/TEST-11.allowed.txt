@@ -1,0 +1,8 @@
+void main() {
+  test('a', () {
+    expectReported('a');
+  });
+  test('b', () async {
+    await assertNoDiagnostics(source);
+  });
+}

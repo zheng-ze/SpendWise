@@ -13,7 +13,7 @@ import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
 import 'new_entry_session_harness.dart';
 
-const cropWait = Duration(milliseconds: 100);
+const _cropFrame = Duration(seconds: 1);
 const cropAttempts = 20;
 
 final _oldDate = DateTime.utc(2000, 1, 15);
@@ -53,8 +53,8 @@ Future<void> _makeRecurring(WidgetTester tester) =>
 
 Future<void> _pumpUntilGone(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < cropAttempts && finder.evaluate().isNotEmpty; i++) {
-    await tester.runAsync(() => Future<void>.delayed(cropWait));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump(_cropFrame);
   }
 }
 
@@ -164,9 +164,9 @@ void main() {
     final bytes = (await tester.runAsync(solidPng))!;
 
     harness.form.requestDocumentCrop(bytes);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(() => Future<void>.delayed(decodeWait));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(_cropFrame);
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump(_cropFrame);
     final confirm = find.descendant(
       of: find.byType(DocumentCropScreen),
       matching: find.byIcon(Icons.check),
@@ -183,7 +183,7 @@ void main() {
     final bytes = (await tester.runAsync(solidPng))!;
 
     harness.form.requestDocumentCrop(bytes);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(_cropFrame);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
     navigator.pop();
     await tester.pumpAndSettle();

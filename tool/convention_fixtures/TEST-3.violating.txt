@@ -1,0 +1,7 @@
+void main() {
+  test('a', () {
+    expect(run, throwsException);
+    expect(run, throwsA(isA<Object>()));
+    expect(run, throwsA(anything));
+  });
+}

@@ -137,6 +137,7 @@ Future<void> tapHistoryRow(
 }
 
 Future<void> resizeShellWindow(WidgetTester tester, Size size) async {
+  addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   await tester.pumpAndSettle();
 }

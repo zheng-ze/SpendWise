@@ -27,7 +27,6 @@ const openSize = Size(960, 720);
 const checkingId = 'a0000000-0000-0000-0000-000000000001';
 const coffeeId = 'c0000000-0000-0000-0000-000000000001';
 const probeLabel = 'overview probe';
-const decodeWait = Duration(milliseconds: 500);
 const halfTransition = Duration(milliseconds: 100);
 
 class RouteRecorder extends NavigatorObserver {

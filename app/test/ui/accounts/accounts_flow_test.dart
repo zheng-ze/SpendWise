@@ -39,6 +39,9 @@ Future<void> _pumpAccountsShell(
   bodies: {ShellDestination.money: (_) => const MoneyFlow()},
 );
 
+const _midTransition = Duration(milliseconds: 50);
+const _routeTransition = Duration(milliseconds: 500);
+
 void main() {
   testWidgets(
     'desktop isolation keeps the Money and Budgets Flows and mounts only the visible segment',
@@ -213,7 +216,7 @@ void main() {
       final navigator = Navigator.of(formContext, rootNavigator: true);
       navigator.pop(const PickerChose('a0000000-0000-0000-0000-000000000001'));
       navigator.pop();
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(_midTransition);
       expect(find.byType(AccountForm), findsOneWidget);
       expect(
         container.read(accountFormViewModelProvider).value?.parentId,
@@ -259,7 +262,7 @@ void main() {
           .read(accountsViewModelProvider.notifier)
           .openAccount(checking.id);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(_routeTransition);
 
       expect(find.text('Money'), findsOneWidget);
       expect(find.text('Budgets'), findsNothing);
@@ -270,7 +273,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Back'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(_routeTransition);
 
       expect(find.text('Money'), findsNWidgets(2));
       expect(find.text('Accounts'), findsOneWidget);

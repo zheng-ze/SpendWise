@@ -25,8 +25,6 @@ const foodCategoryID = '33333333-3333-3333-3333-333333333333';
 const payCategoryID = '44444444-4444-4444-4444-444444444444';
 const hiddenCategoryID = '66666666-6666-6666-6666-666666666666';
 
-int _entryCounter = 0;
-
 Ledger emptyTrendsLedger() {
   final ledger = Ledger();
   ledger.commands.addAccount(
@@ -58,9 +56,7 @@ String addTrendsEntry(
   DateTime date, {
   String? categoryID,
 }) {
-  _entryCounter++;
-  final id =
-      'e0000000-0000-0000-0000-${_entryCounter.toString().padLeft(12, '0')}';
+  final id = newID();
   final category =
       categoryID ?? (amount.startsWith('-') ? foodCategoryID : payCategoryID);
   ledger.commands.addEntry(

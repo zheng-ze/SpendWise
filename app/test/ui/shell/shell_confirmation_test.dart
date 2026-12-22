@@ -234,6 +234,7 @@ void main() {
     final pendingConfirmation = confirmation!;
     expect(find.text('Add confirmation probe'), findsOneWidget);
 
+    addTearDown(tester.view.resetPhysicalSize);
     tester.view.physicalSize = _phoneSize;
     await tester.pumpAndSettle();
 
@@ -280,6 +281,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('confirm body'), findsOneWidget);
 
+    addTearDown(tester.view.resetPhysicalSize);
     tester.view.physicalSize = _phoneSize;
     await tester.pumpAndSettle();
     expect(find.text('confirm body'), findsOneWidget);

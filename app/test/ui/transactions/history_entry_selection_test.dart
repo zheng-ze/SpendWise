@@ -65,7 +65,7 @@ void main() {
     );
     container.read(historyEntrySelectionProvider.notifier).select('entry-a');
     subscription.close();
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 1);
 
     expect(container.read(historyEntrySelectionProvider), isNull);
   });

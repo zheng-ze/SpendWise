@@ -3,10 +3,14 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../test_rules.dart';
+
+import 'support/compiled_cli.dart';
+
+late final String _cli;
 
 const _fixtureDirectory = 'convention_fixtures';
 const _outOfScopePath = 'docs/sample.dart';
-const _cliPath = 'conventions.dart';
 const _legacyPath = 'app/lib/legacy.dart';
 const _editedPath = 'app/lib/edited.dart';
 const _thenCall = 'then';
@@ -18,7 +22,6 @@ const _nextSnapshotPath = 'app/drift_schemas/drift_schema_v2.json';
 const _persistenceGroupKey = 'persistence';
 const _migrationAlternative = 'add a new migration step';
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
-const _testRoots = ['app/test/', 'packages/domain/test/', 'packages/ocr/test/'];
 const _allCodeRoots = [
   'app/lib/',
   'packages/domain/lib/',
@@ -161,7 +164,6 @@ const _expectedScopes = {
   'SEC-8': (include: _allCodeRoots, exclude: _none),
   'SEC-10': (include: _allCodeRoots, exclude: _none),
   'STR-2': (include: _allLibRoots, exclude: _none),
-  'golden-test': (include: _testRoots, exclude: _none),
   'BOUND-1': (include: _uiRoots, exclude: _none),
   'I18N-1': (include: _uiRoots, exclude: _none),
   'I18N-2': (include: _uiRoots, exclude: _none),
@@ -206,6 +208,22 @@ const _expectedScopes = {
   'TYPE-7': (include: _seamRoots, exclude: _none),
   'TYPE-10': (include: _seamRoots, exclude: _none),
   'TYPE-17': (include: ['app/lib/', 'packages/analysis/lib/'], exclude: _none),
+  'TEST-1': (include: testRoots, exclude: _none),
+  'TEST-2': (include: testRoots, exclude: _none),
+  'TEST-3': (include: testRoots, exclude: _none),
+  'TEST-4': (include: testRoots, exclude: _none),
+  'TEST-5': (include: testRoots, exclude: _none),
+  'TEST-6': (include: testRoots, exclude: _none),
+  'TEST-7': (include: testRoots, exclude: _none),
+  'TEST-8': (include: testRoots, exclude: _none),
+  'TEST-9': (include: unitTestRoots, exclude: ioSeams),
+  'TEST-10': (include: testRoots, exclude: _none),
+  'TEST-11': (include: testRoots, exclude: _none),
+  'TEST-12': (include: testRoots, exclude: _none),
+  'TEST-13': (include: testRoots, exclude: _none),
+  'TEST-14': (include: testRoots, exclude: _none),
+  'TEST-15': (include: testRoots, exclude: _none),
+  'TEST-16': (include: testRoots, exclude: _none),
 };
 const _expectedGroups = {
   'MONEY-1': 'money',
@@ -246,7 +264,6 @@ const _expectedGroups = {
   'SEC-8': 'security',
   'SEC-10': 'security',
   'STR-2': 'strings',
-  'golden-test': 'source',
   'BOUND-1': 'boundaries',
   'I18N-1': 'i18n-a11y',
   'I18N-2': 'i18n-a11y',
@@ -282,6 +299,22 @@ const _expectedGroups = {
   'TYPE-7': 'types',
   'TYPE-10': 'types',
   'TYPE-17': 'types',
+  'TEST-1': testsGroup,
+  'TEST-2': testsGroup,
+  'TEST-3': testsGroup,
+  'TEST-4': testsGroup,
+  'TEST-5': testsGroup,
+  'TEST-6': testsGroup,
+  'TEST-7': testsGroup,
+  'TEST-8': testsGroup,
+  'TEST-9': testsGroup,
+  'TEST-10': testsGroup,
+  'TEST-11': testsGroup,
+  'TEST-12': testsGroup,
+  'TEST-13': testsGroup,
+  'TEST-14': testsGroup,
+  'TEST-15': testsGroup,
+  'TEST-16': testsGroup,
 };
 
 List<String> _fixture(String id, String kind) =>
@@ -333,11 +366,7 @@ Future<ProcessResult> _runPersistence(Directory repo, List<String> mode) =>
     _runCli(repo, [...mode, '--group', _persistenceGroupKey]);
 
 Future<ProcessResult> _runCli(Directory repo, List<String> arguments) {
-  final script = File(_cliPath).absolute.path;
-  return Process.run('dart', [
-    script,
-    ...arguments,
-  ], workingDirectory: repo.path);
+  return Process.run('dart', [_cli, ...arguments], workingDirectory: repo.path);
 }
 
 List<String> _nonEmpty(List<String> lines) => [
@@ -370,6 +399,8 @@ void _defineExcludeTests(ConventionRule rule, List<String> violating) {
 }
 
 void main() {
+  setUpAll(() async => _cli = await compileConventions());
+
   group('convention rules', () {
     for (final rule in conventionRules) {
       final violating = _fixture(rule.id, 'violating');

@@ -23,6 +23,11 @@ esac
 
 failed=0
 
+build_dir="$(mktemp -d)"
+trap 'rm -rf "$build_dir"' EXIT
+conventions="$build_dir/conventions.dill"
+dart compile kernel tool/conventions.dart -o "$conventions" >/dev/null
+
 analyze_package() {
   local package="$1"
   echo "analyze: $package"
@@ -44,12 +49,12 @@ if [[ "${mode[0]}" == "--all" ]]; then
   for package in "${packages[@]}"; do
     analyze_files "$package"
   done
-  dart tool/conventions.dart --all || failed=1
+  dart "$conventions" --all || failed=1
 else
   edited=()
   while IFS= read -r file; do
     edited+=("$file")
-  done < <(dart tool/conventions.dart "${mode[@]}" --print-files)
+  done < <(dart "$conventions" "${mode[@]}" --print-files)
 
   for package in "${packages[@]}"; do
     analyze_package "$package"
@@ -63,9 +68,9 @@ else
   done
 
   if [[ ${#edited[@]} -gt 0 ]]; then
-    dart tool/conventions.dart "${edited[@]}" || failed=1
+    dart "$conventions" "${edited[@]}" || failed=1
   fi
-  dart tool/conventions.dart "${mode[@]}" --repo-rules || failed=1
+  dart "$conventions" "${mode[@]}" --repo-rules || failed=1
 fi
 
 if [[ "$failed" -ne 0 ]]; then

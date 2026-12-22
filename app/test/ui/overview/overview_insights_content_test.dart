@@ -161,6 +161,8 @@ Future<ProviderContainer> _settledEmpty(
 }
 
 void main() {
+  setUp(() => _entryCount = 0);
+
   group('Insights', () {
     test('a higher and a lower change give exact rows and kinds', () async {
       final state = _stateWithDining();

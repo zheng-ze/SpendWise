@@ -107,7 +107,6 @@ List<Entry> _fourExpenses() {
 final _may = DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1));
 final _aprilKey = HistoryMonthTilesKey.forMonth(DateTime.utc(2027, 4, 15));
 final _mayKey = HistoryMonthTilesKey.forMonth(DateTime.utc(2027, 5, 15));
-const _settleDelay = Duration(milliseconds: 1);
 
 typedef _Shown = HistoryMonthTilesShown;
 
@@ -246,7 +245,7 @@ void main() {
           name: 'Rent',
         ),
       );
-      await Future<void>.delayed(_settleDelay);
+      await pumpEventQueue();
 
       final rows = _readyBiggest(_shownOf(container, _aprilKey));
       expect(rows.first.title, 'Rent');
@@ -411,7 +410,7 @@ void main() {
       viewModel.retry();
       expect(queries.retryCount, 1);
       subscription.close();
-      await Future<void>.delayed(_settleDelay);
+      await pumpEventQueue();
       viewModel.retry();
 
       expect(queries.retryCount, 1);

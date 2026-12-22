@@ -108,6 +108,8 @@ void _populateThreeMovers(Ledger ledger) {
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('aPendingRevisionHasNoValueUntilItemsCatchUp', () async {
     final setup = _setup();
     _populateThreeMovers(setup.ledger);

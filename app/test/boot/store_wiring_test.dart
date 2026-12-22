@@ -50,9 +50,9 @@ void main() {
     final store = container.read(storeProvider) as DriftLedgerStore;
     await store.load();
     container.dispose();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await pumpEventQueue();
 
-    await expectLater(store.load(), throwsA(anything));
+    await expectLater(store.load(), throwsA(isA<StateError>()));
   });
 
   test('first launch seeds, so the real store boots with content', () async {

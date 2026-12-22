@@ -1,2 +1,0 @@
-await expectLater(find.byType(Chart), matchesGoldenFile('chart.png'));
-goldenFileComparator = LocalFileComparator(uri);

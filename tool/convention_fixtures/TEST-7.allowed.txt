@@ -1,0 +1,4 @@
+void main() {
+  testWidgets('a', (tester) async {}, timeout: uiTestTimeout);
+  testWidgets('b', (tester) async {}, timeout: const Timeout(limit));
+}

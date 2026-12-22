@@ -1,0 +1,6 @@
+Future<void> f(WidgetTester tester) async {
+  await Future<void>.delayed(Duration.zero);
+  await Future.delayed(wait);
+  sleep(wait);
+  await tester.pump(const Duration(seconds: 1));
+}

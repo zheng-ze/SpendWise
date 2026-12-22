@@ -49,6 +49,8 @@ LedgerState _history() {
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('categoryAndWeekReadsAreAvailableOverEnoughHistory', () {
     final state = _history();
 

@@ -1,0 +1,4 @@
+void main() {
+  expect(flag, isTrue);
+  expect(build(), build());
+}

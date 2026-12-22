@@ -61,6 +61,8 @@ _settled() async {
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('twoDatesInTheSameMonthShareTheMemoisedResult', () async {
     final setup = await _settled();
 

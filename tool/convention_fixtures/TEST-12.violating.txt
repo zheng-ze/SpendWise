@@ -1,0 +1,4 @@
+void main() {
+  expect(true, isTrue);
+  expect(value, value);
+}

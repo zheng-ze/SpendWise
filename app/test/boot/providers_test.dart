@@ -76,7 +76,7 @@ void main() {
     final cache = _readySession(container).analysisCache;
 
     container.dispose();
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 1);
 
     expect(() => cache.addListener(() {}), throwsFlutterError);
     expect(

@@ -266,14 +266,13 @@ void main() {
   });
 
   group('invariants over binned entries', () {
-    LedgerInvariantViolation violation(LedgerState state) {
-      try {
-        state.assertInvariants();
-      } on LedgerInvariantViolation catch (error) {
-        return error;
-      }
-      fail('expected an invariant violation');
-    }
+    Matcher violatesClause(int clause) => throwsA(
+      isA<LedgerInvariantViolation>().having(
+        (violation) => violation.message,
+        'message',
+        contains('invariant $clause'),
+      ),
+    );
 
     Entry binned({String? categoryID, String? sourceID}) => entry(
       id: uuid(3),
@@ -284,7 +283,7 @@ void main() {
     test('a binned entry with a missing account breaks clause 4', () {
       final state = LedgerState(binnedEntries: {uuid(3): binned()});
 
-      expect(violation(state).message, contains('invariant 4'));
+      expect(state.assertInvariants, violatesClause(4));
     });
 
     test('a binned entry with a mismatched category breaks clause 6', () {
@@ -294,7 +293,7 @@ void main() {
         binnedEntries: {uuid(3): binned(categoryID: uuid(2))},
       );
 
-      expect(violation(state).message, contains('invariant 6'));
+      expect(state.assertInvariants, violatesClause(6));
     });
 
     test('a binned entry that is not archived breaks clause 9', () {
@@ -303,7 +302,7 @@ void main() {
         binnedEntries: {uuid(3): entry(id: uuid(3), sourceID: uuid(1))},
       );
 
-      expect(violation(state).message, contains('invariant 9'));
+      expect(state.assertInvariants, violatesClause(9));
     });
 
     test('a binned system entry breaks clause 9', () {
@@ -322,7 +321,7 @@ void main() {
         },
       );
 
-      expect(violation(state).message, contains('invariant 9'));
+      expect(state.assertInvariants, violatesClause(9));
     });
 
     test('a binned entry stored under another key breaks clause 1', () {
@@ -331,7 +330,7 @@ void main() {
         binnedEntries: {uuid(4): binned()},
       );
 
-      expect(violation(state).message, contains('invariant 1'));
+      expect(state.assertInvariants, violatesClause(1));
     });
   });
 

@@ -25,12 +25,12 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../support/fixed_analysis_queries.dart';
+import '../../support/pump_until.dart';
 import '../../support/query_stubs.dart';
 
-const _readyTimeout = Duration(seconds: 5);
-const _pollInterval = Duration(milliseconds: 1);
-
 void main() {
+  setUp(() => _nextEntryID = 100);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('history key normalizes by named calendar period and mode', () {
@@ -248,7 +248,7 @@ void main() {
       await _waitForRunnerCalls(runner, 3);
       notifier.retry();
       notifier.retry();
-      await Future<void>.delayed(_pollInterval);
+      await pumpEventQueue();
       expect(runner.calls, 3);
       expect(
         container.read(provider).value?.body,
@@ -355,7 +355,7 @@ void main() {
     final session = container.read(ledgerSessionProvider);
     await _waitForRunnerCalls(runner, 1);
     subscription.close();
-    await Future<void>.delayed(_pollInterval);
+    await pumpEventQueue();
     viewModel.retry();
     await runner.completeNext();
 
@@ -371,11 +371,10 @@ void main() {
           ),
         )
         .state;
-    final timer = Stopwatch()..start();
-    while (currentState() != AnalysisQueryState.ready &&
-        timer.elapsed < _readyTimeout) {
-      await Future<void>.delayed(_pollInterval);
-    }
+    await pumpUntil(
+      () => currentState() == AnalysisQueryState.ready,
+      reason: 'The breakdown query did not become ready',
+    );
     expect(currentState(), AnalysisQueryState.ready);
     final reopened = await _bodyFor(container, key);
     expect(reopened, isA<TopCategoriesReadyBody>());
@@ -540,7 +539,7 @@ void main() {
     viewModel.retry();
     expect(fake.retryCount, 1);
     subscription.close();
-    await Future<void>.delayed(_pollInterval);
+    await pumpEventQueue();
     viewModel.retry();
     expect(fake.retryCount, 1);
     container.dispose();
@@ -607,16 +606,11 @@ Future<TopCategoriesBody> _bodyFor(
   final provider = topCategoriesViewModelProvider(key);
   final subscription = container.listen(provider, (_, _) {});
   try {
-    final timer = Stopwatch()..start();
-    while (timer.elapsed < _readyTimeout) {
-      final body = container.read(provider).value?.body;
-      if (body case final TopCategoriesBody current
-          when current is! TopCategoriesLoadingBody) {
-        return current;
-      }
-      await Future<void>.delayed(_pollInterval);
-    }
-    throw TimeoutException('Top categories did not settle', _readyTimeout);
+    return await _waitForBody(
+      container,
+      key,
+      (body) => body is! TopCategoriesLoadingBody,
+    );
   } finally {
     subscription.close();
   }
@@ -627,19 +621,12 @@ Future<TopCategoriesReadyBody> _bodyNamed(
   TopCategoriesKey key,
   String categoryName,
 ) async {
-  final timer = Stopwatch()..start();
-  while (timer.elapsed < _readyTimeout) {
-    final body = container
-        .read(topCategoriesViewModelProvider(key))
-        .value
-        ?.body;
-    if (body is TopCategoriesReadyBody &&
-        body.rows.any((row) => row.name == categoryName)) {
-      return body;
-    }
-    await Future<void>.delayed(_pollInterval);
-  }
-  throw TimeoutException('Top categories did not update', _readyTimeout);
+  bool named(TopCategoriesBody body) =>
+      body is TopCategoriesReadyBody &&
+      body.rows.any((row) => row.name == categoryName);
+
+  final body = await _waitForBody(container, key, named);
+  return body as TopCategoriesReadyBody;
 }
 
 ProviderContainer _container(
@@ -855,26 +842,21 @@ Future<TopCategoriesBody> _waitForBody(
   TopCategoriesKey key,
   bool Function(TopCategoriesBody) matches,
 ) async {
-  final timer = Stopwatch()..start();
-  while (timer.elapsed < _readyTimeout) {
-    final body = container
-        .read(topCategoriesViewModelProvider(key))
-        .value
-        ?.body;
-    if (body != null && matches(body)) return body;
-    await Future<void>.delayed(_pollInterval);
-  }
-  throw TimeoutException('Top categories state did not match', _readyTimeout);
+  TopCategoriesBody? current() =>
+      container.read(topCategoriesViewModelProvider(key)).value?.body;
+
+  await pumpUntil(() {
+    final body = current();
+    return body != null && matches(body);
+  }, reason: 'Top categories state did not match');
+  return current()!;
 }
 
-Future<void> _waitForRunnerCalls(_ControlledRunner runner, int expected) async {
-  final timer = Stopwatch()..start();
-  while (timer.elapsed < _readyTimeout) {
-    if (runner.calls >= expected) return;
-    await Future<void>.delayed(_pollInterval);
-  }
-  throw TimeoutException('Compute runner was not called', _readyTimeout);
-}
+Future<void> _waitForRunnerCalls(_ControlledRunner runner, int expected) =>
+    pumpUntil(
+      () => runner.calls >= expected,
+      reason: 'Compute runner was not called',
+    );
 
 class _ControlledRunner {
   final List<_PendingCompute> _pending = [];

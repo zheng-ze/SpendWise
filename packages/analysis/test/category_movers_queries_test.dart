@@ -60,6 +60,8 @@ LedgerState _threeMovers() {
 }
 
 void main() {
+  setUp(() => _entryCounter = 0);
+
   test('returnsEveryQualifyingCategoryWhileInsightsKeepsTheCappedPrefix', () {
     final state = _threeMovers();
 

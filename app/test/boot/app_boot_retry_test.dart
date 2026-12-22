@@ -156,7 +156,7 @@ void main() {
     store.calls.clear();
 
     app.handleLifecycle(AppLifecycleState.paused);
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue(times: 1);
 
     expect(store.calls, contains(StoreCall.flushNow));
     expect((app.phase as Ready).persistence, isNot(same(stale.persistence)));

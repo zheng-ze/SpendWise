@@ -1090,7 +1090,7 @@ void main() {
 
     expect(
       () => evaluate(RegisterDaysQuery(window: reversed), state, today: _today),
-      throwsA(anything),
+      throwsA(isA<InvalidAnalysisInput>()),
     );
     expect(
       () => evaluate(
@@ -1098,7 +1098,7 @@ void main() {
         state,
         today: _today,
       ),
-      throwsA(anything),
+      throwsA(isA<InvalidAnalysisInput>()),
     );
   });
 

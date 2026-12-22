@@ -107,7 +107,6 @@ void main() {
       dayOfWeek: SectionLoading<TrendsDayOfWeek>(),
     );
 
-    expect(bundle, bundle);
     expect(bundle, isNot(failed));
   });
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 
+import '../../support/ui_test_timeout.dart';
+
 const _unit = 10.0;
 const _width = 200.0;
 const _tapTimeout = Timeout(Duration(seconds: 10));
@@ -57,7 +59,7 @@ void main() {
       render.columnCount = 3;
 
       expect(render.debugNeedsLayout, isTrue);
-    });
+    }, timeout: uiTestTimeout);
 
     testWidgets('setting the same values keeps the layout', (tester) async {
       await tester.pumpWidget(_waterfall(rowGap: 6));
@@ -69,7 +71,7 @@ void main() {
         ..rowGap = 6;
 
       expect(render.debugNeedsLayout, isFalse);
-    });
+    }, timeout: uiTestTimeout);
 
     testWidgets('a changed slot span relays out the child at the new width', (
       tester,
@@ -78,7 +80,7 @@ void main() {
       await tester.pumpWidget(_waterfall(span: 2));
 
       expect(tester.getSize(find.byType(GestureDetector)).width, _width);
-    });
+    }, timeout: uiTestTimeout);
 
     testWidgets('a tap reaches a child', (tester) async {
       var taps = 0;
@@ -96,7 +98,7 @@ void main() {
       final dry = render.getDryLayout(const BoxConstraints(maxWidth: _width));
 
       expect(dry, render.size);
-    });
+    }, timeout: uiTestTimeout);
 
     testWidgets('intrinsic sizes are unsupported', (tester) async {
       await tester.pumpWidget(_waterfall());
@@ -106,6 +108,6 @@ void main() {
       expect(() => render.getMaxIntrinsicWidth(1), throwsFlutterError);
       expect(() => render.getMinIntrinsicHeight(1), throwsFlutterError);
       expect(() => render.getMaxIntrinsicHeight(1), throwsFlutterError);
-    });
+    }, timeout: uiTestTimeout);
   });
 }

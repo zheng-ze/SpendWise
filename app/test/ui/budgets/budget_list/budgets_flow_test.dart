@@ -50,6 +50,8 @@ Future<void> _openDetail(
   await tester.pumpAndSettle();
 }
 
+const _midTransition = Duration(milliseconds: 50);
+
 void main() {
   testWidgets(
     'detail providers stay alive through route exit and then dispose',
@@ -60,7 +62,7 @@ void main() {
 
       await tester.pageBack();
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(_midTransition);
       expect(
         container.read(budgetDetailViewModelProvider(_budget.id).exists),
         isTrue,

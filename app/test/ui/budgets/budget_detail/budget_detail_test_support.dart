@@ -150,11 +150,11 @@ Future<ProviderContainer> pumpDetailScreen(
     await pumpEventQueue();
     return created;
   });
-  if (container == null) fail('the detail container was not created');
+  expect(container, isNotNull);
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
-      container: container,
+      container: container!,
       child: const MaterialApp(
         home: BudgetDetailScreen(budgetID: detailBudgetID),
       ),

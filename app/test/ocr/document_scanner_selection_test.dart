@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ocr/ocr.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ocr/document_scanner_selection.dart';
 
@@ -18,7 +19,7 @@ void main() {
     test('picks a scanner on iOS', () async {
       final scanner = await selectDocumentScanner(platform: _ios);
 
-      expect(scanner, isNotNull);
+      expect(scanner, isA<DocumentScannerChannel>());
     });
 
     group('Android', () {
@@ -40,7 +41,7 @@ void main() {
           isAndroidScannerEligible: () async => true,
         );
 
-        expect(scanner, isNotNull);
+        expect(scanner, isA<DocumentScannerChannel>());
       });
     });
 
@@ -56,7 +57,7 @@ void main() {
           },
         );
 
-        expect(scanner, isNotNull);
+        expect(scanner, isA<DocumentScannerChannel>());
         expect(eligibleCalled, isFalse);
       },
     );

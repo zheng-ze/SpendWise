@@ -1,0 +1,4 @@
+void main() {
+  print('a');
+  // ignore: avoid_print
+}
