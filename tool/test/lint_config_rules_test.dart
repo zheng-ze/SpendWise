@@ -120,7 +120,7 @@ void main() {
 
   test('LINT-3 reports an opt-out that is not recorded', () async {
     final found = await _findings({
-      _rootPath: _root(overrides: {'avoid_print': false}),
+      _rootPath: _root(overrides: {'one_member_abstracts': false}),
     });
 
     expect(found, contains('[LINT-3]'));
