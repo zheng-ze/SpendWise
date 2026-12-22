@@ -29,6 +29,8 @@ final _firing = <String, List<String>>{
     _inTest('expect(a, isNot(isNull));'),
   ],
   'TEST-3': [
+    'final matcher = throwsA(anyOf(isA<StateError>(), isException));',
+    'final matcher = throwsA(allOf(isA<Exception>(), isNotNull));',
     'final matcher = throwsA(isException);',
     'final matcher = throwsA(isNotNull);',
     'final matcher = throwsException;',
@@ -56,6 +58,21 @@ final _firing = <String, List<String>>{
     _timed('5'),
   ],
   'TEST-8': [
+    '''
+var counter = 0;
+void main() {
+  group('a', () {
+    setUp(() => counter = 0);
+  });
+}''',
+    '''
+void main() {
+  final seen = <int>[];
+  group('a', () {
+    setUp(seen.clear);
+  });
+  group('b', () {});
+}''',
     'late final Ledger ledger;',
     'void main() {\n  final log = <int>[];\n}',
     'final seen = <String, int>{};',
@@ -113,6 +130,21 @@ final _firing = <String, List<String>>{
   ],
   'TEST-15': ['final timer = Stopwatch();'],
   'TEST-16': [
+    '''
+void f() {
+  addTearDown(() => log(tester.view.resetCount));
+  tester.view.physicalSize = size;
+}''',
+    '''
+void f() {
+  addTearDown(() => expect(debugDefaultTargetPlatformOverride, isNull));
+  debugDefaultTargetPlatformOverride = ios;
+}''',
+    '''
+void f() {
+  addTearDown(() => m.setMockMethodCallHandler(channelBackup, null));
+  m.setMockMethodCallHandler(channel, handler);
+}''',
     'void main() {\n  test(\'a\', () => addTearDown(tester.view.reset));\n  test(\'b\', () => tester.view.physicalSize = size);\n}',
     'void f() {\n  addTearDown(tester.view.resetPhysicalSize);\n  tester.view.devicePixelRatio = 2;\n}',
     'void f() => debugDefaultTargetPlatformOverride = ios;',
@@ -135,6 +167,8 @@ final _silent = <String, List<String>>{
     _inTest('run();'),
   ],
   'TEST-3': [
+    'final matcher = throwsA(allOf(isA<StateError>(), isNotNull));',
+    "final matcher = throwsA(isA<Wrapped>().having(read, 'cause', isA<Exception>()));",
     'final matcher = isA<Exception>();',
     'final matcher = throwsA(isA<StateError>());',
   ],
@@ -176,6 +210,13 @@ void main() {
     'void f() => expect(() => run(), throwsStateError);',
   ],
   'TEST-16': [
+    '''
+void f() {
+  addTearDown(() {
+    tester.view.reset();
+  });
+  tester.view.physicalSize = size;
+}''',
     'void f() {\n  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);\n  tester.platformDispatcher.textScaleFactorTestValue = 2;\n}',
     'void f() => debugDefaultTargetPlatformOverride = null;',
     'void f() {\n  try {\n    debugDefaultTargetPlatformOverride = ios;\n  } finally {\n    debugDefaultTargetPlatformOverride = null;\n  }\n}',

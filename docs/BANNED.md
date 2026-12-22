@@ -323,8 +323,8 @@ code inside string literals never matches. Their mechanism column reads `regex` 
 `tool/conventions.dart` runs them. TEST-2 reports a test whose assertions are all `isNotNull`,
 `isNot(null)` or `anything`; TEST-11 counts `expect*`, `assert*` and `verify*` calls as assertions.
 TEST-4 allows `pump` with a named constant. TEST-5 covers `Random()` only, because DATE-5 bans
-`DateTime.now()`. TEST-7 covers every `testWidgets`. TEST-8 allows state that `setUp` reassigns,
-directly or through a helper. TEST-9 skips `tool/` and `spendwise_lints` tests, whose subject is
+`DateTime.now()`. TEST-7 covers every `testWidgets`. TEST-8 allows state that a `setUp` of the
+declaring scope reassigns or clears, directly or through a helper. TEST-9 skips `tool/` and `spendwise_lints` tests, whose subject is
 files. TEST-10 replaces the earlier `golden-test` rule; `mocktail` is allowed and BOUND-9 covers
 `mockito` in a pubspec. TEST-13 and TEST-14 are syntactic guards: TEST-14 cannot see that a plain
 closure returns a future.

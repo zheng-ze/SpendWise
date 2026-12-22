@@ -79,13 +79,23 @@ Set<String> _assignedInSetUp(ParsedSource source, AstNode scope) {
   final setUps = [
     for (final node in nodesWithin(scope))
       if (callOf(node) case final call? when call.callee == _setUpCallee)
-        call.argumentList,
+        if (!_isInNestedGroup(node, scope)) call.argumentList,
   ];
   final helpers = _helperBodies(source, setUps);
   return {
     for (final root in [...setUps, ...helpers])
       for (final node in nodesWithin(root)) ?_resetName(node),
   };
+}
+
+bool _isInNestedGroup(AstNode node, AstNode scope) {
+  for (var parent = node.parent; parent != null; parent = parent.parent) {
+    if (parent == scope) return false;
+    if (parent is MethodInvocation && parent.methodName.name == 'group') {
+      return true;
+    }
+  }
+  return false;
 }
 
 String? _resetName(AstNode node) {
@@ -172,16 +182,32 @@ bool _restores((AstNode, AstNode) reset, AstNode node, String target) {
   if (node.thisOrAncestorMatching((ancestor) => ancestor == scope) == null) {
     return false;
   }
-  return _restoring(target).hasMatch(body.toSource());
+  return nodesWithin(body).any((step) => _isReset(step, target));
 }
 
-RegExp _restoring(String target) {
+bool _isReset(AstNode step, String target) {
+  if (step is AssignmentExpression) {
+    return step.leftHandSide.toSource() == target;
+  }
+  if (step is MethodInvocation) return _resetsByCall(step, target);
+  if (step is! PrefixedIdentifier && step is! PropertyAccess) return false;
+  return _viewResets(target).contains(step.toSource());
+}
+
+bool _resetsByCall(MethodInvocation step, String target) {
+  final call = callOf(step)!;
+  if (_viewResets(target).contains(call.callee)) return true;
+  if (!_overrideCalls.contains(call.method) || !_clears(call)) return false;
+  return _targetOf(call) == target;
+}
+
+Set<String> _viewResets(String target) {
   final owner = _viewOwners.where(target.startsWith).firstOrNull;
-  if (owner == null) return RegExp(RegExp.escape(target));
+  if (owner == null) return const {};
   final property = target.substring(owner.length + 1);
   final name = '${property[0].toUpperCase()}${property.substring(1)}';
   final resets = owner.endsWith('view')
-      ? 'reset|reset$name'
-      : 'clearAllTestValues|clear$name';
-  return RegExp('${RegExp.escape(owner)}\\.(($resets)\\b|$property =)');
+      ? ['reset', 'reset$name']
+      : ['clearAllTestValues', 'clear$name'];
+  return {for (final reset in resets) '$owner.$reset'};
 }

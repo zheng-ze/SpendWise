@@ -52,13 +52,19 @@ List<int> broadExceptionLines(List<String> lines) {
 }
 
 bool _isBroad(Call call) {
-  if (call.positional.isEmpty) return false;
-  final matcher = call.positional.first;
+  final matcher = call.positional.firstOrNull;
+  return matcher != null && _isBroadMatcher(matcher);
+}
+
+bool _isBroadMatcher(Expression matcher) {
   if (_broadMatchers.contains(matcher.toSource())) return true;
-  return nodesWithin(matcher)
-      .map(callOf)
-      .nonNulls
-      .any((inner) => _broadTypes.contains(_typeCheck(inner)));
+  final call = callOf(matcher);
+  if (call == null) return false;
+  final target = matcher is MethodInvocation ? matcher.realTarget : null;
+  if (call.method == 'having' && target != null) return _isBroadMatcher(target);
+  if (call.callee == 'allOf') return call.positional.every(_isBroadMatcher);
+  if (call.callee == 'anyOf') return call.positional.any(_isBroadMatcher);
+  return _broadTypes.contains(_typeCheck(call));
 }
 
 String? _typeCheck(Call call) {
