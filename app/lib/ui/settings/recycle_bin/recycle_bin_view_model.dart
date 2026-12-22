@@ -72,9 +72,8 @@ List<BinRow> _sortedArchivedRows<T>(
   bool Function(T item) isArchived,
   BinRow Function(T item) toRow,
 ) {
-  final rows = source.where(isArchived).map(toRow).toList()
+  return source.where(isArchived).map(toRow).toList()
     ..sort((a, b) => a.name.compareTo(b.name));
-  return rows;
 }
 
 List<BinRow> _accountRows(LedgerView state) => _sortedArchivedRows(

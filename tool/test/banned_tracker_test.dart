@@ -197,15 +197,9 @@ void main() {
       expect(_rowIds(_graphMechanism), registered);
     });
 
-    test('every config rule has a row that matches its message', () {
-      final rows = _rows.where((row) => row.mechanism == _configMechanism);
-      expect(
-        {for (final row in rows) row.id: (row.banned, row.alternative)},
-        {
-          for (final rule in lintConfigRules)
-            rule.id: (rule.banned, rule.alternative),
-        },
-      );
+    test('every config rule has an enforced row and every row has a rule', () {
+      final registered = lintConfigRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_configMechanism), registered);
     });
 
     test('every row names a known mechanism', () {
@@ -246,21 +240,28 @@ void main() {
       expect(mismatched.map((row) => row.id), isEmpty);
     });
 
-    test('the pubspec and graph row text matches the failure message', () {
-      final texts = {
-        for (final rule in pubspecRules)
-          rule.id: (rule.banned, rule.alternative),
-        for (final rule in graphRules) rule.id: (rule.banned, rule.alternative),
-      };
-      final mismatched = _rows
-          .where(
-            (row) =>
-                row.mechanism == _pubspecMechanism ||
-                row.mechanism == _graphMechanism,
-          )
-          .where((row) => texts[row.id] != (row.banned, row.alternative));
-      expect(mismatched.map((row) => row.id), isEmpty);
-    });
+    test(
+      'the pubspec, graph and config row text matches the failure message',
+      () {
+        final texts = {
+          for (final rule in pubspecRules)
+            rule.id: (rule.banned, rule.alternative),
+          for (final rule in graphRules)
+            rule.id: (rule.banned, rule.alternative),
+          for (final rule in lintConfigRules)
+            rule.id: (rule.banned, rule.alternative),
+        };
+        final mismatched = _rows
+            .where(
+              (row) =>
+                  row.mechanism == _pubspecMechanism ||
+                  row.mechanism == _graphMechanism ||
+                  row.mechanism == _configMechanism,
+            )
+            .where((row) => texts[row.id] != (row.banned, row.alternative));
+        expect(mismatched.map((row) => row.id), isEmpty);
+      },
+    );
 
     test('the package list names every package directory', () {
       final onDisk = Directory(_packagesDirectory)

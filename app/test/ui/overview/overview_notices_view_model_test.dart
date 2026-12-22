@@ -28,7 +28,7 @@ void main() {
   ];
 
   void receive(ProviderContainer container, SaveBannerState state) =>
-      container.read(saveStateProvider.notifier).banner = state;
+      container.read(saveStateProvider.notifier).value = state;
 
   test('a clear save state shows no notice', () {
     final container = buildContainer();

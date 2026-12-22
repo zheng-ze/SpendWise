@@ -931,13 +931,12 @@ void main() {
 
   group('returned collections are unmodifiable', () {
     LedgerState seeded() {
-      final ledger = LedgerState()
+      return LedgerState()
         ..addAccount(account(a))
         ..addCategory(category(parent))
         ..addCategory(category(child, parent: parent))
         ..addEntry(entry(amount: money(-30), categoryID: parent, sourceID: a))
         ..addEntry(entry(amount: money(-70), categoryID: child, sourceID: a));
-      return ledger;
     }
 
     final spare = AnalysisItem(

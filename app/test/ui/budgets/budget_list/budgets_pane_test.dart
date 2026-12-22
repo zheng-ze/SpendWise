@@ -211,7 +211,7 @@ void main() {
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
       expect(find.byKey(shellDetailPaneKey), findsNothing);
 
-      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
+      container.read(selectedBudgetProvider.notifier).value = 'b1';
       await tester.pumpAndSettle();
 
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
@@ -434,7 +434,7 @@ void main() {
         tester.element(find.byType(BudgetDetailScreen)),
       );
       _rootNavigator(tester).pop();
-      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
+      container.read(selectedBudgetProvider.notifier).value = 'b1';
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), 'b1');
@@ -538,7 +538,7 @@ void main() {
       );
       await _openLimitEditorFromPane(tester);
 
-      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
+      container.read(selectedBudgetProvider.notifier).value = 'b1';
       await tester.pumpAndSettle();
 
       expect(_limitEditor, findsNothing);
@@ -729,10 +729,10 @@ Future<void> _verifySelectionUnderSheet(
   expect(find.byType(BudgetsRoot), findsOneWidget);
   expect(find.byKey(shellDetailPaneKey), findsNothing);
   expect(route.dimsBackground, isFalse);
-  selection.selectedId = 'b2';
+  selection.value = 'b2';
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsRoot), findsNothing);
-  selection.selectedId = 'b1';
+  selection.value = 'b1';
   await tester.pumpAndSettle();
   expect(find.byKey(shellDetailPaneKey), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b1');
@@ -757,7 +757,7 @@ Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
   await closeShellSheet(tester, nested);
   expect(find.byType(BudgetDetailScreen), findsNothing);
   expect(sheet.isCurrent, isTrue);
-  container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
+  container.read(selectedBudgetProvider.notifier).value = 'b1';
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
   await closeShellSheet(tester, sheet);
@@ -801,7 +801,7 @@ Future<void> _verifyInactiveDeferredPhonePage(WidgetTester tester) async {
   final sheet = _pushTestSheet(tester);
   await tester.pumpAndSettle();
   container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.phone;
-  container.read(moneySegmentProvider.notifier).segment = MoneySegment.accounts;
+  container.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
   await tester.pumpAndSettle();
   await closeShellSheet(tester, sheet);
   expect(find.byType(BudgetDetailScreen), findsNothing);

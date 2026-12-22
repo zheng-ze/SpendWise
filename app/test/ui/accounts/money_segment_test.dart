@@ -22,14 +22,14 @@ void main() {
   });
 
   test('show changes the segment', () {
-    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
+    container.read(moneySegmentProvider.notifier).value = MoneySegment.plans;
 
     expect(container.read(moneySegmentProvider), MoneySegment.plans);
   });
 
   test('leaving Money resets the segment to Accounts', () {
     selectDestination(container, ShellDestination.money);
-    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
+    container.read(moneySegmentProvider.notifier).value = MoneySegment.plans;
 
     selectDestination(container, ShellDestination.history);
 
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('openAt after Plans gives Budgets', () {
-    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
+    container.read(moneySegmentProvider.notifier).value = MoneySegment.plans;
 
     container.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets);
 

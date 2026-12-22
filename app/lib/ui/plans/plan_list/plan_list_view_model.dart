@@ -141,7 +141,7 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
 
   @override
   void selectPlan(String id) =>
-      ref.read(selectedPlanProvider.notifier).selectedId = id;
+      ref.read(selectedPlanProvider.notifier).value = id;
 
   @override
   void runAttentionAction(String planID, PlanAttentionAction action) {

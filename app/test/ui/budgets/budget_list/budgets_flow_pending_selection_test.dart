@@ -53,8 +53,7 @@ void main() {
     tester,
   ) async {
     final container = _container();
-    container.read(pendingBudgetSelectionProvider.notifier).selectedId =
-        _budgetID;
+    container.read(pendingBudgetSelectionProvider.notifier).value = _budgetID;
 
     await _mountFlow(tester, container);
 
@@ -68,8 +67,7 @@ void main() {
     final container = _container();
     await _mountFlow(tester, container);
 
-    container.read(pendingBudgetSelectionProvider.notifier).selectedId =
-        _budgetID;
+    container.read(pendingBudgetSelectionProvider.notifier).value = _budgetID;
     await tester.pumpAndSettle();
 
     expect(container.read(selectedBudgetProvider), _budgetID);

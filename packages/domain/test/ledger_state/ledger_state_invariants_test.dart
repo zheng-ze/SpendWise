@@ -883,12 +883,11 @@ void main() {
     );
 
     LedgerState stateWithReferenceOnlyAccount() {
-      final state = LedgerState()
+      return LedgerState()
         ..addAccount(account())
         ..addEntry(entry())
         ..deleteAccount(accountID)
         ..purgeAccount(accountID);
-      return state;
     }
 
     test('purging a referenced account leaves it referenceOnly', () {

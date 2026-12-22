@@ -130,7 +130,7 @@ class AppBootNotifier extends Notifier<AppPhase> {
       createStore: () async => await ref.read(storeProvider),
       seedChanges: () => seedChanges(today: ref.read(todayProvider)),
       now: () => startOfDayUtc(ref.read(clockProvider)()),
-      onSaveState: (banner) => saveState.banner = banner,
+      onSaveState: (banner) => saveState.value = banner,
       onRetry: () {
         ref
           ..invalidate(storeProvider)

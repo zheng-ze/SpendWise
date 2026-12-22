@@ -21,11 +21,10 @@ void main() {
       );
 
   LedgerState seeded() {
-    final state = LedgerState()
+    return LedgerState()
       ..addCategory(category(id: categoryID))
       ..addCategory(category(id: childCategoryID, parentID: categoryID))
       ..addCategory(category(id: unrelatedCategoryID));
-    return state;
   }
 
   test('deleting a budgeted category removes the budget', () {

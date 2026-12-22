@@ -15,7 +15,7 @@ final _today = DateTime.utc(2027, 4, 7);
 DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 LedgerState _state() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(
       Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
@@ -44,7 +44,6 @@ LedgerState _state() {
         symbol: 'tag',
       ),
     );
-  return state;
 }
 
 void _expense(

@@ -142,7 +142,7 @@ bool _hasRepoRule(String? group) =>
     graphRules.any((rule) => rule.group == group) ||
     gitRules.any((rule) => rule.group == group) ||
     pubspecRules.any((rule) => rule.group == group) ||
-    group == lintsGroup;
+    lintConfigRules.any((rule) => rule.group == group);
 
 List<String> _changedPaths(_Options options, List<String> selected) =>
     switch (options.mode) {

@@ -19,6 +19,6 @@ void requestBudgetSelection({
   required IdSelectionNotifier pending,
   required MoneySegmentNotifier moneySegment,
 }) {
-  pending.selectedId = budgetID;
+  pending.value = budgetID;
   moneySegment.openAt(MoneySegment.budgets);
 }

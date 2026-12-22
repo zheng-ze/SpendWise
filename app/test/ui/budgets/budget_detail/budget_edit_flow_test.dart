@@ -121,7 +121,7 @@ void main() {
       ledger: ledger,
     );
 
-    container.read(selectedBudgetProvider.notifier).selectedId = _otherBudgetID;
+    container.read(selectedBudgetProvider.notifier).value = _otherBudgetID;
     await tester.pumpAndSettle();
 
     expect(_actionRows, findsNothing);

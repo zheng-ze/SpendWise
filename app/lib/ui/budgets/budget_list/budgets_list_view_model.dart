@@ -144,7 +144,7 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
 
   @override
   void requestBudgetDetail(String budgetID) {
-    ref.read(selectedBudgetProvider.notifier).selectedId = budgetID;
+    ref.read(selectedBudgetProvider.notifier).value = budgetID;
   }
 
   @override

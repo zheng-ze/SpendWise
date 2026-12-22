@@ -11,7 +11,7 @@ import 'support/evaluate.dart';
 final _today = DateTime.utc(2026, 10, 3);
 
 LedgerState _state() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(
       testAccount(id: testId(2), name: 'Checking', type: AccountType.checking),
     )
@@ -23,7 +23,6 @@ LedgerState _state() {
         symbol: 'restaurant',
       ),
     );
-  return state;
 }
 
 String _addDiningBudget(LedgerState state) {

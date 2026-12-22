@@ -72,7 +72,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       if (!mounted) return;
       if (ref.read(pendingBudgetSelectionProvider) != budgetID) return;
       ref.read(pendingBudgetSelectionProvider.notifier).clear();
-      ref.read(selectedBudgetProvider.notifier).selectedId = budgetID;
+      ref.read(selectedBudgetProvider.notifier).value = budgetID;
     });
   }
 

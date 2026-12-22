@@ -71,7 +71,7 @@ void main() {
     );
     final revision = ledger.revision;
 
-    container.read(selectedPlanProvider.notifier).selectedId =
+    container.read(selectedPlanProvider.notifier).value =
         plansShellIncomePlan.id;
     await tester.pumpAndSettle();
 

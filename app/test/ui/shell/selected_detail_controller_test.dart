@@ -112,7 +112,7 @@ class _Harness {
   String? get selection => container.read(_selectionProvider);
 
   set selection(String? id) =>
-      container.read(_selectionProvider.notifier).selectedId = id;
+      container.read(_selectionProvider.notifier).value = id;
 
   void setWindow(Size size) {
     addTearDown(tester.view.resetPhysicalSize);

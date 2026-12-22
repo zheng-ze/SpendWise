@@ -36,8 +36,7 @@ void main() {
     );
     addTearDown(subscription.close);
 
-    container.read(historyEntrySelectionProvider.notifier).selectedId =
-        'entry-a';
+    container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
     container.read(_layoutModeProvider.notifier).state = ShellLayoutMode.phone;
 
@@ -52,8 +51,8 @@ void main() {
     );
     addTearDown(subscription.close);
     container.read(historyEntrySelectionProvider.notifier)
-      ..selectedId = 'entry-a'
-      ..selectedId = 'entry-a';
+      ..value = 'entry-a'
+      ..value = 'entry-a';
 
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
   });
@@ -64,8 +63,7 @@ void main() {
       historyEntrySelectionProvider,
       (_, _) {},
     );
-    container.read(historyEntrySelectionProvider.notifier).selectedId =
-        'entry-a';
+    container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     subscription.close();
     await pumpEventQueue(times: 1);
 
@@ -82,7 +80,7 @@ void main() {
       (_, _) {},
     );
     addTearDown(subscription.close);
-    host.container.read(historyEntrySelectionProvider.notifier).selectedId =
+    host.container.read(historyEntrySelectionProvider.notifier).value =
         entry.id;
 
     unawaited(
@@ -104,7 +102,7 @@ void main() {
       (_, _) {},
     );
     addTearDown(subscription.close);
-    host.container.read(historyEntrySelectionProvider.notifier).selectedId =
+    host.container.read(historyEntrySelectionProvider.notifier).value =
         'other-entry';
 
     unawaited(

@@ -414,10 +414,9 @@ Future<void> _verifyMoneySegmentLifetime(
   selectDestination(container, ShellDestination.money);
   await _pumpAccountsShell(tester, container);
   expect(find.byType(BudgetsFlow), findsNothing);
-  container.read(moneySegmentProvider.notifier).segment = MoneySegment.budgets;
+  container.read(moneySegmentProvider.notifier).value = MoneySegment.budgets;
   await tester.pumpAndSettle();
-  container.read(selectedBudgetProvider.notifier).selectedId =
-      _retainedBudgetId;
+  container.read(selectedBudgetProvider.notifier).value = _retainedBudgetId;
   await tester.pumpAndSettle();
   final elements = _moneyFlowElements(tester);
   final context = tester.element(find.byType(AppShell));
@@ -434,7 +433,7 @@ Future<void> _verifyMoneySegmentLifetime(
   _expectSameFlowElements(tester, elements);
   expect(find.byType(AccountsFlow, skipOffstage: false), findsNothing);
 
-  container.read(moneySegmentProvider.notifier).segment = MoneySegment.accounts;
+  container.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsFlow, skipOffstage: false), findsNothing);
   expect(container.read(selectedBudgetProvider.exists), isFalse);

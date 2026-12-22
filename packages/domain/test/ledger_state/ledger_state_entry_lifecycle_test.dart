@@ -4,11 +4,10 @@ import 'package:test/test.dart';
 import 'package:test_support/builders.dart';
 
 LedgerState _stateWithEntry({String? categoryID}) {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(account(uuid(1)))
     ..addCategory(category(uuid(2)))
     ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: categoryID));
-  return state;
 }
 
 void main() {

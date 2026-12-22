@@ -18,12 +18,11 @@ void main() {
   final later = DateTime.utc(2026, 3, 9);
 
   LedgerState seeded() {
-    final state = LedgerState()
+    return LedgerState()
       ..addAccount(account(accountID))
       ..addAccount(account(otherAccountID))
       ..addCategory(category(expenseCategoryID))
       ..addCategory(category(incomeCategoryID, kind: CategoryKind.income));
-    return state;
   }
 
   LedgerState replayed(Entry stored) => LedgerState(

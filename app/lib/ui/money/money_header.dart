@@ -47,7 +47,7 @@ class MoneyHeader extends ConsumerWidget {
       value: segment,
       small: presentation == ShellPagePresentation.singleColumn,
       onChanged: (value) =>
-          ref.read(moneySegmentProvider.notifier).segment = value,
+          ref.read(moneySegmentProvider.notifier).value = value,
     );
     return Column(
       children: [

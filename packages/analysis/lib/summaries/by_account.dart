@@ -118,12 +118,11 @@ List<Account> _orderedListedAccounts(
   Map<String, Decimal> spent,
   Map<String, Decimal> income,
 ) {
-  final listed = [
+  return [
     for (final source in ledger.moneySources.values)
       if (source.asAccount case final account?)
         if (_isListed(account, spent, income)) account,
   ]..sort(_rowOrder);
-  return listed;
 }
 
 bool _isListed(

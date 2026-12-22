@@ -9,7 +9,7 @@ final _today = DateTime.utc(2026, 3, 20);
 final _wideWindow = DateRange(DateTime.utc(2026), DateTime.utc(2027));
 
 LedgerState _ledger() {
-  final ledger = LedgerState()
+  return LedgerState()
     ..addAccount(
       Account(id: _accountID, name: 'wallet', type: AccountType.savings),
     )
@@ -24,7 +24,6 @@ LedgerState _ledger() {
         symbol: 'tag',
       ),
     );
-  return ledger;
 }
 
 EntryTemplate _template() => EntryTemplate(

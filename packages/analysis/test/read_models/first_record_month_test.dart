@@ -8,10 +8,9 @@ final String _checking = uuid(1);
 final String _hidden = uuid(2);
 
 LedgerState _ledger() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(account(_checking, type: AccountType.checking))
     ..addAccount(account(_hidden, includeInNetWorth: false));
-  return state;
 }
 
 void _record(

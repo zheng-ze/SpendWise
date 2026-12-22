@@ -46,19 +46,17 @@ Entry _expense(String amount, DateTime date, {String? categoryID}) =>
     entry(++_entryCount, '-$amount', date, categoryID: categoryID);
 
 LedgerState _stateWithDining() {
-  final state = emptyState()
-    ..addCategory(
-      TransactionCategory(
-        id: _diningID,
-        name: 'Dining',
-        kind: CategoryKind.expense,
-        colorHex: '#AA5500',
-        includeInAnalysis: true,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
-  return state;
+  return emptyState()..addCategory(
+    TransactionCategory(
+      id: _diningID,
+      name: 'Dining',
+      kind: CategoryKind.expense,
+      colorHex: '#AA5500',
+      includeInAnalysis: true,
+      parentID: null,
+      symbol: 'tag',
+    ),
+  );
 }
 
 void _addMonthHistory(LedgerState state, String? categoryID, String amount) {
@@ -101,12 +99,8 @@ ProviderContainer _listen(
   AnalysisRunner runner = syncComputeRunner,
   DateTime? today,
 }) {
-  final container = overviewContainer(
-    ledger,
-    runner: runner,
-    clock: () => today ?? _today,
-  )..listen(overviewViewModelProvider, (_, _) {});
-  return container;
+  return overviewContainer(ledger, runner: runner, clock: () => today ?? _today)
+    ..listen(overviewViewModelProvider, (_, _) {});
 }
 
 Future<ProviderContainer> _open(

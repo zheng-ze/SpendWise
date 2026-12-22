@@ -27,7 +27,7 @@ Entry _entry(int index, String categoryID, String amount, DateTime date) {
 }
 
 LedgerState _populated() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(
       Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
@@ -38,7 +38,6 @@ LedgerState _populated() {
     ..addEntry(_entry(0, payID, '100.00', DateTime.utc(2027, 4, 2)))
     ..addEntry(_entry(1, foodID, '-40.00', DateTime.utc(2027, 4, 9)))
     ..addEntry(_entry(2, payID, '100.00', DateTime.utc(2027, 7, 2)));
-  return state;
 }
 
 SavingsRate _expected(LedgerState state, DateTime endMonth) {

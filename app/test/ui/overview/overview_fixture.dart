@@ -41,7 +41,7 @@ String entryID(int n) =>
     'e0000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 
 LedgerState emptyState() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(
       Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
@@ -78,7 +78,6 @@ LedgerState emptyState() {
         symbol: 'tag',
       ),
     );
-  return state;
 }
 
 Entry entry(
@@ -115,7 +114,7 @@ RecurringPlan monthlyPlan(String name, String amount, DateTime anchor) =>
     );
 
 LedgerState defaultState() {
-  final state = emptyState()
+  return emptyState()
     ..addBudget(null, Decimal.parse('1200'))
     ..addEntry(
       entry(
@@ -175,7 +174,6 @@ LedgerState defaultState() {
     )
     ..addPlan(monthlyPlan('Streaming', '-19.98', DateTime.utc(2026, 10, 20)))
     ..addPlan(monthlyPlan('Wages', '3200.00', DateTime.utc(2026, 10, 25)));
-  return state;
 }
 
 Future<void> settleAnalysis(ProviderContainer container, Ledger ledger) async {

@@ -17,14 +17,14 @@ void main() {
 
     expect(container.read(_selectionProvider), isNull);
 
-    container.read(_selectionProvider.notifier).selectedId = 'id-a';
+    container.read(_selectionProvider.notifier).value = 'id-a';
     expect(container.read(_selectionProvider), 'id-a');
-    expect(container.read(_selectionProvider.notifier).selectedId, 'id-a');
+    expect(container.read(_selectionProvider.notifier).value, 'id-a');
 
     container.read(_selectionProvider.notifier).clear();
     expect(container.read(_selectionProvider), isNull);
 
-    container.read(_selectionProvider.notifier).selectedId = 'id-b';
+    container.read(_selectionProvider.notifier).value = 'id-b';
     expect(container.read(_selectionProvider), 'id-b');
   });
 }

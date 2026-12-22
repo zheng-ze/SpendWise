@@ -25,7 +25,7 @@ void main() {
   const foodID = 'c0000000-0000-0000-0000-000000000001';
 
   LedgerState stateWithSpending(String amount) {
-    final state = LedgerState()
+    return LedgerState()
       ..addAccount(
         Account(id: accountID, name: 'Checking', type: AccountType.checking),
       )
@@ -49,7 +49,6 @@ void main() {
           date: DateTime.utc(2026, 4, 7),
         ),
       );
-    return state;
   }
 
   ProviderContainer containerFor(StoreHolder holder) {

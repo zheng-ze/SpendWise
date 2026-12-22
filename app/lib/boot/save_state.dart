@@ -1,11 +1,7 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
+import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
-class SaveStateNotifier extends Notifier<SaveBannerState> {
+class SaveStateNotifier extends ValueSelectionNotifier<SaveBannerState> {
   @override
-  SaveBannerState build() => SaveBannerState.clear;
-
-  SaveBannerState get banner => state;
-
-  set banner(SaveBannerState value) => state = value;
+  SaveBannerState initial() => SaveBannerState.clear;
 }

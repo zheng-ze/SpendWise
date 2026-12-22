@@ -14,9 +14,8 @@ final _today = DateTime.utc(2026, 10, 15);
 Decimal _money(String value) => Decimal.parse(value);
 
 LedgerState _ledger() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(account(_checking, type: AccountType.checking));
-  return state;
 }
 
 void _deposit(LedgerState state, DateTime date, String amount) {

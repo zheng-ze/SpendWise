@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 import 'findings.dart';
+import 'pubspec_rules.dart';
 import 'repo_packages.dart';
 
 const lintsGroup = 'lints';
@@ -13,6 +14,7 @@ const _basePackage = 'very_good_analysis';
 const _includeKey = 'include';
 const _analyzeCommand = 'dart analyze';
 const _commentMarker = '#';
+const _ignoreSeverity = 'ignore';
 const _allowedOptOuts = {
   'lines_longer_than_80_chars',
   'public_member_api_docs',
@@ -124,18 +126,35 @@ List<Finding> _rootFindings() {
   final linter = root['linter'];
   final rules = linter is YamlMap ? linter['rules'] : null;
   final enabled = rules is YamlMap ? rules : YamlMap();
-  final weakened = <String>[
+  final weakened = <String>{
     for (final name in vettedLints)
       if (enabled[name] != true) name,
     for (final entry in enabled.entries)
       if (entry.value == false && !_allowedOptOuts.contains(entry.key))
         '${entry.key}',
-  ];
+  };
   return [
     if (root[_includeKey] != _baseInclude) _vettedRule.at(_rootOptionsPath, 1),
-    for (final name in weakened.toSet())
+    for (final name in weakened)
+      _vettedRule.at(_rootOptionsPath, _lineOf(_rootOptionsPath, name)),
+    for (final name in _ignoredDiagnostics(root))
       _vettedRule.at(_rootOptionsPath, _lineOf(_rootOptionsPath, name)),
   ];
+}
+
+Iterable<String> _ignoredDiagnostics(YamlMap root) {
+  final analyzer = root['analyzer'];
+  final errors = analyzer is YamlMap ? analyzer['errors'] : null;
+  if (errors is! YamlMap) return const [];
+  return [
+    for (final entry in errors.entries)
+      if (entry.value == _ignoreSeverity) '${entry.key}',
+  ];
+}
+
+bool _overridesErrors(YamlMap options) {
+  final analyzer = options['analyzer'];
+  return analyzer is YamlMap && analyzer.containsKey('errors');
 }
 
 List<Finding> _packageFindings(String package) {
@@ -145,6 +164,8 @@ List<Finding> _packageFindings(String package) {
   final expected = '${'../' * depth}$_rootOptionsPath';
   return [
     if (options[_includeKey] != expected) _sharedRule.at(path, 1),
+    if (_overridesErrors(options))
+      _sharedRule.at(path, _lineOf(path, 'errors')),
     for (final key in _packageOverrideKeys)
       if (options.containsKey(key) &&
           !_isAllowedOverride(package, key, options))
@@ -161,8 +182,8 @@ bool _isAllowedOverride(String package, String key, YamlMap options) {
 }
 
 List<Finding> _pinFindings(String path) {
-  final dependencies = _yamlMap(path)['dev_dependencies'];
-  final version = dependencies is YamlMap ? dependencies[_basePackage] : null;
-  if (version is String && _exactVersion.hasMatch(version)) return const [];
-  return [_vettedRule.at(path, _lineOf(path, _basePackage))];
+  final entries = parsePubspec(File(path).readAsStringSync());
+  final entry = entries.where((e) => e.name == _basePackage).firstOrNull;
+  if (entry != null && _exactVersion.hasMatch(entry.value)) return const [];
+  return [_vettedRule.at(path, entry?.line ?? 1)];
 }

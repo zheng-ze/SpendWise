@@ -38,7 +38,7 @@ void main() {
   );
 
   LedgerState seeded() {
-    final state = LedgerState()
+    return LedgerState()
       ..addAccount(
         Account(id: accountID, name: 'Checking', type: AccountType.cash),
       )
@@ -48,7 +48,6 @@ void main() {
       ..addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID)
       ..addCategory(category(expenseCategoryID))
       ..addCategory(category(incomeCategoryID, kind: CategoryKind.income));
-    return state;
   }
 
   EntryTemplate template({

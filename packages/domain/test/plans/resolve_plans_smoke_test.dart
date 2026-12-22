@@ -5,11 +5,9 @@ void main() {
   const accountID = '00000000-0000-4000-8000-000000000001';
 
   LedgerState seeded() {
-    final state = LedgerState()
-      ..addAccount(
-        Account(id: accountID, name: 'Checking', type: AccountType.cash),
-      );
-    return state;
+    return LedgerState()..addAccount(
+      Account(id: accountID, name: 'Checking', type: AccountType.cash),
+    );
   }
 
   RecurringPlan monthly({DateTime? endDate, DateTime? lastResolvedDate}) =>

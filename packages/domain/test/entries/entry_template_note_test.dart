@@ -11,10 +11,9 @@ EntryTemplate notedTemplate({String? note}) => EntryTemplate(
 );
 
 LedgerState stateWithHolders() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(account(uuid(1), name: 'a'))
     ..addAccount(account(uuid(2), name: 'b'));
-  return state;
 }
 
 RecurringPlan notedPlan({String? note, String? id}) => RecurringPlan(

@@ -98,6 +98,16 @@ void main() {
     expect(found, contains('$_pluginOptions:2: [LINT-2]'));
   });
 
+  test('LINT-2 and LINT-3 report severity overrides that hide lints', () async {
+    final found = await _findings({
+      _rootPath: '${_root()}analyzer:\n  errors:\n    dead_code: ignore\n',
+      _domainOptions: '${_include}analyzer:\n  errors:\n    todo: ignore\n',
+    });
+
+    expect(found, contains('[LINT-3]'));
+    expect(found, contains('$_domainOptions:3: [LINT-2]'));
+  });
+
   test('LINT-3 reports a disabled vetted lint', () async {
     final found = await _findings({
       _rootPath: _root(overrides: {vettedLints.first: false}),

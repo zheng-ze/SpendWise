@@ -13,7 +13,7 @@ void main() {
   final planID = uuid(6);
 
   LedgerState seeded() {
-    final state = LedgerState()
+    return LedgerState()
       ..addAccount(
         Account(id: accountID, name: 'Checking', type: AccountType.cash),
       )
@@ -43,7 +43,6 @@ void main() {
           symbol: 'tag',
         ),
       );
-    return state;
   }
 
   EntryTemplate template({
@@ -352,10 +351,9 @@ void main() {
 
   group('resolvePlans failures', () {
     LedgerState withFrozenPocket() {
-      final state = seeded()
+      return seeded()
         ..addPlan(plan(entryTemplate: template(sourceID: pocketID)))
         ..deletePocket(pocketID);
-      return state;
     }
 
     test('records a failure instead of materializing the entry', () {

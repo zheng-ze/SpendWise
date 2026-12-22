@@ -23,10 +23,9 @@ void main() {
   );
 
   LedgerState seeded() {
-    final state = LedgerState()
+    return LedgerState()
       ..addCategory(category())
       ..addCategory(category(id: otherCategoryID));
-    return state;
   }
 
   Budget createBudget(LedgerState state, [String? forCategory]) {

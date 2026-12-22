@@ -140,10 +140,9 @@ void main() {
     final dayBefore = DateTime.utc(2026, 3, 9);
 
     LedgerState ledgerWithTwoAccounts() {
-      final ledger = LedgerState()
+      return LedgerState()
         ..addAccount(account(a))
         ..addAccount(account(b));
-      return ledger;
     }
 
     test('an entry on the cutoff day is excluded', () {

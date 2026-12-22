@@ -13,11 +13,10 @@ Entry notedEntry({String? note, String? id, String? sourceID}) => Entry(
 );
 
 LedgerState stateWithHolders() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(account(uuid(1), name: 'a'))
     ..addAccount(account(uuid(2), name: 'b'))
     ..addCategory(category(uuid(3)));
-  return state;
 }
 
 void main() {
