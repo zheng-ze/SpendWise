@@ -23,9 +23,9 @@ extension ReceiptScanSourceMapping on ReceiptScanSource {
 enum ReceiptScanStop { permissionDenied, cancelled, pickerFailed }
 
 typedef ScanResultHandler = void Function({
+  required DateTime date,
   String? name,
   Decimal? amount,
-  required DateTime date,
 });
 
 typedef RecognizerFactory = TextRecognizer? Function();

@@ -11,7 +11,7 @@ class LedgerCommands
         CategoryCommands,
         PlanCommands,
         BudgetCommands {
-  const LedgerCommands(this._commit);
+  const new(this._commit);
 
   final LedgerCommit _commit;
 

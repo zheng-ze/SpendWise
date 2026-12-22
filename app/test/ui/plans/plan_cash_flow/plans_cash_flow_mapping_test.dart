@@ -124,13 +124,13 @@ void main() {
     test('lowest label ends with today when the low is the first day', () {
       final tile = _tile([_plan('Salary', '200', DateTime.utc(2026, 10, 10))]);
 
-      expect(tile.lowestLabel, 'Lowest balance: S\$0.00 on 3 Oct (today)');
+      expect(tile.lowestLabel, r'Lowest balance: S$0.00 on 3 Oct (today)');
     });
 
     test('lowest label names the day without today when later', () {
       final tile = _tile([_plan('Rent', '-50', DateTime.utc(2026, 10, 10))]);
 
-      expect(tile.lowestLabel, 'Lowest balance: -S\$50.00 on 10 Oct');
+      expect(tile.lowestLabel, r'Lowest balance: -S$50.00 on 10 Oct');
     });
   });
 

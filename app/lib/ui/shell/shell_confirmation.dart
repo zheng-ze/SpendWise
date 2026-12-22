@@ -18,7 +18,7 @@ const shellConfirmationPhoneDimOpacity = 0.32;
 
 const shellConfirmationNoInset = 0.0;
 
-const shellConfirmationBarrier = Colors.transparent;
+const Color shellConfirmationBarrier = Colors.transparent;
 
 const shellConfirmationTransitionMillis = 260;
 
@@ -26,7 +26,7 @@ const shellConfirmationSlideOffsetY = 32.0;
 
 const shellConfirmationSlideOffsetFraction = 0.0;
 
-const shellConfirmationTransitionCurve = Curves.easeOut;
+const Cubic shellConfirmationTransitionCurve = Curves.easeOut;
 
 Future<T?> showShellConfirmation<T>(
   BuildContext context, {
@@ -39,7 +39,7 @@ Future<T?> showShellConfirmation<T>(
 }
 
 class _ShellConfirmationRoute<T> extends ModalRoute<T> {
-  _ShellConfirmationRoute({required this.builder, required this.themes});
+  new({required this.builder, required this.themes});
 
   final WidgetBuilder builder;
 
@@ -112,7 +112,7 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
 }
 
 class _ShellConfirmationPage<T> extends StatelessWidget {
-  const _ShellConfirmationPage({required this.route});
+  const new({required this.route});
 
   final _ShellConfirmationRoute<T> route;
 

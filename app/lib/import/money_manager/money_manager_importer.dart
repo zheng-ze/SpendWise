@@ -9,39 +9,39 @@ import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 import 'package:spendwise/ledger/ledger.dart';
 
 sealed class ImportOutcome {
-  const ImportOutcome();
+  const new();
 }
 
 final class ImportSucceeded extends ImportOutcome {
-  const ImportSucceeded();
+  const new();
 }
 
 final class ImportRejected extends ImportOutcome {
-  const ImportRejected(this.errors);
+  const new(this.errors);
 
   final List<MoneyManagerImportError> errors;
 }
 
 final class ImportSaveFailed extends ImportOutcome {
-  const ImportSaveFailed();
+  const new();
 }
 
 final class ImportFailedUnexpectedly extends ImportOutcome {
-  const ImportFailedUnexpectedly();
+  const new();
 }
 
 sealed class ImportBuildResult {
-  const ImportBuildResult();
+  const new();
 }
 
 final class ImportBuilt extends ImportBuildResult {
-  const ImportBuilt(this.state);
+  const new(this.state);
 
   final LedgerState state;
 }
 
 final class ImportBuildRejected extends ImportBuildResult {
-  const ImportBuildRejected(this.errors);
+  const new(this.errors);
 
   final List<MoneyManagerImportError> errors;
 }
@@ -73,11 +73,8 @@ ImportBuildResult readAndBuildMoneyManagerLedger(Uint8List bytes) {
 }
 
 final class MoneyManagerImporter {
-  MoneyManagerImporter({
-    required this.ledger,
-    required this.flush,
-    ImportBuildRunner? runner,
-  }) : _runner = runner ?? isolateImportBuildRunner;
+  new({required this.ledger, required this.flush, ImportBuildRunner? runner})
+    : _runner = runner ?? isolateImportBuildRunner;
 
   final Ledger ledger;
   final Future<void> Function() flush;

@@ -11,11 +11,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class WeekSoFarTray extends StatelessWidget {
-  const WeekSoFarTray({
-    super.key,
-    required this.weekSoFar,
-    required this.viewModel,
-  });
+  const new({required this.weekSoFar, required this.viewModel, super.key});
 
   final SectionState<OverviewWeekSoFar> weekSoFar;
   final OverviewViewModel viewModel;
@@ -43,7 +39,7 @@ class WeekSoFarTray extends StatelessWidget {
 }
 
 class WeekSoFarContent extends StatelessWidget {
-  const WeekSoFarContent({super.key, required this.week});
+  const new({required this.week, super.key});
 
   final OverviewWeekAvailable week;
 

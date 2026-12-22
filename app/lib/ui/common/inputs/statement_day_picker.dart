@@ -10,9 +10,9 @@ import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _noPadding = EdgeInsets.zero;
-const _firstDay = Account.minStatementDay;
-const _lastDay = Account.maxStatementDay;
+const EdgeInsets _noPadding = EdgeInsets.zero;
+const int _firstDay = Account.minStatementDay;
+const int _lastDay = Account.maxStatementDay;
 const _sheetTitle = 'Statement day';
 const _maxDigits = 2;
 const _doneLabel = 'Done';
@@ -23,7 +23,7 @@ const _wheelPadding = EdgeInsets.symmetric(horizontal: 16);
 const _fieldBorderWidth = 2.0;
 const _editIconSize = 20.0;
 const _editTapTarget = 48.0;
-const _fullWidth = double.infinity;
+const double _fullWidth = double.infinity;
 const _maxWheelShare = 0.4;
 const _editLabel = 'Type the day';
 const _fieldLabel = 'Statement day, $_firstDay to $_lastDay';
@@ -36,10 +36,10 @@ int? parseStatementDay(String text) {
 }
 
 class StatementDayPicker extends StatelessWidget {
-  const StatementDayPicker({
-    super.key,
+  const new({
     required this.selected,
     required this.onSelected,
+    super.key,
     this.sheetPresentation,
   });
 
@@ -75,7 +75,7 @@ class StatementDayPicker extends StatelessWidget {
 }
 
 class _StatementDaySheet extends StatefulWidget {
-  const _StatementDaySheet({required this.initialDay});
+  const new({required this.initialDay});
 
   final int initialDay;
 
@@ -188,7 +188,7 @@ class _StatementDaySheetState extends State<_StatementDaySheet> {
 }
 
 class _EditButton extends StatelessWidget {
-  const _EditButton({required this.onPressed});
+  const new({required this.onPressed});
 
   final VoidCallback onPressed;
 
@@ -221,7 +221,7 @@ class _EditButton extends StatelessWidget {
 }
 
 class _SelectionHighlight extends StatelessWidget {
-  const _SelectionHighlight({required this.height});
+  const new({required this.height});
 
   final double height;
 
@@ -242,7 +242,7 @@ class _SelectionHighlight extends StatelessWidget {
 }
 
 class _DayField extends StatelessWidget {
-  const _DayField({
+  const new({
     required this.controller,
     required this.focusNode,
     required this.valid,

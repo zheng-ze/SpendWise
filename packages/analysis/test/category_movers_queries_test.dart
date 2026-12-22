@@ -7,7 +7,7 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-final _categoryIDs = [testId(101), testId(102), testId(103)];
+final List<String> _categoryIDs = [testId(101), testId(102), testId(103)];
 
 final _baselineDates = [
   DateTime.utc(2027, 2, 2),

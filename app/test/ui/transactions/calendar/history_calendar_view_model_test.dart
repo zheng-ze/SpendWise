@@ -19,7 +19,7 @@ const _checkingID = '22222222-2222-2222-2222-222222222222';
 const _foodID = '44444444-4444-4444-4444-444444444444';
 const _coffeeID = 'ABCDEF01-aaaa-4bbb-8ccc-0123456789ab';
 const _teaID = 'bbbbbbbb-0000-4000-8000-000000000002';
-final _today = DateTime.utc(2027, 6, 1);
+final _today = DateTime.utc(2027, 6);
 
 final _juneKey = HistoryCalendarKey.forMonth(DateTime.utc(2027, 6, 17));
 final _gymDay = DateTime.utc(2027, 6, 5);
@@ -76,7 +76,7 @@ Ledger _ledger({bool withPlans = true}) {
 }
 
 class _InjectedQueries extends AnalysisQueries with QueryStubs {
-  _InjectedQueries({required super.ledger, this.injected})
+  new({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
         today: _today,
@@ -85,7 +85,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
   }
 
   AnalysisQueryResult<List<CalendarDay>>? injected;
-  var retryCount = 0;
+  int retryCount = 0;
 
   @override
   Future<void> retry() async {
@@ -120,8 +120,8 @@ HistoryCalendarMonth _monthOf(ProviderContainer container) {
 
 AnalysisQueryResult<List<CalendarDay>> _result(
   List<CalendarDay>? value, {
-  AnalysisQueryState state = AnalysisQueryState.ready,
   required int? revision,
+  AnalysisQueryState state = AnalysisQueryState.ready,
 }) {
   return AnalysisQueryResult(
     value: value,
@@ -175,7 +175,7 @@ void main() {
 
     test('readsOnlyTheKeysMonth', () {
       final container = _container(_ledger());
-      final julyKey = HistoryCalendarKey.forMonth(DateTime.utc(2027, 7, 1));
+      final julyKey = HistoryCalendarKey.forMonth(DateTime.utc(2027, 7));
       final provider = historyCalendarViewModelProvider(julyKey);
       container.listen(provider, (_, _) {});
 

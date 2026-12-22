@@ -15,7 +15,8 @@ class NetWorthTrendNotifier extends AsyncNotifier<NetWorthTrendTileView?>
   }
 }
 
-final netWorthTrendViewModelProvider =
+final AsyncNotifierProvider<NetWorthTrendNotifier, NetWorthTrendTileView?>
+netWorthTrendViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       NetWorthTrendNotifier,
       NetWorthTrendTileView?

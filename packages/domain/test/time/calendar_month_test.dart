@@ -51,7 +51,7 @@ void main() {
     });
 
     test('ignoresTheDayAndTimeOfTheInput', () {
-      final firstMorning = DateTime.utc(2026, 4, 1);
+      final firstMorning = DateTime.utc(2026, 4);
       final lastNight = DateTime.utc(2026, 4, 30, 23, 59, 59);
 
       expect(daysInMonth(firstMorning), daysInMonth(lastNight));

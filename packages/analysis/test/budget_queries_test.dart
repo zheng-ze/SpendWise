@@ -47,7 +47,7 @@ void main() {
 
   test('equivalent month inputs are equal queries', () {
     expect(
-      BudgetsQuery(month: DateTime.utc(2026, 10, 1)),
+      BudgetsQuery(month: DateTime.utc(2026, 10)),
       BudgetsQuery(month: DateTime.utc(2026, 10, 28)),
     );
   });
@@ -58,7 +58,7 @@ void main() {
     final lower = BudgetDetailQuery(
       budgetID: id,
       displayedYear: DateTime.utc(2026, 3, 9),
-      selectedMonth: DateTime.utc(2026, 10, 1),
+      selectedMonth: DateTime.utc(2026, 10),
     );
     final upper = BudgetDetailQuery(
       budgetID: id.toUpperCase(),
@@ -137,7 +137,7 @@ void main() {
   });
 
   test('budget detail values compare their money and slot state', () {
-    final month = YearMonth(2026, 10);
+    const month = YearMonth(2026, 10);
     final slot = BudgetMonthSlot(
       month: month,
       spend: dec('12'),

@@ -82,13 +82,13 @@ void main() {
     expect(tile.bars[2].semanticLabel, 'Wednesday no records');
   });
 
-  test('a zero average reads S\$0.00', () {
+  test(r'a zero average reads S$0.00', () {
     final averages = _averages()..[0] = Decimal.zero;
     final tile = mapDayOfWeekPattern(_pattern(averages));
 
     expect(tile.bars[0].value, 0);
     expect(tile.bars[0].status, MonthBarStatus.value);
-    expect(tile.bars[0].semanticLabel, 'Monday average S\$0.00');
+    expect(tile.bars[0].semanticLabel, r'Monday average S$0.00');
   });
 
   test('a negative average clamps to 0 and is signed plus', () {
@@ -96,7 +96,7 @@ void main() {
     final tile = mapDayOfWeekPattern(_pattern(averages));
 
     expect(tile.bars[1].value, 0);
-    expect(tile.bars[1].semanticLabel, 'Tuesday average +S\$5.00');
+    expect(tile.bars[1].semanticLabel, r'Tuesday average +S$5.00');
   });
 
   test('selectedIndex follows the highest weekday', () {
@@ -110,7 +110,7 @@ void main() {
 
     expect(tile.peak?.title, 'Saturday is highest');
     expect(tile.peak?.sublabel, 'Average per Saturday');
-    expect(tile.peak?.amount, '-S\$60.00');
+    expect(tile.peak?.amount, r'-S$60.00');
     expect(tile.peak?.amountKind, AmountKind.expense);
     expect(tile.emptyMessage, isNull);
   });

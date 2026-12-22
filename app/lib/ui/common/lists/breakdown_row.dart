@@ -11,13 +11,12 @@ const _rowGap = 8.0;
 const _captionGap = 2.0;
 const _swatchSize = 10.0;
 const _swatchRadius = 3.0;
-const _chevron = Icons.chevron_right;
+const IconData _chevron = Icons.chevron_right;
 const _chevronSize = 14.0;
 const _chevronPadding = EdgeInsetsDirectional.only(start: 4);
 
 class BreakdownRow extends StatelessWidget {
-  const BreakdownRow({
-    super.key,
+  const new({
     required this.swatchColor,
     required this.name,
     required this.caption,
@@ -25,6 +24,7 @@ class BreakdownRow extends StatelessWidget {
     required this.amountKind,
     required this.divided,
     required this.onTap,
+    super.key,
   });
 
   final Color swatchColor;

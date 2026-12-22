@@ -15,18 +15,18 @@ const _summaryEnd = '.';
 enum OverviewPaceDirection { ahead, behind }
 
 sealed class OverviewPaceVsUsual {
-  const OverviewPaceVsUsual();
+  const new();
 }
 
 class OverviewPaceHistoryNeeded extends OverviewPaceVsUsual with Equatable {
-  const OverviewPaceHistoryNeeded();
+  const new();
 
   @override
   List<Object?> get props => [];
 }
 
 class OverviewPaceAvailable extends OverviewPaceVsUsual with Equatable {
-  const OverviewPaceAvailable({
+  const new({
     required this.gap,
     required this.direction,
     required this.summary,
@@ -45,7 +45,7 @@ class OverviewPaceAvailable extends OverviewPaceVsUsual with Equatable {
 }
 
 class OverviewPaceChart extends Equatable {
-  OverviewPaceChart({
+  new({
     required this.daysInMonth,
     required this.todayDay,
     required List<double> spent,

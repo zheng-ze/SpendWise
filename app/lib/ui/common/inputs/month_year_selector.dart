@@ -7,11 +7,11 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 enum MonthYearStep { month, year }
 
 class MonthYearSelector extends StatelessWidget {
-  const MonthYearSelector({
-    super.key,
+  const new({
     required this.value,
     required this.step,
     required this.onChanged,
+    super.key,
   });
 
   final DateTime value;

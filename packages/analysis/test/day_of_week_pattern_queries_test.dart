@@ -9,8 +9,8 @@ import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
-final _endMonth = DateTime.utc(2027, 5, 1);
-final _futureMonth = DateTime.utc(2027, 9, 1);
+final _endMonth = DateTime.utc(2027, 5);
+final _futureMonth = DateTime.utc(2027, 9);
 
 const int _monthsBeforeEnd = 11;
 
@@ -95,7 +95,7 @@ void main() {
       today: _today,
     );
 
-    expect(value.window.end, DateTime.utc(2027, 10, 1));
+    expect(value.window.end, DateTime.utc(2027, 10));
     expect(value, _expected(state, _futureMonth, _today));
   });
 

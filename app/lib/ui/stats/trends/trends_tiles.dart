@@ -5,7 +5,7 @@ import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class TrendsTiles extends Equatable {
-  const TrendsTiles({
+  const new({
     required this.categoryMovers,
     required this.fixedVsFlexible,
     required this.savingsRate,
@@ -29,7 +29,7 @@ class TrendsTiles extends Equatable {
 enum TrendsMoverDirection { up, down }
 
 class TrendsCategoryMovers extends Equatable {
-  TrendsCategoryMovers({
+  new({
     required this.aside,
     required List<TrendsMoverRow> rows,
     required this.qualifier,
@@ -46,7 +46,7 @@ class TrendsCategoryMovers extends Equatable {
 }
 
 class TrendsMoverRow extends Equatable {
-  const TrendsMoverRow({
+  const new({
     required this.name,
     required this.direction,
     required this.caption,
@@ -74,7 +74,7 @@ class TrendsMoverRow extends Equatable {
 }
 
 class TrendsFixedVsFlexible extends Equatable {
-  const TrendsFixedVsFlexible({
+  const new({
     required this.aside,
     required this.planned,
     required this.everyday,
@@ -99,7 +99,7 @@ class TrendsFixedVsFlexible extends Equatable {
 }
 
 class TrendsSplitPart extends Equatable {
-  const TrendsSplitPart({
+  const new({
     required this.label,
     required this.amount,
     required this.share,
@@ -116,7 +116,7 @@ class TrendsSplitPart extends Equatable {
 }
 
 class TrendsSavingsRate extends Equatable {
-  TrendsSavingsRate({
+  new({
     required this.averageTitle,
     required this.averageSublabel,
     required this.averageValue,
@@ -153,7 +153,7 @@ class TrendsSavingsRate extends Equatable {
 }
 
 class TrendsSavingsBar extends Equatable {
-  const TrendsSavingsBar({
+  const new({
     required this.label,
     required this.semanticLabel,
     required this.value,
@@ -170,7 +170,7 @@ class TrendsSavingsBar extends Equatable {
 }
 
 class TrendsDayOfWeek extends Equatable {
-  TrendsDayOfWeek({
+  new({
     required this.aside,
     required this.peak,
     required List<TrendsWeekdayBar> bars,
@@ -198,7 +198,7 @@ class TrendsDayOfWeek extends Equatable {
 }
 
 class TrendsDayOfWeekPeak extends Equatable {
-  const TrendsDayOfWeekPeak({
+  const new({
     required this.title,
     required this.sublabel,
     required this.amount,
@@ -215,7 +215,7 @@ class TrendsDayOfWeekPeak extends Equatable {
 }
 
 class TrendsWeekdayBar extends Equatable {
-  const TrendsWeekdayBar({
+  const new({
     required this.label,
     required this.semanticLabel,
     required this.value,

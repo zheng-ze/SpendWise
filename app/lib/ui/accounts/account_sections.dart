@@ -2,7 +2,7 @@ import 'package:analysis/read_models/card_statement_computation.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
-const _sectionOrder = [
+const List<AccountType> _sectionOrder = [
   AccountType.cash,
   AccountType.checking,
   AccountType.savings,
@@ -17,19 +17,19 @@ const _sectionOrder = [
 
 @immutable
 sealed class RowAmount {
-  const RowAmount();
+  const new();
 }
 
 @immutable
 class SingleTotal extends RowAmount {
-  const SingleTotal(this.total);
+  const new(this.total);
 
   final Decimal total;
 }
 
 @immutable
 class CardAmounts extends RowAmount {
-  const CardAmounts({
+  const new({
     required this.payable,
     required this.cycleAmount,
     required this.nextCut,
@@ -42,11 +42,7 @@ class CardAmounts extends RowAmount {
 
 @immutable
 class PocketRow {
-  const PocketRow({
-    required this.id,
-    required this.name,
-    required this.balance,
-  });
+  const new({required this.id, required this.name, required this.balance});
 
   final String id;
   final String name;
@@ -55,7 +51,7 @@ class PocketRow {
 
 @immutable
 class AccountRow {
-  const AccountRow({
+  const new({
     required this.id,
     required this.name,
     required this.type,
@@ -74,19 +70,19 @@ class AccountRow {
 
 @immutable
 sealed class SectionHeader {
-  const SectionHeader();
+  const new();
 }
 
 @immutable
 class SubtotalHeader extends SectionHeader {
-  const SubtotalHeader(this.subtotal);
+  const new(this.subtotal);
 
   final Decimal subtotal;
 }
 
 @immutable
 class CardHeader extends SectionHeader {
-  const CardHeader({required this.payable, required this.cycleAmount});
+  const new({required this.payable, required this.cycleAmount});
 
   final Decimal payable;
   final Decimal cycleAmount;
@@ -94,11 +90,7 @@ class CardHeader extends SectionHeader {
 
 @immutable
 class AccountSection {
-  const AccountSection({
-    required this.type,
-    required this.rows,
-    required this.header,
-  });
+  const new({required this.type, required this.rows, required this.header});
 
   final AccountType type;
   final List<AccountRow> rows;

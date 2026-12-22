@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/common/base/id_selection.dart';
 
-final _selectionProvider =
+final NotifierProvider<IdSelectionNotifier, String?> _selectionProvider =
     NotifierProvider.autoDispose<IdSelectionNotifier, String?>(
       IdSelectionNotifier.new,
     );

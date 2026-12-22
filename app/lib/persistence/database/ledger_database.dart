@@ -21,7 +21,7 @@ const _listTablesSql =
   ],
 )
 class LedgerDatabase extends _$LedgerDatabase {
-  LedgerDatabase(super.executor);
+  new(super.executor);
 
   @override
   int get schemaVersion => _freshSchemaVersion;

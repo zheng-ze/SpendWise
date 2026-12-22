@@ -28,8 +28,8 @@ RecurringPlan _plan(String id) => RecurringPlan(
     sourceID: 'a1',
   ),
   frequency: RecurrenceFrequency.monthly,
-  anchor: DateTime.utc(2026, 1, 1),
-  lastResolvedDate: DateTime.utc(2026, 1, 1),
+  anchor: DateTime.utc(2026),
+  lastResolvedDate: DateTime.utc(2026),
 );
 
 void main() {

@@ -11,7 +11,7 @@ import '../support/recording_app_logger.dart';
 
 final _darkCustom = DisplayPreferences(
   appearance: Appearance.dark,
-  overviewWidgets: [
+  overviewWidgets: const [
     OverviewWidgetKind.comingUp,
     OverviewWidgetKind.today,
     OverviewWidgetKind.recentEntries,
@@ -93,7 +93,7 @@ void main() {
   });
 
   test('a restart keeps the chosen account balance IDs', () async {
-    final chosen = ChosenSourceIDs({_accountIdA, _accountIdB});
+    final chosen = ChosenSourceIDs(const {_accountIdA, _accountIdB});
     final first = _containerWith(DisplayPreferences.defaults);
     await first
         .read(displayPreferencesProvider.notifier)

@@ -5,7 +5,7 @@ import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 
 class Ledger extends ChangeNotifier {
-  Ledger({LedgerState? state, EventBus? bus})
+  new({LedgerState? state, EventBus? bus})
     : _state = state ?? LedgerState(),
       bus = bus ?? EventBus();
 

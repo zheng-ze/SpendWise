@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class CompactLabelledFab extends StatelessWidget {
-  const CompactLabelledFab({
-    super.key,
+  const new({
     required this.label,
     required this.icon,
     required this.onPressed,
+    super.key,
   });
 
   final String label;
@@ -69,7 +69,7 @@ class CompactLabelledFab extends StatelessWidget {
 }
 
 class FabReserveSpace extends StatelessWidget {
-  const FabReserveSpace({super.key});
+  const new({super.key});
 
   static const _reserveHeight = 58.0;
 

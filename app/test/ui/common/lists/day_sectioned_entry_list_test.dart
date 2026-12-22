@@ -13,7 +13,7 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 import '../../../support/ui_test_timeout.dart';
 
-const _rowColor = Colors.green;
+const MaterialColor _rowColor = Colors.green;
 
 void main() {
   test('day descriptors preserve header order and row identity', () {
@@ -21,7 +21,7 @@ void main() {
     final secondRow = _row('second');
     final thirdRow = _row('third');
     final firstDay = DateTime.utc(2026, 10, 2);
-    final secondDay = DateTime.utc(2026, 10, 1);
+    final secondDay = DateTime.utc(2026, 10);
     final sections = [
       DaySection(
         date: firstDay,
@@ -166,7 +166,7 @@ Ledger _ledgerWithEntries(int count) {
       name: 'Entry ${index.toString().padLeft(4, '0')}',
       sourceID: accountID,
       categoryID: categoryID,
-      date: DateTime.utc(2026, 10, 1),
+      date: DateTime.utc(2026, 10),
     );
     entries[id] = entry;
   }

@@ -11,8 +11,8 @@ import 'package:test_support/test_support.dart';
 import 'analysis_test_support.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
-final _checkingID = testId(100);
-final _categoryIDs = [testId(101), testId(102), testId(103)];
+final String _checkingID = testId(100);
+final List<String> _categoryIDs = [testId(101), testId(102), testId(103)];
 
 final _baselineDates = [
   DateTime.utc(2027, 2, 2),

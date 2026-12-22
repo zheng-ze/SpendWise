@@ -5,13 +5,13 @@ import 'package:spendwise/ui/common/feedback/delete_confirmation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class SwipeRow extends StatelessWidget {
-  const SwipeRow({
-    super.key,
+  const new({
     required this.itemKey,
     required this.itemName,
     required this.onDeleted,
-    this.onEdit,
     required this.child,
+    super.key,
+    this.onEdit,
   });
 
   final Key itemKey;
@@ -20,10 +20,12 @@ class SwipeRow extends StatelessWidget {
   final VoidCallback? onEdit;
   final Widget child;
 
-  static const _editBackgroundAlignment = AlignmentDirectional.centerStart;
-  static const _deleteBackgroundAlignment = AlignmentDirectional.centerEnd;
-  static const _editIcon = Icons.edit_outlined;
-  static const _deleteIcon = Icons.delete_outline;
+  static const AlignmentDirectional _editBackgroundAlignment =
+      AlignmentDirectional.centerStart;
+  static const AlignmentDirectional _deleteBackgroundAlignment =
+      AlignmentDirectional.centerEnd;
+  static const IconData _editIcon = Icons.edit_outlined;
+  static const IconData _deleteIcon = Icons.delete_outline;
   static const _deleteActionLabelPrefix = 'Delete';
   static const _editActionLabelPrefix = 'Edit';
 
@@ -87,11 +89,7 @@ class SwipeRow extends StatelessWidget {
 }
 
 class _ActionBackground extends StatelessWidget {
-  const _ActionBackground({
-    required this.color,
-    required this.alignment,
-    required this.icon,
-  });
+  const new({required this.color, required this.alignment, required this.icon});
 
   final Color color;
   final AlignmentGeometry alignment;

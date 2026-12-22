@@ -28,7 +28,7 @@ const _deleteBodyText =
     'Your entries stay as they are. Only the limit is removed.';
 
 class BudgetsFlow extends FlowBase<BudgetsStep> {
-  const BudgetsFlow({super.key, required this.header});
+  const new({required this.header, super.key});
 
   final Widget header;
 
@@ -123,7 +123,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   StepSubscription _openSteps(String budgetID) => listenToSteps(
     ref,
     budgetDetailViewModelProvider(budgetID).notifier,
-    (BudgetsStep step) => unawaited(_handleDetailStep(budgetID, step)),
+    (step) => unawaited(_handleDetailStep(budgetID, step)),
   );
 
   void _clearSelectionWhenMissing(String budgetID, BudgetDetailPhase? phase) {
@@ -202,9 +202,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
       initialLimit: current,
     );
     final provider = budgetLimitEditorViewModelProvider(draftKey);
-    session.sheet.steps = listenToSteps(ref, provider.notifier, (
-      BudgetLimitEditorStep step,
-    ) {
+    session.sheet.steps = listenToSteps(ref, provider.notifier, (step) {
       if (session.sheet.retired) return;
       session.sheet.dismiss();
     });
@@ -253,7 +251,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     session.sheet.steps = listenToSteps(
       ref,
       provider.notifier,
-      (BudgetFormStep step) => unawaited(_handleFormStep(session, step)),
+      (step) => unawaited(_handleFormStep(session, step)),
     );
     unawaited(
       showBudgetFormSheet(
@@ -303,14 +301,14 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
 }
 
 class _FormSession {
-  _FormSession(this.draftKey);
+  new(this.draftKey);
 
   final BudgetDraftKey draftKey;
   final sheet = SheetSession();
 }
 
 class _EditSession {
-  _EditSession(this.budgetID, this.ledgerIdentity);
+  new(this.budgetID, this.ledgerIdentity);
 
   final String budgetID;
   final Object ledgerIdentity;

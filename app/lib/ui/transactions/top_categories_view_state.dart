@@ -3,30 +3,30 @@ import 'package:flutter/material.dart';
 
 @immutable
 class TopCategoriesViewState {
-  const TopCategoriesViewState({required this.body});
+  const new({required this.body});
 
   final TopCategoriesBody body;
 }
 
 sealed class TopCategoriesBody {
-  const TopCategoriesBody();
+  const new();
 }
 
 final class TopCategoriesLoadingBody extends TopCategoriesBody {
-  const TopCategoriesLoadingBody();
+  const new();
 }
 
 final class TopCategoriesErrorBody extends TopCategoriesBody {
-  const TopCategoriesErrorBody();
+  const new();
 }
 
 final class TopCategoriesCompactBody extends TopCategoriesBody {
-  const TopCategoriesCompactBody();
+  const new();
 }
 
 @immutable
 final class TopCategoriesReadyBody extends TopCategoriesBody {
-  TopCategoriesReadyBody({
+  new({
     required this.total,
     required this.sourceRevision,
     required List<TopCategoryRow> rows,
@@ -39,7 +39,7 @@ final class TopCategoriesReadyBody extends TopCategoriesBody {
 
 @immutable
 class TopCategoryRow {
-  const TopCategoryRow({
+  const new({
     required this.bucketID,
     required this.name,
     required this.icon,

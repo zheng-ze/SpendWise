@@ -3,24 +3,24 @@ import 'package:flutter/foundation.dart' show immutable;
 
 @immutable
 sealed class CategoryScope {
-  const CategoryScope();
+  const new();
 }
 
 @immutable
 class AllScope extends CategoryScope {
-  const AllScope();
+  const new();
 }
 
 @immutable
 class SubScope extends CategoryScope {
-  const SubScope(this.subID);
+  const new(this.subID);
 
   final String? subID;
 }
 
 @immutable
 class DirectScope extends CategoryScope {
-  const DirectScope();
+  const new();
 }
 
 Set<String?> matchingCategoryIDs(

@@ -3,13 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ocr/document_scanner_selection.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_native_scanner.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 class ReceiptOrchestrationState {
-  const ReceiptOrchestrationState({this.scanning = false, this.scanStop});
+  const new({this.scanning = false, this.scanStop});
 
   final bool scanning;
 
@@ -27,7 +28,7 @@ class ReceiptOrchestrationState {
 }
 
 class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
-  ReceiptEntryCoordinator([this.entryId]);
+  new([this.entryId]);
 
   final String? entryId;
 
@@ -36,8 +37,8 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
 
   Future<void> requestScan(
     ReceiptScanSource source, {
-    Uint8List? preCapturedBytes,
     required ScanResultHandler onPrefill,
+    Uint8List? preCapturedBytes,
   }) async {
     unawaited(_runScan(source, preCapturedBytes, onPrefill));
   }
@@ -106,7 +107,7 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
     Ref initiatingRef,
     ScanResultHandler handler,
   ) {
-    return ({name, amount, required date}) {
+    return ({required date, name, amount}) {
       if (initiatingRef.mounted) {
         handler(name: name, amount: amount, date: date);
       }
@@ -130,7 +131,12 @@ class ReceiptEntryCoordinator extends Notifier<ReceiptOrchestrationState> {
   }
 }
 
-final receiptEntryCoordinatorProvider = NotifierProvider.autoDispose
+final NotifierProviderFamily<
+  ReceiptEntryCoordinator,
+  ReceiptOrchestrationState,
+  String?
+>
+receiptEntryCoordinatorProvider = NotifierProvider.autoDispose
     .family<ReceiptEntryCoordinator, ReceiptOrchestrationState, String?>(
       ReceiptEntryCoordinator.new,
     );

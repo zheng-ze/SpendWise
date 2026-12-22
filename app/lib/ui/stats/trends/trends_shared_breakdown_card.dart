@@ -8,12 +8,12 @@ import 'package:spendwise/ui/stats/trends/trends_scoped_presentation.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 class TrendsSharedBreakdownCard extends StatelessWidget {
-  const TrendsSharedBreakdownCard({
-    super.key,
+  const new({
     required this.body,
     required this.scope,
     required this.onScopeChanged,
     required this.onOpenCategory,
+    super.key,
   });
 
   final TrendsReadyBody body;

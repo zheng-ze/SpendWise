@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final may = DateRange(DateTime.utc(2026, 5, 1), DateTime.utc(2026, 6, 1));
+  final may = DateRange(DateTime.utc(2026, 5), DateTime.utc(2026, 6));
 
   group('DateRange.contains', () {
     test('a date before the start is excluded', () {
@@ -21,24 +21,21 @@ void main() {
 
   group('DateRange value equality', () {
     test('ranges with the same bounds are equal', () {
-      final other = DateRange(
-        DateTime.utc(2026, 5, 1),
-        DateTime.utc(2026, 6, 1),
-      );
+      final other = DateRange(DateTime.utc(2026, 5), DateTime.utc(2026, 6));
 
       expect(other, may);
       expect(other.hashCode, may.hashCode);
     });
 
     test('ranges differing in start are not equal', () {
-      final earlierStart = DateRange(DateTime.utc(2026, 4, 1), may.end);
+      final earlierStart = DateRange(DateTime.utc(2026, 4), may.end);
 
       expect(earlierStart, isNot(may));
       expect(earlierStart.hashCode, isNot(may.hashCode));
     });
 
     test('ranges differing in end are not equal', () {
-      final laterEnd = DateRange(may.start, DateTime.utc(2026, 7, 1));
+      final laterEnd = DateRange(may.start, DateTime.utc(2026, 7));
 
       expect(laterEnd, isNot(may));
       expect(laterEnd.hashCode, isNot(may.hashCode));
@@ -47,11 +44,11 @@ void main() {
     test('a range keys a map by value', () {
       final byWindow = {
         may: 'may',
-        DateRange(may.end, DateTime.utc(2026, 7, 1)): 'june',
+        DateRange(may.end, DateTime.utc(2026, 7)): 'june',
       };
 
       expect(
-        byWindow[DateRange(DateTime.utc(2026, 5, 1), DateTime.utc(2026, 6, 1))],
+        byWindow[DateRange(DateTime.utc(2026, 5), DateTime.utc(2026, 6))],
         'may',
       );
       expect(byWindow.length, 2);

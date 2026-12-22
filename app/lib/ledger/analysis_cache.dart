@@ -9,7 +9,7 @@ import 'package:spendwise/ledger/analysis_compute.dart';
 export 'package:spendwise/ledger/analysis_compute.dart';
 
 class AnalysisCacheFailure {
-  AnalysisCacheFailure({
+  new({
     required this.error,
     required this.stackTrace,
     required this.sourceRevision,
@@ -23,10 +23,7 @@ class AnalysisCacheFailure {
 }
 
 class AnalysisCache extends ChangeNotifier {
-  AnalysisCache({
-    this._runner = isolateComputeRunner,
-    this._logger = defaultAppLogger,
-  });
+  new({this._runner = isolateComputeRunner, this._logger = defaultAppLogger});
 
   static const _uncomputedRevision = -1;
 

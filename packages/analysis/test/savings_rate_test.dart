@@ -11,7 +11,7 @@ import 'package:test_support/test_support.dart';
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 
 class _Book {
   final LedgerState state = standardBook();
@@ -47,7 +47,6 @@ class _Book {
         destinationID: destinationID,
         categoryID: categoryID,
         date: date,
-        includeInAnalysis: true,
       ),
     );
   }
@@ -76,7 +75,7 @@ class _Book {
 
 SavingsRateMonth _month(SavingsRate result, int year, int month) {
   return result.months.singleWhere(
-    (entry) => entry.month == DateTime.utc(year, month, 1),
+    (entry) => entry.month == DateTime.utc(year, month),
   );
 }
 
@@ -168,7 +167,7 @@ void main() {
     book.income('100', DateTime.utc(2027, 4, 2));
     book.income('100', DateTime.utc(2027, 7, 2));
 
-    final result = book.read(endMonth: DateTime.utc(2027, 7, 1));
+    final result = book.read(endMonth: DateTime.utc(2027, 7));
     final july = _month(result, 2027, 7);
 
     expect(july.completeness, PeriodCompleteness.incomplete);

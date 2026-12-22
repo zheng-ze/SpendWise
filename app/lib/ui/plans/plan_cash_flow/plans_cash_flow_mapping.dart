@@ -19,7 +19,7 @@ const _cashFlowMovesPrefix = 'Moves ';
 const _cashFlowKeySeparator = '|';
 
 class PlansCashFlowChart extends Equatable {
-  PlansCashFlowChart({
+  new({
     required List<double> balances,
     required this.todayBalance,
     required this.lowestIndex,
@@ -54,7 +54,7 @@ class PlansCashFlowChart extends Equatable {
 }
 
 class PlansCashFlowRow extends Equatable {
-  const PlansCashFlowRow({
+  const new({
     required this.key,
     required this.name,
     required this.day,
@@ -77,7 +77,7 @@ class PlansCashFlowRow extends Equatable {
 }
 
 class PlansCashFlowTileView extends Equatable {
-  PlansCashFlowTileView({
+  new({
     required this.endBalance,
     required this.subLine,
     required this.lowestLabel,

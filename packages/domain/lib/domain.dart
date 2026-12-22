@@ -1,5 +1,3 @@
-library;
-
 export 'package:decimal/decimal.dart' show Decimal;
 
 export 'src/accounting.dart';

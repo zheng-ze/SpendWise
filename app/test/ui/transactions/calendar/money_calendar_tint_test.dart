@@ -4,7 +4,10 @@ import 'package:spendwise/ui/theme/spendwise_colors.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_tint.dart';
 
-const _themes = {'light': SpendWiseColors.light, 'dark': SpendWiseColors.dark};
+const Map<String, SpendWiseColors> _themes = {
+  'light': SpendWiseColors.light,
+  'dark': SpendWiseColors.dark,
+};
 
 void main() {
   for (final MapEntry(key: name, value: colors) in _themes.entries) {

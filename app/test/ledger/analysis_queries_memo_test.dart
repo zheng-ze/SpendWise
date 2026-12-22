@@ -102,12 +102,9 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
 
-    final window = DateRange(
-      DateTime.utc(2027, 4, 1),
-      DateTime.utc(2027, 5, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
     final first = queries.read(
-      PeriodQuery(window: window, sourceIDs: {holderID}),
+      PeriodQuery(window: window, sourceIDs: const {holderID}),
     );
     expect(first.state, AnalysisQueryState.ready);
     final duplicate = queries.read(
@@ -148,10 +145,7 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
 
-    final window = DateRange(
-      DateTime.utc(2027, 4, 1),
-      DateTime.utc(2027, 5, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
     final first = queries.read(
       PeriodQuery(
         window: window,
@@ -160,8 +154,8 @@ void main() {
     );
     final second = queries.read(
       PeriodQuery(
-        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
-        sourceIDs: {_checkingID, _savingsID},
+        window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
+        sourceIDs: const {_checkingID, _savingsID},
       ),
     );
     expect(identical(second, first), isTrue);
@@ -171,14 +165,14 @@ void main() {
 
     final otherWindow = queries.read(
       PeriodQuery(
-        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
-        sourceIDs: {_checkingID, _savingsID},
+        window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 6)),
+        sourceIDs: const {_checkingID, _savingsID},
       ),
     );
     expect(identical(otherWindow, first), isFalse);
 
     final otherScope = queries.read(
-      PeriodQuery(window: window, sourceIDs: {_checkingID}),
+      PeriodQuery(window: window, sourceIDs: const {_checkingID}),
     );
     expect(identical(otherScope, first), isFalse);
   });
@@ -191,10 +185,7 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
 
-    final window = DateRange(
-      DateTime.utc(2027, 4, 1),
-      DateTime.utc(2027, 5, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
     final scope = {_checkingID, _savingsID};
     final first = queries.read(PeriodQuery(window: window, sourceIDs: scope));
 
@@ -202,7 +193,7 @@ void main() {
     scope.add('99999999-9999-9999-9999-999999999999');
 
     final second = queries.read(
-      PeriodQuery(window: window, sourceIDs: {_checkingID, _savingsID}),
+      PeriodQuery(window: window, sourceIDs: const {_checkingID, _savingsID}),
     );
     expect(identical(second, first), isTrue);
   });
@@ -240,10 +231,7 @@ void main() {
     runner.pending.last.complete(const []);
     await pumpEventQueue();
 
-    final window = DateRange(
-      DateTime.utc(2027, 4, 1),
-      DateTime.utc(2027, 5, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
     final settled = queries.read(PeriodQuery(window: window));
     expect(settled.state, AnalysisQueryState.ready);
 
@@ -265,7 +253,7 @@ void main() {
 
     final fresh = queries.read(
       PeriodQuery(
-        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 6, 1)),
+        window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 6)),
       ),
     );
     expect(fresh.value, isNull);
@@ -293,10 +281,7 @@ void main() {
     await pumpEventQueue();
     expect(notifications, 1);
 
-    final window = DateRange(
-      DateTime.utc(2027, 4, 1),
-      DateTime.utc(2027, 5, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
     final settledToday = queries.read(const TodayQuery());
     final settledPeriod = queries.read(PeriodQuery(window: window));
     expect(settledToday.state, AnalysisQueryState.ready);
@@ -369,7 +354,7 @@ void main() {
 
     final period = queries.read(
       PeriodQuery(
-        window: DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+        window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
       ),
     );
     expect(period.state, AnalysisQueryState.ready);

@@ -21,7 +21,7 @@ void main() {
         id: accountID,
         name: 'Everyday',
         type: AccountType.card,
-        subPocketIDs: {pocketID},
+        subPocketIDs: const {pocketID},
         incomingTransfersAsExpenses: true,
         includeInNetWorth: false,
         statementDay: 12,
@@ -52,7 +52,7 @@ void main() {
           id: accountID,
           name: 'Everyday',
           type: AccountType.cash,
-          subPocketIDs: {pocketID},
+          subPocketIDs: const {pocketID},
         ),
       );
 
@@ -386,7 +386,6 @@ void main() {
       categoryID: destinationID == null ? categoryID : null,
       sourceID: accountID,
       destinationID: destinationID,
-      includeInAnalysis: true,
     );
 
     test('planRoundTrips', () {
@@ -675,7 +674,7 @@ void main() {
   group('dates', () {
     final dstDays = [
       DateTime.utc(2026, 3, 8),
-      DateTime.utc(2026, 11, 1),
+      DateTime.utc(2026, 11),
       DateTime.utc(2026, 4, 5),
       DateTime.utc(2026, 10, 4),
     ];
@@ -789,7 +788,7 @@ void main() {
           parentID: parentCategoryID,
           symbol: 'cup',
         ),
-      ).copyWith(id: upperCategory, parentId: Value(upperParent));
+      ).copyWith(id: upperCategory, parentId: const Value(upperParent));
 
       final category = categoryFromRow(row);
 
@@ -812,8 +811,8 @@ void main() {
           ).copyWith(
             id: upper,
             sourceId: upperPocket,
-            destinationId: Value(upperParent),
-            categoryId: Value(upperCategory),
+            destinationId: const Value(upperParent),
+            categoryId: const Value(upperCategory),
           );
 
       final entry = entryFromRow(row);
@@ -842,8 +841,8 @@ void main() {
           ).copyWith(
             id: upper,
             templateSourceId: upperPocket,
-            templateCategoryId: Value(upperCategory),
-            templateDestinationId: Value(upperParent),
+            templateCategoryId: const Value(upperCategory),
+            templateDestinationId: const Value(upperParent),
           );
 
       final plan = planFromRow(row);
@@ -860,7 +859,7 @@ void main() {
           id: upper,
           name: 'Everyday',
           type: AccountType.cash,
-          subPocketIDs: {upperPocket},
+          subPocketIDs: const {upperPocket},
         ),
       );
 

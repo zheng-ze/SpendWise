@@ -10,7 +10,7 @@ void main() {
 
   test('net worth splits by sign, not by type', () {
     final ledger = LedgerState();
-    ledger.addAccount(account(a, type: AccountType.savings));
+    ledger.addAccount(account(a));
     ledger.addAccount(account(b, type: AccountType.card));
     ledger.addEntry(entry(amount: money(1000), sourceID: a));
     ledger.addEntry(entry(amount: money(-300), sourceID: b));

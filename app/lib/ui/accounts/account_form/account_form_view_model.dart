@@ -7,14 +7,14 @@ import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 
-sealed class AccountFormStep {}
+sealed class AccountFormStep;
 
-class AccountFormPickParentRequested extends AccountFormStep {}
+class AccountFormPickParentRequested extends AccountFormStep;
 
-class AccountFormSaved extends AccountFormStep {}
+class AccountFormSaved extends AccountFormStep;
 
 class AccountFormViewState implements AccountFieldsState<AccountFormViewState> {
-  const AccountFormViewState({
+  const new({
     required this.kind,
     required this.name,
     required this.type,
@@ -175,7 +175,8 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
   }
 }
 
-final accountFormViewModelProvider =
+final AsyncNotifierProvider<AccountFormNotifier, AccountFormViewState>
+accountFormViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       AccountFormNotifier,
       AccountFormViewState

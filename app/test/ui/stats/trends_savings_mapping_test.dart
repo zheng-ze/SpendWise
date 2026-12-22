@@ -93,7 +93,7 @@ void main() {
     });
 
     test('month starting after today is blank', () {
-      final subject = _month(_lastIndex, start: DateTime.utc(_year + 1, 1));
+      final subject = _month(_lastIndex, start: DateTime.utc(_year + 1));
       expect(lastStatus(subject), MonthBarStatus.blank);
     });
 

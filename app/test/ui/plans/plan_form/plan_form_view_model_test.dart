@@ -37,7 +37,7 @@ void main() {
         destinationID: destinationID,
       ),
       frequency: RecurrenceFrequency.monthly,
-      anchor: DateTime.utc(2026, 1, 1),
+      anchor: DateTime.utc(2026),
       endDate: endDate,
       lastResolvedDate: lastResolvedDate ?? DateTime.utc(2025, 12, 31),
     );
@@ -154,7 +154,7 @@ void main() {
       expect(formState.name, 'Rent');
       expect(formState.amountText, '10.00');
       expect(formState.frequency, RecurrenceFrequency.monthly);
-      expect(formState.anchor, DateTime.utc(2026, 1, 1));
+      expect(formState.anchor, DateTime.utc(2026));
       expect(formState.hasEndDate, isFalse);
       expect(formState.endDate, isNull);
       expect(formState.sourceName, 'Wallet');
@@ -295,7 +295,7 @@ void main() {
       final formState = container
           .read(planFormViewModelProvider(plan.id))
           .value;
-      expect(formState?.anchor, DateTime.utc(2026, 1, 1));
+      expect(formState?.anchor, DateTime.utc(2026));
     },
   );
 
@@ -311,14 +311,11 @@ void main() {
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.hasEndDate, isTrue);
-    expect(formState?.endDate, DateTime.utc(2026, 1, 1));
+    expect(formState?.endDate, DateTime.utc(2026));
   });
 
   test('Ends never clears the end date and nothing is saved with it', () async {
-    final plan = buildPlan(
-      amount: dec('-10'),
-      endDate: DateTime.utc(2026, 9, 1),
-    );
+    final plan = buildPlan(amount: dec('-10'), endDate: DateTime.utc(2026, 9));
     final ledger = buildLedger(plan);
     final container = buildContainer(ledger);
     final viewModel = await openForm(container, plan.id);
@@ -335,16 +332,13 @@ void main() {
   });
 
   test('choosing a date keeps an end date already set', () async {
-    final plan = buildPlan(
-      amount: dec('-10'),
-      endDate: DateTime.utc(2026, 9, 1),
-    );
+    final plan = buildPlan(amount: dec('-10'), endDate: DateTime.utc(2026, 9));
     final container = buildContainer(buildLedger(plan));
     final viewModel = await openForm(container, plan.id);
 
     viewModel.setHasEndDate(value: true);
 
-    expect(readForm(container, plan.id).endDate, DateTime.utc(2026, 9, 1));
+    expect(readForm(container, plan.id).endDate, DateTime.utc(2026, 9));
   });
 
   test('requestPickEndDate emits PickEndDateRequested', () async {
@@ -375,7 +369,7 @@ void main() {
     viewModel.applyPickedEndDate(DateTime.utc(2026, 6, 1, 9, 30));
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
-    expect(formState?.endDate, DateTime.utc(2026, 6, 1));
+    expect(formState?.endDate, DateTime.utc(2026, 6));
   });
 
   test(
@@ -586,7 +580,7 @@ void main() {
     () async {
       final plan = buildPlan(
         amount: dec('-10'),
-        lastResolvedDate: DateTime.utc(2026, 2, 1),
+        lastResolvedDate: DateTime.utc(2026, 2),
       );
       final ledger = buildLedger(plan);
       final container = buildContainer(ledger);
@@ -609,12 +603,12 @@ void main() {
     viewModel.setName('Edited');
     viewModel.setAmount('77');
     viewModel.setHasEndDate(value: true);
-    viewModel.applyPickedEndDate(DateTime.utc(2025, 1, 1));
+    viewModel.applyPickedEndDate(DateTime.utc(2025));
     await viewModel.save();
 
     final formState = readForm(container, plan.id);
     expect(formState.error, isA<ExhaustedPlan>());
-    expect(formState.endDate, DateTime.utc(2025, 1, 1));
+    expect(formState.endDate, DateTime.utc(2025));
     expect(formState.name, 'Edited');
     expect(formState.amountText, '77');
   });
@@ -631,8 +625,8 @@ void main() {
     viewModel.setAmount('20');
     viewModel.setHasEndDate(value: true);
     viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
-    viewModel.applyPickedAnchor(DateTime.utc(2026, 2, 1));
-    viewModel.applyPickedEndDate(DateTime.utc(2026, 9, 1));
+    viewModel.applyPickedAnchor(DateTime.utc(2026, 2));
+    viewModel.applyPickedEndDate(DateTime.utc(2026, 9));
     viewModel.applyPickedCategory(groceries.id);
 
     expect(recorder.steps, isEmpty);
@@ -645,7 +639,7 @@ void main() {
     final recorder = recordSteps(viewModel);
 
     viewModel.setHasEndDate(value: true);
-    viewModel.applyPickedEndDate(DateTime.utc(2025, 1, 1));
+    viewModel.applyPickedEndDate(DateTime.utc(2025));
     await viewModel.save();
 
     expect(readForm(container, plan.id).error, isA<ExhaustedPlan>());
@@ -784,7 +778,7 @@ void main() {
       () async {
         final plan = buildPlan(
           amount: dec('-10'),
-          lastResolvedDate: DateTime.utc(2026, 1, 1),
+          lastResolvedDate: DateTime.utc(2026),
         );
         final ledger = buildCategoryLedger(plan, categories: [groceries]);
         final container = buildDatedContainer(
@@ -803,7 +797,7 @@ void main() {
         expect(entries.map((e) => e.categoryID).toSet(), {groceries.id});
         expect(
           ledger.state.plans[plan.id]!.lastResolvedDate,
-          isNot(DateTime.utc(2026, 1, 1)),
+          isNot(DateTime.utc(2026)),
         );
       },
     );
@@ -811,7 +805,7 @@ void main() {
     test('the sweep uses today, so a past today adds no entries', () async {
       final plan = buildPlan(
         amount: dec('-10'),
-        lastResolvedDate: DateTime.utc(2026, 1, 1),
+        lastResolvedDate: DateTime.utc(2026),
       );
       final ledger = buildCategoryLedger(plan, categories: [groceries]);
       final container = buildDatedContainer(ledger, DateTime.utc(2026, 1, 15));
@@ -821,10 +815,7 @@ void main() {
       await viewModel.save();
 
       expect(ledger.state.entries, isEmpty);
-      expect(
-        ledger.state.plans[plan.id]!.lastResolvedDate,
-        DateTime.utc(2026, 1, 1),
-      );
+      expect(ledger.state.plans[plan.id]!.lastResolvedDate, DateTime.utc(2026));
     });
 
     test(
@@ -833,7 +824,7 @@ void main() {
         final plan = buildPlan(
           amount: dec('-10'),
           categoryID: groceries.id,
-          lastResolvedDate: DateTime.utc(2026, 1, 1),
+          lastResolvedDate: DateTime.utc(2026),
         );
         final ledger = buildCategoryLedger(plan, categories: [groceries]);
         final container = buildDatedContainer(

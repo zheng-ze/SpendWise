@@ -33,9 +33,9 @@ void dispatchEntryFormStep(
   WidgetRef ref,
   String? formKey,
   EntryFormStep step, {
+  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool useRootNavigator = false,
   bool Function()? isCurrent,
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   void Function(AppSheetRoute<ReceiptChoice>)? onReceiptRouteCreated,
   PickerRouteCallback? onPickerRouteCreated,
 }) {
@@ -157,8 +157,8 @@ Future<void> _pickSource(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final ledger = ref.read(ledgerProvider);
@@ -182,8 +182,8 @@ Future<void> _pickDestination(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final ledger = ref.read(ledgerProvider);
@@ -207,8 +207,8 @@ Future<void> _pickCategory(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final ledger = ref.read(ledgerProvider);
@@ -235,8 +235,8 @@ Future<void> _pickRecurrence(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
@@ -278,8 +278,8 @@ Future<void> _pickDate(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
@@ -302,8 +302,8 @@ Future<void> _pickEndDate(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
@@ -326,8 +326,8 @@ Future<void> _pickEnds(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final provider = entryFormViewModelProvider(formKey);
@@ -370,8 +370,8 @@ Future<void> _pickReceipt(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  bool Function()? isCurrent,
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
+  bool Function()? isCurrent,
   void Function(AppSheetRoute<ReceiptChoice>)? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;

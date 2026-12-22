@@ -48,8 +48,8 @@ void main() {
     );
 
     expect(local, utc);
-    expect(local.period, DateTime.utc(2026, 3, 1));
-    expect(year.period, DateTime.utc(2026, 1, 1));
+    expect(local.period, DateTime.utc(2026, 3));
+    expect(year.period, DateTime.utc(2026));
     expect(local, isNot(year));
   });
 
@@ -117,7 +117,7 @@ void main() {
     final fake = _RetainedFailureQueries(
       ledger: fixture.ledger,
       cache: AnalysisCache(runner: syncComputeRunner),
-      today: DateTime.utc(2026, 10, 1),
+      today: DateTime.utc(2026, 10),
       oldBreakdown: _breakdown(fixture.categoryIDs.first, revision: -1),
       registerResult: AnalysisQueryResult(
         value: const [],
@@ -134,9 +134,9 @@ void main() {
 
     await _bodyFor(container, key);
 
-    expect(fake.requestedPeriod, DateTime.utc(2026, 1, 1));
+    expect(fake.requestedPeriod, DateTime.utc(2026));
     expect(fake.requestedMode, AnalysisPeriodMode.year);
-    expect(fake.requestedWindow, yearWindow(DateTime.utc(2026, 1, 1)));
+    expect(fake.requestedWindow, yearWindow(DateTime.utc(2026)));
   });
 
   test(
@@ -165,7 +165,7 @@ void main() {
       ]);
 
       final yearlyKey = TopCategoriesKey.forHistory(
-        selectedDate: DateTime.utc(2026, 12, 1),
+        selectedDate: DateTime.utc(2026, 12),
         mode: TransactionsScreenMode.monthly,
       );
       final yearly =
@@ -393,7 +393,7 @@ void main() {
           ledgerProvider.overrideWith(
             (ref) => ref.watch(replaceableLedgerProvider),
           ),
-          clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 1)),
+          clockProvider.overrideWithValue(() => DateTime.utc(2026, 10)),
           analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         ],
       );
@@ -436,10 +436,10 @@ void main() {
     final fake = _RetainedFailureQueries(
       ledger: fixture.ledger,
       cache: AnalysisCache(runner: syncComputeRunner),
-      today: DateTime.utc(2026, 10, 1),
+      today: DateTime.utc(2026, 10),
       oldBreakdown: _breakdown(fixture.categoryIDs.first, revision: -1),
-      registerResult: AnalysisQueryResult(
-        value: const [],
+      registerResult: const AnalysisQueryResult(
+        value: [],
         state: AnalysisQueryState.loading,
         sourceRevision: -1,
       ),
@@ -460,14 +460,14 @@ void main() {
     final fake = _RetainedFailureQueries(
       ledger: fixture.ledger,
       cache: AnalysisCache(runner: syncComputeRunner),
-      today: DateTime.utc(2026, 10, 1),
+      today: DateTime.utc(2026, 10),
       oldBreakdown: _breakdown(
         fixture.categoryIDs.first,
         revision: -1,
         state: AnalysisQueryState.loading,
       ),
-      registerResult: AnalysisQueryResult(
-        value: const [],
+      registerResult: const AnalysisQueryResult(
+        value: [],
         state: AnalysisQueryState.failed,
         sourceRevision: -1,
       ),
@@ -487,7 +487,7 @@ void main() {
     final fake = _RetainedFailureQueries(
       ledger: fixture.ledger,
       cache: AnalysisCache(runner: syncComputeRunner),
-      today: DateTime.utc(2026, 10, 1),
+      today: DateTime.utc(2026, 10),
       oldBreakdown: _breakdown(
         fixture.categoryIDs.first,
         revision: fixture.ledger.revision,
@@ -515,7 +515,7 @@ void main() {
     final fake = _RetainedFailureQueries(
       ledger: fixture.ledger,
       cache: AnalysisCache(runner: syncComputeRunner),
-      today: DateTime.utc(2026, 10, 1),
+      today: DateTime.utc(2026, 10),
       oldBreakdown: _breakdown(fixture.categoryIDs.first, revision: -1),
       registerResult: AnalysisQueryResult(
         value: const [],
@@ -554,7 +554,7 @@ void main() {
     );
     final ledger = _ledgerWith(
       [category],
-      [_expenseEntry(category.id, amount: 1, date: DateTime.utc(2026, 3, 1))],
+      [_expenseEntry(category.id, amount: 1, date: DateTime.utc(2026, 3))],
     );
     final query = _readyQueries(ledger, [
       category.id,
@@ -565,7 +565,7 @@ void main() {
     final container = _container(ledger, queryOverride: query);
     addTearDown(container.dispose);
     final key = TopCategoriesKey.forHistory(
-      selectedDate: DateTime.utc(2026, 3, 1),
+      selectedDate: DateTime.utc(2026, 3),
       mode: TransactionsScreenMode.daily,
     );
     final body = await _bodyFor(container, key);
@@ -636,7 +636,7 @@ ProviderContainer _container(
 }) {
   final overrides = [
     ledgerProvider.overrideWithValue(ledger),
-    clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 1)),
+    clockProvider.overrideWithValue(() => DateTime.utc(2026, 10)),
     analysisComputeRunnerProvider.overrideWithValue(
       runner ?? syncComputeRunner,
     ),
@@ -793,7 +793,7 @@ Ledger _boundaryLedger() {
     ),
   ];
   final entries = [
-    _expenseEntry(firstID, amount: 30, date: DateTime.utc(2026, 3, 1)),
+    _expenseEntry(firstID, amount: 30, date: DateTime.utc(2026, 3)),
     _expenseEntry(
       'c0000000-0000-0000-0000-000000000005',
       amount: 40,
@@ -802,16 +802,16 @@ Ledger _boundaryLedger() {
     _expenseEntry(secondID, amount: 20, date: DateTime.utc(2026, 3, 12)),
     _expenseEntry(thirdID, amount: 10, date: DateTime.utc(2026, 3, 13)),
     _expenseEntry(fourthID, amount: 10, date: DateTime.utc(2026, 3, 14)),
-    _expenseEntry(firstID, amount: 100, date: DateTime.utc(2026, 4, 1)),
+    _expenseEntry(firstID, amount: 100, date: DateTime.utc(2026, 4)),
     _entry(
       'c0000000-0000-0000-0000-000000000006',
       amount: 500,
       date: DateTime.utc(2026, 3, 15),
     ),
-    _expenseEntry(fourthID, amount: 1, date: DateTime.utc(2026, 1, 1)),
+    _expenseEntry(fourthID, amount: 1, date: DateTime.utc(2026)),
     _expenseEntry(secondID, amount: 5, date: DateTime.utc(2026, 11, 15)),
     _expenseEntry(thirdID, amount: 2, date: DateTime.utc(2026, 12, 31, 23, 59)),
-    _expenseEntry(firstID, amount: 99, date: DateTime.utc(2027, 1, 1)),
+    _expenseEntry(firstID, amount: 99, date: DateTime.utc(2027)),
   ];
   return _ledgerWith(categories, entries);
 }
@@ -881,7 +881,7 @@ class _ControlledRunner {
 }
 
 class _PendingCompute {
-  const _PendingCompute(this.state, this.completer);
+  const new(this.state, this.completer);
 
   final LedgerView state;
   final Completer<List<AnalysisItem>> completer;
@@ -917,7 +917,7 @@ AnalysisQueryResult<PeriodBreakdown> _breakdown(
 }
 
 class _RetainedFailureQueries extends AnalysisQueries with QueryStubs {
-  _RetainedFailureQueries({
+  new({
     required super.ledger,
     required super.cache,
     required super.today,
@@ -937,7 +937,7 @@ class _RetainedFailureQueries extends AnalysisQueries with QueryStubs {
 
   final AnalysisQueryResult<PeriodBreakdown> oldBreakdown;
   final AnalysisQueryResult<List<RegisterDay>> registerResult;
-  var retryCount = 0;
+  int retryCount = 0;
   DateTime? requestedPeriod;
   AnalysisPeriodMode? requestedMode;
   DateRange? requestedWindow;
@@ -962,7 +962,7 @@ _RetainedFailureQueries _readyQueries(Ledger ledger, List<String?> bucketIDs) {
   return _RetainedFailureQueries(
     ledger: ledger,
     cache: AnalysisCache(runner: syncComputeRunner),
-    today: DateTime.utc(2026, 10, 1),
+    today: DateTime.utc(2026, 10),
     oldBreakdown: AnalysisQueryResult(
       value: PeriodBreakdown(
         window: window,
@@ -977,7 +977,7 @@ _RetainedFailureQueries _readyQueries(Ledger ledger, List<String?> bucketIDs) {
     registerResult: AnalysisQueryResult(
       value: [
         RegisterDay(
-          date: DateTime.utc(2026, 3, 1),
+          date: DateTime.utc(2026, 3),
           entries: const [],
           income: Decimal.zero,
           expense: Decimal.zero,
@@ -992,7 +992,7 @@ _RetainedFailureQueries _readyQueries(Ledger ledger, List<String?> bucketIDs) {
 }
 
 class _Fixture {
-  const _Fixture(this.ledger, this.categoryIDs);
+  const new(this.ledger, this.categoryIDs);
 
   final Ledger ledger;
   final List<String> categoryIDs;

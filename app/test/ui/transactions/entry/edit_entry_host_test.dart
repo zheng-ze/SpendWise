@@ -27,13 +27,13 @@ final _ledgerHolder = NotifierProvider<_LedgerHolder, Ledger?>(
   _LedgerHolder.new,
 );
 
-const _supersededKey = ValueKey('superseded-host');
-const _ownerKey = ValueKey('owner-host');
-const _supersededSlotKey = ValueKey('superseded-slot');
-const _ownerSlotKey = ValueKey('owner-slot');
+const ValueKey<String> _supersededKey = ValueKey('superseded-host');
+const ValueKey<String> _ownerKey = ValueKey('owner-host');
+const ValueKey<String> _supersededSlotKey = ValueKey('superseded-slot');
+const ValueKey<String> _ownerSlotKey = ValueKey('owner-slot');
 
 class _TwoHosts extends StatelessWidget {
-  const _TwoHosts({required this.entryId, required this.showSuperseded});
+  const new({required this.entryId, required this.showSuperseded});
 
   final String entryId;
   final ValueListenable<bool> showSuperseded;

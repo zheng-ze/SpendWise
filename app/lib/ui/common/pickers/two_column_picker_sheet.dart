@@ -7,7 +7,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 
 @immutable
 class PickerOption {
-  const PickerOption({
+  const new({
     required this.id,
     required this.label,
     this.leading,
@@ -22,11 +22,11 @@ class PickerOption {
 
 @immutable
 sealed class PickerOutcome {
-  const PickerOutcome();
+  const new();
 }
 
 class PickerChose extends PickerOutcome {
-  const PickerChose(this.id);
+  const new(this.id);
 
   final String id;
 }
@@ -41,12 +41,12 @@ const _compactTrailingWidth = 18.0;
 
 const _listTileMinTrailingReservation = 32.0;
 
-const _compactTrailingReservation =
+const double _compactTrailingReservation =
     _compactTrailingWidth + _compactTitleGap > _listTileMinTrailingReservation
     ? _compactTrailingWidth + _compactTitleGap
     : _listTileMinTrailingReservation;
 
-const _rowChromeWidth =
+const double _rowChromeWidth =
     2 * _compactRowHorizontalPadding +
     _compactLeadingWidth +
     _compactTitleGap +
@@ -76,7 +76,7 @@ Future<PickerOutcome?> showTwoColumnPickerSheet({
 }
 
 class _PickerRow extends StatelessWidget {
-  const _PickerRow({
+  const new({
     required this.option,
     required this.selected,
     required this.active,
@@ -125,7 +125,7 @@ class _PickerRow extends StatelessWidget {
 }
 
 class PickerGroupBody extends StatefulWidget {
-  const PickerGroupBody({super.key, required this.groups, this.selectedId});
+  const new({required this.groups, super.key, this.selectedId});
 
   final List<PickerOption> groups;
   final String? selectedId;
@@ -199,17 +199,14 @@ class _PickerGroupBodyState extends State<PickerGroupBody> {
 }
 
 class _SideBySideGroups extends StatelessWidget {
-  const _SideBySideGroups({required this.parents, required this.children});
+  const new({required this.parents, required this.children});
 
   final List<Widget> parents;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final divider = BorderSide(
-      width: edgeThickness,
-      color: Theme.of(context).dividerColor,
-    );
+    final divider = BorderSide(color: Theme.of(context).dividerColor);
     final childColumn = DecoratedBox(
       decoration: BoxDecoration(border: Border(left: divider)),
       child: ItemListView(items: children),
@@ -230,7 +227,7 @@ class _SideBySideGroups extends StatelessWidget {
 }
 
 class _StackedGroups extends StatelessWidget {
-  const _StackedGroups({
+  const new({
     required this.parents,
     required this.children,
     required this.expandedIndex,

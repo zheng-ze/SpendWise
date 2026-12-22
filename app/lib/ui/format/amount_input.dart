@@ -43,9 +43,9 @@ String _sanitize(String text, bool allowsNegative, bool commaIsDecimal) {
 }
 
 class AmountEdit {
-  const AmountEdit.insert(String this.text);
+  const new insert(String this.text);
 
-  const AmountEdit.delete() : text = null;
+  const new delete() : text = null;
 
   final String? text;
 }
@@ -86,7 +86,7 @@ TextEditingValue applyAmountEdit(TextEditingValue current, AmountEdit edit) {
 }
 
 class AmountInputFormatter extends TextInputFormatter {
-  const AmountInputFormatter({required this.allowsNegative});
+  const new({required this.allowsNegative});
 
   final bool allowsNegative;
 

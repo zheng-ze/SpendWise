@@ -11,7 +11,7 @@ const _initialSymbol = 'shopping_cart';
 const _initialColor = Color(0xFFFF9500);
 const _chosenSymbol = 'restaurant';
 const _chosenColor = Color(0xFF63E6BE);
-const _swatches = [_initialColor, _chosenColor];
+const List<Color> _swatches = [_initialColor, _chosenColor];
 const _barrierTap = Offset(160, 10);
 
 Future<PickerOpener<SymbolPickerResult>> _openPicker(WidgetTester tester) {

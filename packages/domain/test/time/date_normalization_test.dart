@@ -6,15 +6,15 @@ import 'package:test_support/test_support.dart';
 
 void main() {
   final a = uuid(1);
-  final may1 = DateTime.utc(2026, 5, 1);
+  final may1 = DateTime.utc(2026, 5);
 
   group('Entry.date names a calendar day', () {
     test('a local value keeps the day its components read', () {
-      expect(entry(sourceID: a, date: localDateTime(2026, 5, 1)).date, may1);
+      expect(entry(sourceID: a, date: localDateTime(2026, 5)).date, may1);
     });
 
     test('a utc value keeps its day', () {
-      expect(entry(sourceID: a, date: DateTime.utc(2026, 5, 1)).date, may1);
+      expect(entry(sourceID: a, date: DateTime.utc(2026, 5)).date, may1);
     });
 
     test('a time of day is dropped', () {
@@ -32,29 +32,29 @@ void main() {
     });
 
     test('a local and a utc value naming one day store the same date', () {
-      final local = entry(sourceID: a, date: localDateTime(2026, 5, 1)).date;
-      final utc = entry(sourceID: a, date: DateTime.utc(2026, 5, 1)).date;
+      final local = entry(sourceID: a, date: localDateTime(2026, 5)).date;
+      final utc = entry(sourceID: a, date: DateTime.utc(2026, 5)).date;
 
       expect(local, utc);
     });
 
     test('the stored date is utc whatever it was given', () {
       expect(
-        entry(sourceID: a, date: localDateTime(2026, 5, 1)).date.isUtc,
+        entry(sourceID: a, date: localDateTime(2026, 5)).date.isUtc,
         isTrue,
       );
     });
   });
 
   group('windows over a normalized day', () {
-    final may = DateRange(DateTime.utc(2026, 5, 1), DateTime.utc(2026, 6, 1));
-    final april = DateRange(DateTime.utc(2026, 4, 1), may.start);
-    final june = DateRange(may.end, DateTime.utc(2026, 7, 1));
+    final may = DateRange(DateTime.utc(2026, 5), DateTime.utc(2026, 6));
+    final april = DateRange(DateTime.utc(2026, 4), may.start);
+    final june = DateRange(may.end, DateTime.utc(2026, 7));
 
     test('a local month bound builds the same window as a utc one', () {
       final localBuilt = DateRange(
-        localDateTime(2026, 5, 1),
-        localDateTime(2026, 6, 1),
+        localDateTime(2026, 5),
+        localDateTime(2026, 6),
       );
 
       expect(localBuilt.contains(may1), may.contains(may1));

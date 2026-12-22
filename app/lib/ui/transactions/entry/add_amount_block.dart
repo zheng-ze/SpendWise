@@ -5,9 +5,9 @@ import 'package:spendwise/ui/theme/spendwise_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
-const _blockRadius = Radius.circular(12.0);
+const _blockRadius = Radius.circular(12);
 
-const _blockPadding = EdgeInsetsDirectional.fromSTEB(10.0, 6.0, 10.0, 8.0);
+const _blockPadding = EdgeInsetsDirectional.fromSTEB(10, 6, 10, 8);
 
 const _labelGap = 0.0;
 
@@ -30,8 +30,7 @@ const _incomeSign = '+';
 const _noSign = '';
 
 class AddAmountBlock extends StatelessWidget {
-  const AddAmountBlock({
-    super.key,
+  const new({
     required this.controller,
     required this.focusNode,
     required this.kind,
@@ -39,6 +38,7 @@ class AddAmountBlock extends StatelessWidget {
     required this.onChanged,
     required this.onTapOutside,
     required this.onTapUpOutside,
+    super.key,
   });
 
   final TextEditingController controller;
@@ -124,7 +124,7 @@ class AddAmountBlock extends StatelessWidget {
 }
 
 class _FocusUnderline extends StatelessWidget {
-  const _FocusUnderline({required this.focusNode, required this.colors});
+  const new({required this.focusNode, required this.colors});
 
   final FocusNode focusNode;
 

@@ -20,17 +20,17 @@ const _amountColumnWidth = 72.0;
 const _averageColumnWidth = 76.0;
 const _captionSeparator = ': ';
 const _categoryAveragesTitle = 'Category averages';
-const _trailingTextAlign = TextAlign.end;
-const _rowValuesMainAxisSize = MainAxisSize.min;
-const _startCrossAxisAlignment = CrossAxisAlignment.start;
+const TextAlign _trailingTextAlign = TextAlign.end;
+const MainAxisSize _rowValuesMainAxisSize = MainAxisSize.min;
+const CrossAxisAlignment _startCrossAxisAlignment = CrossAxisAlignment.start;
 
 class TrendsCategoryAverages extends StatelessWidget {
-  const TrendsCategoryAverages({
-    super.key,
+  const new({
     required this.breakdown,
     required this.averageComparison,
     required this.amountKind,
     required this.onOpenCategory,
+    super.key,
   });
 
   final TrendsBreakdown breakdown;
@@ -51,7 +51,7 @@ class TrendsCategoryAverages extends StatelessWidget {
 }
 
 class _CategoryAveragesTable extends StatelessWidget {
-  const _CategoryAveragesTable({
+  const new({
     required this.breakdown,
     required this.averageComparison,
     required this.amountKind,
@@ -102,7 +102,7 @@ String _periodLabel(AnalysisPeriodMode mode, DateTime period) => switch (mode) {
 };
 
 class _CategoryAveragesHeader extends StatelessWidget {
-  const _CategoryAveragesHeader({
+  const new({
     required this.period,
     required this.average,
     required this.stacked,
@@ -132,7 +132,7 @@ class _CategoryAveragesHeader extends StatelessWidget {
 }
 
 class _CategoryAverageRow extends StatelessWidget {
-  const _CategoryAverageRow({
+  const new({
     required this.row,
     required this.comparison,
     required this.averageLabel,
@@ -207,7 +207,7 @@ class _CategoryAverageRow extends StatelessWidget {
 }
 
 class _CategoryAverageMetadata extends StatelessWidget {
-  const _CategoryAverageMetadata({
+  const new({
     required this.row,
     required this.comparison,
     required this.averageLabel,

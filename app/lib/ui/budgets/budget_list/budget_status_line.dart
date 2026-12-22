@@ -4,7 +4,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 
 class BudgetStatusLine extends StatelessWidget {
-  const BudgetStatusLine({super.key, this.forecast, this.allowance});
+  const new({super.key, this.forecast, this.allowance});
 
   final BudgetRowForecast? forecast;
   final BudgetAllowanceNote? allowance;

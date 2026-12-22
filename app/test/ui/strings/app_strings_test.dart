@@ -10,9 +10,9 @@ void main() {
     final sentence = nextPlanSentence(
       name: 'Rent',
       date: '1 Jan',
-      amount: 'S\$1.00',
+      amount: r'S$1.00',
     );
 
-    expect(sentence, 'Next plan: Rent on 1 Jan, S\$1.00.');
+    expect(sentence, r'Next plan: Rent on 1 Jan, S$1.00.');
   });
 }

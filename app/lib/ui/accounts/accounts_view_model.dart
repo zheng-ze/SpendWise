@@ -9,7 +9,7 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 export 'package:spendwise/ui/accounts/accounts_steps.dart';
 
 class AccountsViewState {
-  const AccountsViewState({
+  const new({
     required this.sections,
     required this.netWorth,
     required this.expandedAccountId,
@@ -146,7 +146,8 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
       emitStep(SourceEditRequested(holderId));
 }
 
-final accountsViewModelProvider =
+final AsyncNotifierProvider<AccountsNotifier, AccountsViewState>
+accountsViewModelProvider =
     AsyncNotifierProvider.autoDispose<AccountsNotifier, AccountsViewState>(
       AccountsNotifier.new,
       retry: (_, _) => null,

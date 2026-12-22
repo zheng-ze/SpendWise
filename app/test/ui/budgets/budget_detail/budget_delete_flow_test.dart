@@ -25,15 +25,15 @@ const _outsideOffset = Offset(5, 5);
 const _frames = 20;
 const _frameStep = Duration(milliseconds: 16);
 
-final _confirmButton = find.widgetWithText(FilledButton, _confirmLabel);
-final _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
+final Finder _confirmButton = find.widgetWithText(FilledButton, _confirmLabel);
+final Finder _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
 
 Entry _lunch() => Entry(
   amount: Decimal.fromInt(-7),
   name: 'Lunch',
   sourceID: budgetShellAccount.id,
   categoryID: budgetShellFood.id,
-  date: DateTime.utc(2026, 3, 1),
+  date: DateTime.utc(2026, 3),
 );
 
 Ledger _ledgerWithEntry(Entry entry) {

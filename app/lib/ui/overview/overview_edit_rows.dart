@@ -6,13 +6,13 @@ import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _gripIcon = Icons.drag_indicator;
+const IconData _gripIcon = Icons.drag_indicator;
 
 const _gripIconSize = 20.0;
 
 const _gripTargetSize = 48.0;
 
-const _gripTargetFill = Colors.transparent;
+const Color _gripTargetFill = Colors.transparent;
 
 const _rowVerticalPadding = 8.0;
 
@@ -22,18 +22,16 @@ const _hintVerticalPadding = 12.0;
 
 const _headingVerticalPadding = 8.0;
 
-const _sectionHorizontalPadding = Tray.contentPadding;
+const double _sectionHorizontalPadding = Tray.contentPadding;
 
-const _openEdgeOvershoot = Tray.cornerRadius * 2;
+const double _openEdgeOvershoot = Tray.cornerRadius * 2;
 
 const _halfFactor = 0.5;
-
-const _noRadius = Radius.zero;
 
 const _cornerRadius = Radius.circular(Tray.cornerRadius);
 
 class _CardText extends StatelessWidget {
-  const _CardText({required this.title, required this.detail});
+  const new({required this.title, required this.detail});
 
   final String title;
   final String detail;
@@ -59,7 +57,7 @@ class _CardText extends StatelessWidget {
 }
 
 class OverviewEditRow extends StatelessWidget {
-  const OverviewEditRow({super.key, required this.index, required this.card});
+  const new({required this.index, required this.card, super.key});
 
   final int index;
   final OverviewCard card;
@@ -93,7 +91,7 @@ class OverviewEditRow extends StatelessWidget {
 }
 
 class OverviewEditHiddenHint extends StatelessWidget {
-  const OverviewEditHiddenHint({super.key, required this.text});
+  const new({required this.text, super.key});
 
   final String text;
 
@@ -108,7 +106,7 @@ class OverviewEditHiddenHint extends StatelessWidget {
 }
 
 class OverviewEditHeading extends StatelessWidget {
-  const OverviewEditHeading({super.key, required this.text});
+  const new({required this.text, super.key});
 
   final String text;
 
@@ -124,11 +122,7 @@ class OverviewEditHeading extends StatelessWidget {
 enum OverviewEditSlot { first, middle, last }
 
 class OverviewEditSectionItem extends StatelessWidget {
-  const OverviewEditSectionItem({
-    super.key,
-    required this.slot,
-    required this.child,
-  });
+  const new({required this.slot, required this.child, super.key});
 
   final OverviewEditSlot slot;
   final Widget child;
@@ -152,17 +146,14 @@ class OverviewEditSectionItem extends StatelessWidget {
 }
 
 class _SectionShape extends ShapeBorder {
-  const _SectionShape({required this.slot, required this.side});
+  const new({required this.slot, required this.side});
 
   final OverviewEditSlot slot;
   final BorderSide side;
 
   BorderRadius get _radius => switch (slot) {
     OverviewEditSlot.first => const BorderRadius.vertical(top: _cornerRadius),
-    OverviewEditSlot.middle => const BorderRadius.vertical(
-      top: _noRadius,
-      bottom: _noRadius,
-    ),
+    OverviewEditSlot.middle => const BorderRadius.vertical(),
     OverviewEditSlot.last => const BorderRadius.vertical(bottom: _cornerRadius),
   };
 

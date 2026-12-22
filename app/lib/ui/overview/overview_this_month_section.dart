@@ -11,7 +11,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class ThisMonthTray extends StatelessWidget {
-  const ThisMonthTray({super.key, required this.month, required this.onRetry});
+  const new({required this.month, required this.onRetry, super.key});
 
   final SectionState<OverviewThisMonth> month;
   final VoidCallback onRetry;
@@ -34,7 +34,7 @@ class ThisMonthTray extends StatelessWidget {
 }
 
 class ThisMonthBody extends StatelessWidget {
-  const ThisMonthBody({super.key, required this.month});
+  const new({required this.month, super.key});
 
   final OverviewThisMonth month;
 
@@ -55,11 +55,7 @@ class ThisMonthBody extends StatelessWidget {
 }
 
 class ThisMonthFigures extends StatelessWidget {
-  const ThisMonthFigures({
-    super.key,
-    required this.caption,
-    required this.figures,
-  });
+  const new({required this.caption, required this.figures, super.key});
 
   final String caption;
   final OverviewMonthFigures figures;
@@ -91,7 +87,7 @@ class ThisMonthFigures extends StatelessWidget {
 }
 
 class ThisMonthCaption extends StatelessWidget {
-  const ThisMonthCaption(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 
@@ -105,11 +101,11 @@ class ThisMonthCaption extends StatelessWidget {
 }
 
 class ThisMonthFigureRow extends StatelessWidget {
-  const ThisMonthFigureRow({
-    super.key,
+  const new({
     required this.label,
     required this.value,
     required this.color,
+    super.key,
   });
 
   final String label;

@@ -4,7 +4,7 @@ const overviewPagePadding = EdgeInsetsDirectional.fromSTEB(14, 12, 14, 14);
 
 const overviewTrayGap = 10.0;
 
-const overviewFullWidth = double.infinity;
+const double overviewFullWidth = double.infinity;
 
 const overviewSingleColumnCount = 1;
 
@@ -38,7 +38,7 @@ const overviewLinkTopPadding = 8.0;
 
 const overviewLinkIconSize = 14.0;
 
-const overviewLinkChevron = Icons.chevron_right;
+const IconData overviewLinkChevron = Icons.chevron_right;
 
 const overviewTitle = 'Overview';
 

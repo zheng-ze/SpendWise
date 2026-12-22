@@ -1,19 +1,19 @@
 import 'dart:typed_data';
 
 sealed class NativeScannerOutcome {
-  const NativeScannerOutcome();
+  const new();
 }
 
 class NativeScannerUnavailable extends NativeScannerOutcome {
-  const NativeScannerUnavailable();
+  const new();
 }
 
 class NativeScannerCancelled extends NativeScannerOutcome {
-  const NativeScannerCancelled();
+  const new();
 }
 
 class NativeScannerCaptured extends NativeScannerOutcome {
-  const NativeScannerCaptured(this.bytes);
+  const new(this.bytes);
 
   final Uint8List bytes;
 }

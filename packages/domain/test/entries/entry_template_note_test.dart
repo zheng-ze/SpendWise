@@ -208,7 +208,7 @@ void main() {
       'a failed occurrence keeps its failure while a later one resolves',
       () {
         final state = stateWithHolders();
-        state.addCategory(category(uuid(3), kind: CategoryKind.expense));
+        state.addCategory(category(uuid(3)));
         state.addPlan(notedPlan(note: 'memo', id: uuid(6)));
         final archived = state.plans[uuid(6)]!;
         state.updatePlan(

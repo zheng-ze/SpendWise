@@ -8,8 +8,8 @@ import 'package:spendwise_lints/src/rules/a11y_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _glyphClasses = {'Icon', 'Image'};
-const _labellingClasses = {semanticsClass, tooltipClass};
-const _tappableClasses = {
+const Set<String> _labellingClasses = {semanticsClass, tooltipClass};
+const Set<String> _tappableClasses = {
   'GestureDetector',
   'InkWell',
   'InkResponse',

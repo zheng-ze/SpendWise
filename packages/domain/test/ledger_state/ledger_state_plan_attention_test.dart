@@ -182,7 +182,7 @@ void main() {
     });
 
     test('dates after the end date are ignored', () {
-      final ended = plan(endDate: DateTime.utc(2026, 2, 1));
+      final ended = plan(endDate: DateTime.utc(2026, 2));
       final state = rawState(storedPlan: ended);
 
       expect(state.blockedPlans(today: apr20), isEmpty);

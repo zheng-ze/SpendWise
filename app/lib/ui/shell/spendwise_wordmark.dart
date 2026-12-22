@@ -6,7 +6,7 @@ const _wordmarkStart = 'Spend';
 const _wordmarkEnd = 'Wise';
 
 class SpendWiseWordmark extends StatelessWidget {
-  const SpendWiseWordmark({super.key, required this.style});
+  const new({required this.style, super.key});
 
   final TextStyle style;
 

@@ -11,7 +11,7 @@ import '../support/in_memory_ledger_store.dart';
 import '../support/recording_app_logger.dart';
 
 class _GatedFlushStore extends InMemoryLedgerStore {
-  _GatedFlushStore({super.hasSeeded});
+  new({super.hasSeeded});
 
   Completer<void>? _gate;
 
@@ -137,7 +137,7 @@ void main() {
 }
 
 class _FailingFlushStore extends InMemoryLedgerStore {
-  _FailingFlushStore({super.hasSeeded});
+  new({super.hasSeeded});
 
   @override
   Future<void> flushNow() async {

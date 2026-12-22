@@ -18,7 +18,7 @@ const _foodID = '33333333-3333-3333-3333-333333333333';
 const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
 final _today = DateTime.utc(2027, 4, 7);
-final _april = DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+final _april = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 Entry _expense(String id, String amount, DateTime date) => Entry(
   id: id,
@@ -91,10 +91,7 @@ void main() {
 
   test('byAccountReversedWindowFailsOnlyItsOwnIdentityAndStaysFailed', () {
     final setup = _setup();
-    final reversed = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 4, 1),
-    );
+    final reversed = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 4));
 
     final failed = setup.queries.read(ByAccountQuery(window: reversed));
     expect(failed.state, AnalysisQueryState.failed);

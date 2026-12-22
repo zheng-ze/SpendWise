@@ -1,7 +1,7 @@
 part of '../recycle_bin_sections.dart';
 
 class BinFooterHint extends StatelessWidget {
-  const BinFooterHint({super.key});
+  const new({super.key});
 
   static const _hint = 'Swipe right to restore or left to delete permanently.';
 
@@ -19,9 +19,9 @@ class BinFooterHint extends StatelessWidget {
 }
 
 class BinEmptyState extends StatelessWidget {
-  const BinEmptyState({super.key});
+  const new({super.key});
 
-  static const _emptyIcon = Icons.delete_outline;
+  static const IconData _emptyIcon = Icons.delete_outline;
   static const _emptyTitle = 'Recycle bin is empty';
 
   @override

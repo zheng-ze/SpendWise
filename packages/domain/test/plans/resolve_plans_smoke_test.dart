@@ -82,7 +82,7 @@ void main() {
     final plan = monthly(endDate: DateTime.utc(2026, 2, 20));
     state.addPlan(plan);
 
-    final result = state.resolvePlans(DateTime.utc(2026, 4, 1));
+    final result = state.resolvePlans(DateTime.utc(2026, 4));
 
     expect(state.plans, isEmpty);
     expect(result.changes.last, DeletePlan(plan.id));

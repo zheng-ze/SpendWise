@@ -6,7 +6,7 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
-final _currentMonth = monthSerial(DateTime.utc(2026, 10, 23));
+final int _currentMonth = monthSerial(DateTime.utc(2026, 10, 23));
 
 void main() {
   test('initial trend mode and bounds use the immutable incoming period', () {
@@ -20,16 +20,13 @@ void main() {
     expect(monthIntent.trend.selected, monthSerial(DateTime.utc(2025, 3)));
     expect(monthIntent.trend.followsCurrent, isFalse);
     expect(
-      _context(DateTime.utc(2010, 1)).grid(AnalysisPeriodMode.month).span,
+      _context(DateTime.utc(2010)).grid(AnalysisPeriodMode.month).span,
       12,
     );
     expect(yearIntent.trend.mode, AnalysisPeriodMode.year);
     expect(yearIntent.trend.spreadEnd, 2025);
     expect(yearIntent.trend.selected, 2025);
-    expect(
-      _context(DateTime.utc(2010, 1)).grid(AnalysisPeriodMode.year).span,
-      3,
-    );
+    expect(_context(DateTime.utc(2010)).grid(AnalysisPeriodMode.year).span, 3);
     expect(monthArgs.initialDate, DateTime.utc(2025, 3, 15));
   });
 
@@ -66,7 +63,7 @@ void main() {
     'mode and paging transitions preserve the effective selected period',
     () {
       final args = _args(DateTime.utc(2026, 10));
-      final bounded = _context(DateTime.utc(2010, 1));
+      final bounded = _context(DateTime.utc(2010));
       final selected = CategoryDetailIntent.initial(args)
           .selectSlot(4, bounded);
       final year = selected.withMode(AnalysisPeriodMode.year, bounded);

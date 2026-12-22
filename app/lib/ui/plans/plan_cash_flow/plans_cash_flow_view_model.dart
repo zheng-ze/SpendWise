@@ -18,7 +18,8 @@ class PlansCashFlowNotifier extends AsyncNotifier<PlansCashFlowTileView?>
   }
 }
 
-final plansCashFlowViewModelProvider =
+final AsyncNotifierProvider<PlansCashFlowNotifier, PlansCashFlowTileView?>
+plansCashFlowViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       PlansCashFlowNotifier,
       PlansCashFlowTileView?

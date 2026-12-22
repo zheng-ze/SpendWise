@@ -100,7 +100,7 @@ void main() {
     expect(body.mainCategory?.id, food.id);
     expect(body.children.map((c) => c.id), [hawker.id]);
     expect(body.trend!.selection!.headline.title, 'March 2026');
-    expect(body.trend!.selection!.headline.amount, '-S\$0.00');
+    expect(body.trend!.selection!.headline.amount, r'-S$0.00');
   });
 
   test(
@@ -111,7 +111,7 @@ void main() {
         name: 'Earlier',
         sourceID: account.id,
         categoryID: food.id,
-        date: DateTime.utc(2024, 6, 1),
+        date: DateTime.utc(2024, 6),
       );
       final incoming = Entry(
         amount: dec('-8'),
@@ -140,7 +140,7 @@ void main() {
       expect(yearState.detailDate, DateTime.utc(2026, 3));
       expect(yearTrend.bars[yearTrend.selectedIndex].semanticLabel, '2026');
       expect(yearTrend.selection!.headline.title, '2026');
-      expect(yearTrend.selection!.headline.amount, '-S\$8.00');
+      expect(yearTrend.selection!.headline.amount, r'-S$8.00');
       expect(yearTrend.selection!.rows.single.id, incoming.id);
 
       viewModel.setTrendMode(AnalysisPeriodMode.month);
@@ -158,7 +158,7 @@ void main() {
         'March 2026',
       );
       expect(monthTrend.selection!.headline.title, 'March 2026');
-      expect(monthTrend.selection!.headline.amount, '-S\$8.00');
+      expect(monthTrend.selection!.headline.amount, r'-S$8.00');
       expect(monthTrend.selection!.rows.single.id, incoming.id);
     },
   );

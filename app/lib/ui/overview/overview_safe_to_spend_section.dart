@@ -14,11 +14,11 @@ const _headlineLabelGap = 10.0;
 const _noteTopGap = 4.0;
 
 class OverviewSafeToSpendTray extends StatelessWidget {
-  const OverviewSafeToSpendTray({
-    super.key,
+  const new({
     required this.safeToSpend,
     required this.onViewComingUp,
     required this.onRetry,
+    super.key,
   });
 
   final SectionState<OverviewSafeToSpend> safeToSpend;
@@ -49,7 +49,7 @@ class OverviewSafeToSpendTray extends StatelessWidget {
 }
 
 class OverviewSafeToSpendNoAccountContent extends StatelessWidget {
-  const OverviewSafeToSpendNoAccountContent({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -57,11 +57,7 @@ class OverviewSafeToSpendNoAccountContent extends StatelessWidget {
 }
 
 class OverviewSafeToSpendFiguresContent extends StatelessWidget {
-  const OverviewSafeToSpendFiguresContent({
-    super.key,
-    required this.figures,
-    required this.onViewComingUp,
-  });
+  const new({required this.figures, required this.onViewComingUp, super.key});
 
   final OverviewSafeToSpendFigures figures;
   final VoidCallback onViewComingUp;
@@ -104,7 +100,7 @@ class OverviewSafeToSpendFiguresContent extends StatelessWidget {
 }
 
 class OverviewSafeToSpendHeadline extends StatelessWidget {
-  const OverviewSafeToSpendHeadline({super.key, required this.amount});
+  const new({required this.amount, super.key});
 
   final String amount;
 

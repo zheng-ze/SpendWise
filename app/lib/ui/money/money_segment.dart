@@ -21,7 +21,8 @@ class MoneySegmentNotifier extends Notifier<MoneySegment> {
   }
 }
 
-final moneySegmentProvider =
+final NotifierProvider<MoneySegmentNotifier, MoneySegment>
+moneySegmentProvider =
     NotifierProvider.autoDispose<MoneySegmentNotifier, MoneySegment>(
       MoneySegmentNotifier.new,
     );

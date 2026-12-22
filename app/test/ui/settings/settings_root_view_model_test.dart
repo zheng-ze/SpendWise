@@ -53,12 +53,7 @@ base class _DisposalObserver extends ProviderObserver {
 }
 
 class _Harness {
-  _Harness._(this.ledger, this.flush, this.container, this.disposals) {
-    subscription = container.listen(settingsRootViewModelProvider, (_, _) {});
-    recorder = StepRecorder<SettingsStep>(notifier);
-  }
-
-  factory _Harness({
+  factory({
     Ledger? ledger,
     ImportBuildRunner runner = syncImportBuildRunner,
     bool importerAvailable = true,
@@ -79,6 +74,10 @@ class _Harness {
     );
     addTearDown(container.dispose);
     return _Harness._(seeded, flush, container, disposals);
+  }
+  new _(this.ledger, this.flush, this.container, this.disposals) {
+    subscription = container.listen(settingsRootViewModelProvider, (_, _) {});
+    recorder = StepRecorder<SettingsStep>(notifier);
   }
 
   final Ledger ledger;
@@ -180,7 +179,7 @@ void main() {
     final harness = _Harness();
     harness.notifier.requestImport();
 
-    harness.notifier.applyPickedFile(bytes: null);
+    harness.notifier.applyPickedFile();
 
     expect(harness.state.importStatus, ImportStatus.idle);
     expect(harness.steps, [isA<ImportFileRequested>()]);

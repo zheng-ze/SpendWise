@@ -110,7 +110,10 @@ const unitTestRoots = [
   'packages/ocr/test/',
   'packages/test_support/test/',
 ];
-const allTestRoots = [...unitTestRoots, 'packages/spendwise_lints/test/'];
+const List<String> allTestRoots = [
+  ...unitTestRoots,
+  'packages/spendwise_lints/test/',
+];
 const _datesGroup = 'dates';
 const _moneyGroup = 'money';
 const _enumsGroup = 'enums';
@@ -120,8 +123,8 @@ const _domainAndAnalysisRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
 ];
-const _allCodeRoots = [..._allLibRoots, ...allTestRoots];
-const _domainAndAnalysisCodeRoots = [
+const List<String> _allCodeRoots = [..._allLibRoots, ...allTestRoots];
+const List<String> _domainAndAnalysisCodeRoots = [
   ..._domainAndAnalysisRoots,
   'packages/domain/test/',
   'packages/analysis/test/',
@@ -354,7 +357,7 @@ final conventionRules = <ConventionRule>[
     group: boundariesGroup,
     banned: 'Flutter, dart:ui or dart:io import in domain and analysis code',
     alternative: 'keep domain and analysis pure Dart',
-    pattern: RegExp(directivePrefix + r"'(?:package:flutter|dart:(?:ui|io))"),
+    pattern: RegExp("$directivePrefix'(?:package:flutter|dart:(?:ui|io))"),
     include: _domainAndAnalysisRoots,
   ),
   ConventionRule(
@@ -449,7 +452,7 @@ final conventionRules = <ConventionRule>[
     group: _securityGroup,
     banned: 'plain http:// URL',
     alternative: 'use https://',
-    pattern: RegExp(r"""['"]http://"""),
+    pattern: RegExp("""['"]http://"""),
     include: _allCodeRoots,
     exclude: _xmlNamespaceSeam,
   ),
@@ -514,9 +517,7 @@ final conventionRules = <ConventionRule>[
     banned: 'app/lib/ui import from ledger/ or settings/',
     alternative:
         'read through a view model in the owning feature; only settings/display_preferences.dart is allowed',
-    pattern: RegExp(
-      directivePrefix + r"'package:spendwise/(?:ledger|settings)/",
-    ),
+    pattern: RegExp("$directivePrefix'package:spendwise/(?:ledger|settings)/"),
     include: _uiRoots,
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
@@ -528,14 +529,14 @@ final conventionRules = <ConventionRule>[
     banned:
         'a package importing a package above or beside it in the layer order',
     alternative: 'depend downward only: app, then analysis, then domain',
-    pattern: RegExp(directivePrefix + r"'package:(?:analysis|ocr|spendwise)/"),
+    pattern: RegExp("$directivePrefix'package:(?:analysis|ocr|spendwise)/"),
     include: _layeredPackageRoots,
     seamPatterns: {
       'packages/analysis/': RegExp(
-        directivePrefix + r"'package:(?:ocr|spendwise)/",
+        "$directivePrefix'package:(?:ocr|spendwise)/",
       ),
       'packages/ocr/': RegExp(
-        directivePrefix + r"'package:(?:domain|analysis|spendwise)/",
+        "$directivePrefix'package:(?:domain|analysis|spendwise)/",
       ),
     },
   ),
@@ -547,12 +548,12 @@ final conventionRules = <ConventionRule>[
     alternative:
         'depend on the domain contracts and register the store in app/lib/boot/',
     pattern: RegExp(
-      directivePrefix + r"'package:(?:spendwise/persistence/|drift/)",
+      "$directivePrefix'package:(?:spendwise/persistence/|drift/)",
     ),
     include: _appLibRoots,
     exclude: _persistenceSeams,
   ),
-  ConventionRule(
+  const ConventionRule(
     id: 'BOUND-7',
     group: boundariesGroup,
     banned:
@@ -594,7 +595,7 @@ final conventionRules = <ConventionRule>[
     pattern: RegExp(r'\bWillPopScope\b'),
     include: _uiRoots,
   ),
-  ConventionRule(
+  const ConventionRule(
     id: 'I18N-1',
     group: _i18nGroup,
     banned:
@@ -632,7 +633,7 @@ final conventionRules = <ConventionRule>[
     include: _uiRoots,
     exclude: _themeSeam,
   ),
-  ConventionRule(
+  const ConventionRule(
     id: 'I18N-3',
     group: _i18nGroup,
     banned: 'hardcoded user-visible Text string literal',
@@ -659,7 +660,7 @@ final conventionRules = <ConventionRule>[
     include: _uiRoots,
     exclude: _themeSeam,
   ),
-  ConventionRule(
+  const ConventionRule(
     id: 'COMMENT-1',
     group: 'source',
     banned: 'any comment',
@@ -677,7 +678,7 @@ final conventionRules = <ConventionRule>[
         'use package:web or dart:js_interop; dart:mirrors is unsupported in Flutter',
     pattern: RegExp(
       r'''(?:import|export)\s+['"](?:dart:(?:html|js_util|js|mirrors|indexed_db|svg'''
-      r'''|web_audio|web_gl|web_sql)['"]|package:js/)''',
+      '''|web_audio|web_gl|web_sql)['"]|package:js/)''',
     ),
     include: allDartRoots,
   ),
@@ -813,7 +814,7 @@ final conventionRules = <ConventionRule>[
     alternative: 'use the async variants',
     pattern: RegExp(
       r'\b(readAs(String|Bytes|Lines)|writeAs(String|Bytes)|exists|create|'
-      r'delete|rename|copy|length|stat|open|list|lastModified|lastAccessed|'
+      'delete|rename|copy|length|stat|open|list|lastModified|lastAccessed|'
       r'setLastModified|setLastAccessed|resolveSymbolicLinks)Sync\(|'
       r'\bProcess\.(run|start)Sync\b',
     ),

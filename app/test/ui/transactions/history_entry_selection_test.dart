@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -16,7 +17,7 @@ final _layoutModeProvider = StateProvider<ShellLayoutMode>(
   (ref) => ShellLayoutMode.open,
 );
 
-final _layoutOverride = shellLayoutModeProvider.overrideWith(
+final Override _layoutOverride = shellLayoutModeProvider.overrideWith(
   (ref) => ref.watch(_layoutModeProvider),
 );
 

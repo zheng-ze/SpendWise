@@ -34,8 +34,8 @@ EntryTemplate _template() => EntryTemplate(
 );
 
 RecurringPlan _plan({
-  String id = _planID,
   required DateTime anchor,
+  String id = _planID,
   DateTime? endDate,
   DateTime? lastResolvedDate,
 }) => RecurringPlan(

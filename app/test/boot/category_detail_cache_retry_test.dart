@@ -13,7 +13,7 @@ import '../support/pump_until.dart';
 const _readyTimeout = Duration(seconds: 5);
 
 class StoreHolder {
-  StoreHolder(this.current);
+  new(this.current);
 
   InMemoryLedgerStore current;
 }

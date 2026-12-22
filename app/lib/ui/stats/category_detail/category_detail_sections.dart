@@ -18,11 +18,7 @@ const _chipPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 5);
 const _chipRadius = 20.0;
 
 class CategoryDetailHeadline extends StatelessWidget {
-  const CategoryDetailHeadline({
-    super.key,
-    required this.amount,
-    required this.kind,
-  });
+  const new({required this.amount, required this.kind, super.key});
 
   final Decimal amount;
   final AmountKind kind;
@@ -40,11 +36,7 @@ class CategoryDetailHeadline extends StatelessWidget {
 }
 
 class CategoryDetailScopeChips extends StatelessWidget {
-  const CategoryDetailScopeChips({
-    super.key,
-    required this.chips,
-    required this.onSelect,
-  });
+  const new({required this.chips, required this.onSelect, super.key});
 
   final List<CategoryDetailScopeChip> chips;
   final ValueChanged<CategoryScope> onSelect;
@@ -64,7 +56,7 @@ class CategoryDetailScopeChips extends StatelessWidget {
 }
 
 class _ScopeChip extends StatelessWidget {
-  const _ScopeChip({required this.chip, required this.onSelect});
+  const new({required this.chip, required this.onSelect});
 
   final CategoryDetailScopeChip chip;
   final ValueChanged<CategoryScope> onSelect;
@@ -99,11 +91,11 @@ class _ScopeChip extends StatelessWidget {
 }
 
 class CategoryDetailSubcategories extends StatelessWidget {
-  const CategoryDetailSubcategories({
-    super.key,
+  const new({
     required this.rows,
     required this.kind,
     required this.onSelect,
+    super.key,
   });
 
   final List<CategoryDetailBreakdownRow> rows;

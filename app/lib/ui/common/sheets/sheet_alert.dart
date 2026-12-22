@@ -7,11 +7,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 enum SheetAlertSeverity { error, warning }
 
 class SheetAlertData extends Equatable {
-  const SheetAlertData({
-    required this.message,
-    required this.severity,
-    this.actionLabel,
-  });
+  const new({required this.message, required this.severity, this.actionLabel});
 
   final String message;
 
@@ -24,7 +20,7 @@ class SheetAlertData extends Equatable {
 }
 
 class SheetAlert extends StatelessWidget {
-  const SheetAlert({super.key, required this.data, this.onAction});
+  const new({required this.data, super.key, this.onAction});
 
   final SheetAlertData data;
 
@@ -34,7 +30,7 @@ class SheetAlert extends StatelessWidget {
 
   static const _cornerRadius = 10.0;
 
-  static const _shadowColor = sheetAlertShadowColor;
+  static const Color _shadowColor = sheetAlertShadowColor;
 
   static const _shadowBlur = 14.0;
 
@@ -96,7 +92,7 @@ class SheetAlert extends StatelessWidget {
 }
 
 class _BannerAction extends StatelessWidget {
-  const _BannerAction({required this.label, required this.onPressed});
+  const new({required this.label, required this.onPressed});
 
   final String label;
 

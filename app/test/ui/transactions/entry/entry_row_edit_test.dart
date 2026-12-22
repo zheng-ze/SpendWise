@@ -53,7 +53,7 @@ void main() {
       amount: dec('-10'),
       name: 'Lunch',
       sourceID: checkingAccount.id,
-      date: DateTime.utc(2026, 10, 1),
+      date: DateTime.utc(2026, 10),
     );
     await pumpDetailScreen(
       tester,

@@ -6,13 +6,9 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class AmountStyle {
-  const AmountStyle({required this.color});
+  const new({required this.color});
 
-  factory AmountStyle.of(
-    BuildContext context, {
-    AmountKind? kind,
-    Decimal? signedValue,
-  }) {
+  factory of(BuildContext context, {AmountKind? kind, Decimal? signedValue}) {
     final colors = context.colors;
     if (signedValue != null && signedValue < Decimal.zero) {
       return AmountStyle(color: colors.expense);
@@ -47,20 +43,20 @@ AmountKind amountKindOfSign(Decimal value) {
 enum AmountTextSize { small, row, headline }
 
 class AmountText extends StatelessWidget {
-  AmountText({
-    super.key,
+  new({
     required Decimal amount,
     required this.kind,
+    super.key,
     this.size = AmountTextSize.small,
     this.textAlign,
     bool showSymbol = false,
     this.color,
   }) : text = formatSignedMoney(amount, kind: kind, symbol: showSymbol);
 
-  const AmountText.formatted({
-    super.key,
+  const new formatted({
     required this.text,
     required this.kind,
+    super.key,
     this.size = AmountTextSize.small,
     this.textAlign,
     this.color,

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/format/amount_input.dart';
 
 class AmountField extends StatefulWidget {
-  const AmountField({
-    super.key,
+  const new({
     required this.controller,
     required this.allowsNegative,
+    super.key,
     this.hintText = 'Amount',
     this.autofocus = false,
     this.onChanged,
@@ -72,7 +72,7 @@ class _AmountFieldState extends State<AmountField> {
       decoration: InputDecoration(
         hintText: widget.hintText,
         border: InputBorder.none,
-        prefixText: _hasText ? 'S\$' : null,
+        prefixText: _hasText ? r'S$' : null,
       ),
     );
   }

@@ -15,13 +15,13 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
-  _ImmediateScanCoordinator() : super(null);
+  new() : super(null);
 
   @override
   Future<void> requestScan(
     ReceiptScanSource source, {
-    Uint8List? preCapturedBytes,
     required ScanResultHandler onPrefill,
+    Uint8List? preCapturedBytes,
   }) async {
     onPrefill(
       name: 'Scanned shop',
@@ -32,14 +32,14 @@ class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
 }
 
 class _UpdateFailingCommands extends LedgerCommands {
-  const _UpdateFailingCommands(super.commit);
+  const new(super.commit);
 
   @override
   List<LedgerChange> updateEntry(Entry entry) => throw UnknownEntry(entry.id);
 }
 
 class _UpdateFailingLedger extends Ledger {
-  _UpdateFailingLedger({super.state});
+  new({super.state});
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -47,14 +47,14 @@ class _UpdateFailingLedger extends Ledger {
 }
 
 class _ArchiveFailingCommands extends LedgerCommands {
-  const _ArchiveFailingCommands(super.commit);
+  const new(super.commit);
 
   @override
   List<LedgerChange> archiveEntry(String rawID) => throw UnknownEntry(rawID);
 }
 
 class _ArchiveFailingLedger extends Ledger {
-  _ArchiveFailingLedger({super.state});
+  new({super.state});
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -516,11 +516,11 @@ void main() {
   });
 
   group('edit-system', () {
-    final openingDate = DateTime.utc(2026, 1, 1);
+    final openingDate = DateTime.utc(2026);
     final editedDate = DateTime.utc(2026, 1, 5);
 
     Entry openingBalance() => Entry(
-      date: DateTime.utc(2026, 1, 1),
+      date: DateTime.utc(2026),
       amount: dec('250'),
       name: 'Opening balance',
       sourceID: checking.id,
@@ -698,13 +698,13 @@ void main() {
 
         viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
         viewModel.setEndDateEnabled(value: true);
-        viewModel.applyPickedEndDate(DateTime.utc(2026, 3, 1));
+        viewModel.applyPickedEndDate(DateTime.utc(2026, 3));
 
-        viewModel.applyPickedDate(DateTime.utc(2026, 6, 1));
+        viewModel.applyPickedDate(DateTime.utc(2026, 6));
 
         final state = container.read(entryFormViewModelProvider(null)).value!;
-        expect(state.date, DateTime.utc(2026, 6, 1));
-        expect(state.endDate, DateTime.utc(2026, 6, 1));
+        expect(state.date, DateTime.utc(2026, 6));
+        expect(state.endDate, DateTime.utc(2026, 6));
       },
     );
 
@@ -716,11 +716,11 @@ void main() {
       );
       viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
 
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
+      viewModel.applyPickedEndDate(DateTime.utc(2026, 12));
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isTrue);
-      expect(state.endDate, DateTime.utc(2026, 12, 1));
+      expect(state.endDate, DateTime.utc(2026, 12));
     });
 
     test('a null picked end date and Never keep the cached end date', () async {
@@ -736,11 +736,11 @@ void main() {
       expect(state.hasEndDate, isFalse);
       expect(state.endDate, isNull);
 
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
+      viewModel.applyPickedEndDate(DateTime.utc(2026, 12));
       viewModel.setEndDateEnabled(value: false);
       state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isFalse);
-      expect(state.endDate, DateTime.utc(2026, 12, 1));
+      expect(state.endDate, DateTime.utc(2026, 12));
     });
 
     test('Does not repeat clears the end date and Never state', () async {
@@ -750,7 +750,7 @@ void main() {
         entryFormViewModelProvider(null).notifier,
       );
       viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
+      viewModel.applyPickedEndDate(DateTime.utc(2026, 12));
 
       viewModel.applyPickedRecurrence(null);
 

@@ -16,7 +16,7 @@ import '../../support/ui_test_timeout.dart';
 const _openSize = Size(960, 720);
 const _phoneSize = Size(390, 844);
 const _editTitle = 'Edit entry';
-const _deleteKey = ValueKey('edit-entry-delete');
+const ValueKey<String> _deleteKey = ValueKey('edit-entry-delete');
 const _headerAndRowDateCount = 2;
 const _categoryLabel = 'Category';
 const _editedAmount = '77';

@@ -39,10 +39,10 @@ abstract final class CategoryPalette {
     neutralSwatch.toARGB32(): _CategoryMark.housing,
   };
 
-  static const _lightMinimumLightness = 72 / 255;
-  static const _lightMaximumLightness = 130.5 / 255;
-  static const _darkMinimumLightness = 164 / 255;
-  static const _darkMaximumLightness = 199.5 / 255;
+  static const double _lightMinimumLightness = 72 / 255;
+  static const double _lightMaximumLightness = 130.5 / 255;
+  static const double _darkMinimumLightness = 164 / 255;
+  static const double _darkMaximumLightness = 199.5 / 255;
 
   static Color resolve({
     required String? savedHex,

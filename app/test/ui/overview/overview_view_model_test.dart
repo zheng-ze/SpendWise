@@ -188,7 +188,9 @@ void main() {
         final current = container.read(displayPreferencesProvider);
 
         await _preferences(container).replace(
-          current.copyWith(accountBalanceIDs: ChosenSourceIDs({checkingID})),
+          current.copyWith(
+            accountBalanceIDs: ChosenSourceIDs(const {checkingID}),
+          ),
         );
         await container.pump();
 
@@ -221,7 +223,7 @@ void main() {
         container,
         overviewAccountBalancesProvider,
         (current) => current.copyWith(
-          accountBalanceIDs: ChosenSourceIDs({savingsID}),
+          accountBalanceIDs: ChosenSourceIDs(const {savingsID}),
           overviewWidgets: [OverviewWidgetKind.today],
         ),
       );
@@ -238,7 +240,7 @@ void main() {
         container,
         overviewAccountBalancesProvider,
         (current) => current.copyWith(
-          accountBalanceIDs: ChosenSourceIDs({savingsID, checkingID}),
+          accountBalanceIDs: ChosenSourceIDs(const {savingsID, checkingID}),
         ),
       );
 
@@ -660,7 +662,7 @@ void main() {
     container.listen(overviewViewModelProvider, (_, _) {});
     await settleAnalysis(container, ledger);
 
-    now = DateTime.utc(2026, 11, 1);
+    now = DateTime.utc(2026, 11);
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 
@@ -679,7 +681,7 @@ void main() {
     container.listen(overviewViewModelProvider, (_, _) {});
     await settleAnalysis(container, ledger);
 
-    now = DateTime.utc(2026, 11, 1);
+    now = DateTime.utc(2026, 11);
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 

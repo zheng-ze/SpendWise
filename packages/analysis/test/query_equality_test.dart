@@ -32,17 +32,20 @@ void main() {
     });
 
     test('a difference in any parameter makes queries unequal', () {
-      final base = RegisterDaysQuery(window: _april, sourceIDs: {_upperID});
+      final base = RegisterDaysQuery(
+        window: _april,
+        sourceIDs: const {_upperID},
+      );
 
       expect(
-        RegisterDaysQuery(window: _april, sourceIDs: {_otherID}),
+        RegisterDaysQuery(window: _april, sourceIDs: const {_otherID}),
         isNot(base),
       );
       expect(RegisterDaysQuery(window: _april), isNot(base));
       expect(
         RegisterDaysQuery(
           window: _april,
-          sourceIDs: {_upperID},
+          sourceIDs: const {_upperID},
           kind: EntryKind.expense,
         ),
         isNot(base),
@@ -50,7 +53,7 @@ void main() {
       expect(
         RegisterDaysQuery(
           window: DateRange(_april.start, _today),
-          sourceIDs: {_upperID},
+          sourceIDs: const {_upperID},
         ),
         isNot(base),
       );
@@ -59,7 +62,7 @@ void main() {
     test('no scope and an empty scope are different queries', () {
       expect(
         PeriodQuery(window: _april),
-        isNot(PeriodQuery(window: _april, sourceIDs: {})),
+        isNot(PeriodQuery(window: _april, sourceIDs: const {})),
       );
     });
 

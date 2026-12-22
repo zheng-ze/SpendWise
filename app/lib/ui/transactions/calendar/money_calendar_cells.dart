@@ -5,7 +5,7 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 const spendIntensityLevels = 4;
 
 class MoneyCalendarCell extends Equatable {
-  const MoneyCalendarCell({
+  const new({
     required this.date,
     required this.spendLevel,
     required this.hasIncome,

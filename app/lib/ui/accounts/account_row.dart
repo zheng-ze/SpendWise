@@ -13,8 +13,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 class AccountRowTile extends StatelessWidget {
-  const AccountRowTile({
-    super.key,
+  const new({
     required this.row,
     required this.expanded,
     required this.onToggleExpanded,
@@ -25,6 +24,7 @@ class AccountRowTile extends StatelessWidget {
     required this.onOpenPocket,
     required this.onPocketDeleted,
     required this.onPocketEdit,
+    super.key,
   });
 
   final AccountRow row;
@@ -79,7 +79,7 @@ class AccountRowTile extends StatelessWidget {
 }
 
 class _AccountRowBody extends StatelessWidget {
-  const _AccountRowBody({
+  const new({
     required this.row,
     required this.expanded,
     required this.onToggleExpanded,
@@ -202,11 +202,7 @@ class _AccountRowBody extends StatelessWidget {
 }
 
 class _SubRow extends StatelessWidget {
-  const _SubRow({
-    required this.title,
-    required this.amount,
-    required this.onTap,
-  });
+  const new({required this.title, required this.amount, required this.onTap});
 
   final String title;
   final Decimal amount;

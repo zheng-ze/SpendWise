@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:test_support/test_support.dart';
 
 import '../category_detail_test.dart'
-    show mainID, childID, accountID, category, today;
+    show accountID, category, childID, mainID, today;
 
 LedgerState seed() {
   final state = LedgerState();

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -55,7 +56,7 @@ abstract class ReceiptScanController {
 class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     with LedgerBackedNotifier<EntryFormViewState>, StepEmitter<EntryFormStep>
     implements EntryFormViewModel, ReceiptScanController {
-  EntryFormNotifier(this.entryId);
+  new(this.entryId);
 
   final String? entryId;
 
@@ -318,9 +319,9 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   }
 
   void _applyScanResult({
+    required DateTime date,
     String? name,
     Decimal? amount,
-    required DateTime date,
   }) {
     updateState(
       (current) => current.copyWith(
@@ -349,7 +350,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   void clearScanStop() => _coordinator?.clearScanStop();
 }
 
-final entryFormViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  EntryFormNotifier,
+  EntryFormViewState,
+  String?
+>
+entryFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<EntryFormNotifier, EntryFormViewState, String?>(
       EntryFormNotifier.new,
       retry: (_, _) => null,
@@ -360,7 +366,7 @@ const unavailableAccountLabel = 'Unavailable account';
 const unavailableCategoryLabel = 'Unavailable category';
 
 class EntryFormDisplay extends Equatable {
-  const EntryFormDisplay({
+  const new({
     required this.sourceLabel,
     required this.destinationLabel,
     required this.categoryLabel,
@@ -436,8 +442,8 @@ EntryFormDisplay projectEntryFormDisplay(
   );
 }
 
-final entryFormDisplayProvider = Provider.autoDispose
-    .family<EntryFormDisplay, String?>((ref, entryId) {
+final ProviderFamily<EntryFormDisplay, String?> entryFormDisplayProvider =
+    Provider.autoDispose.family<EntryFormDisplay, String?>((ref, entryId) {
       final raw = ref.watch(entryFormViewModelProvider(entryId));
       final ledger = ref.watch(ledgerProvider);
       if (ledger != null) {

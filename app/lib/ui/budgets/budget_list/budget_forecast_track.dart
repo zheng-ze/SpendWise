@@ -3,13 +3,13 @@ import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class BudgetForecastTrack extends StatelessWidget {
-  const BudgetForecastTrack({
-    super.key,
+  const new({
     required this.marks,
     required this.fillColor,
     required this.backgroundColor,
     required this.height,
     required this.radius,
+    super.key,
     this.forecastOver = false,
   });
 
@@ -62,7 +62,7 @@ class BudgetForecastTrack extends StatelessWidget {
 }
 
 class _TrackLine extends StatelessWidget {
-  const _TrackLine({
+  const new({
     required this.position,
     required this.width,
     required this.height,
@@ -94,7 +94,7 @@ class _TrackLine extends StatelessWidget {
 }
 
 class BudgetForecastChip extends StatelessWidget {
-  const BudgetForecastChip({super.key, required this.text, required this.over});
+  const new({required this.text, required this.over, super.key});
 
   final String text;
   final bool over;

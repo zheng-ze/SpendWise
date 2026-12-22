@@ -4,7 +4,7 @@ Color _selectionFill(bool selected, Color mark, Color fallback) =>
     selected ? mark : fallback;
 
 class _Tappable extends StatelessWidget {
-  const _Tappable({required this.onTap, required this.child});
+  const new({required this.onTap, required this.child});
 
   final VoidCallback? onTap;
   final Widget child;

@@ -10,9 +10,9 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 const _missingScopeMessage =
     'ShellPaneScope.of() was called with a context that has no '
     'ShellPaneScope ancestor.';
-const shellDetailPaneKey = ValueKey('shell-detail-pane');
-const shellDetailDividerKey = ValueKey('shell-detail-divider');
-const shellDetailCloseKey = ValueKey('shell-detail-close');
+const ValueKey<String> shellDetailPaneKey = ValueKey('shell-detail-pane');
+const ValueKey<String> shellDetailDividerKey = ValueKey('shell-detail-divider');
+const ValueKey<String> shellDetailCloseKey = ValueKey('shell-detail-close');
 
 const _detailHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12);
 const _detailBodyPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16);
@@ -23,20 +23,22 @@ const _floatingActionRightInset = 3.0;
 const _floatingActionBottomInset = 10.0;
 const _minimumPinnedDetailPaneHeight = 280.0;
 const _minimumDetailPaneWidth = 0.0;
-const _pageSlotKey = ValueKey('shell-page-slot');
-const _detailSlotKey = ValueKey('shell-detail-slot');
-const _floatingActionSlotKey = ValueKey('shell-floating-action-slot');
+const ValueKey<String> _pageSlotKey = ValueKey('shell-page-slot');
+const ValueKey<String> _detailSlotKey = ValueKey('shell-detail-slot');
+const ValueKey<String> _floatingActionSlotKey = ValueKey(
+  'shell-floating-action-slot',
+);
 
 enum ShellPagePresentation { fullPage, singleColumn }
 
 class ShellPaneScope extends InheritedWidget {
-  const ShellPaneScope({
-    super.key,
+  const new({
     required this.mode,
     required this.splitOffset,
     required this.sheetPresented,
     required this.sheetCovered,
     required super.child,
+    super.key,
   });
 
   final ShellLayoutMode mode;
@@ -62,7 +64,7 @@ class ShellPaneScope extends InheritedWidget {
 }
 
 class ShellDetail {
-  const ShellDetail({
+  const new({
     required this.id,
     required this.title,
     required this.bodyBuilder,
@@ -82,9 +84,9 @@ class ShellDetail {
 typedef ShellPane = ({ShellDetail detail, VoidCallback close});
 
 class ShellPaneHost extends StatelessWidget {
-  const ShellPaneHost({
-    super.key,
+  const new({
     required this.pageBuilder,
+    super.key,
     this.detail,
     this.floatingAction,
   });
@@ -120,7 +122,7 @@ class ShellPaneHost extends StatelessWidget {
 }
 
 class _ShellPaneLayout extends StatelessWidget {
-  const _ShellPaneLayout({
+  const new({
     required this.scope,
     required this.constraints,
     required this.detail,
@@ -225,7 +227,7 @@ class _ShellPaneLayout extends StatelessWidget {
 }
 
 class _InactivePaneIsolation extends StatelessWidget {
-  const _InactivePaneIsolation({required this.active, required this.child});
+  const new({required this.active, required this.child});
 
   final bool active;
   final Widget child;
@@ -239,7 +241,7 @@ class _InactivePaneIsolation extends StatelessWidget {
 }
 
 class _DetailPane extends StatefulWidget {
-  const _DetailPane({super.key, required this.detail});
+  const new({required this.detail, super.key});
 
   final ShellDetail detail;
 
@@ -248,12 +250,12 @@ class _DetailPane extends StatefulWidget {
 }
 
 class _DetailPaneState extends State<_DetailPane> {
-  final _bodyKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _bodyKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
     final detail = widget.detail;
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final header = _DetailHeader(detail: detail);
     final body = KeyedSubtree(
       key: _bodyKey,
@@ -287,7 +289,7 @@ class _DetailPaneState extends State<_DetailPane> {
 }
 
 class _DetailLayout extends StatelessWidget {
-  const _DetailLayout({
+  const new({
     required this.header,
     required this.body,
     required this.scrollWholePane,
@@ -313,7 +315,7 @@ class _DetailLayout extends StatelessWidget {
 }
 
 class _DetailHeader extends StatelessWidget {
-  const _DetailHeader({required this.detail});
+  const new({required this.detail});
 
   final ShellDetail detail;
 
@@ -339,7 +341,7 @@ class _DetailHeader extends StatelessWidget {
         : TextButton.icon(
             key: shellDetailCloseKey,
             onPressed: detail.onClose,
-            icon: Icon(Icons.close, size: _detailCloseIconSize),
+            icon: const Icon(Icons.close, size: _detailCloseIconSize),
             label: const Text(shellCloseLabel),
           );
     final actions = [

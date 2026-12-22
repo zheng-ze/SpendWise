@@ -4,7 +4,7 @@ import 'package:spendwise/ui/transactions/document_crop/document_crop_geometry.d
 
 void main() {
   group('initialCorners', () {
-    test('starts at the image\'s own four corners', () {
+    test("starts at the image's own four corners", () {
       final corners = initialCorners(const Size(200, 100));
 
       expect(corners.topLeft, const Offset(0, 0));

@@ -71,7 +71,7 @@ class EntryFaults {
 }
 
 class CountingForm extends EntryFormNotifier {
-  CountingForm(this.faults) : super(null);
+  new(this.faults) : super(null);
 
   final EntryFaults faults;
 
@@ -96,7 +96,7 @@ class CountingForm extends EntryFormNotifier {
 }
 
 class HookedLedger extends Ledger {
-  HookedLedger({super.state});
+  new({super.state});
 
   VoidCallback? onNextRead;
 
@@ -110,7 +110,7 @@ class HookedLedger extends Ledger {
 }
 
 class Capture extends ConsumerWidget {
-  const Capture({super.key, required this.onBuilt, required this.child});
+  const new({required this.onBuilt, required this.child, super.key});
 
   final void Function(BuildContext context, WidgetRef ref) onBuilt;
 
@@ -135,7 +135,7 @@ final class LifecycleLog extends ProviderObserver {
 }
 
 class ThrowingNavigator extends Navigator {
-  const ThrowingNavigator({super.key, super.onGenerateRoute, super.observers});
+  const new({super.key, super.onGenerateRoute, super.observers});
 
   @override
   NavigatorState createState() => ThrowingNavigatorState();
@@ -152,13 +152,7 @@ class ThrowingNavigatorState extends NavigatorState {
 }
 
 class EntryHarness {
-  EntryHarness(
-    this.container,
-    this.recorder,
-    this.ledger,
-    this.faults,
-    this.log,
-  );
+  new(this.container, this.recorder, this.ledger, this.faults, this.log);
 
   final ProviderContainer container;
   final RouteRecorder recorder;

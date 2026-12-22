@@ -31,7 +31,8 @@ class TrendsIntentNotifier extends Notifier<TrendsIntent> {
   }
 }
 
-final trendsIntentProvider =
+final NotifierProvider<TrendsIntentNotifier, TrendsIntent>
+trendsIntentProvider =
     NotifierProvider.autoDispose<TrendsIntentNotifier, TrendsIntent>(
       TrendsIntentNotifier.new,
     );

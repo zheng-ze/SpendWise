@@ -28,9 +28,12 @@ const cardID = '33333333-3333-4333-8333-333333333333';
 const groceriesID = '44444444-4444-4444-8444-444444444444';
 const salaryID = '55555555-5555-4555-8555-555555555555';
 
-final isSectionLoading = isA<SectionLoading<Object?>>();
-final isSectionReady = isA<SectionReady<Object?>>();
-final isSectionFailed = isA<SectionFailed<Object?>>();
+final TypeMatcher<SectionLoading<Object?>> isSectionLoading =
+    isA<SectionLoading<Object?>>();
+final TypeMatcher<SectionReady<Object?>> isSectionReady =
+    isA<SectionReady<Object?>>();
+final TypeMatcher<SectionFailed<Object?>> isSectionFailed =
+    isA<SectionFailed<Object?>>();
 
 final fixtureToday = DateTime.utc(2026, 10, 3);
 
@@ -108,7 +111,7 @@ RecurringPlan monthlyPlan(String name, String amount, DateTime anchor) =>
       ),
       frequency: RecurrenceFrequency.monthly,
       anchor: anchor,
-      lastResolvedDate: DateTime.utc(2026, 10, 1),
+      lastResolvedDate: DateTime.utc(2026, 10),
     );
 
 LedgerState defaultState() {
@@ -205,7 +208,7 @@ ProviderContainer overviewContainer(
 }
 
 class OverviewSnapshot {
-  OverviewSnapshot(ProviderContainer container)
+  new(ProviderContainer container)
     : day = container.read(todayProvider),
       today = _read(container, overviewTodayProvider),
       recent = _read(container, overviewRecentProvider),

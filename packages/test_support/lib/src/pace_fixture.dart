@@ -5,7 +5,7 @@ import 'package:test_support/src/test_ids.dart';
 typedef PaceRow = ({String categoryKey, DateTime date, String amount});
 
 final paceToday = DateTime.utc(2026, 10, 3);
-final paceFirstRecordMonth = DateTime.utc(2025, 12, 1);
+final paceFirstRecordMonth = DateTime.utc(2025, 12);
 
 const paceDining = 'dining';
 const paceGroceries = 'groceries';
@@ -16,12 +16,12 @@ final paceDiningLimit = Decimal.fromInt(350);
 final paceGroceriesLimit = Decimal.fromInt(450);
 final paceTransportLimit = Decimal.fromInt(120);
 
-final paceAccountID = testId(1);
-final _diningID = testId(2);
-final _groceriesID = testId(3);
-final _transportID = testId(4);
-final _salaryID = testId(5);
-final paceCategoryIDs = {
+final String paceAccountID = testId(1);
+final String _diningID = testId(2);
+final String _groceriesID = testId(3);
+final String _transportID = testId(4);
+final String _salaryID = testId(5);
+final Map<String, String> paceCategoryIDs = {
   paceDining: _diningID,
   paceGroceries: _groceriesID,
   paceTransport: _transportID,
@@ -29,7 +29,7 @@ final paceCategoryIDs = {
 };
 
 const _historyMonthCount = 10;
-const _lastHistoryMonthIndex = _historyMonthCount - 1;
+const int _lastHistoryMonthIndex = _historyMonthCount - 1;
 const _salaryMonthCount = 11;
 const _diningMonthly = '400.00';
 const _diningSeptember = '432.80';
@@ -83,7 +83,7 @@ List<PaceRow> _salaryRows() {
 
 List<PaceRow> _octoberRows() {
   return [
-    _row(paceDining, DateTime.utc(2026, 10, 1), '45.00'),
+    _row(paceDining, DateTime.utc(2026, 10), '45.00'),
     _row(paceGroceries, DateTime.utc(2026, 10, 2), '73.50'),
     _row(paceDining, DateTime.utc(2026, 10, 3), '38.90'),
     _row(paceTransport, DateTime.utc(2026, 10, 3), '10.00'),

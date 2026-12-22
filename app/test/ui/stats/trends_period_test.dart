@@ -11,7 +11,7 @@ import 'trends_test_support.dart';
 final _today = DateTime.utc(2026, 10, 15);
 
 class _History {
-  const _History(this.ledger, this.firstEntryID);
+  const new(this.ledger, this.firstEntryID);
 
   final Ledger ledger;
   final String firstEntryID;
@@ -81,7 +81,7 @@ void main() {
         expect(harness.ready.selectedIndex, 9);
         expect(harness.ready.headline.title, 'October 2026');
         expect(harness.ready.headline.sublabel, 'Spent');
-        expect(harness.ready.headline.amount, '-S\$100.00');
+        expect(harness.ready.headline.amount, r'-S$100.00');
       },
     );
 
@@ -94,7 +94,7 @@ void main() {
       expect(_labels(harness.ready), ['2024', '2025', '2026']);
       expect(harness.ready.period.rangeLabel, '2024 - 2026');
       expect(harness.ready.headline.title, '2026');
-      expect(harness.ready.headline.amount, '-S\$1,000.00');
+      expect(harness.ready.headline.amount, r'-S$1,000.00');
     });
   });
 
@@ -127,7 +127,7 @@ void main() {
         await _select(harness, 'July 2026');
 
         expect(harness.ready.headline.title, 'July 2026');
-        expect(harness.ready.headline.amount, '-S\$900.00');
+        expect(harness.ready.headline.amount, r'-S$900.00');
         expect(harness.ready.period.rangeLabel, 'Jan 2026 - Dec 2026');
         expect(harness.intent.followsCurrent, isFalse);
       },
@@ -143,7 +143,7 @@ void main() {
         await harness.settle();
 
         expect(harness.ready.headline.title, 'July 2025');
-        expect(harness.ready.headline.amount, '-S\$250.00');
+        expect(harness.ready.headline.amount, r'-S$250.00');
         expect(harness.ready.period.rangeLabel, 'Jan 2025 - Dec 2025');
         expect(harness.ready.selectedIndex, 6);
       },
@@ -197,7 +197,7 @@ void main() {
       await harness.settle();
 
       expect(harness.ready.headline.title, 'July 2025');
-      expect(harness.ready.headline.amount, '-S\$250.00');
+      expect(harness.ready.headline.amount, r'-S$250.00');
     });
 
     test(

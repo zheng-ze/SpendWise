@@ -16,8 +16,8 @@ const _sheetTitle = 'Change limit';
 const _saveLabel = 'Save';
 const _loadErrorTitle = "Couldn't load the budget limit";
 const _saveErrorTitle = 'Could not save budget limit';
-const _footerWidth = double.infinity;
-const _amountAlignment = AlignmentDirectional.centerStart;
+const double _footerWidth = double.infinity;
+const AlignmentDirectional _amountAlignment = AlignmentDirectional.centerStart;
 
 Future<void> showBudgetLimitEditSheet({
   required BuildContext context,
@@ -34,7 +34,7 @@ Future<void> showBudgetLimitEditSheet({
 }
 
 class BudgetLimitEditSheet extends ConsumerStatefulWidget {
-  const BudgetLimitEditSheet({super.key, required this.draftKey});
+  const new({required this.draftKey, super.key});
 
   final BudgetLimitDraftKey draftKey;
 
@@ -71,7 +71,7 @@ class _BudgetLimitEditSheetState extends ConsumerState<BudgetLimitEditSheet> {
 }
 
 class _BudgetLimitBody extends StatelessWidget {
-  const _BudgetLimitBody({
+  const new({
     required this.editorState,
     required this.viewModel,
     required this.amountController,

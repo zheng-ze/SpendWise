@@ -27,7 +27,7 @@ void main() {
     expect(
       [for (final item in result) item.record.entry.date],
       [
-        DateTime.utc(2026, 10, 1),
+        DateTime.utc(2026, 10),
         DateTime.utc(2026, 10, 3),
         DateTime.utc(2026, 10, 2),
       ],

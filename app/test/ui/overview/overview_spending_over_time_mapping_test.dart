@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 
 const _monthCount = 12;
-const _lastSlotIndex = _monthCount - 1;
+const int _lastSlotIndex = _monthCount - 1;
 const _initials = ['N', 'D', 'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O'];
 
 MonthSpread _spread(DateTime endMonth, {Map<int, String> totals = const {}}) {
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('titles a range that crosses the year end', () {
-    final result = overviewSpendingOverTime(_spread(DateTime.utc(2027, 1)));
+    final result = overviewSpendingOverTime(_spread(DateTime.utc(2027)));
 
     expect(result.rangeTitle, 'Feb 2026 - Jan 2027');
   });

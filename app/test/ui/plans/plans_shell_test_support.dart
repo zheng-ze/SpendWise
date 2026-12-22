@@ -68,21 +68,21 @@ RecurringPlan buildShellPlan({
   lastResolvedDate: subtractDays(anchor, 1),
 );
 
-final plansShellExpensePlan = buildShellPlan(
+final RecurringPlan plansShellExpensePlan = buildShellPlan(
   id: 'b0000000-0000-0000-0000-000000000001',
   name: 'Rent',
   amount: '-1200',
   anchor: DateTime.utc(2026, 3, 5),
 );
 
-final plansShellIncomePlan = buildShellPlan(
+final RecurringPlan plansShellIncomePlan = buildShellPlan(
   id: 'b0000000-0000-0000-0000-000000000002',
   name: 'Salary',
   amount: '3000',
   anchor: DateTime.utc(2026, 3, 25),
 );
 
-final plansShellTransferPlan = buildShellPlan(
+final RecurringPlan plansShellTransferPlan = buildShellPlan(
   id: 'b0000000-0000-0000-0000-000000000003',
   name: 'To savings',
   amount: '-500',
@@ -90,7 +90,7 @@ final plansShellTransferPlan = buildShellPlan(
   destinationID: plansShellSavings.id,
 );
 
-final plansShellBinnedCategoryPlan = buildShellPlan(
+final RecurringPlan plansShellBinnedCategoryPlan = buildShellPlan(
   id: 'b0000000-0000-0000-0000-000000000004',
   name: 'Gym membership',
   amount: '-60',
@@ -100,7 +100,7 @@ final plansShellBinnedCategoryPlan = buildShellPlan(
 
 Ledger buildPlansShellLedger({List<RecurringPlan>? plans}) {
   final coffee = Entry(
-    date: DateTime.utc(2026, 3, 1),
+    date: DateTime.utc(2026, 3),
     amount: Decimal.parse('-5'),
     name: 'Coffee',
     sourceID: plansShellChecking.id,
@@ -118,7 +118,7 @@ Ledger buildPlansShellLedger({List<RecurringPlan>? plans}) {
   );
 }
 
-final _seededPlans = [
+final List<RecurringPlan> _seededPlans = [
   plansShellIncomePlan,
   plansShellExpensePlan,
   plansShellTransferPlan,

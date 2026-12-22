@@ -7,9 +7,9 @@ const monthsPerYear = 12;
 const _yearSpan = 3;
 const _minimumCompleteYear = -271820;
 const _maximumCompleteYear = 275759;
-const _firstCompleteYearEnd =
+const int _firstCompleteYearEnd =
     _minimumCompleteYear * monthsPerYear + monthsPerYear - 1;
-const _lastCompleteYearEnd =
+const int _lastCompleteYearEnd =
     _maximumCompleteYear * monthsPerYear + monthsPerYear - 1;
 
 int monthSerial(DateTime day) => day.year * monthsPerYear + day.month - 1;
@@ -18,7 +18,7 @@ int _floorDivide(int value, int divisor) =>
     value >= 0 ? value ~/ divisor : -((-value + divisor - 1) ~/ divisor);
 
 DateTime monthStartOf(int serial) =>
-    DateTime.utc(yearOfMonth(serial), monthNumberOf(serial), 1);
+    DateTime.utc(yearOfMonth(serial), monthNumberOf(serial));
 
 int monthNumberOf(int serial) => serial % monthsPerYear + 1;
 

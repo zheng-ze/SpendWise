@@ -74,7 +74,7 @@ List<DateRange>? previousCompleteMonthWindows({
   final day = startOfDayUtc(today);
   final windows = <DateRange>[];
   for (var back = 3; back >= 1; back--) {
-    final baseline = DateTime.utc(selected.year, selected.month - back, 1);
+    final baseline = DateTime.utc(selected.year, selected.month - back);
     if (classifyPeriod(
           window: monthWindow(baseline),
           firstRecordMonth: firstRecordMonth,

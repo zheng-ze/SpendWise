@@ -15,7 +15,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 
 class AccountsFlow extends FlowBase<AccountsStep> {
-  const AccountsFlow({super.key, super.navigatorKey, required this.header});
+  const new({required this.header, super.key, super.navigatorKey});
 
   final Widget header;
 

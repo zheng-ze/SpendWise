@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 const _accountID = '00000000-0000-4000-8000-0000000000a1';
 const _pocketID = '00000000-0000-4000-8000-0000000000a4';
-const _spendableTypes = {
+const Set<AccountType> _spendableTypes = {
   AccountType.cash,
   AccountType.checking,
   AccountType.savings,
@@ -49,14 +49,7 @@ void main() {
   });
 
   test('a pocket is excluded', () {
-    final pocket = MoneySource.pocket(
-      SubPocket(
-        id: _pocketID,
-        name: 'pocket',
-        incomingTransfersAsExpenses: false,
-        lifecycle: LifecycleState.active,
-      ),
-    );
+    final pocket = MoneySource.pocket(SubPocket(id: _pocketID, name: 'pocket'));
 
     expect(spendableAccountIDs(_ledger([pocket])), isEmpty);
   });

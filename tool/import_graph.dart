@@ -26,7 +26,7 @@ const unusedDependencyRule = GraphRule(
   banned: 'a declared dependency that no file imports',
   alternative: 'remove it from the pubspec.yaml',
 );
-const graphRules = [cycleRule, unusedDependencyRule];
+const List<GraphRule> graphRules = [cycleRule, unusedDependencyRule];
 
 const _dartExtension = '.dart';
 const _packagePrefix = 'package:';
@@ -39,7 +39,7 @@ final _directive = RegExp(
   multiLine: true,
 );
 final _configuredUri = RegExp(r"if\s*\([^)]*\)\s*'([^']+)'");
-final _packageReference = RegExp(r'package:([a-z0-9_]+)/');
+final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
 class _Edge {
   const _Edge(this.target, this.line);

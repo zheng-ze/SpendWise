@@ -65,7 +65,7 @@ Ledger detailLedger({
 }
 
 class DetailClock {
-  DetailClock(this.now);
+  new(this.now);
 
   DateTime now;
 

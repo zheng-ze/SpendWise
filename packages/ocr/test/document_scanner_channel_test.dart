@@ -12,7 +12,7 @@ void main() {
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   group('scanDocument', () {
-    test('returns the native side\'s JPEG bytes', () async {
+    test("returns the native side's JPEG bytes", () async {
       final bytes = Uint8List.fromList([1, 2, 3]);
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'scanDocument');

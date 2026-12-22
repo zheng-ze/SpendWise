@@ -145,7 +145,7 @@ void f() {
   addTearDown(() => m.setMockMethodCallHandler(channelBackup, null));
   m.setMockMethodCallHandler(channel, handler);
 }''',
-    'void main() {\n  test(\'a\', () => addTearDown(tester.view.reset));\n  test(\'b\', () => tester.view.physicalSize = size);\n}',
+    "void main() {\n  test('a', () => addTearDown(tester.view.reset));\n  test('b', () => tester.view.physicalSize = size);\n}",
     'void f() {\n  addTearDown(tester.view.resetPhysicalSize);\n  tester.view.devicePixelRatio = 2;\n}',
     'void f() => debugDefaultTargetPlatformOverride = ios;',
     'void f() => tester.view.physicalSize = size;',
@@ -221,8 +221,8 @@ void f() {
     'void f() => debugDefaultTargetPlatformOverride = null;',
     'void f() {\n  try {\n    debugDefaultTargetPlatformOverride = ios;\n  } finally {\n    debugDefaultTargetPlatformOverride = null;\n  }\n}',
     'void f() {\n  addTearDown(tester.view.resetDevicePixelRatio);\n  tester.view.devicePixelRatio = 2;\n}',
-    'void main() {\n  tearDown(() => tester.view.reset());\n  test(\'a\', () => tester.view.physicalSize = size);\n}',
-    'void main() {\n  setUp(() => addTearDown(tester.view.reset));\n  test(\'a\', () => tester.view.physicalSize = size);\n}',
+    "void main() {\n  tearDown(() => tester.view.reset());\n  test('a', () => tester.view.physicalSize = size);\n}",
+    "void main() {\n  setUp(() => addTearDown(tester.view.reset));\n  test('a', () => tester.view.physicalSize = size);\n}",
     'void f() => messenger.setMockMethodCallHandler(channel, null);',
     '''
 void f() {

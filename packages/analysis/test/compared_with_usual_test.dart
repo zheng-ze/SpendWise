@@ -14,8 +14,8 @@ import 'package:test_support/test_support.dart';
 import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
-final _may = DateTime.utc(2027, 5, 1);
-final _firstRecord = DateTime.utc(2027, 1, 1);
+final _may = DateTime.utc(2027, 5);
+final _firstRecord = DateTime.utc(2027);
 
 int _entryCounter = 0;
 
@@ -100,15 +100,15 @@ void main() {
     expect(usual.observedTotal, Decimal.parse('7.00'));
     expect(usual.state, ComparedWithUsualState.available);
     expect(usual.baselineWindows, [
-      DateRange(DateTime.utc(2027, 2, 1), DateTime.utc(2027, 2, 16)),
-      DateRange(DateTime.utc(2027, 3, 1), DateTime.utc(2027, 3, 16)),
-      DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 4, 16)),
+      DateRange(DateTime.utc(2027, 2), DateTime.utc(2027, 2, 16)),
+      DateRange(DateTime.utc(2027, 3), DateTime.utc(2027, 3, 16)),
+      DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 4, 16)),
     ]);
     expect(usual.baselineTotal, Decimal.parse('60.00'));
     expect(usual.usualMean, Decimal.parse('20.00'));
 
     final period = evaluate(
-      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6, 1))),
+      PeriodQuery(window: DateRange(_may, DateTime.utc(2027, 6))),
       state,
       today: _today,
     );
@@ -124,21 +124,21 @@ void main() {
   test('pastMonthComparesWholeMonthWithClippedPrefixes', () {
     final usual = _usual(
       _populateStandard(),
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
       CategoryKind.expense,
     );
 
     expect(
       usual.observedWindow,
-      DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+      DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
     );
     expect(usual.elapsedDayCount, 30);
     expect(usual.observedTotal, Decimal.parse('330.00'));
     expect(usual.state, ComparedWithUsualState.available);
     expect(usual.baselineWindows, [
-      DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 1, 31)),
-      DateRange(DateTime.utc(2027, 2, 1), DateTime.utc(2027, 3, 1)),
-      DateRange(DateTime.utc(2027, 3, 1), DateTime.utc(2027, 3, 31)),
+      DateRange(DateTime.utc(2027), DateTime.utc(2027, 1, 31)),
+      DateRange(DateTime.utc(2027, 2), DateTime.utc(2027, 3)),
+      DateRange(DateTime.utc(2027, 3), DateTime.utc(2027, 3, 31)),
     ]);
     expect(usual.baselineTotal, Decimal.parse('331.00'));
     expect(usual.usualMean, Decimal.parse('110.333333333333'));
@@ -146,27 +146,27 @@ void main() {
 
   test('shortMonthsClipPrefixesWithoutSpill', () {
     final leap = previousCompleteMonthWindows(
-      selectedMonth: DateTime.utc(2028, 5, 1),
+      selectedMonth: DateTime.utc(2028, 5),
       elapsedDayCount: 31,
-      firstRecordMonth: DateTime.utc(2028, 1, 1),
-      today: DateTime.utc(2028, 6, 1),
+      firstRecordMonth: DateTime.utc(2028),
+      today: DateTime.utc(2028, 6),
     );
     expect(leap, [
-      DateRange(DateTime.utc(2028, 2, 1), DateTime.utc(2028, 3, 1)),
-      DateRange(DateTime.utc(2028, 3, 1), DateTime.utc(2028, 4, 1)),
-      DateRange(DateTime.utc(2028, 4, 1), DateTime.utc(2028, 5, 1)),
+      DateRange(DateTime.utc(2028, 2), DateTime.utc(2028, 3)),
+      DateRange(DateTime.utc(2028, 3), DateTime.utc(2028, 4)),
+      DateRange(DateTime.utc(2028, 4), DateTime.utc(2028, 5)),
     ]);
 
     final rollover = previousCompleteMonthWindows(
-      selectedMonth: DateTime.utc(2028, 2, 1),
+      selectedMonth: DateTime.utc(2028, 2),
       elapsedDayCount: 29,
-      firstRecordMonth: DateTime.utc(2027, 1, 1),
-      today: DateTime.utc(2028, 3, 1),
+      firstRecordMonth: DateTime.utc(2027),
+      today: DateTime.utc(2028, 3),
     );
     expect(rollover, [
-      DateRange(DateTime.utc(2027, 11, 1), DateTime.utc(2027, 11, 30)),
-      DateRange(DateTime.utc(2027, 12, 1), DateTime.utc(2027, 12, 30)),
-      DateRange(DateTime.utc(2028, 1, 1), DateTime.utc(2028, 1, 30)),
+      DateRange(DateTime.utc(2027, 11), DateTime.utc(2027, 11, 30)),
+      DateRange(DateTime.utc(2027, 12), DateTime.utc(2027, 12, 30)),
+      DateRange(DateTime.utc(2028), DateTime.utc(2028, 1, 30)),
     ]);
 
     expect(
@@ -219,10 +219,10 @@ void main() {
 
   test('januaryUsesPreviousYearBaselineAtRuntimeYearEndpoint', () {
     final today = DateTime.utc(-271820, 1, 15);
-    final october = DateTime.utc(-271821, 10, 1);
-    final november = DateTime.utc(-271821, 11, 1);
-    final december = DateTime.utc(-271821, 12, 1);
-    final january = DateTime.utc(-271820, 1, 1);
+    final october = DateTime.utc(-271821, 10);
+    final november = DateTime.utc(-271821, 11);
+    final december = DateTime.utc(-271821, 12);
+    final january = DateTime.utc(-271820);
     final expectedWindows = [
       DateRange(october, DateTime.utc(-271821, 10, 16)),
       DateRange(november, DateTime.utc(-271821, 11, 16)),
@@ -243,14 +243,14 @@ void main() {
 
   test('januaryBaselineStartsInPreviousYear', () {
     final expectedWindows = [
-      DateRange(DateTime.utc(2027, 10, 1), DateTime.utc(2027, 10, 16)),
-      DateRange(DateTime.utc(2027, 11, 1), DateTime.utc(2027, 11, 16)),
-      DateRange(DateTime.utc(2027, 12, 1), DateTime.utc(2027, 12, 16)),
+      DateRange(DateTime.utc(2027, 10), DateTime.utc(2027, 10, 16)),
+      DateRange(DateTime.utc(2027, 11), DateTime.utc(2027, 11, 16)),
+      DateRange(DateTime.utc(2027, 12), DateTime.utc(2027, 12, 16)),
     ];
     final windows = previousCompleteMonthWindows(
-      selectedMonth: DateTime.utc(2028, 1, 1),
+      selectedMonth: DateTime.utc(2028),
       elapsedDayCount: 15,
-      firstRecordMonth: DateTime.utc(2027, 1, 1),
+      firstRecordMonth: DateTime.utc(2027),
       today: DateTime.utc(2028, 1, 15),
     );
 
@@ -262,7 +262,7 @@ void main() {
       previousCompleteMonthWindows(
         selectedMonth: _may,
         elapsedDayCount: 15,
-        firstRecordMonth: DateTime.utc(2027, 3, 1),
+        firstRecordMonth: DateTime.utc(2027, 3),
         today: _today,
       ),
       isNull,
@@ -274,7 +274,7 @@ void main() {
     expect(usual.baselineTotal, isNull);
     expect(usual.usualMean, isNull);
     expect(usual.observedTotal, Decimal.parse('7.00'));
-    expect(usual.firstRecordMonth, DateTime.utc(2027, 3, 1));
+    expect(usual.firstRecordMonth, DateTime.utc(2027, 3));
   });
 
   test('emptyBaselinesStayAvailableWithZeroMean', () {
@@ -345,7 +345,7 @@ void main() {
       items: const [],
       selectedMonth: _may,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2027, 3, 1),
+      firstRecordMonth: DateTime.utc(2027, 3),
       today: _today,
     );
     expect(unavailable(), unavailable());
@@ -401,7 +401,7 @@ void main() {
     final state = _populateStandard();
     final early = [
       for (final entry in state.entries.values)
-        if (entry.date.isBefore(DateTime.utc(2027, 3, 1))) entry.id,
+        if (entry.date.isBefore(DateTime.utc(2027, 3))) entry.id,
     ];
     early.forEach(state.deleteEntry);
 
@@ -412,7 +412,7 @@ void main() {
       today: _today,
     );
 
-    expect(usual.firstRecordMonth, DateTime.utc(2027, 3, 1));
+    expect(usual.firstRecordMonth, DateTime.utc(2027, 3));
     expect(usual.state, ComparedWithUsualState.notEnoughData);
     expect(month.state, PeriodCompleteness.preRecord);
   });
@@ -420,11 +420,7 @@ void main() {
   test('futureUsualIsUnavailable', () {
     final state = _populateStandard();
 
-    final future = _usual(
-      state,
-      DateTime.utc(2027, 6, 1),
-      CategoryKind.expense,
-    );
+    final future = _usual(state, DateTime.utc(2027, 6), CategoryKind.expense);
 
     expect(future.state, ComparedWithUsualState.notEnoughData);
   });

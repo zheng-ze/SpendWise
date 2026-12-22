@@ -4,13 +4,13 @@ import 'package:equatable/equatable.dart';
 const allSpendingLabel = 'All spending';
 
 sealed class BudgetScopeChoice {
-  const BudgetScopeChoice();
+  const new();
 
   String? get categoryID;
 }
 
 final class AllSpendingChosen extends BudgetScopeChoice with Equatable {
-  const AllSpendingChosen();
+  const new();
 
   @override
   String? get categoryID => null;
@@ -20,7 +20,7 @@ final class AllSpendingChosen extends BudgetScopeChoice with Equatable {
 }
 
 final class CategoryChosen extends BudgetScopeChoice with Equatable {
-  const CategoryChosen(this.categoryID);
+  const new(this.categoryID);
 
   @override
   final String categoryID;
@@ -30,7 +30,7 @@ final class CategoryChosen extends BudgetScopeChoice with Equatable {
 }
 
 class BudgetScopeOption {
-  const BudgetScopeOption({
+  const new({
     required this.choice,
     required this.label,
     required this.isChild,

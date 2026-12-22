@@ -15,7 +15,7 @@ void main() {
   final planID = uuid(6);
   final otherPlanID = uuid(7);
 
-  final oct1 = DateTime.utc(2026, 10, 1);
+  final oct1 = DateTime.utc(2026, 10);
   final oct5 = DateTime.utc(2026, 10, 5);
 
   TransactionCategory category(String id, String name, {String? parentID}) =>

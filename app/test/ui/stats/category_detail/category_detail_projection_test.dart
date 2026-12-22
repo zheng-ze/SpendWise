@@ -90,7 +90,7 @@ void main() {
       final state = _state();
       final direct = _book(state, _mainID, '-9');
 
-      final projected = _project(state, scope: SubScope(_firstID));
+      final projected = _project(state, scope: const SubScope(_firstID));
       final body = projected.body.valueOrNull!;
 
       expect(projected.scope, const AllScope());
@@ -115,7 +115,7 @@ void main() {
       expect(body.totals.scopeTotal, Decimal.fromInt(25));
       expect(row.id, income.id);
       expect(row.amountKind, AmountKind.income);
-      expect(formatSignedMoney(row.amount), '+S\$25.00');
+      expect(formatSignedMoney(row.amount), r'+S$25.00');
       expect(row.title, 'Merchant');
       expect(row.note, isEmpty);
       expect(row.accountLine, 'Direct to Food / Checking');
@@ -135,7 +135,7 @@ void main() {
     final selection = body.trend!.selection!;
 
     expect(body.trend!.bars[body.trend!.selectedIndex].value, 0);
-    expect(selection.headline.amount, '-S\$0.00');
+    expect(selection.headline.amount, r'-S$0.00');
     expect(selection.rows, isEmpty);
   });
 
@@ -157,7 +157,7 @@ void main() {
     expect(body.title, 'Uncategorized');
     expect(body.sections.single.rows.single.id, entry.id);
     expect(body.amountKind, AmountKind.expense);
-    expect(formatSignedMoney(-body.totals.scopeTotal), '-S\$3.00');
+    expect(formatSignedMoney(-body.totals.scopeTotal), r'-S$3.00');
   });
 
   test('pending and failed retained values and stale revisions never become ready content', () {

@@ -2,15 +2,15 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/persistence/store/persistence_processor.dart';
 
 sealed class AppPhase {
-  const AppPhase();
+  const new();
 }
 
 class Loading extends AppPhase {
-  const Loading();
+  const new();
 }
 
 class Ready extends AppPhase {
-  const Ready({required this.ledger, required this.persistence});
+  const new({required this.ledger, required this.persistence});
 
   final Ledger ledger;
 
@@ -18,7 +18,7 @@ class Ready extends AppPhase {
 }
 
 class Failed extends AppPhase {
-  const Failed(this.error, [this.stackTrace]);
+  const new(this.error, [this.stackTrace]);
 
   final Object error;
 

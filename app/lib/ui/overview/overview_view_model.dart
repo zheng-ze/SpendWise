@@ -125,7 +125,8 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
   }
 }
 
-final overviewViewModelProvider =
+final AsyncNotifierProvider<OverviewNotifier, DateTime>
+overviewViewModelProvider =
     AsyncNotifierProvider.autoDispose<OverviewNotifier, DateTime>(
       OverviewNotifier.new,
       retry: (_, _) => null,

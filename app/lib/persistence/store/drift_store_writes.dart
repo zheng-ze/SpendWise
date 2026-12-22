@@ -1,13 +1,13 @@
 part of 'drift_ledger_store.dart';
 
-sealed class _IngestItem {}
+sealed class _IngestItem;
 
 final class _Barrier extends _IngestItem {
   final Completer<void> reached = Completer<void>();
 }
 
 final class _ChangeBatch extends _IngestItem {
-  _ChangeBatch(this.changes);
+  new(this.changes);
 
   final List<LedgerChange> changes;
 }

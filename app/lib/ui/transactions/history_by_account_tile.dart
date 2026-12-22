@@ -27,7 +27,7 @@ const _sharePercentFractionDigits = 1;
 const _shareCaptionSuffix = '% of spending';
 
 class HistoryByAccountTile extends StatelessWidget {
-  const HistoryByAccountTile({super.key, required this.rows});
+  const new({required this.rows, super.key});
 
   final List<AccountActivityRow> rows;
 
@@ -61,12 +61,9 @@ class HistoryByAccountTile extends StatelessWidget {
 }
 
 class _ColumnWidths {
-  const _ColumnWidths({required this.spent, required this.income});
+  const new({required this.spent, required this.income});
 
-  factory _ColumnWidths.measure(
-    BuildContext context,
-    List<AccountActivityRow> rows,
-  ) {
+  factory measure(BuildContext context, List<AccountActivityRow> rows) {
     final captionStyle = context.text.caption;
     final amountStyle = context.text.small;
     var spent = historyTextWidth(context, _spentLabel, captionStyle);
@@ -113,7 +110,7 @@ String _incomeText(AccountActivityRow row) {
 }
 
 class _ColumnsHeader extends StatelessWidget {
-  const _ColumnsHeader({required this.columns});
+  const new({required this.columns});
 
   final _ColumnWidths columns;
 
@@ -140,7 +137,7 @@ class _ColumnsHeader extends StatelessWidget {
 }
 
 class _AccountRow extends StatelessWidget {
-  const _AccountRow({
+  const new({
     required this.row,
     required this.columns,
     required this.twoColumns,
@@ -201,11 +198,7 @@ class _AccountRow extends StatelessWidget {
 }
 
 class _BesideFigures extends StatelessWidget {
-  const _BesideFigures({
-    required this.row,
-    required this.columns,
-    required this.name,
-  });
+  const new({required this.row, required this.columns, required this.name});
 
   final AccountActivityRow row;
   final _ColumnWidths columns;
@@ -225,7 +218,7 @@ class _BesideFigures extends StatelessWidget {
 }
 
 class _AmountColumn extends StatelessWidget {
-  const _AmountColumn({required this.width, required this.amount});
+  const new({required this.width, required this.amount});
 
   final double width;
   final Decimal amount;
@@ -242,7 +235,7 @@ class _AmountColumn extends StatelessWidget {
 }
 
 class _StackedFigures extends StatelessWidget {
-  const _StackedFigures({required this.row, required this.name});
+  const new({required this.row, required this.name});
 
   final AccountActivityRow row;
   final Widget name;
@@ -262,7 +255,7 @@ class _StackedFigures extends StatelessWidget {
 }
 
 class _StackedLine extends StatelessWidget {
-  const _StackedLine({required this.label, required this.amount});
+  const new({required this.label, required this.amount});
 
   final String label;
   final Decimal amount;

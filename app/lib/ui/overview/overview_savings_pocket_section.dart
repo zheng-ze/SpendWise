@@ -10,11 +10,7 @@ import 'package:spendwise/ui/theme/user_text_limits.dart';
 const _labelGap = 10.0;
 
 class SavingsPocketTray extends StatelessWidget {
-  const SavingsPocketTray({
-    super.key,
-    required this.pocket,
-    required this.onChoose,
-  });
+  const new({required this.pocket, required this.onChoose, super.key});
 
   final OverviewSavingsPocket? pocket;
   final VoidCallback onChoose;
@@ -39,11 +35,7 @@ class SavingsPocketTray extends StatelessWidget {
 }
 
 class SavingsPocketContent extends StatelessWidget {
-  const SavingsPocketContent({
-    super.key,
-    required this.pocket,
-    required this.onChoose,
-  });
+  const new({required this.pocket, required this.onChoose, super.key});
 
   final OverviewSavingsPocket pocket;
   final VoidCallback onChoose;

@@ -18,11 +18,11 @@ const _importConfirmationTitle = 'Replace all data?';
 const _importConfirmationBody =
     'Importing deletes every account, pocket, entry, category, budget, plan '
     'and the recycle bin, then imports the Money Manager file. Display '
-    'settings are kept. This can\'t be undone.';
+    "settings are kept. This can't be undone.";
 const _importConfirmationLabel = 'Replace';
 
 class SettingsFlow extends FlowBase<SettingsStep> {
-  const SettingsFlow({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SettingsFlow> createState() => _SettingsFlowState();

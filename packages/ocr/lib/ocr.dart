@@ -1,5 +1,3 @@
-library;
-
 export 'src/android/android_text_recognizer.dart';
 export 'src/recognizable_image.dart';
 export 'src/recognized_line.dart';

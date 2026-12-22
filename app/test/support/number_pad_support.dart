@@ -5,8 +5,8 @@ import 'package:spendwise/ui/common/inputs/number_pad.dart';
 
 class PadTaps {
   final digits = <String>[];
-  var decimals = 0;
-  var backspaces = 0;
+  int decimals = 0;
+  int backspaces = 0;
 }
 
 Future<PadTaps> pumpNumberPad(

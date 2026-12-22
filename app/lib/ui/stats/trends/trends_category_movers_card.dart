@@ -22,11 +22,7 @@ const _amountPercentGap = 2.0;
 const _qualifierGap = 4.0;
 
 class TrendsCategoryMoversCard extends StatelessWidget {
-  const TrendsCategoryMoversCard({
-    super.key,
-    required this.tile,
-    required this.onRetry,
-  });
+  const new({required this.tile, required this.onRetry, super.key});
 
   final SectionState<TrendsCategoryMovers> tile;
   final VoidCallback onRetry;
@@ -50,7 +46,7 @@ class TrendsCategoryMoversCard extends StatelessWidget {
 }
 
 class _ReadyMovers extends StatelessWidget {
-  const _ReadyMovers({required this.movers});
+  const new({required this.movers});
 
   final TrendsCategoryMovers movers;
 
@@ -88,7 +84,7 @@ class _ReadyMovers extends StatelessWidget {
 }
 
 class _MoverRowView extends StatelessWidget {
-  const _MoverRowView({required this.row});
+  const new({required this.row});
 
   final TrendsMoverRow row;
 

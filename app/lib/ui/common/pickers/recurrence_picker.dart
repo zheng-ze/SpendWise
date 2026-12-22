@@ -43,7 +43,7 @@ Future<RecurrenceFrequency?> showRecurrencePickerSheet({
 
 @immutable
 class _RecurrenceOutcome {
-  const _RecurrenceOutcome(this.frequency);
+  const new(this.frequency);
 
   final RecurrenceFrequency? frequency;
 }

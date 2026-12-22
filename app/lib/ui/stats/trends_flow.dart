@@ -14,7 +14,7 @@ import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
 
 class TrendsFlow extends FlowBase<TrendsStep> {
-  const TrendsFlow({super.key, super.onEnded});
+  const new({super.key, super.onEnded});
 
   @override
   ConsumerState<TrendsFlow> createState() => _TrendsFlowState();
@@ -52,7 +52,7 @@ class _TrendsFlowState extends FlowBaseState<TrendsStep, TrendsFlow> {
 }
 
 class _TrendsRoot extends StatelessWidget {
-  const _TrendsRoot({required this.onBackPressed});
+  const new({required this.onBackPressed});
 
   final VoidCallback? onBackPressed;
 

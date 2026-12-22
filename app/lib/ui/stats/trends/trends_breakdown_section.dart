@@ -20,21 +20,20 @@ const _headingGap = 4.0;
 const _headingPadding = 0.0;
 const _chartPadding = EdgeInsets.only(top: 4, bottom: 6);
 const _rowGap = 8.0;
-const _emptyIcon = Icons.attach_money;
+const IconData _emptyIcon = Icons.attach_money;
 const _percentFactor = 100;
-const _regularDonutSize = 132.0;
-const _totalLineAlignment = TextAlign.end;
+const TextAlign _totalLineAlignment = TextAlign.end;
 const _scopeControlGap = 8.0;
 const _scopeTotalGap = 4.0;
 
 typedef _ColoredRow = ({TrendsBreakdownRow row, Color color});
 
 class TrendsBreakdownSection extends StatelessWidget {
-  const TrendsBreakdownSection({
-    super.key,
+  const new({
     required this.breakdown,
     required this.amountKind,
     required this.onOpenCategory,
+    super.key,
     this.header,
     this.scopeControl,
   });
@@ -50,7 +49,7 @@ class TrendsBreakdownSection extends StatelessWidget {
 }
 
 class _BreakdownCard extends StatelessWidget {
-  const _BreakdownCard({required this.section});
+  const new({required this.section});
 
   final TrendsBreakdownSection section;
 
@@ -140,11 +139,7 @@ VoidCallback? _opener(
 ) => row.navigationTarget == null ? null : () => open(index);
 
 class _BreakdownHeading extends StatelessWidget {
-  const _BreakdownHeading({
-    required this.title,
-    required this.subtitle,
-    required this.total,
-  });
+  const new({required this.title, required this.subtitle, required this.total});
 
   final String title;
   final String subtitle;
@@ -177,7 +172,7 @@ class _BreakdownHeading extends StatelessWidget {
 }
 
 class _BreakdownTotalLine extends StatelessWidget {
-  const _BreakdownTotalLine({
+  const new({
     required this.label,
     required this.total,
     required this.amountKind,
@@ -232,11 +227,7 @@ List<CategoryMapTile> _mapTiles(List<_ColoredRow> rows) {
 }
 
 class _BreakdownChart extends StatelessWidget {
-  const _BreakdownChart({
-    required this.rows,
-    required this.chart,
-    required this.onSelect,
-  });
+  const new({required this.rows, required this.chart, required this.onSelect});
 
   final List<_ColoredRow> rows;
   final BreakdownChart chart;
@@ -249,7 +240,6 @@ class _BreakdownChart extends StatelessWidget {
       case BreakdownChart.donut:
         visual = Center(
           child: DonutChart(
-            size: _regularDonutSize,
             segments: _donutSegments(rows),
             centerLabel: rows.firstOrNull?.row.formattedShare,
             centerValue: rows.firstOrNull?.row.name,
@@ -264,7 +254,7 @@ class _BreakdownChart extends StatelessWidget {
 }
 
 class _BreakdownRowEntry extends StatelessWidget {
-  const _BreakdownRowEntry({
+  const new({
     required this.entry,
     required this.amountKind,
     required this.divided,
@@ -296,7 +286,7 @@ class _BreakdownRowEntry extends StatelessWidget {
 }
 
 class _EmptyBreakdown extends StatelessWidget {
-  const _EmptyBreakdown({required this.income});
+  const new({required this.income});
 
   final bool income;
 

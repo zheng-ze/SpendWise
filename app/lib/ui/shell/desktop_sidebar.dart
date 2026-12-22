@@ -5,7 +5,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _sidebarKey = ValueKey('sidebar');
+const ValueKey<String> _sidebarKey = ValueKey('sidebar');
 
 const desktopSidebarWidth = 172.0;
 const _sidebarPadding = EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12);
@@ -17,21 +17,21 @@ const _sidebarIconSize = 20.0;
 const _sidebarLabelGap = 10.0;
 const _sidebarAddGap = 8.0;
 const _sidebarAddVerticalPadding = 12.0;
-const _unselectedBackground = Colors.transparent;
+const Color _unselectedBackground = Colors.transparent;
 const _addEntryLabel = 'Add entry';
 
-const _loopDestinations = [
+const List<ShellDestination> _loopDestinations = [
   ShellDestination.overview,
   ShellDestination.history,
   ShellDestination.money,
 ];
 
 class DesktopSidebar extends StatelessWidget {
-  const DesktopSidebar({
-    super.key,
+  const new({
     required this.selected,
     required this.onDestinationSelected,
     required this.onAdd,
+    super.key,
   });
 
   final ShellDestination selected;
@@ -94,7 +94,7 @@ class DesktopSidebar extends StatelessWidget {
 }
 
 class _SidebarScroll extends StatelessWidget {
-  const _SidebarScroll({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -107,7 +107,7 @@ class _SidebarScroll extends StatelessWidget {
 }
 
 class _SidebarDestination extends StatelessWidget {
-  const _SidebarDestination({
+  const new({
     required this.destination,
     required this.selected,
     required this.onSelected,

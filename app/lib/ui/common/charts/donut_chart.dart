@@ -5,11 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class DonutSegment {
-  const DonutSegment({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const new({required this.label, required this.value, required this.color});
 
   final String label;
 
@@ -19,9 +15,9 @@ class DonutSegment {
 }
 
 class DonutChart extends StatelessWidget {
-  const DonutChart({
-    super.key,
+  const new({
     required this.segments,
+    super.key,
     this.centerLabel,
     this.centerValue,
     this.selectedIndex,
@@ -39,7 +35,7 @@ class DonutChart extends StatelessWidget {
 
   static const _sectionsSpace = 1.5;
 
-  static const _transparent = Colors.transparent;
+  static const Color _transparent = Colors.transparent;
 
   static const _noBorder = BorderSide(width: 0, color: _transparent);
 
@@ -98,7 +94,7 @@ class DonutChart extends StatelessWidget {
 }
 
 class _DonutCenter extends StatelessWidget {
-  const _DonutCenter({
+  const new({
     required this.centerLabel,
     required this.centerValue,
     required this.innerDiameter,

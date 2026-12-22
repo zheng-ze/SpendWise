@@ -7,9 +7,16 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 
-const _shiftOperators = {TokenType.LT_LT, TokenType.GT_GT, TokenType.GT_GT_GT};
-const _equalityOperators = {TokenType.EQ_EQ, TokenType.BANG_EQ};
-const _moneyArithmeticOperators = {TokenType.PERCENT, TokenType.TILDE_SLASH};
+const Set<TokenType> _shiftOperators = {
+  TokenType.LT_LT,
+  TokenType.GT_GT,
+  TokenType.GT_GT_GT,
+};
+const Set<TokenType> _equalityOperators = {TokenType.EQ_EQ, TokenType.BANG_EQ};
+const Set<TokenType> _moneyArithmeticOperators = {
+  TokenType.PERCENT,
+  TokenType.TILDE_SLASH,
+};
 
 class BannedMoneyOperators extends AnalysisRule {
   BannedMoneyOperators()

@@ -5,11 +5,11 @@ import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 class FlatEntrySliver extends StatelessWidget {
-  const FlatEntrySliver({
-    super.key,
+  const new({
     required this.rows,
     required this.onDeleteEntry,
     required this.state,
+    super.key,
   });
 
   final List<TransactionRow> rows;

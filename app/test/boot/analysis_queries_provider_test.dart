@@ -195,10 +195,7 @@ void main() {
         queries
             .read(
               PeriodQuery(
-                window: DateRange(
-                  DateTime.utc(2027, 4, 1),
-                  DateTime.utc(2027, 5, 1),
-                ),
+                window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
               ),
             )
             .value

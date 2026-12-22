@@ -25,7 +25,7 @@ bool accountsSplitComposition({
 }) => wideComposition && tileShown;
 
 class AccountsScreen extends ConsumerWidget {
-  const AccountsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +46,7 @@ class AccountsScreen extends ConsumerWidget {
 }
 
 class _AccountsList extends ConsumerWidget {
-  const _AccountsList({required this.viewState, required this.viewModel});
+  const new({required this.viewState, required this.viewModel});
 
   final AccountsViewState viewState;
   final AccountsViewModel viewModel;
@@ -132,7 +132,7 @@ class _AccountsList extends ConsumerWidget {
 }
 
 class _AccountSection extends StatelessWidget {
-  const _AccountSection({
+  const new({
     required this.section,
     required this.expandedAccountID,
     required this.viewModel,
@@ -178,7 +178,7 @@ class _AccountSection extends StatelessWidget {
 }
 
 class _AccountSectionRow extends StatelessWidget {
-  const _AccountSectionRow({
+  const new({
     required this.row,
     required this.expanded,
     required this.viewModel,
@@ -206,7 +206,7 @@ class _AccountSectionRow extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.section});
+  const new({required this.section});
 
   final AccountSection section;
 

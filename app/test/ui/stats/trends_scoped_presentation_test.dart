@@ -24,7 +24,7 @@ void main() {
       expect(presentation.breakdown.rows.first.mainBucketID, _diningID);
       expect(presentation.header.title, 'Expense breakdown');
       expect(presentation.header.range, 'Whole displayed range');
-      expect(presentation.header.total, '-S\$900.00');
+      expect(presentation.header.total, r'-S$900.00');
       expect(
         presentation.categorySource,
         TrendsCategoryDetailSource.wholePeriod,
@@ -44,7 +44,7 @@ void main() {
       expect(presentation.breakdown.rows.first.mainBucketID, _foodID);
       expect(presentation.header.title, 'Expense breakdown');
       expect(presentation.header.range, 'October 2026');
-      expect(presentation.header.total, '-S\$100.00');
+      expect(presentation.header.total, r'-S$100.00');
       expect(
         presentation.categorySource,
         TrendsCategoryDetailSource.selectedPeriod,
@@ -64,7 +64,7 @@ void main() {
     );
 
     expect(presentation.header.range, 'February 2026');
-    expect(presentation.header.total, '-S\$0.00');
+    expect(presentation.header.total, r'-S$0.00');
     expect(presentation.breakdown.total, Decimal.zero);
   });
 }
@@ -94,11 +94,6 @@ Future<TrendsHarness> _rankedHarness() async {
     DateTime.utc(2026, 9, 11),
     categoryID: _foodID,
   );
-  addTrendsEntry(
-    ledger,
-    '-100',
-    DateTime.utc(2026, 10, 1),
-    categoryID: _foodID,
-  );
+  addTrendsEntry(ledger, '-100', DateTime.utc(2026, 10), categoryID: _foodID);
   return readyHarness(ledger: ledger, today: _today);
 }

@@ -6,14 +6,14 @@ import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 
 class BudgetDetailChart extends StatelessWidget {
-  const BudgetDetailChart({
-    super.key,
+  const new({
     required this.months,
     required this.slots,
     required this.limit,
     required this.maxY,
     required this.selectedMonth,
     required this.onSelectMonth,
+    super.key,
   });
 
   final List<DateTime> months;

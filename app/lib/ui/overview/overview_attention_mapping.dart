@@ -6,10 +6,8 @@ import 'package:spendwise/ui/overview/overview_row_types.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 class OverviewAttention extends Equatable {
-  OverviewAttention({
-    required this.countLabel,
-    required List<OverviewEntryRow> rows,
-  }) : rows = List.unmodifiable(rows);
+  new({required this.countLabel, required List<OverviewEntryRow> rows})
+    : rows = List.unmodifiable(rows);
 
   final String countLabel;
   final List<OverviewEntryRow> rows;

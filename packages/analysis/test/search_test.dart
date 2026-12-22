@@ -55,7 +55,7 @@ void main() {
     );
     ledger.addAccount(source);
     for (final row in [
-      ('Older', DateTime.utc(2026, 10, 1)),
+      ('Older', DateTime.utc(2026, 10)),
       ('First', DateTime.utc(2026, 10, 2)),
       ('Second', DateTime.utc(2026, 10, 2)),
     ]) {
@@ -71,12 +71,12 @@ void main() {
 
     final days = registerDays(
       ledger: ledger,
-      window: DateRange(DateTime.utc(2026, 10, 1), DateTime.utc(2026, 10, 3)),
+      window: DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 10, 3)),
     );
 
     expect(days.map((day) => day.date), [
       DateTime.utc(2026, 10, 2),
-      DateTime.utc(2026, 10, 1),
+      DateTime.utc(2026, 10),
     ]);
     expect(days.first.entries.map((record) => record.entry.name), [
       'Second',

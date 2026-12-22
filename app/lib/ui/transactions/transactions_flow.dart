@@ -20,7 +20,7 @@ import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 class TransactionsFlow extends FlowBase<TransactionsStep> {
-  const TransactionsFlow({super.key, super.onEnded, this.initialScope});
+  const new({super.key, super.onEnded, this.initialScope});
 
   final TransactionsScope? initialScope;
 
@@ -129,7 +129,7 @@ class _TransactionsFlowState
 }
 
 class _HistoryPaneHost extends ConsumerWidget {
-  const _HistoryPaneHost({required this.pageBuilder});
+  const new({required this.pageBuilder});
 
   final Widget Function(ShellPagePresentation presentation) pageBuilder;
 

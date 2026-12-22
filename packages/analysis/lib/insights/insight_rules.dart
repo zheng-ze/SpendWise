@@ -37,14 +37,14 @@ class InsightRules {
     }
     if (this.minimumAbsoluteChange < Decimal.zero ||
         this.minimumRelativeChange < Decimal.zero) {
-      throw InvalidAnalysisInput(
+      throw const InvalidAnalysisInput(
         null,
         'changeThresholds',
         'Must not be negative.',
       );
     }
     if (minimumExpenseCount < 1 || maximumCategoryChanges < 1) {
-      throw InvalidAnalysisInput(null, 'counts', 'Must be positive.');
+      throw const InvalidAnalysisInput(null, 'counts', 'Must be positive.');
     }
   }
 

@@ -2,14 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
 
-final shellSheetOccupancyProvider =
+final NotifierProvider<ShellSheetOccupancyNotifier, ShellSheetOccupancy>
+shellSheetOccupancyProvider =
     NotifierProvider.autoDispose<
       ShellSheetOccupancyNotifier,
       ShellSheetOccupancy
     >(ShellSheetOccupancyNotifier.new);
 
 class ShellSheetOccupancy {
-  const ShellSheetOccupancy(this.routes);
+  const new(this.routes);
 
   final Set<ShellSheetEntry> routes;
 

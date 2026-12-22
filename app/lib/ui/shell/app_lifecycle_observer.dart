@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/providers.dart';
 
 class AppLifecycleObserver extends ConsumerStatefulWidget {
-  const AppLifecycleObserver({super.key, required this.child});
+  const new({required this.child, super.key});
 
   final Widget child;
 

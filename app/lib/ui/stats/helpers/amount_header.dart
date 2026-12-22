@@ -5,11 +5,11 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class AmountHeader extends StatelessWidget {
-  const AmountHeader({
-    super.key,
+  const new({
     required this.caption,
     required this.amount,
     required this.amountColor,
+    super.key,
   });
 
   final String caption;

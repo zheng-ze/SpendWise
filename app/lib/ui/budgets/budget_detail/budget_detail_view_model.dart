@@ -5,6 +5,7 @@ import 'package:analysis/queries/budget_detail_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
@@ -45,7 +46,7 @@ typedef BudgetDetailContext = ({
 });
 
 class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
-  BudgetDetailContextNotifier(this.budgetID);
+  new(this.budgetID);
 
   final String budgetID;
 
@@ -75,7 +76,7 @@ class BudgetDetailContextNotifier extends Notifier<BudgetDetailContext> {
 
 @immutable
 class BudgetDetailProjection {
-  const BudgetDetailProjection({
+  const new({
     required this.ledgerState,
     required this.displayedYear,
     required this.selectedMonth,
@@ -103,7 +104,7 @@ class BudgetDetailProjection {
 }
 
 final class BudgetDetailUnavailable implements Exception {
-  const BudgetDetailUnavailable(this.budgetId);
+  const new(this.budgetId);
 
   final String budgetId;
 
@@ -133,7 +134,7 @@ BudgetDetailProjection _captureProjection({
 enum BudgetDetailPhase { loading, ready, failed, deleted }
 
 class BudgetDetailViewState {
-  const BudgetDetailViewState({
+  const new({
     required this.phase,
     required this.title,
     required this.categoryName,
@@ -178,7 +179,7 @@ typedef _ProjectionOutcome = ({
 class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
     with LedgerBackedNotifier<BudgetDetailViewState>, StepEmitter<BudgetsStep>
     implements BudgetDetailViewModel {
-  BudgetDetailNotifier(this._budgetID);
+  new(this._budgetID);
 
   final String _budgetID;
 
@@ -330,12 +331,22 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
   }
 }
 
-final budgetDetailContextProvider = NotifierProvider.autoDispose
+final NotifierProviderFamily<
+  BudgetDetailContextNotifier,
+  BudgetDetailContext,
+  String
+>
+budgetDetailContextProvider = NotifierProvider.autoDispose
     .family<BudgetDetailContextNotifier, BudgetDetailContext, String>(
       BudgetDetailContextNotifier.new,
     );
 
-final budgetDetailViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  BudgetDetailNotifier,
+  BudgetDetailViewState,
+  String
+>
+budgetDetailViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<BudgetDetailNotifier, BudgetDetailViewState, String>(
       BudgetDetailNotifier.new,
     );

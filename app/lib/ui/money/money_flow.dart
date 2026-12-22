@@ -12,25 +12,24 @@ import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-final accountsNavigatorKeyProvider =
+final Provider<GlobalKey<NavigatorState>> accountsNavigatorKeyProvider =
     Provider.autoDispose<GlobalKey<NavigatorState>>(
       (ref) => GlobalKey<NavigatorState>(),
     );
 
-final activeMoneySourceProvider = Provider.autoDispose<String? Function()>((
-  ref,
-) {
-  final navigatorKey = ref.watch(accountsNavigatorKeyProvider);
-  return () => scopedRegisterSourceId(navigatorKey.currentState);
-});
+final Provider<String? Function()> activeMoneySourceProvider =
+    Provider.autoDispose<String? Function()>((ref) {
+      final navigatorKey = ref.watch(accountsNavigatorKeyProvider);
+      return () => scopedRegisterSourceId(navigatorKey.currentState);
+    });
 
 class MoneyFlow extends ConsumerWidget {
-  const MoneyFlow({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final segment = ref.watch(moneySegmentProvider);
-    final ShellPane? pane = switch (segment) {
+    final pane = switch (segment) {
       MoneySegment.budgets => ref.watch(budgetPaneProvider),
       MoneySegment.accounts => null,
       MoneySegment.plans => ref.watch(planPaneProvider),
@@ -61,7 +60,7 @@ class MoneyFlow extends ConsumerWidget {
 }
 
 class _MoneySegmentBody extends ConsumerWidget {
-  const _MoneySegmentBody({required this.segment, required this.header});
+  const new({required this.segment, required this.header});
 
   final MoneySegment segment;
   final Widget header;

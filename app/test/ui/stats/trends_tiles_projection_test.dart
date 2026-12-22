@@ -45,11 +45,7 @@ Ledger _populated() {
 }
 
 class _ScriptedQueries extends AnalysisQueries with QueryStubs {
-  _ScriptedQueries({
-    required super.ledger,
-    required super.cache,
-    required super.today,
-  }) {
+  new({required super.ledger, required super.cache, required super.today}) {
     _script<CategoryMoversQuery, MatchedDayInsights>(
       _firstReadName,
       () => movers,
@@ -83,7 +79,7 @@ class _ScriptedQueries extends AnalysisQueries with QueryStubs {
 }
 
 class _Scripted {
-  _Scripted(this.ledger, this.queries);
+  new(this.ledger, this.queries);
 
   final Ledger ledger;
   final _ScriptedQueries queries;

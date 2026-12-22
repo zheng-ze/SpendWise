@@ -23,16 +23,12 @@ const _progressRadius = 4.0;
 const _chartGap = 8.0;
 const _entriesLabelPadding = EdgeInsetsDirectional.fromSTEB(4, 16, 4, 8);
 const _entriesSuffix = ' Entries';
-const _emptyIcon = Icons.receipt_long_outlined;
+const IconData _emptyIcon = Icons.receipt_long_outlined;
 const _failureTitle = "Couldn't load this budget";
 const _failureGap = 8.0;
 
 class BudgetDetailContent extends StatelessWidget {
-  const BudgetDetailContent({
-    super.key,
-    required this.viewState,
-    required this.viewModel,
-  });
+  const new({required this.viewState, required this.viewModel, super.key});
 
   final BudgetDetailViewState viewState;
   final BudgetDetailViewModel viewModel;
@@ -88,7 +84,7 @@ class BudgetDetailContent extends StatelessWidget {
 }
 
 class _PopulatedContent extends StatelessWidget {
-  const _PopulatedContent({
+  const new({
     required this.viewState,
     required this.projection,
     required this.summary,
@@ -129,7 +125,7 @@ class _PopulatedContent extends StatelessWidget {
 }
 
 class _SummaryTray extends StatelessWidget {
-  const _SummaryTray({required this.summary});
+  const new({required this.summary});
 
   final BudgetDetailSummaryValues summary;
 
@@ -166,7 +162,7 @@ class _SummaryTray extends StatelessWidget {
 }
 
 class _ChartTray extends StatelessWidget {
-  const _ChartTray({
+  const new({
     required this.viewState,
     required this.projection,
     required this.viewModel,
@@ -208,7 +204,7 @@ class _ChartTray extends StatelessWidget {
 }
 
 class _EntriesSection extends StatelessWidget {
-  const _EntriesSection({required this.viewState, required this.emptyCopy});
+  const new({required this.viewState, required this.emptyCopy});
 
   final BudgetDetailViewState viewState;
   final BudgetDetailEmptyCopy? emptyCopy;

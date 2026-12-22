@@ -4,13 +4,13 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class Tray extends StatelessWidget {
-  const Tray({
+  const new({
+    required this.child,
     super.key,
     this.title,
     this.trailing,
     this.selected = false,
     this.crossAxisAlignment = CrossAxisAlignment.start,
-    required this.child,
   });
 
   final String? title;
@@ -35,7 +35,7 @@ class Tray extends StatelessWidget {
   static BorderSide _edgeSide(BuildContext context, {bool selected = false}) {
     final colors = context.colors;
     if (!selected) return edgeSide(colors);
-    return BorderSide(color: colors.action, width: edgeThickness);
+    return BorderSide(color: colors.action);
   }
 
   static RoundedRectangleBorder shape(
@@ -82,9 +82,9 @@ class Tray extends StatelessWidget {
 }
 
 class TrayHeader extends StatelessWidget {
-  const TrayHeader({
-    super.key,
+  const new({
     required this.title,
+    super.key,
     this.trailing,
     this.stacked = false,
     this.bottomPadding = defaultBottomPadding,

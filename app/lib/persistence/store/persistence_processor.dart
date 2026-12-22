@@ -5,7 +5,7 @@ import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 
 class PersistenceProcessor {
-  PersistenceProcessor({required this.store, required this.bus});
+  new({required this.store, required this.bus});
 
   final LedgerStore store;
 

@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
 class EntrySaveUseCase {
-  const EntrySaveUseCase({required this.entries, required this.plans});
+  const new({required this.entries, required this.plans});
 
   final EntryCommands entries;
   final PlanCommands plans;

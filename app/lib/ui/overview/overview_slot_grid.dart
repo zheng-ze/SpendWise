@@ -11,11 +11,11 @@ import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 class OverviewSlotGrid extends ConsumerWidget {
-  const OverviewSlotGrid({
-    super.key,
+  const new({
     required this.layoutMode,
     required this.presentation,
     required this.viewModel,
+    super.key,
   });
 
   final ShellLayoutMode layoutMode;
@@ -52,7 +52,7 @@ class OverviewSlotGrid extends ConsumerWidget {
 }
 
 class _OverviewSlotWaterfall extends StatelessWidget {
-  const _OverviewSlotWaterfall({
+  const new({
     required this.layoutMode,
     required this.presentation,
     required this.windowWidth,

@@ -12,9 +12,9 @@ const _planAmount = '-20';
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 final _planAnchor = DateTime.utc(2027, 1, 10);
-final _wholeWindow = DateRange(DateTime.utc(2026, 6, 1), DateTime.utc(2027, 6));
+final _wholeWindow = DateRange(DateTime.utc(2026, 6), DateTime.utc(2027, 6));
 
 class _Book {
   _Book() {
@@ -46,7 +46,6 @@ class _Book {
       sourceID: checkingID,
       categoryID: categoryID,
       date: date,
-      includeInAnalysis: true,
     );
     state.addEntry(entry);
     return entry;
@@ -227,8 +226,8 @@ void main() {
   test('months outside the window are left out', () {
     final book = _Book()..plan();
     book.manual('-9', DateTime.utc(2026, 5, 31));
-    book.manual('-7', DateTime.utc(2026, 6, 1));
-    book.manual('-3', DateTime.utc(2027, 6, 1));
+    book.manual('-7', DateTime.utc(2026, 6));
+    book.manual('-3', DateTime.utc(2027, 6));
 
     final result = book.read();
 

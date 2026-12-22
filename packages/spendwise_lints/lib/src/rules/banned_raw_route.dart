@@ -20,7 +20,7 @@ const _rawRouteTypes = {
   'CupertinoPage',
 };
 
-const _rawRouteSupertypes = {..._rawRouteTypes, 'PageRoute'};
+const Set<String> _rawRouteSupertypes = {..._rawRouteTypes, 'PageRoute'};
 
 const _pushMethods = {
   'push',

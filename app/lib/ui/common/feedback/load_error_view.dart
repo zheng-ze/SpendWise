@@ -10,22 +10,18 @@ const loadErrorTrayPadding = EdgeInsets.all(12);
 const _contentGap = 8.0;
 
 class LoadErrorView extends StatelessWidget {
-  const LoadErrorView({
-    super.key,
+  const new({
     required this.error,
     required this.onRetry,
+    super.key,
     this.title = loadErrorDefaultTitle,
     this.padding = loadErrorTrayPadding,
   }) : compact = false;
 
-  const LoadErrorView.box({
-    super.key,
-    required Object message,
-    this.title,
-    this.onRetry,
-  }) : error = message,
-       padding = EdgeInsets.zero,
-       compact = true;
+  const new box({required Object message, super.key, this.title, this.onRetry})
+    : error = message,
+      padding = EdgeInsets.zero,
+      compact = true;
 
   final Object error;
   final VoidCallback? onRetry;
@@ -56,7 +52,7 @@ class LoadErrorView extends StatelessWidget {
 }
 
 class _LoadErrorBox extends StatelessWidget {
-  const _LoadErrorBox({required this.view});
+  const new({required this.view});
 
   final LoadErrorView view;
 

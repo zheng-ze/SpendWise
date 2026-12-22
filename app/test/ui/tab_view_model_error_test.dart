@@ -53,7 +53,7 @@ class _FailureProbe {
 }
 
 class _FailingLedger extends Ledger {
-  _FailingLedger(this._probe);
+  new(this._probe);
 
   final _FailureProbe _probe;
 
@@ -65,7 +65,7 @@ class _FailingLedger extends Ledger {
 }
 
 class _FailingQueries extends AnalysisQueries with QueryStubs {
-  _FailingQueries(this._probe)
+  new(this._probe)
     : super(
         ledger: Ledger(),
         cache: AnalysisCache(runner: syncComputeRunner),

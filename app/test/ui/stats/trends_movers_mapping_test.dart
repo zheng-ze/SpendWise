@@ -15,23 +15,23 @@ const _unknownID = '7a1c9e2d-5b3f-4a8c-9d6e-0f1a2b3c4d5e';
 const _foodName = 'Food';
 
 final _observedWindow = DateRange(
-  DateTime.utc(2026, 11, 1),
+  DateTime.utc(2026, 11),
   DateTime.utc(2026, 11, 4),
 );
 final _singleDayWindow = DateRange(
-  DateTime.utc(2026, 11, 1),
+  DateTime.utc(2026, 11),
   DateTime.utc(2026, 11, 2),
 );
 final _septemberWindow = DateRange(
-  DateTime.utc(2026, 9, 1),
+  DateTime.utc(2026, 9),
   DateTime.utc(2026, 9, 4),
 );
 final _octoberWindow = DateRange(
-  DateTime.utc(2026, 10, 1),
+  DateTime.utc(2026, 10),
   DateTime.utc(2026, 10, 4),
 );
 final _augustWindow = DateRange(
-  DateTime.utc(2026, 8, 1),
+  DateTime.utc(2026, 8),
   DateTime.utc(2026, 8, 4),
 );
 
@@ -68,8 +68,8 @@ MatchedDayInsights _insights({
 }) {
   return MatchedDayInsights(
     today: DateTime.utc(2026, 11, 3),
-    selectedMonth: DateTime.utc(2026, 11, 1),
-    firstRecordMonth: DateTime.utc(2026, 8, 1),
+    selectedMonth: DateTime.utc(2026, 11),
+    firstRecordMonth: DateTime.utc(2026, 8),
     observedWindow: observedWindow ?? _observedWindow,
     elapsedDayCount: elapsedDayCount,
     state: state,
@@ -133,7 +133,7 @@ void main() {
   test(
     'a rise is up, expense kind, with a signed positive amount and percent',
     () {
-      final row = _singleRow(_change(difference: '20', percent: '12.34'));
+      final row = _singleRow(_change(percent: '12.34'));
 
       expect(row.direction, TrendsMoverDirection.up);
       expect(row.amountKind, AmountKind.expense);
@@ -145,7 +145,7 @@ void main() {
 
   test('a fall is down, income kind, with a negative amount and percent', () {
     final row = _singleRow(
-      _change(observed: '10', usual: '30', difference: '-20', percent: '-8.76'),
+      _change(observed: '10', difference: '-20', percent: '-8.76'),
     );
 
     expect(row.direction, TrendsMoverDirection.down);
@@ -162,7 +162,7 @@ void main() {
   });
 
   test('name comes from the categories map when the bucket is known', () {
-    final row = _singleRow(_change(bucketID: _foodID));
+    final row = _singleRow(_change());
 
     expect(row.name, _foodName);
   });
@@ -231,7 +231,7 @@ void main() {
   });
 
   test('aside uses the week range when several days have elapsed', () {
-    final result = _map(_insights(elapsedDayCount: 3));
+    final result = _map(_insights());
 
     expect(result.aside, formatWeekRange(_observedWindow));
   });

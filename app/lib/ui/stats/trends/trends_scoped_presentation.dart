@@ -11,7 +11,7 @@ const _wholeDisplayedRange = 'Whole displayed range';
 
 @immutable
 class TrendsScopedPresentation {
-  const TrendsScopedPresentation({
+  const new({
     required this.breakdown,
     required this.header,
     required this.categorySource,

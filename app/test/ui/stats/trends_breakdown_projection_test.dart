@@ -158,7 +158,7 @@ void main() {
       expect(whole.breakdown.total, isNot(ready.breakdown.total));
       expect(whole.header.range, ready.period.rangeLabel);
       expect(whole.header.title, 'Expense breakdown');
-      expect(whole.header.total, '-S\$1,589.50');
+      expect(whole.header.total, r'-S$1,589.50');
     });
 
     test(
@@ -200,7 +200,7 @@ void main() {
       final whole = harness.ready.wholePeriod;
 
       expect(whole.header.title, 'Income breakdown');
-      expect(whole.header.total, startsWith('+S\$'));
+      expect(whole.header.total, startsWith(r'+S$'));
       expect(whole.breakdown.rows.first.formattedAmount, startsWith('+'));
       expect(
         whole.insights.observations.first.title,
@@ -265,7 +265,7 @@ void main() {
       final observations = harness.ready.wholePeriod.insights.observations;
 
       expect(observations.last.title, 'Highest spending year');
-      expect(observations.last.value, '2025: -S\$40.00');
+      expect(observations.last.value, r'2025: -S$40.00');
     });
 
     test(
@@ -282,7 +282,7 @@ void main() {
         final observations = harness.ready.wholePeriod.insights.observations;
 
         expect(observations.last.title, 'Highest income year');
-        expect(observations.last.value, '2025: +S\$90.00');
+        expect(observations.last.value, r'2025: +S$90.00');
       },
     );
 
@@ -334,7 +334,7 @@ void main() {
       expect(periodSummary.spread.slots, hasLength(3));
       expect(periodSummary.breakdown.total, Decimal.fromInt(60));
       expect(periodSummary.averages.completePeriodCount, 0);
-      expect(ready.headline.amount, '-S\$60.00');
+      expect(ready.headline.amount, r'-S$60.00');
       expect(ready.bars[ready.selectedIndex].value, 60);
       expect(ready.usual, isNull);
       expect(ready.breakdown.rows.single.navigationTarget?.isYearRange, isTrue);
@@ -536,7 +536,7 @@ void main() {
       expect(body, isTrendsReady);
       final ready = body.valueOrNull;
       if (ready is! TrendsReadyBody) return;
-      final effective = DateTime.utc(2020, 1);
+      final effective = DateTime.utc(2020);
       expect(ready.breakdown.period, effective);
       expect(ready.breakdown.total, Decimal.zero);
       expect(intent.selected, oldMonth);
@@ -622,7 +622,12 @@ AnalysisItem _item(String? id, String amount) => AnalysisItem(
   bucketID: id,
 );
 
-const _preferences = (
+const ({
+  settings.BreakdownChart chart,
+  settings.ChartColours colours,
+  settings.BreakdownLevel level,
+})
+_preferences = (
   chart: settings.BreakdownChart.donut,
   level: settings.BreakdownLevel.categories,
   colours: settings.ChartColours.categoryColours,
@@ -658,11 +663,7 @@ AnalysisQueryResult<TrendsPage> _result(
 ) => AnalysisQueryResult(value: value, state: state, sourceRevision: revision);
 
 class _PageQueries extends AnalysisQueries with QueryStubs {
-  _PageQueries({
-    required super.ledger,
-    required super.cache,
-    required super.today,
-  }) {
+  new({required super.ledger, required super.cache, required super.today}) {
     stub<TrendsPageQuery, TrendsPage>((query, real) => replacement ?? real());
   }
 

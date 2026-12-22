@@ -59,34 +59,34 @@ void main() {
     test('headlineIsTheSignedLatestValue', () {
       final tile = _tile(['100', '150', '300']);
 
-      expect(tile.headline, '+S\$300.00');
+      expect(tile.headline, r'+S$300.00');
       expect(tile.headlineValue, _d('300'));
     });
 
     test('changeShowsAmountMonthsAndPercent', () {
       final tile = _tile(['100', '150', '300']);
 
-      expect(tile.change, '+S\$200.00 over 2 months, +200.0%');
+      expect(tile.change, r'+S$200.00 over 2 months, +200.0%');
       expect(tile.changeKind, AmountKind.income);
     });
 
     test('fallingValueShowsNegativeChange', () {
       final tile = _tile(['300', '100']);
 
-      expect(tile.change, '-S\$200.00 over 1 month, -66.7%');
+      expect(tile.change, r'-S$200.00 over 1 month, -66.7%');
       expect(tile.changeKind, AmountKind.expense);
     });
 
     test('percentIsLeftOutWhenTheFirstValueIsNotPositive', () {
       final tile = _tile(['-50', '100']);
 
-      expect(tile.change, '+S\$150.00 over 1 month');
+      expect(tile.change, r'+S$150.00 over 1 month');
     });
 
     test('unchangedValueShowsZeroChange', () {
       final tile = _tile(['100', '100']);
 
-      expect(tile.change, 'S\$0.00 over 1 month, 0.0%');
+      expect(tile.change, r'S$0.00 over 1 month, 0.0%');
       expect(tile.changeKind, AmountKind.transfer);
     });
   });

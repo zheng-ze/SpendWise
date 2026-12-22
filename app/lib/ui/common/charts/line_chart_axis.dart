@@ -5,7 +5,7 @@ import 'package:ocr/ocr.dart' show sameDouble;
 
 const int maxAxisIntervals = 7;
 const List<double> niceStepMantissas = [1, 2, 2.5, 5, 10];
-const double minimumAxisStep = 1.0;
+const double minimumAxisStep = 1;
 const double flatSpanFraction = 0.1;
 const double decimalBase = 10;
 const double fractionalMantissaMinPower = 10;
@@ -13,11 +13,7 @@ const double fractionalMantissa = 2.5;
 const double emptyAxisValue = 0;
 
 class LineChartAxis extends Equatable {
-  const LineChartAxis({
-    required this.minY,
-    required this.maxY,
-    required this.step,
-  });
+  const new({required this.minY, required this.maxY, required this.step});
 
   final double minY;
   final double maxY;

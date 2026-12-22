@@ -16,14 +16,14 @@ import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 class OverviewFlow extends FlowBase<OverviewStep> {
-  const OverviewFlow({
-    super.key,
+  const new({
     required this.onHistorySelected,
     required this.onBudgetsSelected,
     required this.onTrendsSelected,
     required this.onPlansSelected,
     required this.onAddPlanSelected,
     required this.onBudgetSelected,
+    super.key,
   });
 
   final VoidCallback onHistorySelected;

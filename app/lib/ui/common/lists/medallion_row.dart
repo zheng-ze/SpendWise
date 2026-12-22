@@ -4,12 +4,12 @@ import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class MedallionRow extends StatelessWidget {
-  const MedallionRow({
+  const new({
+    required this.title,
     super.key,
     this.icon,
     this.leading,
     this.iconColor,
-    required this.title,
     this.subtitle,
     this.trailing,
   }) : assert(icon != null || leading != null);

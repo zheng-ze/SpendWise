@@ -36,8 +36,8 @@ Key historyCalendarDayKey(DateTime day) {
 const _recordedLegendLabel = 'Recorded';
 const _planLegendLabel = 'Plan';
 const _planRowCaption = 'Plan';
-const _entryIcon = Icons.receipt_long_outlined;
-const _planIcon = Icons.event_repeat_outlined;
+const IconData _entryIcon = Icons.receipt_long_outlined;
+const IconData _planIcon = Icons.event_repeat_outlined;
 const _trayTopGap = 10.0;
 const _legendTopGap = 10.0;
 const _legendGap = 16.0;
@@ -53,16 +53,16 @@ const _amountMaxWidth = 120.0;
 const _nextPlanTopGap = 10.0;
 const _emptyDayPadding = 8.0;
 const _skeletonLines = 4;
-const _transparent = Colors.transparent;
+const Color _transparent = Colors.transparent;
 
 class HistoryCalendarView extends ConsumerWidget {
-  const HistoryCalendarView({
-    super.key,
+  const new({
     required this.month,
     required this.selectedDay,
     required this.daySections,
     required this.onSelectDay,
     required this.onOpenEntry,
+    super.key,
   });
 
   final DateTime month;
@@ -104,7 +104,7 @@ class HistoryCalendarView extends ConsumerWidget {
 }
 
 class _CalendarTray extends StatelessWidget {
-  const _CalendarTray({required this.child, this.title, this.trailing});
+  const new({required this.child, this.title, this.trailing});
 
   final Widget child;
   final String? title;
@@ -124,7 +124,7 @@ class _CalendarTray extends StatelessWidget {
 }
 
 class _CalendarReady extends StatelessWidget {
-  const _CalendarReady({
+  const new({
     required this.month,
     required this.data,
     required this.day,
@@ -178,7 +178,7 @@ class _CalendarReady extends StatelessWidget {
 }
 
 class _CalendarGrid extends StatelessWidget {
-  const _CalendarGrid({
+  const new({
     required this.month,
     required this.data,
     required this.selected,
@@ -219,7 +219,7 @@ class _CalendarGrid extends StatelessWidget {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({
+  const new({
     required this.day,
     required this.isRecorded,
     required this.isPlan,
@@ -277,7 +277,7 @@ class _DayCell extends StatelessWidget {
 }
 
 class _SelectedRing extends StatelessWidget {
-  const _SelectedRing({required this.color});
+  const new({required this.color});
 
   final Color color;
 
@@ -299,7 +299,7 @@ class _SelectedRing extends StatelessWidget {
 }
 
 class _CalendarDot extends StatelessWidget {
-  const _CalendarDot({required this.color});
+  const new({required this.color});
 
   final Color color;
 
@@ -313,7 +313,7 @@ class _CalendarDot extends StatelessWidget {
 }
 
 class _DayDots extends StatelessWidget {
-  const _DayDots({required this.isRecorded, required this.isPlan});
+  const new({required this.isRecorded, required this.isPlan});
 
   final bool isRecorded;
   final bool isPlan;
@@ -341,7 +341,7 @@ class _DayDots extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -362,7 +362,7 @@ class _Legend extends StatelessWidget {
 }
 
 class _SelectedDayContent extends StatelessWidget {
-  const _SelectedDayContent({
+  const new({
     required this.content,
     required this.section,
     required this.onOpenEntry,
@@ -407,7 +407,7 @@ class _SelectedDayContent extends StatelessWidget {
 }
 
 class _EntryRow extends StatelessWidget {
-  const _EntryRow({
+  const new({
     required this.row,
     required this.kind,
     required this.isLast,
@@ -434,7 +434,7 @@ class _EntryRow extends StatelessWidget {
 }
 
 class _EmptyDay extends StatelessWidget {
-  const _EmptyDay();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +447,7 @@ class _EmptyDay extends StatelessWidget {
 }
 
 class _RowFrame extends StatelessWidget {
-  const _RowFrame({required this.isLast, required this.child});
+  const new({required this.isLast, required this.child});
 
   final bool isLast;
   final Widget child;
@@ -466,7 +466,7 @@ class _RowFrame extends StatelessWidget {
 }
 
 class _EntryRowContent extends StatelessWidget {
-  const _EntryRowContent({required this.row, required this.kind});
+  const new({required this.row, required this.kind});
 
   final HistoryCalendarEntryRow row;
   final AmountKind kind;
@@ -488,7 +488,7 @@ class _EntryRowContent extends StatelessWidget {
 }
 
 class _PlanRowContent extends StatelessWidget {
-  const _PlanRowContent({required this.row});
+  const new({required this.row});
 
   final HistoryCalendarPlanRow row;
 
@@ -510,7 +510,7 @@ class _PlanRowContent extends StatelessWidget {
 }
 
 class _NetAmount extends StatelessWidget {
-  const _NetAmount({required this.value});
+  const new({required this.value});
 
   final Decimal value;
 
@@ -524,7 +524,7 @@ class _NetAmount extends StatelessWidget {
 }
 
 class _NextPlanLine extends StatelessWidget {
-  const _NextPlanLine({required this.plan});
+  const new({required this.plan});
 
   final HistoryCalendarPlanRow plan;
 

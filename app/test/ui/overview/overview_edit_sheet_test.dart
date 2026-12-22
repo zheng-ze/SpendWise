@@ -26,17 +26,17 @@ const _dragStepDistance = 12.0;
 
 const _hintScrollDelta = 100.0;
 
-const _seededKinds = OverviewWidgetKind.values;
+const List<OverviewWidgetKind> _seededKinds = OverviewWidgetKind.values;
 
-final _hiddenHint = find.byType(OverviewEditHiddenHint);
+final Finder _hiddenHint = find.byType(OverviewEditHiddenHint);
 
-final _sheetBodyScrollable = find
+final Finder _sheetBodyScrollable = find
     .descendant(of: find.byType(AppSheet), matching: find.byType(Scrollable))
     .last;
 
-final _hiddenKind = OverviewWidgetKind.values.last;
+final OverviewWidgetKind _hiddenKind = OverviewWidgetKind.values.last;
 
-final _swappedKinds = [
+final List<OverviewWidgetKind> _swappedKinds = [
   OverviewWidgetKind.values[1],
   OverviewWidgetKind.values[0],
   ...OverviewWidgetKind.values.skip(2),

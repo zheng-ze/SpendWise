@@ -11,7 +11,7 @@ const _planID = 'b0000000-0000-0000-0000-000000000001';
 const _laterPlanID = 'b0000000-0000-0000-0000-000000000002';
 const _entryID = 'c0000000-0000-0000-0000-000000000001';
 const _laterEntryID = 'c0000000-0000-0000-0000-000000000002';
-final _today = DateTime.utc(2026, 10, 1);
+final _today = DateTime.utc(2026, 10);
 final _cutDay = DateTime.utc(2026, 10, 5);
 final _window = DateRange(_today, DateTime.utc(2026, 10, 7));
 

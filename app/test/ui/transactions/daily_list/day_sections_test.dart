@@ -179,7 +179,6 @@ void main() {
         name: 'salary',
         sourceID: account.id,
         date: day(1),
-        includeInAnalysis: true,
       ),
     ];
 

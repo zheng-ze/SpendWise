@@ -33,7 +33,7 @@ const _endedLabel = 'Ended';
 const _helperCopy =
     'To add a plan, add an entry and choose how often it repeats.';
 const _loadErrorTitle = "Couldn't load your plans";
-const _emptyIcon = Icons.repeat;
+const IconData _emptyIcon = Icons.repeat;
 const _emptyTitle = 'Make regular entries easier';
 const _emptyBody = 'Choose Repeat when adding an entry to create a plan.';
 
@@ -44,7 +44,7 @@ bool plansWideComposition({
 }) => wideLayout && !sheetPresented && !selectionPresent;
 
 class PlansRoot extends ConsumerWidget {
-  const PlansRoot({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,10 +77,10 @@ class PlansRoot extends ConsumerWidget {
 }
 
 class PlansListView extends StatelessWidget {
-  const PlansListView({
-    super.key,
+  const new({
     required this.viewState,
     required this.viewModel,
+    super.key,
     this.cashFlow,
   });
 
@@ -138,7 +138,7 @@ class PlansListView extends StatelessWidget {
 }
 
 class _PlanNotice extends StatelessWidget {
-  const _PlanNotice({required this.notice, required this.viewModel});
+  const new({required this.notice, required this.viewModel});
 
   final PlanAttentionNotice notice;
   final PlanListViewModel viewModel;
@@ -169,7 +169,7 @@ class _PlanNotice extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.row, required this.onTap});
+  const new({required this.row, required this.onTap});
 
   final PlanRowView row;
   final VoidCallback onTap;

@@ -51,7 +51,7 @@ ThemeMode themeModeFor(Appearance appearance) => switch (appearance) {
 };
 
 class SpendWiseApp extends ConsumerWidget {
-  const SpendWiseApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

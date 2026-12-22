@@ -10,10 +10,10 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 const _loadingLabel = 'Loading';
 const _loadingGap = 12.0;
 const _loadingPadding = EdgeInsets.symmetric(vertical: 32);
-const _footerWidth = double.infinity;
+const double _footerWidth = double.infinity;
 
 class FormSheetLoading extends StatelessWidget {
-  const FormSheetLoading({super.key, required this.title});
+  const new({required this.title, super.key});
 
   final String title;
 
@@ -40,12 +40,12 @@ class FormSheetLoading extends StatelessWidget {
 }
 
 class FormSheetLoadError extends StatelessWidget {
-  const FormSheetLoadError({
-    super.key,
+  const new({
     required this.title,
     required this.message,
     required this.error,
     required this.footer,
+    super.key,
   });
 
   final String title;
@@ -72,13 +72,13 @@ class FormSheetLoadError extends StatelessWidget {
 }
 
 class FormSheetAsyncHost<T> extends StatelessWidget {
-  const FormSheetAsyncHost({
-    super.key,
+  const new({
     required this.state,
     required this.title,
     required this.loadErrorMessage,
     required this.onRetry,
     required this.builder,
+    super.key,
   });
 
   final AsyncValue<T> state;

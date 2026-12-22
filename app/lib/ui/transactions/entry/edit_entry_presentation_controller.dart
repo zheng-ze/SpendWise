@@ -7,7 +7,8 @@ import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 
-final editEntryPresentationControllerProvider =
+final Provider<EditEntryPresentationController>
+editEntryPresentationControllerProvider =
     Provider.autoDispose<EditEntryPresentationController>((ref) {
       final controller = EditEntryPresentationController(ref);
       ref.onDispose(controller.dispose);
@@ -15,7 +16,7 @@ final editEntryPresentationControllerProvider =
     });
 
 class EditEntryPresentationController {
-  EditEntryPresentationController(this._providerRef);
+  new(this._providerRef);
 
   final Ref _providerRef;
   final _owners = <String, Object>{};

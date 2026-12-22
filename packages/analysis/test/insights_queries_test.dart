@@ -108,9 +108,9 @@ void main() {
     final june = evaluate(
       const MatchedDayInsightsQuery(),
       state,
-      today: DateTime.utc(2027, 6, 1),
+      today: DateTime.utc(2027, 6),
     );
-    expect(june.selectedMonth, DateTime.utc(2027, 6, 1));
+    expect(june.selectedMonth, DateTime.utc(2027, 6));
     expect(june.elapsedDayCount, 1);
   });
 }

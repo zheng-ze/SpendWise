@@ -7,15 +7,15 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-final _main = testId(1);
-final _childA = testId(2);
-final _childB = testId(3);
-final _other = testId(4);
-final _otherChild = testId(5);
-final _checking = testId(10);
-final _flagged = testId(11);
-final _incomeMain = testId(20);
-final _incomeChild = testId(21);
+final String _main = testId(1);
+final String _childA = testId(2);
+final String _childB = testId(3);
+final String _other = testId(4);
+final String _otherChild = testId(5);
+final String _checking = testId(10);
+final String _flagged = testId(11);
+final String _incomeMain = testId(20);
+final String _incomeChild = testId(21);
 const _syntheticID = 'transfer-expense:2';
 
 final _today = DateTime.utc(2027, 5, 15);
@@ -116,8 +116,8 @@ ScopedTrend _trend(
   items: analysisItems(state),
 );
 
-MonthSlot _slot(ScopedTrend trend, int year, int month) => trend.slots
-    .firstWhere((slot) => slot.month == DateTime.utc(year, month, 1));
+MonthSlot _slot(ScopedTrend trend, int year, int month) =>
+    trend.slots.firstWhere((slot) => slot.month == DateTime.utc(year, month));
 
 void main() {
   group('core scopes', () {
@@ -129,7 +129,7 @@ void main() {
       );
 
       expect(result.slots, hasLength(12));
-      expect(result.endMonth, DateTime.utc(2027, 5, 1));
+      expect(result.endMonth, DateTime.utc(2027, 5));
       expect(_slot(result, 2027, 1).total, Decimal.fromInt(10));
       expect(_slot(result, 2027, 1).itemCount, 3);
       expect(_slot(result, 2027, 5).total, Decimal.fromInt(31));
@@ -192,9 +192,9 @@ void main() {
 
       for (final result in [all, sub, direct]) {
         expect(result.slots, hasLength(12));
-        expect(result.endMonth, DateTime.utc(2027, 12, 1));
-        expect(result.slots.first.month, DateTime.utc(2027, 1, 1));
-        expect(result.slots.last.month, DateTime.utc(2027, 12, 1));
+        expect(result.endMonth, DateTime.utc(2027, 12));
+        expect(result.slots.first.month, DateTime.utc(2027));
+        expect(result.slots.last.month, DateTime.utc(2027, 12));
       }
       expect(_slot(all, 2027, 1).total, Decimal.fromInt(10));
       expect(_slot(all, 2027, 5).total, Decimal.fromInt(31));
@@ -223,9 +223,9 @@ void main() {
 
       for (final result in [all, sub, direct]) {
         expect(result.slots, hasLength(12));
-        expect(result.endMonth, DateTime.utc(2027, 12, 1));
-        expect(result.slots.first.month, DateTime.utc(2027, 1, 1));
-        expect(result.slots.last.month, DateTime.utc(2027, 12, 1));
+        expect(result.endMonth, DateTime.utc(2027, 12));
+        expect(result.slots.first.month, DateTime.utc(2027));
+        expect(result.slots.last.month, DateTime.utc(2027, 12));
       }
       expect(_slot(all, 2027, 1).total, Decimal.fromInt(10));
       expect(_slot(all, 2027, 1).itemCount, 3);
@@ -323,7 +323,7 @@ void main() {
 
       for (final result in [all, sub, direct]) {
         expect(result.slots, hasLength(12));
-        expect(result.endMonth, DateTime.utc(2027, 12, 1));
+        expect(result.endMonth, DateTime.utc(2027, 12));
       }
       expect(_slot(all, 2027, 1).total, Decimal.fromInt(15));
       expect(_slot(all, 2027, 1).itemCount, 2);
@@ -364,9 +364,9 @@ void main() {
         ],
         bookings: [
           _Booking(_childA, 100, date: DateTime.utc(2026, 5, 31)),
-          _Booking(_childA, 4, date: DateTime.utc(2026, 6, 1)),
+          _Booking(_childA, 4, date: DateTime.utc(2026, 6)),
           _Booking(_childA, 7, date: DateTime.utc(2027, 5, 31)),
-          _Booking(_childA, 200, date: DateTime.utc(2027, 6, 1)),
+          _Booking(_childA, 200, date: DateTime.utc(2027, 6)),
         ],
       );
       final result = _trend(
@@ -376,8 +376,8 @@ void main() {
       );
 
       expect(result.slots, hasLength(12));
-      expect(result.slots.first.month, DateTime.utc(2026, 6, 1));
-      expect(result.slots.last.month, DateTime.utc(2027, 5, 1));
+      expect(result.slots.first.month, DateTime.utc(2026, 6));
+      expect(result.slots.last.month, DateTime.utc(2027, 5));
       expect(result.slots.first.total, Decimal.fromInt(4));
       expect(result.slots.first.itemCount, 1);
       expect(result.slots.last.total, Decimal.fromInt(7));
@@ -413,7 +413,7 @@ void main() {
       );
 
       expect(result.slots, hasLength(12));
-      expect(result.endMonth, DateTime.utc(2026, 12, 1));
+      expect(result.endMonth, DateTime.utc(2026, 12));
       expect(_slot(result, 2026, 1).total, Decimal.fromInt(6));
       expect(_slot(result, 2026, 1).itemCount, 1);
       expect(_slot(result, 2026, 12).total, Decimal.fromInt(17));
@@ -520,7 +520,7 @@ void main() {
         mainBucketID: _incomeMain,
         scope: scope,
         kind: CategoryKind.income,
-        period: DateTime.utc(2027, 8, 1),
+        period: DateTime.utc(2027, 8),
         mode: AnalysisPeriodMode.year,
         today: _today,
         state: state,
@@ -618,7 +618,7 @@ void main() {
         mode: AnalysisPeriodMode.year,
       );
 
-      expect(january.endMonth, DateTime.utc(2027, 12, 1));
+      expect(january.endMonth, DateTime.utc(2027, 12));
       expect(december, january);
     });
 
@@ -630,7 +630,7 @@ void main() {
           state,
           main: _main,
           scope: const AnalysisCategoryScope.all(),
-          period: DateTime.utc(2027, 6, 1),
+          period: DateTime.utc(2027, 6),
         ),
         throwsA(isA<InvalidAnalysisInput>()),
       );
@@ -644,7 +644,7 @@ void main() {
           state,
           main: _main,
           scope: const AnalysisCategoryScope.all(),
-          period: DateTime.utc(2028, 3, 1),
+          period: DateTime.utc(2028, 3),
           mode: AnalysisPeriodMode.year,
         ),
         throwsA(isA<InvalidAnalysisInput>()),
@@ -660,7 +660,7 @@ void main() {
         mode: AnalysisPeriodMode.year,
       );
 
-      expect(result.endMonth, DateTime.utc(2027, 12, 1));
+      expect(result.endMonth, DateTime.utc(2027, 12));
       expect(result.slots, hasLength(12));
     });
 
@@ -691,9 +691,9 @@ void main() {
         AnalysisPeriodMode.year,
       );
 
-      expect(monthLocal.endMonth, DateTime.utc(2027, 5, 1));
+      expect(monthLocal.endMonth, DateTime.utc(2027, 5));
       expect(monthLocal, monthMidnight);
-      expect(yearLocal.endMonth, DateTime.utc(2027, 12, 1));
+      expect(yearLocal.endMonth, DateTime.utc(2027, 12));
       expect(yearLocal, yearMidnight);
     });
   });
@@ -923,7 +923,7 @@ void main() {
       );
 
       expect(copyWith(mode: AnalysisPeriodMode.year), isNot(base));
-      expect(copyWith(endMonth: DateTime.utc(2027, 4, 1)), isNot(base));
+      expect(copyWith(endMonth: DateTime.utc(2027, 4)), isNot(base));
       expect(copyWith(kind: CategoryKind.income), isNot(base));
       expect(copyWith(mainBucketID: _other), isNot(base));
       expect(
@@ -951,8 +951,8 @@ void main() {
             slots: [
               ...base.slots.skip(1),
               MonthSlot(
-                month: DateTime.utc(2027, 5, 1),
-                window: monthWindow(DateTime.utc(2027, 5, 1)),
+                month: DateTime.utc(2027, 5),
+                window: monthWindow(DateTime.utc(2027, 5)),
                 total: Decimal.fromInt(999),
                 itemCount: 1,
               ),
@@ -972,8 +972,8 @@ void main() {
       expect(
         () => result.slots.add(
           MonthSlot(
-            month: DateTime.utc(2027, 5, 1),
-            window: monthWindow(DateTime.utc(2027, 5, 1)),
+            month: DateTime.utc(2027, 5),
+            window: monthWindow(DateTime.utc(2027, 5)),
             total: Decimal.one,
             itemCount: 1,
           ),

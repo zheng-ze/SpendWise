@@ -24,7 +24,8 @@ class TrendsBreakdownScopeNotifier extends Notifier<TrendsBreakdownScope> {
   }
 }
 
-final trendsBreakdownScopeProvider =
+final NotifierProvider<TrendsBreakdownScopeNotifier, TrendsBreakdownScope>
+trendsBreakdownScopeProvider =
     NotifierProvider.autoDispose<
       TrendsBreakdownScopeNotifier,
       TrendsBreakdownScope

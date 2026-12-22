@@ -182,7 +182,7 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
 final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
-    throw LedgerNotReady('Ledger commands require a ready ledger.');
+    throw const LedgerNotReady('Ledger commands require a ready ledger.');
   }
   return ledger.commands;
 });

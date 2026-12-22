@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract class AppPageRoute<T> extends MaterialPageRoute<T> {
-  AppPageRoute({required super.builder});
+  new({required super.builder});
 }
 
 Future<T?> pushAppRoute<T>(

@@ -4,7 +4,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/source/line_info.dart';
 
 const _newline = '\n';
-final _typeArguments = RegExp(r'<[^()]*>');
+final _typeArguments = RegExp('<[^()]*>');
 
 class Call {
   const Call(this.node, this.callee, this.argumentList);
@@ -29,8 +29,6 @@ class Call {
 }
 
 class ParsedSource {
-  ParsedSource._(this._lines, this.unit, this.nodes);
-
   factory ParsedSource(List<String> lines) {
     final text = lines.join(_newline);
     if (text == _lastText) return _last!;
@@ -39,6 +37,7 @@ class ParsedSource {
     _lastText = text;
     return _last = ParsedSource._(result.lineInfo, unit, nodesWithin(unit));
   }
+  ParsedSource._(this._lines, this.unit, this.nodes);
 
   static String? _lastText;
   static ParsedSource? _last;

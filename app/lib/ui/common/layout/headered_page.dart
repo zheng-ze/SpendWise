@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class HeaderedPage extends StatelessWidget {
-  const HeaderedPage({super.key, required this.header, required this.body});
+  const new({required this.header, required this.body, super.key});
 
   final Widget header;
   final Widget body;

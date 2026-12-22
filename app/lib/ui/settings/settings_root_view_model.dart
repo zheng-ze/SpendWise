@@ -8,22 +8,22 @@ import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
 
-sealed class SettingsStep {}
+sealed class SettingsStep;
 
-class CategoriesRequested extends SettingsStep {}
+class CategoriesRequested extends SettingsStep;
 
-class RecycleBinRequested extends SettingsStep {}
+class RecycleBinRequested extends SettingsStep;
 
-class ImportFileRequested extends SettingsStep {}
+class ImportFileRequested extends SettingsStep;
 
-class ImportConfirmationRequested extends SettingsStep {}
+class ImportConfirmationRequested extends SettingsStep;
 
-class ImportErrorsRequested extends SettingsStep {}
+class ImportErrorsRequested extends SettingsStep;
 
 enum ImportStatus { idle, picking, confirming, running }
 
 class SettingsRootViewState {
-  const SettingsRootViewState({
+  const new({
     this.importStatus = ImportStatus.idle,
     this.importErrors = const [],
   });
@@ -154,7 +154,8 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
 
 const String importFileOpenFailedMessage = "Couldn't open the file.";
 
-final settingsRootViewModelProvider =
+final NotifierProvider<SettingsRootNotifier, SettingsRootViewState>
+settingsRootViewModelProvider =
     NotifierProvider.autoDispose<SettingsRootNotifier, SettingsRootViewState>(
       SettingsRootNotifier.new,
     );

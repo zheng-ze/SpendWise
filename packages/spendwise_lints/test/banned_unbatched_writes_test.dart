@@ -57,9 +57,7 @@ Future<List<int>> f(Db db, Table table, List<Row> rows) async {
   }
 
   Future<void> test_reports_a_write_helper_called_twice() async {
-    await expectReportIn(
-      driftStoreFile,
-      '''
+    await expectReportIn(driftStoreFile, '''
 $_head
 Future<void> save(Db db, Table table, Row row) async {
   await db.into(table).insert(row);
@@ -68,10 +66,7 @@ Future<void> f(Db db, Table table, Row row) async {
   await save(db, table, row);
   await save(db, table, row);
 }
-''',
-      'save(db, table, row)',
-      last: false,
-    );
+''', 'save(db, table, row)');
   }
 
   Future<void> test_reports_a_helper_that_calls_a_helper() async {
@@ -91,9 +86,7 @@ Future<void> f(Db db, Table table, Row row) async {
   }
 
   Future<void> test_reports_a_write_after_an_early_return_guard() async {
-    await expectReportIn(
-      driftStoreFile,
-      '''
+    await expectReportIn(driftStoreFile, '''
 $_head
 Future<bool> remove(Db db, Table table) async =>
     await db.delete(table).go() > 0;
@@ -101,10 +94,7 @@ Future<void> f(Db db, Table table) async {
   if (await remove(db, table)) return;
   await remove(db, table);
 }
-''',
-      'remove(db, table)',
-      last: false,
-    );
+''', 'remove(db, table)');
   }
 
   Future<void> test_reports_a_write_after_a_guard_that_throws() async {

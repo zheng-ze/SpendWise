@@ -13,15 +13,15 @@ import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const _frameMode = ShellLayoutMode.phone;
+const ShellLayoutMode _frameMode = ShellLayoutMode.phone;
 const _sheetTitle = 'Edit plan';
 const _repeatLabel = 'Repeat';
 const _newName = 'Flat rent';
 const _outsideOffset = Offset(5, 5);
 
-final _editButton = find.widgetWithText(FilledButton, _sheetTitle);
-final _form = find.byType(PlanForm);
-final _nameField = find
+final Finder _editButton = find.widgetWithText(FilledButton, _sheetTitle);
+final Finder _form = find.byType(PlanForm);
+final Finder _nameField = find
     .descendant(of: _form, matching: find.byType(TextField))
     .first;
 

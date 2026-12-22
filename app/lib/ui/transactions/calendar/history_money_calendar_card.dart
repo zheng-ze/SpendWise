@@ -34,16 +34,16 @@ const _dotInset = 3.0;
 const _footerTopGap = 12.0;
 const _footerLabelGap = 2.0;
 const _legendAmountSample = '12';
-const _transparent = Colors.transparent;
+const Color _transparent = Colors.transparent;
 
 class HistoryMoneyCalendarCard extends StatelessWidget {
-  const HistoryMoneyCalendarCard({
-    super.key = historyMoneyCalendarKey,
+  const new({
     required this.month,
     required this.cells,
     required this.spent,
     required this.income,
     required this.net,
+    super.key = historyMoneyCalendarKey,
   });
 
   final DateTime month;
@@ -84,7 +84,7 @@ class HistoryMoneyCalendarCard extends StatelessWidget {
 }
 
 class _MoneyDayCell extends StatelessWidget {
-  const _MoneyDayCell({required this.cell});
+  const new({required this.cell});
 
   final MoneyCalendarCell cell;
 
@@ -119,10 +119,10 @@ class _MoneyDayCell extends StatelessWidget {
       ],
     );
     final lines = FittedBox(fit: BoxFit.scaleDown, child: column);
-    final dot = PositionedDirectional(
+    const dot = PositionedDirectional(
       top: _dotInset,
       end: _dotInset,
-      child: const _IncomeDot(),
+      child: _IncomeDot(),
     );
     return DecoratedBox(
       decoration: decoration,
@@ -138,7 +138,7 @@ class _MoneyDayCell extends StatelessWidget {
 }
 
 class _CellNet extends StatelessWidget {
-  const _CellNet({required this.net, required this.spendLevel});
+  const new({required this.net, required this.spendLevel});
 
   final Decimal net;
   final int spendLevel;
@@ -158,7 +158,7 @@ class _CellNet extends StatelessWidget {
 }
 
 class _IncomeDot extends StatelessWidget {
-  const _IncomeDot();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -174,19 +174,19 @@ class _IncomeDot extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend();
+  const new();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final style = context.text.caption.copyWith(color: colors.subtext);
-    final spend = ChartLegendItem(
+    const spend = ChartLegendItem(
       label: _spendLegendLabel,
-      swatch: const _SpendSwatches(),
+      swatch: _SpendSwatches(),
     );
-    final income = ChartLegendItem(
+    const income = ChartLegendItem(
       label: _incomeLegendLabel,
-      swatch: const _IncomeDot(),
+      swatch: _IncomeDot(),
     );
     final today = ChartLegendItem(
       label: _todayLegendLabel,
@@ -211,7 +211,7 @@ class _Legend extends StatelessWidget {
 }
 
 class _SpendSwatches extends StatelessWidget {
-  const _SpendSwatches();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +224,7 @@ class _SpendSwatches extends StatelessWidget {
 }
 
 class _Swatch extends StatelessWidget {
-  const _Swatch({required this.fill, this.border});
+  const new({required this.fill, this.border});
 
   final Color fill;
   final BorderSide? border;
@@ -245,7 +245,7 @@ class _Swatch extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.spent, required this.income, required this.net});
+  const new({required this.spent, required this.income, required this.net});
 
   final Decimal spent;
   final Decimal income;
@@ -285,7 +285,7 @@ class _Footer extends StatelessWidget {
 }
 
 class _FooterStat extends StatelessWidget {
-  const _FooterStat({required this.label, required this.figure});
+  const new({required this.label, required this.figure});
 
   final String label;
   final Widget figure;

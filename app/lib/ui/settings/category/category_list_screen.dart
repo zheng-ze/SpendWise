@@ -23,7 +23,7 @@ import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class CategoryListScreen extends ConsumerStatefulWidget {
-  const CategoryListScreen({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<CategoryListScreen> createState() => _CategoryListScreenState();
@@ -103,10 +103,7 @@ String? categorySubcategoriesMeta(int count) {
 }
 
 class _CategoryListScreenBody extends StatelessWidget {
-  const _CategoryListScreenBody({
-    required this.viewState,
-    required this.viewModel,
-  });
+  const new({required this.viewState, required this.viewModel});
 
   final CategoryListViewState viewState;
   final CategoryListViewModel viewModel;
@@ -167,7 +164,7 @@ class _CategoryListScreenBody extends StatelessWidget {
 }
 
 class _CategorySection extends StatelessWidget {
-  const _CategorySection({
+  const new({
     required this.title,
     required this.categories,
     required this.onTap,
@@ -240,7 +237,7 @@ class _CategorySection extends StatelessWidget {
 }
 
 class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({
+  const new({
     required this.category,
     required this.subcategoryCount,
     required this.onTap,

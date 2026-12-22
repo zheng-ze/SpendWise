@@ -18,7 +18,7 @@ import 'package:spendwise/ui/stats/trends/trends_savings_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
 const _lastMonthOfYearOffset = 11;
-const _windowMonthsBack = monthsPerYear - 1;
+const int _windowMonthsBack = monthsPerYear - 1;
 
 DateTime trendsTilesEndMonth({
   required AnalysisPeriodMode mode,

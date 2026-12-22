@@ -30,7 +30,7 @@ const _destinationUnavailableNoNameReason =
 enum PlanAttentionAction { restore, changeCategory, deletePlan }
 
 class PlanAttentionNotice extends Equatable {
-  const PlanAttentionNotice({
+  const new({
     required this.planID,
     required this.title,
     required this.reason,

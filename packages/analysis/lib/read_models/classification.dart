@@ -49,7 +49,7 @@ List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
         date: entry.date,
         kind: CategoryKind.expense,
       ),
-    if (sourceFlagged == true)
+    if (sourceFlagged ?? false)
       AnalysisItem(
         bucketID: null,
         amount: entry.amount,

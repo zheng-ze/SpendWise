@@ -32,7 +32,7 @@ const _sectionLabelPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8);
 
 const _gridPadding = EdgeInsets.symmetric(horizontal: 16);
 
-const _transparent = Colors.transparent;
+const Color _transparent = Colors.transparent;
 
 const _tileRadius = 14.0;
 
@@ -52,12 +52,12 @@ const _swatchEdgeWidth = 2.0;
 
 const _swatchRingWidth = 3.0;
 
-const _swatchRingInset = _swatchRingWidth - _swatchEdgeWidth;
+const double _swatchRingInset = _swatchRingWidth - _swatchEdgeWidth;
 
 const _swatchCheckSize = 20.0;
 
 class SymbolPickerResult {
-  const SymbolPickerResult({required this.symbol, required this.color});
+  const new({required this.symbol, required this.color});
 
   final String symbol;
   final Color color;
@@ -89,11 +89,11 @@ Future<SymbolPickerResult?> showSymbolPickerSheet({
 }
 
 class SymbolPicker extends StatefulWidget {
-  const SymbolPicker({
-    super.key,
+  const new({
     required this.symbol,
     required this.color,
     required this.swatches,
+    super.key,
     this.categoryName = '',
   });
 
@@ -159,7 +159,7 @@ class _SymbolPickerState extends State<SymbolPicker> {
 const _previewNameMaxLines = 1;
 
 class _Preview extends StatelessWidget {
-  const _Preview({
+  const new({
     required this.symbol,
     required this.color,
     required this.categoryName,
@@ -196,7 +196,7 @@ class _Preview extends StatelessWidget {
 }
 
 class _IconGrid extends StatelessWidget {
-  const _IconGrid({required this.selected, required this.onChosen});
+  const new({required this.selected, required this.onChosen});
 
   final String selected;
   final void Function(String name) onChosen;
@@ -243,7 +243,7 @@ class _IconGrid extends StatelessWidget {
 }
 
 class _IconTile extends StatelessWidget {
-  const _IconTile({
+  const new({
     required this.symbolName,
     required this.selected,
     required this.onTap,
@@ -287,7 +287,7 @@ class _IconTile extends StatelessWidget {
 }
 
 class _SwatchRow extends StatelessWidget {
-  const _SwatchRow({
+  const new({
     required this.swatches,
     required this.selected,
     required this.onChosen,
@@ -321,11 +321,11 @@ class _SwatchRow extends StatelessWidget {
 }
 
 class _Swatch extends StatelessWidget {
-  const _Swatch({
-    super.key,
+  const new({
     required this.swatch,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final Color swatch;

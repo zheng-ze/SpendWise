@@ -14,7 +14,7 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
-    subPocketIDs: {'a0000000-0000-0000-0000-000000000002'},
+    subPocketIDs: const {'a0000000-0000-0000-0000-000000000002'},
   );
   final rentPocket = SubPocket(
     id: 'a0000000-0000-0000-0000-000000000002',
@@ -289,7 +289,7 @@ void main() {
 }
 
 class _ThrowingDeleteCommands extends LedgerCommands {
-  const _ThrowingDeleteCommands(super.commit);
+  const new(super.commit);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
@@ -297,7 +297,7 @@ class _ThrowingDeleteCommands extends LedgerCommands {
 }
 
 class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -305,7 +305,7 @@ class ThrowingDeleteLedger extends Ledger {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

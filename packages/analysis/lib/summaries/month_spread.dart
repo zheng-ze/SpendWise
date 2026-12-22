@@ -75,7 +75,7 @@ MonthSpread monthSpread({
   final ofKind = items.where((item) => item.kind == kind).toList();
   final slots = <MonthSlot>[];
   for (var back = 11; back >= 0; back--) {
-    final month = DateTime.utc(end.year, end.month - back, 1);
+    final month = DateTime.utc(end.year, end.month - back);
     final window = monthWindow(month);
     var total = Decimal.zero;
     var count = 0;
@@ -108,5 +108,5 @@ DateTime _earliestEnd({
       (currentMonth.year - firstRecordMonth.year) * 12 +
       (currentMonth.month - firstRecordMonth.month);
   final back = 12 * (distance ~/ 12);
-  return DateTime.utc(currentMonth.year, currentMonth.month - back, 1);
+  return DateTime.utc(currentMonth.year, currentMonth.month - back);
 }

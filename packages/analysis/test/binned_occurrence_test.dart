@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 void main() {
   late LedgerState state;
   late RecurringPlan weekly;
-  final today = DateTime.utc(2026, 3, 1);
+  final today = DateTime.utc(2026, 3);
   final window = DateRange(today, DateTime.utc(2026, 3, 8));
 
   setUp(() {

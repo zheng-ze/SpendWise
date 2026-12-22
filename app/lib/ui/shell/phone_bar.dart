@@ -5,7 +5,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _barKey = ValueKey('phone-bar');
+const ValueKey<String> _barKey = ValueKey('phone-bar');
 
 const _barHorizontalMargin = 8.0;
 const _barBottomMargin = 8.0;
@@ -33,22 +33,22 @@ const _addBadgeRadius = 20.0;
 const _addIconSize = 22.0;
 const _addLabel = 'Add';
 
-const _destinationsBeforeAdd = [
+const List<ShellDestination> _destinationsBeforeAdd = [
   ShellDestination.overview,
   ShellDestination.history,
 ];
 
-const _destinationsAfterAdd = [
+const List<ShellDestination> _destinationsAfterAdd = [
   ShellDestination.money,
   ShellDestination.settings,
 ];
 
 class PhoneBar extends StatelessWidget {
-  const PhoneBar({
-    super.key,
+  const new({
     required this.selected,
     required this.onDestinationSelected,
     required this.onAdd,
+    super.key,
   });
 
   final ShellDestination selected;
@@ -97,7 +97,7 @@ class PhoneBar extends StatelessWidget {
 }
 
 class _BarSlot extends StatelessWidget {
-  const _BarSlot({
+  const new({
     required this.selected,
     required this.onTap,
     required this.children,
@@ -129,7 +129,7 @@ class _BarSlot extends StatelessWidget {
 }
 
 class _BarDestination extends StatelessWidget {
-  const _BarDestination({
+  const new({
     required this.destination,
     required this.selected,
     required this.onSelected,
@@ -167,7 +167,7 @@ class _BarDestination extends StatelessWidget {
 }
 
 class _BarAdd extends StatelessWidget {
-  const _BarAdd({required this.onTap});
+  const new({required this.onTap});
 
   final VoidCallback onTap;
 

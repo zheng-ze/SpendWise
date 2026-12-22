@@ -8,7 +8,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _unboundedExtent = double.infinity;
+const double _unboundedExtent = double.infinity;
 
 const _noSheetInset = 0.0;
 const _formFooterTopGap = 12.0;
@@ -18,12 +18,12 @@ enum AppSheetPresentation { phone, open, desktop }
 enum AppSheetVariant { standard, form }
 
 class AppSheetAlertSlot extends InheritedWidget {
-  const AppSheetAlertSlot({
-    super.key,
+  const new({
     required this.presentation,
     required this.alerts,
     required this.alertAction,
     required super.child,
+    super.key,
   });
 
   final AppSheetPresentation presentation;
@@ -43,10 +43,10 @@ class AppSheetAlertSlot extends InheritedWidget {
 }
 
 class AppSheet extends StatefulWidget {
-  const AppSheet({
-    super.key,
+  const new({
     required this.header,
     required Widget this.body,
+    super.key,
     this.footer,
     this.inputSurface,
     this.alert,
@@ -56,10 +56,10 @@ class AppSheet extends StatefulWidget {
     this.variant = AppSheetVariant.standard,
   }) : bodySlivers = null;
 
-  const AppSheet.slivers({
-    super.key,
+  const new slivers({
     required this.header,
     required List<Widget> this.bodySlivers,
+    super.key,
     this.footer,
     this.inputSurface,
     this.alert,
@@ -195,7 +195,7 @@ class _AppSheetState extends State<AppSheet> {
 }
 
 class _SheetTop extends StatelessWidget {
-  const _SheetTop({required this.header, required this.showHandle});
+  const new({required this.header, required this.showHandle});
 
   final Widget header;
 
@@ -211,7 +211,7 @@ class _SheetTop extends StatelessWidget {
 }
 
 class _SheetBottom extends StatelessWidget {
-  const _SheetBottom({
+  const new({
     required this.footer,
     required this.inputSurface,
     required this.footerTopGap,
@@ -241,7 +241,7 @@ class _SheetBottom extends StatelessWidget {
 }
 
 class _SheetScrollBody extends StatelessWidget {
-  const _SheetScrollBody({
+  const new({
     required this.top,
     required this.body,
     required this.slivers,
@@ -288,7 +288,7 @@ class _SheetScrollBody extends StatelessWidget {
 }
 
 class _SheetChrome extends StatelessWidget {
-  const _SheetChrome({
+  const new({
     required this.presentation,
     required this.variant,
     required this.bottomInset,
@@ -300,7 +300,7 @@ class _SheetChrome extends StatelessWidget {
   static const _formShadow = BoxShadow(
     color: sheetFormShadowColor,
     offset: Offset(0, -8),
-    blurRadius: 22.0,
+    blurRadius: 22,
   );
 
   static const _sheetTopRadius = 22.0;
@@ -340,9 +340,7 @@ class _SheetChrome extends StatelessWidget {
         ? BorderRadius.zero
         : const BorderRadius.vertical(top: Radius.circular(_sheetTopRadius));
     final border = desktop || open
-        ? Border(
-            left: BorderSide(color: colors.control, width: edgeThickness),
-          )
+        ? Border(left: BorderSide(color: colors.control))
         : Border(top: topBorder);
     final shadow = form && !desktop && !open ? [_formShadow] : null;
     final fill = form ? colors.base : colors.raised;
@@ -385,7 +383,7 @@ class _SheetChrome extends StatelessWidget {
 }
 
 class _SheetHandle extends StatelessWidget {
-  const _SheetHandle();
+  const new();
 
   static const _handleWidth = 34.0;
 

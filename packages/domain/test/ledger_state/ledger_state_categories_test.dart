@@ -48,7 +48,7 @@ void main() {
     });
 
     test('a child kind must match its parent', () {
-      ledger.addCategory(category(uuid(2), kind: CategoryKind.expense));
+      ledger.addCategory(category(uuid(2)));
 
       expect(
         () => ledger.addCategory(
@@ -76,10 +76,8 @@ void main() {
     });
 
     test('depth is checked before kind', () {
-      ledger.addCategory(category(uuid(2), kind: CategoryKind.expense));
-      ledger.addCategory(
-        category(uuid(3), kind: CategoryKind.expense, parent: uuid(2)),
-      );
+      ledger.addCategory(category(uuid(2)));
+      ledger.addCategory(category(uuid(3), parent: uuid(2)));
 
       expect(
         () => ledger.addCategory(
@@ -92,7 +90,7 @@ void main() {
 
   group('category kind rules for entries', () {
     setUp(() {
-      ledger.addCategory(category(uuid(2), kind: CategoryKind.expense));
+      ledger.addCategory(category(uuid(2)));
       ledger.addCategory(category(uuid(3), kind: CategoryKind.income));
       ledger.addAccount(account(uuid(8), name: 'other'));
     });
@@ -260,9 +258,7 @@ void main() {
 
     test('allows an edit that keeps the kind', () {
       ledger.addCategory(category(uuid(2)));
-      final changes = ledger.updateCategory(
-        category(uuid(2), name: 'renamed', kind: CategoryKind.expense),
-      );
+      final changes = ledger.updateCategory(category(uuid(2), name: 'renamed'));
 
       expect(ledger.categories[uuid(2)]?.name, 'renamed');
       expect(changes, [UpsertCategory(ledger.categories[uuid(2)]!)]);

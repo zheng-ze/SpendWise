@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:domain/domain.dart' show Decimal;
 import 'package:flutter/foundation.dart'
-    show debugDefaultTargetPlatformOverride, TargetPlatform;
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,13 +18,13 @@ const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
 const _visionChannel = MethodChannel('spendwise/vision_text_recognizer');
 const _documentScannerChannel = MethodChannel('spendwise/document_scanner');
 
-void _ignorePrefill({String? name, Decimal? amount, required DateTime date}) {}
+void _ignorePrefill({required DateTime date, String? name, Decimal? amount}) {}
 
 Future<List<Map<String, dynamic>>?> _freezeRecognizer(
   Completer<void>? gate,
 ) async {
   await gate?.future;
-  return _recognizedResult(['Coffee Shop', 'Total \$12.50', '01/15/2026']);
+  return _recognizedResult(['Coffee Shop', r'Total $12.50', '01/15/2026']);
 }
 
 Map<String, dynamic> _rect(
@@ -91,7 +91,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
               _mlKitChannel,
-              (call) async => await _freezeRecognizer(gate),
+              (call) async => _freezeRecognizer(gate),
             );
 
         unawaited(
@@ -119,7 +119,7 @@ void main() {
               _mlKitChannel,
               (call) async => _recognizedResult([
                 'Coffee Shop',
-                'Total \$12.50',
+                r'Total $12.50',
                 '01/15/2026',
               ]),
             );
@@ -131,7 +131,7 @@ void main() {
           coordinator().requestScan(
             ReceiptScanSource.camera,
             preCapturedBytes: Uint8List(0),
-            onPrefill: ({name, amount, required date}) {
+            onPrefill: ({required date, name, amount}) {
               capturedDate = date;
               capturedAmount = amount;
             },
@@ -165,7 +165,7 @@ void main() {
         unawaited(
           coordinator().requestScan(
             ReceiptScanSource.camera,
-            onPrefill: ({name, amount, required date}) => prefillCalls++,
+            onPrefill: ({required date, name, amount}) => prefillCalls++,
           ),
         );
 
@@ -225,7 +225,7 @@ void main() {
       unawaited(
         coordinator().requestScan(
           ReceiptScanSource.camera,
-          onPrefill: ({name, amount, required date}) => prefillCalls++,
+          onPrefill: ({required date, name, amount}) => prefillCalls++,
         ),
       );
 
@@ -249,7 +249,7 @@ void main() {
       unawaited(
         coordinator().requestScan(
           ReceiptScanSource.camera,
-          onPrefill: ({name, amount, required date}) => prefillCalls++,
+          onPrefill: ({required date, name, amount}) => prefillCalls++,
         ),
       );
 
@@ -265,7 +265,7 @@ void main() {
             _visionChannel,
             (call) async => _recognizedResult([
               'Coffee Shop',
-              'Total \$12.50',
+              r'Total $12.50',
               '01/15/2026',
             ]),
           );
@@ -279,7 +279,7 @@ void main() {
       unawaited(
         coordinator().requestScan(
           ReceiptScanSource.camera,
-          onPrefill: ({name, amount, required date}) => capturedDate = date,
+          onPrefill: ({required date, name, amount}) => capturedDate = date,
         ),
       );
 
@@ -296,7 +296,7 @@ void main() {
             _mlKitChannel,
             (call) async => _recognizedResult([
               'Coffee Shop',
-              'Total \$12.50',
+              r'Total $12.50',
               '01/15/2026',
             ]),
           );
@@ -305,7 +305,7 @@ void main() {
       unawaited(
         coordinator().applyCroppedDocument(
           Uint8List.fromList([4, 5, 6]),
-          onPrefill: ({name, amount, required date}) => capturedDate = date,
+          onPrefill: ({required date, name, amount}) => capturedDate = date,
         ),
       );
 

@@ -10,8 +10,8 @@ Account testAccount({
 }
 
 TransactionCategory testCategory({
-  String? id,
   required String name,
+  String? id,
   CategoryKind kind = CategoryKind.expense,
   String colorHex = '#000000',
   bool includeInAnalysis = true,
@@ -32,8 +32,8 @@ TransactionCategory testCategory({
 }
 
 Entry testEntry({
-  String? id,
   required String sourceID,
+  String? id,
   Decimal? amount,
   String name = 'entry',
   String? categoryID,

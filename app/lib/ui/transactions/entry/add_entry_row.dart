@@ -26,11 +26,11 @@ TextStyle addRowValueStyle(BuildContext context) {
 }
 
 class AddEntryRow extends StatelessWidget {
-  const AddEntryRow({
-    super.key,
+  const new({
     required this.label,
     required this.value,
     required this.keypad,
+    super.key,
     this.chevron = false,
     this.labelIcon,
     this.onTap,

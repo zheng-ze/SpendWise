@@ -11,7 +11,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 
 class RecentTray extends StatelessWidget {
-  const RecentTray({super.key, required this.recent, required this.viewModel});
+  const new({required this.recent, required this.viewModel, super.key});
 
   final SectionState<List<OverviewEntryRow>> recent;
   final OverviewViewModel viewModel;
@@ -49,7 +49,7 @@ class RecentTray extends StatelessWidget {
 }
 
 class RecentRows extends StatelessWidget {
-  const RecentRows({super.key, required this.rows, required this.onOpen});
+  const new({required this.rows, required this.onOpen, super.key});
 
   final List<OverviewEntryRow> rows;
   final ValueChanged<String> onOpen;
@@ -76,7 +76,7 @@ class RecentRows extends StatelessWidget {
 }
 
 class HistoryAction extends StatelessWidget {
-  const HistoryAction({super.key, required this.onPressed});
+  const new({required this.onPressed, super.key});
 
   final VoidCallback onPressed;
 
@@ -87,7 +87,7 @@ class HistoryAction extends StatelessWidget {
 }
 
 class RecentEntryRowContent extends StatelessWidget {
-  const RecentEntryRowContent({super.key, required this.row});
+  const new({required this.row, super.key});
 
   final OverviewEntryRow row;
 

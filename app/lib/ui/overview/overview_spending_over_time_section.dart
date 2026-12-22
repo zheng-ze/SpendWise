@@ -11,10 +11,10 @@ import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 class SpendingOverTimeTray extends StatelessWidget {
-  const SpendingOverTimeTray({
-    super.key,
+  const new({
     required this.spendingOverTime,
     required this.viewModel,
+    super.key,
   });
 
   final SectionState<OverviewSpendingOverTime> spendingOverTime;
@@ -44,10 +44,10 @@ class SpendingOverTimeTray extends StatelessWidget {
 }
 
 class SpendingOverTimeContent extends StatelessWidget {
-  const SpendingOverTimeContent({
-    super.key,
+  const new({
     required this.spendingOverTime,
     required this.onOpenTrends,
+    super.key,
   });
 
   final OverviewSpendingOverTime spendingOverTime;
@@ -70,7 +70,7 @@ class SpendingOverTimeContent extends StatelessWidget {
 }
 
 class SpendingOverTimeChart extends StatelessWidget {
-  const SpendingOverTimeChart({super.key, required this.months});
+  const new({required this.months, super.key});
 
   final List<OverviewSpendingMonth> months;
 

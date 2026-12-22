@@ -21,11 +21,7 @@ const _chartQualifierGap = 8.0;
 const _sublabelGap = 2.0;
 
 class TrendsSavingsRateCard extends StatelessWidget {
-  const TrendsSavingsRateCard({
-    super.key,
-    required this.tile,
-    required this.onRetry,
-  });
+  const new({required this.tile, required this.onRetry, super.key});
 
   final SectionState<TrendsSavingsRate> tile;
   final VoidCallback onRetry;
@@ -49,7 +45,7 @@ class TrendsSavingsRateCard extends StatelessWidget {
 }
 
 class _ReadySavingsRate extends StatelessWidget {
-  const _ReadySavingsRate({required this.savings});
+  const new({required this.savings});
 
   final TrendsSavingsRate savings;
 
@@ -87,7 +83,7 @@ class _ReadySavingsRate extends StatelessWidget {
 }
 
 class _SavingsHeadline extends StatelessWidget {
-  const _SavingsHeadline({required this.savings});
+  const new({required this.savings});
 
   final TrendsSavingsRate savings;
 
@@ -135,7 +131,7 @@ class _SavingsHeadline extends StatelessWidget {
 }
 
 class _SavingsChart extends StatelessWidget {
-  const _SavingsChart({required this.savings});
+  const new({required this.savings});
 
   final TrendsSavingsRate savings;
 

@@ -30,7 +30,7 @@ Future<void> showImportErrorsSheet(
 }
 
 class ImportErrorsSheet extends StatelessWidget {
-  const ImportErrorsSheet({super.key, required this.messages});
+  const new({required this.messages, super.key});
 
   final List<String> messages;
 
@@ -55,7 +55,7 @@ class ImportErrorsSheet extends StatelessWidget {
 }
 
 class _ImportErrorMessage extends StatelessWidget {
-  const _ImportErrorMessage(this.message);
+  const new(this.message);
 
   final String message;
 

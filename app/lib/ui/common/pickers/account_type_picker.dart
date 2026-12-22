@@ -6,13 +6,13 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 
-const _emptyContentPadding = EdgeInsets.zero;
+const EdgeInsets _emptyContentPadding = EdgeInsets.zero;
 
 class AccountTypePicker extends StatelessWidget {
-  const AccountTypePicker({
-    super.key,
+  const new({
     required this.selected,
     required this.onSelected,
+    super.key,
     this.sheetPresentation,
   });
 
@@ -52,7 +52,7 @@ class AccountTypePicker extends StatelessWidget {
 }
 
 class _AccountTypeOptions extends StatelessWidget {
-  const _AccountTypeOptions({required this.selected, required this.onSelected});
+  const new({required this.selected, required this.onSelected});
 
   final AccountType selected;
   final ValueChanged<AccountType> onSelected;

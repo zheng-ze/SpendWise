@@ -5,7 +5,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const openRailKey = ValueKey('open-rail');
+const ValueKey<String> openRailKey = ValueKey('open-rail');
 
 const openRailNavigationLabel = 'Main navigation';
 
@@ -28,7 +28,7 @@ const _railAddBadgeRadius = 10.0;
 const _railAddIconSize = 22.0;
 const _railAddLabel = 'Add';
 
-const _openRailOrder = [
+const List<ShellDestination> _openRailOrder = [
   ShellDestination.overview,
   ShellDestination.history,
   ShellDestination.money,
@@ -36,11 +36,11 @@ const _openRailOrder = [
 ];
 
 class OpenRail extends StatelessWidget {
-  const OpenRail({
-    super.key,
+  const new({
     required this.selected,
     required this.onDestinationSelected,
     required this.onAdd,
+    super.key,
   });
 
   final ShellDestination selected;
@@ -91,7 +91,7 @@ class OpenRail extends StatelessWidget {
 }
 
 class _RailItem extends StatelessWidget {
-  const _RailItem({
+  const new({
     required this.label,
     required this.icon,
     required this.onTap,

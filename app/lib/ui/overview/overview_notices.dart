@@ -18,7 +18,7 @@ enum OverviewNoticeKind { saveRetrying, planAttention }
 enum OverviewNoticeAction { reviewPlans, dismissPlans }
 
 class OverviewNotice extends Equatable {
-  const OverviewNotice({
+  const new({
     required this.kind,
     required this.title,
     this.body,

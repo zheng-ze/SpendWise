@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class BudgetForecastLegend extends StatelessWidget {
-  const BudgetForecastLegend({
-    super.key,
-    required this.showsForecast,
-    required this.showsLimit,
-  });
+  const new({required this.showsForecast, required this.showsLimit, super.key});
 
   final bool showsForecast;
   final bool showsLimit;
@@ -78,7 +74,7 @@ class BudgetForecastLegend extends StatelessWidget {
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({
+  const new({
     required this.swatch,
     required this.label,
     required this.style,

@@ -8,7 +8,7 @@ const trendsDetailActionLabel = 'See more detail';
 const _chevronGlyphRightInset = 5.0;
 
 class TrendsDetailAction extends StatelessWidget {
-  const TrendsDetailAction({super.key, required this.onPressed});
+  const new({required this.onPressed, super.key});
 
   final VoidCallback onPressed;
 

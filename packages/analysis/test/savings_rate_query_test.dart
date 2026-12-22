@@ -12,8 +12,8 @@ import 'support/evaluate.dart';
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
-final _futureMonth = DateTime.utc(2027, 7, 1);
+final _endMonth = DateTime.utc(2027, 5);
+final _futureMonth = DateTime.utc(2027, 7);
 
 Entry _entry(int index, String categoryID, String amount, DateTime date) {
   return Entry(
@@ -34,9 +34,7 @@ LedgerState _populated() {
   state.addCategory(
     testCategory(id: payID, name: 'Category', kind: CategoryKind.income),
   );
-  state.addCategory(
-    testCategory(id: foodID, name: 'Category', kind: CategoryKind.expense),
-  );
+  state.addCategory(testCategory(id: foodID, name: 'Category'));
   state.addEntry(_entry(0, payID, '100.00', DateTime.utc(2027, 4, 2)));
   state.addEntry(_entry(1, foodID, '-40.00', DateTime.utc(2027, 4, 9)));
   state.addEntry(_entry(2, payID, '100.00', DateTime.utc(2027, 7, 2)));

@@ -75,7 +75,7 @@ void main() {
 
   test('hidesTheTileWhenOnlyTheCurrentMonthHasRecords', () {
     final ledger = _ledger();
-    _deposit(ledger, DateTime.utc(2026, 10, 1));
+    _deposit(ledger, DateTime.utc(2026, 10));
     final container = _setup(ledger);
 
     expect(_tile(container), isNull);
@@ -83,7 +83,7 @@ void main() {
 
   test('showsTheTileFromTwoValuedMonths', () {
     final ledger = _ledger();
-    _deposit(ledger, DateTime.utc(2026, 8, 1));
+    _deposit(ledger, DateTime.utc(2026, 8));
     final container = _setup(ledger);
 
     expect(_tile(container)!.aside, 'Aug 2026 - Oct 2026');
@@ -91,10 +91,10 @@ void main() {
 
   test('showsTheTileOnceAnEarlierEntryIsAdded', () async {
     final ledger = _ledger();
-    _deposit(ledger, DateTime.utc(2026, 10, 1));
+    _deposit(ledger, DateTime.utc(2026, 10));
     final container = _setup(ledger);
 
-    _deposit(ledger, DateTime.utc(2026, 9, 1));
+    _deposit(ledger, DateTime.utc(2026, 9));
     await container.pump();
 
     expect(_tile(container)!.aside, 'Sep 2026 - Oct 2026');
@@ -102,8 +102,8 @@ void main() {
 
   test('notesTheExclusionWhenAnEntryIsDatedAhead', () {
     final ledger = _ledger();
-    _deposit(ledger, DateTime.utc(2026, 8, 1));
-    _deposit(ledger, DateTime.utc(2026, 11, 1));
+    _deposit(ledger, DateTime.utc(2026, 8));
+    _deposit(ledger, DateTime.utc(2026, 11));
     final container = _setup(ledger);
 
     expect(_tile(container)!.note, 'Excludes dated-ahead entries');
@@ -111,7 +111,7 @@ void main() {
 
   test('hasNoNoteWhenNothingIsDatedAhead', () {
     final ledger = _ledger();
-    _deposit(ledger, DateTime.utc(2026, 8, 1));
+    _deposit(ledger, DateTime.utc(2026, 8));
     final container = _setup(ledger);
 
     expect(_tile(container)!.note, isNull);
@@ -127,8 +127,8 @@ void main() {
         includeInNetWorth: false,
       ),
     );
-    _deposit(ledger, DateTime.utc(2026, 8, 1));
-    _deposit(ledger, DateTime.utc(2026, 11, 1), sourceID: _excludedAccountID);
+    _deposit(ledger, DateTime.utc(2026, 8));
+    _deposit(ledger, DateTime.utc(2026, 11), sourceID: _excludedAccountID);
     final container = _setup(ledger);
 
     expect(_tile(container)!.note, isNull);

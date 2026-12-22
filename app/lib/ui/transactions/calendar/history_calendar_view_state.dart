@@ -3,9 +3,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 class HistoryCalendarKey extends Equatable {
-  const HistoryCalendarKey._({required this.month});
+  const new _({required this.month});
 
-  factory HistoryCalendarKey.forMonth(DateTime date) =>
+  factory forMonth(DateTime date) =>
       HistoryCalendarKey._(month: startOfMonthUtc(date));
 
   final DateTime month;
@@ -16,7 +16,7 @@ class HistoryCalendarKey extends Equatable {
 
 @immutable
 class HistoryCalendarMonth extends Equatable {
-  HistoryCalendarMonth({
+  new({
     required Set<DateTime> recordedDays,
     required Set<DateTime> planDays,
     required Map<DateTime, HistoryCalendarDay> days,
@@ -35,7 +35,7 @@ class HistoryCalendarMonth extends Equatable {
 }
 
 class HistoryCalendarDay extends Equatable {
-  HistoryCalendarDay({
+  new({
     required List<HistoryCalendarEntryRow> entries,
     required List<HistoryCalendarPlanRow> plans,
   }) : entries = List.unmodifiable(entries),
@@ -49,7 +49,7 @@ class HistoryCalendarDay extends Equatable {
 }
 
 class HistoryCalendarEntryRow extends Equatable {
-  HistoryCalendarEntryRow({
+  new({
     required String entryId,
     required this.title,
     required this.caption,
@@ -66,11 +66,7 @@ class HistoryCalendarEntryRow extends Equatable {
 }
 
 class HistoryCalendarPlanRow extends Equatable {
-  const HistoryCalendarPlanRow({
-    required this.date,
-    required this.name,
-    required this.amount,
-  });
+  const new({required this.date, required this.name, required this.amount});
 
   final DateTime date;
   final String name;

@@ -21,7 +21,7 @@ const List<String> moneyManagerHeader = [
 ];
 
 class NumericCell {
-  const NumericCell(this.text);
+  const new(this.text);
 
   final String text;
 }

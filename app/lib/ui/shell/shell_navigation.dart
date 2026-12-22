@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
 class ShellRequest extends Equatable {
-  const ShellRequest({required this.occurrence});
+  const new({required this.occurrence});
 
   final int occurrence;
 
@@ -31,7 +31,8 @@ class ShellNavigationController extends Notifier<ShellRequest?> {
   }
 }
 
-final shellNavigationProvider =
+final NotifierProvider<ShellNavigationController, ShellRequest?>
+shellNavigationProvider =
     NotifierProvider.autoDispose<ShellNavigationController, ShellRequest?>(
       ShellNavigationController.new,
     );
@@ -53,7 +54,8 @@ class NewPlanEntryRequestController extends Notifier<ShellRequest?> {
   }
 }
 
-final newPlanEntryRequestProvider =
+final NotifierProvider<NewPlanEntryRequestController, ShellRequest?>
+newPlanEntryRequestProvider =
     NotifierProvider.autoDispose<NewPlanEntryRequestController, ShellRequest?>(
       NewPlanEntryRequestController.new,
     );

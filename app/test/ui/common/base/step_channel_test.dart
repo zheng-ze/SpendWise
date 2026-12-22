@@ -13,7 +13,8 @@ class _Emitter extends Notifier<int> with StepEmitter<String> {
 }
 
 final _plainProvider = NotifierProvider<_Emitter, int>(_Emitter.new);
-final _autoProvider = NotifierProvider.autoDispose<_Emitter, int>(_Emitter.new);
+final NotifierProvider<_Emitter, int> _autoProvider =
+    NotifierProvider.autoDispose<_Emitter, int>(_Emitter.new);
 
 void main() {
   group('StepChannel', () {

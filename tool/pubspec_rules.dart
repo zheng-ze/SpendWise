@@ -7,7 +7,7 @@ import 'repo_packages.dart';
 
 const _devDependenciesSection = 'dev_dependencies';
 const overridesSection = 'dependency_overrides';
-const _dependencySections = {
+const Set<String> _dependencySections = {
   'dependencies',
   _devDependenciesSection,
   overridesSection,

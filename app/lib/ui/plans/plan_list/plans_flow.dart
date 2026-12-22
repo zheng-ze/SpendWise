@@ -20,7 +20,7 @@ import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 const _deleteBodyText = 'Entries it already added stay in History.';
 
 class PlansFlow extends FlowBase<PlanListStep> {
-  const PlansFlow({super.key, required this.header});
+  const new({required this.header, super.key});
 
   final Widget header;
 
@@ -69,7 +69,7 @@ class _PlansFlowState extends FlowBaseState<PlanListStep, PlansFlow> {
   StepSubscription _openSteps(String planID) => listenToSteps(
     ref,
     planDetailViewModelProvider(planID).notifier,
-    (PlanDetailStep step) => _handleDetailStep(planID, step),
+    (step) => _handleDetailStep(planID, step),
   );
 
   void _clearSelectionWhenMissing(String planID, PlanDetailPhase? phase) {

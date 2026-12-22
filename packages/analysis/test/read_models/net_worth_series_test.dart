@@ -5,10 +5,10 @@ import 'package:test/test.dart';
 
 import 'package:test_support/builders.dart';
 
-final _checking = uuid(1);
-final _card = uuid(2);
-final _hidden = uuid(3);
-final _pocket = uuid(4);
+final String _checking = uuid(1);
+final String _card = uuid(2);
+final String _hidden = uuid(3);
+final String _pocket = uuid(4);
 final _today = DateTime.utc(2026, 10, 15);
 
 Decimal _money(String value) => Decimal.parse(value);
@@ -86,7 +86,7 @@ void main() {
 
     test('an entry tomorrow in the same month is left out', () {
       final state = _ledgerWith({
-        DateTime.utc(2026, 10, 1): '10',
+        DateTime.utc(2026, 10): '10',
         DateTime.utc(2026, 10, 16): '99',
       });
 
@@ -95,7 +95,7 @@ void main() {
 
     test('an entry next month is left out of every point', () {
       final state = _ledgerWith({
-        DateTime.utc(2026, 10, 1): '10',
+        DateTime.utc(2026, 10): '10',
         DateTime.utc(2026, 11): '99',
       });
 
@@ -410,7 +410,7 @@ void main() {
     test('an entry dated after today that counts is flagged', () {
       final state = _ledgerWith({
         DateTime.utc(2026, 9, 5): '100',
-        DateTime.utc(2026, 11, 1): '50',
+        DateTime.utc(2026, 11): '50',
       });
 
       expect(_series(state).excludesDatedAhead, isTrue);
@@ -439,7 +439,7 @@ void main() {
       state.addAccount(account(_hidden, includeInNetWorth: false));
       state.addEntry(
         entry(
-          date: DateTime.utc(2026, 11, 1),
+          date: DateTime.utc(2026, 11),
           amount: _money('50'),
           sourceID: _hidden,
         ),

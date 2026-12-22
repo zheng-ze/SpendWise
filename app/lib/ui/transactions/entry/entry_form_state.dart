@@ -7,7 +7,7 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 enum EntryFormMode { newEntry, editing }
 
 class EntryFormViewState {
-  const EntryFormViewState({
+  const new({
     required this.mode,
     required this.kind,
     required this.amountText,

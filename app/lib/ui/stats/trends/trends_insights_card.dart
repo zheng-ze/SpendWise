@@ -11,7 +11,7 @@ const _titleGap = 2.0;
 const _rowGap = 8.0;
 
 class TrendsInsightsCard extends StatelessWidget {
-  const TrendsInsightsCard({super.key, required this.insights});
+  const new({required this.insights, super.key});
 
   final TrendsInsights insights;
 
@@ -39,7 +39,7 @@ class TrendsInsightsCard extends StatelessWidget {
 }
 
 class _InsightRow extends StatelessWidget {
-  const _InsightRow({required this.insight});
+  const new({required this.insight});
 
   final TrendsInsight insight;
 

@@ -9,13 +9,13 @@ void main() {
 
   group('AppSettings.scanStripEnabled', () {
     test('defaults to true when nothing has been saved', () async {
-      final settings = AppSettings();
+      const settings = AppSettings();
 
       expect(await settings.scanStripEnabled(), isTrue);
     });
 
     test('round-trips a value written with setScanStripEnabled', () async {
-      final settings = AppSettings();
+      const settings = AppSettings();
 
       await settings.setScanStripEnabled(value: false);
       expect(await settings.scanStripEnabled(), isFalse);

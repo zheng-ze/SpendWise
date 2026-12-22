@@ -20,7 +20,7 @@ LedgerState buildMoneyManagerLedger(
 typedef _CategoryKey = (CategoryKind kind, String? parent, String name);
 
 final class _LedgerBuilder {
-  _LedgerBuilder(this._ledger, this._newID);
+  new(this._ledger, this._newID);
 
   final LedgerState _ledger;
   final String Function() _newID;

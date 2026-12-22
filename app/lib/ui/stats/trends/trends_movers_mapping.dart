@@ -29,7 +29,7 @@ TrendsCategoryMovers mapCategoryMovers(
   if (insights.state == InsightState.historyNeeded) {
     return TrendsCategoryMovers(
       aside: null,
-      rows: [],
+      rows: const [],
       qualifier: null,
       emptyMessage: _historyNeededMessage,
     );

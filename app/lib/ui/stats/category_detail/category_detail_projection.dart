@@ -13,7 +13,7 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_trend_mapping
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 class CategoryDetailViewState {
-  const CategoryDetailViewState({
+  const new({
     required this.detailDate,
     required this.scope,
     required this.kind,

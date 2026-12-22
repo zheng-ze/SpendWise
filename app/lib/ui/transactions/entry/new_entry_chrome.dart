@@ -51,11 +51,11 @@ AppSheetPresentation entryFormPresentation(
 }
 
 class NewEntryHeader extends StatelessWidget {
-  const NewEntryHeader({
-    super.key,
+  const new({
     required this.presentation,
     required this.title,
     required this.actionLabel,
+    super.key,
     this.onSave,
   });
 
@@ -77,7 +77,7 @@ class NewEntryHeader extends StatelessWidget {
 }
 
 class _SideAction extends StatelessWidget {
-  const _SideAction({required this.label, required this.onPressed});
+  const new({required this.label, required this.onPressed});
 
   final String label;
 
@@ -96,11 +96,11 @@ class _SideAction extends StatelessWidget {
 }
 
 class NewEntrySaveFooter extends StatelessWidget {
-  const NewEntrySaveFooter({
-    super.key,
+  const new({
     required this.label,
     required this.onSave,
     required this.keypad,
+    super.key,
   });
 
   final String label;
@@ -138,7 +138,7 @@ class NewEntrySaveFooter extends StatelessWidget {
 }
 
 class NewEntryLoadingForm extends StatelessWidget {
-  const NewEntryLoadingForm({
+  const new({
     super.key,
     this.frame = EntryFormFrame.sheet,
     this.title = addEntryTitle,
@@ -189,7 +189,7 @@ class NewEntryLoadingForm extends StatelessWidget {
 }
 
 class _NewEntryLoadingBody extends StatelessWidget {
-  const _NewEntryLoadingBody();
+  const new();
 
   @override
   Widget build(BuildContext context) {

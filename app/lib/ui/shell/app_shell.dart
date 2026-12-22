@@ -22,7 +22,7 @@ const _noSafeLeftInset = 0.0;
 const _noRailGutter = 0.0;
 
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key, this.bodies = const {}, this.moneySourceId});
+  const new({super.key, this.bodies = const {}, this.moneySourceId});
 
   final Map<ShellDestination, WidgetBuilder> bodies;
   final String? Function()? moneySourceId;
@@ -171,7 +171,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 }
 
 class _ShellStack extends StatelessWidget {
-  const _ShellStack({
+  const new({
     required this.selected,
     required this.bodies,
     required this.rail,
@@ -230,7 +230,7 @@ class _ShellStack extends StatelessWidget {
 }
 
 class _ShellRailViewport extends StatelessWidget {
-  const _ShellRailViewport({required this.rail});
+  const new({required this.rail});
 
   final Widget rail;
 
@@ -247,7 +247,7 @@ class _ShellRailViewport extends StatelessWidget {
 }
 
 class _DestinationBody extends StatelessWidget {
-  const _DestinationBody({required this.selected, required this.bodies});
+  const new({required this.selected, required this.bodies});
 
   final ShellDestination selected;
 

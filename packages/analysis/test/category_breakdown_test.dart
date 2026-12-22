@@ -4,18 +4,18 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-final _main = testId(1);
-final _childA = testId(2);
-final _childB = testId(3);
-final _childless = testId(4);
-final _checking = testId(10);
-final _flagged = testId(11);
+final String _main = testId(1);
+final String _childA = testId(2);
+final String _childB = testId(3);
+final String _childless = testId(4);
+final String _checking = testId(10);
+final String _flagged = testId(11);
 const _syntheticID = 'transfer-expense:2';
 
-final _window = DateRange(DateTime.utc(2026, 1, 1), DateTime.utc(2026, 2, 1));
+final _window = DateRange(DateTime.utc(2026), DateTime.utc(2026, 2));
 final _day = DateTime.utc(2026, 1, 10);
-final _incomeMain = testId(5);
-final _incomeChild = testId(6);
+final String _incomeMain = testId(5);
+final String _incomeChild = testId(6);
 
 class _Booking {
   _Booking(this.categoryID, this.amount, {this.income = false, DateTime? date})
@@ -104,8 +104,8 @@ BreakdownRow _row(
   String? bucketID,
   String? mainBucketID,
   int amount, {
-  bool isDirect = false,
   required String share,
+  bool isDirect = false,
 }) => BreakdownRow(
   bucketID: bucketID,
   mainBucketID: mainBucketID,
@@ -450,13 +450,11 @@ void main() {
       );
       state.addEntry(
         Entry(
-          id: null,
           amount: Decimal.parse('-0.0001'),
           name: 'entry',
           sourceID: _checking,
           categoryID: tiny,
           date: _day,
-          includeInAnalysis: true,
         ),
       );
 
@@ -546,10 +544,10 @@ void main() {
       ],
       bookings: [
         _Booking(_childA, 1, date: DateTime.utc(2025, 12, 31)),
-        _Booking(_childA, 2, date: DateTime.utc(2026, 1, 1)),
+        _Booking(_childA, 2, date: DateTime.utc(2026)),
         _Booking(_childA, 4, date: DateTime.utc(2026, 1, 31)),
-        _Booking(_childA, 8, date: DateTime.utc(2026, 2, 1)),
-        _Booking(_childA, 16, date: DateTime.utc(2026, 3, 1)),
+        _Booking(_childA, 8, date: DateTime.utc(2026, 2)),
+        _Booking(_childA, 16, date: DateTime.utc(2026, 3)),
         _Booking(_main, 32, date: DateTime.utc(2026, 1, 15)),
         _Booking(
           _incomeChild,
@@ -557,19 +555,14 @@ void main() {
           income: true,
           date: DateTime.utc(2025, 12, 31),
         ),
-        _Booking(_incomeChild, 3, income: true, date: DateTime.utc(2026, 1, 1)),
+        _Booking(_incomeChild, 3, income: true, date: DateTime.utc(2026)),
         _Booking(
           _incomeChild,
           5,
           income: true,
           date: DateTime.utc(2026, 1, 31),
         ),
-        _Booking(
-          _incomeChild,
-          128,
-          income: true,
-          date: DateTime.utc(2026, 2, 1),
-        ),
+        _Booking(_incomeChild, 128, income: true, date: DateTime.utc(2026, 2)),
         _Booking(
           _incomeMain,
           64,

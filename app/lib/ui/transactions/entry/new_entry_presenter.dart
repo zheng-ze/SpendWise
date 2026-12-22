@@ -16,7 +16,8 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 
-final newEntryPresentationControllerProvider =
+final Provider<NewEntryPresentationController>
+newEntryPresentationControllerProvider =
     Provider.autoDispose<NewEntryPresentationController>((ref) {
       ref.listen(entryFormViewModelProvider(null), (_, _) {});
       final controller = NewEntryPresentationController(ref);
@@ -24,7 +25,7 @@ final newEntryPresentationControllerProvider =
       return controller;
     });
 
-const newEntryFormKey = ValueKey('new-entry-form');
+const ValueKey<String> newEntryFormKey = ValueKey('new-entry-form');
 
 Future<void> openNewEntry({
   required BuildContext context,
@@ -42,7 +43,7 @@ Future<void> openNewEntry({
 }
 
 class NewEntryPresentationController {
-  NewEntryPresentationController(this._providerRef);
+  new(this._providerRef);
 
   final Ref _providerRef;
   _AddSession? _session;
@@ -197,7 +198,7 @@ class NewEntryPresentationController {
 }
 
 class _AddAttempt {
-  const _AddAttempt({
+  const new({
     required this.attempt,
     required this.future,
     required this.notifier,
@@ -211,7 +212,7 @@ class _AddAttempt {
 }
 
 class _AddSession {
-  _AddSession(this._providerRef, this._controller, this.owner, this.ref);
+  new(this._providerRef, this._controller, this.owner, this.ref);
 
   final Ref _providerRef;
   final NewEntryPresentationController _controller;

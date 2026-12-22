@@ -60,7 +60,7 @@ String _asideText(FixedVsFlexible read) {
 }
 
 int _tenthsOf(Decimal percent) {
-  final tenths = (percent * Decimal.fromInt(_tenthsPerPercent)).round(scale: 0);
+  final tenths = roundWhole(percent * Decimal.fromInt(_tenthsPerPercent));
   if (tenths <= Decimal.fromInt(_emptyTenths)) return _emptyTenths;
   if (tenths >= Decimal.fromInt(_fullTenths)) return _fullTenths;
   final inRange = tenths.toBigInt();

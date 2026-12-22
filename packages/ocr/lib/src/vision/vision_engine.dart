@@ -19,7 +19,7 @@ class PluginVisionEngine implements VisionEngine {
       imageBytes,
     );
     if (result == null) {
-      throw TextRecognitionFailure('Vision channel returned null');
+      throw const TextRecognitionFailure('Vision channel returned null');
     }
     return result;
   }

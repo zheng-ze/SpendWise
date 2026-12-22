@@ -5,6 +5,7 @@ import 'package:analysis/summaries/calendar.dart';
 import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
@@ -18,7 +19,7 @@ abstract class HistoryCalendarViewModel {
 class HistoryCalendarNotifier
     extends AsyncNotifier<SectionState<HistoryCalendarMonth>>
     implements HistoryCalendarViewModel {
-  HistoryCalendarNotifier(this.key);
+  new(this.key);
 
   final HistoryCalendarKey key;
 
@@ -47,7 +48,12 @@ class HistoryCalendarNotifier
   }
 }
 
-final historyCalendarViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  HistoryCalendarNotifier,
+  SectionState<HistoryCalendarMonth>,
+  HistoryCalendarKey
+>
+historyCalendarViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       HistoryCalendarNotifier,
       SectionState<HistoryCalendarMonth>,

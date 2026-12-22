@@ -16,11 +16,11 @@ import 'package:spendwise/ui/stats/trends/trends_intent.dart';
 import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 
 sealed class TrendsStep {
-  const TrendsStep();
+  const new();
 }
 
 final class TrendsCategoryDetailRequested extends TrendsStep {
-  const TrendsCategoryDetailRequested(this.args);
+  const new(this.args);
 
   final CategoryDetailArgs args;
 }
@@ -29,7 +29,7 @@ enum TrendsCategoryDetailSource { selectedPeriod, wholePeriod }
 
 @immutable
 class TrendsViewState {
-  const TrendsViewState({required this.body});
+  const new({required this.body});
 
   final SectionState<TrendsBody> body;
 }
@@ -144,7 +144,8 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
   }
 }
 
-final trendsViewModelProvider =
+final AsyncNotifierProvider<TrendsNotifier, TrendsViewState>
+trendsViewModelProvider =
     AsyncNotifierProvider.autoDispose<TrendsNotifier, TrendsViewState>(
       TrendsNotifier.new,
     );

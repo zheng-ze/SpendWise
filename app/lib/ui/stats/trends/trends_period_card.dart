@@ -9,7 +9,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class TrendsCard extends StatelessWidget {
-  const TrendsCard({super.key, required this.children});
+  const new({required this.children, super.key});
 
   final List<Widget> children;
 
@@ -24,11 +24,11 @@ class TrendsCard extends StatelessWidget {
 }
 
 class TrendsChart extends StatelessWidget {
-  const TrendsChart({
-    super.key,
+  const new({
     required this.bars,
     required this.selectedIndex,
     required this.onSelect,
+    super.key,
   });
 
   final List<TrendsBar> bars;
@@ -54,7 +54,7 @@ class TrendsChart extends StatelessWidget {
 }
 
 class TrendsHeadlineView extends StatelessWidget {
-  const TrendsHeadlineView({super.key, required this.headline});
+  const new({required this.headline, super.key});
 
   final TrendsHeadline headline;
 
@@ -84,7 +84,7 @@ class TrendsHeadlineView extends StatelessWidget {
 }
 
 class _HeadlineWrap extends StatelessWidget {
-  const _HeadlineWrap({
+  const new({
     required this.label,
     required this.headline,
     required this.maxWidth,
@@ -109,7 +109,7 @@ class _HeadlineWrap extends StatelessWidget {
 }
 
 class _HeadlineTrailing extends StatelessWidget {
-  const _HeadlineTrailing({required this.headline, required this.maxWidth});
+  const new({required this.headline, required this.maxWidth});
 
   final TrendsHeadline headline;
   final double maxWidth;
@@ -139,7 +139,7 @@ class _HeadlineTrailing extends StatelessWidget {
 }
 
 class TrendsUsualView extends StatelessWidget {
-  const TrendsUsualView({super.key, required this.usual});
+  const new({required this.usual, super.key});
 
   final TrendsUsual usual;
 

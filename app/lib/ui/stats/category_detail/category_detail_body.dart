@@ -10,7 +10,7 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 class CategoryDetailReadyBody {
-  CategoryDetailReadyBody({
+  new({
     required this.sourceRevision,
     required this.mainCategory,
     required this.title,
@@ -44,7 +44,7 @@ class CategoryDetailReadyBody {
 
 @immutable
 class CategoryDetailTrendBody {
-  const CategoryDetailTrendBody({
+  const new({
     required this.mode,
     required this.period,
     required this.bars,
@@ -61,10 +61,8 @@ class CategoryDetailTrendBody {
 
 @immutable
 class CategoryDetailTrendSelection {
-  CategoryDetailTrendSelection({
-    required this.headline,
-    required Iterable<TransactionRow> rows,
-  }) : rows = List.unmodifiable(rows);
+  new({required this.headline, required Iterable<TransactionRow> rows})
+    : rows = List.unmodifiable(rows);
 
   final TrendsHeadline headline;
   final List<TransactionRow> rows;
@@ -72,11 +70,7 @@ class CategoryDetailTrendSelection {
 
 @immutable
 class CategoryDetailScopeChip {
-  const CategoryDetailScopeChip({
-    required this.label,
-    required this.scope,
-    required this.selected,
-  });
+  const new({required this.label, required this.scope, required this.selected});
 
   final String label;
   final CategoryScope scope;
@@ -85,7 +79,7 @@ class CategoryDetailScopeChip {
 
 @immutable
 class CategoryDetailBreakdownRow {
-  const CategoryDetailBreakdownRow({
+  const new({
     required this.id,
     required this.label,
     required this.scope,

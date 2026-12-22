@@ -23,11 +23,11 @@ const _buttonsGap = 8.0;
 const _deleteLabel = 'Delete plan';
 
 class PlanDetailContent extends StatelessWidget {
-  const PlanDetailContent({
-    super.key,
+  const new({
     required this.viewState,
     required this.onEdit,
     required this.onDelete,
+    super.key,
   });
 
   final PlanDetailViewState viewState;
@@ -90,7 +90,7 @@ class PlanDetailContent extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const new({required this.label, required this.value});
 
   final String label;
   final String value;

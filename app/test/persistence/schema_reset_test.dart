@@ -17,25 +17,25 @@ const _ledgerTables = {
   'budgets',
 };
 
-const _freshTables = {..._ledgerTables, 'store_meta'};
+const Set<String> _freshTables = {..._ledgerTables, 'store_meta'};
 
 const _createLegacyAccounts =
     'CREATE TABLE accounts (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, '
     'legacy_blob BLOB NOT NULL, lifecycle INTEGER NOT NULL)';
 const _insertLegacyAccount =
     'INSERT INTO accounts (id, name, legacy_blob, lifecycle) '
-    'VALUES (\'a1\', \'old\', x\'00\', 0)';
+    "VALUES ('a1', 'old', x'00', 0)";
 const _createLegacyStoreMeta =
     'CREATE TABLE store_meta (id INTEGER NOT NULL PRIMARY KEY, '
     'legacy_flag TEXT NOT NULL, has_seeded INTEGER NOT NULL DEFAULT 0)';
 
-const _legacyStatements = [
+const List<String> _legacyStatements = [
   'CREATE TABLE legacy_extra (id INTEGER PRIMARY KEY, note TEXT)',
-  'INSERT INTO legacy_extra (id, note) VALUES (1, \'old\')',
+  "INSERT INTO legacy_extra (id, note) VALUES (1, 'old')",
   _createLegacyAccounts,
   _insertLegacyAccount,
   _createLegacyStoreMeta,
-  'INSERT INTO store_meta (id, legacy_flag, has_seeded) VALUES (0, \'x\', 1)',
+  "INSERT INTO store_meta (id, legacy_flag, has_seeded) VALUES (0, 'x', 1)",
   'PRAGMA user_version = $_legacyVersion',
 ];
 

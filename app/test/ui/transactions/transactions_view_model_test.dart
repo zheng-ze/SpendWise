@@ -176,7 +176,7 @@ void main() {
         transactionsViewModelProvider(null).notifier,
       );
 
-      viewModel.setDate(DateTime.utc(2026, 1, 1));
+      viewModel.setDate(DateTime.utc(2026));
       viewModel.previousMonth();
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
@@ -194,7 +194,7 @@ void main() {
       viewModel.nextMonth();
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
-      expect(state.selectedDate, DateTime.utc(2027, 1));
+      expect(state.selectedDate, DateTime.utc(2027));
     });
 
     test(
@@ -230,7 +230,7 @@ void main() {
           amount: dec('-7'),
           name: 'April',
           sourceID: account.id,
-          date: DateTime.utc(2026, 4, 1),
+          date: DateTime.utc(2026, 4),
         );
         final container = containerFor(
           buildLedger(
@@ -268,7 +268,7 @@ void main() {
           amount: dec('-5'),
           name: 'April scoped expense',
           sourceID: account.id,
-          date: DateTime.utc(2026, 4, 1),
+          date: DateTime.utc(2026, 4),
         );
         final mayIncome = Entry(
           amount: dec('20'),

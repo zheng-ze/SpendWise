@@ -13,11 +13,7 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 class BudgetWatchTray extends ConsumerWidget {
-  const BudgetWatchTray({
-    super.key,
-    required this.budgetWatch,
-    required this.viewModel,
-  });
+  const new({required this.budgetWatch, required this.viewModel, super.key});
 
   final SectionState<OverviewBudgetWatch> budgetWatch;
   final OverviewViewModel viewModel;
@@ -51,7 +47,7 @@ class BudgetWatchTray extends ConsumerWidget {
 }
 
 class BudgetWatchEmpty extends StatelessWidget {
-  const BudgetWatchEmpty({super.key, required this.onAdd});
+  const new({required this.onAdd, super.key});
 
   final VoidCallback onAdd;
 
@@ -68,12 +64,12 @@ class BudgetWatchEmpty extends StatelessWidget {
 }
 
 class BudgetWatchRows extends StatelessWidget {
-  const BudgetWatchRows({
-    super.key,
+  const new({
     required this.rows,
     required this.headline,
     required this.chartColours,
     required this.viewModel,
+    super.key,
   });
 
   final List<BudgetListCard> rows;
@@ -112,13 +108,13 @@ class BudgetWatchRows extends StatelessWidget {
 }
 
 class BudgetWatchRow extends StatelessWidget {
-  const BudgetWatchRow({
-    super.key,
+  const new({
     required this.row,
     required this.index,
     required this.isLast,
     required this.chartColours,
     required this.onTap,
+    super.key,
   });
 
   final BudgetListCard row;

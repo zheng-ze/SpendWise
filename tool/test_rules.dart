@@ -4,7 +4,7 @@ import 'test_hygiene_lines.dart';
 import 'test_state_lines.dart';
 
 const testsGroup = 'tests';
-const testRoots = [...allTestRoots, 'tool/test/'];
+const List<String> testRoots = [...allTestRoots, 'tool/test/'];
 const ioSeams = [
   'app/test/conventions/repo_conventions_test.dart',
   'app/test/platform/orientation_config_test.dart',

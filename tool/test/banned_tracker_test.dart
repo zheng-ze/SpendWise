@@ -34,16 +34,16 @@ const _pureDiagnosticNames = {
 };
 
 final _lintNames = RegExp(
-  r'(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
-  r'|use_string_buffers'
-  r'|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
-  r'|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
-  r'|null_check_on_nullable_type_parameter|parameter_assignments'
-  r'|hash_and_equals|test_types_in_equals|unawaited_futures'
-  r'|cancel_subscriptions|close_sinks|implementation_imports'
-  r'|always_use_package_imports|depend_on_referenced_packages'
-  r'|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
-  r'|duplicate_import|unnecessary_import)',
+  '(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
+  '|use_string_buffers'
+  '|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
+  '|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
+  '|null_check_on_nullable_type_parameter|parameter_assignments'
+  '|hash_and_equals|test_types_in_equals|unawaited_futures'
+  '|cancel_subscriptions|close_sinks|implementation_imports'
+  '|always_use_package_imports|depend_on_referenced_packages'
+  '|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
+  '|duplicate_import|unnecessary_import)',
 );
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
@@ -77,7 +77,7 @@ List<_Row> _parseRows() {
   return rows.where((row) => row.id != 'Rule id' && row.id != '---').toList();
 }
 
-final _rows = _parseRows();
+final List<_Row> _rows = _parseRows();
 
 Set<String> _rowIds(String mechanism) => _rows
     .where((row) => row.mechanism == mechanism && row.status == _enforcedStatus)

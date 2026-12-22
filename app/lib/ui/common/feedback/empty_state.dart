@@ -6,10 +6,10 @@ import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
+  const new({
     required this.icon,
     required this.title,
+    super.key,
     this.body,
     this.actionLabel,
     this.onAction,
@@ -69,11 +69,7 @@ class EmptyState extends StatelessWidget {
       );
     }
     if (action != null) content.add(action);
-    final column = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: content,
-    );
+    final column = Column(mainAxisSize: MainAxisSize.min, children: content);
     if (Theme.of(context).brightness != Brightness.light) {
       return Padding(padding: _padding, child: column);
     }
@@ -87,7 +83,7 @@ class EmptyState extends StatelessWidget {
 }
 
 class _EmptyAction extends StatelessWidget {
-  const _EmptyAction({required this.label, required this.onPressed});
+  const new({required this.label, required this.onPressed});
 
   static const _actionTopPadding = 10.0;
 

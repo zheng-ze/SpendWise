@@ -30,7 +30,7 @@ void main() {
     }
 
     test('rejects a null amount', () {
-      expect(save(amount: null), isFalse);
+      expect(save(), isFalse);
     });
 
     test('rejects a zero amount', () {

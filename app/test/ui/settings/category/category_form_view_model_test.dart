@@ -62,8 +62,8 @@ void main() {
   }
 
   TransactionCategory category({
-    String? id,
     required String name,
+    String? id,
     CategoryKind kind = CategoryKind.expense,
     String? parentID,
   }) => testCategory(
@@ -638,7 +638,7 @@ void main() {
       final entry = Entry(
         name: 'Groceries',
         amount: Decimal.parse('-10'),
-        date: DateTime.utc(2024, 1, 1),
+        date: DateTime.utc(2024),
         sourceID: account.id,
         categoryID: existing.id,
       );
@@ -665,7 +665,7 @@ void main() {
       final entry = Entry(
         name: 'Groceries',
         amount: Decimal.parse('-10'),
-        date: DateTime.utc(2024, 1, 1),
+        date: DateTime.utc(2024),
         sourceID: account.id,
         categoryID: existing.id,
       ).settingLifecycle(LifecycleState.archived);

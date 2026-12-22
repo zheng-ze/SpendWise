@@ -17,7 +17,7 @@ const _foodID = '33333333-3333-3333-3333-333333333333';
 const _payID = '44444444-4444-4444-4444-444444444444';
 const _hiddenID = '66666666-6666-6666-6666-666666666666';
 
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 
 void _populate(Ledger ledger) {
   ledger.commands.addAccount(
@@ -111,13 +111,13 @@ void _populate(Ledger ledger) {
   entry(
     '${p}000000000004',
     '-5.00',
-    DateTime.utc(2027, 2, 1),
+    DateTime.utc(2027, 2),
     categoryID: _foodID,
   );
   entry(
     '${p}000000000005',
     '-7.00',
-    DateTime.utc(2027, 4, 1),
+    DateTime.utc(2027, 4),
     categoryID: _foodID,
   );
   entry(
@@ -173,13 +173,13 @@ void _populate(Ledger ledger) {
   ledger.commands.setOpeningBalance(
     Decimal.parse('100'),
     _checkingID,
-    date: DateTime.utc(2027, 3, 1),
+    date: DateTime.utc(2027, 3),
   );
 }
 
 MonthSlot _slot(MonthSpread spread, int year, int month) {
   return spread.slots.singleWhere(
-    (slot) => slot.month == DateTime.utc(year, month, 1),
+    (slot) => slot.month == DateTime.utc(year, month),
   );
 }
 
@@ -310,7 +310,7 @@ void main() {
     var notifications = 0;
     queries.addListener(() => notifications++);
 
-    queries.setToday(DateTime.utc(2027, 6, 1));
+    queries.setToday(DateTime.utc(2027, 6));
     expect(setup.runner.calls, calls);
     expect(notifications, 1);
 
@@ -318,13 +318,13 @@ void main() {
       MonthSpreadQuery(endMonth: _endMonth, kind: CategoryKind.expense),
     );
     expect(spread.state, AnalysisQueryState.ready);
-    expect(spread.value?.currentMonth, DateTime.utc(2027, 6, 1));
+    expect(spread.value?.currentMonth, DateTime.utc(2027, 6));
     expect(_slot(spread.value!, 2027, 5).total, Decimal.parse('12.00'));
     expect(_slot(spread.value!, 2027, 5).itemCount, 2);
 
     final june = queries.read(
       MonthSpreadQuery(
-        endMonth: DateTime.utc(2027, 6, 1),
+        endMonth: DateTime.utc(2027, 6),
         kind: CategoryKind.income,
       ),
     );
@@ -341,14 +341,14 @@ void main() {
 
     final failed = queries.read(
       MonthSpreadQuery(
-        endMonth: DateTime.utc(2027, 6, 1),
+        endMonth: DateTime.utc(2027, 6),
         kind: CategoryKind.expense,
       ),
     );
     expect(failed.state, AnalysisQueryState.failed);
 
     final period = queries.read(
-      PeriodQuery(window: DateRange(_endMonth, DateTime.utc(2027, 6, 1))),
+      PeriodQuery(window: DateRange(_endMonth, DateTime.utc(2027, 6))),
     );
     expect(period.state, AnalysisQueryState.ready);
     expect(period.value?.spent, Decimal.parse('12.00'));

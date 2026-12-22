@@ -20,14 +20,14 @@ const historyTopCategoriesTitle = 'Top categories';
 const historyTopCategoriesErrorMessage = "Couldn't load your top categories";
 
 const historyPageHorizontalInset = 14.0;
-const _compactHorizontalInset = Tray.contentPadding + edgeThickness;
+const double _compactHorizontalInset = Tray.contentPadding + edgeThickness;
 const _cardPadding = EdgeInsetsDirectional.fromSTEB(
   Tray.contentPadding,
   Tray.contentPadding,
   Tray.contentPadding,
   0,
 );
-const _fullWidth = double.infinity;
+const double _fullWidth = double.infinity;
 const _rowGap = 10.0;
 const _actionTopGap = 4.0;
 const _medallionGap = 10.0;
@@ -53,10 +53,10 @@ TopCategoriesBody historyTopCategoriesBodyOf(
 }
 
 class HistoryTopCategoriesSection extends ConsumerWidget {
-  const HistoryTopCategoriesSection({
-    super.key,
+  const new({
     required this.selectedDate,
     required this.onOpenTrends,
+    super.key,
   });
 
   final DateTime selectedDate;
@@ -97,7 +97,7 @@ class HistoryTopCategoriesSection extends ConsumerWidget {
 }
 
 class _TrayWithAction extends StatelessWidget {
-  const _TrayWithAction({required this.content, required this.onOpenTrends});
+  const new({required this.content, required this.onOpenTrends});
 
   final Widget content;
   final VoidCallback onOpenTrends;
@@ -125,7 +125,7 @@ class _TrayWithAction extends StatelessWidget {
 }
 
 class _TopCategoriesCard extends StatelessWidget {
-  const _TopCategoriesCard({required this.rows, required this.onOpenTrends});
+  const new({required this.rows, required this.onOpenTrends});
 
   final List<TopCategoryRow> rows;
   final VoidCallback onOpenTrends;
@@ -139,7 +139,7 @@ class _TopCategoriesCard extends StatelessWidget {
 }
 
 class _LoadingCard extends StatelessWidget {
-  const _LoadingCard({required this.onOpenTrends});
+  const new({required this.onOpenTrends});
 
   final VoidCallback onOpenTrends;
 
@@ -153,7 +153,7 @@ class _LoadingCard extends StatelessWidget {
 }
 
 class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.onRetry, required this.onOpenTrends});
+  const new({required this.onRetry, required this.onOpenTrends});
 
   final VoidCallback onRetry;
   final VoidCallback onOpenTrends;
@@ -169,7 +169,7 @@ class _ErrorCard extends StatelessWidget {
 }
 
 class _CompactAction extends StatelessWidget {
-  const _CompactAction({required this.onOpenTrends});
+  const new({required this.onOpenTrends});
 
   final VoidCallback onOpenTrends;
 
@@ -183,7 +183,7 @@ class _CompactAction extends StatelessWidget {
 }
 
 class _TopCategoryRowView extends StatelessWidget {
-  const _TopCategoryRowView({required this.row});
+  const new({required this.row});
 
   final TopCategoryRow row;
 
@@ -217,10 +217,6 @@ class _TopCategoryRowView extends StatelessWidget {
         children: [header, bar],
       ),
     );
-    return Row(
-      spacing: _medallionGap,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [medallion, details],
-    );
+    return Row(spacing: _medallionGap, children: [medallion, details]);
   }
 }

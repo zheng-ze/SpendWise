@@ -11,7 +11,7 @@ const _categoryID = '00000000-0000-4000-8000-0000000000c1';
 const _incomeCategoryID = '00000000-0000-4000-8000-0000000000c2';
 const _defaultStatementDay = 10;
 final _may15 = DateTime.utc(2027, 5, 15);
-final _owedDate = DateTime.utc(2027, 1, 1);
+final _owedDate = DateTime.utc(2027);
 
 void _addCategories(LedgerState state) {
   state.addCategory(
@@ -99,7 +99,7 @@ void main() {
     final state = _setup();
     _addOwingCard(state, 1, statementDay: 20);
     _addOwingCard(state, 2, statementDay: 17);
-    _addOwingCard(state, 3, statementDay: 10);
+    _addOwingCard(state, 3);
 
     final cards = _cards(state);
 
@@ -201,7 +201,7 @@ void main() {
 
   test('decemberRollsTheCutIntoJanuary', () {
     final state = _setup();
-    _addOwingCard(state, 1, statementDay: 10);
+    _addOwingCard(state, 1);
 
     final card = _cards(state, today: DateTime.utc(2027, 12, 20)).single;
 

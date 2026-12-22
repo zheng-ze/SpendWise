@@ -149,7 +149,7 @@ void main() {
     });
 
     test('a plan with an end date shows it', () {
-      final end = DateTime.utc(2026, 12, 1);
+      final end = DateTime.utc(2026, 12);
 
       expect(readDetail(buildPlan(endDate: end)).ends, formatEntryDate(end));
     });
@@ -165,7 +165,7 @@ void main() {
     });
 
     test('a plan the cursor has covered shows its last added date', () {
-      final plan = buildPlan(lastResolvedDate: DateTime.utc(2026, 3, 1));
+      final plan = buildPlan(lastResolvedDate: DateTime.utc(2026, 3));
 
       expect(
         readDetail(plan).lastAdded,
@@ -313,7 +313,7 @@ void main() {
       final ledger = buildLedger(plan);
       final (:container, notifier: _) = mount(ledger, plan.id);
 
-      ledger.commands.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3, 1)));
+      ledger.commands.updatePlan(plan.resolvedAt(DateTime.utc(2026, 3)));
 
       final state = stateOf(container, plan.id);
       expect(state.phase, PlanDetailPhase.shown);
@@ -336,7 +336,7 @@ void main() {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

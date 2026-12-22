@@ -24,26 +24,17 @@ const _acMonths = [
   (2026, 10),
 ];
 
-final _acWindow = DateRange(
-  DateTime.utc(2025, 11, 1),
-  DateTime.utc(2026, 11, 1),
-);
+final _acWindow = DateRange(DateTime.utc(2025, 11), DateTime.utc(2026, 11));
 final _acToday = DateTime.utc(2026, 10, 3);
 final _augustDate = DateTime.utc(2026, 8, 12);
-final _januaryWindow = DateRange(
-  DateTime.utc(2027, 1, 1),
-  DateTime.utc(2027, 2, 1),
-);
+final _januaryWindow = DateRange(DateTime.utc(2027), DateTime.utc(2027, 2));
 final _januaryEnd = DateTime.utc(2027, 1, 31);
-final _twoWeekWindow = DateRange(
-  DateTime.utc(2027, 1, 1),
-  DateTime.utc(2027, 1, 15),
-);
+final _twoWeekWindow = DateRange(DateTime.utc(2027), DateTime.utc(2027, 1, 15));
 final _threeWeekWindow = DateRange(
-  DateTime.utc(2027, 1, 1),
+  DateTime.utc(2027),
   DateTime.utc(2027, 1, 22),
 );
-final _firstFriday = DateTime.utc(2027, 1, 1);
+final _firstFriday = DateTime.utc(2027);
 final _firstMonday = DateTime.utc(2027, 1, 4);
 final _firstWednesday = DateTime.utc(2027, 1, 6);
 
@@ -96,7 +87,6 @@ class _Book {
         destinationID: destinationID,
         categoryID: categoryID,
         date: date,
-        includeInAnalysis: true,
       ),
     );
     return id;
@@ -117,7 +107,7 @@ class _Book {
 }
 
 DateTime _firstWeekday(int year, int month, int weekday) {
-  var day = DateTime.utc(year, month, 1);
+  var day = DateTime.utc(year, month);
   while (day.weekday != weekday) {
     day = addDays(day, 1);
   }
@@ -235,7 +225,7 @@ void main() {
 
     final result = book.read(
       window: _twoWeekWindow,
-      today: DateTime.utc(2027, 6, 1),
+      today: DateTime.utc(2027, 6),
     );
 
     expect(result.weekdays.map((entry) => entry.dayCount), everyElement(2));
@@ -261,7 +251,7 @@ void main() {
     final result = dayOfWeekPattern(
       items: analysisItems(spendingBook.state),
       ledger: ledgerBook.state,
-      window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 3, 1)),
+      window: DateRange(DateTime.utc(2027), DateTime.utc(2027, 3)),
       today: addDays(_januaryEnd, 60),
     );
 
@@ -321,7 +311,7 @@ void main() {
 
     expect(
       () => book.read(
-        window: DateRange(DateTime.utc(2027, 2, 1), DateTime.utc(2027, 1, 1)),
+        window: DateRange(DateTime.utc(2027, 2), DateTime.utc(2027)),
         today: _januaryEnd,
       ),
       throwsA(isA<InvalidAnalysisInput>()),

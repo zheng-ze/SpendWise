@@ -13,15 +13,18 @@ import '../../../support/enum_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const _modes = [ShellLayoutMode.phone, ShellLayoutMode.open];
+const List<ShellLayoutMode> _modes = [
+  ShellLayoutMode.phone,
+  ShellLayoutMode.open,
+];
 const _deleteLabel = 'Delete plan';
 const _cancelLabel = 'Cancel';
 const _confirmLabel = 'Delete';
 const _confirmTitle = 'Delete the Rent plan?';
 const _confirmBody = 'Entries it already added stay in History.';
 
-final _confirmButton = find.widgetWithText(FilledButton, _confirmLabel);
-final _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
+final Finder _confirmButton = find.widgetWithText(FilledButton, _confirmLabel);
+final Finder _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
 
 final _generatedEntry = Entry(
   date: DateTime.utc(2026, 3, 5),

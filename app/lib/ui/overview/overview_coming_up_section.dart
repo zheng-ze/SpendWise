@@ -11,11 +11,7 @@ import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class ComingUpTray extends StatelessWidget {
-  const ComingUpTray({
-    super.key,
-    required this.upcoming,
-    required this.onRetry,
-  });
+  const new({required this.upcoming, required this.onRetry, super.key});
 
   final SectionState<List<OverviewUpcomingRow>> upcoming;
   final VoidCallback onRetry;
@@ -45,7 +41,7 @@ class ComingUpTray extends StatelessWidget {
 }
 
 class ComingUpRows extends StatelessWidget {
-  const ComingUpRows({super.key, required this.rows});
+  const new({required this.rows, super.key});
 
   final List<OverviewUpcomingRow> rows;
 
@@ -64,7 +60,7 @@ class ComingUpRows extends StatelessWidget {
 }
 
 class UpcomingRowContent extends StatelessWidget {
-  const UpcomingRowContent({super.key, required this.row});
+  const new({required this.row, super.key});
 
   final OverviewUpcomingRow row;
 
@@ -75,7 +71,7 @@ class UpcomingRowContent extends StatelessWidget {
     final colors = context.colors;
     final amount = row.amount;
     final kind = row.amountKind;
-    final Widget trailing = amount == null || kind == null
+    final trailing = amount == null || kind == null
         ? Padding(
             padding: const EdgeInsetsDirectional.only(
               start: overviewRowTrailingGap,

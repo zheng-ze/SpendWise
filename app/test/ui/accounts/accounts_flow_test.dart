@@ -53,7 +53,7 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
-    subPocketIDs: {'a0000000-0000-0000-0000-000000000003'},
+    subPocketIDs: const {'a0000000-0000-0000-0000-000000000003'},
   );
   final card = Account(
     id: 'a0000000-0000-0000-0000-000000000002',

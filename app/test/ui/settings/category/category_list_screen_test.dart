@@ -15,7 +15,7 @@ const _barrierTap = Offset(160, 10);
 const _launchLabel = 'Open categories';
 
 class _ListLauncher extends StatelessWidget {
-  const _ListLauncher();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +31,7 @@ class _ListLauncher extends StatelessWidget {
   }
 }
 
-final _addCategoryButton = find.byType(CompactLabelledFab);
+final Finder _addCategoryButton = find.byType(CompactLabelledFab);
 
 void main() {
   testWidgets(

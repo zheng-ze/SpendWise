@@ -261,7 +261,7 @@ void main() {
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-        messenger.setMockMethodCallHandler(channel, (MethodCall call) async {
+        messenger.setMockMethodCallHandler(channel, (call) async {
           return null;
         });
 

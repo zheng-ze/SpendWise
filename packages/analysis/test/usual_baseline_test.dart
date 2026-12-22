@@ -2,7 +2,7 @@ import 'package:analysis/insights/usual_baseline.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-DateTime _month(int year, int month) => DateTime.utc(year, month, 1);
+DateTime _month(int year, int month) => DateTime.utc(year, month);
 
 List<DateTime> _monthsFrom(int year, int month, int count) {
   return [for (var i = 0; i < count; i++) _month(year, month + i)];
@@ -101,7 +101,7 @@ void main() {
     test('completes the ending month on the first day of the next month', () {
       final months = usualBaselineMonths(
         firstRecordMonth: _month(2026, 7),
-        today: DateTime.utc(2026, 11, 1),
+        today: DateTime.utc(2026, 11),
       );
 
       expect(months, _monthsFrom(2026, 7, 4));

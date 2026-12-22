@@ -33,7 +33,7 @@ const _cameraDenied = 'camera_access_denied';
 const _documentScannerChannel = MethodChannel('spendwise/document_scanner');
 
 class _PresenterHost extends ConsumerWidget {
-  const _PresenterHost();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
@@ -50,7 +50,7 @@ class _PresenterHost extends ConsumerWidget {
 }
 
 class _RecurrenceCountingForm extends EntryFormNotifier {
-  _RecurrenceCountingForm() : super(null);
+  new() : super(null);
 
   int recurrenceRequests = 0;
 
@@ -536,7 +536,7 @@ void main() {
               .requestScan(
                 ReceiptScanSource.camera,
                 preCapturedBytes: Uint8List(0),
-                onPrefill: ({name, amount, required date}) {
+                onPrefill: ({required date, name, amount}) {
                   draft['name'] = name;
                   draft['amount'] = amount;
                   draft['date'] = date;

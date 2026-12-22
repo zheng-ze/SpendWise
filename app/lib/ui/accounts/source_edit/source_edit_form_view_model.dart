@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
@@ -8,13 +9,13 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-sealed class SourceEditStep {}
+sealed class SourceEditStep;
 
-class SourceEditSaved extends SourceEditStep {}
+class SourceEditSaved extends SourceEditStep;
 
 class SourceEditFormViewState
     implements AccountFieldsState<SourceEditFormViewState> {
-  const SourceEditFormViewState({
+  const new({
     required this.holderID,
     required this.isAccount,
     required this.name,
@@ -105,7 +106,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
         StepEmitter<SourceEditStep>,
         AccountFieldsEditing<SourceEditFormViewState>
     implements SourceEditFormViewModel {
-  SourceEditFormNotifier(this._holderID);
+  new(this._holderID);
 
   final String _holderID;
 
@@ -233,7 +234,12 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
   }
 }
 
-final sourceEditFormViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  SourceEditFormNotifier,
+  SourceEditFormViewState,
+  String
+>
+sourceEditFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<SourceEditFormNotifier, SourceEditFormViewState, String>(
       SourceEditFormNotifier.new,
     );

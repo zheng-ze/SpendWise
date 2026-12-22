@@ -149,9 +149,7 @@ void main() {
     });
 
     test('clears the statement day for a non-card type', () {
-      ledger.addAccount(
-        account(uuid(1), type: AccountType.savings, statementDay: 15),
-      );
+      ledger.addAccount(account(uuid(1), statementDay: 15));
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.statementDay, isNull);
     });
@@ -236,13 +234,7 @@ void main() {
     });
 
     test('forces the transfer flag off when the type becomes ineligible', () {
-      ledger.addAccount(
-        account(
-          uuid(1),
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
+      ledger.addAccount(account(uuid(1), incomingTransfersAsExpenses: true));
       final changes = ledger.updateAccount(
         account(
           uuid(1),
@@ -276,14 +268,10 @@ void main() {
       ledger.addAccount(
         account(uuid(1), type: AccountType.card, statementDay: 15),
       );
-      final changes = ledger.updateAccount(
-        account(uuid(1), type: AccountType.savings, statementDay: 15),
-      );
+      final changes = ledger.updateAccount(account(uuid(1), statementDay: 15));
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.statementDay, isNull);
-      expect(changes, [
-        UpsertAccount(account(uuid(1), type: AccountType.savings)),
-      ]);
+      expect(changes, [UpsertAccount(account(uuid(1)))]);
     });
 
     test('clamps an out-of-range statement day for a card', () {

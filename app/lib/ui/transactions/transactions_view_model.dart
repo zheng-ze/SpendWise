@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -9,18 +10,18 @@ import 'package:spendwise/ui/transactions/transactions_scope.dart';
 
 enum TransactionsScreenMode { daily, monthly }
 
-sealed class TransactionsStep {}
+sealed class TransactionsStep;
 
 class EntryFormRequested extends TransactionsStep {
-  EntryFormRequested(this.entry);
+  new(this.entry);
 
   final Entry entry;
 }
 
-class HistoryTrendsRequested extends TransactionsStep {}
+class HistoryTrendsRequested extends TransactionsStep;
 
 class TransactionsViewState {
-  const TransactionsViewState({
+  const new({
     required this.title,
     required this.selectedDate,
     required this.daySections,
@@ -81,7 +82,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
         LedgerBackedNotifier<TransactionsViewState>,
         StepEmitter<TransactionsStep>
     implements TransactionsViewModel {
-  TransactionsNotifier(this.scope);
+  new(this.scope);
 
   final TransactionsScope? scope;
 
@@ -204,7 +205,12 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
   void requestTrends() => emitStep(HistoryTrendsRequested());
 }
 
-final transactionsViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  TransactionsNotifier,
+  TransactionsViewState,
+  TransactionsScope?
+>
+transactionsViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<TransactionsNotifier, TransactionsViewState, TransactionsScope?>(
       TransactionsNotifier.new,
       retry: (_, _) => null,

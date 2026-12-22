@@ -20,8 +20,7 @@ const _foodID = '33333333-3333-3333-3333-333333333333';
 
 final _today = DateTime.utc(2027, 4, 7);
 
-DateRange _april() =>
-    DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];

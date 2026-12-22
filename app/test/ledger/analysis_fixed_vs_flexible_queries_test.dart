@@ -12,11 +12,11 @@ import 'analysis_test_support.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 final _planAnchor = DateTime.utc(2027, 4, 16);
-final _checkingID = testId(100);
-final _foodID = testId(102);
-final _planID = testId(103);
+final String _checkingID = testId(100);
+final String _foodID = testId(102);
+final String _planID = testId(103);
 
 int _entryCounter = 0;
 
@@ -59,7 +59,6 @@ void _addMonthlyPlan(Ledger ledger) {
     name: 'plan',
     categoryID: _foodID,
     sourceID: _checkingID,
-    includeInAnalysis: true,
   );
   ledger.commands.addPlan(
     RecurringPlan(

@@ -4,7 +4,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class SegmentedOption<T> {
-  const SegmentedOption({required this.value, required this.label});
+  const new({required this.value, required this.label});
 
   final T value;
 
@@ -12,11 +12,11 @@ class SegmentedOption<T> {
 }
 
 class SegmentedControl<T> extends StatelessWidget {
-  const SegmentedControl({
-    super.key,
+  const new({
     required this.options,
     required this.value,
     required this.onChanged,
+    super.key,
     this.small = false,
     this.segmentGap = 0.0,
     this.labelHorizontalPadding = 0.0,
@@ -72,7 +72,7 @@ class SegmentedControl<T> extends StatelessWidget {
 }
 
 class _Segment extends StatelessWidget {
-  const _Segment({
+  const new({
     required this.label,
     required this.selected,
     required this.small,

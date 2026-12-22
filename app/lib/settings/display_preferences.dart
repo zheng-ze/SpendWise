@@ -6,7 +6,7 @@ enum Appearance {
   light('light'),
   dark('dark');
 
-  const Appearance(this.code);
+  new(this.code);
 
   final String code;
 
@@ -36,7 +36,7 @@ enum OverviewWidgetKind {
   subscriptions('subscriptions'),
   needsAttention('needsAttention');
 
-  const OverviewWidgetKind(this.code);
+  new(this.code);
 
   final String code;
 
@@ -65,7 +65,7 @@ enum BreakdownChart {
   donut('donut'),
   categoryMap('categoryMap');
 
-  const BreakdownChart(this.code);
+  new(this.code);
 
   final String code;
 
@@ -80,7 +80,7 @@ enum BreakdownLevel {
   categories('categories'),
   subcategories('subcategories');
 
-  const BreakdownLevel(this.code);
+  new(this.code);
 
   final String code;
 
@@ -96,7 +96,7 @@ enum ChartColours {
   themeShades('themeShades'),
   contrasting('contrasting');
 
-  const ChartColours(this.code);
+  new(this.code);
 
   final String code;
 
@@ -109,7 +109,7 @@ enum ChartColours {
 }
 
 class ChosenSourceIDs extends Equatable {
-  ChosenSourceIDs([Set<String> ids = const {}])
+  new([Set<String> ids = const {}])
     : ids = Set.unmodifiable(ids.map(normalizedID));
 
   final Set<String> ids;
@@ -119,7 +119,7 @@ class ChosenSourceIDs extends Equatable {
 }
 
 class DisplayPreferences extends Equatable {
-  DisplayPreferences({
+  new({
     this.appearance = Appearance.system,
     List<OverviewWidgetKind> overviewWidgets = const [
       OverviewWidgetKind.needsAttention,

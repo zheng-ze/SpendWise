@@ -85,14 +85,8 @@ void main() {
     'period keeps full month totals, scoped identities and first record',
     () {
       final state = detailState();
-      final older = book(state, 10, childID, '-2.10', DateTime.utc(2024, 2, 1));
-      final direct = book(
-        state,
-        11,
-        mainID,
-        '-3.20',
-        DateTime.utc(2026, 10, 1),
-      );
+      final older = book(state, 10, childID, '-2.10', DateTime.utc(2024, 2));
+      final direct = book(state, 11, mainID, '-3.20', DateTime.utc(2026, 10));
       final child = book(
         state,
         12,
@@ -100,17 +94,17 @@ void main() {
         '-7.30',
         DateTime.utc(2026, 10, 31),
       );
-      book(state, 13, mainID, '-99', DateTime.utc(2026, 11, 1));
+      book(state, 13, mainID, '-99', DateTime.utc(2026, 11));
 
       final result = period(state);
       expect(result.mainCategory?.id, mainID);
-      expect(result.window.start, DateTime.utc(2026, 10, 1));
+      expect(result.window.start, DateTime.utc(2026, 10));
       expect(result.totals.mainTotal, Decimal.parse('10.50'));
       expect(result.totals.childTotals[emptyID], Decimal.zero);
       expect(result.totals.directTotal, Decimal.parse('3.20'));
       expect(result.entryIDs, [child, direct]);
       expect(result.entryIDs, isNot(contains(older)));
-      expect(result.firstRecord, DateTime.utc(2024, 2, 1));
+      expect(result.firstRecord, DateTime.utc(2024, 2));
       expect(result.entryIDs.clear, throwsUnsupportedError);
       expect(result.totals.childTotals.clear, throwsUnsupportedError);
     },
@@ -118,8 +112,8 @@ void main() {
 
   test('Sub and Direct keep parent denominator and scope-specific history', () {
     final state = detailState();
-    book(state, 20, mainID, '-3', DateTime.utc(2023, 1, 1));
-    final direct = book(state, 21, mainID, '-5', DateTime.utc(2026, 10, 1));
+    book(state, 20, mainID, '-3', DateTime.utc(2023));
+    final direct = book(state, 21, mainID, '-5', DateTime.utc(2026, 10));
     final child = book(state, 22, childID, '-7', DateTime.utc(2026, 10, 2));
     final sub = period(state, scope: SubCategoryScope(childID.toUpperCase()));
     final own = period(state, scope: const DirectCategoryScope());
@@ -130,7 +124,7 @@ void main() {
     expect(sub.firstRecord, DateTime.utc(2026, 10, 2));
     expect(own.totals.scopeTotal, Decimal.fromInt(5));
     expect(own.entryIDs, [direct]);
-    expect(own.firstRecord, DateTime.utc(2023, 1, 1));
+    expect(own.firstRecord, DateTime.utc(2023));
     final empty = period(state, scope: SubCategoryScope(emptyID));
     expect(empty.firstRecord, isNull);
     expect(empty.totals.scopeTotal, Decimal.zero);
@@ -142,8 +136,8 @@ void main() {
       final state = detailState();
       book(state, 30, mainID, '-2', DateTime.utc(2020), included: false);
       book(state, 31, childID, '-3', DateTime.utc(2021));
-      book(state, 33, mainID, '-7', DateTime.utc(2026, 10, 1), included: false);
-      book(state, 34, childID, '-11', DateTime.utc(2026, 10, 1));
+      book(state, 33, mainID, '-7', DateTime.utc(2026, 10), included: false);
+      book(state, 34, childID, '-11', DateTime.utc(2026, 10));
       state.updateCategory(category(childID, parent: mainID, included: false));
       book(state, 32, mainID, '-5', DateTime.utc(2026, 10, 2));
       final result = period(state);
@@ -187,7 +181,7 @@ void main() {
     'spreads use twelve months or three years and selected newest-first entries',
     () {
       final state = detailState();
-      book(state, 60, childID, '-2', DateTime.utc(2024, 1));
+      book(state, 60, childID, '-2', DateTime.utc(2024));
       final first = book(state, 61, childID, '-3', DateTime.utc(2026, 10, 20));
       final second = book(state, 62, childID, '-5', DateTime.utc(2026, 10, 20));
       final latest = book(state, 63, childID, '-7', DateTime.utc(2026, 10, 31));
@@ -235,7 +229,6 @@ void main() {
       book(state, 72, otherID, '-5', DateTime.utc(2020));
       book(state, 73, otherID, '-7', DateTime.utc(2026, 10));
       final transfer = Entry(
-        id: null,
         name: 'Transfer',
         sourceID: accountID,
         destinationID: savingsID,
@@ -273,7 +266,7 @@ void main() {
       scope: SubCategoryScope(childID),
       endPeriod: DateTime.utc(2026, 12, 31),
       mode: AnalysisPeriodMode.month,
-      selectedPeriod: DateTime.utc(2026, 12, 1),
+      selectedPeriod: DateTime.utc(2026, 12),
       today: today,
     );
 

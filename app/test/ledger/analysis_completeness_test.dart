@@ -98,7 +98,7 @@ void main() {
     expect(first.sourceRevision, isNotNull);
 
     final month = queries.read(
-      MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
+      MonthCompletenessQuery(month: DateTime.utc(2027, 4)),
     );
     expect(month.state, AnalysisQueryState.ready);
     expect(month.value?.state, PeriodCompleteness.preRecord);
@@ -132,19 +132,19 @@ void main() {
 
     expect(
       queries
-          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4)))
           .value
           ?.state,
       PeriodCompleteness.incomplete,
     );
 
-    queries.setToday(DateTime.utc(2027, 5, 1));
+    queries.setToday(DateTime.utc(2027, 5));
     expect(runner.calls, 2);
     expect(notifications, 3);
 
     expect(
       queries
-          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)))
+          .read(MonthCompletenessQuery(month: DateTime.utc(2027, 4)))
           .value
           ?.state,
       PeriodCompleteness.complete,
@@ -173,9 +173,7 @@ void main() {
     await pumpEventQueue();
 
     final period = queries.read(
-      PeriodQuery(
-        window: DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 2, 1)),
-      ),
+      PeriodQuery(window: DateRange(DateTime.utc(2027), DateTime.utc(2027, 2))),
     );
     expect(period.state, AnalysisQueryState.failed);
 
@@ -208,15 +206,12 @@ void main() {
       ledger,
       'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
       '-7.00',
-      date: DateTime.utc(2027, 4, 1),
+      date: DateTime.utc(2027, 4),
     );
     runner.pending.last.complete(analysisItems(ledger.state));
     await pumpEventQueue();
 
-    final january = DateRange(
-      DateTime.utc(2027, 1, 1),
-      DateTime.utc(2027, 2, 1),
-    );
+    final january = DateRange(DateTime.utc(2027), DateTime.utc(2027, 2));
     final revision = ledger.revision;
     final period = queries.read(PeriodQuery(window: january));
     final weeks = queries.read(WeeksQuery(window: january));
@@ -240,7 +235,7 @@ void main() {
     expect(week.value?.state, PeriodCompleteness.complete);
     expect(
       queries.read(const FirstRecordMonthQuery()).value,
-      DateTime.utc(2027, 1, 1),
+      DateTime.utc(2027),
     );
 
     ledger.commands.deleteEntry('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
@@ -251,7 +246,7 @@ void main() {
     expect(freshMonth.state, AnalysisQueryState.ready);
     expect(freshMonth.sourceRevision, ledger.revision);
     expect(freshMonth.value?.state, PeriodCompleteness.preRecord);
-    expect(freshMonth.value?.firstRecordMonth, DateTime.utc(2027, 4, 1));
+    expect(freshMonth.value?.firstRecordMonth, DateTime.utc(2027, 4));
     final freshWeek = queries.read(
       WeekCompletenessQuery(containingDay: DateTime.utc(2027, 1, 4)),
     );

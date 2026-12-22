@@ -2,7 +2,7 @@ part of '../category_map.dart';
 
 @immutable
 class _AdjacentLabel {
-  const _AdjacentLabel({required this.tile, required this.index});
+  const new({required this.tile, required this.index});
 
   final CategoryMapTile tile;
 
@@ -10,9 +10,9 @@ class _AdjacentLabel {
 }
 
 class CategoryMap extends StatelessWidget {
-  const CategoryMap({
-    super.key,
+  const new({
     required this.tiles,
+    super.key,
     this.selectedIndex,
     this.onSelect,
     this.height = _defaultHeight,

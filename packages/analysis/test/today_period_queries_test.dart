@@ -12,8 +12,7 @@ import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2027, 4, 7);
 
-DateRange _april() =>
-    DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 LedgerState _state() {
   final state = LedgerState();
@@ -165,7 +164,7 @@ void main() {
       state,
       'a0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     _expense(
       state,
@@ -220,7 +219,7 @@ void main() {
       state,
       'b0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     _expense(
       state,
@@ -251,7 +250,7 @@ void main() {
       state,
       'c0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     _expense(
       state,
@@ -269,7 +268,7 @@ void main() {
       state,
       'c0000000-0000-0000-0000-000000000004',
       '-5.00',
-      DateTime.utc(2027, 5, 1),
+      DateTime.utc(2027, 5),
     );
 
     final result = _period(state, _april());
@@ -277,7 +276,7 @@ void main() {
     expect(result.spent, Decimal.parse('41.75'));
     expect(
       result.effectiveWindow,
-      DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+      DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
     );
   });
 
@@ -287,7 +286,7 @@ void main() {
       state,
       '10000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     state.addEntry(
       Entry(
@@ -335,10 +334,7 @@ void main() {
       DateTime.utc(2027, 6, 5),
     );
 
-    final window = DateRange(
-      DateTime.utc(2027, 6, 1),
-      DateTime.utc(2027, 7, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 6), DateTime.utc(2027, 7));
     final result = _period(state, window);
     expect(result.window, window);
     expect(result.effectiveWindow, window);
@@ -364,10 +360,7 @@ void main() {
     expect(empty.net, Decimal.zero);
     expect(empty.moved, Decimal.zero);
 
-    final reversed = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 4, 1),
-    );
+    final reversed = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 4));
     expect(
       () => periodSummary(ledger: state, items: const [], window: reversed),
       throwsA(isA<InvalidAnalysisInput>()),
@@ -384,7 +377,7 @@ void main() {
       state,
       'e0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     _expense(
       state,
@@ -427,7 +420,7 @@ void main() {
       state,
       'f0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     _expense(
       state,
@@ -482,7 +475,7 @@ void main() {
       state,
       'g0000000-0000-0000-0000-000000000001',
       '-25.25',
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     );
     state.addEntry(
       Entry(

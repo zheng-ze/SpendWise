@@ -17,7 +17,7 @@ const excelWorkbookTypeGroup = XTypeGroup(
 );
 
 class FileSelectorImportFilePicker implements ImportFilePicker {
-  const FileSelectorImportFilePicker();
+  const new();
 
   @override
   Future<Uint8List?> pick() async {
@@ -31,6 +31,7 @@ class FileSelectorImportFilePicker implements ImportFilePicker {
   }
 }
 
-final importFilePickerProvider = Provider.autoDispose<ImportFilePicker>(
-  (ref) => const FileSelectorImportFilePicker(),
-);
+final Provider<ImportFilePicker> importFilePickerProvider =
+    Provider.autoDispose<ImportFilePicker>(
+      (ref) => const FileSelectorImportFilePicker(),
+    );

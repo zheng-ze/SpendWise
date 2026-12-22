@@ -72,14 +72,14 @@ void main() {
   }
 
   group('sortedPlans', () {
-    final now = DateTime.utc(2026, 1, 1);
+    final now = DateTime.utc(2026);
 
     test('ended plans sort after every plan with a next occurrence', () {
       final ended = endedPlan('Zeta ended');
       final live = plan(
         name: 'Alpha live',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 3, 1),
+        anchor: DateTime.utc(2026, 3),
       );
 
       final result = sortedPlans([ended, live], now);
@@ -100,7 +100,7 @@ void main() {
     });
 
     test('two plans sharing the same next occurrence tiebreak by name', () {
-      final anchor = DateTime.utc(2026, 2, 1);
+      final anchor = DateTime.utc(2026, 2);
       final b = plan(
         name: 'Bravo live',
         frequency: RecurrenceFrequency.monthly,
@@ -121,7 +121,7 @@ void main() {
       final later = plan(
         name: 'Later',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 6, 1),
+        anchor: DateTime.utc(2026, 6),
       );
       final sooner = plan(
         name: 'Sooner',
@@ -136,7 +136,7 @@ void main() {
   });
 
   group('PlanListNotifier', () {
-    final clockToday = DateTime.utc(2026, 1, 1);
+    final clockToday = DateTime.utc(2026);
     final target = Account(
       id: 'a0000000-0000-0000-0000-000000000002',
       name: 'Savings',
@@ -216,7 +216,7 @@ void main() {
       final live = plan(
         name: 'Zebra',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 3, 1),
+        anchor: DateTime.utc(2026, 3),
       );
       final container = buildContainer(
         buildLedger([ended, live]),
@@ -240,7 +240,7 @@ void main() {
       final one = plan(
         name: 'One',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 2, 1),
+        anchor: DateTime.utc(2026, 2),
       );
       final container = buildContainer(buildLedger([one]));
       final viewModel = container.read(planListViewModelProvider.notifier);
@@ -254,7 +254,7 @@ void main() {
       final first = plan(
         name: 'First',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 2, 1),
+        anchor: DateTime.utc(2026, 2),
       );
       final second = plan(
         name: 'Second',
@@ -271,7 +271,7 @@ void main() {
     });
 
     test('advancing today refreshes the next-occurrence order', () {
-      var now = DateTime.utc(2026, 1, 1);
+      var now = DateTime.utc(2026);
       final early = plan(
         name: 'Early',
         frequency: RecurrenceFrequency.monthly,
@@ -300,7 +300,7 @@ void main() {
       final one = plan(
         name: 'One',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 2, 1),
+        anchor: DateTime.utc(2026, 2),
       );
       final ledger = ListenerTrackingLedger(buildState([one]));
       final container = ProviderContainer(
@@ -373,7 +373,7 @@ void main() {
       final healthy = plan(
         name: 'Gym',
         frequency: RecurrenceFrequency.monthly,
-        anchor: DateTime.utc(2026, 3, 1),
+        anchor: DateTime.utc(2026, 3),
       );
       final ledger = seededLedger([blocked, healthy]);
       ledger.commands.deleteCategory(category.id);
@@ -621,7 +621,7 @@ void main() {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

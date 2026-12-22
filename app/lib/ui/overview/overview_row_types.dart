@@ -5,7 +5,7 @@ import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class OverviewEntryRow extends Equatable {
-  const OverviewEntryRow({
+  const new({
     required this.entryId,
     required this.title,
     required this.caption,
@@ -36,7 +36,7 @@ class OverviewEntryRow extends Equatable {
 }
 
 class OverviewUpcomingRow extends Equatable {
-  const OverviewUpcomingRow({
+  const new({
     required this.day,
     required this.month,
     required this.title,
@@ -57,7 +57,7 @@ class OverviewUpcomingRow extends Equatable {
 }
 
 class OverviewMonthFigures extends Equatable {
-  const OverviewMonthFigures({
+  const new({
     required this.spent,
     required this.income,
     required this.net,
@@ -74,7 +74,7 @@ class OverviewMonthFigures extends Equatable {
 }
 
 class OverviewThisMonth extends Equatable {
-  const OverviewThisMonth({required this.caption, required this.figures});
+  const new({required this.caption, required this.figures});
 
   final String caption;
   final OverviewMonthFigures? figures;
@@ -84,7 +84,7 @@ class OverviewThisMonth extends Equatable {
 }
 
 class OverviewBudgetWatch extends Equatable {
-  const OverviewBudgetWatch({required this.cards, required this.headline});
+  const new({required this.cards, required this.headline});
 
   final List<BudgetListCard> cards;
   final String? headline;

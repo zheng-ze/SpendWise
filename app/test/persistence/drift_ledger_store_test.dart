@@ -34,7 +34,7 @@ class ManualClock {
 }
 
 class _Armed implements AppTimer {
-  _Armed(this.delay, this.onFire, this.owner);
+  new(this.delay, this.onFire, this.owner);
 
   final Duration delay;
   final void Function() onFire;
@@ -72,7 +72,7 @@ class FlakyInterceptor extends QueryInterceptor {
 }
 
 class _DiskFailure implements Exception {
-  const _DiskFailure();
+  const new();
 
   @override
   String toString() => 'disk failure';
@@ -123,7 +123,7 @@ void main() {
     symbol: 'fork',
   );
 
-  Future<void> settle() => pumpEventQueue(times: 20);
+  Future<void> settle() => pumpEventQueue();
 
   Future<void> debouncedSave() async {
     await settle();
@@ -726,8 +726,8 @@ void main() {
             sourceID: 'a1',
           ),
           frequency: RecurrenceFrequency.monthly,
-          anchor: DateTime.utc(2026, 1, 1),
-          lastResolvedDate: DateTime.utc(2026, 1, 1),
+          anchor: DateTime.utc(2026),
+          lastResolvedDate: DateTime.utc(2026),
         );
 
         store.enqueue([UpsertPlan(plan)]);
@@ -780,8 +780,8 @@ void main() {
         sourceID: 'a1',
       ),
       frequency: RecurrenceFrequency.monthly,
-      anchor: DateTime.utc(2026, 1, 1),
-      lastResolvedDate: DateTime.utc(2026, 1, 1),
+      anchor: DateTime.utc(2026),
+      lastResolvedDate: DateTime.utc(2026),
     );
 
     domain.Budget budget(String id) =>
@@ -1144,12 +1144,7 @@ void main() {
         );
 
         await writeEntryChange(
-          buildNotedEntry(
-            'e-u',
-            amount: '20',
-            sourceID: 'a',
-            destinationID: 'b',
-          ),
+          buildNotedEntry('e-u', amount: '20', destinationID: 'b'),
         );
 
         final row = await selectEntryRow('e-u');

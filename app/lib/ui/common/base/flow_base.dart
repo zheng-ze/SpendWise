@@ -7,11 +7,11 @@ import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 
 class FlowRootRoute extends AppPageRoute<void> {
-  FlowRootRoute({required super.builder});
+  new({required super.builder});
 }
 
 abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
-  const FlowBase({super.key, this.onEnded, this.navigatorKey});
+  const new({super.key, this.onEnded, this.navigatorKey});
 
   final VoidCallback? onEnded;
   final GlobalKey<NavigatorState>? navigatorKey;
@@ -20,7 +20,8 @@ abstract class FlowBase<S extends Object> extends ConsumerStatefulWidget {
 abstract class FlowBaseState<S extends Object, T extends FlowBase<S>>
     extends ConsumerState<T>
     with StepListeningState<T, S> {
-  late final _navigatorKey = widget.navigatorKey ?? GlobalKey<NavigatorState>();
+  late final GlobalKey<NavigatorState> _navigatorKey =
+      widget.navigatorKey ?? GlobalKey<NavigatorState>();
 
   BuildContext? get navigatorContext => _navigatorKey.currentContext;
 

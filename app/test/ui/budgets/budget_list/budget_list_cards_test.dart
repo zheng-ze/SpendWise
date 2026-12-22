@@ -94,7 +94,7 @@ void main() {
 
       final note = budgetAllowanceNote(DailyAllowance(perDay));
 
-      expect(note?.text, 'S\$32.40 a day to stay within budget');
+      expect(note?.text, r'S$32.40 a day to stay within budget');
       expect(note?.over, isFalse);
     });
 
@@ -123,7 +123,7 @@ void main() {
     );
 
     expect(cards[0].allowance?.over, isFalse);
-    expect(cards[0].allowance?.text, 'S\$32.40 a day to stay within budget');
+    expect(cards[0].allowance?.text, r'S$32.40 a day to stay within budget');
     expect(cards[1].allowance, (text: 'Over budget', over: true));
     expect(cards[2].allowance, isNull);
   });

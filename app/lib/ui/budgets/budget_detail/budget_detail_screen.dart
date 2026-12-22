@@ -9,7 +9,7 @@ import 'package:spendwise/ui/common/navigation/page_header.dart';
 const _editTooltip = 'Edit';
 
 class BudgetDetailScreen extends ConsumerWidget {
-  const BudgetDetailScreen({super.key, required this.budgetID});
+  const new({required this.budgetID, super.key});
 
   final String budgetID;
 
@@ -36,7 +36,7 @@ class BudgetDetailScreen extends ConsumerWidget {
 }
 
 class _BudgetDetailPage extends StatelessWidget {
-  const _BudgetDetailPage({required this.viewState, required this.viewModel});
+  const new({required this.viewState, required this.viewModel});
 
   final BudgetDetailViewState viewState;
   final BudgetDetailViewModel viewModel;

@@ -68,7 +68,7 @@ Future<void> _openLimitEditorFromPane(WidgetTester tester) async {
   await chooseEditAction(tester, _changeLimitLabel);
 }
 
-final _limitEditor = find.byType(BudgetLimitEditSheet);
+final Finder _limitEditor = find.byType(BudgetLimitEditSheet);
 
 Future<void> _replaceEditorAmount(WidgetTester tester, String digits) async {
   for (var i = 0; i < _seededAmountLength; i++) {
@@ -146,7 +146,7 @@ void main() {
       await tapBudget(tester, 'b2');
       expect(container.read(selectedBudgetProvider), selected);
 
-      await tester.tap(find.text('S\$100.00'));
+      await tester.tap(find.text(r'S$100.00'));
       await tester.pumpAndSettle();
       expect(container.read(selectedBudgetProvider), 'b1');
       expect(find.byKey(shellDetailPaneKey), findsOneWidget);
@@ -458,7 +458,7 @@ void main() {
     final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
     await tapBudget(tester, 'b2');
     final notifier = container.read(budgetDetailContextProvider('b2').notifier);
-    notifier.selectMonth(DateTime.utc(2026, 1));
+    notifier.selectMonth(DateTime.utc(2026));
     notifier.changeYear(DateTime.utc(2025));
     await tester.pumpAndSettle();
     final before = container.read(budgetDetailContextProvider('b2'));
@@ -507,7 +507,7 @@ void main() {
     (tester) async {
       final container = buildShellContainer(ledger: buildShellLedger());
       final app = MaterialApp(
-        home: phoneShell(Scaffold(body: const BudgetsRoot())),
+        home: phoneShell(const Scaffold(body: BudgetsRoot())),
       );
       await tester.pumpWidget(
         UncontrolledProviderScope(container: container, child: app),

@@ -11,7 +11,7 @@ import 'package:spendwise_lints/src/rules/type_support.dart';
 const _offsetSeams = ['app/lib/ui/format/text_offsets.dart'];
 const _bannedMethods = {'substring', 'codeUnitAt'};
 const _bannedProperties = {'length', 'codeUnits', 'runes'};
-const _bannedMembers = {..._bannedMethods, ..._bannedProperties};
+const Set<String> _bannedMembers = {..._bannedMethods, ..._bannedProperties};
 const _splitMethod = 'split';
 
 class BannedUtf16StringAccess extends AnalysisRule {

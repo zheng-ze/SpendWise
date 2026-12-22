@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class ItemListView extends StatelessWidget {
-  const ItemListView({super.key, required this.items, this.padding});
+  const new({required this.items, super.key, this.padding});
 
   final List<Widget> items;
   final EdgeInsetsGeometry? padding;

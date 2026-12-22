@@ -16,7 +16,7 @@ const _fractionScale = 12;
 
 @immutable
 class Slice {
-  const Slice({
+  const new({
     required this.bucketID,
     required this.amount,
     required this.fraction,

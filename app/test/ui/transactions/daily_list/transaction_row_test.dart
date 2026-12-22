@@ -327,7 +327,7 @@ void main() {
         id: account.id,
         name: account.name,
         type: account.type,
-        subPocketIDs: {pocketID},
+        subPocketIDs: const {pocketID},
       );
       final pocket = SubPocket(id: pocketID, name: 'Savings jar');
       final state = LedgerState(

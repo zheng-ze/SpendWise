@@ -30,7 +30,7 @@ const _loadErrorTitle = "Couldn't load this category";
 const _saveErrorTitle = 'Could not save category';
 const _addFooterLabel = 'Save category';
 const _moveToBinLabel = 'Move to recycle bin';
-const _footerWidth = double.infinity;
+const double _footerWidth = double.infinity;
 
 Future<void> showCategoryFormSheet({
   required BuildContext context,
@@ -49,7 +49,7 @@ Future<void> showCategoryFormSheet({
 }
 
 class CategoryForm extends ConsumerStatefulWidget {
-  const CategoryForm({super.key, this.category, this.presetParentID});
+  const new({super.key, this.category, this.presetParentID});
 
   final TransactionCategory? category;
   final String? presetParentID;
@@ -209,7 +209,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
 }
 
 class _CategoryFormBody extends StatelessWidget {
-  const _CategoryFormBody({
+  const new({
     required this.formState,
     required this.viewModel,
     required this.nameController,

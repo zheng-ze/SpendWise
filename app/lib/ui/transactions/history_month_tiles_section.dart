@@ -41,11 +41,7 @@ HistoryMonthTilesBody historyMonthTilesBodyOf(
 }
 
 class HistoryMonthTilesSection extends ConsumerWidget {
-  const HistoryMonthTilesSection({
-    super.key,
-    required this.selectedDate,
-    required this.onOpenEntry,
-  });
+  const new({required this.selectedDate, required this.onOpenEntry, super.key});
 
   final DateTime selectedDate;
   final ValueChanged<String> onOpenEntry;
@@ -74,7 +70,7 @@ class HistoryMonthTilesSection extends ConsumerWidget {
 }
 
 class _ShownTiles extends StatelessWidget {
-  const _ShownTiles({
+  const new({
     required this.month,
     required this.biggest,
     required this.byAccount,
@@ -130,11 +126,7 @@ class _ShownTiles extends StatelessWidget {
 }
 
 class _TileTray extends StatelessWidget {
-  const _TileTray({
-    required this.title,
-    required this.aside,
-    required this.child,
-  });
+  const new({required this.title, required this.aside, required this.child});
 
   final String title;
   final String aside;

@@ -43,12 +43,7 @@ MoneySource checkingSource(String id) {
 
 MoneySource flaggedSavingsSource(String id) {
   return MoneySource.account(
-    account(
-      id,
-      name: 'savings',
-      type: AccountType.savings,
-      incomingTransfersAsExpenses: true,
-    ),
+    account(id, name: 'savings', incomingTransfersAsExpenses: true),
   );
 }
 
@@ -91,7 +86,7 @@ LedgerState mainLedger(String card, String checking) {
       charge(15, source: card, date: DateTime.utc(2027, 4, 7), amount: '-11'),
       charge(16, source: card, date: DateTime.utc(2027, 4, 9), amount: '-9'),
       charge(17, source: card, date: DateTime.utc(2027, 4, 10), amount: '-16'),
-      charge(18, source: card, date: DateTime.utc(2027, 5, 1), amount: '-23'),
+      charge(18, source: card, date: DateTime.utc(2027, 5), amount: '-23'),
     ],
   );
 }
@@ -260,12 +255,7 @@ void main() {
       final state = ledger(
         sources: [cardSource(card)],
         entries: [
-          charge(
-            25,
-            source: card,
-            date: DateTime.utc(2027, 5, 1),
-            amount: '-23',
-          ),
+          charge(25, source: card, date: DateTime.utc(2027, 5), amount: '-23'),
         ],
       );
 
@@ -401,12 +391,7 @@ void main() {
           ),
         ],
         categories: {
-          leaf: category(
-            leaf,
-            name: 'leaf',
-            kind: CategoryKind.expense,
-            includeInAnalysis: false,
-          ),
+          leaf: category(leaf, name: 'leaf', includeInAnalysis: false),
         },
       );
 

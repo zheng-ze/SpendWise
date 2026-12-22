@@ -8,9 +8,9 @@ import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 @immutable
 class CategoryDetailIntent {
-  const CategoryDetailIntent({required this.scope, required this.trend});
+  const new({required this.scope, required this.trend});
 
-  factory CategoryDetailIntent.initial(CategoryDetailArgs args) {
+  factory initial(CategoryDetailArgs args) {
     final period = args.isYearRange
         ? DateTime.utc(args.initialDate.year)
         : startOfMonthUtc(args.initialDate);

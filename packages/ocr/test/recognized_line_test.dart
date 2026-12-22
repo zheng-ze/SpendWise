@@ -11,7 +11,10 @@ void main() {
     });
 
     test('keeps a supplied list', () {
-      final line = RecognizedLine(text: 'hola', recognizedLanguages: ['es']);
+      final line = RecognizedLine(
+        text: 'hola',
+        recognizedLanguages: const ['es'],
+      );
 
       expect(line.recognizedLanguages, ['es']);
     });

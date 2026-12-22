@@ -3,7 +3,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'test_ast.dart';
 
 const testCallees = {'test', 'testWidgets'};
-final _assertionName = RegExp(r'^_?(expect|assert|verify)');
+final _assertionName = RegExp('^_?(expect|assert|verify)');
 
 FunctionExpression? bodyOf(Call call) {
   for (final expression in call.positional) {

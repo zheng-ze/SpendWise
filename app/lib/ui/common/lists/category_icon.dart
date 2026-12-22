@@ -8,10 +8,10 @@ const double _ringThickness = 2;
 const double _unselectedFillOpacity = 0.15;
 
 class CategoryIcon extends StatelessWidget {
-  const CategoryIcon({
-    super.key,
+  const new({
     required this.symbolName,
     required this.color,
+    super.key,
     this.size = _defaultSize,
     this.selected = false,
   });

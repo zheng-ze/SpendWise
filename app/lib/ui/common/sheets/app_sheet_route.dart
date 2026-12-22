@@ -12,7 +12,7 @@ import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 
-const _paintOrigin = Offset.zero;
+const Offset _paintOrigin = Offset.zero;
 const _railRightPadding = EdgeInsetsDirectional.only(end: openRailRightInset);
 const _railBottomPadding = EdgeInsetsDirectional.only(
   bottom: openRailBottomInset,
@@ -21,10 +21,10 @@ const _railBottomPadding = EdgeInsetsDirectional.only(
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required AppSheetPresentation presentation,
+  required WidgetBuilder builder,
   AppSheetPresentation Function(BuildContext)? presentationResolver,
   bool showShellNavigation = false,
   void Function(AppSheetRoute<T>)? onRouteCreated,
-  required WidgetBuilder builder,
 }) {
   final route = AppSheetRoute<T>(
     presentation: presentation,
@@ -37,7 +37,7 @@ Future<T?> showAppSheet<T>(
 }
 
 class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
-  AppSheetRoute({
+  new({
     required this.presentation,
     required this.builder,
     this.showShellNavigation = false,
@@ -48,9 +48,9 @@ class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
 
   static const _transitionDuration = Duration(milliseconds: _transitionMillis);
 
-  static const _barrierColor = sheetBarrierColor;
+  static const Color _barrierColor = sheetBarrierColor;
 
-  static const _openBarrierColor = Colors.transparent;
+  static const Color _openBarrierColor = Colors.transparent;
 
   static const _slideBeginDy = 0.06;
 
@@ -195,7 +195,7 @@ class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
 }
 
 class _AppSheetPage<T> extends StatefulWidget {
-  const _AppSheetPage({required this.route});
+  const new({required this.route});
 
   final AppSheetRoute<T> route;
 
@@ -264,7 +264,7 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
 }
 
 class _OpenRailOverlay extends ConsumerWidget {
-  const _OpenRailOverlay();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -297,7 +297,7 @@ class _OpenRailOverlay extends ConsumerWidget {
 }
 
 class _SheetAlertOverlay extends StatelessWidget {
-  const _SheetAlertOverlay({
+  const new({
     required this.alerts,
     required this.alertAction,
     required this.alertTop,
@@ -343,7 +343,7 @@ class _SheetAlertOverlay extends StatelessWidget {
 }
 
 class _SheetAlertListener extends StatelessWidget {
-  const _SheetAlertListener({required this.alerts, required this.alertAction});
+  const new({required this.alerts, required this.alertAction});
 
   final ValueNotifier<SheetAlertData?> alerts;
 
@@ -362,10 +362,7 @@ class _SheetAlertListener extends StatelessWidget {
 }
 
 class _SheetAlertActionListener extends StatelessWidget {
-  const _SheetAlertActionListener({
-    required this.alertAction,
-    required this.data,
-  });
+  const new({required this.alertAction, required this.data});
 
   final ValueNotifier<VoidCallback?> alertAction;
 

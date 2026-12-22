@@ -30,12 +30,12 @@ Future<DateTime?> showDatePickerSheet({
 }
 
 class DatePickerSheet extends ConsumerStatefulWidget {
-  const DatePickerSheet({
-    super.key,
+  const new({
     required this.title,
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
+    super.key,
   });
 
   final String title;

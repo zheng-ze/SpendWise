@@ -29,7 +29,7 @@ List<LedgerChange> _serialize(LedgerState state) => <LedgerChange>[
 String _uniqueID() => newID();
 
 class _SeedBuilder {
-  _SeedBuilder({required this.state, required this.today, required this.newID});
+  new({required this.state, required this.today, required this.newID});
 
   final LedgerState state;
   final DateTime today;

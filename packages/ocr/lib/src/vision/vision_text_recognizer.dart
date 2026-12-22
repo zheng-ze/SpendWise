@@ -54,7 +54,6 @@ RecognizedLine _toRecognizedLine(Map<Object?, Object?> entry) {
         right: right,
       ),
       confidence: confidence,
-      recognizedLanguages: const [],
     );
   }
   throw TextRecognitionFailure('Vision: malformed line $entry');

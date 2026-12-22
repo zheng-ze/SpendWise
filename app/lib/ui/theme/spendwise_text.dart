@@ -26,7 +26,7 @@ TextStyle _amount(double size, FontWeight weight, double letterSpacing) {
 }
 
 class SpendWiseText extends ThemeExtension<SpendWiseText> {
-  const SpendWiseText({
+  const new({
     required this.hero,
     required this.headline,
     required this.row,
@@ -37,8 +37,8 @@ class SpendWiseText extends ThemeExtension<SpendWiseText> {
     required this.large,
   });
 
-  static const semibold = FontWeight.w600;
-  static const medium = FontWeight.w500;
+  static const FontWeight semibold = FontWeight.w600;
+  static const FontWeight medium = FontWeight.w500;
   static const bodySize = 12.0;
 
   static final standard = SpendWiseText(

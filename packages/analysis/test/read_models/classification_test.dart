@@ -101,20 +101,8 @@ void main() {
     test('two accounts of the same eligible type share a synthetic bucket', () {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
-      ledger.addAccount(
-        account(
-          b,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
-      ledger.addAccount(
-        account(
-          parent,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
+      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
+      ledger.addAccount(account(parent, incomingTransfersAsExpenses: true));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
       ledger.addEntry(
         entry(amount: money(150), sourceID: a, destinationID: parent),
@@ -131,7 +119,7 @@ void main() {
       );
     });
 
-    test('a transfer into a pocket buckets by the pocket\'s parent type', () {
+    test("a transfer into a pocket buckets by the pocket's parent type", () {
       final ledger = LedgerState();
       ledger.addAccount(account(a));
       ledger.addAccount(account(b, type: AccountType.investment));
@@ -151,13 +139,7 @@ void main() {
 
     test('the income leg of a transfer never carries a synthetic bucket', () {
       final ledger = LedgerState();
-      ledger.addAccount(
-        account(
-          a,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
+      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
       ledger.addAccount(account(b));
       ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 

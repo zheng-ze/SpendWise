@@ -10,7 +10,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 import '../../support/ui_test_timeout.dart';
 
 class _PhaseBoot extends AppBootNotifier {
-  _PhaseBoot(this.phase);
+  new(this.phase);
 
   final AppPhase phase;
   int retries = 0;

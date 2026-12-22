@@ -59,7 +59,7 @@ PlanRowView _planRow(
 }
 
 class PlanRowView {
-  const PlanRowView({
+  const new({
     required this.id,
     required this.name,
     required this.nextDate,
@@ -76,22 +76,22 @@ class PlanRowView {
   final AmountKind kind;
 }
 
-sealed class PlanListStep {}
+sealed class PlanListStep;
 
 class PlanAttentionEditRequested extends PlanListStep {
-  PlanAttentionEditRequested(this.planID);
+  new(this.planID);
 
   final String planID;
 }
 
 class PlanAttentionDeleteRequested extends PlanListStep {
-  PlanAttentionDeleteRequested(this.planID);
+  new(this.planID);
 
   final String planID;
 }
 
 class PlanListViewState {
-  const PlanListViewState({
+  const new({
     required this.rows,
     required this.countLabel,
     this.notices = const [],
@@ -197,7 +197,8 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
   }
 }
 
-final planListViewModelProvider =
+final AsyncNotifierProvider<PlanListNotifier, PlanListViewState>
+planListViewModelProvider =
     AsyncNotifierProvider.autoDispose<PlanListNotifier, PlanListViewState>(
       PlanListNotifier.new,
       retry: (_, _) => null,

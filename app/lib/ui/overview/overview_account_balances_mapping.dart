@@ -21,7 +21,7 @@ const _countWords = [
 ];
 
 class OverviewBalanceLine extends Equatable {
-  const OverviewBalanceLine({required this.label, required this.amount});
+  const new({required this.label, required this.amount});
 
   final String label;
   final String amount;
@@ -31,7 +31,7 @@ class OverviewBalanceLine extends Equatable {
 }
 
 class OverviewBalanceBreakdown extends Equatable {
-  const OverviewBalanceBreakdown({required this.note, required this.lines});
+  const new({required this.note, required this.lines});
 
   final String note;
   final List<OverviewBalanceLine> lines;
@@ -41,7 +41,7 @@ class OverviewBalanceBreakdown extends Equatable {
 }
 
 class OverviewBalanceRow extends Equatable {
-  const OverviewBalanceRow({
+  const new({
     required this.id,
     required this.name,
     required this.total,
@@ -58,7 +58,7 @@ class OverviewBalanceRow extends Equatable {
 }
 
 class OverviewAccountChoice extends Equatable {
-  const OverviewAccountChoice({
+  const new({
     required this.id,
     required this.name,
     required this.total,
@@ -171,7 +171,7 @@ String _breakdownNote(int pocketCount) {
 }
 
 class _Figures {
-  _Figures(LedgerView state)
+  new(LedgerView state)
     : _sourceIDs = state.moneySources.keys.toSet(),
       _activePockets = state.activeSources,
       _entries = state.entries.values.toList();

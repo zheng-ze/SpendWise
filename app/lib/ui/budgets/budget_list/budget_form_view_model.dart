@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
@@ -9,14 +10,14 @@ import 'package:spendwise/ui/format/amount_parse.dart';
 const _scopePlaceholder = 'Choose';
 const _deletedCategoryLabel = '(category deleted)';
 
-sealed class BudgetFormStep {}
+sealed class BudgetFormStep;
 
-class BudgetFormPickCategoryRequested extends BudgetFormStep {}
+class BudgetFormPickCategoryRequested extends BudgetFormStep;
 
-class BudgetFormSaved extends BudgetFormStep {}
+class BudgetFormSaved extends BudgetFormStep;
 
 class BudgetFormViewState {
-  const BudgetFormViewState({
+  const new({
     required this.scope,
     required this.amountText,
     required this.ledgerState,
@@ -57,7 +58,7 @@ class BudgetFormViewState {
 }
 
 class BudgetDraftKey {
-  BudgetDraftKey();
+  new();
 }
 
 abstract class BudgetFormViewModel {
@@ -71,7 +72,7 @@ abstract class BudgetFormViewModel {
 class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
     with LedgerBackedNotifier<BudgetFormViewState>, StepEmitter<BudgetFormStep>
     implements BudgetFormViewModel {
-  BudgetFormNotifier(this.draftKey);
+  new(this.draftKey);
 
   final BudgetDraftKey draftKey;
 
@@ -121,7 +122,12 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
   }
 }
 
-final budgetFormViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  BudgetFormNotifier,
+  BudgetFormViewState,
+  BudgetDraftKey
+>
+budgetFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<BudgetFormNotifier, BudgetFormViewState, BudgetDraftKey>(
       BudgetFormNotifier.new,
       retry: (_, _) => null,

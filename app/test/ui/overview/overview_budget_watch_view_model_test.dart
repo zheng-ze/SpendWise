@@ -14,8 +14,8 @@ import 'overview_fixture.dart';
 
 final _unscopedLimit = Decimal.fromInt(1200);
 
-const _diningOverChip = 'Over by S\$98.15';
-const _transportOverChip = 'Over by S\$11.07';
+const _diningOverChip = r'Over by S$98.15';
+const _transportOverChip = r'Over by S$11.07';
 const _onPaceChip = 'On pace';
 
 Ledger _paceLedger({bool unscoped = true}) {

@@ -16,7 +16,7 @@ enum ParitySize {
   desktop(Size(1440, 900)),
   desktopNarrow(Size(900, 700));
 
-  const ParitySize(this.size);
+  new(this.size);
 
   final Size size;
 }

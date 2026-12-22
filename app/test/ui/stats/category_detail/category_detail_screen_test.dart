@@ -36,7 +36,7 @@ void main() {
         parentID: foodID,
         symbol: 'block',
       );
-      final day = DateTime.utc(2026, 10, 1);
+      final day = DateTime.utc(2026, 10);
       final excludedEntry = Entry(
         amount: Decimal.fromInt(-7),
         name: 'Excluded entry',

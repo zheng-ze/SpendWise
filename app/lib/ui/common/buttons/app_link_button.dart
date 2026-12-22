@@ -6,20 +6,20 @@ const _chevronGap = 4.0;
 
 const _chevronSize = 14.0;
 
-const _chevron = Icons.chevron_right;
+const IconData _chevron = Icons.chevron_right;
 
 const _minWidth = 48.0;
 
 const _minHeight = 48.0;
 
-const _padding = EdgeInsets.zero;
+const EdgeInsets _padding = EdgeInsets.zero;
 
 class AppLinkButton extends StatelessWidget {
-  const AppLinkButton({
-    super.key,
+  const new({
     required this.label,
     required this.onPressed,
     required this.color,
+    super.key,
   });
 
   final String label;

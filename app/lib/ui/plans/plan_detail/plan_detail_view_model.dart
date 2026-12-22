@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -15,18 +16,18 @@ const _neverLabel = 'Never';
 const _categoryRowLabel = 'Category';
 const _destinationRowLabel = 'To';
 
-sealed class PlanDetailStep {}
+sealed class PlanDetailStep;
 
-class PlanEditRequested extends PlanDetailStep {}
+class PlanEditRequested extends PlanDetailStep;
 
-class PlanDeleteRequested extends PlanDetailStep {}
+class PlanDeleteRequested extends PlanDetailStep;
 
 enum PlanDetailPhase { shown, deleted }
 
 typedef PlanDetailRow = ({String label, String value});
 
 class PlanDetailViewState {
-  const PlanDetailViewState({
+  const new({
     required this.phase,
     required this.name,
     required this.amount,
@@ -40,7 +41,7 @@ class PlanDetailViewState {
     required this.ends,
   });
 
-  factory PlanDetailViewState.deleted() {
+  factory deleted() {
     return PlanDetailViewState(
       phase: PlanDetailPhase.deleted,
       name: '',
@@ -110,7 +111,7 @@ class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
     with
         LedgerBackedNotifier<PlanDetailViewState>,
         StepEmitter<PlanDetailStep> {
-  PlanDetailNotifier(this._planID);
+  new(this._planID);
 
   final String _planID;
 
@@ -152,7 +153,12 @@ class PlanDetailNotifier extends AsyncNotifier<PlanDetailViewState>
   }
 }
 
-final planDetailViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  PlanDetailNotifier,
+  PlanDetailViewState,
+  String
+>
+planDetailViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<PlanDetailNotifier, PlanDetailViewState, String>(
       PlanDetailNotifier.new,
       retry: (_, _) => null,

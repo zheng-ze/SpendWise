@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 @immutable
 class ColumnTextItem {
-  const ColumnTextItem({
-    required this.caption,
-    required this.value,
-    this.valueColor,
-  });
+  const new({required this.caption, required this.value, this.valueColor});
 
   final String caption;
   final String value;
@@ -14,7 +10,7 @@ class ColumnTextItem {
 }
 
 class ColumnText extends StatelessWidget {
-  const ColumnText({super.key, required this.items});
+  const new({required this.items, super.key});
 
   static const _captionValueGap = 2.0;
 

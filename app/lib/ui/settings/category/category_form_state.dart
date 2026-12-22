@@ -27,7 +27,7 @@ List<TransactionCategory> eligibleParents(
 }
 
 class CategoryFormArgs extends Equatable {
-  const CategoryFormArgs({this.category, this.presetParentID});
+  const new({this.category, this.presetParentID});
 
   final TransactionCategory? category;
   final String? presetParentID;
@@ -36,18 +36,18 @@ class CategoryFormArgs extends Equatable {
   List<Object?> get props => [category, presetParentID];
 }
 
-sealed class CategoryFormStep {}
+sealed class CategoryFormStep;
 
-class PickParentRequested extends CategoryFormStep {}
+class PickParentRequested extends CategoryFormStep;
 
-class PickSymbolRequested extends CategoryFormStep {}
+class PickSymbolRequested extends CategoryFormStep;
 
-class DeleteConfirmationRequested extends CategoryFormStep {}
+class DeleteConfirmationRequested extends CategoryFormStep;
 
-class CategoryFormSaved extends CategoryFormStep {}
+class CategoryFormSaved extends CategoryFormStep;
 
 class CategoryFormViewState {
-  const CategoryFormViewState({
+  const new({
     required this.editedCategoryID,
     required this.hasPresetParent,
     required this.isReferenced,

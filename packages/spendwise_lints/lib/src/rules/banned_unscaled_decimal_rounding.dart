@@ -10,6 +10,7 @@ const _scaledMethods = {'round', 'floor', 'ceil', 'truncate'};
 const _scaleArgument = 'scale';
 const _bigIntMethod = 'toBigInt';
 const _intMethod = 'toInt';
+const _wholeUnitSeam = 'packages/domain/lib/src/accounting/decimal_math.dart';
 
 class BannedUnscaledDecimalRounding extends AnalysisRule {
   BannedUnscaledDecimalRounding()
@@ -23,7 +24,8 @@ class BannedUnscaledDecimalRounding extends AnalysisRule {
   static const LintCode code = LintCode(
     'money_5',
     'MONEY-5: unscaled Decimal rounding and toInt truncation are banned',
-    correctionMessage: 'Use Decimal.round(scale: ...).',
+    correctionMessage:
+        'Use roundWhole, floorWhole, ceilWhole or a non-zero scale.',
   );
 
   @override
@@ -34,7 +36,8 @@ class BannedUnscaledDecimalRounding extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+    final path = context.definingUnit.file.path;
+    if (!isCheckedFile(path) || path.endsWith(_wholeUnitSeam)) return;
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

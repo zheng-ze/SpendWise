@@ -387,9 +387,7 @@ void main() {
     test('updatePocket cannot reactivate under an archived parent', () {
       ledger.deleteAccount(uuid(1));
 
-      final changes = ledger.updatePocket(
-        pocket(uuid(2), name: 'renamed', lifecycle: LifecycleState.active),
-      );
+      final changes = ledger.updatePocket(pocket(uuid(2), name: 'renamed'));
 
       final stored = ledger.moneySources[uuid(2)]!.asPocket!;
       expect(stored.name, 'renamed');
@@ -402,7 +400,7 @@ void main() {
       ledger.deleteAccount(uuid(1));
       ledger.purgeAccount(uuid(1));
 
-      ledger.updatePocket(pocket(uuid(2), lifecycle: LifecycleState.active));
+      ledger.updatePocket(pocket(uuid(2)));
 
       expect(
         ledger.moneySources[uuid(2)]?.lifecycle,
@@ -421,12 +419,7 @@ void main() {
       ledger.deleteCategory(uuid(10));
 
       final changes = ledger.updateCategory(
-        category(
-          uuid(11),
-          name: 'renamed',
-          parent: uuid(10),
-          lifecycle: LifecycleState.active,
-        ),
+        category(uuid(11), name: 'renamed', parent: uuid(10)),
       );
 
       final stored = ledger.categories[uuid(11)]!;
@@ -437,11 +430,7 @@ void main() {
 
     test('the emitted payload is the stored category, not the argument', () {
       ledger.deleteCategory(uuid(10));
-      final argument = category(
-        uuid(11),
-        parent: uuid(10),
-        lifecycle: LifecycleState.active,
-      );
+      final argument = category(uuid(11), parent: uuid(10));
 
       final changes = ledger.updateCategory(argument);
 
@@ -454,9 +443,7 @@ void main() {
       ledger.deleteCategory(uuid(12));
       ledger.deleteCategory(uuid(11));
 
-      ledger.updateCategory(
-        category(uuid(11), parent: uuid(12), lifecycle: LifecycleState.active),
-      );
+      ledger.updateCategory(category(uuid(11), parent: uuid(12)));
 
       final stored = ledger.categories[uuid(11)]!;
       expect(stored.parentID, uuid(12));
@@ -484,7 +471,7 @@ void main() {
 
     test('updatePocket cannot revive one under an archived parent', () {
       ledger.deleteAccount(uuid(1));
-      ledger.updatePocket(pocket(uuid(2), lifecycle: LifecycleState.active));
+      ledger.updatePocket(pocket(uuid(2)));
 
       expectPocketInvariants(ledger);
     });
@@ -580,7 +567,7 @@ void main() {
       for (final id in accountIDs) {
         state.addAccount(account(id, name: id == uuid(1) ? 'main' : 'other'));
       }
-      state.addPocket(pocket(uuid(2), name: 'pkt'), uuid(1));
+      state.addPocket(pocket(uuid(2)), uuid(1));
       return state;
     }
 

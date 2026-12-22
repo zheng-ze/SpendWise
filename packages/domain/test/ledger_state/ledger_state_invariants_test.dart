@@ -643,7 +643,7 @@ void main() {
   });
 
   group('clause 1, map keys match row ids', () {
-    test('a money source filed under someone else\'s id is caught', () {
+    test("a money source filed under someone else's id is caught", () {
       final state = LedgerState(
         moneySources: {uuid(9): AccountSource(account())},
       );
@@ -660,7 +660,7 @@ void main() {
       );
     });
 
-    test('an entry filed under someone else\'s id is caught', () {
+    test("an entry filed under someone else's id is caught", () {
       final state = LedgerState(
         moneySources: {accountID: AccountSource(account())},
         entries: {uuid(9): entry()},
@@ -678,7 +678,7 @@ void main() {
       );
     });
 
-    test('a category filed under someone else\'s id is caught', () {
+    test("a category filed under someone else's id is caught", () {
       final state = LedgerState(
         categories: {
           uuid(9): TransactionCategory(
@@ -903,7 +903,7 @@ void main() {
     test('updateAccount may not resurrect a referenceOnly account', () {
       final state = stateWithReferenceOnlyAccount();
 
-      state.updateAccount(account(lifecycle: LifecycleState.active));
+      state.updateAccount(account());
 
       expect(
         state.moneySources[accountID]!.lifecycle,
@@ -1017,7 +1017,7 @@ void main() {
         LifecycleState.referenceOnly,
       );
 
-      state.updateCategory(category(lifecycle: LifecycleState.active));
+      state.updateCategory(category());
 
       expect(
         state.categories[uuid(5)]!.lifecycle,

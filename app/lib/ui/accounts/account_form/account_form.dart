@@ -36,7 +36,7 @@ Future<void> showAccountFormSheet({required BuildContext context}) {
 }
 
 class AccountForm extends ConsumerStatefulWidget {
-  const AccountForm({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<AccountForm> createState() => _AccountFormState();
@@ -101,7 +101,7 @@ class _AccountFormState extends ConsumerState<AccountForm>
 }
 
 class _AccountFormBody extends StatelessWidget {
-  const _AccountFormBody({required this.formState, required this.viewModel});
+  const new({required this.formState, required this.viewModel});
 
   final AccountFormViewState formState;
   final AccountFormViewModel viewModel;

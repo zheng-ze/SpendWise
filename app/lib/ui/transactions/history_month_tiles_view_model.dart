@@ -7,6 +7,7 @@ import 'package:analysis/summaries/biggest_entries.dart';
 import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -34,7 +35,7 @@ class HistoryMonthTilesNotifier
     extends AsyncNotifier<HistoryMonthTilesViewState>
     with LedgerBackedNotifier<HistoryMonthTilesViewState>
     implements HistoryMonthTilesViewModel {
-  HistoryMonthTilesNotifier(this.key);
+  new(this.key);
 
   final HistoryMonthTilesKey key;
 
@@ -76,7 +77,12 @@ class HistoryMonthTilesNotifier
   }
 }
 
-final historyMonthTilesViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  HistoryMonthTilesNotifier,
+  HistoryMonthTilesViewState,
+  HistoryMonthTilesKey
+>
+historyMonthTilesViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       HistoryMonthTilesNotifier,
       HistoryMonthTilesViewState,

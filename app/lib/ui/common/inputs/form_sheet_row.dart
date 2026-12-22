@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-const _rowContentPadding = EdgeInsets.zero;
+const EdgeInsets _rowContentPadding = EdgeInsets.zero;
 
 class FormSheetRow extends StatelessWidget {
-  const FormSheetRow({
-    super.key,
+  const new({
     required this.label,
     required this.trailing,
+    super.key,
     this.onTap,
   });
 

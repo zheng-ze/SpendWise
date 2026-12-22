@@ -30,7 +30,7 @@ typedef BudgetListSummary = ({
 });
 
 class BudgetsListViewState {
-  const BudgetsListViewState({
+  const new({
     this.overview,
     this.cards = const [],
     this.forecasts,
@@ -150,7 +150,8 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
   void requestNewBudget() => emitStep(BudgetFormRequested());
 }
 
-final budgetsListViewModelProvider =
+final AsyncNotifierProvider<BudgetsListNotifier, BudgetsListViewState>
+budgetsListViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       BudgetsListNotifier,
       BudgetsListViewState

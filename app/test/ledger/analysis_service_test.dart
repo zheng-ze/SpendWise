@@ -24,8 +24,7 @@ const _payID = '44444444-4444-4444-4444-444444444444';
 
 final _today = DateTime.utc(2027, 4, 7);
 
-DateRange _april() =>
-    DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 LedgerState _baseState() {
   final state = LedgerState();
@@ -88,7 +87,7 @@ void _periodEntries(LedgerState state) {
     state,
     'a0000000-0000-0000-0000-000000000001',
     '-25.25',
-    DateTime.utc(2027, 4, 1),
+    DateTime.utc(2027, 4),
   );
   _expense(
     state,
@@ -394,10 +393,7 @@ void main() {
     await _accept(setup.cache, setup.ledger);
     final queries = setup.queries;
 
-    final reversed = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 4, 1),
-    );
+    final reversed = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 4));
     final failed = queries.read(RegisterDaysQuery(window: reversed));
     expect(failed.state, AnalysisQueryState.failed);
     expect(failed.value, isNull);

@@ -34,7 +34,7 @@ Future<Set<String>?> openAccountPicker(
 }
 
 class _AccountPickerSheet extends StatefulWidget {
-  const _AccountPickerSheet({required this.choices, required this.chosen});
+  const new({required this.choices, required this.chosen});
 
   final List<OverviewAccountChoice> choices;
   final Set<String> chosen;
@@ -76,7 +76,7 @@ class _AccountPickerSheetState extends State<_AccountPickerSheet> {
 }
 
 class _ChoiceList extends StatelessWidget {
-  const _ChoiceList({
+  const new({
     required this.choices,
     required this.chosen,
     required this.onToggle,
@@ -106,11 +106,11 @@ class _ChoiceList extends StatelessWidget {
 }
 
 class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    super.key,
+  const new({
     required this.choice,
     required this.isChosen,
     required this.onToggle,
+    super.key,
   });
 
   final OverviewAccountChoice choice;

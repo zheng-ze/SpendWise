@@ -150,12 +150,12 @@ void main() {
       name: 'Top up',
       sourceID: checkingAccount.id,
       destinationID: savingsAccount.id,
-      date: DateTime.utc(2026, 10, 1),
+      date: DateTime.utc(2026, 10),
     );
     final container = detailContainer(
       ledger: detailLedger(
         budgets: [detailBudget()],
-        entries: [lunch(DateTime.utc(2026, 10, 1)), topUp],
+        entries: [lunch(DateTime.utc(2026, 10)), topUp],
       ),
       clock: DetailClock(october),
     );
@@ -176,7 +176,7 @@ void main() {
     final container = detailContainer(
       ledger: detailLedger(
         budgets: [detailBudget()],
-        entries: [lunch(DateTime.utc(2026, 10, 1)), second],
+        entries: [lunch(DateTime.utc(2026, 10)), second],
       ),
       clock: DetailClock(october),
     );
@@ -206,7 +206,7 @@ void main() {
     final container = detailContainer(
       ledger: detailLedger(
         budgets: [detailBudget()],
-        entries: [lunch(DateTime.utc(2026, 10, 1)), second],
+        entries: [lunch(DateTime.utc(2026, 10)), second],
       ),
       clock: DetailClock(october),
       runner: failingRefresh,

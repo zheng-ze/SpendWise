@@ -482,7 +482,6 @@ void main() {
                 name: 'Opening balance',
                 amount: Decimal.fromInt(250),
                 sourceID: uuid(1),
-                includeInAnalysis: true,
               ),
             ),
             throwsA(SystemEntryLocked(uuid(4))),
@@ -527,7 +526,7 @@ void main() {
           ledger.addEntry(
             Entry(
               id: uuid(4),
-              date: DateTime.utc(2026, 1, 1),
+              date: DateTime.utc(2026),
               amount: Decimal.fromInt(250),
               name: 'Opening balance',
               sourceID: uuid(1),
@@ -539,7 +538,7 @@ void main() {
           ledger.updateEntry(
             Entry(
               id: uuid(4),
-              date: DateTime.utc(2026, 2, 1),
+              date: DateTime.utc(2026, 2),
               amount: Decimal.fromInt(250),
               name: 'Opening balance',
               sourceID: uuid(1),
@@ -548,7 +547,7 @@ void main() {
             ),
           );
 
-          expect(ledger.entries[uuid(4)]?.date, DateTime.utc(2026, 2, 1));
+          expect(ledger.entries[uuid(4)]?.date, DateTime.utc(2026, 2));
         },
       );
 

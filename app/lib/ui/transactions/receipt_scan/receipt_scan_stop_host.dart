@@ -5,7 +5,7 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 class ReceiptScanStopHost extends ConsumerWidget {
-  const ReceiptScanStopHost({super.key, required this.formKey});
+  const new({required this.formKey, super.key});
 
   final String? formKey;
 

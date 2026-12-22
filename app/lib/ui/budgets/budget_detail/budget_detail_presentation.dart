@@ -17,7 +17,7 @@ enum BudgetDetailBody { skeleton, failure, deleted, content }
 
 @immutable
 class BudgetDetailSummaryValues {
-  const BudgetDetailSummaryValues({required this.spent, required this.limit});
+  const new({required this.spent, required this.limit});
 
   final Decimal spent;
   final Decimal limit;
@@ -34,7 +34,7 @@ class BudgetDetailSummaryValues {
 
 @immutable
 class BudgetDetailPresentation {
-  const BudgetDetailPresentation({
+  const new({
     required this.body,
     required this.failure,
     required this.summary,

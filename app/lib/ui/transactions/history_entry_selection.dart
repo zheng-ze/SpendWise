@@ -13,7 +13,8 @@ class HistoryEntrySelectionNotifier extends IdSelectionNotifier {
   }
 }
 
-final historyEntrySelectionProvider =
+final NotifierProvider<HistoryEntrySelectionNotifier, String?>
+historyEntrySelectionProvider =
     NotifierProvider.autoDispose<HistoryEntrySelectionNotifier, String?>(
       HistoryEntrySelectionNotifier.new,
       dependencies: [shellLayoutModeProvider],

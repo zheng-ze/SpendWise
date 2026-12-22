@@ -3,7 +3,7 @@ import 'package:analysis/analysis_query_result.dart';
 const int _defaultMaxRetainedIdentities = 256;
 
 class QueryMemo {
-  QueryMemo({this.maxRetained = _defaultMaxRetainedIdentities});
+  new({this.maxRetained = _defaultMaxRetainedIdentities});
 
   final int maxRetained;
 
@@ -95,7 +95,7 @@ class QueryMemo {
 }
 
 class _Stored {
-  _Stored(this.key, this.result);
+  new(this.key, this.result);
 
   final Object key;
 

@@ -4,8 +4,8 @@ import 'package:test/test.dart';
 
 import 'package:test_support/builders.dart';
 
-final _checking = uuid(1);
-final _hidden = uuid(2);
+final String _checking = uuid(1);
+final String _hidden = uuid(2);
 
 LedgerState _ledger() {
   final state = LedgerState();
@@ -40,7 +40,7 @@ void main() {
     _record(state, DateTime.utc(2027, 1, 20));
     _record(state, DateTime.utc(2027, 3, 5));
 
-    expect(firstRecordMonth(state), DateTime.utc(2027, 1, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2027));
   });
 
   test('counts system entries', () {
@@ -52,7 +52,7 @@ void main() {
       date: DateTime.utc(2026, 11, 3),
     );
 
-    expect(firstRecordMonth(state), DateTime.utc(2026, 11, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2026, 11));
   });
 
   test('counts an entry excluded from analysis', () {
@@ -60,7 +60,7 @@ void main() {
     _record(state, DateTime.utc(2027, 2, 10));
     _record(state, DateTime.utc(2027, 1, 20), includeInAnalysis: false);
 
-    expect(firstRecordMonth(state), DateTime.utc(2027, 1, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2027));
   });
 
   test('counts an entry on an account left out of net worth', () {
@@ -68,23 +68,23 @@ void main() {
     _record(state, DateTime.utc(2027, 2, 10));
     _record(state, DateTime.utc(2026, 12, 20), sourceID: _hidden);
 
-    expect(firstRecordMonth(state), DateTime.utc(2026, 12, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2026, 12));
   });
 
   test('ignores a binned entry dated before every active entry', () {
     final state = _ledger();
     _record(state, DateTime.utc(2027, 2, 10));
-    final binned = entry(date: DateTime.utc(2026, 6, 1), sourceID: _checking);
+    final binned = entry(date: DateTime.utc(2026, 6), sourceID: _checking);
     state.addEntry(binned);
     state.archiveEntry(binned.id);
 
-    expect(firstRecordMonth(state), DateTime.utc(2027, 2, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2027, 2));
   });
 
   test('collapses day of month and time of day to the first of the month', () {
     final state = _ledger();
     _record(state, DateTime.utc(2027, 4, 28, 23, 59, 59));
 
-    expect(firstRecordMonth(state), DateTime.utc(2027, 4, 1));
+    expect(firstRecordMonth(state), DateTime.utc(2027, 4));
   });
 }

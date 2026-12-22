@@ -74,7 +74,7 @@ void main() {
       id: 'a0000000-0000-0000-0000-000000000001',
       name: 'Checking',
       type: AccountType.checking,
-      subPocketIDs: {
+      subPocketIDs: const {
         'a0000000-0000-0000-0000-000000000002',
         'a0000000-0000-0000-0000-000000000003',
       },
@@ -248,8 +248,8 @@ void main() {
   const cardID = 'a0000000-0000-0000-0000-000000000001';
 
   CardAmounts cardAmountsFor({
-    int? statementDay,
     required List<Entry> entries,
+    int? statementDay,
     DateTime? at,
   }) {
     final card = Account(

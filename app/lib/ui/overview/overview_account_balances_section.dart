@@ -12,11 +12,7 @@ const _labelGap = 10.0;
 const _breakdownIndent = 12.0;
 
 class AccountBalancesTray extends StatelessWidget {
-  const AccountBalancesTray({
-    super.key,
-    required this.rows,
-    required this.onChoose,
-  });
+  const new({required this.rows, required this.onChoose, super.key});
 
   final List<OverviewBalanceRow> rows;
   final VoidCallback onChoose;
@@ -37,7 +33,7 @@ class AccountBalancesTray extends StatelessWidget {
 }
 
 class AccountBalancesEmpty extends StatelessWidget {
-  const AccountBalancesEmpty({super.key, required this.onChoose});
+  const new({required this.onChoose, super.key});
 
   final VoidCallback onChoose;
 
@@ -55,11 +51,7 @@ class AccountBalancesEmpty extends StatelessWidget {
 }
 
 class AccountBalancesRows extends StatelessWidget {
-  const AccountBalancesRows({
-    super.key,
-    required this.rows,
-    required this.onChoose,
-  });
+  const new({required this.rows, required this.onChoose, super.key});
 
   final List<OverviewBalanceRow> rows;
   final VoidCallback onChoose;
@@ -85,7 +77,7 @@ class AccountBalancesRows extends StatelessWidget {
 }
 
 class AccountBalanceRow extends StatelessWidget {
-  const AccountBalanceRow({super.key, required this.row});
+  const new({required this.row, super.key});
 
   final OverviewBalanceRow row;
 
@@ -121,7 +113,7 @@ class AccountBalanceRow extends StatelessWidget {
 }
 
 class AccountBalanceBreakdown extends StatelessWidget {
-  const AccountBalanceBreakdown({super.key, required this.breakdown});
+  const new({required this.breakdown, super.key});
 
   final OverviewBalanceBreakdown breakdown;
 
@@ -146,7 +138,7 @@ class AccountBalanceBreakdown extends StatelessWidget {
 }
 
 class AccountBalanceLine extends StatelessWidget {
-  const AccountBalanceLine({super.key, required this.line});
+  const new({required this.line, super.key});
 
   final OverviewBalanceLine line;
 

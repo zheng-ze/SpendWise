@@ -67,7 +67,7 @@ void main() {
   group('nextOccurrence', () {
     test('returns the anchor when the reference precedes it', () {
       expect(
-        plan().nextOccurrence(onOrAfter: DateTime.utc(2025, 12, 1)),
+        plan().nextOccurrence(onOrAfter: DateTime.utc(2025, 12)),
         DateTime.utc(2026, 1, 15),
       );
     });
@@ -81,7 +81,7 @@ void main() {
 
     test('skips forward to the first occurrence at or after the reference', () {
       expect(
-        plan().nextOccurrence(onOrAfter: DateTime.utc(2026, 3, 1)),
+        plan().nextOccurrence(onOrAfter: DateTime.utc(2026, 3)),
         DateTime.utc(2026, 3, 15),
       );
     });
@@ -89,10 +89,7 @@ void main() {
     test('returns null once the end date is passed', () {
       final ending = plan(endDate: DateTime.utc(2026, 3, 20));
 
-      expect(
-        ending.nextOccurrence(onOrAfter: DateTime.utc(2026, 4, 1)),
-        isNull,
-      );
+      expect(ending.nextOccurrence(onOrAfter: DateTime.utc(2026, 4)), isNull);
     });
   });
 
@@ -111,10 +108,9 @@ void main() {
     });
 
     test('are capped by the end date when it precedes the ceiling', () {
-      final dates = plan(endDate: DateTime.utc(2026, 3, 1)).occurrences(
-        after: DateTime.utc(2026, 1, 1),
-        upTo: DateTime.utc(2026, 6, 1),
-      );
+      final dates = plan(
+        endDate: DateTime.utc(2026, 3),
+      ).occurrences(after: DateTime.utc(2026), upTo: DateTime.utc(2026, 6));
 
       expect(dates, [DateTime.utc(2026, 1, 15), DateTime.utc(2026, 2, 15)]);
     });
@@ -122,8 +118,8 @@ void main() {
     test('are empty when the ceiling precedes the anchor', () {
       expect(
         plan().occurrences(
-          after: DateTime.utc(2025, 1, 1),
-          upTo: DateTime.utc(2025, 6, 1),
+          after: DateTime.utc(2025),
+          upTo: DateTime.utc(2025, 6),
         ),
         isEmpty,
       );
@@ -173,46 +169,46 @@ void main() {
 
     test('is false while the end date is still ahead', () {
       final ending = plan(
-        endDate: DateTime.utc(2026, 6, 1),
+        endDate: DateTime.utc(2026, 6),
         lastResolvedDate: DateTime.utc(2026, 6, 2),
       );
 
-      expect(ending.isExhausted(asOf: DateTime.utc(2026, 3, 1)), isFalse);
+      expect(ending.isExhausted(asOf: DateTime.utc(2026, 3)), isFalse);
     });
 
     test('is false when the cursor has not reached the end date', () {
       final ending = plan(
-        endDate: DateTime.utc(2026, 3, 1),
-        lastResolvedDate: DateTime.utc(2026, 2, 1),
+        endDate: DateTime.utc(2026, 3),
+        lastResolvedDate: DateTime.utc(2026, 2),
       );
 
-      expect(ending.isExhausted(asOf: DateTime.utc(2026, 6, 1)), isFalse);
+      expect(ending.isExhausted(asOf: DateTime.utc(2026, 6)), isFalse);
     });
 
     test('is true once the cursor has passed a bygone end date', () {
       final ending = plan(
-        endDate: DateTime.utc(2026, 3, 1),
-        lastResolvedDate: DateTime.utc(2026, 3, 1),
+        endDate: DateTime.utc(2026, 3),
+        lastResolvedDate: DateTime.utc(2026, 3),
       );
 
-      expect(ending.isExhausted(asOf: DateTime.utc(2026, 6, 1)), isTrue);
+      expect(ending.isExhausted(asOf: DateTime.utc(2026, 6)), isTrue);
     });
 
     test('is true once the cursor lands exactly on the end date', () {
       final ending = plan(
-        endDate: DateTime.utc(2026, 3, 1),
-        lastResolvedDate: DateTime.utc(2026, 3, 1),
+        endDate: DateTime.utc(2026, 3),
+        lastResolvedDate: DateTime.utc(2026, 3),
       );
 
-      expect(ending.isExhausted(asOf: DateTime.utc(2026, 3, 1)), isTrue);
+      expect(ending.isExhausted(asOf: DateTime.utc(2026, 3)), isTrue);
     });
   });
 
   test('resolvedAt advances only the cursor', () {
-    final original = plan(endDate: DateTime.utc(2026, 9, 1));
-    final advanced = original.resolvedAt(DateTime.utc(2026, 5, 1));
+    final original = plan(endDate: DateTime.utc(2026, 9));
+    final advanced = original.resolvedAt(DateTime.utc(2026, 5));
 
-    expect(advanced.lastResolvedDate, DateTime.utc(2026, 5, 1));
+    expect(advanced.lastResolvedDate, DateTime.utc(2026, 5));
     expect(advanced.id, original.id);
     expect(advanced.anchor, original.anchor);
     expect(advanced.endDate, original.endDate);
@@ -231,13 +227,13 @@ void main() {
 
     expect(base.id, '00000000-0000-4000-8000-00000000000a');
     expect(base, base.resolvedAt(DateTime.utc(2026, 1, 15)));
-    expect(base, isNot(base.resolvedAt(DateTime.utc(2026, 2, 1))));
+    expect(base, isNot(base.resolvedAt(DateTime.utc(2026, 2))));
   });
 
   test('equal plans share a hash code', () {
     final base = plan();
     final same = base.resolvedAt(base.lastResolvedDate);
-    final later = base.resolvedAt(DateTime.utc(2026, 2, 1));
+    final later = base.resolvedAt(DateTime.utc(2026, 2));
 
     expect(same.hashCode, base.hashCode);
     expect(later.hashCode, isNot(base.hashCode));

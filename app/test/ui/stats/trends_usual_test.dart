@@ -54,12 +54,12 @@ void main() {
           today: today,
         );
 
-        expect(harness.ready.headline.amount, '-S\$167.40');
+        expect(harness.ready.headline.amount, r'-S$167.40');
         expect(harness.ready.usual?.title, _usualTitle);
         expect(harness.ready.usual?.body, 'Not enough data');
         harness.viewModel.setKind(CategoryKind.income);
         await harness.settle();
-        expect(harness.ready.headline.amount, '+S\$3,200.00');
+        expect(harness.ready.headline.amount, r'+S$3,200.00');
         expect(harness.ready.usual?.body, 'Not enough data');
       },
     );
@@ -75,7 +75,7 @@ void main() {
         final usual = await _usualFor(harness, 'July 2026');
 
         expect(usual.title, 'Compared with usual: 0.9% higher');
-        expect(usual.body, 'Usual is S\$891.67, the April to June average.');
+        expect(usual.body, r'Usual is S$891.67, the April to June average.');
       },
     );
 
@@ -95,7 +95,7 @@ void main() {
       final usual = await _usualFor(harness, 'July 2026');
 
       expect(usual.title, 'Compared with usual: Same as usual');
-      expect(usual.body, 'Usual is S\$900.00, the April to June average.');
+      expect(usual.body, r'Usual is S$900.00, the April to June average.');
     });
 
     test('a tie between tenths rounds to the even tenth', () async {
@@ -113,7 +113,7 @@ void main() {
       final usual = await _usualFor(harness, 'July 2026');
 
       expect(usual.title, _usualTitle);
-      expect(usual.body, 'Usual is S\$0.00.');
+      expect(usual.body, r'Usual is S$0.00.');
     });
 
     test('a baseline spanning a year boundary names both years', () async {
@@ -130,7 +130,7 @@ void main() {
       expect(usual.title, 'Compared with usual: 10.0% lower');
       expect(
         usual.body,
-        'Usual is S\$100.00, the November 2026 to January 2027 average.',
+        r'Usual is S$100.00, the November 2026 to January 2027 average.',
       );
     });
   });
@@ -150,14 +150,14 @@ void main() {
       () async {
         final harness = await _open(pace(), today: _october);
 
-        expect(harness.ready.headline.amount, '-S\$1,000.00');
+        expect(harness.ready.headline.amount, r'-S$1,000.00');
         expect(
           harness.ready.usual?.title,
           'Compared with usual: Same as usual',
         );
         expect(
           harness.ready.usual?.body,
-          'Usual is S\$100.00, the day 1 to 15 average for July to September, '
+          r'Usual is S$100.00, the day 1 to 15 average for July to September, '
           "clipped to each month's length.",
         );
       },

@@ -10,7 +10,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const _mode = ShellLayoutMode.desktop;
+const ShellLayoutMode _mode = ShellLayoutMode.desktop;
 
 Future<ProviderContainer> _pump(WidgetTester tester, Brightness brightness) =>
     pumpPlansShell(
@@ -25,7 +25,7 @@ Finder _inPane(Finder finder) =>
 
 void _expectExpensePlanNameAndAmount() {
   expect(_inPane(find.text('Rent')), findsOneWidget);
-  expect(_inPane(find.text('-S\$1,200.00')), findsOneWidget);
+  expect(_inPane(find.text(r'-S$1,200.00')), findsOneWidget);
 }
 
 void main() {

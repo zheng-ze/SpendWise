@@ -8,6 +8,7 @@ import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -23,15 +24,15 @@ const _syntheticTransferSymbol = 'swap_horiz';
 const _maximumRows = 3;
 
 class TopCategoriesKey extends Equatable {
-  const TopCategoriesKey._({required this.period, required this.mode});
+  const new _({required this.period, required this.mode});
 
-  factory TopCategoriesKey.forHistory({
+  factory forHistory({
     required DateTime selectedDate,
     required TransactionsScreenMode mode,
   }) => TopCategoriesKey._(
     period: switch (mode) {
       TransactionsScreenMode.daily => startOfMonthUtc(selectedDate),
-      TransactionsScreenMode.monthly => DateTime.utc(selectedDate.year, 1, 1),
+      TransactionsScreenMode.monthly => DateTime.utc(selectedDate.year),
     },
     mode: mode,
   );
@@ -50,7 +51,7 @@ abstract class TopCategoriesViewModel {
 class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
     with LedgerBackedNotifier<TopCategoriesViewState>
     implements TopCategoriesViewModel {
-  TopCategoriesNotifier(this.key);
+  new(this.key);
 
   final TopCategoriesKey key;
 
@@ -158,7 +159,12 @@ const _loadingState = TopCategoriesViewState(body: TopCategoriesLoadingBody());
 const _errorState = TopCategoriesViewState(body: TopCategoriesErrorBody());
 const _compactState = TopCategoriesViewState(body: TopCategoriesCompactBody());
 
-final topCategoriesViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  TopCategoriesNotifier,
+  TopCategoriesViewState,
+  TopCategoriesKey
+>
+topCategoriesViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<TopCategoriesNotifier, TopCategoriesViewState, TopCategoriesKey>(
       TopCategoriesNotifier.new,
     );

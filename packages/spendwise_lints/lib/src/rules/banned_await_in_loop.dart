@@ -41,8 +41,8 @@ class BannedAwaitInLoop extends AnalysisRule {
 }
 
 class _Scan extends RecursiveAstVisitor<void> {
-  var awaits = 0;
-  var unsafe = false;
+  int awaits = 0;
+  bool unsafe = false;
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
@@ -79,7 +79,7 @@ class _References extends RecursiveAstVisitor<void> {
   _References(this.elements);
 
   final Set<Element> elements;
-  var found = false;
+  bool found = false;
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {

@@ -10,7 +10,7 @@ const _title = 'Categories';
 const _homeText = 'Home page';
 
 class _PushedHeader extends StatelessWidget {
-  const _PushedHeader();
+  const new();
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -19,7 +19,7 @@ class _PushedHeader extends StatelessWidget {
 }
 
 class _Home extends StatelessWidget {
-  const _Home();
+  const new();
 
   @override
   Widget build(BuildContext context) {

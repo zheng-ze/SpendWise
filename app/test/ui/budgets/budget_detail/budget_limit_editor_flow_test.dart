@@ -30,7 +30,7 @@ class _LimitLoadCounter {
 }
 
 class _FailsFirstLoadLimitNotifier extends BudgetLimitEditorNotifier {
-  _FailsFirstLoadLimitNotifier(super.draftKey, this._loads);
+  new(super.draftKey, this._loads);
 
   final _LimitLoadCounter _loads;
 

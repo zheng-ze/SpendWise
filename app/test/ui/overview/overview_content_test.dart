@@ -54,7 +54,7 @@ const _octoberCaption = 'October so far';
 const _octoberRange = 'Nov 2025 - Oct 2026';
 const _spendingMonthCount = 12;
 const _septemberSlot = 10;
-const _lastSpendingSlot = _spendingMonthCount - 1;
+const int _lastSpendingSlot = _spendingMonthCount - 1;
 
 String _daysLabel(int days) => days == 1 ? '1 day' : '$days days';
 
@@ -119,8 +119,8 @@ void main() {
         [for (final card in watch) card.name],
         ['Dining', 'Groceries', 'Transport'],
       );
-      expect(watch[0].amounts, 'S\$83.90 of S\$350.00');
-      expect(watch[0].status, 'S\$266.10 left / 24.0% used');
+      expect(watch[0].amounts, r'S$83.90 of S$350.00');
+      expect(watch[0].status, r'S$266.10 left / 24.0% used');
       expect(watch[1].status, endsWith('16.3% used'));
       expect(watch[2].status, endsWith('8.3% used'));
     });
@@ -146,7 +146,7 @@ void main() {
 
       final watch = OverviewSnapshot(container).budgetWatch.valueOrNull!.cards;
 
-      expect(watch.first.amounts, 'S\$83.90 of S\$350.00');
+      expect(watch.first.amounts, r'S$83.90 of S$350.00');
     });
 
     test('an unscoped budget alone yields an empty list', () async {
@@ -423,7 +423,7 @@ void main() {
       final state = emptyState();
       state.addEntry(entry(1, '-10.00', DateTime.utc(2026, 9, 30)));
       state.addEntry(entry(2, '-25.00', DateTime.utc(2026, 10, 20)));
-      state.addEntry(entry(3, '-7.00', DateTime.utc(2026, 11, 1)));
+      state.addEntry(entry(3, '-7.00', DateTime.utc(2026, 11)));
       state.addEntry(
         entry(
           4,
@@ -556,7 +556,7 @@ void main() {
             '15',
             'Oct',
             'Amex Card statement closes',
-            'This cycle so far: S\$45.70',
+            r'This cycle so far: S$45.70',
           ),
           ('20', 'Oct', 'Streaming', 'Plan / Amex Card'),
           ('25', 'Oct', 'Wages', 'Plan / Checking'),

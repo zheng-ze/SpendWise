@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -23,9 +24,8 @@ final _selectionProvider = NotifierProvider<IdSelectionNotifier, String?>(
 final _events = <String>[];
 final _stepEvents = <String>[];
 
-final _ownerProvider = Provider.autoDispose.family<String, String>(
-  (ref, id) => id,
-);
+final ProviderFamily<String, String> _ownerProvider = Provider.autoDispose
+    .family<String, String>((ref, id) => id);
 
 class _LedgerSource extends Notifier<Ledger?> {
   @override
@@ -39,7 +39,7 @@ final _ledgerSourceProvider = NotifierProvider<_LedgerSource, Ledger?>(
 );
 
 class _Host extends ConsumerStatefulWidget {
-  const _Host();
+  const new();
 
   @override
   ConsumerState<_Host> createState() => _HostState();
@@ -90,7 +90,7 @@ class _HostState extends ConsumerState<_Host> {
 }
 
 class _Harness {
-  _Harness(this.tester, this.container);
+  new(this.tester, this.container);
 
   final WidgetTester tester;
   final ProviderContainer container;
@@ -128,7 +128,6 @@ class _Harness {
   AppSheetRoute<void> pushSheet() {
     final route = AppSheetRoute<void>(
       presentation: AppSheetPresentation.phone,
-      showShellNavigation: false,
       builder: (_) => const AppSheet(header: Text('sheet'), body: Text('body')),
     );
     navigator.currentState!.push(route);
@@ -146,7 +145,7 @@ Future<_Harness> _pump(WidgetTester tester) async {
     overrides: [
       ledgerProvider.overrideWith((ref) => ref.watch(_ledgerSourceProvider)),
       platformInfoProvider.overrideWithValue(
-        PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
+        const PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
       ),
     ],
   );

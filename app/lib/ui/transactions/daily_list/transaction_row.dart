@@ -14,7 +14,7 @@ const _transferSymbol = 'swap_horiz';
 
 @immutable
 class TransactionRow {
-  const TransactionRow({
+  const new({
     required this.id,
     required this.title,
     required this.note,

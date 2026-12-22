@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _paintOrigin = Offset.zero;
+const Offset _paintOrigin = Offset.zero;
 
-const _unboundedExtent = double.infinity;
+const double _unboundedExtent = double.infinity;
 
 const _barHeight = 40.0;
 
@@ -18,7 +18,7 @@ const _labelMaxLines = 1;
 
 @immutable
 class WeekStripDay {
-  const WeekStripDay({
+  const new({
     required this.label,
     required this.caption,
     this.fraction = _emptyFraction,
@@ -35,7 +35,7 @@ class WeekStripDay {
 }
 
 class WeekStrip extends StatelessWidget {
-  const WeekStrip({super.key, required this.days});
+  const new({required this.days, super.key});
 
   final List<WeekStripDay> days;
 
@@ -48,7 +48,7 @@ class WeekStrip extends StatelessWidget {
 }
 
 class GapStubPainter extends CustomPainter {
-  const GapStubPainter({required this.color});
+  const new({required this.color});
 
   static const _strokeWidth = 1.5;
 
@@ -97,7 +97,7 @@ class GapStubPainter extends CustomPainter {
 }
 
 class _DayColumn extends StatelessWidget {
-  const _DayColumn({required this.day});
+  const new({required this.day});
 
   static const _barWidthFactor = 0.48;
 
@@ -135,7 +135,7 @@ class _DayColumn extends StatelessWidget {
 }
 
 class _DayBar extends StatelessWidget {
-  const _DayBar({required this.day});
+  const new({required this.day});
 
   final WeekStripDay day;
 
@@ -152,7 +152,7 @@ class _DayBar extends StatelessWidget {
 }
 
 class _ValueBar extends StatelessWidget {
-  const _ValueBar({required this.fraction});
+  const new({required this.fraction});
 
   static const _minHeight = 3.0;
 
@@ -173,7 +173,7 @@ class _ValueBar extends StatelessWidget {
 }
 
 class _GapStub extends StatelessWidget {
-  const _GapStub();
+  const new();
 
   static const _stubHeight = 8.0;
 

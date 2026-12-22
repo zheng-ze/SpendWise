@@ -217,7 +217,7 @@ void main() {
             frequency: RecurrenceFrequency.monthly,
             anchor: DateTime.utc(2026, 1, 15),
             endDate: DateTime.utc(2026, 1, 10),
-            lastResolvedDate: DateTime.utc(2026, 1, 1),
+            lastResolvedDate: DateTime.utc(2026),
           ),
         ),
         throwsA(ExhaustedPlan(planID)),

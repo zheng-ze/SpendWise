@@ -13,7 +13,7 @@ const _hiddenCategoryID = '55555555-5555-5555-5555-555555555555';
 const _orphanPocketID = '66666666-6666-6666-6666-666666666666';
 
 final _inWindow = DateTime.utc(2026, 10, 10);
-final _window = DateRange(DateTime.utc(2026, 10, 1), DateTime.utc(2026, 11, 1));
+final _window = DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 11));
 
 class _Book {
   _Book() {
@@ -265,7 +265,7 @@ void main() {
     final binned = book.spend('5.00');
     book.state.deleteEntry(binned);
     book.spend('6.00', date: DateTime.utc(2026, 9, 30));
-    book.spend('7.00', date: DateTime.utc(2026, 11, 1));
+    book.spend('7.00', date: DateTime.utc(2026, 11));
 
     expect(book.read().totalSpent, Decimal.zero);
   });

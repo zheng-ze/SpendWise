@@ -7,18 +7,18 @@ import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 sealed class DaySectionedEntryDescriptor {
-  const DaySectionedEntryDescriptor();
+  const new();
 }
 
 class DaySectionHeaderDescriptor extends DaySectionedEntryDescriptor {
-  const DaySectionHeaderDescriptor({required this.day, required this.net});
+  const new({required this.day, required this.net});
 
   final DateTime day;
   final Decimal net;
 }
 
 class DaySectionEntryDescriptor extends DaySectionedEntryDescriptor {
-  const DaySectionEntryDescriptor(this.row);
+  const new(this.row);
 
   final TransactionRow row;
 }
@@ -40,19 +40,19 @@ List<DaySectionedEntryDescriptor> daySectionedEntryDescriptors(
 }
 
 class DaySectionedEntryList extends StatelessWidget {
-  const DaySectionedEntryList({
-    super.key,
+  const new({
     required this.onDeleteEntry,
     required this.state,
     required this.window,
     required this.entries,
+    super.key,
   }) : sections = null;
 
-  const DaySectionedEntryList.prepared({
-    super.key,
+  const new prepared({
     required this.onDeleteEntry,
     required this.state,
     required this.sections,
+    super.key,
   }) : window = null,
        entries = const [];
 

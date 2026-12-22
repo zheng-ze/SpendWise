@@ -4,7 +4,7 @@ import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class OverviewSavingsPocket extends Equatable {
-  const OverviewSavingsPocket({required this.name, required this.balance});
+  const new({required this.name, required this.balance});
 
   final String name;
   final String balance;
@@ -14,7 +14,7 @@ class OverviewSavingsPocket extends Equatable {
 }
 
 class OverviewPocketChoice extends Equatable {
-  const OverviewPocketChoice({required this.id, required this.name});
+  const new({required this.id, required this.name});
 
   final String id;
   final String name;
@@ -24,7 +24,7 @@ class OverviewPocketChoice extends Equatable {
 }
 
 class OverviewPocketGroup extends Equatable {
-  const OverviewPocketGroup({
+  const new({
     required this.accountID,
     required this.accountName,
     required this.pockets,
