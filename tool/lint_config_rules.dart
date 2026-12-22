@@ -15,6 +15,7 @@ const _includeKey = 'include';
 const _analyzeCommand = 'dart analyze';
 const _commentMarker = '#';
 const _ignoreSeverity = 'ignore';
+const _strictModes = ['strict-casts', 'strict-inference', 'strict-raw-types'];
 const _allowedExcludes = {
   'build/**',
   'android/**',
@@ -28,6 +29,7 @@ const _allowedOptOuts = {
   'public_member_api_docs',
 };
 const _packageOverrideKeys = ['linter', 'formatter'];
+const _packageAnalyzerKeys = ['errors', 'language'];
 const _allowedPackageRules = {
   'packages/spendwise_lints': {'non_constant_identifier_names'},
 };
@@ -208,6 +210,18 @@ List<Finding> _rootFindings() {
     for (final name in _ignoredDiagnostics(root))
       _vettedRule.at(_rootOptionsPath, _lineOf(_rootOptionsPath, name)),
     ..._excludeFindings(_vettedRule, _rootOptionsPath, root),
+    ..._strictModeFindings(root),
+  ];
+}
+
+List<Finding> _strictModeFindings(YamlMap root) {
+  final analyzer = root['analyzer'];
+  final language = analyzer is YamlMap ? analyzer['language'] : null;
+  final modes = language is YamlMap ? language : YamlMap();
+  return [
+    for (final mode in _strictModes)
+      if (modes[mode] != true)
+        _vettedRule.at(_rootOptionsPath, _lineOf(_rootOptionsPath, mode)),
   ];
 }
 
@@ -232,9 +246,13 @@ List<Finding> _excludeFindings(RepoRule rule, String path, YamlMap options) {
   ];
 }
 
-bool _overridesErrors(YamlMap options) {
+List<String> _analyzerOverrides(YamlMap options) {
   final analyzer = options['analyzer'];
-  return analyzer is YamlMap && analyzer.containsKey('errors');
+  if (analyzer is! YamlMap) return const [];
+  return [
+    for (final key in _packageAnalyzerKeys)
+      if (analyzer.containsKey(key)) key,
+  ];
 }
 
 List<Finding> _packageFindings(String package) {
@@ -244,8 +262,8 @@ List<Finding> _packageFindings(String package) {
   final expected = '${'../' * depth}$_rootOptionsPath';
   return [
     if (options[_includeKey] != expected) _sharedRule.at(path, 1),
-    if (_overridesErrors(options))
-      _sharedRule.at(path, _lineOf(path, 'errors')),
+    for (final key in _analyzerOverrides(options))
+      _sharedRule.at(path, _lineOf(path, key)),
     for (final key in _packageOverrideKeys)
       if (options.containsKey(key) &&
           !_isAllowedOverride(package, key, options))

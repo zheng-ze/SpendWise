@@ -15,6 +15,9 @@ const _pluginOptions = 'packages/spendwise_lints/analysis_options.yaml';
 const _domainPubspec = 'packages/domain/pubspec.yaml';
 const _include = 'include: ../../analysis_options.yaml\n';
 const _script = 'dart analyze --fatal-infos --fatal-warnings\n';
+const _strict =
+    'analyzer:\n  language:\n    strict-casts: true\n'
+    '    strict-inference: true\n    strict-raw-types: true\n';
 const _pinned =
     'name: domain\ndev_dependencies:\n  very_good_analysis: 1.0.0\n';
 
@@ -26,7 +29,7 @@ String _root({Map<String, bool> overrides = const {}, String? include}) {
   };
   final base = include ?? 'package:very_good_analysis/analysis_options.yaml';
   final lines = rules.entries.map((e) => '    ${e.key}: ${e.value}\n');
-  return 'include: $base\nlinter:\n  rules:\n${lines.join()}';
+  return 'include: $base\nlinter:\n  rules:\n${lines.join()}$_strict';
 }
 
 Map<String, String> _cleanRepo() => {
@@ -100,7 +103,7 @@ void main() {
 
   test('LINT-2 and LINT-3 report severity overrides that hide lints', () async {
     final found = await _findings({
-      _rootPath: '${_root()}analyzer:\n  errors:\n    dead_code: ignore\n',
+      _rootPath: '${_root()}  errors:\n    dead_code: ignore\n',
       _domainOptions: '${_include}analyzer:\n  errors:\n    todo: ignore\n',
     });
 
@@ -160,7 +163,7 @@ void main() {
   test('LINT-2 and LINT-3 report an exclude that is not allowed', () async {
     const exclude = 'analyzer:\n  exclude:\n    - lib/**\n';
     final found = await _findings({
-      _rootPath: '${_root()}$exclude',
+      _rootPath: '${_root()}  exclude:\n    - lib/**\n',
       _domainOptions: '$_include$exclude',
     });
 
@@ -174,5 +177,28 @@ void main() {
     });
 
     expect(found, contains('[LINT-3]'));
+  });
+
+  test('LINT-2 reports a package that sets a strict mode', () async {
+    final found = await _findings({
+      _domainOptions:
+          '${_include}analyzer:\n  language:\n    strict-casts: false\n',
+    });
+
+    expect(found, contains('$_domainOptions:3: [LINT-2]'));
+  });
+
+  test('LINT-3 reports a root without a strict mode', () async {
+    for (final mode in [
+      'strict-casts',
+      'strict-inference',
+      'strict-raw-types',
+    ]) {
+      final found = await _findings({
+        _rootPath: _root().replaceFirst('$mode: true', '$mode: false'),
+      });
+
+      expect(found, contains('[LINT-3]'), reason: mode);
+    }
   });
 }
