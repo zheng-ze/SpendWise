@@ -1,3 +1,5 @@
+include: package:very_good_analysis/analysis_options.yaml
+
 analyzer:
   language:
     strict-casts: true
@@ -41,60 +43,77 @@ analyzer:
     avoid_relative_lib_imports: error
     sort_pub_dependencies: error
 
+formatter:
+  trailing_commas: automate
+
 linter:
   rules:
-    - always_declare_return_types
-    - always_use_package_imports
-    - avoid_bool_literals_in_conditional_expressions
-    - avoid_catches_without_on_clauses
-    - avoid_double_and_int_checks
-    - avoid_dynamic_calls
-    - avoid_equals_and_hash_code_on_mutable_classes
-    - avoid_js_rounded_ints
-    - avoid_positional_boolean_parameters
-    - avoid_relative_lib_imports
-    - avoid_print
-    - avoid_type_to_string
-    - avoid_unnecessary_containers
-    - avoid_unused_constructor_parameters
-    - cancel_subscriptions
-    - close_sinks
-    - control_flow_in_finally
-    - deprecated_member_use_from_same_package
-    - directives_ordering
-    - depend_on_referenced_packages
-    - discarded_futures
-    - do_not_use_environment
-    - exhaustive_cases
-    - implementation_imports
-    - literal_only_boolean_expressions
-    - missing_whitespace_between_adjacent_strings
-    - no_adjacent_strings_in_list
-    - only_throw_errors
-    - prefer_const_declarations
-    - prefer_final_fields
-    - prefer_final_in_for_each
-    - prefer_final_locals
-    - prefer_single_quotes
-    - secure_pubspec_urls
-    - sort_child_properties_last
-    - sort_pub_dependencies
-    - throw_in_finally
-    - unawaited_futures
-    - unnecessary_lambdas
-    - unnecessary_statements
-    - use_build_context_synchronously
-    - use_colored_box
-    - use_decorated_box
-    - use_rethrow_when_possible
-    - use_string_buffers
-    - unrelated_type_equality_checks
-    - collection_methods_unrelated_type
-    - cast_nullable_to_non_nullable
-    - null_check_on_nullable_type_parameter
-    - parameter_assignments
-    - avoid_futureor_void
-    - avoid_void_async
-    - hash_and_equals
-    - avoid_implementing_value_types
-    - test_types_in_equals
+    always_declare_return_types: true
+    always_use_package_imports: true
+    avoid_bool_literals_in_conditional_expressions: true
+    avoid_catches_without_on_clauses: true
+    avoid_double_and_int_checks: true
+    avoid_dynamic_calls: true
+    avoid_equals_and_hash_code_on_mutable_classes: true
+    avoid_js_rounded_ints: true
+    avoid_positional_boolean_parameters: true
+    avoid_relative_lib_imports: true
+    avoid_print: true
+    avoid_type_to_string: true
+    avoid_unnecessary_containers: true
+    avoid_unused_constructor_parameters: true
+    cancel_subscriptions: true
+    close_sinks: true
+    control_flow_in_finally: true
+    deprecated_member_use_from_same_package: true
+    directives_ordering: true
+    depend_on_referenced_packages: true
+    discarded_futures: true
+    do_not_use_environment: true
+    exhaustive_cases: true
+    implementation_imports: true
+    literal_only_boolean_expressions: true
+    missing_whitespace_between_adjacent_strings: true
+    no_adjacent_strings_in_list: true
+    only_throw_errors: true
+    prefer_const_declarations: true
+    prefer_final_fields: true
+    prefer_final_in_for_each: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
+    secure_pubspec_urls: true
+    sort_child_properties_last: true
+    sort_pub_dependencies: true
+    throw_in_finally: true
+    unawaited_futures: true
+    unnecessary_lambdas: true
+    unnecessary_statements: true
+    use_build_context_synchronously: true
+    use_colored_box: true
+    use_decorated_box: true
+    use_rethrow_when_possible: true
+    use_string_buffers: true
+    unrelated_type_equality_checks: true
+    collection_methods_unrelated_type: true
+    cast_nullable_to_non_nullable: true
+    null_check_on_nullable_type_parameter: true
+    parameter_assignments: true
+    avoid_futureor_void: true
+    avoid_void_async: true
+    hash_and_equals: true
+    avoid_implementing_value_types: true
+    test_types_in_equals: true
+    avoid_types_on_closure_parameters: true
+    avoid_catching_errors: true
+    avoid_slow_async_io: true
+    avoid_redundant_argument_values: true
+    unnecessary_await_in_return: true
+    unnecessary_null_checks: true
+    use_named_constants: true
+    unreachable_from_main: true
+    use_if_null_to_convert_nulls_to_bools: true
+    use_full_hex_values_for_flutter_colors: true
+    specify_nonobvious_property_types: true
+    sized_box_shrink_expand: true
+    lines_longer_than_80_chars: false
+    public_member_api_docs: false

@@ -40,6 +40,10 @@ final _directive = RegExp(
 );
 final _configuredUri = RegExp(r"if\s*\([^)]*\)\s*'([^']+)'");
 final _packageReference = RegExp('package:([a-z0-9_]+)/');
+final _relativeInclude = RegExp(
+  r'^(?:include:|[ \t]+-)[ \t]+((?!package:)\S+\.yaml)$',
+  multiLine: true,
+);
 
 class _Edge {
   const _Edge(this.target, this.line);
@@ -194,15 +198,22 @@ Set<String> _importedPackages(String file) => {
 };
 
 Set<String> _referencedPackages(RepoPackage package) {
-  final options = File('${package.path}/$_optionsFile');
   return {
     for (final file in _dartFilesUnder(package.path))
       ..._importedPackages(file),
-    if (options.existsSync())
-      for (final match in _packageReference.allMatches(
-        options.readAsStringSync(),
-      ))
-        match.group(1)!,
+    ..._optionsPackages('${package.path}/$_optionsFile', {}),
+  };
+}
+
+Set<String> _optionsPackages(String path, Set<String> visited) {
+  final options = File(path);
+  if (!visited.add(path) || !options.existsSync()) return const {};
+  final text = options.readAsStringSync();
+  final folder = path.substring(0, path.lastIndexOf('/') + 1);
+  return {
+    for (final match in _packageReference.allMatches(text)) match.group(1)!,
+    for (final match in _relativeInclude.allMatches(text))
+      ..._optionsPackages(_normalize('$folder${match.group(1)}'), visited),
   };
 }
 

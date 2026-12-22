@@ -67,7 +67,13 @@ Future<ProcessResult> _runOnFeature(
   }
   await _git(repo, ['add', '-A']);
   await _git(repo, ['commit', '-q', '-m', 'change']);
-  return _run(repo, ['--base', _mainBranch, '--group', 'boundaries']);
+  final result = await _run(repo, [
+    '--base',
+    _mainBranch,
+    '--group',
+    'boundaries',
+  ]);
+  return result;
 }
 
 void main() {
@@ -360,6 +366,16 @@ flutter:
             "import 'package:test/test.dart';\nimport 'package:meta/meta.dart';\n",
         'app/analysis_options.yaml':
             'include: package:lints/recommended.yaml\n',
+      });
+      final result = await _run(repo, _boundaries);
+      expect(result.exitCode, 0);
+    });
+
+    test('BOUND-21 follows a relative analysis_options include', () async {
+      final repo = await _repo({
+        _appPubspec: '${_appHeader}dev_dependencies:\n  lints: ^6.0.0\n',
+        'app/analysis_options.yaml': 'include: ../analysis_options.yaml\n',
+        'analysis_options.yaml': 'include: package:lints/recommended.yaml\n',
       });
       final result = await _run(repo, _boundaries);
       expect(result.exitCode, 0);

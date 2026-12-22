@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../convention_rules.dart';
 import '../git_rules.dart';
 import '../import_graph.dart';
+import '../lint_config_rules.dart';
 import '../pubspec_rules.dart';
 
 const _trackerFile = '../docs/BANNED.md';
@@ -22,6 +23,7 @@ const _lintMechanism = 'lint';
 const _gitMechanism = 'git';
 const _pubspecMechanism = 'pubspec';
 const _graphMechanism = 'graph';
+const _configMechanism = 'config';
 const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
@@ -138,7 +140,7 @@ List<String> _rootOptionLines() => File(
 bool _enabled(String name, List<String> lines) {
   if (!lines.contains('$name: error')) return false;
   if (_pureDiagnosticNames.contains(name)) return true;
-  return lines.contains('- $name');
+  return lines.contains('$name: true');
 }
 
 void main() {
@@ -175,7 +177,7 @@ void main() {
     test('a pure diagnostic has no lint rule of its own', () {
       final lines = _rootOptionLines();
       final stale = _pureDiagnosticNames
-          .where((name) => lines.contains('- $name'))
+          .where((name) => lines.contains('$name: true'))
           .toList();
       expect(stale, isEmpty);
     });
@@ -195,6 +197,17 @@ void main() {
       expect(_rowIds(_graphMechanism), registered);
     });
 
+    test('every config rule has a row that matches its message', () {
+      final rows = _rows.where((row) => row.mechanism == _configMechanism);
+      expect(
+        {for (final row in rows) row.id: (row.banned, row.alternative)},
+        {
+          for (final rule in lintConfigRules)
+            rule.id: (rule.banned, rule.alternative),
+        },
+      );
+    });
+
     test('every row names a known mechanism', () {
       final known = {
         _regexMechanism,
@@ -203,6 +216,7 @@ void main() {
         _gitMechanism,
         _pubspecMechanism,
         _graphMechanism,
+        _configMechanism,
       };
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
