@@ -184,6 +184,6 @@ class _SeedFailingStore extends RecordingLedgerStore {
   @override
   Future<void> seedIfFirstLaunch(List<LedgerChange> changes) async {
     errorHandler?.call(SaveBannerState.failedWillRetry);
-    return super.seedIfFirstLaunch(changes);
+    await super.seedIfFirstLaunch(changes);
   }
 }

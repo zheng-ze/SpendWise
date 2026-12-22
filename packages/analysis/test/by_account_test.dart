@@ -17,28 +17,29 @@ final _window = DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 11));
 
 class _Book {
   _Book() {
-    state.addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addAccount(
-      Account(
-        id: savingsID,
-        name: 'Savings',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
-    state.addCategory(
-      TransactionCategory(
-        id: _hiddenCategoryID,
-        name: 'Hidden',
-        kind: CategoryKind.expense,
-        colorHex: '#000000',
-        includeInAnalysis: false,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
+    state
+      ..addAccount(
+        Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+      )
+      ..addAccount(
+        Account(
+          id: savingsID,
+          name: 'Savings',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      )
+      ..addCategory(
+        TransactionCategory(
+          id: _hiddenCategoryID,
+          name: 'Hidden',
+          kind: CategoryKind.expense,
+          colorHex: '#000000',
+          includeInAnalysis: false,
+          parentID: null,
+          symbol: 'tag',
+        ),
+      );
   }
 
   final LedgerState state = LedgerState();
@@ -140,9 +141,9 @@ void main() {
   });
 
   test('accountsOfTheSameTypeAreOrderedByName', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Wallet', AccountType.cash);
-    book.addAccount(_cardID, 'Jar', AccountType.cash);
+    final book = _Book()
+      ..addAccount(_cashID, 'Wallet', AccountType.cash)
+      ..addAccount(_cardID, 'Jar', AccountType.cash);
 
     final ids = _rowIDs(book.read());
 
@@ -158,10 +159,10 @@ void main() {
   });
 
   test('archivedAccountWithActivityIsListedAndWithoutIsOmitted', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.addAccount(_cardID, 'Card', AccountType.card);
-    book.spend('12.00', from: _cashID);
+    final book = _Book()
+      ..addAccount(_cashID, 'Cash', AccountType.cash)
+      ..addAccount(_cardID, 'Card', AccountType.card)
+      ..spend('12.00', from: _cashID);
     book.state.deleteAccount(_cashID);
     book.state.deleteAccount(_cardID);
 
@@ -173,18 +174,18 @@ void main() {
   });
 
   test('archivedAccountWithActivityOutsideTheWindowIsOmitted', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.spend('12.00', from: _cashID, date: DateTime.utc(2026, 9, 10));
+    final book = _Book()
+      ..addAccount(_cashID, 'Cash', AccountType.cash)
+      ..spend('12.00', from: _cashID, date: DateTime.utc(2026, 9, 10));
     book.state.deleteAccount(_cashID);
 
     expect(_rowIDs(book.read()), isNot(contains(_cashID)));
   });
 
   test('referenceOnlyAccountWithActivityIsListed', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.spend('12.00', from: _cashID);
+    final book = _Book()
+      ..addAccount(_cashID, 'Cash', AccountType.cash)
+      ..spend('12.00', from: _cashID);
     book.state.deleteAccount(_cashID);
     book.state.purgeAccount(_cashID);
     final account = book.state.moneySources[_cashID]?.asAccount;
@@ -196,10 +197,10 @@ void main() {
   });
 
   test('pocketActivityRollsIntoItsOwningAccount', () {
-    final book = _Book();
-    book.addFlaggedPocket();
-    book.spend('7.00', from: _pocketID);
-    book.earn('20.00', to: _pocketID);
+    final book = _Book()
+      ..addFlaggedPocket()
+      ..spend('7.00', from: _pocketID)
+      ..earn('20.00', to: _pocketID);
 
     final result = book.read();
 
@@ -208,9 +209,9 @@ void main() {
   });
 
   test('plainTransferIsInNeitherColumn', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.transfer('50.00', from: checkingID, to: _cashID);
+    final book = _Book()
+      ..addAccount(_cashID, 'Cash', AccountType.cash)
+      ..transfer('50.00', from: checkingID, to: _cashID);
 
     final result = book.read();
 
@@ -219,8 +220,7 @@ void main() {
   });
 
   test('transferIntoFlaggedHolderIsSpendingOnTheSourceAccount', () {
-    final book = _Book();
-    book.transfer('50.00', from: checkingID, to: savingsID);
+    final book = _Book()..transfer('50.00', from: checkingID, to: savingsID);
 
     final result = book.read();
 
@@ -229,8 +229,7 @@ void main() {
   });
 
   test('transferOutOfFlaggedHolderIsIncomeOnTheDestinationAccount', () {
-    final book = _Book();
-    book.transfer('80.00', from: savingsID, to: checkingID);
+    final book = _Book()..transfer('80.00', from: savingsID, to: checkingID);
 
     final result = book.read();
 
@@ -239,10 +238,10 @@ void main() {
   });
 
   test('flaggedPocketTransfersChargeTheSourceAndCreditTheDestination', () {
-    final book = _Book();
-    book.addFlaggedPocket();
-    book.transfer('30.00', from: checkingID, to: _pocketID);
-    book.transfer('10.00', from: _pocketID, to: checkingID);
+    final book = _Book()
+      ..addFlaggedPocket()
+      ..transfer('30.00', from: checkingID, to: _pocketID)
+      ..transfer('10.00', from: _pocketID, to: checkingID);
 
     final result = book.read();
 
@@ -251,9 +250,9 @@ void main() {
   });
 
   test('excludedAndNonAnalysisEntriesAreAbsent', () {
-    final book = _Book();
-    book.spend('5.00', categoryID: _hiddenCategoryID);
-    book.spend('6.00', includeInAnalysis: false);
+    final book = _Book()
+      ..spend('5.00', categoryID: _hiddenCategoryID)
+      ..spend('6.00', includeInAnalysis: false);
 
     final result = book.read();
 
@@ -264,36 +263,35 @@ void main() {
     final book = _Book();
     final binned = book.spend('5.00');
     book.state.deleteEntry(binned);
-    book.spend('6.00', date: DateTime.utc(2026, 9, 30));
-    book.spend('7.00', date: DateTime.utc(2026, 11));
+    book
+      ..spend('6.00', date: DateTime.utc(2026, 9, 30))
+      ..spend('7.00', date: DateTime.utc(2026, 11));
 
     expect(book.read().totalSpent, Decimal.zero);
   });
 
   test('entryOnTheWindowStartDayCounts', () {
-    final book = _Book();
-    book.spend('5.00', date: _window.start);
+    final book = _Book()..spend('5.00', date: _window.start);
 
     expect(book.read().totalSpent, dec('5.00'));
   });
 
   test('futureDatedEntryInsideTheWindowCounts', () {
-    final book = _Book();
-    book.spend('6.00', date: DateTime.utc(2999, 3, 31));
+    final book = _Book()..spend('6.00', date: DateTime.utc(2999, 3, 31));
     final far = DateRange(DateTime.utc(2999, 3), DateTime.utc(2999, 4));
 
     expect(book.read(window: far).totalSpent, dec('6.00'));
   });
 
   test('totalsMatchThePeriodSummary', () {
-    final book = _Book();
-    book.addFlaggedPocket();
-    book.spend('12.34');
-    book.spend('7.00', from: _pocketID);
-    book.earn('100.00');
-    book.transfer('30.00', from: checkingID, to: _pocketID);
-    book.transfer('10.00', from: savingsID, to: checkingID);
-    book.transfer('9.00', from: checkingID, to: checkingID);
+    final book = _Book()
+      ..addFlaggedPocket()
+      ..spend('12.34')
+      ..spend('7.00', from: _pocketID)
+      ..earn('100.00')
+      ..transfer('30.00', from: checkingID, to: _pocketID)
+      ..transfer('10.00', from: savingsID, to: checkingID)
+      ..transfer('9.00', from: checkingID, to: checkingID);
 
     final result = book.read();
     final summary = periodSummary(
@@ -315,9 +313,9 @@ void main() {
   });
 
   test('sharesSumToOneHundredAndFollowSpending', () {
-    final book = _Book();
-    book.spend('25.00');
-    book.spend('75.00', from: savingsID);
+    final book = _Book()
+      ..spend('25.00')
+      ..spend('75.00', from: savingsID);
 
     final result = book.read();
 
@@ -326,11 +324,11 @@ void main() {
   });
 
   test('remainderTieGoesToTheLowerAccountID', () {
-    final book = _Book();
-    book.addAccount(_cashID, 'Cash', AccountType.cash);
-    book.spend('1.00');
-    book.spend('1.00', from: savingsID);
-    book.spend('1.00', from: _cashID);
+    final book = _Book()
+      ..addAccount(_cashID, 'Cash', AccountType.cash)
+      ..spend('1.00')
+      ..spend('1.00', from: savingsID)
+      ..spend('1.00', from: _cashID);
 
     final result = book.read();
     final shares = [
@@ -347,8 +345,7 @@ void main() {
   });
 
   test('zeroSpendingGivesNullShares', () {
-    final book = _Book();
-    book.earn('10.00');
+    final book = _Book()..earn('10.00');
 
     final result = book.read();
 
@@ -359,8 +356,7 @@ void main() {
   });
 
   test('zeroSpendRowsGetAZeroShareWhenOthersSpend', () {
-    final book = _Book();
-    book.spend('10.00');
+    final book = _Book()..spend('10.00');
 
     final result = book.read();
 
@@ -371,9 +367,10 @@ void main() {
   test('rowsAreOrderedByTypeCodeThenNameThenID', () {
     final book = _Book();
     const sameNameLowID = '00000000-0000-0000-0000-000000000001';
-    book.addAccount(_cashID, 'Zeta', AccountType.cash);
-    book.addAccount(sameNameLowID, 'Checking', AccountType.checking);
-    book.addAccount(_cardID, 'Card', AccountType.card);
+    book
+      ..addAccount(_cashID, 'Zeta', AccountType.cash)
+      ..addAccount(sameNameLowID, 'Checking', AccountType.checking)
+      ..addAccount(_cardID, 'Card', AccountType.card);
 
     expect(_rowIDs(book.read()), [
       _cashID,
@@ -413,8 +410,7 @@ void main() {
   });
 
   test('resultsCompareByValueAndAreUnmodifiable', () {
-    final book = _Book();
-    book.spend('10.00');
+    final book = _Book()..spend('10.00');
 
     final first = book.read();
     final second = book.read();

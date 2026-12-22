@@ -234,8 +234,9 @@ void main() {
         final recorder = StepRecorder<PlanDetailStep>(notifier);
         addTearDown(recorder.close);
 
-        notifier.requestEdit();
-        notifier.requestDelete();
+        notifier
+          ..requestEdit()
+          ..requestDelete();
 
         expect(recorder.steps, isEmpty);
       },

@@ -303,8 +303,9 @@ void main() {
     expect(runner.calls, 2);
     expect(notifications, 3);
 
-    queries.read(const TodayQuery());
-    queries.read(PeriodQuery(window: _april()));
+    queries
+      ..read(const TodayQuery())
+      ..read(PeriodQuery(window: _april()));
     await pumpEventQueue();
 
     expect(runner.calls, 2);

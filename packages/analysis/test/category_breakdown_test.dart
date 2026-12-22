@@ -444,19 +444,19 @@ void main() {
     test('a tiny positive row stays present with a 0.0 share', () {
       final big = testId(20);
       final tiny = testId(21);
-      final state = _state(
-        categories: [_category(big), _category(tiny)],
-        bookings: [_Booking(big, 9999)],
-      );
-      state.addEntry(
-        Entry(
-          amount: Decimal.parse('-0.0001'),
-          name: 'entry',
-          sourceID: _checking,
-          categoryID: tiny,
-          date: _day,
-        ),
-      );
+      final state =
+          _state(
+            categories: [_category(big), _category(tiny)],
+            bookings: [_Booking(big, 9999)],
+          )..addEntry(
+            Entry(
+              amount: Decimal.parse('-0.0001'),
+              name: 'entry',
+              sourceID: _checking,
+              categoryID: tiny,
+              date: _day,
+            ),
+          );
 
       final result = _breakdown(state, BreakdownLevel.categories);
 

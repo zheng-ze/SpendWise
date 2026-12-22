@@ -69,7 +69,7 @@ void main() {
   });
 }
 
-Future<TrendsHarness> _rankedHarness() async {
+Future<TrendsHarness> _rankedHarness() {
   final ledger = emptyTrendsLedger();
   ledger.commands.addCategory(
     TransactionCategory(

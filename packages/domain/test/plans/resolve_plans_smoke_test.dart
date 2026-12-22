@@ -5,10 +5,10 @@ void main() {
   const accountID = '00000000-0000-4000-8000-000000000001';
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addAccount(
-      Account(id: accountID, name: 'Checking', type: AccountType.cash),
-    );
+    final state = LedgerState()
+      ..addAccount(
+        Account(id: accountID, name: 'Checking', type: AccountType.cash),
+      );
     return state;
   }
 
@@ -26,8 +26,7 @@ void main() {
       );
 
   test('materializes due occurrences and advances the cursor', () {
-    final state = seeded();
-    state.addPlan(monthly());
+    final state = seeded()..addPlan(monthly());
 
     final result = state.resolvePlans(DateTime.utc(2026, 3, 20));
 
@@ -41,9 +40,9 @@ void main() {
   });
 
   test('a second sweep at the same instant materializes nothing', () {
-    final state = seeded();
-    state.addPlan(monthly());
-    state.resolvePlans(DateTime.utc(2026, 3, 20));
+    final state = seeded()
+      ..addPlan(monthly())
+      ..resolvePlans(DateTime.utc(2026, 3, 20));
 
     final second = state.resolvePlans(DateTime.utc(2026, 3, 20));
 
@@ -54,8 +53,9 @@ void main() {
   test('rewinding the cursor re-offers occurrences without duplicating', () {
     final state = seeded();
     final plan = monthly();
-    state.addPlan(plan);
-    state.resolvePlans(DateTime.utc(2026, 3, 20));
+    state
+      ..addPlan(plan)
+      ..resolvePlans(DateTime.utc(2026, 3, 20));
     final materialized = {...state.entries};
 
     state.updatePlan(plan.resolvedAt(DateTime.utc(2026, 1, 15)));
@@ -67,8 +67,7 @@ void main() {
   });
 
   test('emits nothing when no occurrence is due', () {
-    final state = seeded();
-    state.addPlan(monthly());
+    final state = seeded()..addPlan(monthly());
 
     final result = state.resolvePlans(DateTime.utc(2026, 1, 20));
 

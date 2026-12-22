@@ -69,18 +69,18 @@ void main() {
   });
 
   group('active and binned sets', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(accountA));
-    ledger.addAccount(account(accountB));
-    ledger.addAccount(account(ghostID, name: 'pocket parent'));
-    ledger.addPocket(pocket(pocketP), ghostID);
-    ledger.addEntry(entry(sourceID: pocketP));
-    ledger.addCategory(category(categoryC));
-    ledger.addCategory(category(categoryD));
-    ledger.deleteAccount(ghostID);
-    ledger.purgeAccount(ghostID);
-    ledger.deleteAccount(accountB);
-    ledger.deleteCategory(categoryD);
+    final ledger = LedgerState()
+      ..addAccount(account(accountA))
+      ..addAccount(account(accountB))
+      ..addAccount(account(ghostID, name: 'pocket parent'))
+      ..addPocket(pocket(pocketP), ghostID)
+      ..addEntry(entry(sourceID: pocketP))
+      ..addCategory(category(categoryC))
+      ..addCategory(category(categoryD))
+      ..deleteAccount(ghostID)
+      ..purgeAccount(ghostID)
+      ..deleteAccount(accountB)
+      ..deleteCategory(categoryD);
 
     test('active sets hold only active ids', () {
       expect(ledger.activeSources, {accountA});
@@ -95,12 +95,12 @@ void main() {
 
   group('activeAccounts', () {
     test('name-sorted ascending, archived absent, pockets absent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'zulu'));
-      ledger.addAccount(account(accountB, name: 'alpha'));
-      ledger.addAccount(account(ghostID, name: 'archived'));
-      ledger.addPocket(pocket(pocketP, name: 'aaa'), accountA);
-      ledger.deleteAccount(ghostID);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA, name: 'zulu'))
+        ..addAccount(account(accountB, name: 'alpha'))
+        ..addAccount(account(ghostID, name: 'archived'))
+        ..addPocket(pocket(pocketP, name: 'aaa'), accountA)
+        ..deleteAccount(ghostID);
 
       expect(ledger.activeAccounts.map((a) => a.name), ['alpha', 'zulu']);
     });
@@ -108,12 +108,12 @@ void main() {
 
   group('activePockets', () {
     test('resolves through the parent links, active only, name-sorted', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA));
-      ledger.addPocket(pocket(pocketP, name: 'zulu'), accountA);
-      ledger.addPocket(pocket(pocketQ, name: 'alpha'), accountA);
-      ledger.addPocket(pocket(ghostID, name: 'archived'), accountA);
-      ledger.deletePocket(ghostID);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA))
+        ..addPocket(pocket(pocketP, name: 'zulu'), accountA)
+        ..addPocket(pocket(pocketQ, name: 'alpha'), accountA)
+        ..addPocket(pocket(ghostID, name: 'archived'), accountA)
+        ..deletePocket(ghostID);
 
       final parent = ledger.moneySources[accountA]!.asAccount!;
       expect(ledger.activePockets(parent).map((p) => p.name), [
@@ -123,11 +123,11 @@ void main() {
     });
 
     test("another account's pockets are excluded", () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA));
-      ledger.addAccount(account(accountB));
-      ledger.addPocket(pocket(pocketP, name: 'mine'), accountA);
-      ledger.addPocket(pocket(pocketQ, name: 'theirs'), accountB);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA))
+        ..addAccount(account(accountB))
+        ..addPocket(pocket(pocketP, name: 'mine'), accountA)
+        ..addPocket(pocket(pocketQ, name: 'theirs'), accountB);
 
       final owner = ledger.moneySources[accountA]!.asAccount!;
       expect(ledger.activePockets(owner).map((p) => p.name), ['mine']);
@@ -136,57 +136,56 @@ void main() {
 
   group('owningAccount', () {
     test('a pocket yields the account holding its id', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'Bank'));
-      ledger.addAccount(account(accountB, name: 'Other'));
-      ledger.addPocket(pocket(pocketP), accountA);
-      ledger.addPocket(pocket(pocketQ), accountB);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA, name: 'Bank'))
+        ..addAccount(account(accountB, name: 'Other'))
+        ..addPocket(pocket(pocketP), accountA)
+        ..addPocket(pocket(pocketQ), accountB);
 
       expect(ledger.owningAccount(pocketP)?.name, 'Bank');
       expect(ledger.owningAccount(pocketQ)?.name, 'Other');
     });
 
     test('an account has no parent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA));
-      ledger.addPocket(pocket(pocketP), accountA);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA))
+        ..addPocket(pocket(pocketP), accountA);
 
       expect(ledger.owningAccount(accountA), isNull);
     });
 
     test('an unknown id yields null', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA));
+      final ledger = LedgerState()..addAccount(account(accountA));
 
       expect(ledger.owningAccount(ghostID), isNull);
     });
 
     test('an archived pocket still resolves its parent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'Bank'));
-      ledger.addPocket(pocket(pocketP), accountA);
-      ledger.deletePocket(pocketP);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA, name: 'Bank'))
+        ..addPocket(pocket(pocketP), accountA)
+        ..deletePocket(pocketP);
 
       expect(ledger.owningAccount(pocketP)?.id, accountA);
     });
 
     test('a referenced pocket keeps its parent across a purge', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(ghostID, name: 'pocket parent'));
-      ledger.addPocket(pocket(pocketP), ghostID);
-      ledger.addEntry(entry(sourceID: pocketP));
-      ledger.deleteAccount(ghostID);
-      ledger.purgeAccount(ghostID);
+      final ledger = LedgerState()
+        ..addAccount(account(ghostID, name: 'pocket parent'))
+        ..addPocket(pocket(pocketP), ghostID)
+        ..addEntry(entry(sourceID: pocketP))
+        ..deleteAccount(ghostID)
+        ..purgeAccount(ghostID);
 
       expect(ledger.owningAccount(pocketP)?.id, ghostID);
     });
 
     test('a pocket purged away with its parent yields null', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(ghostID, name: 'pocket parent'));
-      ledger.addPocket(pocket(pocketP), ghostID);
-      ledger.deleteAccount(ghostID);
-      ledger.purgeAccount(ghostID);
+      final ledger = LedgerState()
+        ..addAccount(account(ghostID, name: 'pocket parent'))
+        ..addPocket(pocket(pocketP), ghostID)
+        ..deleteAccount(ghostID)
+        ..purgeAccount(ghostID);
 
       expect(ledger.moneySources[pocketP], isNull);
       expect(ledger.owningAccount(pocketP), isNull);
@@ -195,47 +194,45 @@ void main() {
 
   group('sourceName', () {
     test('an account yields its own name', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'Bank'));
+      final ledger = LedgerState()..addAccount(account(accountA, name: 'Bank'));
 
       expect(ledger.sourceName(accountA), 'Bank');
     });
 
     test('an owned pocket is parent-qualified', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'Bank'));
-      ledger.addPocket(pocket(pocketP, name: 'Rent'), accountA);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA, name: 'Bank'))
+        ..addPocket(pocket(pocketP, name: 'Rent'), accountA);
 
       expect(ledger.sourceName(pocketP), 'Bank/Rent');
     });
 
     test('a null or unknown id yields null', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA));
+      final ledger = LedgerState()..addAccount(account(accountA));
 
       expect(ledger.sourceName(null), isNull);
       expect(ledger.sourceName(ghostID), isNull);
     });
 
     test('an archived holder still resolves its name', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(accountA, name: 'Bank'));
-      ledger.deleteAccount(accountA);
+      final ledger = LedgerState()
+        ..addAccount(account(accountA, name: 'Bank'))
+        ..deleteAccount(accountA);
 
       expect(ledger.sourceName(accountA), 'Bank');
     });
   });
 
   group('reference counts', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(accountA));
-    ledger.addAccount(account(accountB));
-    ledger.addPocket(pocket(pocketP), accountB);
-    ledger.addCategory(category(categoryC));
-    ledger.addCategory(category(categoryD));
-    ledger.addEntry(entry(sourceID: accountA, categoryID: categoryC));
-    ledger.addEntry(entry(sourceID: accountB, destinationID: accountA));
-    ledger.addEntry(entry(sourceID: pocketP, categoryID: categoryD));
+    final ledger = LedgerState()
+      ..addAccount(account(accountA))
+      ..addAccount(account(accountB))
+      ..addPocket(pocket(pocketP), accountB)
+      ..addCategory(category(categoryC))
+      ..addCategory(category(categoryD))
+      ..addEntry(entry(sourceID: accountA, categoryID: categoryC))
+      ..addEntry(entry(sourceID: accountB, destinationID: accountA))
+      ..addEntry(entry(sourceID: pocketP, categoryID: categoryD));
 
     test('entriesReferencing spans source and destination', () {
       expect(ledger.entriesReferencing(accountA), 2);
@@ -258,22 +255,16 @@ void main() {
   group('categoriesGroupedByParent', () {
     test('roots sorted by name, each root followed by its own children '
         'sorted by name, archived rows excluded', () {
-      final ledger = LedgerState();
-      ledger.addCategory(category(categoryD, name: 'Zeta'));
-      ledger.addCategory(category(categoryC, name: 'Alpha'));
-      ledger.addCategory(
-        category(categoryE, name: 'Zulu', parentID: categoryD),
-      );
-      ledger.addCategory(
-        category(categoryF, name: 'Ants', parentID: categoryD),
-      );
-      ledger.addCategory(category(accountA, name: 'Bees', parentID: categoryC));
-      ledger.addCategory(category(accountB, name: 'GoneRoot'));
-      ledger.deleteCategory(accountB);
-      ledger.addCategory(
-        category(pocketP, name: 'GoneChild', parentID: categoryC),
-      );
-      ledger.deleteCategory(pocketP);
+      final ledger = LedgerState()
+        ..addCategory(category(categoryD, name: 'Zeta'))
+        ..addCategory(category(categoryC, name: 'Alpha'))
+        ..addCategory(category(categoryE, name: 'Zulu', parentID: categoryD))
+        ..addCategory(category(categoryF, name: 'Ants', parentID: categoryD))
+        ..addCategory(category(accountA, name: 'Bees', parentID: categoryC))
+        ..addCategory(category(accountB, name: 'GoneRoot'))
+        ..deleteCategory(accountB)
+        ..addCategory(category(pocketP, name: 'GoneChild', parentID: categoryC))
+        ..deleteCategory(pocketP);
 
       expect(
         ledger
@@ -284,11 +275,11 @@ void main() {
     });
 
     test('a different kind is excluded entirely', () {
-      final ledger = LedgerState();
-      ledger.addCategory(category(categoryC, name: 'Food'));
-      ledger.addCategory(
-        category(categoryD, name: 'Salary', kind: CategoryKind.income),
-      );
+      final ledger = LedgerState()
+        ..addCategory(category(categoryC, name: 'Food'))
+        ..addCategory(
+          category(categoryD, name: 'Salary', kind: CategoryKind.income),
+        );
 
       expect(
         ledger

@@ -327,8 +327,7 @@ class _CollidingIds {
   String next() {
     final index = minted++;
     if (index == collideAt + 1 && _last.isNotEmpty) return _last;
-    _last =
+    return _last =
         '00000000-0000-4000-8000-${index.toRadixString(16).padLeft(12, '0')}';
-    return _last;
   }
 }

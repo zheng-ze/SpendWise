@@ -188,8 +188,7 @@ void main() {
 
     harness.form.requestDocumentCrop(bytes);
     await tester.pump(_cropFrame);
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
-    navigator.pop();
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
     await tester.pumpAndSettle();
 
     expect(find.byType(DocumentCropScreen), findsNothing);

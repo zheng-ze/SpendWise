@@ -117,8 +117,9 @@ DateTime _firstWeekday(int year, int month, int weekday) {
 _Book _acBook() {
   final book = _Book();
   for (final (year, month) in _acMonths) {
-    book.spend(_saturdayAmount, _firstWeekday(year, month, DateTime.saturday));
-    book.spend(_fridayAmount, _firstWeekday(year, month, DateTime.friday));
+    book
+      ..spend(_saturdayAmount, _firstWeekday(year, month, DateTime.saturday))
+      ..spend(_fridayAmount, _firstWeekday(year, month, DateTime.friday));
   }
   book.spend(_saturdayAmount, DateTime.utc(2026, 10, 10));
   return book;

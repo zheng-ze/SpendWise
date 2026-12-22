@@ -46,7 +46,7 @@ void _populate(Ledger ledger) {
       incomingTransfersAsExpenses: true,
     ),
   );
-  for (final category in [
+  [
     TransactionCategory(
       id: _mainID,
       name: 'Main',
@@ -110,9 +110,7 @@ void _populate(Ledger ledger) {
       parentID: _excludedParentID,
       symbol: 'tag',
     ),
-  ]) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   void entry(
     String id,
     String amount,

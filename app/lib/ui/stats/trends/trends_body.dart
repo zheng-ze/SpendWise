@@ -81,6 +81,7 @@ final class TrendsEmptyBody extends TrendsBody {
                  selectedIndex != null &&
                  headline != null &&
                  usual != null),
+         'Bars, selection, headline and usual come together.',
        );
 
   final TrendsPeriodRow period;

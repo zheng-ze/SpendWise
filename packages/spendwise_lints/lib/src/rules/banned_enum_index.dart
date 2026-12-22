@@ -31,7 +31,8 @@ class BannedEnumIndex extends AnalysisRule {
   ) {
     if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = EnumMemberVisitor(this, _bannedName);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
+    registry
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor);
   }
 }

@@ -25,30 +25,30 @@ void main() {
   const foodID = 'c0000000-0000-0000-0000-000000000001';
 
   LedgerState stateWithSpending(String amount) {
-    final state = LedgerState();
-    state.addAccount(
-      Account(id: accountID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addCategory(
-      TransactionCategory(
-        id: foodID,
-        name: 'Food',
-        kind: CategoryKind.expense,
-        colorHex: '#00AA00',
-        includeInAnalysis: true,
-        parentID: null,
-        symbol: 'restaurant',
-      ),
-    );
-    state.addEntry(
-      Entry(
-        amount: Decimal.parse(amount),
-        name: 'Noodles',
-        sourceID: accountID,
-        categoryID: foodID,
-        date: DateTime.utc(2026, 4, 7),
-      ),
-    );
+    final state = LedgerState()
+      ..addAccount(
+        Account(id: accountID, name: 'Checking', type: AccountType.checking),
+      )
+      ..addCategory(
+        TransactionCategory(
+          id: foodID,
+          name: 'Food',
+          kind: CategoryKind.expense,
+          colorHex: '#00AA00',
+          includeInAnalysis: true,
+          parentID: null,
+          symbol: 'restaurant',
+        ),
+      )
+      ..addEntry(
+        Entry(
+          amount: Decimal.parse(amount),
+          name: 'Noodles',
+          sourceID: accountID,
+          categoryID: foodID,
+          date: DateTime.utc(2026, 4, 7),
+        ),
+      );
     return state;
   }
 

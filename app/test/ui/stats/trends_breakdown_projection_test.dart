@@ -200,7 +200,7 @@ void main() {
       final whole = harness.ready.wholePeriod;
 
       expect(whole.header.title, 'Income breakdown');
-      expect(whole.header.total, startsWith(r'+S$'));
+      expect(whole.header.total, startsWith('+$currencySymbol'));
       expect(whole.breakdown.rows.first.formattedAmount, startsWith('+'));
       expect(
         whole.insights.observations.first.title,

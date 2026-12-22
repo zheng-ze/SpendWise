@@ -50,7 +50,8 @@ class _MidnightRecognizer implements TextRecognizer {
   @override
   Future<RecognizedText> recognize(RecognizableImage image) async {
     _onRecognize();
-    return _inner.recognize(image);
+    final text = await _inner.recognize(image);
+    return text;
   }
 }
 

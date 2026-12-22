@@ -32,28 +32,26 @@ void main() {
 
   group('purgeAccount', () {
     test('takes every pocket row with it when nothing is referenced', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addPocket(pocket(uuid(3), name: 'second'), uuid(1));
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addPocket(pocket(uuid(3), name: 'second'), uuid(1))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources, isEmpty);
       expectNoOrphanPocket(ledger);
     });
 
     test('keeps the account row while a referenced pocket survives', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addEntry(
-        entry(id: uuid(3), amount: Decimal.fromInt(100), sourceID: uuid(2)),
-      );
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(
+          entry(id: uuid(3), amount: Decimal.fromInt(100), sourceID: uuid(2)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(
         ledger.moneySources[uuid(1)]?.lifecycle,
@@ -68,16 +66,15 @@ void main() {
     });
 
     test('drops the unreferenced pocket and keeps the referenced one', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addPocket(pocket(uuid(3), name: 'second'), uuid(1));
-      ledger.addEntry(
-        entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(3)),
-      );
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addPocket(pocket(uuid(3), name: 'second'), uuid(1))
+        ..addEntry(
+          entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(3)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(
@@ -89,13 +86,12 @@ void main() {
     });
 
     test('an account referenced only directly still drops its pockets', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addEntry(entry(id: uuid(3), sourceID: uuid(1)));
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(1)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(
@@ -109,12 +105,12 @@ void main() {
 
   group('dereference sweep', () {
     test('tombstones the pocket then the parent in one mutation', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addEntry(entry(id: uuid(3), sourceID: uuid(2)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(2)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       final changes = ledger.deleteEntry(uuid(3));
 
@@ -131,16 +127,15 @@ void main() {
     });
 
     test('the last unreferenced sibling leaves no orphan behind', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addPocket(pocket(uuid(3), name: 'second'), uuid(1));
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.addEntry(entry(id: uuid(5), sourceID: uuid(3)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
-
-      ledger.deleteEntry(uuid(4));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addPocket(pocket(uuid(3), name: 'second'), uuid(1))
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..addEntry(entry(id: uuid(5), sourceID: uuid(3)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1))
+        ..deleteEntry(uuid(4));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(3)});
@@ -153,15 +148,14 @@ void main() {
     });
 
     test('a directly referenced parent outlives its swept pocket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addEntry(entry(id: uuid(3), sourceID: uuid(2)));
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
-
-      ledger.deleteEntry(uuid(3));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(2)))
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1))
+        ..deleteEntry(uuid(3));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(
@@ -173,15 +167,14 @@ void main() {
     });
 
     test('retargeting the last reference away sweeps both rows', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addAccount(account(uuid(5), name: 'other'));
-      ledger.addEntry(entry(id: uuid(3), sourceID: uuid(2)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
-
-      ledger.updateEntry(entry(id: uuid(3), sourceID: uuid(5)));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addAccount(account(uuid(5), name: 'other'))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(2)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1))
+        ..updateEntry(entry(id: uuid(3), sourceID: uuid(5)));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(ledger.moneySources[uuid(1)], isNull);
@@ -191,12 +184,11 @@ void main() {
 
   group('deleteAccount', () {
     test('archives the account and its pockets together', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addPocket(pocket(uuid(3), name: 'second'), uuid(1));
-
-      ledger.deleteAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addPocket(pocket(uuid(3), name: 'second'), uuid(1))
+        ..deleteAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(1)]?.lifecycle, LifecycleState.archived);
       expect(ledger.moneySources[uuid(2)]?.lifecycle, LifecycleState.archived);
@@ -209,13 +201,12 @@ void main() {
     });
 
     test('leaves no pocket row more alive than its account', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addPocket(pocket(uuid(3), name: 'second'), uuid(1));
-      ledger.deletePocket(uuid(3));
-
-      ledger.deleteAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addPocket(pocket(uuid(3), name: 'second'), uuid(1))
+        ..deletePocket(uuid(3))
+        ..deleteAccount(uuid(1));
 
       final parent = ledger.moneySources[uuid(1)]!.lifecycle;
       for (final id in [uuid(2), uuid(3)]) {
@@ -231,28 +222,26 @@ void main() {
 
   group('purge after a partial cascade', () {
     test('a purge following an archive and restore round trip is clean', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.deleteAccount(uuid(1));
-      ledger.restoreAccount(uuid(1));
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..deleteAccount(uuid(1))
+        ..restoreAccount(uuid(1))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources, isEmpty);
       expectNoOrphanPocket(ledger);
     });
 
     test('purging a pocket first still clears the account afterwards', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.deletePocket(uuid(2));
-      ledger.purgePocket(uuid(2));
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources, isEmpty);
       expectNoOrphanPocket(ledger);

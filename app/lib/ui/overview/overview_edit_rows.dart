@@ -153,7 +153,7 @@ class _SectionShape extends ShapeBorder {
 
   BorderRadius get _radius => switch (slot) {
     OverviewEditSlot.first => const BorderRadius.vertical(top: _cornerRadius),
-    OverviewEditSlot.middle => const BorderRadius.vertical(),
+    OverviewEditSlot.middle => BorderRadius.zero,
     OverviewEditSlot.last => const BorderRadius.vertical(bottom: _cornerRadius),
   };
 

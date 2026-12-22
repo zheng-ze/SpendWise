@@ -48,9 +48,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(_waterfall());
-      final render = _render(tester);
-
-      render.gap = 8;
+      final render = _render(tester)..gap = 8;
       expect(render.debugNeedsLayout, isTrue);
       await tester.pumpWidget(_waterfall(gap: 8));
       render.rowGap = 6;
@@ -63,9 +61,7 @@ void main() {
 
     testWidgets('setting the same values keeps the layout', (tester) async {
       await tester.pumpWidget(_waterfall(rowGap: 6));
-      final render = _render(tester);
-
-      render
+      final render = _render(tester)
         ..columnCount = 2
         ..gap = 4
         ..rowGap = 6;

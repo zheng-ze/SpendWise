@@ -5,14 +5,15 @@ import 'package:test_support/builders.dart';
 
 void main() {
   LedgerState referenceOnlyCategoryLedger({required Set<String> entryIDs}) {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addCategory(category(uuid(2)));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addCategory(category(uuid(2)));
     for (final id in entryIDs) {
       ledger.addEntry(entry(id: id, sourceID: uuid(1), categoryID: uuid(2)));
     }
-    ledger.deleteCategory(uuid(2));
-    ledger.purgeCategory(uuid(2));
+    ledger
+      ..deleteCategory(uuid(2))
+      ..purgeCategory(uuid(2));
     return ledger;
   }
 
@@ -35,10 +36,10 @@ void main() {
   });
 
   test('an active category is left alone when its last entry goes', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addCategory(category(uuid(2)));
-    ledger.addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addCategory(category(uuid(2)))
+      ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)));
 
     final changes = ledger.deleteEntry(uuid(3));
 
@@ -47,8 +48,8 @@ void main() {
   });
 
   test('retargeting the last entry off it removes the category row', () {
-    final ledger = referenceOnlyCategoryLedger(entryIDs: {uuid(3)});
-    ledger.addCategory(category(uuid(5), name: 'other'));
+    final ledger = referenceOnlyCategoryLedger(entryIDs: {uuid(3)})
+      ..addCategory(category(uuid(5), name: 'other'));
 
     final changes = ledger.updateEntry(
       entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(5)),
@@ -60,21 +61,21 @@ void main() {
   });
 
   test('holders sweep before the category', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addCategory(category(uuid(2)));
-    ledger.addEntry(
-      entry(
-        id: uuid(3),
-        amount: Decimal.fromInt(-10),
-        sourceID: uuid(1),
-        categoryID: uuid(2),
-      ),
-    );
-    ledger.deleteCategory(uuid(2));
-    ledger.purgeCategory(uuid(2));
-    ledger.deleteAccount(uuid(1));
-    ledger.purgeAccount(uuid(1));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addCategory(category(uuid(2)))
+      ..addEntry(
+        entry(
+          id: uuid(3),
+          amount: Decimal.fromInt(-10),
+          sourceID: uuid(1),
+          categoryID: uuid(2),
+        ),
+      )
+      ..deleteCategory(uuid(2))
+      ..purgeCategory(uuid(2))
+      ..deleteAccount(uuid(1))
+      ..purgeAccount(uuid(1));
 
     final changes = ledger.deleteEntry(uuid(3));
 

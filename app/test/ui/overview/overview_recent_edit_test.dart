@@ -84,10 +84,10 @@ Future<ProviderContainer> _pumpNoCapOverview(
   required VoidCallback onBudgetsSelected,
   String? categoryID = groceriesID,
 }) async {
-  final state = emptyState();
-  state.addEntry(
-    entry(1, '-5.00', fixtureToday, name: _entryName, categoryID: categoryID),
-  );
+  final state = emptyState()
+    ..addEntry(
+      entry(1, '-5.00', fixtureToday, name: _entryName, categoryID: categoryID),
+    );
   final ledger = Ledger(state: state);
   final container = overviewContainer(ledger);
   await pumpShellApp(

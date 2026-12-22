@@ -10,22 +10,24 @@ extension LedgerStateQueries on LedgerView {
   Set<String> get binnedCategories => _categoryIDsWith(LifecycleState.archived);
 
   List<Account> get activeAccounts {
-    final accounts = _moneySources.values
-        .map((source) => source.asAccount)
-        .nonNulls
-        .where((account) => account.lifecycle.isActive)
-        .toList();
-    accounts.sort((a, b) => a.name.compareTo(b.name));
+    final accounts =
+        _moneySources.values
+            .map((source) => source.asAccount)
+            .nonNulls
+            .where((account) => account.lifecycle.isActive)
+            .toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
     return accounts;
   }
 
   List<SubPocket> activePockets(Account account) {
-    final pockets = account.subPocketIDs
-        .map((id) => _moneySources[id]?.asPocket)
-        .nonNulls
-        .where((pocket) => pocket.lifecycle.isActive)
-        .toList();
-    pockets.sort((a, b) => a.name.compareTo(b.name));
+    final pockets =
+        account.subPocketIDs
+            .map((id) => _moneySources[id]?.asPocket)
+            .nonNulls
+            .where((pocket) => pocket.lifecycle.isActive)
+            .toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
     return pockets;
   }
 
@@ -93,12 +95,14 @@ extension LedgerStateQueries on LedgerView {
 
   List<TransactionCategory> categoriesGroupedByParent(CategoryKind kind) {
     final active = activeCategories;
-    final matching = categories.values
-        .where(
-          (category) => active.contains(category.id) && category.kind == kind,
-        )
-        .toList();
-    matching.sort(_byName);
+    final matching =
+        categories.values
+            .where(
+              (category) =>
+                  active.contains(category.id) && category.kind == kind,
+            )
+            .toList()
+          ..sort(_byName);
 
     final roots = matching
         .where((category) => category.parentID == null)

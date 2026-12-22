@@ -13,10 +13,10 @@ Entry notedEntry({String? note, String? id, String? sourceID}) => Entry(
 );
 
 LedgerState stateWithHolders() {
-  final state = LedgerState();
-  state.addAccount(account(uuid(1), name: 'a'));
-  state.addAccount(account(uuid(2), name: 'b'));
-  state.addCategory(category(uuid(3)));
+  final state = LedgerState()
+    ..addAccount(account(uuid(1), name: 'a'))
+    ..addAccount(account(uuid(2), name: 'b'))
+    ..addCategory(category(uuid(3)));
   return state;
 }
 
@@ -76,10 +76,9 @@ void main() {
     });
 
     test('archive and restore retain the note', () {
-      final state = stateWithHolders();
-      state.addEntry(notedEntry(id: uuid(4), note: 'memo', sourceID: uuid(1)));
-
-      state.archiveEntry(uuid(4));
+      final state = stateWithHolders()
+        ..addEntry(notedEntry(id: uuid(4), note: 'memo', sourceID: uuid(1)))
+        ..archiveEntry(uuid(4));
 
       expect(state.binnedEntries[uuid(4)]!.note, 'memo');
 
@@ -114,18 +113,18 @@ void main() {
     );
 
     test('a negative transfer update preserves the note', () {
-      final state = stateWithHolders();
-      state.addEntry(
-        Entry(
-          date: DateTime.utc(2026),
-          id: uuid(4),
-          amount: Decimal.fromInt(100),
-          name: 'Move',
-          sourceID: uuid(1),
-          destinationID: uuid(2),
-          note: 'memo',
-        ),
-      );
+      final state = stateWithHolders()
+        ..addEntry(
+          Entry(
+            date: DateTime.utc(2026),
+            id: uuid(4),
+            amount: Decimal.fromInt(100),
+            name: 'Move',
+            sourceID: uuid(1),
+            destinationID: uuid(2),
+            note: 'memo',
+          ),
+        );
 
       final changes = state.updateEntry(
         Entry(
@@ -150,18 +149,18 @@ void main() {
   group('system entry note edits', () {
     for (final kind in SystemEntryKind.values) {
       test('a note edit on a ${kind.code} entry is accepted', () {
-        final state = stateWithHolders();
-        state.addEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-          ),
-        );
+        final state = stateWithHolders()
+          ..addEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+            ),
+          );
 
         final changes = state.updateEntry(
           Entry(
@@ -183,32 +182,31 @@ void main() {
       test(
         'a note replacement and clearing on a ${kind.code} entry is accepted',
         () {
-          final state = stateWithHolders();
-          state.addEntry(
-            Entry(
-              date: DateTime.utc(2026),
-              id: uuid(4),
-              amount: Decimal.fromInt(250),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-              note: 'first',
-            ),
-          );
-
-          state.updateEntry(
-            Entry(
-              date: DateTime.utc(2026),
-              id: uuid(4),
-              amount: Decimal.fromInt(250),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-              note: 'second',
-            ),
-          );
+          final state = stateWithHolders()
+            ..addEntry(
+              Entry(
+                date: DateTime.utc(2026),
+                id: uuid(4),
+                amount: Decimal.fromInt(250),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+                note: 'first',
+              ),
+            )
+            ..updateEntry(
+              Entry(
+                date: DateTime.utc(2026),
+                id: uuid(4),
+                amount: Decimal.fromInt(250),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+                note: 'second',
+              ),
+            );
           expect(state.entries[uuid(4)]!.note, 'second');
 
           state.updateEntry(
@@ -227,19 +225,19 @@ void main() {
       );
 
       test('a protected-field edit on a ${kind.code} entry still locks', () {
-        final state = stateWithHolders();
-        state.addEntry(
-          Entry(
-            date: DateTime.utc(2026),
-            id: uuid(4),
-            amount: Decimal.fromInt(250),
-            name: 'Opening balance',
-            sourceID: uuid(1),
-            includeInAnalysis: false,
-            systemKind: kind,
-            note: 'memo',
-          ),
-        );
+        final state = stateWithHolders()
+          ..addEntry(
+            Entry(
+              date: DateTime.utc(2026),
+              id: uuid(4),
+              amount: Decimal.fromInt(250),
+              name: 'Opening balance',
+              sourceID: uuid(1),
+              includeInAnalysis: false,
+              systemKind: kind,
+              note: 'memo',
+            ),
+          );
 
         expect(
           () => state.updateEntry(

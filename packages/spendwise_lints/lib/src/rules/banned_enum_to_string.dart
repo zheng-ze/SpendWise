@@ -33,8 +33,9 @@ class BannedEnumToString extends AnalysisRule {
   ) {
     if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addMethodInvocation(this, visitor);
-    registry.addInterpolationExpression(this, visitor);
+    registry
+      ..addMethodInvocation(this, visitor)
+      ..addInterpolationExpression(this, visitor);
   }
 }
 

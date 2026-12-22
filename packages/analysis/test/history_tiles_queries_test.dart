@@ -29,12 +29,12 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
 );
 
 LedgerState _setup() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
-  state.addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
+  final state = LedgerState()
+    ..addAccount(
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'))
+    ..addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
   return state;
 }
 

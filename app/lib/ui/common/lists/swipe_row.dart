@@ -44,7 +44,8 @@ class SwipeRow extends StatelessWidget {
       editCallback();
       return false;
     }
-    return _confirmAndDelete(context);
+    final confirmed = await _confirmAndDelete(context);
+    return confirmed;
   }
 
   @override

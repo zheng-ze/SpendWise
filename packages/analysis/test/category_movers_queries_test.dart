@@ -37,10 +37,10 @@ void _expense(
 }
 
 LedgerState _stateWithCategories() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    );
   for (final id in _categoryIDs) {
     state.addCategory(testCategory(id: id, name: 'Category $id'));
   }

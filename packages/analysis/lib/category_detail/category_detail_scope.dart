@@ -76,11 +76,11 @@ class CategoryDetailScope {
       }
       return classify(entry, sources, state).any((item) => matches(item, kind));
     }).toList();
-    final indexed = eligible.indexed.toList();
-    indexed.sort((a, b) {
-      final byDate = b.$2.date.compareTo(a.$2.date);
-      return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
-    });
+    final indexed = eligible.indexed.toList()
+      ..sort((a, b) {
+        final byDate = b.$2.date.compareTo(a.$2.date);
+        return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
+      });
     return List.unmodifiable(indexed.map((item) => item.$2.id));
   }
 }

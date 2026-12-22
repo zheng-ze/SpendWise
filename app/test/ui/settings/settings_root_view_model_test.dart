@@ -95,8 +95,9 @@ class _Harness {
       container.read(settingsRootViewModelProvider);
 
   Future<void> confirmFile(Uint8List bytes) async {
-    notifier.requestImport();
-    notifier.applyPickedFile(bytes: bytes);
+    notifier
+      ..requestImport()
+      ..applyPickedFile(bytes: bytes);
   }
 
   Future<void> importFile(Uint8List bytes) async {
@@ -320,8 +321,7 @@ void main() {
 
   test('applyPickedFile after the container is disposed is a no-op', () {
     final harness = _Harness();
-    final notifier = harness.notifier;
-    notifier.requestImport();
+    final notifier = harness.notifier..requestImport();
     harness.subscription.close();
     harness.container.dispose();
 

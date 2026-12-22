@@ -211,7 +211,7 @@ void main() {
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
       expect(find.byKey(shellDetailPaneKey), findsNothing);
 
-      container.read(selectedBudgetProvider.notifier).select('b1');
+      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
       await tester.pumpAndSettle();
 
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
@@ -434,7 +434,7 @@ void main() {
         tester.element(find.byType(BudgetDetailScreen)),
       );
       _rootNavigator(tester).pop();
-      container.read(selectedBudgetProvider.notifier).select('b1');
+      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), 'b1');
@@ -457,9 +457,9 @@ void main() {
   ) async {
     final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
     await tapBudget(tester, 'b2');
-    final notifier = container.read(budgetDetailContextProvider('b2').notifier);
-    notifier.selectMonth(DateTime.utc(2026));
-    notifier.changeYear(DateTime.utc(2025));
+    container.read(budgetDetailContextProvider('b2').notifier)
+      ..selectMonth(DateTime.utc(2026))
+      ..changeYear(DateTime.utc(2025));
     await tester.pumpAndSettle();
     final before = container.read(budgetDetailContextProvider('b2'));
 
@@ -538,7 +538,7 @@ void main() {
       );
       await _openLimitEditorFromPane(tester);
 
-      container.read(selectedBudgetProvider.notifier).select('b1');
+      container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
       await tester.pumpAndSettle();
 
       expect(_limitEditor, findsNothing);
@@ -695,9 +695,9 @@ Future<void> _verifyShellAdd(WidgetTester tester, ShellLayoutMode mode) async {
   expect(find.byType(BudgetPaneBody), findsOneWidget);
   expect(find.byKey(shellDetailPaneKey), findsOneWidget);
   expect(find.byType(BudgetsRoot), findsNothing);
-  final form = container.read(entryFormViewModelProvider(null).notifier);
-  form.setName('kept draft');
-  form.requestPickCategory();
+  container.read(entryFormViewModelProvider(null).notifier)
+    ..setName('kept draft')
+    ..requestPickCategory();
   await tester.pumpAndSettle();
   final picker = _topSheet(tester);
   expect(picker, isNot(same(addRoute)));
@@ -724,16 +724,15 @@ Future<void> _verifySelectionUnderSheet(
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(sheetDraftKey), 'retained draft');
   final draft = tester.state(find.byKey(sheetDraftKey));
-  final selection = container.read(selectedBudgetProvider.notifier);
-  selection.clear();
+  final selection = container.read(selectedBudgetProvider.notifier)..clear();
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsRoot), findsOneWidget);
   expect(find.byKey(shellDetailPaneKey), findsNothing);
   expect(route.dimsBackground, isFalse);
-  selection.select('b2');
+  selection.selectedId = 'b2';
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsRoot), findsNothing);
-  selection.select('b1');
+  selection.selectedId = 'b1';
   await tester.pumpAndSettle();
   expect(find.byKey(shellDetailPaneKey), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b1');
@@ -758,7 +757,7 @@ Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
   await closeShellSheet(tester, nested);
   expect(find.byType(BudgetDetailScreen), findsNothing);
   expect(sheet.isCurrent, isTrue);
-  container.read(selectedBudgetProvider.notifier).select('b1');
+  container.read(selectedBudgetProvider.notifier).selectedId = 'b1';
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
   await closeShellSheet(tester, sheet);
@@ -802,7 +801,7 @@ Future<void> _verifyInactiveDeferredPhonePage(WidgetTester tester) async {
   final sheet = _pushTestSheet(tester);
   await tester.pumpAndSettle();
   container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.phone;
-  container.read(moneySegmentProvider.notifier).show(MoneySegment.accounts);
+  container.read(moneySegmentProvider.notifier).segment = MoneySegment.accounts;
   await tester.pumpAndSettle();
   await closeShellSheet(tester, sheet);
   expect(find.byType(BudgetDetailScreen), findsNothing);

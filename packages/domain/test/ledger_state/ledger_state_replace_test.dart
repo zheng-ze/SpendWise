@@ -162,14 +162,14 @@ void main() {
   test('a shared id moving from referenceOnly to active is accepted', () {
     final accountID = hexID(0x40);
     final categoryID = hexID(0x41);
-    final state = LedgerState();
-    state.addAccount(account(accountID));
-    state.addCategory(category(categoryID));
-    state.addEntry(
-      entry(id: hexID(0x42), sourceID: accountID, categoryID: categoryID),
-    );
-    state.deleteCategory(categoryID);
-    state.purgeCategory(categoryID);
+    final state = LedgerState()
+      ..addAccount(account(accountID))
+      ..addCategory(category(categoryID))
+      ..addEntry(
+        entry(id: hexID(0x42), sourceID: accountID, categoryID: categoryID),
+      )
+      ..deleteCategory(categoryID)
+      ..purgeCategory(categoryID);
     expect(
       state.categories[categoryID]?.lifecycle,
       LifecycleState.referenceOnly,

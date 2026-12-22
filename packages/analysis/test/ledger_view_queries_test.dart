@@ -233,25 +233,26 @@ void main() {
       DateTime.utc(2027, 4, 3),
       categoryID: hiddenID,
     );
-    state.addEntry(
-      Entry(
-        id: '${p}000000000004',
-        amount: Decimal.parse('100.00'),
-        name: 'Opening balance',
-        sourceID: checkingID,
-        date: DateTime.utc(2027, 4, 3),
-        includeInAnalysis: false,
-        systemKind: SystemEntryKind.openingBalance,
-      ),
-    );
-    state.addAccount(
-      Account(
-        id: _flaggedID,
-        name: 'Flagged',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
+    state
+      ..addEntry(
+        Entry(
+          id: '${p}000000000004',
+          amount: Decimal.parse('100.00'),
+          name: 'Opening balance',
+          sourceID: checkingID,
+          date: DateTime.utc(2027, 4, 3),
+          includeInAnalysis: false,
+          systemKind: SystemEntryKind.openingBalance,
+        ),
+      )
+      ..addAccount(
+        Account(
+          id: _flaggedID,
+          name: 'Flagged',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      );
     _transfer(
       state,
       '${p}000000000005',
@@ -366,8 +367,9 @@ void main() {
     ).map((record) => record.entry.id).toList();
     final before = ids();
 
-    state.archiveEntry('c0000000-0000-0000-0000-000000000001');
-    state.restoreEntry('c0000000-0000-0000-0000-000000000001');
+    state
+      ..archiveEntry('c0000000-0000-0000-0000-000000000001')
+      ..restoreEntry('c0000000-0000-0000-0000-000000000001');
 
     expect(ids(), before);
   });
@@ -618,22 +620,23 @@ void main() {
       ),
     );
     const archivedID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-    state.addAccount(
-      Account(
-        id: archivedID,
-        name: 'Archived',
-        type: AccountType.card,
-        statementDay: 10,
-      ),
-    );
-    state.deleteAccount(archivedID);
-    state.addAccount(
-      Account(
-        id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-        name: 'No cut',
-        type: AccountType.card,
-      ),
-    );
+    state
+      ..addAccount(
+        Account(
+          id: archivedID,
+          name: 'Archived',
+          type: AccountType.card,
+          statementDay: 10,
+        ),
+      )
+      ..deleteAccount(archivedID)
+      ..addAccount(
+        Account(
+          id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+          name: 'No cut',
+          type: AccountType.card,
+        ),
+      );
 
     List<UpcomingStatement> statements(UpcomingQuery query, DateTime today) =>
         evaluate(
@@ -1185,20 +1188,21 @@ void main() {
         sourceID: sourceID,
       );
     }
-    state.addPlan(
-      RecurringPlan(
-        id: _planTwoID,
-        template: EntryTemplate(
-          amount: Decimal.zero,
-          name: 'zero',
-          sourceID: checkingID,
+    state
+      ..addPlan(
+        RecurringPlan(
+          id: _planTwoID,
+          template: EntryTemplate(
+            amount: Decimal.zero,
+            name: 'zero',
+            sourceID: checkingID,
+          ),
+          frequency: RecurrenceFrequency.weekly,
+          anchor: occurrence,
+          lastResolvedDate: DateTime.utc(2027, 4, 2),
         ),
-        frequency: RecurrenceFrequency.weekly,
-        anchor: occurrence,
-        lastResolvedDate: DateTime.utc(2027, 4, 2),
-      ),
-    );
-    state.deletePocket(pocketID);
+      )
+      ..deletePocket(pocketID);
 
     final window = DateRange(
       DateTime.utc(2027, 4, 7),

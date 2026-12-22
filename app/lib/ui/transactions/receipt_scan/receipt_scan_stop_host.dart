@@ -16,8 +16,7 @@ class ReceiptScanStopHost extends ConsumerWidget {
       if (stop == null) return;
       if (previous?.value?.scanStop == stop) return;
       _showStopMessage(context, stop);
-      final controller = ref.read(entryFormViewModelProvider(formKey).notifier);
-      controller.clearScanStop();
+      ref.read(entryFormViewModelProvider(formKey).notifier).clearScanStop();
     });
     return const SizedBox.shrink();
   }

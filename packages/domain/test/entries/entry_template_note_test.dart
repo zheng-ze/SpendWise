@@ -11,9 +11,9 @@ EntryTemplate notedTemplate({String? note}) => EntryTemplate(
 );
 
 LedgerState stateWithHolders() {
-  final state = LedgerState();
-  state.addAccount(account(uuid(1), name: 'a'));
-  state.addAccount(account(uuid(2), name: 'b'));
+  final state = LedgerState()
+    ..addAccount(account(uuid(1), name: 'a'))
+    ..addAccount(account(uuid(2), name: 'b'));
   return state;
 }
 
@@ -93,10 +93,9 @@ void main() {
 
   group('plan resolution with a noted template', () {
     test('the first and a later occurrence both carry the note', () {
-      final state = stateWithHolders();
-      state.addPlan(notedPlan(note: '  memo '));
-
-      state.resolvePlans(DateTime.utc(2026, 4, 20));
+      final state = stateWithHolders()
+        ..addPlan(notedPlan(note: '  memo '))
+        ..resolvePlans(DateTime.utc(2026, 4, 20));
 
       expect(state.entries, hasLength(3));
       for (final entry in state.entries.values) {
@@ -105,18 +104,17 @@ void main() {
     });
 
     test('a resolved plan keeps its template note on the advanced cursor', () {
-      final state = stateWithHolders();
-      state.addPlan(notedPlan(note: 'memo'));
-
-      state.resolvePlans(DateTime.utc(2026, 4, 20));
+      final state = stateWithHolders()
+        ..addPlan(notedPlan(note: 'memo'))
+        ..resolvePlans(DateTime.utc(2026, 4, 20));
 
       expect(state.plans[uuid(6)]!.template.note, 'memo');
     });
 
     test('existing occurrences are skipped without backfill or overwrite', () {
-      final state = stateWithHolders();
-      state.addPlan(notedPlan(note: 'memo'));
-      state.resolvePlans(DateTime.utc(2026, 2, 20));
+      final state = stateWithHolders()
+        ..addPlan(notedPlan(note: 'memo'))
+        ..resolvePlans(DateTime.utc(2026, 2, 20));
       final firstId = OccurrenceID.make(uuid(6), DateTime.utc(2026, 2, 15));
       state.updateEntry(
         state.entries[firstId]!.settingLifecycle(LifecycleState.active),
@@ -138,13 +136,13 @@ void main() {
     });
 
     test('archiving an occurrence does not duplicate it on the next sweep', () {
-      final state = stateWithHolders();
-      state.addPlan(notedPlan(note: 'memo'));
-      state.resolvePlans(DateTime.utc(2026, 2, 20));
+      final state = stateWithHolders()
+        ..addPlan(notedPlan(note: 'memo'))
+        ..resolvePlans(DateTime.utc(2026, 2, 20));
       final firstId = OccurrenceID.make(uuid(6), DateTime.utc(2026, 2, 15));
-      state.archiveEntry(firstId);
-
-      state.resolvePlans(DateTime.utc(2026, 3, 20));
+      state
+        ..archiveEntry(firstId)
+        ..resolvePlans(DateTime.utc(2026, 3, 20));
 
       expect(state.binnedEntries[firstId]!.note, 'memo');
       expect(
@@ -159,15 +157,16 @@ void main() {
     test(
       'changing the template note leaves historical occurrences untouched',
       () {
-        final state = stateWithHolders();
-        state.addPlan(notedPlan(note: 'original'));
-        state.resolvePlans(DateTime.utc(2026, 2, 20));
+        final state = stateWithHolders()
+          ..addPlan(notedPlan(note: 'original'))
+          ..resolvePlans(DateTime.utc(2026, 2, 20));
         final februaryId = OccurrenceID.make(
           uuid(6),
           DateTime.utc(2026, 2, 15),
         );
-        state.archiveEntry(februaryId);
-        state.resolvePlans(DateTime.utc(2026, 3, 20));
+        state
+          ..archiveEntry(februaryId)
+          ..resolvePlans(DateTime.utc(2026, 3, 20));
         final marchId = OccurrenceID.make(uuid(6), DateTime.utc(2026, 3, 15));
         final stored = state.plans[uuid(6)]!;
         state.updatePlan(
@@ -207,26 +206,27 @@ void main() {
     test(
       'a failed occurrence keeps its failure while a later one resolves',
       () {
-        final state = stateWithHolders();
-        state.addCategory(category(uuid(3)));
-        state.addPlan(notedPlan(note: 'memo', id: uuid(6)));
+        final state = stateWithHolders()
+          ..addCategory(category(uuid(3)))
+          ..addPlan(notedPlan(note: 'memo', id: uuid(6)));
         final archived = state.plans[uuid(6)]!;
-        state.updatePlan(
-          RecurringPlan(
-            id: archived.id,
-            template: EntryTemplate(
-              amount: archived.template.amount,
-              name: archived.template.name,
-              categoryID: uuid(3),
-              sourceID: archived.template.sourceID,
-              note: 'memo',
+        state
+          ..updatePlan(
+            RecurringPlan(
+              id: archived.id,
+              template: EntryTemplate(
+                amount: archived.template.amount,
+                name: archived.template.name,
+                categoryID: uuid(3),
+                sourceID: archived.template.sourceID,
+                note: 'memo',
+              ),
+              frequency: archived.frequency,
+              anchor: archived.anchor,
+              lastResolvedDate: archived.lastResolvedDate,
             ),
-            frequency: archived.frequency,
-            anchor: archived.anchor,
-            lastResolvedDate: archived.lastResolvedDate,
-          ),
-        );
-        state.deleteCategory(uuid(3));
+          )
+          ..deleteCategory(uuid(3));
 
         final result = state.resolvePlans(DateTime.utc(2026, 4, 20));
 
@@ -245,17 +245,17 @@ void main() {
         destinationID: uuid(2),
         note: '  memo ',
       );
-      state.addPlan(
-        RecurringPlan(
-          id: uuid(6),
-          template: transfer,
-          frequency: RecurrenceFrequency.monthly,
-          anchor: DateTime.utc(2026, 1, 15),
-          lastResolvedDate: DateTime.utc(2026, 1, 15),
-        ),
-      );
-
-      state.resolvePlans(DateTime.utc(2026, 2, 20));
+      state
+        ..addPlan(
+          RecurringPlan(
+            id: uuid(6),
+            template: transfer,
+            frequency: RecurrenceFrequency.monthly,
+            anchor: DateTime.utc(2026, 1, 15),
+            lastResolvedDate: DateTime.utc(2026, 1, 15),
+          ),
+        )
+        ..resolvePlans(DateTime.utc(2026, 2, 20));
 
       final stored =
           state.entries[OccurrenceID.make(uuid(6), DateTime.utc(2026, 2, 15))]!;

@@ -243,9 +243,7 @@ void main() {
         anchor: DateTime.utc(2026, 2),
       );
       final container = buildContainer(buildLedger([one]));
-      final viewModel = container.read(planListViewModelProvider.notifier);
-
-      viewModel.selectPlan(one.id);
+      container.read(planListViewModelProvider.notifier).selectPlan(one.id);
 
       expect(container.read(selectedPlanProvider), one.id);
     });
@@ -356,9 +354,7 @@ void main() {
       ledger.commands.addAccount(source);
       ledger.commands.addPocket(pocket, source.id);
       ledger.commands.addCategory(category);
-      for (final p in plans) {
-        ledger.commands.addPlan(p);
-      }
+      plans.forEach(ledger.commands.addPlan);
       return ledger;
     }
 

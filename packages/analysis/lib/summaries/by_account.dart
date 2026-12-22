@@ -122,8 +122,7 @@ List<Account> _orderedListedAccounts(
     for (final source in ledger.moneySources.values)
       if (source.asAccount case final account?)
         if (_isListed(account, spent, income)) account,
-  ];
-  listed.sort(_rowOrder);
+  ]..sort(_rowOrder);
   return listed;
 }
 

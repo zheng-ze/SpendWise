@@ -49,8 +49,9 @@ void main() {
 
     final first = testAccount(name: 'first');
     final renamed = Account(id: first.id, name: 'second', type: first.type);
-    bus.publish([UpsertAccount(first)]);
-    bus.publish([UpsertAccount(renamed)]);
+    bus
+      ..publish([UpsertAccount(first)])
+      ..publish([UpsertAccount(renamed)]);
     await processor.flush();
 
     final loaded = await store.load();
@@ -190,8 +191,9 @@ void main() {
 
     final a = testAccount(name: 'a');
     final b = testAccount(name: 'b');
-    bus.publish([UpsertAccount(a)]);
-    bus.publish([UpsertAccount(b), UpsertAccount(a)]);
+    bus
+      ..publish([UpsertAccount(a)])
+      ..publish([UpsertAccount(b), UpsertAccount(a)]);
     await processor.flush();
 
     expect(store.enqueuedBatches, [

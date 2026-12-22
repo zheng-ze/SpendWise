@@ -23,9 +23,10 @@ void main() {
       anchor: DateTime.utc(2026, 3, 4),
       lastResolvedDate: DateTime.utc(2026, 3, 3),
     );
-    state.addPlan(weekly);
-    state.resolvePlans(DateTime.utc(2026, 3, 5));
-    state.updatePlan(weekly);
+    state
+      ..addPlan(weekly)
+      ..resolvePlans(DateTime.utc(2026, 3, 5))
+      ..updatePlan(weekly);
   });
 
   test('a materialized occurrence is not projected', () {

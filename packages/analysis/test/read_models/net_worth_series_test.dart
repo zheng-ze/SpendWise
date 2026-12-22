@@ -14,8 +14,8 @@ final _today = DateTime.utc(2026, 10, 15);
 Decimal _money(String value) => Decimal.parse(value);
 
 LedgerState _ledger() {
-  final state = LedgerState();
-  state.addAccount(account(_checking, type: AccountType.checking));
+  final state = LedgerState()
+    ..addAccount(account(_checking, type: AccountType.checking));
   return state;
 }
 
@@ -278,15 +278,15 @@ void main() {
 
   group('net worth rules in every month', () {
     test('an account left out of net worth is excluded', () {
-      final state = _ledgerWith({DateTime.utc(2026, 9, 3): '100'});
-      state.addAccount(account(_hidden, includeInNetWorth: false));
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 9, 4),
-          amount: _money('900'),
-          sourceID: _hidden,
-        ),
-      );
+      final state = _ledgerWith({DateTime.utc(2026, 9, 3): '100'})
+        ..addAccount(account(_hidden, includeInNetWorth: false))
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 9, 4),
+            amount: _money('900'),
+            sourceID: _hidden,
+          ),
+        );
 
       expect(_values(_series(state)), [_money('100'), _money('100')]);
     });
@@ -294,15 +294,15 @@ void main() {
     test(
       'an earliest entry on an excluded account starts the series at zero',
       () {
-        final state = _ledgerWith({DateTime.utc(2026, 9, 3): '100'});
-        state.addAccount(account(_hidden, includeInNetWorth: false));
-        state.addEntry(
-          entry(
-            date: DateTime.utc(2026, 8, 4),
-            amount: _money('900'),
-            sourceID: _hidden,
-          ),
-        );
+        final state = _ledgerWith({DateTime.utc(2026, 9, 3): '100'})
+          ..addAccount(account(_hidden, includeInNetWorth: false))
+          ..addEntry(
+            entry(
+              date: DateTime.utc(2026, 8, 4),
+              amount: _money('900'),
+              sourceID: _hidden,
+            ),
+          );
 
         expect(_values(_series(state)), [
           _money('0'),
@@ -313,16 +313,16 @@ void main() {
     );
 
     test('an archived account is excluded from past months', () {
-      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '100'});
-      state.addAccount(account(_hidden));
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 8, 4),
-          amount: _money('900'),
-          sourceID: _hidden,
-        ),
-      );
-      state.deleteAccount(_hidden);
+      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '100'})
+        ..addAccount(account(_hidden))
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 8, 4),
+            amount: _money('900'),
+            sourceID: _hidden,
+          ),
+        )
+        ..deleteAccount(_hidden);
 
       expect(_values(_series(state)), [
         _money('100'),
@@ -332,16 +332,16 @@ void main() {
     });
 
     test('an active pocket rolls into its parent account', () {
-      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'});
-      state.addPocket(pocket(_pocket), _checking);
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 9, 2),
-          amount: _money('400'),
-          sourceID: _checking,
-          destinationID: _pocket,
-        ),
-      );
+      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'})
+        ..addPocket(pocket(_pocket), _checking)
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 9, 2),
+            amount: _money('400'),
+            sourceID: _checking,
+            destinationID: _pocket,
+          ),
+        );
 
       expect(_values(_series(state)), [
         _money('1000'),
@@ -351,17 +351,17 @@ void main() {
     });
 
     test('an archived pocket leaves its parent total', () {
-      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'});
-      state.addPocket(pocket(_pocket), _checking);
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 9, 2),
-          amount: _money('400'),
-          sourceID: _checking,
-          destinationID: _pocket,
-        ),
-      );
-      state.deletePocket(_pocket);
+      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'})
+        ..addPocket(pocket(_pocket), _checking)
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 9, 2),
+            amount: _money('400'),
+            sourceID: _checking,
+            destinationID: _pocket,
+          ),
+        )
+        ..deletePocket(_pocket);
 
       expect(_values(_series(state)), [
         _money('1000'),
@@ -371,15 +371,15 @@ void main() {
     });
 
     test('a card balance owed lowers the value', () {
-      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'});
-      state.addAccount(account(_card, type: AccountType.card));
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 9, 5),
-          amount: _money('-250'),
-          sourceID: _card,
-        ),
-      );
+      final state = _ledgerWith({DateTime.utc(2026, 8, 3): '1000'})
+        ..addAccount(account(_card, type: AccountType.card))
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 9, 5),
+            amount: _money('-250'),
+            sourceID: _card,
+          ),
+        );
 
       expect(_values(_series(state)), [
         _money('1000'),
@@ -395,8 +395,9 @@ void main() {
         amount: _money('500'),
         sourceID: _checking,
       );
-      state.addEntry(binned);
-      state.archiveEntry(binned.id);
+      state
+        ..addEntry(binned)
+        ..archiveEntry(binned.id);
 
       expect(_values(_series(state)), [
         _money('100'),
@@ -435,15 +436,15 @@ void main() {
     });
 
     test('a dated-ahead entry outside net worth is not flagged', () {
-      final state = _ledgerWith({DateTime.utc(2026, 9, 5): '100'});
-      state.addAccount(account(_hidden, includeInNetWorth: false));
-      state.addEntry(
-        entry(
-          date: DateTime.utc(2026, 11),
-          amount: _money('50'),
-          sourceID: _hidden,
-        ),
-      );
+      final state = _ledgerWith({DateTime.utc(2026, 9, 5): '100'})
+        ..addAccount(account(_hidden, includeInNetWorth: false))
+        ..addEntry(
+          entry(
+            date: DateTime.utc(2026, 11),
+            amount: _money('50'),
+            sourceID: _hidden,
+          ),
+        );
 
       expect(_series(state).excludesDatedAhead, isFalse);
     });
@@ -454,18 +455,19 @@ void main() {
   });
 
   test('the last value equals the current net worth', () {
-    final state = _ledgerWith({
-      DateTime.utc(2026, 5, 3): '500',
-      DateTime.utc(2026, 10, 15): '-120',
-    });
-    state.addAccount(account(_card, type: AccountType.card));
-    state.addEntry(
-      entry(
-        date: DateTime.utc(2026, 9, 5),
-        amount: _money('-250'),
-        sourceID: _card,
-      ),
-    );
+    final state =
+        _ledgerWith({
+            DateTime.utc(2026, 5, 3): '500',
+            DateTime.utc(2026, 10, 15): '-120',
+          })
+          ..addAccount(account(_card, type: AccountType.card))
+          ..addEntry(
+            entry(
+              date: DateTime.utc(2026, 9, 5),
+              amount: _money('-250'),
+              sourceID: _card,
+            ),
+          );
     final worth = Accounting.netWorth(state);
 
     expect(_series(state).points.last.value, worth.asset - worth.liability);

@@ -22,17 +22,18 @@ void main() {
       parentID: null,
       symbol: 'tag',
     );
-    ledger.addAccount(source);
-    ledger.addCategory(category);
-    ledger.addEntry(
-      Entry(
-        amount: Decimal.parse('-12'),
-        name: 'Lunch',
-        sourceID: source.id,
-        categoryID: category.id,
-        date: DateTime.utc(2026, 10, 2),
-      ),
-    );
+    ledger
+      ..addAccount(source)
+      ..addCategory(category)
+      ..addEntry(
+        Entry(
+          amount: Decimal.parse('-12'),
+          name: 'Lunch',
+          sourceID: source.id,
+          categoryID: category.id,
+          date: DateTime.utc(2026, 10, 2),
+        ),
+      );
 
     final byName = searchEntries(ledger: ledger, query: '  LUNCH  ');
     final byCategory = searchEntries(ledger: ledger, query: 'dining');

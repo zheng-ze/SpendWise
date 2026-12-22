@@ -24,11 +24,11 @@ void _expense(LedgerState state, String amount, DateTime date) {
 }
 
 LedgerState _history() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
   for (final date in [
     DateTime.utc(2027, 1, 2),
     DateTime.utc(2027, 2, 2),

@@ -178,7 +178,7 @@ void main() {
     );
     final revision = ledger.revision;
 
-    container.read(selectedBudgetProvider.notifier).select(_otherBudgetID);
+    container.read(selectedBudgetProvider.notifier).selectedId = _otherBudgetID;
     await tester.pumpAndSettle();
     await tester.tap(_confirmButton);
     await tester.pumpAndSettle();

@@ -35,11 +35,12 @@ class BannedSingletonState extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this, context.libraryElement);
-    registry.addTopLevelVariableDeclaration(this, visitor);
-    registry.addFieldDeclaration(this, visitor);
-    registry.addMethodDeclaration(this, visitor);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
+    registry
+      ..addTopLevelVariableDeclaration(this, visitor)
+      ..addFieldDeclaration(this, visitor)
+      ..addMethodDeclaration(this, visitor)
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor);
   }
 }
 

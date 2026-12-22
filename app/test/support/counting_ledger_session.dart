@@ -48,7 +48,9 @@ class SessionHolder extends Notifier<LedgerSession?> {
   @override
   LedgerSession? build() => null;
 
-  void replace(LedgerSession session) => state = session;
+  LedgerSession? get session => state;
+
+  set session(LedgerSession? value) => state = value;
 }
 
 final sessionHolderProvider = NotifierProvider<SessionHolder, LedgerSession?>(
@@ -91,6 +93,6 @@ ProviderContainer containerFor(
     ],
   );
   addTearDown(container.dispose);
-  container.read(sessionHolderProvider.notifier).replace(session());
+  container.read(sessionHolderProvider.notifier).session = session();
   return container;
 }

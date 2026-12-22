@@ -72,9 +72,9 @@ void main() {
       moneySources: {acc.id: MoneySource.account(acc)},
     );
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.restore(BinRowKind.account, acc.id);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .restore(BinRowKind.account, acc.id);
 
     expect(ledger.state.moneySources[acc.id]!.lifecycle, LifecycleState.active);
   });
@@ -94,9 +94,9 @@ void main() {
       },
     );
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.restore(BinRowKind.pocket, pkt.id);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .restore(BinRowKind.pocket, pkt.id);
 
     expect(
       ledger.state.moneySources[pkt.id]!.lifecycle,
@@ -108,9 +108,9 @@ void main() {
     final cat = category('a0000000-0000-0000-0000-000000000004', 'Old Cat');
     final ledger = buildLedger(categories: {cat.id: cat});
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.restore(BinRowKind.category, cat.id);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .restore(BinRowKind.category, cat.id);
 
     expect(ledger.state.categories[cat.id]!.lifecycle, LifecycleState.active);
   });
@@ -127,9 +127,9 @@ void main() {
       binnedEntries: {entry.id: entry},
     );
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.restore(BinRowKind.entry, entry.id);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .restore(BinRowKind.entry, entry.id);
 
     expect(ledger.state.entries.containsKey(entry.id), isTrue);
     expect(ledger.state.binnedEntries, isEmpty);
@@ -209,9 +209,9 @@ void main() {
       },
     );
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.applyPurgeConfirmed(BinRowKind.pocket, pkt.id, confirmed: true);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .applyPurgeConfirmed(BinRowKind.pocket, pkt.id, confirmed: true);
 
     expect(ledger.state.moneySources.containsKey(pkt.id), isFalse);
   });
@@ -220,9 +220,9 @@ void main() {
     final cat = category('a0000000-0000-0000-0000-000000000004', 'Old Cat');
     final ledger = buildLedger(categories: {cat.id: cat});
     final container = buildContainer(ledger);
-    final viewModel = container.read(recycleBinViewModelProvider.notifier);
-
-    viewModel.applyPurgeConfirmed(BinRowKind.category, cat.id, confirmed: true);
+    container
+        .read(recycleBinViewModelProvider.notifier)
+        .applyPurgeConfirmed(BinRowKind.category, cat.id, confirmed: true);
 
     expect(ledger.state.categories.containsKey(cat.id), isFalse);
   });

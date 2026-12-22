@@ -189,8 +189,9 @@ void main() {
     final scope = {_checkingID, _savingsID};
     final first = queries.read(PeriodQuery(window: window, sourceIDs: scope));
 
-    scope.remove(_savingsID);
-    scope.add('99999999-9999-9999-9999-999999999999');
+    scope
+      ..remove(_savingsID)
+      ..add('99999999-9999-9999-9999-999999999999');
 
     final second = queries.read(
       PeriodQuery(window: window, sourceIDs: const {_checkingID, _savingsID}),

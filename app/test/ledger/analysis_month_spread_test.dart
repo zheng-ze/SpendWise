@@ -34,7 +34,7 @@ void _populate(Ledger ledger) {
       incomingTransfersAsExpenses: true,
     ),
   );
-  for (final category in [
+  [
     TransactionCategory(
       id: _foodID,
       name: 'Food',
@@ -62,9 +62,7 @@ void _populate(Ledger ledger) {
       parentID: null,
       symbol: 'tag',
     ),
-  ]) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   void entry(
     String id,
     String amount,
@@ -308,9 +306,9 @@ void main() {
     final queries = setup.queries;
     final calls = setup.runner.calls;
     var notifications = 0;
-    queries.addListener(() => notifications++);
-
-    queries.setToday(DateTime.utc(2027, 6));
+    queries
+      ..addListener(() => notifications++)
+      ..setToday(DateTime.utc(2027, 6));
     expect(setup.runner.calls, calls);
     expect(notifications, 1);
 

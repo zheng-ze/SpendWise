@@ -65,10 +65,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
-  void _select(ShellDestination destination) {
-    ref.read(selectedDestinationProvider.notifier).set(destination);
-  }
-
   void _openNewEntry(BuildContext context, {bool pickRecurrence = false}) {
     final sourceId = widget.moneySourceId?.call();
     _addController = ref.read(newEntryPresentationControllerProvider);
@@ -120,6 +116,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
     _ensureTicker(ref.watch(clockProvider));
 
+    void select(ShellDestination destination) {
+      ref.read(selectedDestinationProvider.notifier).value = destination;
+    }
+
     final open = mode == ShellLayoutMode.open;
     final rail = !open
         ? null
@@ -127,7 +127,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ? const SizedBox(width: openRailWidth)
         : OpenRail(
             selected: selected,
-            onDestinationSelected: _select,
+            onDestinationSelected: select,
             onAdd: () => _openNewEntry(context),
           );
     final stack = _ShellStack(
@@ -142,7 +142,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (mode == ShellLayoutMode.desktop) {
       final sidebar = DesktopSidebar(
         selected: selected,
-        onDestinationSelected: _select,
+        onDestinationSelected: select,
         onAdd: () => _openNewEntry(context),
       );
       final row = Row(
@@ -159,7 +159,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ? null
         : PhoneBar(
             selected: selected,
-            onDestinationSelected: _select,
+            onDestinationSelected: select,
             onAdd: () => _openNewEntry(context),
           );
     return Scaffold(

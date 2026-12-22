@@ -31,7 +31,7 @@ class Call {
 class ParsedSource {
   factory ParsedSource(List<String> lines) {
     final text = lines.join(_newline);
-    if (text == _lastText) return _last!;
+    if (text == _lastText) return _last;
     final result = parseString(content: text, throwIfDiagnostics: false);
     final unit = result.unit;
     _lastText = text;
@@ -40,7 +40,7 @@ class ParsedSource {
   ParsedSource._(this._lines, this.unit, this.nodes);
 
   static String? _lastText;
-  static ParsedSource? _last;
+  static late ParsedSource _last;
 
   final LineInfo _lines;
   final CompilationUnit unit;

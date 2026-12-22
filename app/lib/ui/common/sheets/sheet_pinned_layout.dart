@@ -60,6 +60,8 @@ class _SheetPinnedRenderLayout extends RenderBox
 
   double _maxHeight;
 
+  double get maxHeight => _maxHeight;
+
   set maxHeight(double value) {
     if (sameDouble(value, _maxHeight)) return;
     _maxHeight = value;

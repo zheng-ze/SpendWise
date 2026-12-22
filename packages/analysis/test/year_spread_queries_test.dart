@@ -252,17 +252,17 @@ void main() {
   });
 
   test('newEntryRaisesTheCurrentSlot', () {
-    final state = _populate();
-    state.addEntry(
-      Entry(
-        id: 'f0000000-0000-0000-0000-000000000001',
-        amount: Decimal.parse('-2.00'),
-        name: 'entry',
-        sourceID: checkingID,
-        categoryID: foodID,
-        date: DateTime.utc(2027, 5, 12),
-      ),
-    );
+    final state = _populate()
+      ..addEntry(
+        Entry(
+          id: 'f0000000-0000-0000-0000-000000000001',
+          amount: Decimal.parse('-2.00'),
+          name: 'entry',
+          sourceID: checkingID,
+          categoryID: foodID,
+          date: DateTime.utc(2027, 5, 12),
+        ),
+      );
 
     final updated = _spread(state, CategoryKind.expense);
 
@@ -270,8 +270,7 @@ void main() {
   });
 
   test('deletingTheEarliestEntryMovesTheAnchorToTheCurrentYear', () {
-    final state = _populate();
-    state.deleteEntry(_earliestID);
+    final state = _populate()..deleteEntry(_earliestID);
 
     final accepted = _spread(state, CategoryKind.expense);
     final first = evaluate(const FirstRecordMonthQuery(), state, today: _today);

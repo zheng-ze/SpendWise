@@ -18,11 +18,11 @@ void main() {
   final later = DateTime.utc(2026, 3, 9);
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addAccount(account(accountID));
-    state.addAccount(account(otherAccountID));
-    state.addCategory(category(expenseCategoryID));
-    state.addCategory(category(incomeCategoryID, kind: CategoryKind.income));
+    final state = LedgerState()
+      ..addAccount(account(accountID))
+      ..addAccount(account(otherAccountID))
+      ..addCategory(category(expenseCategoryID))
+      ..addCategory(category(incomeCategoryID, kind: CategoryKind.income));
     return state;
   }
 
@@ -46,23 +46,23 @@ void main() {
     });
 
     test('is empty when every entry has a category', () {
-      final state = seeded();
-      state.addEntry(
-        entry(
-          id: entryOneID,
-          categoryID: expenseCategoryID,
-          sourceID: accountID,
-        ),
-      );
+      final state = seeded()
+        ..addEntry(
+          entry(
+            id: entryOneID,
+            categoryID: expenseCategoryID,
+            sourceID: accountID,
+          ),
+        );
 
       expect(state.attentionItems(), isEmpty);
     });
 
     test('reports an expense without a category with its fix', () {
-      final state = seeded();
-      state.addEntry(
-        uncategorizedExpense(entryOneID, date: later, name: 'Lunch'),
-      );
+      final state = seeded()
+        ..addEntry(
+          uncategorizedExpense(entryOneID, date: later, name: 'Lunch'),
+        );
 
       final items = state.attentionItems();
 
@@ -78,10 +78,14 @@ void main() {
     });
 
     test('reports an income entry without a category', () {
-      final state = seeded();
-      state.addEntry(
-        entry(id: entryOneID, amount: Decimal.fromInt(50), sourceID: accountID),
-      );
+      final state = seeded()
+        ..addEntry(
+          entry(
+            id: entryOneID,
+            amount: Decimal.fromInt(50),
+            sourceID: accountID,
+          ),
+        );
 
       expect(state.attentionItems().single, isA<EntryWithoutCategory>());
     });
@@ -99,10 +103,10 @@ void main() {
     });
 
     test('lists the oldest entry first and breaks ties by entry ID', () {
-      final state = seeded();
-      state.addEntry(uncategorizedExpense(entryThreeID, date: later));
-      state.addEntry(uncategorizedExpense(entryTwoID, date: earlier));
-      state.addEntry(uncategorizedExpense(entryOneID, date: earlier));
+      final state = seeded()
+        ..addEntry(uncategorizedExpense(entryThreeID, date: later))
+        ..addEntry(uncategorizedExpense(entryTwoID, date: earlier))
+        ..addEntry(uncategorizedExpense(entryOneID, date: earlier));
 
       final ids = [
         for (final item in state.attentionItems())
@@ -113,26 +117,24 @@ void main() {
     });
 
     test('drops an item once its entry is given a category', () {
-      final state = seeded();
-      state.addEntry(uncategorizedExpense(entryOneID));
-
-      state.updateEntry(
-        entry(
-          id: entryOneID,
-          date: earlier,
-          categoryID: expenseCategoryID,
-          sourceID: accountID,
-        ),
-      );
+      final state = seeded()
+        ..addEntry(uncategorizedExpense(entryOneID))
+        ..updateEntry(
+          entry(
+            id: entryOneID,
+            date: earlier,
+            categoryID: expenseCategoryID,
+            sourceID: accountID,
+          ),
+        );
 
       expect(state.attentionItems(), isEmpty);
     });
 
     test('ignores an entry in the bin and returns it on restore', () {
-      final state = seeded();
-      state.addEntry(uncategorizedExpense(entryOneID));
-
-      state.archiveEntry(entryOneID);
+      final state = seeded()
+        ..addEntry(uncategorizedExpense(entryOneID))
+        ..archiveEntry(entryOneID);
       expect(state.attentionItems(), isEmpty);
 
       state.restoreEntry(entryOneID);
@@ -140,25 +142,25 @@ void main() {
     });
 
     test('ignores a transfer', () {
-      final state = seeded();
-      state.addEntry(
-        entry(
-          id: entryOneID,
-          sourceID: accountID,
-          destinationID: otherAccountID,
-        ),
-      );
+      final state = seeded()
+        ..addEntry(
+          entry(
+            id: entryOneID,
+            sourceID: accountID,
+            destinationID: otherAccountID,
+          ),
+        );
 
       expect(state.attentionItems(), isEmpty);
     });
 
     test('ignores an opening balance', () {
-      final state = seeded();
-      state.setOpeningBalance(
-        date: DateTime.utc(2026),
-        Decimal.fromInt(100),
-        accountID,
-      );
+      final state = seeded()
+        ..setOpeningBalance(
+          date: DateTime.utc(2026),
+          Decimal.fromInt(100),
+          accountID,
+        );
 
       expect(state.attentionItems(), isEmpty);
     });
@@ -179,24 +181,24 @@ void main() {
     });
 
     test('ignores an entry excluded from analysis', () {
-      final state = seeded();
-      state.addEntry(
-        entry(id: entryOneID, sourceID: accountID, includeInAnalysis: false),
-      );
+      final state = seeded()
+        ..addEntry(
+          entry(id: entryOneID, sourceID: accountID, includeInAnalysis: false),
+        );
 
       expect(state.attentionItems(), isEmpty);
     });
 
     test('ignores an entry whose category is excluded from analysis', () {
-      final state = seeded();
-      state.addCategory(category(excludedCategoryID, includeInAnalysis: false));
-      state.addEntry(
-        entry(
-          id: entryOneID,
-          categoryID: excludedCategoryID,
-          sourceID: accountID,
-        ),
-      );
+      final state = seeded()
+        ..addCategory(category(excludedCategoryID, includeInAnalysis: false))
+        ..addEntry(
+          entry(
+            id: entryOneID,
+            categoryID: excludedCategoryID,
+            sourceID: accountID,
+          ),
+        );
 
       expect(state.attentionItems(), isEmpty);
     });

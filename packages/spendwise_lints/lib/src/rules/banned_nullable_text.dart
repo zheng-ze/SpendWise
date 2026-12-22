@@ -35,8 +35,9 @@ class BannedNullableText extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this, context.typeSystem);
-    registry.addInterpolationExpression(this, visitor);
-    registry.addMethodInvocation(this, visitor);
+    registry
+      ..addInterpolationExpression(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 }
 

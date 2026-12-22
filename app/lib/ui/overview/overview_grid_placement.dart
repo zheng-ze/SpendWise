@@ -39,8 +39,8 @@ int overviewColumnSpan(OverviewWidgetKind kind) => overviewCardSpan;
   required List<double> columnBottoms,
   required int span,
 }) {
-  assert(columnBottoms.isNotEmpty);
-  assert(span >= 1);
+  assert(columnBottoms.isNotEmpty, 'At least one column is required.');
+  assert(span >= 1, 'A card must span at least one column.');
   final clampedSpan = math.min(span, columnBottoms.length);
   var bestColumn = 0;
   var bestTop = double.infinity;

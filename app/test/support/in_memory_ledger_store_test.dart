@@ -34,14 +34,14 @@ RecurringPlan _plan(String id) => RecurringPlan(
 
 void main() {
   test('a drained upsert reaches the state of every kind', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([
-      UpsertAccount(_account('a1', 'wallet')),
-      UpsertPocket(_pocket('p1', 'rainy day')),
-      UpsertCategory(_category('c1', 'food')),
-      UpsertEntry(_entry('e1', '12.34')),
-      UpsertPlan(_plan('pl1')),
-    ]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([
+        UpsertAccount(_account('a1', 'wallet')),
+        UpsertPocket(_pocket('p1', 'rainy day')),
+        UpsertCategory(_category('c1', 'food')),
+        UpsertEntry(_entry('e1', '12.34')),
+        UpsertPlan(_plan('pl1')),
+      ]);
 
     await store.flushNow();
 
@@ -53,14 +53,14 @@ void main() {
   });
 
   test('a drained delete removes from the state of every kind', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([
-      UpsertAccount(_account('a1', 'wallet')),
-      UpsertPocket(_pocket('p1', 'rainy day')),
-      UpsertCategory(_category('c1', 'food')),
-      UpsertEntry(_entry('e1', '12.34')),
-      UpsertPlan(_plan('pl1')),
-    ]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([
+        UpsertAccount(_account('a1', 'wallet')),
+        UpsertPocket(_pocket('p1', 'rainy day')),
+        UpsertCategory(_category('c1', 'food')),
+        UpsertEntry(_entry('e1', '12.34')),
+        UpsertPlan(_plan('pl1')),
+      ]);
     await store.flushNow();
 
     store.enqueue([
@@ -96,19 +96,18 @@ void main() {
     expect(store.state.binnedEntries, isEmpty);
     expect(store.state.entries.keys.toSet(), {'e1'});
 
-    store.enqueue([
-      UpsertEntry(active.settingLifecycle(LifecycleState.archived)),
-    ]);
-    store.enqueue([const DeleteEntry('e1')]);
+    store
+      ..enqueue([UpsertEntry(active.settingLifecycle(LifecycleState.archived))])
+      ..enqueue([const DeleteEntry('e1')]);
     await store.flushNow();
     expect(store.state.binnedEntries, isEmpty);
     expect(store.state.entries, isEmpty);
   });
 
   test('a later upsert of one id replaces the earlier one', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([UpsertAccount(_account('a1', 'first'))]);
-    store.enqueue([UpsertAccount(_account('a1', 'second'))]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([UpsertAccount(_account('a1', 'first'))])
+      ..enqueue([UpsertAccount(_account('a1', 'second'))]);
 
     await store.flushNow();
 
@@ -117,8 +116,8 @@ void main() {
   });
 
   test('enqueued changes stay out of the state until a flush', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([UpsertAccount(_account('a1', 'wallet'))]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([UpsertAccount(_account('a1', 'wallet'))]);
 
     expect(store.state.moneySources, isEmpty);
 
@@ -128,10 +127,10 @@ void main() {
   });
 
   test('batches drain in the order they were enqueued', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([UpsertAccount(_account('a1', 'first'))]);
-    store.enqueue([const DeleteMoneySource('a1')]);
-    store.enqueue([UpsertAccount(_account('a1', 'third'))]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([UpsertAccount(_account('a1', 'first'))])
+      ..enqueue([const DeleteMoneySource('a1')])
+      ..enqueue([UpsertAccount(_account('a1', 'third'))]);
 
     await store.flushNow();
 
@@ -139,9 +138,9 @@ void main() {
   });
 
   test('a flush with nothing enqueued leaves the state alone', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([UpsertAccount(_account('a1', 'wallet'))]);
-    store.enqueue([const DeleteMoneySource('a1')]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([UpsertAccount(_account('a1', 'wallet'))])
+      ..enqueue([const DeleteMoneySource('a1')]);
     await store.flushNow();
 
     await store.flushNow();
@@ -150,11 +149,11 @@ void main() {
   });
 
   test('the state carries an opening balance the store was built on', () async {
-    final opening = LedgerState();
-    opening.apply([UpsertAccount(_account('a1', 'wallet'))]);
+    final opening = LedgerState()
+      ..apply([UpsertAccount(_account('a1', 'wallet'))]);
 
-    final store = InMemoryLedgerStore(state: opening);
-    store.enqueue([UpsertEntry(_entry('e1', '12.34'))]);
+    final store = InMemoryLedgerStore(state: opening)
+      ..enqueue([UpsertEntry(_entry('e1', '12.34'))]);
     await store.flushNow();
 
     expect(store.state.moneySources.keys.toSet(), {'a1'});
@@ -162,8 +161,8 @@ void main() {
   });
 
   test('load returns the same state the drain mutates', () async {
-    final store = InMemoryLedgerStore();
-    store.enqueue([UpsertAccount(_account('a1', 'wallet'))]);
+    final store = InMemoryLedgerStore()
+      ..enqueue([UpsertAccount(_account('a1', 'wallet'))]);
     await store.flushNow();
 
     expect((await store.load()).moneySources.keys.toSet(), {'a1'});
@@ -172,9 +171,9 @@ void main() {
   test(
     'enqueuedBatches keeps batch boundaries the drained state merges away',
     () async {
-      final store = InMemoryLedgerStore();
-      store.enqueue([UpsertAccount(_account('a1', 'first'))]);
-      store.enqueue([UpsertAccount(_account('a1', 'second'))]);
+      final store = InMemoryLedgerStore()
+        ..enqueue([UpsertAccount(_account('a1', 'first'))])
+        ..enqueue([UpsertAccount(_account('a1', 'second'))]);
 
       await store.flushNow();
 

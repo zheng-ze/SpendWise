@@ -10,15 +10,17 @@ void main() {
 
   group('addPocket', () {
     test('a pocket source exposes the pocket name', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2), name: 'reserve'), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2), name: 'reserve'), uuid(1));
 
       expect(ledger.moneySources[uuid(2)]?.name, 'reserve');
     });
 
     test('attaches the pocket to its parent and to the table', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(ledger.moneySources[uuid(2)]?.asPocket, pocket(uuid(2)));
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(2)});
@@ -43,8 +45,9 @@ void main() {
     });
 
     test('throws unknownAccount when the parent id is a pocket', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(3)), uuid(2)),
@@ -53,8 +56,9 @@ void main() {
     });
 
     test('the parent check precedes the collision check', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(2)), uuid(9)),
@@ -63,8 +67,9 @@ void main() {
     });
 
     test('rejects an id already held by another pocket', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(2)), uuid(1)),
@@ -73,8 +78,9 @@ void main() {
     });
 
     test('an archived account rejects a new pocket', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..deleteAccount(uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(2)), uuid(1)),
@@ -85,10 +91,11 @@ void main() {
     });
 
     test('a referenceOnly account rejects a new pocket', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addEntry(entry(id: uuid(3), sourceID: uuid(1)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(1)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(2)), uuid(1)),
@@ -99,12 +106,12 @@ void main() {
     });
 
     test('a pocket may start less alive than an active account', () {
-      ledger.addAccount(account(uuid(1)));
-
-      ledger.addPocket(
-        pocket(uuid(2), lifecycle: LifecycleState.archived),
-        uuid(1),
-      );
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(
+          pocket(uuid(2), lifecycle: LifecycleState.archived),
+          uuid(1),
+        );
 
       expect(ledger.moneySources[uuid(2)]?.lifecycle, LifecycleState.archived);
     });
@@ -112,8 +119,9 @@ void main() {
 
   group('addAccount', () {
     test('rejects an id already held by a pocket: one id space', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(
         () => ledger.addAccount(account(uuid(2))),
@@ -249,17 +257,19 @@ void main() {
     });
 
     test('preserves pocket links', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.updateAccount(account(uuid(1), name: 'renamed'));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..updateAccount(account(uuid(1), name: 'renamed'));
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(2)});
     });
 
     test('ignores passed pocket links', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.updateAccount(account(uuid(1), subPocketIDs: {uuid(8), uuid(9)}));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..updateAccount(account(uuid(1), subPocketIDs: {uuid(8), uuid(9)}));
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(2)});
     });
@@ -275,26 +285,29 @@ void main() {
     });
 
     test('clamps an out-of-range statement day for a card', () {
-      ledger.addAccount(account(uuid(1), type: AccountType.card));
-      ledger.updateAccount(
-        account(uuid(1), type: AccountType.card, statementDay: 31),
-      );
+      ledger
+        ..addAccount(account(uuid(1), type: AccountType.card))
+        ..updateAccount(
+          account(uuid(1), type: AccountType.card, statementDay: 31),
+        );
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.statementDay, 28);
     });
 
     test('keeps the statement day for a card', () {
-      ledger.addAccount(account(uuid(1), type: AccountType.card));
-      ledger.updateAccount(
-        account(uuid(1), type: AccountType.card, statementDay: 15),
-      );
+      ledger
+        ..addAccount(account(uuid(1), type: AccountType.card))
+        ..updateAccount(
+          account(uuid(1), type: AccountType.card, statementDay: 15),
+        );
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.statementDay, 15);
     });
 
     test('emits an upsert of the stored account, not the argument', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
       final changes = ledger.updateAccount(
         account(
           uuid(1),
@@ -319,8 +332,9 @@ void main() {
     });
 
     test('throws unknownAccount when the id resolves to a pocket', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
 
       expect(
         () => ledger.updateAccount(account(uuid(2))),
@@ -353,8 +367,9 @@ void main() {
     });
 
     test('changes fields without touching the parent link', () {
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
+      ledger
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1));
       final changes = ledger.updatePocket(
         pocket(uuid(2), name: 'renamed', incomingTransfersAsExpenses: true),
       );

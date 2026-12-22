@@ -46,25 +46,26 @@ Entry _expense(String amount, DateTime date, {String? categoryID}) =>
     entry(++_entryCount, '-$amount', date, categoryID: categoryID);
 
 LedgerState _stateWithDining() {
-  final state = emptyState();
-  state.addCategory(
-    TransactionCategory(
-      id: _diningID,
-      name: 'Dining',
-      kind: CategoryKind.expense,
-      colorHex: '#AA5500',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  final state = emptyState()
+    ..addCategory(
+      TransactionCategory(
+        id: _diningID,
+        name: 'Dining',
+        kind: CategoryKind.expense,
+        colorHex: '#AA5500',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
   return state;
 }
 
 void _addMonthHistory(LedgerState state, String? categoryID, String amount) {
   for (final day in _monthStarts) {
-    state.addEntry(_expense(amount, day, categoryID: categoryID));
-    state.addEntry(_expense(amount, day, categoryID: categoryID));
+    state
+      ..addEntry(_expense(amount, day, categoryID: categoryID))
+      ..addEntry(_expense(amount, day, categoryID: categoryID));
   }
 }
 
@@ -104,8 +105,7 @@ ProviderContainer _listen(
     ledger,
     runner: runner,
     clock: () => today ?? _today,
-  );
-  container.listen(overviewViewModelProvider, (_, _) {});
+  )..listen(overviewViewModelProvider, (_, _) {});
   return container;
 }
 
@@ -234,8 +234,8 @@ void main() {
 
   group('Week so far', () {
     test('qualifying week gives range, total, comparison and note', () async {
-      final state = _weekHistoryState();
-      state.addEntry(_expense('150.00', _observedDay));
+      final state = _weekHistoryState()
+        ..addEntry(_expense('150.00', _observedDay));
 
       final week = _week(await _settled(state));
 
@@ -251,8 +251,8 @@ void main() {
     });
 
     test('a week close to usual has no comparison', () async {
-      final state = _weekHistoryState();
-      state.addEntry(_expense('30.00', _observedDay));
+      final state = _weekHistoryState()
+        ..addEntry(_expense('30.00', _observedDay));
 
       final week = _week(await _settled(state));
 
@@ -262,9 +262,9 @@ void main() {
     });
 
     test('fewer than three complete prior weeks needs history', () async {
-      final state = emptyState();
-      state.addEntry(_expense('30.00', DateTime.utc(2026, 11, 10)));
-      state.addEntry(_expense('30.00', _observedDay));
+      final state = emptyState()
+        ..addEntry(_expense('30.00', DateTime.utc(2026, 11, 10)))
+        ..addEntry(_expense('30.00', _observedDay));
 
       final viewState = await _settled(state);
 

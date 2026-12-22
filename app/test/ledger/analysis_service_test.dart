@@ -27,35 +27,35 @@ final _today = DateTime.utc(2027, 4, 7);
 DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 LedgerState _baseState() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addAccount(
-    Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: _foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: _payID,
-      name: 'Pay',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addAccount(
+      Account(id: _savingsID, name: 'Savings', type: AccountType.savings),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: _foodID,
+        name: 'Food',
+        kind: CategoryKind.expense,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: _payID,
+        name: 'Pay',
+        kind: CategoryKind.income,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
   return state;
 }
 
@@ -107,26 +107,27 @@ void _periodEntries(LedgerState state) {
     '-13.50',
     DateTime.utc(2027, 4, 7),
   );
-  state.addEntry(
-    Entry(
-      id: 'a0000000-0000-0000-0000-000000000005',
-      amount: Decimal.parse('70.00'),
-      name: 'pay',
-      sourceID: _checkingID,
-      categoryID: _payID,
-      date: DateTime.utc(2027, 4, 7),
-    ),
-  );
-  state.addEntry(
-    Entry(
-      id: 'a0000000-0000-0000-0000-000000000006',
-      amount: Decimal.parse('22.00'),
-      name: 'save',
-      sourceID: _checkingID,
-      destinationID: _savingsID,
-      date: DateTime.utc(2027, 4, 7),
-    ),
-  );
+  state
+    ..addEntry(
+      Entry(
+        id: 'a0000000-0000-0000-0000-000000000005',
+        amount: Decimal.parse('70.00'),
+        name: 'pay',
+        sourceID: _checkingID,
+        categoryID: _payID,
+        date: DateTime.utc(2027, 4, 7),
+      ),
+    )
+    ..addEntry(
+      Entry(
+        id: 'a0000000-0000-0000-0000-000000000006',
+        amount: Decimal.parse('22.00'),
+        name: 'save',
+        sourceID: _checkingID,
+        destinationID: _savingsID,
+        date: DateTime.utc(2027, 4, 7),
+      ),
+    );
   _expense(
     state,
     'a0000000-0000-0000-0000-000000000007',

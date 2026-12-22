@@ -7,5 +7,5 @@ final FutureProvider<bool> receiptRowAvailableProvider =
     FutureProvider.autoDispose<bool>((ref) async {
       final platform = ref.watch(platformInfoProvider);
       if (!receiptTextReadingSupported(platform: platform)) return false;
-      return ref.watch(scanStripEnabledProvider.future);
+      return await ref.watch(scanStripEnabledProvider.future);
     });

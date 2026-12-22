@@ -67,7 +67,10 @@ class _CategoryAveragesTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(averageComparison.rows.length == breakdown.rows.length);
+    assert(
+      averageComparison.rows.length == breakdown.rows.length,
+      'Averages and breakdown rows must line up.',
+    );
     final rows = [
       for (var index = 0; index < breakdown.rows.length; index++)
         _CategoryAverageRow(

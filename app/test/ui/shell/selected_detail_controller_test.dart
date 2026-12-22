@@ -111,8 +111,8 @@ class _Harness {
 
   String? get selection => container.read(_selectionProvider);
 
-  void select(String id) =>
-      container.read(_selectionProvider.notifier).select(id);
+  set selection(String? id) =>
+      container.read(_selectionProvider.notifier).selectedId = id;
 
   void setWindow(Size size) {
     addTearDown(tester.view.resetPhysicalSize);
@@ -175,9 +175,10 @@ void main() {
   testWidgets('the detail step listener follows the shown id', (tester) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
-    harness.select('b');
-    harness.clear();
+    harness
+      ..selection = 'a'
+      ..selection = 'b'
+      ..clear();
     await harness.settle();
 
     expect(harness.stepEvents, ['open a', 'close a', 'open b', 'close b']);
@@ -188,7 +189,7 @@ void main() {
   ) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     expect(find.text('page a'), findsOneWidget);
@@ -202,7 +203,7 @@ void main() {
     final sheet = harness.pushSheet();
     await harness.settle();
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     expect(find.text('page a'), findsNothing);
 
@@ -215,7 +216,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     harness.setWindow(_openSize);
@@ -230,7 +231,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     harness.navigator.currentState!.pop();
@@ -245,10 +246,10 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
-    harness.select('b');
+    harness.selection = 'b';
     harness.navigator.currentState!.pop();
     await harness.settle();
 
@@ -259,7 +260,7 @@ void main() {
 
   testWidgets('dispose removes the page and closes the owners', (tester) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
@@ -278,7 +279,7 @@ void main() {
   ) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     expect(harness.events, ['shown a', 'open a']);
@@ -289,11 +290,11 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
-    harness.select('b');
+    harness.selection = 'b';
     await harness.settle();
 
     expect(harness.events, ['shown b', 'open b']);
@@ -303,7 +304,7 @@ void main() {
 
   testWidgets('clearing the selection closes the owners', (tester) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
@@ -318,7 +319,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 

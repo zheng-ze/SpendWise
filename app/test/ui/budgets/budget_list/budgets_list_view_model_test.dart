@@ -76,8 +76,7 @@ void main() {
           () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
         ),
       ],
-    );
-    container.listen(budgetsListViewModelProvider, (_, _) {});
+    )..listen(budgetsListViewModelProvider, (_, _) {});
     addTearDown(container.dispose);
     return container;
   }
@@ -101,9 +100,8 @@ void main() {
       buildLedger(budgets: {first.id: first, second.id: second}),
     );
     await container.read(budgetsListViewModelProvider.future);
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-
-    viewModel.requestBudgetDetail(first.id);
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestBudgetDetail(first.id);
     final selected = container.read(selectedBudgetProvider);
     expect(
       container
@@ -167,7 +165,8 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
-          return syncComputeRunner(state);
+          final result = await syncComputeRunner(state);
+          return result;
         }),
       ],
     );
@@ -180,8 +179,8 @@ void main() {
     final cache = container.read(ledgerSessionProvider)!.analysisCache;
     await cache.refresh(ledger.state, sourceRevision: ledger.revision);
     await container.pump();
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-    viewModel.requestBudgetDetail(overall.id);
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestBudgetDetail(overall.id);
 
     fail = true;
     ledger.commands.updateBudgetLimit(overall.id, dec('200'));
@@ -242,9 +241,8 @@ void main() {
       'listener receives nothing', () async {
     final container = buildContainer(buildLedger());
     await container.read(budgetsListViewModelProvider.future);
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-
-    viewModel.requestNewBudget();
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestNewBudget();
     final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     expect(recorder.steps, isEmpty);
@@ -291,9 +289,10 @@ void main() {
         budgetAllowanceNote(result.overview!.allSpending.allowance),
       );
       expect(result.summary?.allowance?.over, isFalse);
-      container
-          .read(budgetsMonthChoiceProvider.notifier)
-          .set(DateTime.utc(2026, 4));
+      container.read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
+        2026,
+        4,
+      );
       await container.pump();
       final april = container.read(budgetsListViewModelProvider).requireValue;
       expect(april.overview!.allSpending.spent, Decimal.zero);
@@ -360,7 +359,8 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
-          return syncComputeRunner(state);
+          final result = await syncComputeRunner(state);
+          return result;
         }),
       ],
     );

@@ -11,18 +11,18 @@ import 'support/evaluate.dart';
 final _today = DateTime.utc(2026, 10, 3);
 
 LedgerState _state() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: testId(2), name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(
-    testCategory(
-      id: testId(1),
-      name: 'Dining',
-      colorHex: '#FF9500',
-      symbol: 'restaurant',
-    ),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: testId(2), name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(
+      testCategory(
+        id: testId(1),
+        name: 'Dining',
+        colorHex: '#FF9500',
+        symbol: 'restaurant',
+      ),
+    );
   return state;
 }
 

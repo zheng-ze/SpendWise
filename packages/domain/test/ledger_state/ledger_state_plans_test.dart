@@ -13,36 +13,36 @@ void main() {
   final planID = uuid(6);
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addAccount(
-      Account(id: accountID, name: 'Checking', type: AccountType.cash),
-    );
-    state.addAccount(
-      Account(id: otherAccountID, name: 'Savings', type: AccountType.savings),
-    );
-    state.addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID);
-    state.addCategory(
-      TransactionCategory(
-        id: expenseCategoryID,
-        name: 'Rent',
-        kind: CategoryKind.expense,
-        colorHex: '#888888',
-        includeInAnalysis: true,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
-    state.addCategory(
-      TransactionCategory(
-        id: incomeCategoryID,
-        name: 'Salary',
-        kind: CategoryKind.income,
-        colorHex: '#888888',
-        includeInAnalysis: true,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
+    final state = LedgerState()
+      ..addAccount(
+        Account(id: accountID, name: 'Checking', type: AccountType.cash),
+      )
+      ..addAccount(
+        Account(id: otherAccountID, name: 'Savings', type: AccountType.savings),
+      )
+      ..addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID)
+      ..addCategory(
+        TransactionCategory(
+          id: expenseCategoryID,
+          name: 'Rent',
+          kind: CategoryKind.expense,
+          colorHex: '#888888',
+          includeInAnalysis: true,
+          parentID: null,
+          symbol: 'tag',
+        ),
+      )
+      ..addCategory(
+        TransactionCategory(
+          id: incomeCategoryID,
+          name: 'Salary',
+          kind: CategoryKind.income,
+          colorHex: '#888888',
+          includeInAnalysis: true,
+          parentID: null,
+          symbol: 'tag',
+        ),
+      );
     return state;
   }
 
@@ -75,8 +75,7 @@ void main() {
 
   group('addPlan validation', () {
     test('rejects a duplicate id', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       expect(() => state.addPlan(plan()), throwsA(IdCollision(planID)));
       expect(state.plans, hasLength(1));
@@ -93,8 +92,7 @@ void main() {
     });
 
     test('an archived source throws inactiveReference', () {
-      final state = seeded();
-      state.deleteAccount(accountID);
+      final state = seeded()..deleteAccount(accountID);
 
       expect(
         () => state.addPlan(plan()),
@@ -121,8 +119,7 @@ void main() {
     });
 
     test('an archived destination throws inactiveReference', () {
-      final state = seeded();
-      state.deleteAccount(otherAccountID);
+      final state = seeded()..deleteAccount(otherAccountID);
 
       expect(
         () => state.addPlan(
@@ -149,8 +146,7 @@ void main() {
     });
 
     test('an archived category throws inactiveReference', () {
-      final state = seeded();
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()..deleteCategory(expenseCategoryID);
 
       expect(
         () => state.addPlan(
@@ -228,8 +224,7 @@ void main() {
 
   group('updatePlan', () {
     test('overwrites the stored plan', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       final revised = plan(
         entryTemplate: template(amount: Decimal.fromInt(-99)),
@@ -264,8 +259,9 @@ void main() {
         'rather than re-minting occurrences under the new schedule', () {
       final state = seeded();
       final original = plan(lastResolvedDate: DateTime.utc(2026, 1, 15));
-      state.addPlan(original);
-      state.resolvePlans(DateTime.utc(2026, 3, 20));
+      state
+        ..addPlan(original)
+        ..resolvePlans(DateTime.utc(2026, 3, 20));
       expect(state.entries, hasLength(2));
 
       final shifted = RecurringPlan(
@@ -307,8 +303,9 @@ void main() {
         'cursor is rewound to the new anchor', () {
       final state = seeded();
       final original = plan(lastResolvedDate: DateTime.utc(2026, 1, 15));
-      state.addPlan(original);
-      state.resolvePlans(DateTime.utc(2026, 3, 20));
+      state
+        ..addPlan(original)
+        ..resolvePlans(DateTime.utc(2026, 3, 20));
 
       final shifted = RecurringPlan(
         id: planID,
@@ -328,8 +325,7 @@ void main() {
 
   group('deletePlan', () {
     test('hard removes the plan rather than archiving it', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       final changes = state.deletePlan(planID);
 
@@ -338,16 +334,14 @@ void main() {
     });
 
     test('a missing id is a no-op', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       expect(state.deletePlan(uuid(9)), isEmpty);
       expect(state.plans, hasLength(1));
     });
 
     test('resolves an uppercase id', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       final changes = state.deletePlan(planID.toUpperCase());
 
@@ -358,9 +352,9 @@ void main() {
 
   group('resolvePlans failures', () {
     LedgerState withFrozenPocket() {
-      final state = seeded();
-      state.addPlan(plan(entryTemplate: template(sourceID: pocketID)));
-      state.deletePocket(pocketID);
+      final state = seeded()
+        ..addPlan(plan(entryTemplate: template(sourceID: pocketID)))
+        ..deletePocket(pocketID);
       return state;
     }
 
@@ -388,16 +382,16 @@ void main() {
 
     test('the cursor stops after an already booked occurrence that precedes '
         'a failure', () {
-      final state = withFrozenPocket();
-      state.addEntry(
-        Entry(
-          id: OccurrenceID.make(planID, DateTime.utc(2026, 2, 15)),
-          date: DateTime.utc(2026, 2, 15),
-          amount: Decimal.fromInt(-25),
-          name: 'rent',
-          sourceID: accountID,
-        ),
-      );
+      final state = withFrozenPocket()
+        ..addEntry(
+          Entry(
+            id: OccurrenceID.make(planID, DateTime.utc(2026, 2, 15)),
+            date: DateTime.utc(2026, 2, 15),
+            amount: Decimal.fromInt(-25),
+            name: 'rent',
+            sourceID: accountID,
+          ),
+        );
 
       final result = state.resolvePlans(DateTime.utc(2026, 3, 20));
 
@@ -421,8 +415,7 @@ void main() {
     });
 
     test('a healthy plan still materializes alongside a failing one', () {
-      final state = withFrozenPocket();
-      state.addPlan(plan(id: uuid(7)));
+      final state = withFrozenPocket()..addPlan(plan(id: uuid(7)));
 
       final result = state.resolvePlans(DateTime.utc(2026, 2, 20));
 
@@ -455,10 +448,9 @@ void main() {
 
     test('a plan with only successful occurrences advances its cursor all the '
         'way to now, not just to the last occurrence date', () {
-      final state = seeded();
-      state.addPlan(plan());
-
-      state.resolvePlans(DateTime.utc(2026, 3, 20));
+      final state = seeded()
+        ..addPlan(plan())
+        ..resolvePlans(DateTime.utc(2026, 3, 20));
 
       expect(state.plans[planID]!.lastResolvedDate, DateTime.utc(2026, 3, 20));
 
@@ -470,8 +462,7 @@ void main() {
 
   group('deleteAccount plan cascade', () {
     test('removes a plan whose template names the account', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       final changes = state.deleteAccount(accountID);
 
@@ -480,8 +471,8 @@ void main() {
     });
 
     test('removes a plan whose template names one of its pockets', () {
-      final state = seeded();
-      state.addPlan(plan(entryTemplate: template(sourceID: pocketID)));
+      final state = seeded()
+        ..addPlan(plan(entryTemplate: template(sourceID: pocketID)));
 
       final changes = state.deleteAccount(accountID);
 
@@ -501,8 +492,7 @@ void main() {
     });
 
     test('archives the holders and drops the plan without deleting rows', () {
-      final state = seeded();
-      state.addPlan(plan());
+      final state = seeded()..addPlan(plan());
 
       final changes = state.deleteAccount(accountID);
 
@@ -611,15 +601,15 @@ void main() {
   group('negative-amount transfer plan normalization', () {
     test('a resolved negative-amount transfer plan stores swapped endpoints '
         'and a positive amount', () {
-      final state = seeded();
-      state.addPlan(
-        plan(
-          entryTemplate: template(
-            amount: Decimal.fromInt(-10),
-            destinationID: otherAccountID,
+      final state = seeded()
+        ..addPlan(
+          plan(
+            entryTemplate: template(
+              amount: Decimal.fromInt(-10),
+              destinationID: otherAccountID,
+            ),
           ),
-        ),
-      );
+        );
 
       final occurrence = DateTime.utc(2026, 2, 15);
       state.resolvePlans(DateTime.utc(2026, 2, 20));

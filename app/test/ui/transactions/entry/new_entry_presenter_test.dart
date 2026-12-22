@@ -80,8 +80,9 @@ Future<_StashedHost> _pumpStashedHost(
   final host = _StashedHost();
   final consumer = Consumer(
     builder: (context, ref, _) {
-      host.context = context;
-      host.ref = ref;
+      host
+        ..context = context
+        ..ref = ref;
       return child;
     },
   );
@@ -250,9 +251,9 @@ void main() {
       scanStripEnabled: false,
     );
     await openAdd(tester);
-    final form = containerOf(tester)
-        .read(entryFormViewModelProvider(null).notifier);
-    form.setName('Draft entry');
+    containerOf(tester)
+        .read(entryFormViewModelProvider(null).notifier)
+        .setName('Draft entry');
     tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
@@ -274,9 +275,9 @@ void main() {
       scanStripEnabled: false,
     );
     await openAdd(tester);
-    final form = containerOf(tester)
-        .read(entryFormViewModelProvider(null).notifier);
-    form.setName('Draft entry');
+    containerOf(tester)
+        .read(entryFormViewModelProvider(null).notifier)
+        .setName('Draft entry');
     tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 

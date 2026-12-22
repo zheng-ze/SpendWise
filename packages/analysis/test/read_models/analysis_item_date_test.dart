@@ -32,15 +32,15 @@ void main() {
 
   group('windows over a normalized item day', () {
     test('an entry recorded locally stays in the month it was recorded in', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(
-        entry(
-          amount: Decimal.fromInt(-100),
-          sourceID: a,
-          date: localDateTime(2026, 5),
-        ),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(
+          entry(
+            amount: Decimal.fromInt(-100),
+            sourceID: a,
+            date: localDateTime(2026, 5),
+          ),
+        );
       final items = analysisItems(ledger);
 
       expect(items.total(interval: may), Decimal.fromInt(100));

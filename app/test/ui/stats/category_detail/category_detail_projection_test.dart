@@ -22,10 +22,10 @@ final _today = DateTime.utc(2026, 10, 23);
 
 void main() {
   test('breakdown shares use parent totals and equal children rank by name then ID', () {
-    final state = _state();
-    state.addCategory(_category(_firstID, 'Zulu', parent: _mainID));
-    state.addCategory(_category(_thirdID, 'Alpha', parent: _mainID));
-    state.addCategory(_category(_secondID, 'Alpha', parent: _mainID));
+    final state = _state()
+      ..addCategory(_category(_firstID, 'Zulu', parent: _mainID))
+      ..addCategory(_category(_thirdID, 'Alpha', parent: _mainID))
+      ..addCategory(_category(_secondID, 'Alpha', parent: _mainID));
     _book(state, _firstID, '-10');
     _book(state, _secondID, '-10');
     _book(state, _thirdID, '-10');
@@ -62,8 +62,8 @@ void main() {
   });
 
   test('zero children remain reachable and zero Direct is a chip without a breakdown row', () {
-    final state = _state();
-    state.addCategory(_category(_firstID, 'Empty', parent: _mainID));
+    final state = _state()
+      ..addCategory(_category(_firstID, 'Empty', parent: _mainID));
 
     final body = _project(state).body.valueOrNull!;
 
@@ -140,8 +140,8 @@ void main() {
   });
 
   test('missing main uses Uncategorized and retains matching entries', () {
-    final fixture = _state();
-    fixture.addCategory(_category(_firstID, 'Child', parent: _mainID));
+    final fixture = _state()
+      ..addCategory(_category(_firstID, 'Child', parent: _mainID));
     final entry = _book(fixture, _firstID, '-3');
     final state = LedgerState(
       moneySources: fixture.moneySources,
@@ -213,8 +213,9 @@ LedgerState _state({CategoryKind kind = CategoryKind.expense}) {
     name: 'Checking',
     type: AccountType.checking,
   );
-  state.addAccount(account);
-  state.addCategory(_category(_mainID, 'Food', kind: kind));
+  state
+    ..addAccount(account)
+    ..addCategory(_category(_mainID, 'Food', kind: kind));
   return state;
 }
 

@@ -96,8 +96,9 @@ extension _DriftStoreWrites on DriftLedgerStore {
 
   Future<void> _deleteMoneySource(String id) => db.batch((batch) {
     final key = normalizedID(id);
-    batch.deleteWhere(db.accounts, (row) => row.id.equals(key));
-    batch.deleteWhere(db.subPockets, (row) => row.id.equals(key));
+    batch
+      ..deleteWhere(db.accounts, (row) => row.id.equals(key))
+      ..deleteWhere(db.subPockets, (row) => row.id.equals(key));
   });
 
   Future<void> _delete<T extends Table, D extends DataClass>(

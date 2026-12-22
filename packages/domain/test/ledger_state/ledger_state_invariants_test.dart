@@ -490,21 +490,21 @@ void main() {
     });
 
     test('addCategory refuses a referenceOnly parent', () {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.addCategory(categoryRow(id: parentID));
-      state.addEntry(
-        Entry(
-          id: entryID,
-          date: DateTime.utc(2026),
-          amount: Decimal.fromInt(-10),
-          name: 'e',
-          sourceID: accountID,
-          categoryID: parentID,
-        ),
-      );
-      state.deleteCategory(parentID);
-      state.purgeCategory(parentID);
+      final state = LedgerState()
+        ..addAccount(account())
+        ..addCategory(categoryRow(id: parentID))
+        ..addEntry(
+          Entry(
+            id: entryID,
+            date: DateTime.utc(2026),
+            amount: Decimal.fromInt(-10),
+            name: 'e',
+            sourceID: accountID,
+            categoryID: parentID,
+          ),
+        )
+        ..deleteCategory(parentID)
+        ..purgeCategory(parentID);
 
       expect(
         () => state.addCategory(categoryRow(id: childID, parentID: parentID)),
@@ -883,11 +883,11 @@ void main() {
     );
 
     LedgerState stateWithReferenceOnlyAccount() {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.addEntry(entry());
-      state.deleteAccount(accountID);
-      state.purgeAccount(accountID);
+      final state = LedgerState()
+        ..addAccount(account())
+        ..addEntry(entry())
+        ..deleteAccount(accountID)
+        ..purgeAccount(accountID);
       return state;
     }
 
@@ -901,9 +901,7 @@ void main() {
     });
 
     test('updateAccount may not resurrect a referenceOnly account', () {
-      final state = stateWithReferenceOnlyAccount();
-
-      state.updateAccount(account());
+      final state = stateWithReferenceOnlyAccount()..updateAccount(account());
 
       expect(
         state.moneySources[accountID]!.lifecycle,
@@ -912,76 +910,70 @@ void main() {
     });
 
     test('updateAccount still applies the rest of an edit to a kept row', () {
-      final state = stateWithReferenceOnlyAccount();
-
-      state.updateAccount(
-        Account(id: accountID, name: 'Renamed', type: AccountType.cash),
-      );
+      final state = stateWithReferenceOnlyAccount()
+        ..updateAccount(
+          Account(id: accountID, name: 'Renamed', type: AccountType.cash),
+        );
 
       expect(state.moneySources[accountID]!.asAccount!.name, 'Renamed');
     });
 
     test('an edit may not write the persistence-only tombstoned state', () {
-      final state = LedgerState();
-      state.addAccount(account());
-
-      state.updateAccount(account(lifecycle: LifecycleState.tombstoned));
+      final state = LedgerState()
+        ..addAccount(account())
+        ..updateAccount(account(lifecycle: LifecycleState.tombstoned));
 
       expect(state.moneySources[accountID]!.lifecycle, LifecycleState.active);
     });
 
     test('an edit cannot move an active, unreferenced account to '
         'referenceOnly', () {
-      final state = LedgerState();
-      state.addAccount(account());
-
-      state.updateAccount(account(lifecycle: LifecycleState.referenceOnly));
+      final state = LedgerState()
+        ..addAccount(account())
+        ..updateAccount(account(lifecycle: LifecycleState.referenceOnly));
 
       expect(state.moneySources[accountID]!.lifecycle, LifecycleState.active);
     });
 
     test('an edit cannot move an active pocket to referenceOnly', () {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID);
-
-      state.updatePocket(
-        SubPocket(
-          id: pocketID,
-          name: 'Bills',
-          lifecycle: LifecycleState.referenceOnly,
-        ),
-      );
+      final state = LedgerState()
+        ..addAccount(account())
+        ..addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID)
+        ..updatePocket(
+          SubPocket(
+            id: pocketID,
+            name: 'Bills',
+            lifecycle: LifecycleState.referenceOnly,
+          ),
+        );
 
       expect(state.moneySources[pocketID]!.lifecycle, LifecycleState.active);
     });
 
     test('an edit cannot move an active category to referenceOnly', () {
-      final state = LedgerState();
-      state.addCategory(category());
-
-      state.updateCategory(category(lifecycle: LifecycleState.referenceOnly));
+      final state = LedgerState()
+        ..addCategory(category())
+        ..updateCategory(category(lifecycle: LifecycleState.referenceOnly));
 
       expect(state.categories[uuid(5)]!.lifecycle, LifecycleState.active);
     });
 
     test('an edit cannot archive an active account', () {
-      final state = LedgerState();
-      state.addAccount(account());
-
-      state.updateAccount(account(lifecycle: LifecycleState.archived));
+      final state = LedgerState()
+        ..addAccount(account())
+        ..updateAccount(account(lifecycle: LifecycleState.archived));
 
       expect(state.moneySources[accountID]!.lifecycle, LifecycleState.active);
     });
 
     test('a replayed change that revives a referenceOnly row is rejected', () {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.addCategory(category());
-      state.addEntry(entry(categoryID: uuid(5)));
-      state.deleteCategory(uuid(5));
-      state.purgeCategory(uuid(5));
-      state.apply([UpsertCategory(category())]);
+      final state = LedgerState()
+        ..addAccount(account())
+        ..addCategory(category())
+        ..addEntry(entry(categoryID: uuid(5)))
+        ..deleteCategory(uuid(5))
+        ..purgeCategory(uuid(5))
+        ..apply([UpsertCategory(category())]);
 
       expect(
         () => state.deleteCategory(uuid(5)),
@@ -996,21 +988,21 @@ void main() {
     });
 
     test('updateCategory may not resurrect a referenceOnly category', () {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.addCategory(category());
-      state.addEntry(
-        Entry(
-          id: entryID,
-          date: DateTime.utc(2026),
-          amount: Decimal.fromInt(-10),
-          name: 'e',
-          sourceID: accountID,
-          categoryID: uuid(5),
-        ),
-      );
-      state.deleteCategory(uuid(5));
-      state.purgeCategory(uuid(5));
+      final state = LedgerState()
+        ..addAccount(account())
+        ..addCategory(category())
+        ..addEntry(
+          Entry(
+            id: entryID,
+            date: DateTime.utc(2026),
+            amount: Decimal.fromInt(-10),
+            name: 'e',
+            sourceID: accountID,
+            categoryID: uuid(5),
+          ),
+        )
+        ..deleteCategory(uuid(5))
+        ..purgeCategory(uuid(5));
 
       expect(
         state.categories[uuid(5)]!.lifecycle,
@@ -1026,26 +1018,25 @@ void main() {
     });
 
     test('restoreAccount may still bring an archived account back', () {
-      final state = LedgerState();
-      state.addAccount(account());
-      state.deleteAccount(accountID);
+      final state = LedgerState()
+        ..addAccount(account())
+        ..deleteAccount(accountID);
 
       expect(() => state.restoreAccount(accountID), returnsNormally);
       expect(state.moneySources[accountID]!.lifecycle, LifecycleState.active);
     });
 
     test('restoreCategory may still bring an archived category back', () {
-      final state = LedgerState();
-      state.addCategory(category());
-      state.deleteCategory(uuid(5));
+      final state = LedgerState()
+        ..addCategory(category())
+        ..deleteCategory(uuid(5));
 
       expect(() => state.restoreCategory(uuid(5)), returnsNormally);
       expect(state.categories[uuid(5)]!.lifecycle, LifecycleState.active);
     });
 
     test('a freshly added row is not treated as a transition', () {
-      final state = LedgerState();
-      state.addAccount(account());
+      final state = LedgerState()..addAccount(account());
 
       expect(() => state.addCategory(category()), returnsNormally);
     });

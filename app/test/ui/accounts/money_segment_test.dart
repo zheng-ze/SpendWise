@@ -12,8 +12,9 @@ void main() {
   setUp(() {
     container = ProviderContainer();
     addTearDown(container.dispose);
-    container.listen(selectedDestinationProvider, (_, _) {});
-    container.listen(moneySegmentProvider, (_, _) {});
+    container
+      ..listen(selectedDestinationProvider, (_, _) {})
+      ..listen(moneySegmentProvider, (_, _) {});
   });
 
   test('defaults to Accounts', () {
@@ -21,14 +22,14 @@ void main() {
   });
 
   test('show changes the segment', () {
-    container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
+    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
 
     expect(container.read(moneySegmentProvider), MoneySegment.plans);
   });
 
   test('leaving Money resets the segment to Accounts', () {
     selectDestination(container, ShellDestination.money);
-    container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
+    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
 
     selectDestination(container, ShellDestination.history);
 
@@ -44,7 +45,7 @@ void main() {
   });
 
   test('openAt after Plans gives Budgets', () {
-    container.read(moneySegmentProvider.notifier).show(MoneySegment.plans);
+    container.read(moneySegmentProvider.notifier).segment = MoneySegment.plans;
 
     container.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets);
 

@@ -17,8 +17,8 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'overview_fixture.dart';
 
 Future<OverviewSnapshot> _settled(Ledger ledger) async {
-  final container = overviewContainer(ledger);
-  container.listen(overviewViewModelProvider, (_, _) {});
+  final container = overviewContainer(ledger)
+    ..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return OverviewSnapshot(container);
 }
@@ -74,8 +74,8 @@ void main() {
     });
 
     test('has no cap or guide without an unscoped budget', () async {
-      final state = emptyState();
-      state.addEntry(entry(1, '-5.00', fixtureToday, categoryID: groceriesID));
+      final state = emptyState()
+        ..addEntry(entry(1, '-5.00', fixtureToday, categoryID: groceriesID));
 
       final today = (await _settled(Ledger(state: state))).today.valueOrNull!;
 
@@ -86,11 +86,8 @@ void main() {
     test('stays pending while analysis computes and rows still show', () async {
       final ledger = Ledger(state: defaultState());
       final pending = Completer<List<AnalysisItem>>();
-      final container = overviewContainer(
-        ledger,
-        runner: (_) => pending.future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      final container = overviewContainer(ledger, runner: (_) => pending.future)
+        ..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       final viewState = OverviewSnapshot(container);
@@ -107,8 +104,8 @@ void main() {
 
   group('Budget watch', () {
     test('lists category budgets with the Budgets list strings', () async {
-      final state = _seedWithBudgets(_seedLimits);
-      state.addBudget(null, Decimal.parse(_unscopedLimit));
+      final state = _seedWithBudgets(_seedLimits)
+        ..addBudget(null, Decimal.parse(_unscopedLimit));
 
       final watch = (await _settled(Ledger(state: state)))
           .budgetWatch
@@ -136,12 +133,13 @@ void main() {
 
     test('reads today month even when the Budgets month is changed', () async {
       final ledger = Ledger(state: _seedWithBudgets(_seedLimits));
-      final container = overviewContainer(ledger);
-      container.listen(overviewViewModelProvider, (_, _) {});
-      container.listen(budgetsMonthChoiceProvider, (_, _) {});
-      container
-          .read(budgetsMonthChoiceProvider.notifier)
-          .set(DateTime.utc(2026, 3));
+      final container = overviewContainer(ledger)
+        ..listen(overviewViewModelProvider, (_, _) {})
+        ..listen(budgetsMonthChoiceProvider, (_, _) {})
+        ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
+          2026,
+          3,
+        );
       await settleAnalysis(container, ledger);
 
       final watch = OverviewSnapshot(container).budgetWatch.valueOrNull!.cards;
@@ -150,8 +148,8 @@ void main() {
     });
 
     test('an unscoped budget alone yields an empty list', () async {
-      final state = _seedWithBudgets({});
-      state.addBudget(null, Decimal.parse(_unscopedLimit));
+      final state = _seedWithBudgets({})
+        ..addBudget(null, Decimal.parse(_unscopedLimit));
 
       expect(await _watchNames(state), isEmpty);
     });
@@ -164,8 +162,8 @@ void main() {
   group('Card statement', () {
     test('holds one row for the owing card matching its statement', () async {
       final ledger = Ledger(state: defaultState());
-      final container = overviewContainer(ledger);
-      container.listen(overviewViewModelProvider, (_, _) {});
+      final container = overviewContainer(ledger)
+        ..listen(overviewViewModelProvider, (_, _) {});
       await settleAnalysis(container, ledger);
       final statement = container
           .read(analysisQueriesProvider)!
@@ -193,8 +191,7 @@ void main() {
       final container = overviewContainer(
         Ledger(state: defaultState()),
         runner: (_) => pending.future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       final viewState = _viewState(container);
@@ -239,8 +236,8 @@ void main() {
     test(
       'a month with only income has no rows but keeps the caption',
       () async {
-        final state = emptyState();
-        state.addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
+        final state = emptyState()
+          ..addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
 
         final top = (await _settled(Ledger(state: state)))
             .topCategories
@@ -265,8 +262,7 @@ void main() {
       final container = overviewContainer(
         Ledger(state: defaultState()),
         runner: (_) => pending.future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       expect(_viewState(container).topCategories, isSectionLoading);
@@ -276,12 +272,13 @@ void main() {
       'reads the month of today even when the Budgets month changes',
       () async {
         final ledger = Ledger(state: defaultState());
-        final container = overviewContainer(ledger);
-        container.listen(overviewViewModelProvider, (_, _) {});
-        container.listen(budgetsMonthChoiceProvider, (_, _) {});
-        container
-            .read(budgetsMonthChoiceProvider.notifier)
-            .set(DateTime.utc(2026, 3));
+        final container = overviewContainer(ledger)
+          ..listen(overviewViewModelProvider, (_, _) {})
+          ..listen(budgetsMonthChoiceProvider, (_, _) {})
+          ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
+            2026,
+            3,
+          );
         await settleAnalysis(container, ledger);
 
         final top = _viewState(container).topCategories.valueOrNull!;
@@ -309,10 +306,15 @@ void main() {
     });
 
     test('an expense on 30 September lands in the September slot', () async {
-      final state = emptyState();
-      state.addEntry(
-        entry(1, '-25.00', DateTime.utc(2026, 9, 30), categoryID: groceriesID),
-      );
+      final state = emptyState()
+        ..addEntry(
+          entry(
+            1,
+            '-25.00',
+            DateTime.utc(2026, 9, 30),
+            categoryID: groceriesID,
+          ),
+        );
 
       final spending = (await _settled(Ledger(state: state)))
           .spendingOverTime
@@ -333,8 +335,8 @@ void main() {
     });
 
     test('a month with only income is empty but keeps the range', () async {
-      final state = emptyState();
-      state.addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
+      final state = emptyState()
+        ..addEntry(entry(1, '100.00', fixtureToday, categoryID: salaryID));
 
       final spending = (await _settled(Ledger(state: state)))
           .spendingOverTime
@@ -349,8 +351,7 @@ void main() {
       final container = overviewContainer(
         Ledger(state: defaultState()),
         runner: (_) => pending.future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       expect(_viewState(container).spendingOverTime, isSectionLoading);
@@ -360,12 +361,13 @@ void main() {
       'reads the month of today even when the Budgets month changes',
       () async {
         final ledger = Ledger(state: defaultState());
-        final container = overviewContainer(ledger);
-        container.listen(overviewViewModelProvider, (_, _) {});
-        container.listen(budgetsMonthChoiceProvider, (_, _) {});
-        container
-            .read(budgetsMonthChoiceProvider.notifier)
-            .set(DateTime.utc(2026, 3));
+        final container = overviewContainer(ledger)
+          ..listen(overviewViewModelProvider, (_, _) {})
+          ..listen(budgetsMonthChoiceProvider, (_, _) {})
+          ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
+            2026,
+            3,
+          );
         await settleAnalysis(container, ledger);
 
         final spending = _viewState(container).spendingOverTime.valueOrNull!;
@@ -386,8 +388,7 @@ void main() {
           ledger,
           runner: (state) =>
               ++calls == 1 ? syncComputeRunner(state) : pending.future,
-        );
-        container.listen(overviewViewModelProvider, (_, _) {});
+        )..listen(overviewViewModelProvider, (_, _) {});
         await settleAnalysis(container, ledger);
 
         ledger.commands.addEntry(
@@ -420,21 +421,21 @@ void main() {
     });
 
     test('counts only the current month, dated ahead included', () async {
-      final state = emptyState();
-      state.addEntry(entry(1, '-10.00', DateTime.utc(2026, 9, 30)));
-      state.addEntry(entry(2, '-25.00', DateTime.utc(2026, 10, 20)));
-      state.addEntry(entry(3, '-7.00', DateTime.utc(2026, 11)));
-      state.addEntry(
-        entry(
-          4,
-          '500.00',
-          DateTime.utc(2026, 10, 12),
-          destinationID: savingsID,
-        ),
-      );
-      state.addEntry(
-        entry(5, '-1200.00', DateTime.utc(2026, 11, 3), name: 'Rent'),
-      );
+      final state = emptyState()
+        ..addEntry(entry(1, '-10.00', DateTime.utc(2026, 9, 30)))
+        ..addEntry(entry(2, '-25.00', DateTime.utc(2026, 10, 20)))
+        ..addEntry(entry(3, '-7.00', DateTime.utc(2026, 11)))
+        ..addEntry(
+          entry(
+            4,
+            '500.00',
+            DateTime.utc(2026, 10, 12),
+            destinationID: savingsID,
+          ),
+        )
+        ..addEntry(
+          entry(5, '-1200.00', DateTime.utc(2026, 11, 3), name: 'Rent'),
+        );
 
       final figures = (await _settled(Ledger(state: state)))
           .thisMonth
@@ -456,15 +457,15 @@ void main() {
     });
 
     test('a transfer-only month still shows zero figures', () async {
-      final state = emptyState();
-      state.addEntry(
-        entry(
-          1,
-          '500.00',
-          DateTime.utc(2026, 10, 12),
-          destinationID: savingsID,
-        ),
-      );
+      final state = emptyState()
+        ..addEntry(
+          entry(
+            1,
+            '500.00',
+            DateTime.utc(2026, 10, 12),
+            destinationID: savingsID,
+          ),
+        );
 
       final figures = (await _settled(Ledger(state: state)))
           .thisMonth
@@ -491,13 +492,9 @@ void main() {
     });
 
     test('excludes entries dated after today and keeps older ones', () async {
-      final state = emptyState();
-      state.addEntry(
-        entry(1, '-8.00', DateTime.utc(2026, 10, 2), name: 'Older'),
-      );
-      state.addEntry(
-        entry(2, '-9.00', DateTime.utc(2026, 10, 4), name: 'Ahead'),
-      );
+      final state = emptyState()
+        ..addEntry(entry(1, '-8.00', DateTime.utc(2026, 10, 2), name: 'Older'))
+        ..addEntry(entry(2, '-9.00', DateTime.utc(2026, 10, 4), name: 'Ahead'));
 
       final viewState = await _settled(Ledger(state: state));
 
@@ -530,8 +527,8 @@ void main() {
 
     test('follows ledger changes', () async {
       final ledger = Ledger(state: defaultState());
-      final container = overviewContainer(ledger);
-      container.listen(overviewViewModelProvider, (_, _) {});
+      final container = overviewContainer(ledger)
+        ..listen(overviewViewModelProvider, (_, _) {});
       await settleAnalysis(container, ledger);
 
       ledger.commands.addEntry(entry(9, '-1.00', fixtureToday, name: 'Newest'));
@@ -580,16 +577,16 @@ void main() {
     );
 
     test('omits items at or beyond forty-two days', () async {
-      final state = LedgerState();
-      state.addAccount(
-        Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-      );
-      state.addEntry(
-        entry(1, '-5.00', DateTime.utc(2026, 11, 13), name: 'Inside'),
-      );
-      state.addEntry(
-        entry(2, '-6.00', DateTime.utc(2026, 11, 14), name: 'Outside'),
-      );
+      final state = LedgerState()
+        ..addAccount(
+          Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+        )
+        ..addEntry(
+          entry(1, '-5.00', DateTime.utc(2026, 11, 13), name: 'Inside'),
+        )
+        ..addEntry(
+          entry(2, '-6.00', DateTime.utc(2026, 11, 14), name: 'Outside'),
+        );
 
       final rows = (await _settled(Ledger(state: state))).upcoming.valueOrNull!;
 

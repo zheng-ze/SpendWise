@@ -13,11 +13,14 @@ class MoneySegmentNotifier extends Notifier<MoneySegment> {
     return MoneySegment.accounts;
   }
 
-  void show(MoneySegment segment) => state = segment;
+  MoneySegment get segment => state;
+
+  set segment(MoneySegment value) => state = value;
 
   void openAt(MoneySegment segment) {
     state = segment;
-    ref.read(selectedDestinationProvider.notifier).set(ShellDestination.money);
+    ref.read(selectedDestinationProvider.notifier).value =
+        ShellDestination.money;
   }
 }
 

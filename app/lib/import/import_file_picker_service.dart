@@ -27,7 +27,8 @@ class FileSelectorImportFilePicker implements ImportFilePicker {
     if (file == null) {
       return null;
     }
-    return file.readAsBytes();
+    final bytes = await file.readAsBytes();
+    return bytes;
   }
 }
 

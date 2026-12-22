@@ -36,10 +36,11 @@ LedgerState detailState() {
     name: 'Bank',
     type: AccountType.checking,
   );
-  state.addAccount(account);
-  state.addCategory(category(mainID));
-  state.addCategory(category(childID, parent: mainID));
-  state.addCategory(category(emptyID, parent: mainID));
+  state
+    ..addAccount(account)
+    ..addCategory(category(mainID))
+    ..addCategory(category(childID, parent: mainID))
+    ..addCategory(category(emptyID, parent: mainID));
   return state;
 }
 
@@ -215,8 +216,9 @@ void main() {
       const incomeID = 'abcdefab-0000-4000-8000-000000000005';
       const otherID = 'abcdefab-0000-4000-8000-000000000006';
       const savingsID = 'abcdefab-0000-4000-8000-000000000007';
-      state.addCategory(category(incomeID, kind: CategoryKind.income));
-      state.addCategory(category(otherID));
+      state
+        ..addCategory(category(incomeID, kind: CategoryKind.income))
+        ..addCategory(category(otherID));
       final savings = Account(
         id: savingsID,
         name: 'Savings',

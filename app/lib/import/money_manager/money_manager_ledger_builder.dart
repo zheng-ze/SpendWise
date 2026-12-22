@@ -10,10 +10,7 @@ LedgerState buildMoneyManagerLedger(
   String Function() newIDFn = newID,
 }) {
   final ledger = LedgerState();
-  final builder = _LedgerBuilder(ledger, newIDFn);
-  for (final row in rows) {
-    builder.addRow(row);
-  }
+  rows.forEach(_LedgerBuilder(ledger, newIDFn).addRow);
   return ledger;
 }
 

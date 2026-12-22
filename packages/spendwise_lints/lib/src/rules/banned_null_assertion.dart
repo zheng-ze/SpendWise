@@ -32,8 +32,9 @@ class BannedNullAssertion extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addPostfixExpression(this, visitor);
-    registry.addNullAssertPattern(this, visitor);
+    registry
+      ..addPostfixExpression(this, visitor)
+      ..addNullAssertPattern(this, visitor);
   }
 }
 

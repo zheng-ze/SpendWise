@@ -35,24 +35,25 @@ void _addMonthlyPlan(LedgerState state) {
     categoryID: foodID,
     sourceID: checkingID,
   );
-  state.addPlan(
-    RecurringPlan(
-      id: _planID,
-      template: template,
-      frequency: RecurrenceFrequency.monthly,
-      anchor: _planAnchor,
-      lastResolvedDate: subtractDays(_planAnchor, 1),
-    ),
-  );
-  state.resolvePlans(_nextDay);
+  state
+    ..addPlan(
+      RecurringPlan(
+        id: _planID,
+        template: template,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: _planAnchor,
+        lastResolvedDate: subtractDays(_planAnchor, 1),
+      ),
+    )
+    ..resolvePlans(_nextDay);
 }
 
 LedgerState _populated() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
   _addExpense(state, '-40.00', DateTime.utc(2027, 4, 9));
   _addExpense(state, '-25.00', DateTime.utc(2027, 5, 3));
   _addMonthlyPlan(state);

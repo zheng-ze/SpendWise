@@ -117,10 +117,9 @@ void main() {
   test('lifecycleCallbacksDoNothingWhileLoading', () async {
     final store = storeWithPlan();
     final clock = _FakeClock();
-    final app = boot(store, now: clock.now);
-
-    app.handleLifecycle(AppLifecycleState.resumed);
-    app.handleLifecycle(AppLifecycleState.paused);
+    boot(store, now: clock.now)
+      ..handleLifecycle(AppLifecycleState.resumed)
+      ..handleLifecycle(AppLifecycleState.paused);
     await pumpEventQueue(times: 1);
 
     expect(clock.reads, 0);
@@ -149,8 +148,9 @@ void main() {
     expect(app.phase, isA<Failed>());
     store.calls.clear();
 
-    app.handleLifecycle(AppLifecycleState.resumed);
-    app.handleLifecycle(AppLifecycleState.paused);
+    app
+      ..handleLifecycle(AppLifecycleState.resumed)
+      ..handleLifecycle(AppLifecycleState.paused);
     await pumpEventQueue(times: 1);
 
     expect(clock.reads, 0);

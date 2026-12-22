@@ -20,7 +20,7 @@ const _retryLabel = 'Try again';
 final Finder _editButton = find.widgetWithText(FilledButton, _sheetTitle);
 
 class _FlakyPlanFormNotifier extends PlanFormNotifier {
-  new(super.planID, this._shouldFail);
+  new(super._planID, this._shouldFail);
 
   final bool Function() _shouldFail;
 

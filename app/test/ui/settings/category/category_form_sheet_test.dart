@@ -31,7 +31,7 @@ final Finder _nameField = find.descendant(
 final Finder _saveButton = find.widgetWithText(TextButton, _saveLabel);
 
 class _FlakyCategoryFormNotifier extends CategoryFormNotifier {
-  new(super.args, this._shouldFail);
+  new(super._args, this._shouldFail);
 
   final bool Function() _shouldFail;
 

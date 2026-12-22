@@ -21,10 +21,10 @@ void main() {
       );
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addCategory(category(id: categoryID));
-    state.addCategory(category(id: childCategoryID, parentID: categoryID));
-    state.addCategory(category(id: unrelatedCategoryID));
+    final state = LedgerState()
+      ..addCategory(category(id: categoryID))
+      ..addCategory(category(id: childCategoryID, parentID: categoryID))
+      ..addCategory(category(id: unrelatedCategoryID));
     return state;
   }
 
@@ -49,8 +49,9 @@ void main() {
                 as UpsertBudget)
             .budget;
 
-    state.deleteCategory(childCategoryID);
-    state.purgeCategory(childCategoryID);
+    state
+      ..deleteCategory(childCategoryID)
+      ..purgeCategory(childCategoryID);
 
     expect(state.budgets[budget.id]?.limit, Decimal.fromInt(100));
   });
@@ -64,8 +65,9 @@ void main() {
                   as UpsertBudget)
               .budget;
 
-      state.deleteCategory(unrelatedCategoryID);
-      state.purgeCategory(unrelatedCategoryID);
+      state
+        ..deleteCategory(unrelatedCategoryID)
+        ..purgeCategory(unrelatedCategoryID);
 
       expect(state.budgets[budget.id], budget);
     },

@@ -60,8 +60,9 @@ class BannedNamedRoute extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addInstanceCreationExpression(this, visitor);
-    registry.addMethodInvocation(this, visitor);
+    registry
+      ..addInstanceCreationExpression(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 }
 

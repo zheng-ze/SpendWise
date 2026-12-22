@@ -50,7 +50,7 @@ void main() {
     final provider = planFormViewModelProvider(planID);
     container.listen(provider, (_, _) {});
     await container.read(provider.future);
-    return container.read(provider.notifier);
+    return await container.read(provider.notifier);
   }
 
   StepRecorder<PlanFormStep> recordSteps(PlanFormNotifier notifier) {
@@ -176,11 +176,7 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setName('   ');
+    container.read(planFormViewModelProvider(plan.id).notifier).setName('   ');
 
     expect(
       container.read(planFormViewModelProvider(plan.id)).value?.canSave,
@@ -192,11 +188,7 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setAmount('0');
+    container.read(planFormViewModelProvider(plan.id).notifier).setAmount('0');
 
     expect(
       container.read(planFormViewModelProvider(plan.id)).value?.canSave,
@@ -223,12 +215,9 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.requestPickRecurrence();
-    viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
+    container.read(planFormViewModelProvider(plan.id).notifier)
+      ..requestPickRecurrence()
+      ..applyPickedRecurrence(RecurrenceFrequency.yearly);
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.frequency, RecurrenceFrequency.yearly);
@@ -238,12 +227,9 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.requestPickRecurrence();
-    viewModel.applyPickedRecurrence(null);
+    container.read(planFormViewModelProvider(plan.id).notifier)
+      ..requestPickRecurrence()
+      ..applyPickedRecurrence(null);
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.frequency, RecurrenceFrequency.monthly);
@@ -268,12 +254,9 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.requestPickAnchor();
-    viewModel.applyPickedAnchor(DateTime.utc(2026, 3, 15, 13, 45));
+    container.read(planFormViewModelProvider(plan.id).notifier)
+      ..requestPickAnchor()
+      ..applyPickedAnchor(DateTime.utc(2026, 3, 15, 13, 45));
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.anchor, DateTime.utc(2026, 3, 15));
@@ -285,12 +268,9 @@ void main() {
       final plan = buildPlan(amount: dec('-10'));
       final container = buildContainer(buildLedger(plan));
       await container.read(planFormViewModelProvider(plan.id).future);
-      final viewModel = container.read(
-        planFormViewModelProvider(plan.id).notifier,
-      );
-
-      viewModel.requestPickAnchor();
-      viewModel.applyPickedAnchor(null);
+      container.read(planFormViewModelProvider(plan.id).notifier)
+        ..requestPickAnchor()
+        ..applyPickedAnchor(null);
 
       final formState = container
           .read(planFormViewModelProvider(plan.id))
@@ -303,11 +283,9 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setHasEndDate(value: true);
+    container
+        .read(planFormViewModelProvider(plan.id).notifier)
+        .setHasEndDate(value: true);
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.hasEndDate, isTrue);
@@ -360,13 +338,10 @@ void main() {
     final plan = buildPlan(amount: dec('-10'));
     final container = buildContainer(buildLedger(plan));
     await container.read(planFormViewModelProvider(plan.id).future);
-    final viewModel = container.read(
-      planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setHasEndDate(value: true);
-    viewModel.requestPickEndDate();
-    viewModel.applyPickedEndDate(DateTime.utc(2026, 6, 1, 9, 30));
+    container.read(planFormViewModelProvider(plan.id).notifier)
+      ..setHasEndDate(value: true)
+      ..requestPickEndDate()
+      ..applyPickedEndDate(DateTime.utc(2026, 6, 1, 9, 30));
 
     final formState = container.read(planFormViewModelProvider(plan.id)).value;
     expect(formState?.endDate, DateTime.utc(2026, 6));
@@ -381,9 +356,7 @@ void main() {
       await container.read(planFormViewModelProvider(plan.id).future);
       final viewModel = container.read(
         planFormViewModelProvider(plan.id).notifier,
-      );
-
-      viewModel.setAmount('99.00');
+      )..setAmount('99.00');
       await viewModel.save();
 
       expect(ledger.state.plans[plan.id]!.template.amount, dec('-99'));
@@ -399,9 +372,7 @@ void main() {
       await container.read(planFormViewModelProvider(plan.id).future);
       final viewModel = container.read(
         planFormViewModelProvider(plan.id).notifier,
-      );
-
-      viewModel.setAmount('42.00');
+      )..setAmount('42.00');
       await viewModel.save();
 
       expect(ledger.state.plans[plan.id]!.template.amount, dec('42'));
@@ -415,9 +386,7 @@ void main() {
     await container.read(planFormViewModelProvider(plan.id).future);
     final viewModel = container.read(
       planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setAmount('15.00');
+    )..setAmount('15.00');
     await viewModel.save();
 
     expect(
@@ -449,9 +418,7 @@ void main() {
     await container.read(planFormViewModelProvider(plan.id).future);
     final viewModel = container.read(
       planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setAmount('15.00');
+    )..setAmount('15.00');
     await viewModel.save();
 
     final saved = ledger.state.plans[plan.id]!;
@@ -522,9 +489,7 @@ void main() {
     await container.read(planFormViewModelProvider(plan.id).future);
     final viewModel = container.read(
       planFormViewModelProvider(plan.id).notifier,
-    );
-
-    viewModel.setName('Updated');
+    )..setName('Updated');
     await viewModel.save();
 
     final saved = ledger.state.plans[plan.id]!;
@@ -600,10 +565,11 @@ void main() {
     final container = buildContainer(buildLedger(plan));
     final viewModel = await openForm(container, plan.id);
 
-    viewModel.setName('Edited');
-    viewModel.setAmount('77');
-    viewModel.setHasEndDate(value: true);
-    viewModel.applyPickedEndDate(DateTime.utc(2025));
+    viewModel
+      ..setName('Edited')
+      ..setAmount('77')
+      ..setHasEndDate(value: true)
+      ..applyPickedEndDate(DateTime.utc(2025));
     await viewModel.save();
 
     final formState = readForm(container, plan.id);
@@ -621,13 +587,14 @@ void main() {
     final viewModel = await openForm(container, plan.id);
     final recorder = recordSteps(viewModel);
 
-    viewModel.setName('Edited');
-    viewModel.setAmount('20');
-    viewModel.setHasEndDate(value: true);
-    viewModel.applyPickedRecurrence(RecurrenceFrequency.yearly);
-    viewModel.applyPickedAnchor(DateTime.utc(2026, 2));
-    viewModel.applyPickedEndDate(DateTime.utc(2026, 9));
-    viewModel.applyPickedCategory(groceries.id);
+    viewModel
+      ..setName('Edited')
+      ..setAmount('20')
+      ..setHasEndDate(value: true)
+      ..applyPickedRecurrence(RecurrenceFrequency.yearly)
+      ..applyPickedAnchor(DateTime.utc(2026, 2))
+      ..applyPickedEndDate(DateTime.utc(2026, 9))
+      ..applyPickedCategory(groceries.id);
 
     expect(recorder.steps, isEmpty);
   });
@@ -638,8 +605,9 @@ void main() {
     final viewModel = await openForm(container, plan.id);
     final recorder = recordSteps(viewModel);
 
-    viewModel.setHasEndDate(value: true);
-    viewModel.applyPickedEndDate(DateTime.utc(2025));
+    viewModel
+      ..setHasEndDate(value: true)
+      ..applyPickedEndDate(DateTime.utc(2025));
     await viewModel.save();
 
     expect(readForm(container, plan.id).error, isA<ExhaustedPlan>());
@@ -751,8 +719,9 @@ void main() {
       );
       final viewModel = await openForm(container, plan.id);
 
-      viewModel.requestPickCategory();
-      viewModel.applyPickedCategory(groceries.id);
+      viewModel
+        ..requestPickCategory()
+        ..applyPickedCategory(groceries.id);
 
       final formState = readForm(container, plan.id);
       expect(formState.categoryID, groceries.id);
@@ -766,8 +735,9 @@ void main() {
       );
       final viewModel = await openForm(container, plan.id);
 
-      viewModel.requestPickCategory();
-      viewModel.applyPickedCategory(null);
+      viewModel
+        ..requestPickCategory()
+        ..applyPickedCategory(null);
 
       final formState = readForm(container, plan.id);
       expect(formState.categoryID, groceries.id);

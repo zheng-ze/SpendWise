@@ -83,16 +83,16 @@ LedgerView _ledger() {
         categoryID: _categoryID,
         date: _cutDay,
       ),
+    )
+    ..addEntry(
+      Entry(
+        id: _laterEntryID,
+        amount: Decimal.parse('-9'),
+        name: 'Dinner',
+        sourceID: _checkingID,
+        date: _cutDay,
+      ),
     );
-  state.addEntry(
-    Entry(
-      id: _laterEntryID,
-      amount: Decimal.parse('-9'),
-      name: 'Dinner',
-      sourceID: _checkingID,
-      date: _cutDay,
-    ),
-  );
   return state;
 }
 

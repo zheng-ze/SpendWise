@@ -33,9 +33,7 @@ void main() {
 
     test('does not write through to the source', () {
       final state = LedgerState()..addAccount(checking);
-      final copy = state.snapshot();
-
-      copy.addAccount(savings);
+      state.snapshot().addAccount(savings);
 
       expect(state.moneySources, isNot(contains(savings.id)));
     });

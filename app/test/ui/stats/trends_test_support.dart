@@ -34,7 +34,7 @@ Ledger emptyTrendsLedger() {
       type: AccountType.checking,
     ),
   );
-  final categories = [
+  [
     testCategory(id: foodCategoryID, name: 'Food'),
     testCategory(id: payCategoryID, name: 'Pay', kind: CategoryKind.income),
     testCategory(
@@ -42,10 +42,7 @@ Ledger emptyTrendsLedger() {
       name: 'Hidden',
       includeInAnalysis: false,
     ),
-  ];
-  for (final category in categories) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   return ledger;
 }
 

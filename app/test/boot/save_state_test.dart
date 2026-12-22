@@ -19,7 +19,7 @@ void main() {
 
   for (final state in SaveBannerState.values) {
     test('receiveSets_${saveBannerLabel(state)}', () {
-      container.read(saveStateProvider.notifier).receive(state);
+      container.read(saveStateProvider.notifier).banner = state;
 
       expect(container.read(saveStateProvider), state);
     });

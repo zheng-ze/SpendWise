@@ -44,7 +44,7 @@ LedgerState _populated() {
         incomingTransfersAsExpenses: true,
       ),
     );
-  final categories = [
+  [
     testCategory(id: _mainID, name: 'Main'),
     testCategory(id: _childID, name: 'Child', parentID: _mainID),
     testCategory(id: _childlessID, name: 'Childless'),
@@ -60,8 +60,7 @@ LedgerState _populated() {
       name: 'Excluded child',
       parentID: _excludedParentID,
     ),
-  ];
-  categories.forEach(state.addCategory);
+  ].forEach(state.addCategory);
 
   var count = 0;
   void entry(

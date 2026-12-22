@@ -14,8 +14,7 @@ Future<ui.Image> _decodeImage(Uint8List bytes) {
 
 Future<Uint8List> _solidColorPng(int width, int height, ui.Color color) async {
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  canvas.drawRect(
+  Canvas(recorder).drawRect(
     Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
     Paint()..color = color,
   );

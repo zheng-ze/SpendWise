@@ -4,7 +4,9 @@ class IdSelectionNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
-  void select(String id) => state = id;
+  String? get selectedId => state;
+
+  set selectedId(String? id) => state = id;
 
   void clear() => state = null;
 }

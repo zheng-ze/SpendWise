@@ -27,8 +27,7 @@ class AnalysisScan {
     _cachedRevision = itemsRevision;
     _cachedKind = kind;
     _cachedBuckets = buckets;
-    _cachedFiltered = items.filtered(kind: kind, buckets: buckets);
-    return _cachedFiltered;
+    return _cachedFiltered = items.filtered(kind: kind, buckets: buckets);
   }
 }
 

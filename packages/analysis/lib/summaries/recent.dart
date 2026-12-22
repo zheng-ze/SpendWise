@@ -17,18 +17,18 @@ List<EntryRecord> recentEntries({
   if (limit == 0) return const [];
   final horizon = addDays(startOfDayUtc(today), 1);
   final scope = normalizedScope(sourceIDs);
-  final candidates = [
-    for (final entry in ledger.entries.values)
-      if (entry.lifecycle.isActive &&
-          inScope(entry, scope) &&
-          entry.date.isBefore(horizon))
-        entry,
-  ];
-  candidates.sort((a, b) {
-    final byDate = b.date.compareTo(a.date);
-    if (byDate != 0) return byDate;
-    return b.id.compareTo(a.id);
-  });
+  final candidates =
+      [
+        for (final entry in ledger.entries.values)
+          if (entry.lifecycle.isActive &&
+              inScope(entry, scope) &&
+              entry.date.isBefore(horizon))
+            entry,
+      ]..sort((a, b) {
+        final byDate = b.date.compareTo(a.date);
+        if (byDate != 0) return byDate;
+        return b.id.compareTo(a.id);
+      });
   return List.unmodifiable([
     for (final entry in candidates.take(limit)) entryRecord(ledger, entry),
   ]);

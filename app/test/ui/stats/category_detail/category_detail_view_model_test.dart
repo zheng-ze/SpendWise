@@ -78,9 +78,7 @@ void main() {
     initialDate: DateTime.utc(2026, 3, 15),
   );
 
-  Future<CategoryDetailViewState> openDetail(
-    ProviderContainer container,
-  ) async {
+  Future<CategoryDetailViewState> openDetail(ProviderContainer container) {
     final provider = categoryDetailViewModelProvider(args);
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
@@ -126,9 +124,7 @@ void main() {
       await openDetail(container);
       final viewModel = container.read(
         categoryDetailViewModelProvider(args).notifier,
-      );
-
-      viewModel.setTrendMode(AnalysisPeriodMode.year);
+      )..setTrendMode(AnalysisPeriodMode.year);
       final yearState = await waitForTrend(
         container,
         args,
@@ -187,11 +183,7 @@ void main() {
   test('retry keeps the detail ready', () async {
     final container = buildContainer(buildLedger());
     await openDetail(container);
-    final viewModel = container.read(
-      categoryDetailViewModelProvider(args).notifier,
-    );
-
-    viewModel.retry();
+    container.read(categoryDetailViewModelProvider(args).notifier).retry();
     final state = await waitForDetail(container, args).timeout(_readyTimeout);
 
     expect(state.body, isA<SectionReady<CategoryDetailReadyBody>>());
@@ -202,11 +194,9 @@ void main() {
     () async {
       final container = buildContainer(buildLedger());
       await openDetail(container);
-      final viewModel = container.read(
-        categoryDetailViewModelProvider(args).notifier,
-      );
-
-      viewModel.setScope(const DirectScope());
+      container
+          .read(categoryDetailViewModelProvider(args).notifier)
+          .setScope(const DirectScope());
 
       final state = await waitForDetail(container, args);
       final body = state.body.valueOrNull!;
@@ -288,8 +278,8 @@ void main() {
     final provider = categoryDetailViewModelProvider(args);
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
-    final viewModel = container.read(provider.notifier);
-    viewModel.setScope(SubScope(hawker.id));
+    final viewModel = container.read(provider.notifier)
+      ..setScope(SubScope(hawker.id));
 
     final loading = await waitForBody<SectionLoading<CategoryDetailReadyBody>>(
       container,

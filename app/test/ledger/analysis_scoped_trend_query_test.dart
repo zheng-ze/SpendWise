@@ -47,7 +47,7 @@ void _populate(Ledger ledger) {
   ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  for (final category in [
+  [
     TransactionCategory(
       id: _mainID,
       name: 'Main',
@@ -93,9 +93,7 @@ void _populate(Ledger ledger) {
       parentID: null,
       symbol: 'tag',
     ),
-  ]) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   void entry(String id, String amount, DateTime date, {String? categoryID}) {
     ledger.commands.addEntry(
       Entry(

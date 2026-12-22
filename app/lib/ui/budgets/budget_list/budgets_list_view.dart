@@ -161,8 +161,9 @@ class BudgetsListView extends StatelessWidget {
             viewModel: viewModel,
           ),
         };
-        content.add(widget);
-        content.add(const SizedBox(height: _sectionGap));
+        content
+          ..add(widget)
+          ..add(const SizedBox(height: _sectionGap));
       }
       content.add(const FabReserveSpace());
     }

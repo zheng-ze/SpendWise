@@ -58,14 +58,13 @@ void main() {
     final callbacks = _Callbacks();
     final container = await _pump(tester, callbacks);
     final budgetID = container.read(ledgerProvider)!.state.budgets.keys.first;
-    final viewModel = _viewModel(container);
-
-    viewModel.requestHistory();
-    viewModel.requestBudgets();
-    viewModel.requestTrends();
-    viewModel.requestPlans();
-    viewModel.requestAddPlan();
-    viewModel.openBudget(budgetID);
+    _viewModel(container)
+      ..requestHistory()
+      ..requestBudgets()
+      ..requestTrends()
+      ..requestPlans()
+      ..requestAddPlan()
+      ..openBudget(budgetID);
 
     expect(callbacks.calls, [
       'history',

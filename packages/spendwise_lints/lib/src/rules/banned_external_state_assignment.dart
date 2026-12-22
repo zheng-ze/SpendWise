@@ -35,9 +35,10 @@ class BannedExternalStateAssignment extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addAssignmentExpression(this, visitor);
-    registry.addPrefixExpression(this, visitor);
-    registry.addPostfixExpression(this, visitor);
+    registry
+      ..addAssignmentExpression(this, visitor)
+      ..addPrefixExpression(this, visitor)
+      ..addPostfixExpression(this, visitor);
   }
 }
 

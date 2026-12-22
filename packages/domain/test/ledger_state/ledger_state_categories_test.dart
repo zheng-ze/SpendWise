@@ -7,14 +7,14 @@ void main() {
   late LedgerState ledger;
 
   setUp(() {
-    ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
+    ledger = LedgerState()..addAccount(account(uuid(1)));
   });
 
   group('category structure', () {
     test('editing a child prevents it from outliving its archived parent', () {
-      ledger.addCategory(category(uuid(2), lifecycle: LifecycleState.archived));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
+      ledger
+        ..addCategory(category(uuid(2), lifecycle: LifecycleState.archived))
+        ..addCategory(category(uuid(3), parent: uuid(2)));
 
       final changes = ledger.updateCategory(
         category(
@@ -29,8 +29,9 @@ void main() {
     });
 
     test('a third nesting level throws categoryTooDeep', () {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), parent: uuid(2)));
 
       expect(
         () => ledger.addCategory(category(uuid(4), parent: uuid(3))),
@@ -66,8 +67,9 @@ void main() {
     });
 
     test('the parent checks run in order, unknown before too deep', () {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), parent: uuid(2)));
 
       expect(
         () => ledger.addCategory(category(uuid(4), parent: uuid(9))),
@@ -76,8 +78,9 @@ void main() {
     });
 
     test('depth is checked before kind', () {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), parent: uuid(2)));
 
       expect(
         () => ledger.addCategory(
@@ -90,9 +93,10 @@ void main() {
 
   group('category kind rules for entries', () {
     setUp(() {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), kind: CategoryKind.income));
-      ledger.addAccount(account(uuid(8), name: 'other'));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), kind: CategoryKind.income))
+        ..addAccount(account(uuid(8), name: 'other'));
     });
 
     test('an expense entry with an income category throws', () {
@@ -122,22 +126,23 @@ void main() {
     });
 
     test('matching kinds are accepted for both signs', () {
-      ledger.addEntry(
-        entry(
-          id: uuid(5),
-          amount: Decimal.fromInt(-10),
-          sourceID: uuid(1),
-          categoryID: uuid(2),
-        ),
-      );
-      ledger.addEntry(
-        entry(
-          id: uuid(6),
-          amount: Decimal.fromInt(10),
-          sourceID: uuid(1),
-          categoryID: uuid(3),
-        ),
-      );
+      ledger
+        ..addEntry(
+          entry(
+            id: uuid(5),
+            amount: Decimal.fromInt(-10),
+            sourceID: uuid(1),
+            categoryID: uuid(2),
+          ),
+        )
+        ..addEntry(
+          entry(
+            id: uuid(6),
+            amount: Decimal.fromInt(10),
+            sourceID: uuid(1),
+            categoryID: uuid(3),
+          ),
+        );
 
       expect(ledger.entries[uuid(5)]?.categoryID, uuid(2));
       expect(ledger.entries[uuid(6)]?.categoryID, uuid(3));
@@ -198,9 +203,10 @@ void main() {
     });
 
     test('rejects giving a parent to a category that has children', () {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
-      ledger.addCategory(category(uuid(4)));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), parent: uuid(2)))
+        ..addCategory(category(uuid(4)));
 
       expect(
         () => ledger.updateCategory(category(uuid(2), parent: uuid(4))),
@@ -222,8 +228,9 @@ void main() {
     });
 
     test('rejects a parent kind change with no entries', () {
-      ledger.addCategory(category(uuid(2)));
-      ledger.addCategory(category(uuid(3), parent: uuid(2)));
+      ledger
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(3), parent: uuid(2)));
 
       expect(
         () =>

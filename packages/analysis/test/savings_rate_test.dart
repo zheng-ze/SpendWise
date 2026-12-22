@@ -81,9 +81,9 @@ SavingsRateMonth _month(SavingsRate result, int year, int month) {
 
 void main() {
   test('rateIsIncomeMinusSpendingOverIncomeAsPercent', () {
-    final book = _Book();
-    book.income('200', DateTime.utc(2027, 3, 2));
-    book.spend('50', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('200', DateTime.utc(2027, 3, 2))
+      ..spend('50', DateTime.utc(2027, 3, 9));
 
     final march = _month(book.read(), 2027, 3);
 
@@ -93,16 +93,15 @@ void main() {
   });
 
   test('rateIsOneHundredWhenThereIsNoSpending', () {
-    final book = _Book();
-    book.income('200', DateTime.utc(2027, 3, 2));
+    final book = _Book()..income('200', DateTime.utc(2027, 3, 2));
 
     expect(_month(book.read(), 2027, 3).ratePercent, dec('100'));
   });
 
   test('rateIsNegativeWhenSpendingExceedsIncome', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 3, 2));
-    book.spend('150', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 3, 2))
+      ..spend('150', DateTime.utc(2027, 3, 9));
 
     final march = _month(book.read(), 2027, 3);
 
@@ -111,9 +110,9 @@ void main() {
   });
 
   test('spendingWithZeroIncomeIsAGapOutsideTheAverage', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 2, 2));
-    book.spend('30', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 2, 2))
+      ..spend('30', DateTime.utc(2027, 3, 9));
 
     final result = book.read();
 
@@ -123,9 +122,9 @@ void main() {
   });
 
   test('monthWithNoRecordsIsAGap', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 1, 2));
-    book.income('100', DateTime.utc(2027, 3, 2));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 1, 2))
+      ..income('100', DateTime.utc(2027, 3, 2));
 
     final february = _month(book.read(), 2027, 2);
 
@@ -135,8 +134,7 @@ void main() {
   });
 
   test('monthBeforeTheFirstRecordIsAGapOutsideTheAverage', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 3, 2));
+    final book = _Book()..income('100', DateTime.utc(2027, 3, 2));
 
     final result = book.read();
     final december = _month(result, 2026, 12);
@@ -147,11 +145,11 @@ void main() {
   });
 
   test('incompleteCurrentMonthHasARateButStaysOutOfTheAverage', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 4, 2));
-    book.spend('40', DateTime.utc(2027, 4, 9));
-    book.income('100', DateTime.utc(2027, 5, 2));
-    book.spend('10', DateTime.utc(2027, 5, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 4, 2))
+      ..spend('40', DateTime.utc(2027, 4, 9))
+      ..income('100', DateTime.utc(2027, 5, 2))
+      ..spend('10', DateTime.utc(2027, 5, 9));
 
     final result = book.read();
     final may = _month(result, 2027, 5);
@@ -163,9 +161,9 @@ void main() {
   });
 
   test('futureMonthWithCommittedIncomeIsIncompleteAndStaysOut', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 4, 2));
-    book.income('100', DateTime.utc(2027, 7, 2));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 4, 2))
+      ..income('100', DateTime.utc(2027, 7, 2));
 
     final result = book.read(endMonth: DateTime.utc(2027, 7));
     final july = _month(result, 2027, 7);
@@ -176,11 +174,11 @@ void main() {
   });
 
   test('averageIsTheMeanOfMonthlyRatesOverCompleteNonGapMonths', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 2, 2));
-    book.spend('40', DateTime.utc(2027, 2, 9));
-    book.income('1000', DateTime.utc(2027, 3, 2));
-    book.spend('1000', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 2, 2))
+      ..spend('40', DateTime.utc(2027, 2, 9))
+      ..income('1000', DateTime.utc(2027, 3, 2))
+      ..spend('1000', DateTime.utc(2027, 3, 9));
 
     final result = book.read();
 
@@ -189,8 +187,7 @@ void main() {
   });
 
   test('averageIsNullWhenNoMonthQualifies', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 5, 2));
+    final book = _Book()..income('100', DateTime.utc(2027, 5, 2));
 
     final result = book.read();
 
@@ -199,12 +196,12 @@ void main() {
   });
 
   test('repeatingMeanDoesNotThrow', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 2, 2));
-    book.income('100', DateTime.utc(2027, 3, 2));
-    book.spend('50', DateTime.utc(2027, 3, 9));
-    book.income('100', DateTime.utc(2027, 4, 2));
-    book.spend('50', DateTime.utc(2027, 4, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 2, 2))
+      ..income('100', DateTime.utc(2027, 3, 2))
+      ..spend('50', DateTime.utc(2027, 3, 9))
+      ..income('100', DateTime.utc(2027, 4, 2))
+      ..spend('50', DateTime.utc(2027, 4, 9));
 
     final result = book.read();
     final average = result.averageRatePercent;
@@ -225,11 +222,11 @@ void main() {
   });
 
   test('incomeAndSpendingEqualTheMonthSpreadSlots', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 3, 2));
-    book.income('25', DateTime.utc(2027, 4, 2));
-    book.spend('40', DateTime.utc(2027, 3, 9));
-    book.spend('15', DateTime.utc(2027, 5, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 3, 2))
+      ..income('25', DateTime.utc(2027, 4, 2))
+      ..spend('40', DateTime.utc(2027, 3, 9))
+      ..spend('15', DateTime.utc(2027, 5, 9));
 
     final result = book.read();
     final incomeSlots = book.spread(CategoryKind.income).slots;
@@ -243,9 +240,9 @@ void main() {
   });
 
   test('plainTransferBetweenAccountsDoesNotChangeTheRate', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 3, 2));
-    book.spend('40', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 3, 2))
+      ..spend('40', DateTime.utc(2027, 3, 9));
     final before = book.read();
 
     book.transfer('500', DateTime.utc(2027, 3, 12));
@@ -254,9 +251,9 @@ void main() {
   });
 
   test('excludedCategoryIsLeftOut', () {
-    final book = _Book();
-    book.income('100', DateTime.utc(2027, 3, 2));
-    book.spend('40', DateTime.utc(2027, 3, 9));
+    final book = _Book()
+      ..income('100', DateTime.utc(2027, 3, 2))
+      ..spend('40', DateTime.utc(2027, 3, 9));
     final before = book.read();
 
     book.spend('900', DateTime.utc(2027, 3, 10), categoryID: hiddenID);

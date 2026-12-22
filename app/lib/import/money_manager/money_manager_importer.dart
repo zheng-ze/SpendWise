@@ -96,7 +96,8 @@ final class MoneyManagerImporter {
     } on Exception catch (_) {
       return const ImportFailedUnexpectedly();
     }
-    return _save(snapshot);
+    final outcome = await _save(snapshot);
+    return outcome;
   }
 
   Future<ImportOutcome> _save(LedgerState snapshot) async {

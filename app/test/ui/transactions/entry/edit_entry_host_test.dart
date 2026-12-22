@@ -20,7 +20,9 @@ class _LedgerHolder extends Notifier<Ledger?> {
   @override
   Ledger? build() => null;
 
-  void restore(Ledger ledger) => state = ledger;
+  Ledger? get ledger => state;
+
+  set ledger(Ledger? value) => state = value;
 }
 
 final _ledgerHolder = NotifierProvider<_LedgerHolder, Ledger?>(
@@ -91,7 +93,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(EditEntryHost)),
     );
-    container.read(_ledgerHolder.notifier).restore(ledger);
+    container.read(_ledgerHolder.notifier).ledger = ledger;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 

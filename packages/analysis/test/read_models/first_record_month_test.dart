@@ -8,9 +8,9 @@ final String _checking = uuid(1);
 final String _hidden = uuid(2);
 
 LedgerState _ledger() {
-  final state = LedgerState();
-  state.addAccount(account(_checking, type: AccountType.checking));
-  state.addAccount(account(_hidden, includeInNetWorth: false));
+  final state = LedgerState()
+    ..addAccount(account(_checking, type: AccountType.checking))
+    ..addAccount(account(_hidden, includeInNetWorth: false));
   return state;
 }
 
@@ -75,8 +75,9 @@ void main() {
     final state = _ledger();
     _record(state, DateTime.utc(2027, 2, 10));
     final binned = entry(date: DateTime.utc(2026, 6), sourceID: _checking);
-    state.addEntry(binned);
-    state.archiveEntry(binned.id);
+    state
+      ..addEntry(binned)
+      ..archiveEntry(binned.id);
 
     expect(firstRecordMonth(state), DateTime.utc(2027, 2));
   });

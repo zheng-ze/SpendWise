@@ -72,8 +72,8 @@ void main() {
 
   test('a ledger change refreshes sections and net worth', () {
     final ledger = buildLedger();
-    final container = buildContainer(ledger);
-    container.listen(accountsViewModelProvider, (previous, next) {});
+    final container = buildContainer(ledger)
+      ..listen(accountsViewModelProvider, (previous, next) {});
 
     ledger.commands.deleteAccount(savings.id);
 

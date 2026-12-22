@@ -71,9 +71,8 @@ void main() {
     );
     final revision = ledger.revision;
 
-    container
-        .read(selectedPlanProvider.notifier)
-        .select(plansShellIncomePlan.id);
+    container.read(selectedPlanProvider.notifier).selectedId =
+        plansShellIncomePlan.id;
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);

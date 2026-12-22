@@ -7,10 +7,10 @@ void main() {
   late LedgerState ledger;
 
   setUp(() {
-    ledger = LedgerState();
-    ledger.addAccount(account(uuid(1), name: 'a'));
-    ledger.addAccount(account(uuid(2), name: 'b'));
-    ledger.addCategory(category(uuid(3)));
+    ledger = LedgerState()
+      ..addAccount(account(uuid(1), name: 'a'))
+      ..addAccount(account(uuid(2), name: 'b'))
+      ..addCategory(category(uuid(3)));
   });
 
   group('entry validation', () {
@@ -263,8 +263,9 @@ void main() {
     });
 
     test('moves the money when the source changes', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.updateEntry(entry(id: uuid(4), sourceID: uuid(2)));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..updateEntry(entry(id: uuid(4), sourceID: uuid(2)));
 
       expect(ledger.entries[uuid(4)]?.sourceID, uuid(2));
     });
@@ -280,21 +281,21 @@ void main() {
     });
 
     test('can change the category', () {
-      ledger.addCategory(category(uuid(5), name: 'other'));
-      ledger.addEntry(
-        entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(3)),
-      );
-      ledger.updateEntry(
-        entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(5)),
-      );
+      ledger
+        ..addCategory(category(uuid(5), name: 'other'))
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(3)))
+        ..updateEntry(
+          entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(5)),
+        );
 
       expect(ledger.entries[uuid(4)]?.categoryID, uuid(5));
     });
 
     group('the prior-reference exemption', () {
       test('an edit keeps a source archived since the entry was made', () {
-        ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-        ledger.deleteAccount(uuid(1));
+        ledger
+          ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+          ..deleteAccount(uuid(1));
 
         final changes = ledger.updateEntry(
           entry(id: uuid(4), amount: Decimal.fromInt(-99), sourceID: uuid(1)),
@@ -305,8 +306,9 @@ void main() {
       });
 
       test('a new entry on that same archived source is refused', () {
-        ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-        ledger.deleteAccount(uuid(1));
+        ledger
+          ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+          ..deleteAccount(uuid(1));
 
         expect(
           () => ledger.addEntry(entry(id: uuid(5), sourceID: uuid(1))),
@@ -316,15 +318,16 @@ void main() {
       });
 
       test('an edit keeps a destination archived since the entry was made', () {
-        ledger.addEntry(
-          entry(
-            id: uuid(4),
-            amount: Decimal.fromInt(50),
-            sourceID: uuid(1),
-            destinationID: uuid(2),
-          ),
-        );
-        ledger.deleteAccount(uuid(2));
+        ledger
+          ..addEntry(
+            entry(
+              id: uuid(4),
+              amount: Decimal.fromInt(50),
+              sourceID: uuid(1),
+              destinationID: uuid(2),
+            ),
+          )
+          ..deleteAccount(uuid(2));
 
         final changes = ledger.updateEntry(
           entry(
@@ -340,15 +343,16 @@ void main() {
       });
 
       test('a new entry on that same archived destination is refused', () {
-        ledger.addEntry(
-          entry(
-            id: uuid(4),
-            amount: Decimal.fromInt(50),
-            sourceID: uuid(1),
-            destinationID: uuid(2),
-          ),
-        );
-        ledger.deleteAccount(uuid(2));
+        ledger
+          ..addEntry(
+            entry(
+              id: uuid(4),
+              amount: Decimal.fromInt(50),
+              sourceID: uuid(1),
+              destinationID: uuid(2),
+            ),
+          )
+          ..deleteAccount(uuid(2));
 
         expect(
           () => ledger.addEntry(
@@ -376,8 +380,9 @@ void main() {
 
   group('deleteEntry', () {
     test('removes only that entry', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.addEntry(entry(id: uuid(5), sourceID: uuid(2)));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..addEntry(entry(id: uuid(5), sourceID: uuid(2)));
       final changes = ledger.deleteEntry(uuid(4));
 
       expect(ledger.entries.keys, [uuid(5)]);
@@ -493,29 +498,29 @@ void main() {
       test(
         'updateEntry on a ${kind.code} entry with a changed amount succeeds',
         () {
-          ledger.addEntry(
-            Entry(
-              date: DateTime.utc(2026),
-              id: uuid(4),
-              amount: Decimal.fromInt(250),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-            ),
-          );
-
-          ledger.updateEntry(
-            Entry(
-              date: DateTime.utc(2026),
-              id: uuid(4),
-              amount: Decimal.fromInt(300),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-            ),
-          );
+          ledger
+            ..addEntry(
+              Entry(
+                date: DateTime.utc(2026),
+                id: uuid(4),
+                amount: Decimal.fromInt(250),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+              ),
+            )
+            ..updateEntry(
+              Entry(
+                date: DateTime.utc(2026),
+                id: uuid(4),
+                amount: Decimal.fromInt(300),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+              ),
+            );
           expect(ledger.entries[uuid(4)]?.amount, Decimal.fromInt(300));
         },
       );
@@ -523,29 +528,29 @@ void main() {
       test(
         'updateEntry on a ${kind.code} entry with only the date changed succeeds',
         () {
-          ledger.addEntry(
-            Entry(
-              id: uuid(4),
-              date: DateTime.utc(2026),
-              amount: Decimal.fromInt(250),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-            ),
-          );
-
-          ledger.updateEntry(
-            Entry(
-              id: uuid(4),
-              date: DateTime.utc(2026, 2),
-              amount: Decimal.fromInt(250),
-              name: 'Opening balance',
-              sourceID: uuid(1),
-              includeInAnalysis: false,
-              systemKind: kind,
-            ),
-          );
+          ledger
+            ..addEntry(
+              Entry(
+                id: uuid(4),
+                date: DateTime.utc(2026),
+                amount: Decimal.fromInt(250),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+              ),
+            )
+            ..updateEntry(
+              Entry(
+                id: uuid(4),
+                date: DateTime.utc(2026, 2),
+                amount: Decimal.fromInt(250),
+                name: 'Opening balance',
+                sourceID: uuid(1),
+                includeInAnalysis: false,
+                systemKind: kind,
+              ),
+            );
 
           expect(ledger.entries[uuid(4)]?.date, DateTime.utc(2026, 2));
         },
@@ -571,16 +576,16 @@ void main() {
     }
 
     test('a normal user entry is unaffected by the system entry guards', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-
-      ledger.updateEntry(
-        entry(
-          id: uuid(4),
-          name: 'Renamed',
-          amount: Decimal.fromInt(-99),
-          sourceID: uuid(1),
-        ),
-      );
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..updateEntry(
+          entry(
+            id: uuid(4),
+            name: 'Renamed',
+            amount: Decimal.fromInt(-99),
+            sourceID: uuid(1),
+          ),
+        );
       expect(ledger.entries[uuid(4)]?.name, 'Renamed');
 
       final changes = ledger.deleteEntry(uuid(4));

@@ -131,8 +131,9 @@ void main() {
       ..steps = StepSubscription(() => endingClosed++);
 
     retiring.retire();
-    ending.end();
-    ending.end();
+    ending
+      ..end()
+      ..end();
 
     expect(retiringClosed, 1);
     expect(endingClosed, 1);

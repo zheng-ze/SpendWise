@@ -43,9 +43,10 @@ void main() {
     final a = testAccount(name: 'a');
     final b = testAccount(name: 'b');
     final c = testAccount(name: 'c');
-    bus.publish([UpsertAccount(a)]);
-    bus.publish([UpsertAccount(b)]);
-    bus.publish([UpsertAccount(c)]);
+    bus
+      ..publish([UpsertAccount(a)])
+      ..publish([UpsertAccount(b)])
+      ..publish([UpsertAccount(c)]);
 
     expect(received, [
       [UpsertAccount(a)],
@@ -93,8 +94,9 @@ void main() {
 
     final a = testAccount(name: 'a');
     final b = testAccount(name: 'b');
-    bus.publish([UpsertAccount(a)]);
-    bus.publish([UpsertAccount(b)]);
+    bus
+      ..publish([UpsertAccount(a)])
+      ..publish([UpsertAccount(b)]);
 
     expect(received, [
       [UpsertAccount(a)],
@@ -144,20 +146,14 @@ void main() {
     final a = testAccount(name: 'a');
     final b = testAccount(name: 'b');
     final received = <List<LedgerChange>>[];
-    Object? caught;
     bus.subscribe().listen((changes) {
       received.add(changes);
       if (changes.single != UpsertAccount(a)) return;
-      try {
-        bus.publish([UpsertAccount(b)]);
-      } on StateError catch (error) {
-        caught = error;
-      }
+      expect(() => bus.publish([UpsertAccount(b)]), throwsStateError);
     });
 
     bus.publish([UpsertAccount(a)]);
 
-    expect(caught, isStateError);
     expect(received, [
       [UpsertAccount(a)],
     ]);

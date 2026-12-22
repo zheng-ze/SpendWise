@@ -51,8 +51,7 @@ void main() {
           sourceID: _accountID,
         ),
       ),
-    ]);
-    state.apply([UpsertCategory(_category)]);
+    ])..apply([UpsertCategory(_category)]);
 
     expect(state.entries.values.single.name, 'rent');
     expect(state.categories[_category.id], _category);

@@ -81,7 +81,8 @@ class CountingForm extends EntryFormNotifier {
     final gate = faults.initGate;
     if (gate != null) await gate.future;
     if (faults.failInit) throw StateError('deliberate init failure');
-    return built;
+    final viewState = await built;
+    return viewState;
   }
 
   @override
@@ -216,8 +217,7 @@ final entryShellBodies = <ShellDestination, WidgetBuilder>{
 
 Future<Uint8List> solidPng() async {
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  canvas.drawRect(
+  Canvas(recorder).drawRect(
     const Rect.fromLTWH(0, 0, 20, 20),
     Paint()..color = const Color(0xFF0000FF),
   );
@@ -258,8 +258,9 @@ Future<EntryHarness> pumpShell(
   final harness = EntryHarness(container, recorder, ledger, faults, log);
   final shell = Capture(
     onBuilt: (context, ref) {
-      harness.context = context;
-      harness.ref = ref;
+      harness
+        ..context = context
+        ..ref = ref;
     },
     child: AppShell(bodies: entryShellBodies),
   );

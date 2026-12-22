@@ -28,8 +28,8 @@ void main() {
   group('one section through its own provider', () {
     test('Today is ready with the figures of the ledger', () async {
       final ledger = Ledger(state: defaultState());
-      final container = overviewContainer(ledger);
-      container.listen(overviewTodayProvider, (_, _) {});
+      final container = overviewContainer(ledger)
+        ..listen(overviewTodayProvider, (_, _) {});
       await settleAnalysis(container, ledger);
 
       final today = container.read(overviewTodayProvider);
@@ -55,8 +55,8 @@ void main() {
     test('Today fails with its read and recovers on retry', () async {
       final ledger = Ledger(state: defaultState());
       final runner = _FailingRunner();
-      final container = overviewContainer(ledger, runner: runner.call);
-      container.listen(overviewTodayProvider, (_, _) {});
+      final container = overviewContainer(ledger, runner: runner.call)
+        ..listen(overviewTodayProvider, (_, _) {});
       await pumpEventQueue();
       expect(container.read(overviewTodayProvider), isSectionFailed);
 
@@ -76,14 +76,12 @@ void main() {
       var balanceRebuilds = 0;
       var attentionRebuilds = 0;
       var todayRebuilds = 0;
-      container.listen(overviewAccountBalancesProvider, (_, _) {
-        balanceRebuilds++;
-      });
-      container.listen(
-        overviewAttentionProvider,
-        (_, _) => attentionRebuilds++,
-      );
-      container.listen(overviewTodayProvider, (_, _) => todayRebuilds++);
+      container
+        ..listen(overviewAccountBalancesProvider, (_, _) {
+          balanceRebuilds++;
+        })
+        ..listen(overviewAttentionProvider, (_, _) => attentionRebuilds++)
+        ..listen(overviewTodayProvider, (_, _) => todayRebuilds++);
       await pumpEventQueue();
 
       runner.failing = false;

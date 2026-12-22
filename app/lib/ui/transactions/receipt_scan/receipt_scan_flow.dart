@@ -30,6 +30,8 @@ typedef ScanResultHandler = void Function({
 
 typedef RecognizerFactory = TextRecognizer? Function();
 
+const _pickerStateErrorCode = 'picker_state_error';
+
 const _accessDeniedCodes = {
   'camera_access_denied',
   'camera_access_restricted',
@@ -62,15 +64,17 @@ Future<Uint8List?> _pickImage(
 ) async {
   final XFile? picked;
   try {
-    picked = await ImagePicker().pickImage(source: source.pickerSource);
+    final launch = Future.sync(
+      () => ImagePicker().pickImage(source: source.pickerSource),
+    );
+    picked = await launch.onError<StateError>(
+      (_, _) => throw PlatformException(code: _pickerStateErrorCode),
+    );
   } on PlatformException catch (error) {
     final denied = _accessDeniedCodes.contains(error.code);
     onStop?.call(
       denied ? ReceiptScanStop.permissionDenied : ReceiptScanStop.pickerFailed,
     );
-    return null;
-  } on StateError {
-    onStop?.call(ReceiptScanStop.pickerFailed);
     return null;
   }
 
@@ -79,7 +83,8 @@ Future<Uint8List?> _pickImage(
     return null;
   }
 
-  return picked.readAsBytes();
+  final bytes = await picked.readAsBytes();
+  return bytes;
 }
 
 Future<RecognizedText> _recognize(

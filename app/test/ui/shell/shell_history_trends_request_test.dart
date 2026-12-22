@@ -224,9 +224,8 @@ void main() {
       _requestTrends(container);
       await tester.pumpAndSettle();
       final openRoute = tester.state(_trends);
-      final mode = container.read(budgetShellModeFixture.notifier);
-
-      mode.state = ShellLayoutMode.open;
+      final mode = container.read(budgetShellModeFixture.notifier)
+        ..state = ShellLayoutMode.open;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
 

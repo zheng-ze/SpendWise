@@ -35,8 +35,7 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
   @override
   CategoryListViewState build() {
     ref.watch(ledgerSessionProvider);
-    final currentLedger = ledger;
-    currentLedger.addListener(_onLedgerChanged);
+    final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     return _viewState();
   }

@@ -12,29 +12,30 @@ LedgerState _fullState() {
   final account = testAccount();
   state.addAccount(account);
   final category = testCategory(name: 'food');
-  state.addCategory(category);
-  state.addEntry(
-    Entry(
-      date: DateTime.utc(2026),
-      amount: Decimal.fromInt(-10),
-      name: 'lunch',
-      sourceID: account.id,
-      categoryID: category.id,
-    ),
-  );
-  state.addPlan(
-    RecurringPlan(
-      template: EntryTemplate(
-        amount: Decimal.fromInt(-20),
-        name: 'rent',
+  state
+    ..addCategory(category)
+    ..addEntry(
+      Entry(
+        date: DateTime.utc(2026),
+        amount: Decimal.fromInt(-10),
+        name: 'lunch',
         sourceID: account.id,
+        categoryID: category.id,
       ),
-      frequency: RecurrenceFrequency.monthly,
-      anchor: DateTime.utc(2026, 1, 10),
-      lastResolvedDate: DateTime.utc(2026, 1, 10),
-    ),
-  );
-  state.addBudget(null, Decimal.fromInt(300));
+    )
+    ..addPlan(
+      RecurringPlan(
+        template: EntryTemplate(
+          amount: Decimal.fromInt(-20),
+          name: 'rent',
+          sourceID: account.id,
+        ),
+        frequency: RecurrenceFrequency.monthly,
+        anchor: DateTime.utc(2026, 1, 10),
+        lastResolvedDate: DateTime.utc(2026, 1, 10),
+      ),
+    )
+    ..addBudget(null, Decimal.fromInt(300));
   return state;
 }
 
@@ -156,8 +157,9 @@ void main() {
     final state = _fullState();
 
     unawaited(cache.refresh(state, sourceRevision: 0));
-    state.addAccount(testAccount(name: 'late'));
-    state.addCategory(testCategory(name: 'late'));
+    state
+      ..addAccount(testAccount(name: 'late'))
+      ..addCategory(testCategory(name: 'late'));
     runner.pending.single.complete(const []);
     await pumpEventQueue();
 

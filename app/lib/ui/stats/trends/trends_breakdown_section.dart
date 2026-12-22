@@ -60,7 +60,10 @@ class _BreakdownCard extends StatelessWidget {
     final onOpenCategory = section.onOpenCategory;
     final header = section.header;
     final scopeControl = section.scopeControl;
-    assert(scopeControl == null || header != null);
+    assert(
+      scopeControl == null || header != null,
+      'A scope control requires a header.',
+    );
     final colors = context.colors;
     final rows = [
       for (var i = 0; i < breakdown.rows.length; i++)

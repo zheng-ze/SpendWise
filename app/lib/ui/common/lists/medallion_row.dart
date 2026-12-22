@@ -12,7 +12,10 @@ class MedallionRow extends StatelessWidget {
     this.iconColor,
     this.subtitle,
     this.trailing,
-  }) : assert(icon != null || leading != null);
+  }) : assert(
+         icon != null || leading != null,
+         'Provide an icon or a leading widget.',
+       );
 
   final IconData? icon;
 

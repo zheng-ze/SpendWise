@@ -75,7 +75,7 @@ Ledger _ledger() {
   ledger.commands.addCategory(
     _category(_salaryID, 'Salary', CategoryKind.income),
   );
-  final entries = [
+  [
     _entry(
       id: _beansID,
       amount: '-8.00',
@@ -111,8 +111,7 @@ Ledger _ledger() {
       month: 4,
       day: 20,
     ),
-  ];
-  entries.forEach(ledger.commands.addEntry);
+  ].forEach(ledger.commands.addEntry);
   return ledger;
 }
 

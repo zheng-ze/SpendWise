@@ -93,8 +93,7 @@ void main() {
       await _openDetail(tester, container, _budget.id);
       final detail = container.read(
         budgetDetailViewModelProvider(_budget.id).notifier,
-      );
-      detail.requestEdit();
+      )..requestEdit();
       await tester.pumpAndSettle();
       detail.requestEdit();
       await tester.pumpAndSettle();

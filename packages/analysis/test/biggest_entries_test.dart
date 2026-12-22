@@ -12,30 +12,31 @@ final _day = DateTime.utc(2027, 3, 10);
 
 class _Book {
   _Book() {
-    state.addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addAccount(
-      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-    );
-    state.addAccount(
-      Account(
-        id: _flaggedID,
-        name: 'Flagged',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
-    state.addCategory(testCategory(id: foodID, name: 'Food'));
-    state.addCategory(
-      testCategory(id: _diningID, name: 'Dining', parentID: foodID),
-    );
-    state.addCategory(
-      testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
-    );
-    state.addCategory(
-      testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
-    );
+    state
+      ..addAccount(
+        Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+      )
+      ..addAccount(
+        Account(id: savingsID, name: 'Savings', type: AccountType.savings),
+      )
+      ..addAccount(
+        Account(
+          id: _flaggedID,
+          name: 'Flagged',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      )
+      ..addCategory(testCategory(id: foodID, name: 'Food'))
+      ..addCategory(
+        testCategory(id: _diningID, name: 'Dining', parentID: foodID),
+      )
+      ..addCategory(
+        testCategory(id: payID, name: 'Pay', kind: CategoryKind.income),
+      )
+      ..addCategory(
+        testCategory(id: hiddenID, name: 'Hidden', includeInAnalysis: false),
+      );
   }
 
   final LedgerState state = LedgerState();
@@ -113,11 +114,11 @@ DateTime _fiveAm(DateTime day) => DateTime.utc(day.year, day.month, day.day, 5);
 
 void main() {
   test('returnsTheThreeLargestExpensesLargestFirst', () {
-    final book = _Book();
-    book.spend('10', _day);
-    book.spend('40', _day);
-    book.spend('25', _day);
-    book.spend('30', _day);
+    final book = _Book()
+      ..spend('10', _day)
+      ..spend('40', _day)
+      ..spend('25', _day)
+      ..spend('30', _day);
 
     expect(_amounts(book.read()), _decimals(['40', '30', '25']));
   });
@@ -133,9 +134,9 @@ void main() {
   });
 
   test('fewerThanThreeExpensesReturnsJustThose', () {
-    final book = _Book();
-    book.spend('7', _day);
-    book.spend('9', _day);
+    final book = _Book()
+      ..spend('7', _day)
+      ..spend('9', _day);
 
     expect(_amounts(book.read()), _decimals(['9', '7']));
   });
@@ -145,26 +146,25 @@ void main() {
   });
 
   test('resultListIsUnmodifiable', () {
-    final book = _Book();
-    book.spend('7', _day);
+    final book = _Book()..spend('7', _day);
 
     expect(() => book.read().clear(), throwsUnsupportedError);
   });
 
   test('incomeAndPlainTransfersAreAbsent', () {
-    final book = _Book();
-    book.income('900', _day);
-    book.transfer('800', _day, savingsID);
-    book.spend('5', _day);
+    final book = _Book()
+      ..income('900', _day)
+      ..transfer('800', _day, savingsID)
+      ..spend('5', _day);
 
     expect(_amounts(book.read()), _decimals(['5']));
   });
 
   test('excludedCategoryAndOutOfAnalysisEntriesAreAbsent', () {
-    final book = _Book();
-    book.spend('900', _day, categoryID: hiddenID);
-    book.spend('800', _day, includeInAnalysis: false);
-    book.spend('5', _day);
+    final book = _Book()
+      ..spend('900', _day, categoryID: hiddenID)
+      ..spend('800', _day, includeInAnalysis: false)
+      ..spend('5', _day);
 
     expect(_amounts(book.read()), _decimals(['5']));
   });
@@ -179,8 +179,7 @@ void main() {
   });
 
   test('uncategorizedExpenseCounts', () {
-    final book = _Book();
-    book.spend('15', _day, categoryID: null);
+    final book = _Book()..spend('15', _day, categoryID: null);
 
     final result = book.read();
 
@@ -189,25 +188,24 @@ void main() {
   });
 
   test('transferIntoAnExpenseFlaggedHolderCountsAtItsAmount', () {
-    final book = _Book();
-    book.transfer('300', _day, _flaggedID);
-    book.spend('5', _day);
+    final book = _Book()
+      ..transfer('300', _day, _flaggedID)
+      ..spend('5', _day);
 
     expect(_amounts(book.read()), _decimals(['300', '5']));
   });
 
   test('windowStartIsInAndEndIsOut', () {
-    final book = _Book();
-    book.spend('11', _window.start);
-    book.spend('22', _window.end);
-    book.spend('33', subtractDays(_window.start, 1));
+    final book = _Book()
+      ..spend('11', _window.start)
+      ..spend('22', _window.end)
+      ..spend('33', subtractDays(_window.start, 1));
 
     expect(_amounts(book.read()), _decimals(['11']));
   });
 
   test('futureDatedEntryInsideTheWindowCounts', () {
-    final book = _Book();
-    book.spend('50', DateTime.utc(2999, 3, 31));
+    final book = _Book()..spend('50', DateTime.utc(2999, 3, 31));
 
     final far = DateRange(DateTime.utc(2999, 3), DateTime.utc(2999, 4));
 
@@ -215,16 +213,14 @@ void main() {
   });
 
   test('windowIsNormalizedToStartOfDay', () {
-    final book = _Book();
-    book.spend('11', _window.start);
+    final book = _Book()..spend('11', _window.start);
     final shifted = DateRange(_fiveAm(_window.start), _fiveAm(_window.end));
 
     expect(_amounts(book.read(shifted)), _decimals(['11']));
   });
 
   test('recordCarriesLeafParentAndSourceName', () {
-    final book = _Book();
-    book.spend('12', _day, categoryID: _diningID);
+    final book = _Book()..spend('12', _day, categoryID: _diningID);
 
     final record = book.read().single.record;
 
@@ -240,8 +236,7 @@ void main() {
   });
 
   test('equalBiggestEntriesCompareEqual', () {
-    final book = _Book();
-    book.spend('12', _day);
+    final book = _Book()..spend('12', _day);
 
     expect(book.read().single, book.read().single);
     expect(book.read().single.hashCode, book.read().single.hashCode);
@@ -253,7 +248,6 @@ const _lowID = 'a0000000-0000-0000-0000-000000000001';
 const _highID = 'b0000000-0000-0000-0000-000000000001';
 
 BiggestEntry _otherEntry() {
-  final book = _Book();
-  book.spend('13', _day);
+  final book = _Book()..spend('13', _day);
   return book.read().single;
 }

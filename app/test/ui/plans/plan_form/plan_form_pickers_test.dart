@@ -69,7 +69,7 @@ LedgerState _state(RecurringPlan plan) => LedgerState(
 );
 
 class _SaveFailingCommands extends LedgerCommands {
-  const new(super.commit);
+  const new(super._commit);
 
   @override
   List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now) =>

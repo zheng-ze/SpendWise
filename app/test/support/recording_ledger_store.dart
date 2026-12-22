@@ -22,30 +22,31 @@ class RecordingLedgerStore extends InMemoryLedgerStore {
   @override
   Future<void> setErrorHandler(SaveErrorHandler handler) async {
     _record(StoreCall.setErrorHandler);
-    return super.setErrorHandler(handler);
+    await super.setErrorHandler(handler);
   }
 
   @override
   Future<void> seedIfFirstLaunch(List<LedgerChange> changes) async {
     _record(StoreCall.seedIfFirstLaunch);
-    return super.seedIfFirstLaunch(changes);
+    await super.seedIfFirstLaunch(changes);
   }
 
   @override
   Future<LedgerState> load() async {
     _record(StoreCall.load);
-    return super.load();
+    final state = await super.load();
+    return state;
   }
 
   @override
   Future<void> start() async {
     _record(StoreCall.start);
-    return super.start();
+    await super.start();
   }
 
   @override
   Future<void> flushNow() async {
     _record(StoreCall.flushNow);
-    return super.flushNow();
+    await super.flushNow();
   }
 }

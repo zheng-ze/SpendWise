@@ -81,9 +81,10 @@ List<Widget> _spaced(List<Widget> sections) {
     if (index > 0) spaced.add(const SizedBox(height: _sectionGap));
     spaced.add(section);
   }
-  spaced.add(const SizedBox(height: _sectionGap));
-  spaced.add(const BinFooterHint());
-  spaced.add(const SizedBox(height: _footerClearance));
+  spaced
+    ..add(const SizedBox(height: _sectionGap))
+    ..add(const BinFooterHint())
+    ..add(const SizedBox(height: _footerClearance));
   return spaced;
 }
 

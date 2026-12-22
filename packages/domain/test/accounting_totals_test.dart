@@ -9,8 +9,7 @@ void main() {
 
   group('Accounting.totals', () {
     test('a plain expense counts as expense', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
       final e = entry(amount: money(-50), sourceID: a);
 
       final result = Accounting.totals(
@@ -24,8 +23,7 @@ void main() {
     });
 
     test('a plain income counts as income', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
       final e = entry(amount: money(1000), sourceID: a);
 
       final result = Accounting.totals(
@@ -39,9 +37,9 @@ void main() {
     });
 
     test('a transfer with neither holder flagged counts as neither', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b));
       final e = entry(amount: money(200), sourceID: a, destinationID: b);
 
       final result = Accounting.totals(
@@ -57,9 +55,9 @@ void main() {
     test(
       'a transfer into a treat-as-expense destination counts as expense',
       () {
-        final ledger = LedgerState();
-        ledger.addAccount(account(a));
-        ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
+        final ledger = LedgerState()
+          ..addAccount(account(a))
+          ..addAccount(account(b, incomingTransfersAsExpenses: true));
         final e = entry(amount: money(300), sourceID: a, destinationID: b);
 
         final result = Accounting.totals(
@@ -74,9 +72,9 @@ void main() {
     );
 
     test('a transfer out of a treat-as-expense source counts as income', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b));
       final e = entry(amount: money(300), sourceID: a, destinationID: b);
 
       final result = Accounting.totals(
@@ -90,9 +88,9 @@ void main() {
     });
 
     test('a transfer between two treat-as-expense holders counts as both', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true));
       final e = entry(amount: money(300), sourceID: a, destinationID: b);
 
       final result = Accounting.totals(
@@ -106,8 +104,7 @@ void main() {
     });
 
     test('an entry excluded from analysis counts as neither', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
       final e = entry(
         amount: money(-50),
         sourceID: a,
@@ -141,8 +138,8 @@ void main() {
     test(
       'a transfer whose destination holder was removed counts as neither',
       () {
-        final ledger = LedgerState();
-        ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
+        final ledger = LedgerState()
+          ..addAccount(account(a, incomingTransfersAsExpenses: true));
         final e = entry(amount: money(300), sourceID: a, destinationID: b);
 
         final result = Accounting.totals(

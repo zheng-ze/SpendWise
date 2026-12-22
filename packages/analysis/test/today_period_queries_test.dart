@@ -15,35 +15,35 @@ final _today = DateTime.utc(2027, 4, 7);
 DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 LedgerState _state() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addAccount(
-    Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: foodID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: payID,
-      name: 'Pay',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addAccount(
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: foodID,
+        name: 'Food',
+        kind: CategoryKind.expense,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: payID,
+        name: 'Pay',
+        kind: CategoryKind.income,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
   return state;
 }
 
@@ -86,8 +86,7 @@ TodaySummary _todayRead(LedgerState state) {
 
 void main() {
   test('summary value equality preserves calculated money fields', () {
-    final state = _state();
-    state.addBudget(null, Decimal.parse('300'));
+    final state = _state()..addBudget(null, Decimal.parse('300'));
     final items = [
       AnalysisItem(
         bucketID: foodID,
@@ -184,26 +183,27 @@ void main() {
       '-13.50',
       DateTime.utc(2027, 4, 7),
     );
-    state.addEntry(
-      Entry(
-        id: 'a0000000-0000-0000-0000-000000000005',
-        amount: Decimal.parse('70.00'),
-        name: 'pay',
-        sourceID: checkingID,
-        categoryID: payID,
-        date: DateTime.utc(2027, 4, 7),
-      ),
-    );
-    state.addEntry(
-      Entry(
-        id: 'a0000000-0000-0000-0000-000000000006',
-        amount: Decimal.parse('22.00'),
-        name: 'save',
-        sourceID: checkingID,
-        destinationID: savingsID,
-        date: DateTime.utc(2027, 4, 7),
-      ),
-    );
+    state
+      ..addEntry(
+        Entry(
+          id: 'a0000000-0000-0000-0000-000000000005',
+          amount: Decimal.parse('70.00'),
+          name: 'pay',
+          sourceID: checkingID,
+          categoryID: payID,
+          date: DateTime.utc(2027, 4, 7),
+        ),
+      )
+      ..addEntry(
+        Entry(
+          id: 'a0000000-0000-0000-0000-000000000006',
+          amount: Decimal.parse('22.00'),
+          name: 'save',
+          sourceID: checkingID,
+          destinationID: savingsID,
+          date: DateTime.utc(2027, 4, 7),
+        ),
+      );
 
     final result = _period(state, _april());
 
@@ -288,26 +288,27 @@ void main() {
       '-25.25',
       DateTime.utc(2027, 4),
     );
-    state.addEntry(
-      Entry(
-        id: '10000000-0000-0000-0000-000000000002',
-        amount: Decimal.parse('70.00'),
-        name: 'pay',
-        sourceID: checkingID,
-        categoryID: payID,
-        date: DateTime.utc(2027, 4, 8),
-      ),
-    );
-    state.addEntry(
-      Entry(
-        id: '10000000-0000-0000-0000-000000000003',
-        amount: Decimal.parse('22.00'),
-        name: 'save',
-        sourceID: checkingID,
-        destinationID: savingsID,
-        date: DateTime.utc(2027, 4, 8),
-      ),
-    );
+    state
+      ..addEntry(
+        Entry(
+          id: '10000000-0000-0000-0000-000000000002',
+          amount: Decimal.parse('70.00'),
+          name: 'pay',
+          sourceID: checkingID,
+          categoryID: payID,
+          date: DateTime.utc(2027, 4, 8),
+        ),
+      )
+      ..addEntry(
+        Entry(
+          id: '10000000-0000-0000-0000-000000000003',
+          amount: Decimal.parse('22.00'),
+          name: 'save',
+          sourceID: checkingID,
+          destinationID: savingsID,
+          date: DateTime.utc(2027, 4, 8),
+        ),
+      );
 
     final result = _period(state, _april());
     expect(result.spent, Decimal.parse('25.25'));
@@ -429,27 +430,28 @@ void main() {
       DateTime.utc(2027, 4, 2),
       includeInAnalysis: false,
     );
-    state.addCategory(
-      TransactionCategory(
-        id: 'f0000000-0000-0000-0000-000000000010',
-        name: 'Hidden',
-        kind: CategoryKind.expense,
-        colorHex: '#000000',
-        includeInAnalysis: false,
-        parentID: null,
-        symbol: 'tag',
-      ),
-    );
-    state.addEntry(
-      Entry(
-        id: 'f0000000-0000-0000-0000-000000000003',
-        amount: Decimal.parse('-6.00'),
-        name: 'hidden',
-        sourceID: checkingID,
-        categoryID: 'f0000000-0000-0000-0000-000000000010',
-        date: DateTime.utc(2027, 4, 3),
-      ),
-    );
+    state
+      ..addCategory(
+        TransactionCategory(
+          id: 'f0000000-0000-0000-0000-000000000010',
+          name: 'Hidden',
+          kind: CategoryKind.expense,
+          colorHex: '#000000',
+          includeInAnalysis: false,
+          parentID: null,
+          symbol: 'tag',
+        ),
+      )
+      ..addEntry(
+        Entry(
+          id: 'f0000000-0000-0000-0000-000000000003',
+          amount: Decimal.parse('-6.00'),
+          name: 'hidden',
+          sourceID: checkingID,
+          categoryID: 'f0000000-0000-0000-0000-000000000010',
+          date: DateTime.utc(2027, 4, 3),
+        ),
+      );
 
     final unscoped = _period(state, _april());
     expect(unscoped.spent, Decimal.parse('25.25'));
@@ -462,41 +464,42 @@ void main() {
   });
 
   test('treatAsExpenseTransfersCountAsSpendingAndStillMove', () {
-    final state = _state();
-    state.addAccount(
-      Account(
-        id: '77777777-7777-7777-7777-777777777777',
-        name: 'Flagged',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
+    final state = _state()
+      ..addAccount(
+        Account(
+          id: '77777777-7777-7777-7777-777777777777',
+          name: 'Flagged',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      );
     _expense(
       state,
       'g0000000-0000-0000-0000-000000000001',
       '-25.25',
       DateTime.utc(2027, 4),
     );
-    state.addEntry(
-      Entry(
-        id: 'g0000000-0000-0000-0000-000000000002',
-        amount: Decimal.parse('40.00'),
-        name: 'set aside',
-        sourceID: checkingID,
-        destinationID: '77777777-7777-7777-7777-777777777777',
-        date: DateTime.utc(2027, 4, 2),
-      ),
-    );
-    state.addEntry(
-      Entry(
-        id: 'g0000000-0000-0000-0000-000000000003',
-        amount: Decimal.parse('22.00'),
-        name: 'plain',
-        sourceID: checkingID,
-        destinationID: savingsID,
-        date: DateTime.utc(2027, 4, 3),
-      ),
-    );
+    state
+      ..addEntry(
+        Entry(
+          id: 'g0000000-0000-0000-0000-000000000002',
+          amount: Decimal.parse('40.00'),
+          name: 'set aside',
+          sourceID: checkingID,
+          destinationID: '77777777-7777-7777-7777-777777777777',
+          date: DateTime.utc(2027, 4, 2),
+        ),
+      )
+      ..addEntry(
+        Entry(
+          id: 'g0000000-0000-0000-0000-000000000003',
+          amount: Decimal.parse('22.00'),
+          name: 'plain',
+          sourceID: checkingID,
+          destinationID: savingsID,
+          date: DateTime.utc(2027, 4, 3),
+        ),
+      );
 
     final result = _period(state, _april());
     expect(result.spent, Decimal.parse('65.25'));
@@ -517,8 +520,7 @@ void main() {
   });
 
   test('dailyGuideUsesWholeDollarHalfUpRounding', () {
-    final state = _state();
-    state.addBudget(null, Decimal.parse('315'));
+    final state = _state()..addBudget(null, Decimal.parse('315'));
 
     expect(_todayRead(state).dailyGuide, Decimal.parse('11'));
   });

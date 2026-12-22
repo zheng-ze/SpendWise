@@ -46,7 +46,8 @@ class MoneyHeader extends ConsumerWidget {
       options: _options,
       value: segment,
       small: presentation == ShellPagePresentation.singleColumn,
-      onChanged: (value) => ref.read(moneySegmentProvider.notifier).show(value),
+      onChanged: (value) =>
+          ref.read(moneySegmentProvider.notifier).segment = value,
     );
     return Column(
       children: [
@@ -67,7 +68,7 @@ class _BudgetsMonthSelector extends ConsumerWidget {
       value: ref.watch(budgetsMonthProvider),
       step: MonthYearStep.month,
       onChanged: (value) =>
-          ref.read(budgetsMonthChoiceProvider.notifier).set(value),
+          ref.read(budgetsMonthChoiceProvider.notifier).value = value,
     );
   }
 }

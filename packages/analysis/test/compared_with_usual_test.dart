@@ -372,17 +372,17 @@ void main() {
   });
 
   test('newEntryRaisesTheObservedTotalAndTheDayExtendsTheWindow', () {
-    final state = _populateStandard();
-    state.addEntry(
-      Entry(
-        id: 'f0000000-0000-0000-0000-000000000001',
-        amount: Decimal.parse('-2.00'),
-        name: 'entry',
-        sourceID: checkingID,
-        categoryID: foodID,
-        date: DateTime.utc(2027, 5, 12),
-      ),
-    );
+    final state = _populateStandard()
+      ..addEntry(
+        Entry(
+          id: 'f0000000-0000-0000-0000-000000000001',
+          amount: Decimal.parse('-2.00'),
+          name: 'entry',
+          sourceID: checkingID,
+          categoryID: foodID,
+          date: DateTime.utc(2027, 5, 12),
+        ),
+      );
 
     final updated = _usual(state, _may, CategoryKind.expense);
     expect(updated.observedTotal, Decimal.parse('9.00'));
@@ -399,11 +399,10 @@ void main() {
 
   test('deletingEarlyEntriesMovesTheFirstRecordAndLosesTheBaseline', () {
     final state = _populateStandard();
-    final early = [
+    [
       for (final entry in state.entries.values)
         if (entry.date.isBefore(DateTime.utc(2027, 3))) entry.id,
-    ];
-    early.forEach(state.deleteEntry);
+    ].forEach(state.deleteEntry);
 
     final usual = _usual(state, _may, CategoryKind.expense);
     final month = evaluate(

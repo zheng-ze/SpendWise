@@ -22,18 +22,17 @@ void main() {
       final channel = StepChannel<String>();
       final first = <String>[];
       final second = <String>[];
-      channel.listen(first.add);
-      channel.listen(second.add);
-
-      channel.emit('a');
+      channel
+        ..listen(first.add)
+        ..listen(second.add)
+        ..emit('a');
 
       expect(first, ['a']);
       expect(second, ['a']);
     });
 
     test('drops a step emitted with no listener and never replays it', () {
-      final channel = StepChannel<String>();
-      channel.emit('lost');
+      final channel = StepChannel<String>()..emit('lost');
       final received = <String>[];
 
       channel.listen(received.add);
@@ -43,9 +42,7 @@ void main() {
 
     test('closing a subscription twice runs its cleanup once', () {
       var closed = 0;
-      final subscription = StepSubscription(() => closed++);
-
-      subscription
+      StepSubscription(() => closed++)
         ..close()
         ..close();
 
@@ -69,9 +66,9 @@ void main() {
     test('a listener ignoring a step causes no repeat delivery', () {
       final channel = StepChannel<String>();
       var calls = 0;
-      channel.listen((_) => calls++);
-
-      channel.emit('a');
+      channel
+        ..listen((_) => calls++)
+        ..emit('a');
 
       expect(calls, 1);
     });
@@ -106,8 +103,9 @@ void main() {
       final notifier = container.read(_plainProvider.notifier);
       final recorder = StepRecorder<String>(notifier);
 
-      container.invalidate(_plainProvider);
-      container.read(_plainProvider);
+      container
+        ..invalidate(_plainProvider)
+        ..read(_plainProvider);
       notifier.emitStep('a');
 
       expect(recorder.single, 'a');

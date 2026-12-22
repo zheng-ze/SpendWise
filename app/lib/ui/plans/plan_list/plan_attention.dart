@@ -68,8 +68,7 @@ List<PlanAttentionNotice> planAttentionNotices(
     for (final item in blocked)
       if (state.plans[item.planID] case final plan?)
         (blocked: item, plan: plan),
-  ];
-  known.sort(_compareKnown);
+  ]..sort(_compareKnown);
 
   return [for (final item in known) _notice(state, item.blocked, item.plan)];
 }

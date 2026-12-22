@@ -68,9 +68,7 @@ void main() {
   LedgerDatabase openLegacyDatabase() => LedgerDatabase(
     NativeDatabase.memory(
       setup: (raw) {
-        for (final statement in _legacyStatements) {
-          raw.execute(statement);
-        }
+        _legacyStatements.forEach(raw.execute);
       },
     ),
   );

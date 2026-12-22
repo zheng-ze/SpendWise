@@ -84,10 +84,9 @@ void main() {
         container.read(categoryDetailViewModelProvider(args).exists),
         isTrue,
       );
-      final viewModel = container.read(
-        categoryDetailViewModelProvider(args).notifier,
-      );
-      viewModel.setScope(const DirectScope());
+      container
+          .read(categoryDetailViewModelProvider(args).notifier)
+          .setScope(const DirectScope());
       await tester.pumpAndSettle();
       expect(
         container.read(categoryDetailIntentProvider(args)).scope,

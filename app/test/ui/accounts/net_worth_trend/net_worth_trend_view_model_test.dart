@@ -13,21 +13,21 @@ const _categoryID = '22222222-2222-4222-8222-222222222222';
 final _today = DateTime.utc(2026, 10, 3);
 
 Ledger _ledger() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: _accountID, name: 'Main', type: AccountType.checking),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: _categoryID,
-      name: 'Salary',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      Account(id: _accountID, name: 'Main', type: AccountType.checking),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: _categoryID,
+        name: 'Salary',
+        kind: CategoryKind.income,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
   return Ledger(state: state);
 }
 

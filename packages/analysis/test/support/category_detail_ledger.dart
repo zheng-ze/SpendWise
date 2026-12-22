@@ -5,12 +5,12 @@ import '../category_detail_test.dart'
     show accountID, category, childID, mainID, today;
 
 LedgerState seed() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: accountID, name: 'Bank', type: AccountType.checking),
-  );
-  state.addCategory(category(mainID));
-  state.addCategory(category(childID, parent: mainID));
+  final state = LedgerState()
+    ..addAccount(
+      Account(id: accountID, name: 'Bank', type: AccountType.checking),
+    )
+    ..addCategory(category(mainID))
+    ..addCategory(category(childID, parent: mainID));
   return state;
 }
 

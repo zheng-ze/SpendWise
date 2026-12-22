@@ -29,11 +29,11 @@ void _addExpense(LedgerState state, String amount, DateTime date) {
 }
 
 LedgerState _populated() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
   _addExpense(state, '-40.00', DateTime.utc(2027, 4, 9));
   _addExpense(state, '-25.00', DateTime.utc(2027, 5, 3));
   return state;

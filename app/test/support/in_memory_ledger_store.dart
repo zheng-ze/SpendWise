@@ -66,9 +66,7 @@ class InMemoryLedgerStore implements LedgerStore {
   }
 
   void _drain() {
-    for (final batch in _pending) {
-      _state.apply(batch);
-    }
+    _pending.forEach(_state.apply);
     _pending.clear();
   }
 }

@@ -22,16 +22,17 @@ LedgerState _stateWithExpense() {
   final account = testAccount();
   state.addAccount(account);
   final category = testCategory(name: 'food');
-  state.addCategory(category);
-  state.addEntry(
-    Entry(
-      date: DateTime.utc(2026),
-      amount: Decimal.fromInt(-10),
-      name: 'lunch',
-      sourceID: account.id,
-      categoryID: category.id,
-    ),
-  );
+  state
+    ..addCategory(category)
+    ..addEntry(
+      Entry(
+        date: DateTime.utc(2026),
+        amount: Decimal.fromInt(-10),
+        name: 'lunch',
+        sourceID: account.id,
+        categoryID: category.id,
+      ),
+    );
   return state;
 }
 
@@ -133,8 +134,8 @@ void main() {
 
     await container.read(appBootProvider.notifier).retry();
     await readyPhase(container);
-    final newCache = _readySession(container).analysisCache;
-    newCache.addListener(() => newNotifications++);
+    final newCache = _readySession(container).analysisCache
+      ..addListener(() => newNotifications++);
 
     expect(identical(newCache, oldCache), isFalse);
     expect(() => oldCache.addListener(() {}), throwsFlutterError);

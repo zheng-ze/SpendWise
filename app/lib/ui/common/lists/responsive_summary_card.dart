@@ -34,7 +34,10 @@ class SummaryMetric {
 
 class ResponsiveSummaryCard extends StatelessWidget {
   const new({required this.metrics, required this.wideComposition, super.key})
-    : assert(metrics.length == _summaryMetricCount);
+    : assert(
+        metrics.length == _summaryMetricCount,
+        'The summary card needs exactly $_summaryMetricCount metrics.',
+      );
 
   final List<SummaryMetric> metrics;
   final bool wideComposition;

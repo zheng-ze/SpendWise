@@ -112,9 +112,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
   void _closePickers() {
     final routes = List.of(_pickerRoutes);
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      for (final route in routes) {
-        dismissSheetRoute(route);
-      }
+      routes.forEach(dismissSheetRoute);
     });
   }
 

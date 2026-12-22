@@ -69,7 +69,7 @@ class _TransactionsFlowState
     }
     if (ref.read(historyEntrySelectionProvider) == entryId) return;
     ref.invalidate(entryFormViewModelProvider(entryId));
-    ref.read(historyEntrySelectionProvider.notifier).select(entryId);
+    ref.read(historyEntrySelectionProvider.notifier).selectedId = entryId;
   }
 
   void _openTrends(BuildContext context) {

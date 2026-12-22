@@ -10,12 +10,11 @@ List<LedgerChange> buildSeed(
   required DateTime today,
   IdFactory? newID,
 }) {
-  final builder = _SeedBuilder(
+  _SeedBuilder(
     state: state,
     today: startOfDayUtc(today),
     newID: newID ?? _uniqueID,
-  );
-  builder.build();
+  ).build();
   return _serialize(state);
 }
 

@@ -243,11 +243,11 @@ void main() {
       expect(failed, isA<TopCategoriesErrorBody>());
 
       final notifier =
-          container.read(provider.notifier) as TopCategoriesViewModel;
-      notifier.retry();
+          container.read(provider.notifier) as TopCategoriesViewModel..retry();
       await _waitForRunnerCalls(runner, 3);
-      notifier.retry();
-      notifier.retry();
+      notifier
+        ..retry()
+        ..retry();
       await pumpEventQueue();
       expect(runner.calls, 3);
       expect(
@@ -534,9 +534,7 @@ void main() {
     );
     final viewModel = container.read(
       topCategoriesViewModelProvider(key).notifier,
-    );
-
-    viewModel.retry();
+    )..retry();
     expect(fake.retryCount, 1);
     subscription.close();
     await pumpEventQueue();

@@ -42,9 +42,10 @@ class BannedUtf16StringAccess extends AnalysisRule {
     final path = context.definingUnit.file.path;
     if (!isTypeCheckedFile(path) || pathInAny(path, _offsetSeams)) return;
     final visitor = _Visitor(this);
-    registry.addMethodInvocation(this, visitor);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
+    registry
+      ..addMethodInvocation(this, visitor)
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor);
   }
 }
 

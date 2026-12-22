@@ -62,8 +62,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
   @override
   Future<CategoryFormViewState> build() async {
     ref.watch(ledgerSessionProvider);
-    final currentLedger = ledger;
-    currentLedger.addListener(_onLedgerChanged);
+    final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     final category = _category;
     return CategoryFormViewState(

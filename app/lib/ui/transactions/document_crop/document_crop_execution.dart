@@ -24,8 +24,7 @@ Future<Uint8List> cropToRect(
   final clamped = rect.intersect(bounds);
 
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  canvas.drawImageRect(
+  Canvas(recorder).drawImageRect(
     source,
     clamped,
     Rect.fromLTWH(0, 0, clamped.width, clamped.height),

@@ -35,8 +35,9 @@ class BannedAwaitInLoop extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addForStatement(this, visitor);
-    registry.addForElement(this, visitor);
+    registry
+      ..addForStatement(this, visitor)
+      ..addForElement(this, visitor);
   }
 }
 

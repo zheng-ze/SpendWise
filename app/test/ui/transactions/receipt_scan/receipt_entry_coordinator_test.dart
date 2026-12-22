@@ -91,7 +91,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(
               _mlKitChannel,
-              (call) async => _freezeRecognizer(gate),
+              (call) => _freezeRecognizer(gate),
             );
 
         unawaited(

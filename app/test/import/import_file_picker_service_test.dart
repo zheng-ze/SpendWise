@@ -9,8 +9,8 @@ const _channel = MethodChannel('plugins.flutter.io/file_selector');
 
 void _answerWith(List<String>? paths) {
   final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(_channel, (call) async => paths);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        ..setMockMethodCallHandler(_channel, (call) async => paths);
   addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 }
 

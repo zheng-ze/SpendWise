@@ -23,9 +23,9 @@ void main() {
   );
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addCategory(category());
-    state.addCategory(category(id: otherCategoryID));
+    final state = LedgerState()
+      ..addCategory(category())
+      ..addCategory(category(id: otherCategoryID));
     return state;
   }
 
@@ -66,8 +66,7 @@ void main() {
     });
 
     test('rejects an inactive category', () {
-      final state = seeded();
-      state.deleteCategory(categoryID);
+      final state = seeded()..deleteCategory(categoryID);
 
       expect(
         () => state.addBudget(categoryID, Decimal.fromInt(100)),

@@ -28,13 +28,13 @@ List<DaySectionedEntryDescriptor> daySectionedEntryDescriptors(
 ) {
   final descriptors = <DaySectionedEntryDescriptor>[];
   for (final section in sections) {
-    descriptors.add(
-      DaySectionHeaderDescriptor(
-        day: section.date,
-        net: section.income - section.expenses,
-      ),
+    final header = DaySectionHeaderDescriptor(
+      day: section.date,
+      net: section.income - section.expenses,
     );
-    descriptors.addAll(section.rows.map(DaySectionEntryDescriptor.new));
+    descriptors
+      ..add(header)
+      ..addAll(section.rows.map(DaySectionEntryDescriptor.new));
   }
   return List.unmodifiable(descriptors);
 }

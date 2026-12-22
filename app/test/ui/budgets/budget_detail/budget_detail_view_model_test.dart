@@ -61,9 +61,7 @@ void main() {
     keepDetailAlive(container);
     final viewModel = container.read(
       budgetDetailViewModelProvider(detailBudgetID).notifier,
-    );
-
-    viewModel.selectMonth(september);
+    )..selectMonth(september);
     expect(detailContext(container).selectedMonth, september);
     expect(detailContext(container).displayedYear, DateTime.utc(2026));
 
@@ -362,11 +360,9 @@ void main() {
       DetailClock(october),
     );
     commitWhilePending(container);
-    final viewModel = container.read(
-      budgetDetailViewModelProvider(detailBudgetID).notifier,
-    );
-    viewModel.changeYear(DateTime.utc(2027));
-    viewModel.selectMonth(DateTime.utc(2026, 10));
+    container.read(budgetDetailViewModelProvider(detailBudgetID).notifier)
+      ..changeYear(DateTime.utc(2027))
+      ..selectMonth(DateTime.utc(2026, 10));
 
     final pending = detailState(container);
 
@@ -407,11 +403,9 @@ void main() {
       runner: flakyRunner,
     );
     keepDetailAlive(container);
-    final contextOwner = container.read(
-      budgetDetailContextProvider(detailBudgetID).notifier,
-    );
-    contextOwner.changeYear(DateTime.utc(2027));
-    contextOwner.selectMonth(DateTime.utc(2027, 9));
+    container.read(budgetDetailContextProvider(detailBudgetID).notifier)
+      ..changeYear(DateTime.utc(2027))
+      ..selectMonth(DateTime.utc(2027, 9));
     final failed = await settledDetail(container);
 
     expect(failed.phase, BudgetDetailPhase.failed);
@@ -439,9 +433,7 @@ void main() {
     await settledDetail(container);
     final viewModel = container.read(
       budgetDetailViewModelProvider(detailBudgetID).notifier,
-    );
-
-    viewModel.selectMonth(DateTime.utc(2026, 12));
+    )..selectMonth(DateTime.utc(2026, 12));
     final december = (await settledDetail(container)).projection!;
     viewModel.changeYear(DateTime.utc(2027));
     final nextYear = (await settledDetail(container)).projection!;
@@ -500,9 +492,7 @@ void main() {
 
   test('requestEdit without a listener does not throw and a later listener '
       'receives nothing', () async {
-    final viewModel = keepViewModel(limitContainer());
-
-    viewModel.requestEdit();
+    final viewModel = keepViewModel(limitContainer())..requestEdit();
     final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     expect(recorder.steps, isEmpty);

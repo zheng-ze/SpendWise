@@ -65,7 +65,12 @@ class NewEntryPresentationController {
     );
     _session = session;
     _keepAlive.acquire(_providerRef);
-    unawaited(_start(context, session, sourceId, pickRecurrence));
+    final started = _start(context, session, sourceId, pickRecurrence);
+    unawaited(
+      started.onError<FlutterError>(
+        (error, stack) => _fail(session, error, stack),
+      ),
+    );
     return session.completion.future;
   }
 
@@ -101,8 +106,6 @@ class NewEntryPresentationController {
         pickRecurrence,
       );
       if (!presented) _release(session);
-    } on FlutterError catch (error, stack) {
-      _fail(session, error, stack);
     } on Exception catch (error, stack) {
       _fail(session, error, stack);
     }
@@ -251,8 +254,8 @@ class _AddSession {
     if (resetReceipt) {
       _providerRef.invalidate(receiptEntryCoordinatorProvider(null));
     }
-    final notifier = _providerRef.read(formProvider.notifier);
-    notifier.bindAddLifetime(() => !retired && _attempt == attempt);
+    final notifier = _providerRef.read(formProvider.notifier)
+      ..isAddCurrent = () => !retired && _attempt == attempt;
     return _AddAttempt(
       attempt: attempt,
       future: _providerRef.read(formProvider.future),

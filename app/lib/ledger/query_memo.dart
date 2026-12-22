@@ -88,9 +88,7 @@ class QueryMemo {
     _stored[identity] = stored;
     final excess = _stored.length - maxRetained;
     if (excess <= 0) return;
-    for (final oldest in _stored.keys.take(excess).toList()) {
-      _stored.remove(oldest);
-    }
+    _stored.keys.take(excess).toList().forEach(_stored.remove);
   }
 }
 

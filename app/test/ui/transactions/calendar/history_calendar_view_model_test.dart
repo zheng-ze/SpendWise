@@ -267,9 +267,7 @@ void main() {
       final container = _container(ledger, queries: queries);
       final provider = historyCalendarViewModelProvider(_juneKey);
       final subscription = container.listen(provider, (_, _) {});
-      final viewModel = container.read(provider.notifier);
-
-      viewModel.retry();
+      final viewModel = container.read(provider.notifier)..retry();
       expect(queries.retryCount, 1);
       subscription.close();
       await pumpEventQueue();

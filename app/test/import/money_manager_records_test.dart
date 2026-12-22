@@ -143,8 +143,8 @@ void main() {
     });
 
     test('rejects columns in the wrong order', () {
-      final header = [...moneyManagerHeader];
-      header.setRange(7, 9, ['Description', 'Tag']);
+      final header = [...moneyManagerHeader]
+        ..setRange(7, 9, ['Description', 'Tag']);
 
       final errors = headerErrors(header);
 

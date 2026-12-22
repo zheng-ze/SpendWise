@@ -5,5 +5,7 @@ class SaveStateNotifier extends Notifier<SaveBannerState> {
   @override
   SaveBannerState build() => SaveBannerState.clear;
 
-  void receive(SaveBannerState state) => this.state = state;
+  SaveBannerState get banner => state;
+
+  set banner(SaveBannerState value) => state = value;
 }
