@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 class StepSubscription {
-  StepSubscription(this._onClose);
+  new(this._onClose);
 
   final void Function() _onClose;
   bool _closed = false;

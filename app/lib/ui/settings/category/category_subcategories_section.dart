@@ -10,25 +10,24 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class CategorySubcategoriesSection extends StatelessWidget {
-  const CategorySubcategoriesSection({
-    super.key,
+  const new({
     required this.subcategories,
     required this.onSubcategoryTap,
     required this.onAddSubcategory,
+    super.key,
   });
 
   static const _label = 'Subcategories';
   static const _addLabel = 'Add subcategory';
-  static const _labelPadding = EdgeInsets.only(bottom: 10.0);
-  static const _rowPadding = EdgeInsets.symmetric(vertical: 7.0);
-  static const _addPadding = EdgeInsets.symmetric(vertical: 4.0);
+  static const _labelPadding = EdgeInsets.only(bottom: 10);
+  static const _rowPadding = EdgeInsets.symmetric(vertical: 7);
+  static const _addPadding = EdgeInsets.symmetric(vertical: 4);
   static const _iconSize = 30.0;
   static const _chevronSize = 13.0;
   static const _addVerticalPadding = 6.0;
-  static const _addHorizontalPadding = 0.0;
   static const _addIconSize = 18.0;
-  static const _chevronIcon = Icons.chevron_right;
-  static const _addIcon = Icons.add;
+  static const IconData _chevronIcon = Icons.chevron_right;
+  static const IconData _addIcon = Icons.add;
 
   final List<TransactionCategory> subcategories;
   final ValueChanged<TransactionCategory> onSubcategoryTap;
@@ -57,10 +56,7 @@ class CategorySubcategoriesSection extends StatelessWidget {
       ],
     ];
     final addStyle = TextButton.styleFrom(
-      padding: const EdgeInsets.symmetric(
-        horizontal: _addHorizontalPadding,
-        vertical: _addVerticalPadding,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: _addVerticalPadding),
       textStyle: context.text.body.copyWith(fontWeight: SpendWiseText.semibold),
     );
     final addButton = TextButton.icon(
@@ -85,14 +81,14 @@ class CategorySubcategoriesSection extends StatelessWidget {
 }
 
 class _SubcategoryRow extends StatelessWidget {
-  const _SubcategoryRow({
-    super.key,
+  const new({
     required this.subcategory,
     required this.onTap,
     required this.iconSize,
     required this.chevronSize,
     required this.chevronIcon,
     required this.padding,
+    super.key,
   });
 
   final TransactionCategory subcategory;

@@ -71,7 +71,7 @@ class EntryFaults {
 }
 
 class CountingForm extends EntryFormNotifier {
-  CountingForm(this.faults) : super(null);
+  new(this.faults) : super(null);
 
   final EntryFaults faults;
 
@@ -81,7 +81,8 @@ class CountingForm extends EntryFormNotifier {
     final gate = faults.initGate;
     if (gate != null) await gate.future;
     if (faults.failInit) throw StateError('deliberate init failure');
-    return built;
+    final viewState = await built;
+    return viewState;
   }
 
   @override
@@ -96,7 +97,7 @@ class CountingForm extends EntryFormNotifier {
 }
 
 class HookedLedger extends Ledger {
-  HookedLedger({super.state});
+  new({super.state});
 
   VoidCallback? onNextRead;
 
@@ -110,7 +111,7 @@ class HookedLedger extends Ledger {
 }
 
 class Capture extends ConsumerWidget {
-  const Capture({super.key, required this.onBuilt, required this.child});
+  const new({required this.onBuilt, required this.child, super.key});
 
   final void Function(BuildContext context, WidgetRef ref) onBuilt;
 
@@ -135,7 +136,7 @@ final class LifecycleLog extends ProviderObserver {
 }
 
 class ThrowingNavigator extends Navigator {
-  const ThrowingNavigator({super.key, super.onGenerateRoute, super.observers});
+  const new({super.key, super.onGenerateRoute, super.observers});
 
   @override
   NavigatorState createState() => ThrowingNavigatorState();
@@ -152,13 +153,7 @@ class ThrowingNavigatorState extends NavigatorState {
 }
 
 class EntryHarness {
-  EntryHarness(
-    this.container,
-    this.recorder,
-    this.ledger,
-    this.faults,
-    this.log,
-  );
+  new(this.container, this.recorder, this.ledger, this.faults, this.log);
 
   final ProviderContainer container;
   final RouteRecorder recorder;
@@ -222,8 +217,7 @@ final entryShellBodies = <ShellDestination, WidgetBuilder>{
 
 Future<Uint8List> solidPng() async {
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
-  canvas.drawRect(
+  Canvas(recorder).drawRect(
     const Rect.fromLTWH(0, 0, 20, 20),
     Paint()..color = const Color(0xFF0000FF),
   );
@@ -264,8 +258,9 @@ Future<EntryHarness> pumpShell(
   final harness = EntryHarness(container, recorder, ledger, faults, log);
   final shell = Capture(
     onBuilt: (context, ref) {
-      harness.context = context;
-      harness.ref = ref;
+      harness
+        ..context = context
+        ..ref = ref;
     },
     child: AppShell(bodies: entryShellBodies),
   );

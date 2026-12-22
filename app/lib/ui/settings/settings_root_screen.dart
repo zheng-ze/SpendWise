@@ -9,7 +9,7 @@ import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const new({super.key});
 
   static const _screenTitle = 'Settings';
 
@@ -72,11 +72,7 @@ class SettingsScreen extends ConsumerWidget {
 const _headerPadding = EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4);
 
 class _SettingsLink extends StatelessWidget {
-  const _SettingsLink({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const new({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
@@ -94,9 +90,9 @@ class _SettingsLink extends StatelessWidget {
 }
 
 class _ImportRow extends StatelessWidget {
-  const _ImportRow({required this.status, required this.onTap});
+  const new({required this.status, required this.onTap});
 
-  static const _icon = Icons.upload_outlined;
+  static const IconData _icon = Icons.upload_outlined;
   static const _title = 'Import from Money Manager';
   static const _subtitle = 'Replaces all ledger data';
 

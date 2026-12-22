@@ -24,7 +24,7 @@ Future<bool> showDeleteConfirmation(
 const _dialogWidth = 280.0;
 
 class _DeleteDialog extends StatelessWidget {
-  const _DeleteDialog({required this.itemName});
+  const new({required this.itemName});
 
   static const _cornerRadius = 16.0;
 
@@ -66,7 +66,7 @@ class _DeleteDialog extends StatelessWidget {
 }
 
 class _DeleteTitle extends StatelessWidget {
-  const _DeleteTitle({required this.itemName});
+  const new({required this.itemName});
 
   final String itemName;
 
@@ -80,7 +80,7 @@ class _DeleteTitle extends StatelessWidget {
 }
 
 class _DeleteActions extends StatelessWidget {
-  const _DeleteActions();
+  const new();
 
   static const _actionSpacing = 18.0;
 

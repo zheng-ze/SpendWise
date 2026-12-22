@@ -1,7 +1,7 @@
 part of '../category_map.dart';
 
 class _AdjacentLabels extends StatelessWidget {
-  const _AdjacentLabels({
+  const new({
     required this.labels,
     required this.selectedIndex,
     required this.onSelect,
@@ -49,7 +49,7 @@ class _AdjacentLabels extends StatelessWidget {
 }
 
 class _AdjacentLabelRow extends StatelessWidget {
-  const _AdjacentLabelRow({
+  const new({
     required this.label,
     required this.selected,
     required this.onTap,

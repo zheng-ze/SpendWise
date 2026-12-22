@@ -10,11 +10,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class OverviewRowFrame extends StatelessWidget {
-  const OverviewRowFrame({
-    super.key,
-    required this.isLast,
-    required this.child,
-  });
+  const new({required this.isLast, required this.child, super.key});
 
   final bool isLast;
   final Widget child;
@@ -33,11 +29,7 @@ class OverviewRowFrame extends StatelessWidget {
 }
 
 class OverviewAmountText extends StatelessWidget {
-  const OverviewAmountText({
-    super.key,
-    required this.amount,
-    required this.kind,
-  });
+  const new({required this.amount, required this.kind, super.key});
 
   final Decimal amount;
   final AmountKind kind;
@@ -52,11 +44,7 @@ class OverviewAmountText extends StatelessWidget {
 }
 
 class OverviewLoadError extends StatelessWidget {
-  const OverviewLoadError({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const new({required this.message, required this.onRetry, super.key});
 
   final String message;
   final VoidCallback onRetry;
@@ -67,7 +55,7 @@ class OverviewLoadError extends StatelessWidget {
 }
 
 class OverviewEmptyCopy extends StatelessWidget {
-  const OverviewEmptyCopy(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 
@@ -81,7 +69,7 @@ class OverviewEmptyCopy extends StatelessWidget {
 const overviewHistoryNeededGap = 4.0;
 
 class OverviewHistoryNeeded extends StatelessWidget {
-  const OverviewHistoryNeeded({super.key, required this.body});
+  const new({required this.body, super.key});
 
   final String body;
 
@@ -103,11 +91,7 @@ class OverviewHistoryNeeded extends StatelessWidget {
 }
 
 class OverviewLinkAction extends StatelessWidget {
-  const OverviewLinkAction({
-    super.key,
-    required this.label,
-    required this.onPressed,
-  });
+  const new({required this.label, required this.onPressed, super.key});
 
   final String label;
   final VoidCallback onPressed;

@@ -13,11 +13,11 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
 const _focusedUnderlineHeight = 2.0;
 
-const _hintPadding = EdgeInsets.only(top: 5.0, bottom: 4.0);
+const _hintPadding = EdgeInsets.only(top: 5, bottom: 4);
 
 const _spinnerSize = 14.0;
 
-const _switchTapTarget = MaterialTapTargetSize.shrinkWrap;
+const MaterialTapTargetSize _switchTapTarget = MaterialTapTargetSize.shrinkWrap;
 
 const _chooseCategoryLabel = 'Choose';
 
@@ -32,8 +32,7 @@ const _readingReceiptLabel = 'Reading receipt';
 const _recurringHint = 'Saving creates a plan. Review it in Money, Plans.';
 
 class NewEntryRows extends StatelessWidget {
-  const NewEntryRows({
-    super.key,
+  const new({
     required this.viewModel,
     required this.state,
     required this.display,
@@ -47,6 +46,7 @@ class NewEntryRows extends StatelessWidget {
     required this.onOutsideDown,
     required this.onOutsideUp,
     required this.receiptEnabled,
+    super.key,
   });
 
   final EntryFormViewModel viewModel;
@@ -249,7 +249,7 @@ class NewEntryRows extends StatelessWidget {
 }
 
 class _InlineTextRow extends StatelessWidget {
-  const _InlineTextRow({
+  const new({
     required this.fieldKey,
     required this.label,
     required this.controller,
@@ -314,12 +314,12 @@ class _InlineTextRow extends StatelessWidget {
 }
 
 class _PickerRow extends StatelessWidget {
-  const _PickerRow({
-    super.key,
+  const new({
     required this.label,
     required this.value,
     required this.keypad,
     required this.onTap,
+    super.key,
   });
 
   final String label;
@@ -340,11 +340,11 @@ class _PickerRow extends StatelessWidget {
 }
 
 class _ReceiptRow extends StatelessWidget {
-  const _ReceiptRow({
-    super.key,
+  const new({
     required this.scanning,
     required this.keypad,
     required this.onTap,
+    super.key,
   });
 
   final bool scanning;
@@ -368,7 +368,7 @@ class _ReceiptRow extends StatelessWidget {
 }
 
 class _FocusDivider extends StatelessWidget {
-  const _FocusDivider({required this.focusNode});
+  const new({required this.focusNode});
 
   final FocusNode focusNode;
 
@@ -389,7 +389,7 @@ class _FocusDivider extends StatelessWidget {
 }
 
 class _RecurringHint extends StatelessWidget {
-  const _RecurringHint();
+  const new();
 
   @override
   Widget build(BuildContext context) {

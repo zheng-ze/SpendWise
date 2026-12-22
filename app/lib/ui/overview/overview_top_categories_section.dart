@@ -16,11 +16,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/theme/user_text_limits.dart';
 
 class TopCategoriesTray extends ConsumerWidget {
-  const TopCategoriesTray({
-    super.key,
-    required this.topCategories,
-    required this.viewModel,
-  });
+  const new({required this.topCategories, required this.viewModel, super.key});
 
   final SectionState<OverviewTopCategories> topCategories;
   final OverviewViewModel viewModel;
@@ -50,11 +46,11 @@ class TopCategoriesTray extends ConsumerWidget {
 }
 
 class TopCategoriesContent extends StatelessWidget {
-  const TopCategoriesContent({
-    super.key,
+  const new({
     required this.topCategories,
     required this.chartColours,
     required this.onOpenTrends,
+    super.key,
   });
 
   final OverviewTopCategories topCategories;
@@ -85,11 +81,7 @@ class TopCategoriesContent extends StatelessWidget {
 }
 
 class TopCategoriesRows extends StatelessWidget {
-  const TopCategoriesRows({
-    super.key,
-    required this.rows,
-    required this.chartColours,
-  });
+  const new({required this.rows, required this.chartColours, super.key});
 
   final List<OverviewTopCategoryRow> rows;
   final ChartColours chartColours;
@@ -117,11 +109,11 @@ class TopCategoriesRows extends StatelessWidget {
 }
 
 class OverviewTopCategoryRowView extends StatelessWidget {
-  const OverviewTopCategoryRowView({
-    super.key,
+  const new({
     required this.row,
     required this.index,
     required this.chartColours,
+    super.key,
   });
 
   final OverviewTopCategoryRow row;

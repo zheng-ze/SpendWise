@@ -5,9 +5,9 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _firstDay = Account.minStatementDay;
-const _lastDay = Account.maxStatementDay;
-const _wheelDragDevices = {
+const int _firstDay = Account.minStatementDay;
+const int _lastDay = Account.maxStatementDay;
+const Set<PointerDeviceKind> _wheelDragDevices = {
   PointerDeviceKind.touch,
   PointerDeviceKind.mouse,
   PointerDeviceKind.stylus,
@@ -15,13 +15,13 @@ const _wheelDragDevices = {
 };
 
 class DayWheel extends StatelessWidget {
-  const DayWheel({
-    super.key,
+  const new({
     required this.controller,
     required this.itemExtent,
     required this.onChanged,
     required this.onScrollStart,
     required this.onPointerDown,
+    super.key,
   });
 
   final FixedExtentScrollController controller;

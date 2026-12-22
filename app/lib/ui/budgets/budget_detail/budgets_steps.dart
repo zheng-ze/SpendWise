@@ -1,5 +1,5 @@
-sealed class BudgetsStep {}
+sealed class BudgetsStep;
 
-class BudgetEditRequested extends BudgetsStep {}
+class BudgetEditRequested extends BudgetsStep;
 
-class BudgetFormRequested extends BudgetsStep {}
+class BudgetFormRequested extends BudgetsStep;

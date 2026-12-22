@@ -39,9 +39,7 @@ class _CountingPicker implements ImportFilePicker {
 }
 
 class _Harness {
-  _Harness._(this.picker, this.ledger, this.container);
-
-  factory _Harness() {
+  factory() {
     final picker = _CountingPicker();
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount(name: 'Pre-import'));
@@ -59,6 +57,7 @@ class _Harness {
     addTearDown(container.dispose);
     return _Harness._(picker, ledger, container);
   }
+  new _(this.picker, this.ledger, this.container);
 
   final _CountingPicker picker;
   final Ledger ledger;

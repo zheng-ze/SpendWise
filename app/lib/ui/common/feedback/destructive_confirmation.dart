@@ -15,9 +15,8 @@ const _phoneInset = 22.0;
 const _wideInset = 0.0;
 const _dialogMaxWidth = 360.0;
 const _dialogRadius = 14.0;
-const _dialogBorderWidth = 1.0;
 const _dialogElevation = 0.0;
-const _transparent = Colors.transparent;
+const Color _transparent = Colors.transparent;
 const _titleBodyGap = 6.0;
 const _bodyActionsGap = 14.0;
 const _actionsGap = 12.0;
@@ -49,7 +48,7 @@ Future<bool> showDestructiveConfirmation(
 }
 
 class _DestructiveDialog extends ConsumerWidget {
-  const _DestructiveDialog({
+  const new({
     required this.title,
     required this.body,
     required this.confirmLabel,
@@ -150,7 +149,7 @@ class _DestructiveDialog extends ConsumerWidget {
       decoration: BoxDecoration(
         color: colors.raised,
         borderRadius: radius,
-        border: Border.all(color: colors.control, width: _dialogBorderWidth),
+        border: Border.all(color: colors.control),
       ),
       child: semantic,
     );

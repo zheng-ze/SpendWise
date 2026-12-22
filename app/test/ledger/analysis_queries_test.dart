@@ -20,8 +20,7 @@ const _foodID = '33333333-3333-3333-3333-333333333333';
 
 final _today = DateTime.utc(2027, 4, 7);
 
-DateRange _april() =>
-    DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 class _ManualRunner {
   final List<Completer<List<AnalysisItem>>> pending = [];
@@ -304,8 +303,9 @@ void main() {
     expect(runner.calls, 2);
     expect(notifications, 3);
 
-    queries.read(const TodayQuery());
-    queries.read(PeriodQuery(window: _april()));
+    queries
+      ..read(const TodayQuery())
+      ..read(PeriodQuery(window: _april()));
     await pumpEventQueue();
 
     expect(runner.calls, 2);

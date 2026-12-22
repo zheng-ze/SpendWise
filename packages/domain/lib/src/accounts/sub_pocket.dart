@@ -5,8 +5,8 @@ import 'package:meta/meta.dart';
 @immutable
 class SubPocket {
   SubPocket({
-    String? id,
     required this.name,
+    String? id,
     this.incomingTransfersAsExpenses = false,
     this.lifecycle = LifecycleState.active,
   }) : id = normalizedOrNewID(id);

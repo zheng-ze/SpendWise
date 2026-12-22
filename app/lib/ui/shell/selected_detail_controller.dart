@@ -12,7 +12,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
 class SelectedDetailController {
-  SelectedDetailController({
+  new({
     required this.ref,
     required this.selection,
     required this.buildPage,

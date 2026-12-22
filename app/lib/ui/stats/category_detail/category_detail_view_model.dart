@@ -4,6 +4,7 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_detail_page_query.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
@@ -24,7 +25,7 @@ abstract class CategoryDetailViewModel {
 }
 
 class CategoryDetailIntentNotifier extends Notifier<CategoryDetailIntent> {
-  CategoryDetailIntentNotifier(this._args);
+  new(this._args);
 
   final CategoryDetailArgs _args;
 
@@ -50,7 +51,12 @@ class CategoryDetailIntentNotifier extends Notifier<CategoryDetailIntent> {
   }
 }
 
-final categoryDetailIntentProvider = NotifierProvider.autoDispose
+final NotifierProviderFamily<
+  CategoryDetailIntentNotifier,
+  CategoryDetailIntent,
+  CategoryDetailArgs
+>
+categoryDetailIntentProvider = NotifierProvider.autoDispose
     .family<
       CategoryDetailIntentNotifier,
       CategoryDetailIntent,
@@ -59,7 +65,7 @@ final categoryDetailIntentProvider = NotifierProvider.autoDispose
 
 class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
     implements CategoryDetailViewModel {
-  CategoryDetailNotifier(this._args);
+  new(this._args);
 
   final CategoryDetailArgs _args;
 
@@ -143,7 +149,12 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
   }
 }
 
-final categoryDetailViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  CategoryDetailNotifier,
+  CategoryDetailViewState,
+  CategoryDetailArgs
+>
+categoryDetailViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       CategoryDetailNotifier,
       CategoryDetailViewState,

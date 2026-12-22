@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 
-final selectedBudgetProvider =
+final NotifierProvider<IdSelectionNotifier, String?> selectedBudgetProvider =
     NotifierProvider.autoDispose<IdSelectionNotifier, String?>(
       IdSelectionNotifier.new,
     );
 
-final pendingBudgetSelectionProvider =
+final NotifierProvider<IdSelectionNotifier, String?>
+pendingBudgetSelectionProvider =
     NotifierProvider.autoDispose<IdSelectionNotifier, String?>(
       IdSelectionNotifier.new,
     );
@@ -18,6 +19,6 @@ void requestBudgetSelection({
   required IdSelectionNotifier pending,
   required MoneySegmentNotifier moneySegment,
 }) {
-  pending.select(budgetID);
+  pending.value = budgetID;
   moneySegment.openAt(MoneySegment.budgets);
 }

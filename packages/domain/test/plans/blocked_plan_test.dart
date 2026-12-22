@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
-final _day = DateTime.utc(2026, 3, 1);
+final _day = DateTime.utc(2026, 3);
 
 BlockedPlan _plan({
   String planID = 'plan-a',

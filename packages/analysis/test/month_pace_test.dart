@@ -32,7 +32,7 @@ void main() {
     final pace = _fixturePace();
 
     test('reports the month and its calendar facts', () {
-      expect(pace.month, DateTime.utc(2026, 10, 1));
+      expect(pace.month, DateTime.utc(2026, 10));
       expect(pace.today, paceToday);
       expect(pace.daysInMonth, 31);
       expect(pace.daysAfterToday, 28);
@@ -54,7 +54,7 @@ void main() {
 
     test('accumulates spend per elapsed day from the month start', () {
       expect(pace.cumulativeSpend.map((day) => day.day), [
-        DateTime.utc(2026, 10, 1),
+        DateTime.utc(2026, 10),
         DateTime.utc(2026, 10, 2),
         DateTime.utc(2026, 10, 3),
       ]);
@@ -68,7 +68,7 @@ void main() {
 
   group('threshold', () {
     test('three complete months make the usual available', () {
-      final pace = _fixturePace(firstRecordMonth: DateTime.utc(2026, 7, 1));
+      final pace = _fixturePace(firstRecordMonth: DateTime.utc(2026, 7));
       final usual = pace.usual!;
 
       expect(pace.completeMonthCount, 3);
@@ -78,7 +78,7 @@ void main() {
     });
 
     test('two complete months leave the usual unavailable', () {
-      final pace = _fixturePace(firstRecordMonth: DateTime.utc(2026, 8, 1));
+      final pace = _fixturePace(firstRecordMonth: DateTime.utc(2026, 8));
 
       expect(pace.completeMonthCount, 2);
       expect(pace.usual, isNull);
@@ -121,7 +121,7 @@ void main() {
           _expense('300.00', DateTime.utc(2026, 7, 10)),
           _expense('600.00', DateTime.utc(2026, 9, 10)),
         ],
-        firstRecordMonth: DateTime.utc(2026, 7, 1),
+        firstRecordMonth: DateTime.utc(2026, 7),
         today: paceToday,
       );
 
@@ -134,10 +134,10 @@ void main() {
       final pace = monthPace(
         items: [
           _expense('1000.00', DateTime.utc(2025, 10, 31)),
-          _expense('110.00', DateTime.utc(2025, 11, 1)),
+          _expense('110.00', DateTime.utc(2025, 11)),
           _expense('220.00', DateTime.utc(2026, 9, 30)),
         ],
-        firstRecordMonth: DateTime.utc(2025, 1, 1),
+        firstRecordMonth: DateTime.utc(2025),
         today: paceToday,
       );
 
@@ -163,7 +163,7 @@ void main() {
     test('rounds an exact half cent away from zero', () {
       final pace = monthPace(
         items: [_expense('0.02', DateTime.utc(2026, 7, 10))],
-        firstRecordMonth: DateTime.utc(2026, 7, 1),
+        firstRecordMonth: DateTime.utc(2026, 7),
         today: DateTime.utc(2026, 11, 15),
       );
 
@@ -174,7 +174,7 @@ void main() {
 
   group('elapsed days', () {
     test('day 1 gives a one element series', () {
-      final pace = _fixturePace(today: DateTime.utc(2026, 10, 1));
+      final pace = _fixturePace(today: DateTime.utc(2026, 10));
 
       expect(_cumulativeValues(pace), [dec('45.00')]);
       expect(pace.spentSoFar, dec('45.00'));
@@ -195,7 +195,7 @@ void main() {
     test('a 30 day month reports 30 days', () {
       final pace = _fixturePace(today: DateTime.utc(2026, 11, 15));
 
-      expect(pace.month, DateTime.utc(2026, 11, 1));
+      expect(pace.month, DateTime.utc(2026, 11));
       expect(pace.daysInMonth, 30);
       expect(pace.daysAfterToday, 15);
       expect(pace.cumulativeSpend, hasLength(15));
@@ -225,7 +225,7 @@ void main() {
       expect(first, isNot(_fixturePace(today: DateTime.utc(2026, 10, 2))));
       expect(
         first,
-        isNot(_fixturePace(firstRecordMonth: DateTime.utc(2026, 8, 1))),
+        isNot(_fixturePace(firstRecordMonth: DateTime.utc(2026, 8))),
       );
     });
 

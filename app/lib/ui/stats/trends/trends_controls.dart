@@ -13,11 +13,7 @@ const _yearLabel = 'Year by year';
 const _controlGap = 10.0;
 
 class TrendsKindControl extends StatelessWidget {
-  const TrendsKindControl({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
+  const new({required this.value, required this.onChanged, super.key});
 
   final CategoryKind value;
   final ValueChanged<CategoryKind> onChanged;
@@ -40,11 +36,7 @@ class TrendsKindControl extends StatelessWidget {
 }
 
 class TrendsModeControl extends StatelessWidget {
-  const TrendsModeControl({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
+  const new({required this.value, required this.onChanged, super.key});
 
   final AnalysisPeriodMode value;
   final ValueChanged<AnalysisPeriodMode> onChanged;
@@ -67,11 +59,11 @@ class TrendsModeControl extends StatelessWidget {
 }
 
 class TrendsPeriodRowView extends StatelessWidget {
-  const TrendsPeriodRowView({
-    super.key,
+  const new({
     required this.period,
     required this.onPrevious,
     required this.onNext,
+    super.key,
   });
 
   final TrendsPeriodRow period;

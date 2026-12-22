@@ -11,7 +11,7 @@ const lightGreenSwatch = Color(0xFF30D158);
 const tealSwatch = Color(0xFF63E6BE);
 const purpleSwatch = Color(0xFFAF52DE);
 
-const categorySwatches = [
+const List<Color> categorySwatches = [
   orangeSwatch,
   greenSwatch,
   indigoSwatch,

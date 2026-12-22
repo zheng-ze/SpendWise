@@ -27,7 +27,7 @@ import 'package:spendwise/ui/overview/overview_week_so_far_section.dart';
 typedef OverviewSlotBuilder = Widget Function(OverviewViewModel viewModel);
 
 class OverviewCard {
-  const OverviewCard({
+  const new({
     required this.title,
     required this.subtitle,
     required this.build,
@@ -41,15 +41,17 @@ class OverviewCard {
   final ProviderListenable<bool>? visible;
 }
 
-final _insightsVisible = Provider.autoDispose<bool>(
+final Provider<bool> _insightsVisible = Provider.autoDispose<bool>(
   (ref) => !ref.watch(overviewInsightsSettledEmptyProvider),
 );
 
-final _attentionVisible = Provider.autoDispose<bool>(
+final Provider<bool> _attentionVisible = Provider.autoDispose<bool>(
   (ref) => ref.watch(overviewAttentionProvider) != null,
 );
 
-final _cards = [for (final kind in OverviewWidgetKind.values) _cardFor(kind)];
+final List<OverviewCard> _cards = [
+  for (final kind in OverviewWidgetKind.values) _cardFor(kind),
+];
 
 OverviewCard overviewCardFor(OverviewWidgetKind kind) => _cards[kind.index];
 
@@ -205,7 +207,7 @@ OverviewCard _cardFor(OverviewWidgetKind kind) => switch (kind) {
 };
 
 class _TodaySlot extends ConsumerWidget {
-  const _TodaySlot({required this.viewModel});
+  const new({required this.viewModel});
 
   final OverviewViewModel viewModel;
 

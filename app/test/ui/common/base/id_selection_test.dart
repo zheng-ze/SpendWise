@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/common/base/id_selection.dart';
 
-final _selectionProvider =
+final NotifierProvider<IdSelectionNotifier, String?> _selectionProvider =
     NotifierProvider.autoDispose<IdSelectionNotifier, String?>(
       IdSelectionNotifier.new,
     );
@@ -17,13 +17,14 @@ void main() {
 
     expect(container.read(_selectionProvider), isNull);
 
-    container.read(_selectionProvider.notifier).select('id-a');
+    container.read(_selectionProvider.notifier).value = 'id-a';
     expect(container.read(_selectionProvider), 'id-a');
+    expect(container.read(_selectionProvider.notifier).value, 'id-a');
 
     container.read(_selectionProvider.notifier).clear();
     expect(container.read(_selectionProvider), isNull);
 
-    container.read(_selectionProvider.notifier).select('id-b');
+    container.read(_selectionProvider.notifier).value = 'id-b';
     expect(container.read(_selectionProvider), 'id-b');
   });
 }

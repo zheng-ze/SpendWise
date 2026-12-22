@@ -2,12 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/overview/overview_edit_draft.dart';
 
-const _today = OverviewWidgetKind.today;
-const _thisMonth = OverviewWidgetKind.thisMonth;
-const _recent = OverviewWidgetKind.recentEntries;
-const _comingUp = OverviewWidgetKind.comingUp;
-const _cardless = OverviewWidgetKind.topCategories;
-const _cardKinds = [_today, _thisMonth, _recent, _comingUp];
+const OverviewWidgetKind _today = OverviewWidgetKind.today;
+const OverviewWidgetKind _thisMonth = OverviewWidgetKind.thisMonth;
+const OverviewWidgetKind _recent = OverviewWidgetKind.recentEntries;
+const OverviewWidgetKind _comingUp = OverviewWidgetKind.comingUp;
+const OverviewWidgetKind _cardless = OverviewWidgetKind.topCategories;
+const List<OverviewWidgetKind> _cardKinds = [
+  _today,
+  _thisMonth,
+  _recent,
+  _comingUp,
+];
 
 OverviewEditDraft _draft(
   List<OverviewWidgetKind> kinds, {

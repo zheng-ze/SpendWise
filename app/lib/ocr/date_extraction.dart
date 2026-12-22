@@ -17,8 +17,8 @@ final _dateShapedPattern = RegExp(
 
 DateTime extractDate(
   RecognizedText text, {
-  String? locale,
   required DateTime now,
+  String? locale,
 }) {
   for (final line in text.lines) {
     final match = _dateShapedPattern.firstMatch(line.text);

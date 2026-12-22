@@ -56,17 +56,18 @@ void main() {
   late LedgerState ledger;
 
   setUp(() {
-    ledger = LedgerState();
-    ledger.addAccount(account(uuid(1), name: 'main'));
-    ledger.addPocket(pocket(uuid(2)), uuid(1));
-    ledger.addAccount(account(uuid(3), name: 'other'));
+    ledger = LedgerState()
+      ..addAccount(account(uuid(1), name: 'main'))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..addAccount(account(uuid(3), name: 'other'));
   });
 
   group('deleteAccount', () {
     test('archives it with its pockets and retains entries', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.addEntry(entry(id: uuid(5), sourceID: uuid(2)));
-      ledger.addEntry(entry(id: uuid(6), sourceID: uuid(3)));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..addEntry(entry(id: uuid(5), sourceID: uuid(2)))
+        ..addEntry(entry(id: uuid(6), sourceID: uuid(3)));
 
       final changes = ledger.deleteAccount(uuid(1));
 
@@ -153,10 +154,11 @@ void main() {
 
   group('deleteCategory', () {
     setUp(() {
-      ledger.addCategory(category(uuid(10)));
-      ledger.addCategory(category(uuid(11), parent: uuid(10)));
-      ledger.addCategory(category(uuid(12), parent: uuid(10)));
-      ledger.addCategory(category(uuid(13)));
+      ledger
+        ..addCategory(category(uuid(10)))
+        ..addCategory(category(uuid(11), parent: uuid(10)))
+        ..addCategory(category(uuid(12), parent: uuid(10)))
+        ..addCategory(category(uuid(13)));
     });
 
     test('archives it and its children keeping the entry categoryID', () {
@@ -239,8 +241,9 @@ void main() {
     });
 
     test('an archived pocket survives an archive and restore round trip', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.restoreAccount(uuid(1));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..restoreAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(2)]?.lifecycle, LifecycleState.active);
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(2)});
@@ -251,9 +254,10 @@ void main() {
     });
 
     test('a referenceOnly pocket is not restorable', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.deletePocket(uuid(2));
-      ledger.purgePocket(uuid(2));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2));
 
       expect(ledger.restorePocket(uuid(2)), isEmpty);
       expect(
@@ -263,9 +267,10 @@ void main() {
     });
 
     test('is blocked while the parent is referenceOnly', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
       expect(
         ledger.moneySources[uuid(1)]?.lifecycle,
         LifecycleState.referenceOnly,
@@ -281,8 +286,9 @@ void main() {
 
   group('restoreCategory', () {
     setUp(() {
-      ledger.addCategory(category(uuid(10)));
-      ledger.addCategory(category(uuid(11), parent: uuid(10)));
+      ledger
+        ..addCategory(category(uuid(10)))
+        ..addCategory(category(uuid(11), parent: uuid(10)));
     });
 
     test('reactivates it and its archived children', () {
@@ -326,10 +332,11 @@ void main() {
     });
 
     test('deleteEntry removes only that entry', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.addEntry(
-        entry(id: uuid(5), amount: Decimal.fromInt(-20), sourceID: uuid(3)),
-      );
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..addEntry(
+          entry(id: uuid(5), amount: Decimal.fromInt(-20), sourceID: uuid(3)),
+        );
 
       final changes = ledger.deleteEntry(uuid(4));
 
@@ -350,8 +357,9 @@ void main() {
     });
 
     test('a new entry cannot reference an archived category', () {
-      ledger.addCategory(category(uuid(10)));
-      ledger.deleteCategory(uuid(10));
+      ledger
+        ..addCategory(category(uuid(10)))
+        ..deleteCategory(uuid(10));
 
       expect(
         () => ledger.addEntry(
@@ -363,20 +371,18 @@ void main() {
     });
 
     test('editing an entry on an already archived category stays allowed', () {
-      ledger.addCategory(category(uuid(10)));
-      ledger.addEntry(
-        entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(10)),
-      );
-      ledger.deleteCategory(uuid(10));
-
-      ledger.updateEntry(
-        entry(
-          id: uuid(4),
-          amount: Decimal.fromInt(-99),
-          sourceID: uuid(1),
-          categoryID: uuid(10),
-        ),
-      );
+      ledger
+        ..addCategory(category(uuid(10)))
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1), categoryID: uuid(10)))
+        ..deleteCategory(uuid(10))
+        ..updateEntry(
+          entry(
+            id: uuid(4),
+            amount: Decimal.fromInt(-99),
+            sourceID: uuid(1),
+            categoryID: uuid(10),
+          ),
+        );
 
       expect(ledger.entries[uuid(4)]?.amount, Decimal.fromInt(-99));
       expect(ledger.entries[uuid(4)]?.categoryID, uuid(10));
@@ -387,9 +393,7 @@ void main() {
     test('updatePocket cannot reactivate under an archived parent', () {
       ledger.deleteAccount(uuid(1));
 
-      final changes = ledger.updatePocket(
-        pocket(uuid(2), name: 'renamed', lifecycle: LifecycleState.active),
-      );
+      final changes = ledger.updatePocket(pocket(uuid(2), name: 'renamed'));
 
       final stored = ledger.moneySources[uuid(2)]!.asPocket!;
       expect(stored.name, 'renamed');
@@ -398,11 +402,11 @@ void main() {
     });
 
     test('updatePocket cannot reactivate under a referenceOnly parent', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
-
-      ledger.updatePocket(pocket(uuid(2), lifecycle: LifecycleState.active));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1))
+        ..updatePocket(pocket(uuid(2)));
 
       expect(
         ledger.moneySources[uuid(2)]?.lifecycle,
@@ -413,20 +417,16 @@ void main() {
 
   group('a category may never outlive its parent', () {
     setUp(() {
-      ledger.addCategory(category(uuid(10)));
-      ledger.addCategory(category(uuid(11), parent: uuid(10)));
+      ledger
+        ..addCategory(category(uuid(10)))
+        ..addCategory(category(uuid(11), parent: uuid(10)));
     });
 
     test('a child cannot reactivate under an archived parent', () {
       ledger.deleteCategory(uuid(10));
 
       final changes = ledger.updateCategory(
-        category(
-          uuid(11),
-          name: 'renamed',
-          parent: uuid(10),
-          lifecycle: LifecycleState.active,
-        ),
+        category(uuid(11), name: 'renamed', parent: uuid(10)),
       );
 
       final stored = ledger.categories[uuid(11)]!;
@@ -437,11 +437,7 @@ void main() {
 
     test('the emitted payload is the stored category, not the argument', () {
       ledger.deleteCategory(uuid(10));
-      final argument = category(
-        uuid(11),
-        parent: uuid(10),
-        lifecycle: LifecycleState.active,
-      );
+      final argument = category(uuid(11), parent: uuid(10));
 
       final changes = ledger.updateCategory(argument);
 
@@ -450,13 +446,11 @@ void main() {
     });
 
     test('reparenting under an archived parent cannot go active', () {
-      ledger.addCategory(category(uuid(12)));
-      ledger.deleteCategory(uuid(12));
-      ledger.deleteCategory(uuid(11));
-
-      ledger.updateCategory(
-        category(uuid(11), parent: uuid(12), lifecycle: LifecycleState.active),
-      );
+      ledger
+        ..addCategory(category(uuid(12)))
+        ..deleteCategory(uuid(12))
+        ..deleteCategory(uuid(11))
+        ..updateCategory(category(uuid(11), parent: uuid(12)));
 
       final stored = ledger.categories[uuid(11)]!;
       expect(stored.parentID, uuid(12));
@@ -476,22 +470,25 @@ void main() {
     });
 
     test('deleteAccount archives every pocket it holds', () {
-      ledger.addPocket(pocket(uuid(8)), uuid(1));
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addPocket(pocket(uuid(8)), uuid(1))
+        ..deleteAccount(uuid(1));
 
       expectPocketInvariants(ledger);
     });
 
     test('updatePocket cannot revive one under an archived parent', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.updatePocket(pocket(uuid(2), lifecycle: LifecycleState.active));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..updatePocket(pocket(uuid(2)));
 
       expectPocketInvariants(ledger);
     });
 
     test('restorePocket cannot revive one under an archived parent', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.restorePocket(uuid(2));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..restorePocket(uuid(2));
 
       expectPocketInvariants(ledger);
     });
@@ -504,8 +501,9 @@ void main() {
     });
 
     test('an archive and restore round trip ends clean', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.restoreAccount(uuid(1));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..restoreAccount(uuid(1));
 
       expectPocketInvariants(ledger);
     });
@@ -553,21 +551,22 @@ void main() {
     });
 
     test('updateAccount cannot re-add a pocket its own purge detached', () {
-      ledger.deletePocket(uuid(2));
-      ledger.purgePocket(uuid(2));
-
-      ledger.updateAccount(
-        account(uuid(1), name: 'main', subPocketIDs: {uuid(2)}),
-      );
+      ledger
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2))
+        ..updateAccount(
+          account(uuid(1), name: 'main', subPocketIDs: {uuid(2)}),
+        );
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, isEmpty);
       expectPocketInvariants(ledger);
     });
 
     test('a detached and re-added pocket id lands under one parent only', () {
-      ledger.deletePocket(uuid(2));
-      ledger.purgePocket(uuid(2));
-      ledger.addPocket(pocket(uuid(2)), uuid(3));
+      ledger
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2))
+        ..addPocket(pocket(uuid(2)), uuid(3));
 
       expectSingleClaimant(ledger, uuid(2));
       expectPocketInvariants(ledger);
@@ -580,7 +579,7 @@ void main() {
       for (final id in accountIDs) {
         state.addAccount(account(id, name: id == uuid(1) ? 'main' : 'other'));
       }
-      state.addPocket(pocket(uuid(2), name: 'pkt'), uuid(1));
+      state.addPocket(pocket(uuid(2)), uuid(1));
       return state;
     }
 
@@ -621,21 +620,22 @@ void main() {
 
   group('no mutator sequence leaves a detached pocket row alive', () {
     test('purgeAccount over a mix of referenced and free pockets', () {
-      ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1));
-      ledger.addEntry(
-        entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(8)),
-      );
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addPocket(pocket(uuid(8), name: 'second'), uuid(1))
+        ..addEntry(
+          entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(8)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expectPocketInvariants(ledger);
     });
 
     test('purgePocket detaches the link with the row', () {
-      ledger.deletePocket(uuid(2));
-      ledger.purgePocket(uuid(2));
+      ledger
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, isEmpty);
@@ -643,11 +643,12 @@ void main() {
     });
 
     test('deleteEntry sweeping the last reference clears both rows', () {
-      ledger.addEntry(
-        entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(2)),
-      );
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addEntry(
+          entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(2)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
       expectPocketInvariants(ledger);
 
       ledger.deleteEntry(uuid(4));
@@ -658,9 +659,9 @@ void main() {
     });
 
     test('a delete, restore, delete, purge run stays consistent', () {
-      ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1));
-
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addPocket(pocket(uuid(8), name: 'second'), uuid(1))
+        ..deleteAccount(uuid(1));
       expectPocketInvariants(ledger);
       ledger.restoreAccount(uuid(1));
       expectPocketInvariants(ledger);
@@ -675,21 +676,22 @@ void main() {
     });
 
     test('restorePocket after its parent purged away is a no-op', () {
-      ledger.deletePocket(uuid(2));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
-
-      ledger.restorePocket(uuid(2));
-      ledger.restoreAccount(uuid(1));
+      ledger
+        ..deletePocket(uuid(2))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1))
+        ..restorePocket(uuid(2))
+        ..restoreAccount(uuid(1));
 
       expect(ledger.moneySources.keys, [uuid(3)]);
       expectPocketInvariants(ledger);
     });
 
     test('addPocket onto a referenceOnly parent is rejected', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(
         () => ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1)),
@@ -700,11 +702,11 @@ void main() {
     });
 
     test('purging a pocket then updating the account keeps links honest', () {
-      ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1));
-      ledger.deletePocket(uuid(8));
-      ledger.purgePocket(uuid(8));
-
-      ledger.updateAccount(account(uuid(1), name: 'renamed'));
+      ledger
+        ..addPocket(pocket(uuid(8), name: 'second'), uuid(1))
+        ..deletePocket(uuid(8))
+        ..purgePocket(uuid(8))
+        ..updateAccount(account(uuid(1), name: 'renamed'));
 
       expect(ledger.moneySources[uuid(1)]?.asAccount?.subPocketIDs, {uuid(2)});
       expectPocketInvariants(ledger);
@@ -721,8 +723,9 @@ void main() {
     });
 
     test('restoreAccount twice', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.restoreAccount(uuid(1));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..restoreAccount(uuid(1));
       final snapshot = Map.of(ledger.moneySources);
 
       expect(ledger.restoreAccount(uuid(1)), isEmpty);
@@ -730,8 +733,9 @@ void main() {
     });
 
     test('purgeAccount twice', () {
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
       final snapshot = Map.of(ledger.moneySources);
 
       expect(ledger.purgeAccount(uuid(1)), isEmpty);
@@ -748,8 +752,9 @@ void main() {
     });
 
     test('deleteCategory twice', () {
-      ledger.addCategory(category(uuid(7)));
-      ledger.deleteCategory(uuid(7));
+      ledger
+        ..addCategory(category(uuid(7)))
+        ..deleteCategory(uuid(7));
       final snapshot = Map.of(ledger.categories);
 
       expect(ledger.deleteCategory(uuid(7)), isEmpty);
@@ -757,9 +762,10 @@ void main() {
     });
 
     test('restoreCategory twice', () {
-      ledger.addCategory(category(uuid(7)));
-      ledger.deleteCategory(uuid(7));
-      ledger.restoreCategory(uuid(7));
+      ledger
+        ..addCategory(category(uuid(7)))
+        ..deleteCategory(uuid(7))
+        ..restoreCategory(uuid(7));
       final snapshot = Map.of(ledger.categories);
 
       expect(ledger.restoreCategory(uuid(7)), isEmpty);
@@ -767,9 +773,10 @@ void main() {
     });
 
     test('purgeCategory twice', () {
-      ledger.addCategory(category(uuid(7)));
-      ledger.deleteCategory(uuid(7));
-      ledger.purgeCategory(uuid(7));
+      ledger
+        ..addCategory(category(uuid(7)))
+        ..deleteCategory(uuid(7))
+        ..purgeCategory(uuid(7));
       final snapshot = Map.of(ledger.categories);
 
       expect(ledger.purgeCategory(uuid(7)), isEmpty);
@@ -777,8 +784,9 @@ void main() {
     });
 
     test('deleteEntry twice', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.deleteEntry(uuid(4));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..deleteEntry(uuid(4));
       final snapshot = Map.of(ledger.entries);
 
       expect(ledger.deleteEntry(uuid(4)), isEmpty);

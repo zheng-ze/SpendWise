@@ -25,8 +25,7 @@ const _planThreeID = '33333333-cccc-3333-cccc-333333333333';
 
 final _today = DateTime.utc(2027, 4, 7);
 
-DateRange _april() =>
-    DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+DateRange _april() => DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 void _expense(
   LedgerState state,
@@ -86,7 +85,7 @@ void _transfer(
 
 void _periodEntries(LedgerState state) {
   const p = 'a0000000-0000-0000-0000-';
-  _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4, 1));
+  _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4));
   _expense(state, '${p}000000000002', '-9.75', DateTime.utc(2027, 4, 4));
   _expense(state, '${p}000000000003', '-7.00', DateTime.utc(2027, 4, 5));
   _expense(state, '${p}000000000004', '-13.50', DateTime.utc(2027, 4, 7));
@@ -165,7 +164,7 @@ void main() {
       DateTime.utc(2027, 4, 7),
       DateTime.utc(2027, 4, 5),
       DateTime.utc(2027, 4, 4),
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
     ]);
 
     final seventh = days.firstWhere(
@@ -207,7 +206,7 @@ void main() {
     expect(future.single.expense, Decimal.parse('3.00'));
 
     final scoped = evaluate(
-      RegisterDaysQuery(window: _april(), sourceIDs: {savingsID}),
+      RegisterDaysQuery(window: _april(), sourceIDs: const {savingsID}),
       state,
       today: _today,
     );
@@ -234,25 +233,26 @@ void main() {
       DateTime.utc(2027, 4, 3),
       categoryID: hiddenID,
     );
-    state.addEntry(
-      Entry(
-        id: '${p}000000000004',
-        amount: Decimal.parse('100.00'),
-        name: 'Opening balance',
-        sourceID: checkingID,
-        date: DateTime.utc(2027, 4, 3),
-        includeInAnalysis: false,
-        systemKind: SystemEntryKind.openingBalance,
-      ),
-    );
-    state.addAccount(
-      Account(
-        id: _flaggedID,
-        name: 'Flagged',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
+    state
+      ..addEntry(
+        Entry(
+          id: '${p}000000000004',
+          amount: Decimal.parse('100.00'),
+          name: 'Opening balance',
+          sourceID: checkingID,
+          date: DateTime.utc(2027, 4, 3),
+          includeInAnalysis: false,
+          systemKind: SystemEntryKind.openingBalance,
+        ),
+      )
+      ..addAccount(
+        Account(
+          id: _flaggedID,
+          name: 'Flagged',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      );
     _transfer(
       state,
       '${p}000000000005',
@@ -300,7 +300,7 @@ void main() {
   test('recentOrdersNewestFirstAndAppliesLimit', () {
     final state = standardBook();
     const p = 'c0000000-0000-0000-0000-';
-    _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4, 1));
+    _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4));
     _expense(state, '${p}000000000002', '-7.00', DateTime.utc(2027, 4, 5));
     _expense(
       state,
@@ -367,8 +367,9 @@ void main() {
     ).map((record) => record.entry.id).toList();
     final before = ids();
 
-    state.archiveEntry('c0000000-0000-0000-0000-000000000001');
-    state.restoreEntry('c0000000-0000-0000-0000-000000000001');
+    state
+      ..archiveEntry('c0000000-0000-0000-0000-000000000001')
+      ..restoreEntry('c0000000-0000-0000-0000-000000000001');
 
     expect(ids(), before);
   });
@@ -455,7 +456,9 @@ void main() {
     );
     expect(transfers.single.matches.single.entry.name, 'rent buffer');
 
-    final none = search(SearchQuery(query: 'ramen', sourceIDs: {savingsID}));
+    final none = search(
+      SearchQuery(query: 'ramen', sourceIDs: const {savingsID}),
+    );
     expect(none, isEmpty);
   });
 
@@ -577,7 +580,7 @@ void main() {
     ]);
 
     final scoped = evaluate(
-      UpcomingQuery(window: window, sourceIDs: {savingsID}),
+      UpcomingQuery(window: window, sourceIDs: const {savingsID}),
       state,
       today: _today,
     );
@@ -617,22 +620,23 @@ void main() {
       ),
     );
     const archivedID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-    state.addAccount(
-      Account(
-        id: archivedID,
-        name: 'Archived',
-        type: AccountType.card,
-        statementDay: 10,
-      ),
-    );
-    state.deleteAccount(archivedID);
-    state.addAccount(
-      Account(
-        id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-        name: 'No cut',
-        type: AccountType.card,
-      ),
-    );
+    state
+      ..addAccount(
+        Account(
+          id: archivedID,
+          name: 'Archived',
+          type: AccountType.card,
+          statementDay: 10,
+        ),
+      )
+      ..deleteAccount(archivedID)
+      ..addAccount(
+        Account(
+          id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+          name: 'No cut',
+          type: AccountType.card,
+        ),
+      );
 
     List<UpcomingStatement> statements(UpcomingQuery query, DateTime today) =>
         evaluate(
@@ -651,12 +655,21 @@ void main() {
     expect(closing.single.date, DateTime.utc(2027, 4, 10));
     expect(closing.single.cycleAmount, Decimal.parse('50.00'));
 
-    final cardScoped = statements(UpcomingQuery(sourceIDs: {_cardID}), _today);
+    final cardScoped = statements(
+      UpcomingQuery(sourceIDs: const {_cardID}),
+      _today,
+    );
     expect(cardScoped, hasLength(1));
     expect(cardScoped.single.date, DateTime.utc(2027, 4, 10));
     expect(cardScoped.single.cycleAmount, Decimal.parse('50.00'));
-    expect(statements(UpcomingQuery(sourceIDs: <String>{}), _today), isEmpty);
-    expect(statements(UpcomingQuery(sourceIDs: {checkingID}), _today), isEmpty);
+    expect(
+      statements(UpcomingQuery(sourceIDs: const <String>{}), _today),
+      isEmpty,
+    );
+    expect(
+      statements(UpcomingQuery(sourceIDs: const {checkingID}), _today),
+      isEmpty,
+    );
   });
 
   test('registerSkipsEntriesThatAreNotActive', () {
@@ -685,7 +698,7 @@ void main() {
     );
 
     final weeks = evaluate(
-      WeeksQuery(window: _april(), sourceIDs: {checkingID}),
+      WeeksQuery(window: _april(), sourceIDs: const {checkingID}),
       ledger,
       today: _today,
     );
@@ -719,7 +732,7 @@ void main() {
     );
 
     final calendar = evaluate(
-      CalendarDaysQuery(window: _april(), sourceIDs: {checkingID}),
+      CalendarDaysQuery(window: _april(), sourceIDs: const {checkingID}),
       ledger,
       today: _today,
     );
@@ -747,13 +760,13 @@ void main() {
     final state = standardBook();
     const p = 'a0000000-0000-0000-0000-';
     _expense(state, '${p}000000000001', '-4.50', DateTime.utc(2027, 3, 31));
-    _expense(state, '${p}000000000002', '-25.25', DateTime.utc(2027, 4, 1));
+    _expense(state, '${p}000000000002', '-25.25', DateTime.utc(2027, 4));
     _expense(state, '${p}000000000003', '-9.75', DateTime.utc(2027, 4, 4));
     _expense(state, '${p}000000000004', '-7.00', DateTime.utc(2027, 4, 5));
     _expense(state, '${p}000000000005', '-13.50', DateTime.utc(2027, 4, 7));
     _expense(state, '${p}000000000006', '-3.00', DateTime.utc(2027, 4, 10));
     _expense(state, '${p}000000000007', '-6.00', DateTime.utc(2027, 4, 15));
-    _expense(state, '${p}000000000008', '-8.00', DateTime.utc(2027, 5, 1));
+    _expense(state, '${p}000000000008', '-8.00', DateTime.utc(2027, 5));
 
     final weeks = evaluate(WeeksQuery(window: _april()), state, today: _today);
     expect(weeks.map((week) => week.range), [
@@ -804,7 +817,7 @@ void main() {
     expect(period.spent, Decimal.parse('64.50'));
 
     final scoped = evaluate(
-      WeeksQuery(window: _april(), sourceIDs: {savingsID}),
+      WeeksQuery(window: _april(), sourceIDs: const {savingsID}),
       state,
       today: _today,
     );
@@ -812,7 +825,7 @@ void main() {
     expect(scoped[0].expenseItemCount, 0);
 
     final none = evaluate(
-      WeeksQuery(window: _april(), sourceIDs: {}),
+      WeeksQuery(window: _april(), sourceIDs: const {}),
       state,
       today: _today,
     );
@@ -840,7 +853,7 @@ void main() {
     _expense(state, '${p}000000000001', '-4.50', DateTime.utc(2027, 3, 31));
     _expense(state, '${p}000000000002', '-5.00', DateTime.utc(2027, 4, 2));
     _expense(state, '${p}000000000003', '-11.00', DateTime.utc(2027, 4, 28));
-    _expense(state, '${p}000000000004', '-8.00', DateTime.utc(2027, 5, 1));
+    _expense(state, '${p}000000000004', '-8.00', DateTime.utc(2027, 5));
 
     final april = evaluate(WeeksQuery(window: _april()), state, today: _today);
     final opening = april.firstWhere(
@@ -856,7 +869,7 @@ void main() {
 
     final march = evaluate(
       WeeksQuery(
-        window: DateRange(DateTime.utc(2027, 3, 1), DateTime.utc(2027, 4, 1)),
+        window: DateRange(DateTime.utc(2027, 3), DateTime.utc(2027, 4)),
       ),
       state,
       today: _today,
@@ -869,7 +882,7 @@ void main() {
 
     final may = evaluate(
       WeeksQuery(
-        window: DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1)),
+        window: DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 6)),
       ),
       state,
       today: _today,
@@ -884,7 +897,7 @@ void main() {
   test('calendarMarksRecordedAndPlannedDays', () {
     final state = standardBook();
     const p = 'a0000000-0000-0000-0000-';
-    _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4, 1));
+    _expense(state, '${p}000000000001', '-25.25', DateTime.utc(2027, 4));
     _expense(
       state,
       '${p}000000000002',
@@ -910,21 +923,21 @@ void main() {
       state,
       id: _planOneID,
       anchor: DateTime.utc(2027, 4, 7),
-      lastResolvedDate: DateTime.utc(2027, 4, 1),
+      lastResolvedDate: DateTime.utc(2027, 4),
       name: 'weekly',
     );
     _addPlan(
       state,
       id: _planTwoID,
       anchor: DateTime.utc(2027, 4, 7),
-      lastResolvedDate: DateTime.utc(2027, 4, 1),
+      lastResolvedDate: DateTime.utc(2027, 4),
       name: 'second weekly',
     );
     _addPlan(
       state,
       id: _planThreeID,
-      anchor: DateTime.utc(2027, 3, 1),
-      lastResolvedDate: DateTime.utc(2027, 3, 1),
+      anchor: DateTime.utc(2027, 3),
+      lastResolvedDate: DateTime.utc(2027, 3),
       endDate: DateTime.utc(2027, 4, 2),
       name: 'ended',
     );
@@ -942,7 +955,7 @@ void main() {
       today: _today,
     );
     expect(calendar.map((day) => day.date), [
-      DateTime.utc(2027, 4, 1),
+      DateTime.utc(2027, 4),
       DateTime.utc(2027, 4, 7),
       DateTime.utc(2027, 4, 10),
       DateTime.utc(2027, 4, 14),
@@ -1018,15 +1031,15 @@ void main() {
     final first = RegisterDaysQuery(window: _april());
     expect(
       RegisterDaysQuery(
-        window: DateRange(
-          DateTime.utc(2027, 4, 1, 9),
-          DateTime.utc(2027, 5, 1),
-        ),
+        window: DateRange(DateTime.utc(2027, 4, 1, 9), DateTime.utc(2027, 5)),
       ),
       first,
     );
 
-    final scoped = RegisterDaysQuery(window: _april(), sourceIDs: {checkingID});
+    final scoped = RegisterDaysQuery(
+      window: _april(),
+      sourceIDs: const {checkingID},
+    );
     expect(
       RegisterDaysQuery(
         window: _april(),
@@ -1045,7 +1058,7 @@ void main() {
       ..remove(savingsID)
       ..add(_flaggedID);
     expect(
-      WeeksQuery(window: _april(), sourceIDs: {checkingID, savingsID}),
+      WeeksQuery(window: _april(), sourceIDs: const {checkingID, savingsID}),
       weeks,
     );
 
@@ -1055,13 +1068,16 @@ void main() {
     final calendar = CalendarDaysQuery(window: _april());
     expect(CalendarDaysQuery(window: _april()), calendar);
     expect(
-      CalendarDaysQuery(window: _april(), sourceIDs: {checkingID}),
+      CalendarDaysQuery(window: _april(), sourceIDs: const {checkingID}),
       isNot(calendar),
     );
 
     final upcoming = UpcomingQuery(window: _april());
     expect(UpcomingQuery(window: _april()), upcoming);
-    expect(UpcomingQuery(sourceIDs: {checkingID}), isNot(UpcomingQuery()));
+    expect(
+      UpcomingQuery(sourceIDs: const {checkingID}),
+      isNot(UpcomingQuery()),
+    );
     expect(UpcomingQuery(), isNot(upcoming));
 
     final card = CardStatementQuery(accountID: checkingID);
@@ -1083,10 +1099,7 @@ void main() {
   test('queriesOverReversedWindowsThrow', () {
     final state = standardBook();
     _periodEntries(state);
-    final reversed = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 4, 1),
-    );
+    final reversed = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 4));
 
     expect(
       () => evaluate(RegisterDaysQuery(window: reversed), state, today: _today),
@@ -1175,20 +1188,21 @@ void main() {
         sourceID: sourceID,
       );
     }
-    state.addPlan(
-      RecurringPlan(
-        id: _planTwoID,
-        template: EntryTemplate(
-          amount: Decimal.zero,
-          name: 'zero',
-          sourceID: checkingID,
+    state
+      ..addPlan(
+        RecurringPlan(
+          id: _planTwoID,
+          template: EntryTemplate(
+            amount: Decimal.zero,
+            name: 'zero',
+            sourceID: checkingID,
+          ),
+          frequency: RecurrenceFrequency.weekly,
+          anchor: occurrence,
+          lastResolvedDate: DateTime.utc(2027, 4, 2),
         ),
-        frequency: RecurrenceFrequency.weekly,
-        anchor: occurrence,
-        lastResolvedDate: DateTime.utc(2027, 4, 2),
-      ),
-    );
-    state.deletePocket(pocketID);
+      )
+      ..deletePocket(pocketID);
 
     final window = DateRange(
       DateTime.utc(2027, 4, 7),

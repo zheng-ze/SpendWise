@@ -13,22 +13,22 @@ import 'package:spendwise/ui/plans/plan_projection.dart';
 const _needsAttentionLabel = 'Needs attention';
 
 List<RecurringPlan> sortedPlans(List<RecurringPlan> plans, DateTime now) {
-  final sorted = [...plans];
-  sorted.sort((a, b) {
-    final aNext = a.nextOccurrence(onOrAfter: now);
-    final bNext = b.nextOccurrence(onOrAfter: now);
+  return [...plans]..sort((a, b) => _compareByNextOccurrence(a, b, now));
+}
 
-    final dateComparison = switch ((aNext, bNext)) {
-      (null, null) => 0,
-      (null, _) => 1,
-      (_, null) => -1,
-      (final aDate?, final bDate?) => aDate.compareTo(bDate),
-    };
-    if (dateComparison != 0) return dateComparison;
+int _compareByNextOccurrence(RecurringPlan a, RecurringPlan b, DateTime now) {
+  final aNext = a.nextOccurrence(onOrAfter: now);
+  final bNext = b.nextOccurrence(onOrAfter: now);
 
-    return a.template.name.compareTo(b.template.name);
-  });
-  return sorted;
+  final dateComparison = switch ((aNext, bNext)) {
+    (null, null) => 0,
+    (null, _) => 1,
+    (_, null) => -1,
+    (final aDate?, final bDate?) => aDate.compareTo(bDate),
+  };
+  if (dateComparison != 0) return dateComparison;
+
+  return a.template.name.compareTo(b.template.name);
 }
 
 String planCountLabel(int count) => count == 1 ? '1 plan' : '$count plans';
@@ -59,7 +59,7 @@ PlanRowView _planRow(
 }
 
 class PlanRowView {
-  const PlanRowView({
+  const new({
     required this.id,
     required this.name,
     required this.nextDate,
@@ -76,22 +76,22 @@ class PlanRowView {
   final AmountKind kind;
 }
 
-sealed class PlanListStep {}
+sealed class PlanListStep;
 
 class PlanAttentionEditRequested extends PlanListStep {
-  PlanAttentionEditRequested(this.planID);
+  new(this.planID);
 
   final String planID;
 }
 
 class PlanAttentionDeleteRequested extends PlanListStep {
-  PlanAttentionDeleteRequested(this.planID);
+  new(this.planID);
 
   final String planID;
 }
 
 class PlanListViewState {
-  const PlanListViewState({
+  const new({
     required this.rows,
     required this.countLabel,
     this.notices = const [],
@@ -141,7 +141,7 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
 
   @override
   void selectPlan(String id) =>
-      ref.read(selectedPlanProvider.notifier).select(id);
+      ref.read(selectedPlanProvider.notifier).value = id;
 
   @override
   void runAttentionAction(String planID, PlanAttentionAction action) {
@@ -197,7 +197,8 @@ class PlanListNotifier extends AsyncNotifier<PlanListViewState>
   }
 }
 
-final planListViewModelProvider =
+final AsyncNotifierProvider<PlanListNotifier, PlanListViewState>
+planListViewModelProvider =
     AsyncNotifierProvider.autoDispose<PlanListNotifier, PlanListViewState>(
       PlanListNotifier.new,
       retry: (_, _) => null,

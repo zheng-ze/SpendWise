@@ -2,14 +2,20 @@ import 'package:decimal/decimal.dart';
 
 const _quotientScale = 30;
 
+Decimal roundWhole(Decimal value) => value.round();
+
+Decimal floorWhole(Decimal value) => value.floor();
+
+Decimal ceilWhole(Decimal value) => value.ceil();
+
 BigInt roundedQuotient(Decimal numerator, Decimal denominator) =>
-    _quotient(numerator, denominator).round(scale: 0).toBigInt();
+    roundWhole(_quotient(numerator, denominator)).toBigInt();
 
 BigInt floorQuotient(Decimal numerator, Decimal denominator) =>
-    _quotient(numerator, denominator).floor(scale: 0).toBigInt();
+    floorWhole(_quotient(numerator, denominator)).toBigInt();
 
 BigInt ceilQuotient(Decimal numerator, Decimal denominator) =>
-    _quotient(numerator, denominator).ceil(scale: 0).toBigInt();
+    ceilWhole(_quotient(numerator, denominator)).toBigInt();
 
 Decimal scaledQuotient(
   Decimal numerator,

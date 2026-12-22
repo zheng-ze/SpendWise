@@ -49,8 +49,8 @@ void main() {
   );
 
   Budget budget({
-    String? categoryID,
     required String id,
+    String? categoryID,
     String amount = '100',
   }) {
     return Budget(id: id, categoryID: categoryID, limit: dec(amount));
@@ -76,8 +76,7 @@ void main() {
           () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
         ),
       ],
-    );
-    container.listen(budgetsListViewModelProvider, (_, _) {});
+    )..listen(budgetsListViewModelProvider, (_, _) {});
     addTearDown(container.dispose);
     return container;
   }
@@ -95,15 +94,14 @@ void main() {
   });
 
   test('reselecting the same budget keeps the selection', () async {
-    final first = budget(categoryID: null, id: 'b1');
+    final first = budget(id: 'b1');
     final second = budget(categoryID: food.id, id: 'b2');
     final container = buildContainer(
       buildLedger(budgets: {first.id: first, second.id: second}),
     );
     await container.read(budgetsListViewModelProvider.future);
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-
-    viewModel.requestBudgetDetail(first.id);
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestBudgetDetail(first.id);
     final selected = container.read(selectedBudgetProvider);
     expect(
       container
@@ -128,7 +126,7 @@ void main() {
 
   test('selection survives the initial loading state until cleared', () async {
     final pending = Completer<List<AnalysisItem>>();
-    final overall = budget(categoryID: null, id: 'b1');
+    final overall = budget(id: 'b1');
     final ledger = buildLedger(budgets: {overall.id: overall});
     final container = ProviderContainer(
       overrides: [
@@ -167,7 +165,8 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
-          return syncComputeRunner(state);
+          final result = await syncComputeRunner(state);
+          return result;
         }),
       ],
     );
@@ -180,8 +179,8 @@ void main() {
     final cache = container.read(ledgerSessionProvider)!.analysisCache;
     await cache.refresh(ledger.state, sourceRevision: ledger.revision);
     await container.pump();
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-    viewModel.requestBudgetDetail(overall.id);
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestBudgetDetail(overall.id);
 
     fail = true;
     ledger.commands.updateBudgetLimit(overall.id, dec('200'));
@@ -242,9 +241,8 @@ void main() {
       'listener receives nothing', () async {
     final container = buildContainer(buildLedger());
     await container.read(budgetsListViewModelProvider.future);
-    final viewModel = container.read(budgetsListViewModelProvider.notifier);
-
-    viewModel.requestNewBudget();
+    final viewModel = container.read(budgetsListViewModelProvider.notifier)
+      ..requestNewBudget();
     final recorder = StepRecorder<BudgetsStep>(viewModel);
 
     expect(recorder.steps, isEmpty);
@@ -260,7 +258,7 @@ void main() {
         name: 'Lunch',
         sourceID: account.id,
         categoryID: hawker.id,
-        date: DateTime.utc(2026, 3, 1),
+        date: DateTime.utc(2026, 3),
       );
       final state = LedgerState(
         moneySources: {account.id: MoneySource.account(account)},
@@ -291,9 +289,10 @@ void main() {
         budgetAllowanceNote(result.overview!.allSpending.allowance),
       );
       expect(result.summary?.allowance?.over, isFalse);
-      container
-          .read(budgetsMonthChoiceProvider.notifier)
-          .set(DateTime.utc(2026, 4));
+      container.read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
+        2026,
+        4,
+      );
       await container.pump();
       final april = container.read(budgetsListViewModelProvider).requireValue;
       expect(april.overview!.allSpending.spent, Decimal.zero);
@@ -308,7 +307,7 @@ void main() {
       name: 'Feast',
       sourceID: account.id,
       categoryID: food.id,
-      date: DateTime.utc(2026, 3, 1),
+      date: DateTime.utc(2026, 3),
     );
     final state = LedgerState(
       moneySources: {account.id: MoneySource.account(account)},
@@ -360,7 +359,8 @@ void main() {
         ledgerProvider.overrideWithValue(ledger),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
-          return syncComputeRunner(state);
+          final result = await syncComputeRunner(state);
+          return result;
         }),
       ],
     );
@@ -421,9 +421,8 @@ void main() {
       type: AccountType.checking,
     );
     final dining = testCategory(
-      id: paceCategoryIDs[paceDining]!,
+      id: paceCategoryIDs[paceDining],
       name: paceDining,
-      kind: CategoryKind.expense,
     );
     ledger.commands.addAccount(account);
     ledger.commands.addCategory(dining);
@@ -465,19 +464,19 @@ void main() {
 
     expect(
       cardNamed(state, paceDining).forecast?.chip,
-      'Over by S\$98.15 at this pace',
+      r'Over by S$98.15 at this pace',
     );
     expect(cardNamed(state, paceGroceries).forecast?.chip, 'On pace');
     expect(
       cardNamed(state, paceTransport).forecast?.chip,
-      'Over by S\$11.07 at this pace',
+      r'Over by S$11.07 at this pace',
     );
   });
 
   test('the summary carries the All spending forecast and legend', () async {
     final state = await paceState(paceLedger());
 
-    expect(state.summary?.forecast?.chip, 'Over by S\$7.30 at this pace');
+    expect(state.summary?.forecast?.chip, r'Over by S$7.30 at this pace');
     expect(state.summary?.showsForecastLegend, isTrue);
     expect(state.summary?.legendForecast, isTrue);
     expect(state.summary?.legendLimit, isTrue);
@@ -522,7 +521,7 @@ void main() {
 
     final transport = cardNamed(state, paceTransport);
     expect(transport.allowance, (text: 'Over budget', over: true));
-    expect(transport.forecast?.chip, 'Over by S\$11.07 at this pace');
+    expect(transport.forecast?.chip, r'Over by S$11.07 at this pace');
   });
 
   test('a forecast-only failure in the current month surfaces', () async {

@@ -25,7 +25,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final saved = DisplayPreferences(
         appearance: Appearance.dark,
-        overviewWidgets: [
+        overviewWidgets: const [
           OverviewWidgetKind.comingUp,
           OverviewWidgetKind.today,
         ],
@@ -66,7 +66,7 @@ void main() {
     test('the safeToSpend kind code round-trips in overviewWidgets', () async {
       final prefs = await SharedPreferences.getInstance();
       final saved = DisplayPreferences(
-        overviewWidgets: [
+        overviewWidgets: const [
           OverviewWidgetKind.safeToSpend,
           OverviewWidgetKind.today,
         ],
@@ -84,7 +84,7 @@ void main() {
     test('the paceVsUsual kind code round-trips in overviewWidgets', () async {
       final prefs = await SharedPreferences.getInstance();
       final saved = DisplayPreferences(
-        overviewWidgets: [
+        overviewWidgets: const [
           OverviewWidgetKind.paceVsUsual,
           OverviewWidgetKind.today,
         ],
@@ -104,7 +104,7 @@ void main() {
       () async {
         final prefs = await SharedPreferences.getInstance();
         final saved = DisplayPreferences(
-          overviewWidgets: [
+          overviewWidgets: const [
             OverviewWidgetKind.subscriptions,
             OverviewWidgetKind.today,
           ],
@@ -143,7 +143,7 @@ void main() {
     test('chosen account balance IDs round-trip', () async {
       final prefs = await SharedPreferences.getInstance();
       final saved = DisplayPreferences(
-        accountBalanceIDs: ChosenSourceIDs({_idB, _idA}),
+        accountBalanceIDs: ChosenSourceIDs(const {_idB, _idA}),
       );
 
       await DisplayPreferencesStore(prefs).save(saved);

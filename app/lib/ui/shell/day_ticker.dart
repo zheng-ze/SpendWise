@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:spendwise/boot/app_timer.dart';
 
 class DayTicker with WidgetsBindingObserver {
-  DayTicker({
+  new({
     required this.clock,
     required this.onDayChanged,
     this.arm = armRealTimer,

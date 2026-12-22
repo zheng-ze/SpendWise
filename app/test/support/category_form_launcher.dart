@@ -11,7 +11,7 @@ import 'pump_app.dart';
 const categoryFormLauncherLabel = 'Open category form';
 
 class _Launcher extends StatelessWidget {
-  const _Launcher({this.category, this.presetParentID});
+  const new({this.category, this.presetParentID});
 
   final TransactionCategory? category;
   final String? presetParentID;

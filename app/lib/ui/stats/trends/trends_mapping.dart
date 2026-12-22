@@ -18,7 +18,7 @@ const _pageNext = 1;
 const _rangeSeparator = ' - ';
 
 class TrendsMapping {
-  const TrendsMapping({
+  const new({
     required this.page,
     required this.intent,
     required this.categories,

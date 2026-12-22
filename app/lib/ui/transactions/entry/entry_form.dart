@@ -18,7 +18,7 @@ void _scheduleDismiss(BuildContext context, VoidCallback? onDismiss) {
 }
 
 class EntryForm extends ConsumerWidget {
-  const EntryForm({super.key, this.onDismiss, this.onRetry});
+  const new({super.key, this.onDismiss, this.onRetry});
 
   final VoidCallback? onDismiss;
 

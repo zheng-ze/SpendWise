@@ -32,8 +32,9 @@ class BannedCast extends AnalysisRule {
     final path = context.definingUnit.file.path;
     if (!isTypeCheckedFile(path) || isMapperFile(path)) return;
     final visitor = _Visitor(this);
-    registry.addAsExpression(this, visitor);
-    registry.addCastPattern(this, visitor);
+    registry
+      ..addAsExpression(this, visitor)
+      ..addCastPattern(this, visitor);
   }
 }
 

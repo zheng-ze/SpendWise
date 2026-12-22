@@ -12,9 +12,9 @@ const _titleLabel = 'Inside which category?';
 
 const topLevelLabel = 'Top level';
 
-const _selectedIcon = Icons.check;
+const IconData _selectedIcon = Icons.check;
 
-const _topLevelIcon = Icons.sell_outlined;
+const IconData _topLevelIcon = Icons.sell_outlined;
 
 const double _rowMinHeight = 48;
 const double _rowVerticalPadding = 10;
@@ -23,7 +23,7 @@ const double _leadingSize = 28;
 const double _topLevelIconSize = 18;
 
 class ParentChoice {
-  const ParentChoice(this.parentID);
+  const new(this.parentID);
 
   final String? parentID;
 }
@@ -68,7 +68,7 @@ Future<ParentChoice?> showParentPickerSheet({
 }
 
 class _TopLevelLeading extends StatelessWidget {
-  const _TopLevelLeading();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +85,7 @@ class _TopLevelLeading extends StatelessWidget {
 }
 
 class _ParentRow extends StatelessWidget {
-  const _ParentRow({
+  const new({
     required this.label,
     required this.leading,
     required this.choice,

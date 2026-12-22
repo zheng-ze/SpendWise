@@ -11,7 +11,7 @@ import 'query_stubs.dart';
 typedef ForecastRead = AnalysisQueryResult<BudgetForecasts>;
 typedef ForecastReadTransform = ForecastRead Function(ForecastRead real);
 
-const forecastReadPending = ForecastRead(
+const AnalysisQueryResult<BudgetForecasts> forecastReadPending = ForecastRead(
   value: null,
   state: AnalysisQueryState.loading,
   sourceRevision: null,
@@ -32,7 +32,7 @@ ForecastRead forecastReadStamped(ForecastRead real, int sourceRevision) =>
     );
 
 class ForecastReadQueries extends AnalysisQueries with QueryStubs {
-  ForecastReadQueries({
+  new({
     required super.ledger,
     required super.cache,
     required super.today,
@@ -45,7 +45,7 @@ class ForecastReadQueries extends AnalysisQueries with QueryStubs {
 }
 
 class _ForecastReadNotifier extends AnalysisQueriesNotifier {
-  _ForecastReadNotifier(this.transform);
+  new(this.transform);
 
   final ForecastReadTransform transform;
 

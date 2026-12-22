@@ -9,22 +9,21 @@ final _today = DateTime.utc(2026, 3, 20);
 final _wideWindow = DateRange(DateTime.utc(2026), DateTime.utc(2027));
 
 LedgerState _ledger() {
-  final ledger = LedgerState();
-  ledger.addAccount(
-    Account(id: _accountID, name: 'wallet', type: AccountType.savings),
-  );
-  ledger.addCategory(
-    TransactionCategory(
-      id: _categoryID,
-      name: 'rent',
-      kind: CategoryKind.expense,
-      colorHex: '#888888',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  return ledger;
+  return LedgerState()
+    ..addAccount(
+      Account(id: _accountID, name: 'wallet', type: AccountType.savings),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: _categoryID,
+        name: 'rent',
+        kind: CategoryKind.expense,
+        colorHex: '#888888',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
 }
 
 EntryTemplate _template() => EntryTemplate(
@@ -34,8 +33,8 @@ EntryTemplate _template() => EntryTemplate(
 );
 
 RecurringPlan _plan({
-  String id = _planID,
   required DateTime anchor,
+  String id = _planID,
   DateTime? endDate,
   DateTime? lastResolvedDate,
 }) => RecurringPlan(
@@ -77,9 +76,9 @@ Entry _postedOn(LedgerState ledger, DateTime date) {
 
 void main() {
   test('resolved plan entries are found and a manual look-alike is not', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
-    ledger.resolvePlans(_today);
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)))
+      ..resolvePlans(_today);
     final manual = Entry(
       date: DateTime.utc(2026, 2, 15),
       amount: Decimal.fromInt(-25),
@@ -100,17 +99,17 @@ void main() {
 
   test('uppercase plan ids still recognise their entries', () {
     const upperID = '00000000-0000-4000-8000-0000000000AB';
-    final ledger = _ledger();
-    ledger.addPlan(_plan(id: upperID, anchor: DateTime.utc(2026, 3, 15)));
-    ledger.resolvePlans(_today);
+    final ledger = _ledger()
+      ..addPlan(_plan(id: upperID, anchor: DateTime.utc(2026, 3, 15)))
+      ..resolvePlans(_today);
 
     expect(_found(ledger), {_idOn(DateTime.utc(2026, 3, 15))});
   });
 
   test('an entry edited after posting is found through the schedule walk', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
-    ledger.resolvePlans(_today);
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)))
+      ..resolvePlans(_today);
     final posted = _postedOn(ledger, DateTime.utc(2026, 2, 15));
     ledger.updateEntry(
       Entry(
@@ -127,12 +126,12 @@ void main() {
   });
 
   test('an entry survives its plan anchor moving, through the date check', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: _today));
-    ledger.resolvePlans(_today);
-    ledger.updatePlan(
-      _plan(anchor: DateTime.utc(2026, 3, 27), lastResolvedDate: _today),
-    );
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: _today))
+      ..resolvePlans(_today)
+      ..updatePlan(
+        _plan(anchor: DateTime.utc(2026, 3, 27), lastResolvedDate: _today),
+      );
 
     expect(_found(ledger), {_idOn(_today)});
   });
@@ -140,18 +139,17 @@ void main() {
   test('a shortened end date keeps entries made beyond the stuck cursor', () {
     final ledger = _ledger();
     final januaryCursor = DateTime.utc(2026, 1, 15);
-    ledger.addPlan(
-      _plan(anchor: januaryCursor, lastResolvedDate: januaryCursor),
-    );
-    ledger.addEntry(_occurrence(DateTime.utc(2026, 2, 15)));
-    ledger.addEntry(_occurrence(DateTime.utc(2026, 3, 15)));
-    ledger.updatePlan(
-      _plan(
-        anchor: januaryCursor,
-        endDate: DateTime.utc(2026, 1, 31),
-        lastResolvedDate: januaryCursor,
-      ),
-    );
+    ledger
+      ..addPlan(_plan(anchor: januaryCursor, lastResolvedDate: januaryCursor))
+      ..addEntry(_occurrence(DateTime.utc(2026, 2, 15)))
+      ..addEntry(_occurrence(DateTime.utc(2026, 3, 15)))
+      ..updatePlan(
+        _plan(
+          anchor: januaryCursor,
+          endDate: DateTime.utc(2026, 1, 31),
+          lastResolvedDate: januaryCursor,
+        ),
+      );
 
     expect(_found(ledger), {
       _idOn(DateTime.utc(2026, 2, 15)),
@@ -162,21 +160,20 @@ void main() {
   test('an entry beyond a stuck cursor of an unchanged plan is found', () {
     final ledger = _ledger();
     final januaryCursor = DateTime.utc(2026, 1, 15);
-    ledger.addPlan(
-      _plan(anchor: januaryCursor, lastResolvedDate: januaryCursor),
-    );
-    ledger.addEntry(_occurrence(DateTime.utc(2026, 3, 15)));
+    ledger
+      ..addPlan(_plan(anchor: januaryCursor, lastResolvedDate: januaryCursor))
+      ..addEntry(_occurrence(DateTime.utc(2026, 3, 15)));
 
     expect(_found(ledger), {_idOn(DateTime.utc(2026, 3, 15))});
   });
 
   test('an entry with both its date and plan schedule edited is not found', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: _today));
-    ledger.resolvePlans(_today);
-    ledger.updatePlan(
-      _plan(anchor: DateTime.utc(2026, 3, 27), lastResolvedDate: _today),
-    );
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: _today))
+      ..resolvePlans(_today)
+      ..updatePlan(
+        _plan(anchor: DateTime.utc(2026, 3, 27), lastResolvedDate: _today),
+      );
     final posted = _postedOn(ledger, _today);
     ledger.updateEntry(
       Entry(
@@ -192,10 +189,10 @@ void main() {
   });
 
   test('a binned plan entry is not found', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 3, 15)));
-    ledger.resolvePlans(_today);
-    ledger.archiveEntry(_idOn(DateTime.utc(2026, 3, 15)));
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 3, 15)))
+      ..resolvePlans(_today)
+      ..archiveEntry(_idOn(DateTime.utc(2026, 3, 15)));
 
     expect(_found(ledger), isEmpty);
   });
@@ -211,9 +208,9 @@ void main() {
   });
 
   test('entries dated outside the half-open window are not returned', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
-    ledger.resolvePlans(_today);
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)))
+      ..resolvePlans(_today);
     final window = DateRange(
       DateTime.utc(2026, 2, 15),
       DateTime.utc(2026, 3, 15),
@@ -223,55 +220,55 @@ void main() {
   });
 
   test('occurrences after today are ignored by the schedule walk', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
-    ledger.addEntry(
-      _occurrence(
-        DateTime.utc(2026, 4, 15),
-        movedTo: DateTime.utc(2026, 3, 10),
-      ),
-    );
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)))
+      ..addEntry(
+        _occurrence(
+          DateTime.utc(2026, 4, 15),
+          movedTo: DateTime.utc(2026, 3, 10),
+        ),
+      );
 
     expect(_found(ledger), isEmpty);
   });
 
   test('occurrences after the end date are ignored by the schedule walk', () {
-    final ledger = _ledger();
-    ledger.addPlan(
-      _plan(
-        anchor: DateTime.utc(2026, 1, 15),
-        endDate: DateTime.utc(2026, 2, 20),
-      ),
-    );
-    ledger.addEntry(
-      _occurrence(
-        DateTime.utc(2026, 3, 15),
-        movedTo: DateTime.utc(2026, 2, 10),
-      ),
-    );
+    final ledger = _ledger()
+      ..addPlan(
+        _plan(
+          anchor: DateTime.utc(2026, 1, 15),
+          endDate: DateTime.utc(2026, 2, 20),
+        ),
+      )
+      ..addEntry(
+        _occurrence(
+          DateTime.utc(2026, 3, 15),
+          movedTo: DateTime.utc(2026, 2, 10),
+        ),
+      );
 
     expect(_found(ledger), isEmpty);
   });
 
   test('entries of a deleted plan are not found', () {
-    final ledger = _ledger();
-    ledger.addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)));
-    ledger.resolvePlans(_today);
-    ledger.deletePlan(_planID);
+    final ledger = _ledger()
+      ..addPlan(_plan(anchor: DateTime.utc(2026, 1, 15)))
+      ..resolvePlans(_today)
+      ..deletePlan(_planID);
 
     expect(ledger.entries, isNotEmpty);
     expect(_found(ledger), isEmpty);
   });
 
   test('entries of a plan retired by its end date are not found', () {
-    final ledger = _ledger();
-    ledger.addPlan(
-      _plan(
-        anchor: DateTime.utc(2026, 1, 15),
-        endDate: DateTime.utc(2026, 2, 15),
-      ),
-    );
-    ledger.resolvePlans(_today);
+    final ledger = _ledger()
+      ..addPlan(
+        _plan(
+          anchor: DateTime.utc(2026, 1, 15),
+          endDate: DateTime.utc(2026, 2, 15),
+        ),
+      )
+      ..resolvePlans(_today);
 
     expect(ledger.plans, isEmpty);
     expect(ledger.entries, isNotEmpty);
@@ -279,10 +276,15 @@ void main() {
   });
 
   test('a ledger without plans recognises nothing', () {
-    final ledger = _ledger();
-    ledger.addEntry(
-      Entry(date: _today, amount: Decimal.one, name: 'x', sourceID: _accountID),
-    );
+    final ledger = _ledger()
+      ..addEntry(
+        Entry(
+          date: _today,
+          amount: Decimal.one,
+          name: 'x',
+          sourceID: _accountID,
+        ),
+      );
 
     expect(_found(ledger), isEmpty);
   });

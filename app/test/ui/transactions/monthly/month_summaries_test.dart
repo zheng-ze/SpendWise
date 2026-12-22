@@ -60,8 +60,8 @@ void main() {
     final months = monthSummaries(state, day(2026), now: now);
 
     expect(months.length, 7);
-    expect(months.first.month, day(2026, 7, 1));
-    expect(months.last.month, day(2026, 1, 1));
+    expect(months.first.month, day(2026, 7));
+    expect(months.last.month, day(2026));
   });
 
   test('only the current month carries the current-month flag', () {
@@ -99,7 +99,7 @@ void main() {
     );
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
     expect(july.income, dec('100'));
     expect(july.expenses, dec('40'));
@@ -121,7 +121,7 @@ void main() {
     );
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
     final week = july.weeks.firstWhere(
       (w) => w.range.contains(day(2026, 7, 8)),
     );
@@ -148,7 +148,7 @@ void main() {
     );
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
     expect(july.income, Decimal.zero);
     expect(july.expenses, Decimal.zero);
@@ -183,7 +183,7 @@ void main() {
       );
 
       final months = monthSummaries(state, day(2026), now: now);
-      final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+      final july = months.firstWhere((m) => m.month == day(2026, 7));
 
       expect(july.income, dec('75'));
       expect(july.expenses, dec('75'));
@@ -203,14 +203,14 @@ void main() {
           amount: dec('-5'),
           name: 'early august',
           sourceID: account.id,
-          date: day(2026, 8, 1),
+          date: day(2026, 8),
         ),
       ],
     );
 
     final months = monthSummaries(state, day(2026), now: day(2026, 8, 15));
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
-    final august = months.firstWhere((m) => m.month == day(2026, 8, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
+    final august = months.firstWhere((m) => m.month == day(2026, 8));
 
     final julySpillover = july.weeks.firstWhere(
       (w) => w.range.start == day(2026, 7, 27),
@@ -229,7 +229,7 @@ void main() {
     final state = baseState();
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
     final starts = july.weeks.map((w) => w.range.start).toList();
     final sorted = [...starts]..sort((a, b) => b.compareTo(a));
@@ -240,7 +240,7 @@ void main() {
     final state = baseState();
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
     final currentWeeks = july.weeks.where((w) => w.isCurrentWeek);
     expect(currentWeeks.length, 1);
@@ -251,7 +251,7 @@ void main() {
     final state = baseState();
 
     final months = monthSummaries(state, day(2026), now: now);
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
     final week = july.weeks.firstWhere((w) => w.range.start == day(2026, 7, 6));
     expect(week.range.end, day(2026, 7, 13));

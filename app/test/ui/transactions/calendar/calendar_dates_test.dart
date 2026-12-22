@@ -97,7 +97,7 @@ void main() {
     test('falls back to the default day when nothing is selected', () {
       expect(selectedCalendarDay(month, today, null), today);
       expect(
-        selectedCalendarDay(month, DateTime.utc(2026, 8, 1), null),
+        selectedCalendarDay(month, DateTime.utc(2026, 8), null),
         DateTime.utc(2026, 6),
       );
     });

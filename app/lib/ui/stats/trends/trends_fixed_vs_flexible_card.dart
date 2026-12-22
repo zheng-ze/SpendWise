@@ -23,14 +23,10 @@ const _swatchCornerRadius = 2.0;
 const _swatchLabelGap = 6.0;
 const _amountTopGap = 2.0;
 const _qualifierTopGap = 12.0;
-const _unboundedWidth = double.infinity;
+const double _unboundedWidth = double.infinity;
 
 class TrendsFixedVsFlexibleCard extends StatelessWidget {
-  const TrendsFixedVsFlexibleCard({
-    super.key,
-    required this.tile,
-    required this.onRetry,
-  });
+  const new({required this.tile, required this.onRetry, super.key});
 
   final SectionState<TrendsFixedVsFlexible> tile;
   final VoidCallback onRetry;
@@ -54,7 +50,7 @@ class TrendsFixedVsFlexibleCard extends StatelessWidget {
 }
 
 class _ReadyCard extends StatelessWidget {
-  const _ReadyCard({required this.content});
+  const new({required this.content});
 
   final TrendsFixedVsFlexible content;
 
@@ -81,7 +77,7 @@ class _ReadyCard extends StatelessWidget {
 }
 
 class _SplitContent extends StatelessWidget {
-  const _SplitContent({required this.content});
+  const new({required this.content});
 
   final TrendsFixedVsFlexible content;
 
@@ -133,14 +129,14 @@ class _SplitContent extends StatelessWidget {
 }
 
 class _BarSegment {
-  const _BarSegment({required this.flex, required this.color});
+  const new({required this.flex, required this.color});
 
   final int flex;
   final Color color;
 }
 
 class _SplitBar extends StatelessWidget {
-  const _SplitBar({required this.segments});
+  const new({required this.segments});
 
   final List<_BarSegment> segments;
 
@@ -170,7 +166,7 @@ class _SplitBar extends StatelessWidget {
 }
 
 class _PartColumn extends StatelessWidget {
-  const _PartColumn({required this.part, required this.swatch});
+  const new({required this.part, required this.swatch});
 
   final TrendsSplitPart part;
   final Color swatch;

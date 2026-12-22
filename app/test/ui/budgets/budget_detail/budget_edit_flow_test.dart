@@ -22,11 +22,11 @@ const _outsideSheetOffset = Offset(5, 5);
 const _handOffFrames = 30;
 const _frameStep = Duration(milliseconds: 16);
 
-final _actionRows = find.descendant(
+final Finder _actionRows = find.descendant(
   of: find.byType(AppPickerSheet),
   matching: find.byType(ListTile),
 );
-final _limitEditor = find.byType(BudgetLimitEditSheet);
+final Finder _limitEditor = find.byType(BudgetLimitEditSheet);
 
 Future<void> _openActions(WidgetTester tester, ShellLayoutMode mode) async {
   final phone = mode == ShellLayoutMode.phone;
@@ -121,7 +121,7 @@ void main() {
       ledger: ledger,
     );
 
-    container.read(selectedBudgetProvider.notifier).select(_otherBudgetID);
+    container.read(selectedBudgetProvider.notifier).value = _otherBudgetID;
     await tester.pumpAndSettle();
 
     expect(_actionRows, findsNothing);

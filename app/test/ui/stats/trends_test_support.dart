@@ -34,19 +34,15 @@ Ledger emptyTrendsLedger() {
       type: AccountType.checking,
     ),
   );
-  final categories = [
-    testCategory(id: foodCategoryID, name: 'Food', kind: CategoryKind.expense),
+  [
+    testCategory(id: foodCategoryID, name: 'Food'),
     testCategory(id: payCategoryID, name: 'Pay', kind: CategoryKind.income),
     testCategory(
       id: hiddenCategoryID,
       name: 'Hidden',
-      kind: CategoryKind.expense,
       includeInAnalysis: false,
     ),
-  ];
-  for (final category in categories) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   return ledger;
 }
 
@@ -63,7 +59,6 @@ String addTrendsEntry(
     testEntry(
       id: id,
       amount: Decimal.parse(amount),
-      name: 'entry',
       sourceID: checkingSourceID,
       categoryID: category,
       date: date,
@@ -79,7 +74,7 @@ Ledger seededTrendsLedger(DateTime today) {
 }
 
 class TrendsHarness {
-  TrendsHarness({
+  new({
     required this.ledger,
     required this.today,
     AnalysisRunner? runner,
@@ -207,5 +202,5 @@ Future<void> pumpTrendsApp(
 Matcher _readyTrends<T extends TrendsBody>() => isA<SectionReady<TrendsBody>>()
     .having((state) => state.value, 'value', isA<T>());
 
-final isTrendsReady = _readyTrends<TrendsReadyBody>();
-final isTrendsEmpty = _readyTrends<TrendsEmptyBody>();
+final Matcher isTrendsReady = _readyTrends<TrendsReadyBody>();
+final Matcher isTrendsEmpty = _readyTrends<TrendsEmptyBody>();

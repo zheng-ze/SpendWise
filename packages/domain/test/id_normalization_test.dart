@@ -27,7 +27,7 @@ void main() {
       id: _upper,
       name: 'a',
       type: AccountType.savings,
-      subPocketIDs: {_upper},
+      subPocketIDs: const {_upper},
     );
 
     expect(account.id, _lower);

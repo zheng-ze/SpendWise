@@ -2,7 +2,7 @@ import 'package:analysis/analysis_query_result.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class SectionState<T> extends Equatable {
-  const SectionState();
+  const new();
 
   T? get valueOrNull => switch (this) {
     SectionReady(:final value) => value,
@@ -14,11 +14,11 @@ sealed class SectionState<T> extends Equatable {
 }
 
 final class SectionLoading<T> extends SectionState<T> {
-  const SectionLoading();
+  const new();
 }
 
 final class SectionReady<T> extends SectionState<T> {
-  const SectionReady(this.value);
+  const new(this.value);
 
   final T value;
 
@@ -27,7 +27,7 @@ final class SectionReady<T> extends SectionState<T> {
 }
 
 final class SectionFailed<T> extends SectionState<T> {
-  const SectionFailed();
+  const new();
 }
 
 enum SectionReadiness { failed, loading, ready }

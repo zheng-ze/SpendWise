@@ -13,7 +13,7 @@ class EventBus {
     assert(() {
       published = List<LedgerChange>.unmodifiable(changes);
       return true;
-    }());
+    }(), 'Freezes published changes in debug builds.');
 
     _controller.add(published);
   }

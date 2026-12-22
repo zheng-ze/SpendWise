@@ -56,7 +56,7 @@ Decimal? _monthlyCap(LedgerView ledger) {
   for (final candidate in ledger.budgets.values) {
     if (candidate.categoryID != null) continue;
     if (budget != null) {
-      throw InconsistentLedger('More than one unscoped budget exists.');
+      throw const InconsistentLedger('More than one unscoped budget exists.');
     }
     budget = candidate;
   }

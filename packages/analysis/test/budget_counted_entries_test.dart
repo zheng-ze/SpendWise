@@ -138,7 +138,7 @@ void main() {
           amount: dec('-9'),
           name: 'august',
           sourceID: plainID,
-          date: DateTime.utc(2026, 8, 1),
+          date: DateTime.utc(2026, 8),
         ),
         Entry(
           amount: dec('-9'),

@@ -6,9 +6,9 @@ import 'package:test/test.dart';
 import 'package:test_support/builders.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
-final _dbs = uuid(1);
-final _card = uuid(2);
-final _archived = uuid(3);
+final String _dbs = uuid(1);
+final String _card = uuid(2);
+final String _archived = uuid(3);
 const _lettered = 'abcdef00-0000-4000-8000-00000000000a';
 
 Decimal _d(String value) => Decimal.parse(value);
@@ -243,7 +243,6 @@ void main() {
     test('a weekly plan supplies both charges with the actual amount', () {
       final plan = _plan(
         1,
-        amount: '-10',
         frequency: RecurrenceFrequency.weekly,
         anchor: _day(2),
       );

@@ -20,21 +20,25 @@ const _bodyPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16);
 
 const _sectionGap = 14.0;
 
-const _restoreAlignment = AlignmentDirectional.centerStart;
+const AlignmentDirectional _restoreAlignment = AlignmentDirectional.centerStart;
 
 const _dragElevation = 6.0;
 
 const _dragRadius = BorderRadius.all(Radius.circular(12));
 
-const _shownHeadingKey = ValueKey('overview-edit-shown-heading');
+const ValueKey<String> _shownHeadingKey = ValueKey(
+  'overview-edit-shown-heading',
+);
 
-const _shownHintKey = ValueKey('overview-edit-shown-hint');
+const ValueKey<String> _shownHintKey = ValueKey('overview-edit-shown-hint');
 
-const _spacerKey = ValueKey('overview-edit-section-spacer');
+const ValueKey<String> _spacerKey = ValueKey('overview-edit-section-spacer');
 
-const _hiddenHeadingKey = ValueKey('overview-edit-hidden-heading');
+const ValueKey<String> _hiddenHeadingKey = ValueKey(
+  'overview-edit-hidden-heading',
+);
 
-const _hiddenHintKey = ValueKey('overview-edit-hidden-hint');
+const ValueKey<String> _hiddenHintKey = ValueKey('overview-edit-hidden-hint');
 
 Future<void> openEditOverview(BuildContext context) {
   return showAppSheet<void>(
@@ -46,7 +50,7 @@ Future<void> openEditOverview(BuildContext context) {
 }
 
 class EditOverviewSheet extends ConsumerStatefulWidget {
-  const EditOverviewSheet({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<EditOverviewSheet> createState() => _EditOverviewSheetState();
@@ -85,7 +89,7 @@ class _EditOverviewSheetState extends ConsumerState<EditOverviewSheet> {
 }
 
 class _EditBody extends StatelessWidget {
-  const _EditBody({required this.draft, required this.onChanged});
+  const new({required this.draft, required this.onChanged});
 
   final OverviewEditDraft draft;
   final ValueChanged<OverviewEditDraft> onChanged;
@@ -123,7 +127,7 @@ class _EditBody extends StatelessWidget {
 }
 
 class _EditLayout {
-  _EditLayout(this.draft) : shown = draft.shown, hidden = draft.hidden;
+  new(this.draft) : shown = draft.shown, hidden = draft.hidden;
 
   final OverviewEditDraft draft;
   final List<OverviewWidgetKind> shown;
@@ -162,7 +166,7 @@ class _EditLayout {
 }
 
 class _EditList extends StatelessWidget {
-  const _EditList({required this.draft, required this.onChanged});
+  const new({required this.draft, required this.onChanged});
 
   final OverviewEditDraft draft;
   final ValueChanged<OverviewEditDraft> onChanged;
@@ -223,7 +227,7 @@ class _EditList extends StatelessWidget {
 }
 
 class _DragProxy extends StatelessWidget {
-  const _DragProxy({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

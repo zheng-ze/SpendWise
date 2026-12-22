@@ -11,8 +11,7 @@ void main() {
   String upper(int n) => hex(n).toUpperCase();
 
   setUp(() {
-    ledger = LedgerState();
-    ledger.addAccount(account(hex(1)));
+    ledger = LedgerState()..addAccount(account(hex(1)));
   });
 
   group('mutators normalize a bare id', () {
@@ -110,8 +109,9 @@ void main() {
     });
 
     test('entryCountReferencing resolves an uppercase category id', () {
-      ledger.addCategory(category(hex(3)));
-      ledger.addEntry(entry(id: hex(4), sourceID: hex(1), categoryID: hex(3)));
+      ledger
+        ..addCategory(category(hex(3)))
+        ..addEntry(entry(id: hex(4), sourceID: hex(1), categoryID: hex(3)));
 
       expect(ledger.entryCountReferencing(upper(3)), 1);
     });

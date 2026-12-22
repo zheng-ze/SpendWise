@@ -7,10 +7,10 @@ void main() {
   late LedgerState ledger;
 
   setUp(() {
-    ledger = LedgerState();
-    ledger.addAccount(account(uuid(1), name: 'main'));
-    ledger.addPocket(pocket(uuid(2)), uuid(1));
-    ledger.addAccount(account(uuid(3), name: 'other'));
+    ledger = LedgerState()
+      ..addAccount(account(uuid(1), name: 'main'))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..addAccount(account(uuid(3), name: 'other'));
   });
 
   group('purgePocket', () {
@@ -27,8 +27,9 @@ void main() {
     );
 
     test('removes a plan that uses the purged pocket', () {
-      ledger.addPlan(planOn(uuid(2)));
-      ledger.deletePocket(uuid(2));
+      ledger
+        ..addPlan(planOn(uuid(2)))
+        ..deletePocket(uuid(2));
 
       final changes = ledger.purgePocket(uuid(2));
 
@@ -38,11 +39,11 @@ void main() {
     });
 
     test('removes a plan when the pocket survives as referenceOnly', () {
-      ledger.addPlan(planOn(uuid(2)));
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.deletePocket(uuid(2));
-
-      ledger.purgePocket(uuid(2));
+      ledger
+        ..addPlan(planOn(uuid(2)))
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..deletePocket(uuid(2))
+        ..purgePocket(uuid(2));
 
       expect(ledger.plans, isEmpty);
       expect(
@@ -75,8 +76,9 @@ void main() {
     });
 
     test('a referenced pocket survives as referenceOnly', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-      ledger.deletePocket(uuid(2));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+        ..deletePocket(uuid(2));
 
       final changes = ledger.purgePocket(uuid(2));
 
@@ -125,8 +127,9 @@ void main() {
     });
 
     test('keeps a directly referenced account with no pockets', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(3)));
-      ledger.deleteAccount(uuid(3));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(3)))
+        ..deleteAccount(uuid(3));
 
       final changes = ledger.purgeAccount(uuid(3));
 
@@ -140,8 +143,9 @@ void main() {
     });
 
     test('emits every pocket change before the account change', () {
-      ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1));
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addPocket(pocket(uuid(8), name: 'second'), uuid(1))
+        ..deleteAccount(uuid(1));
 
       final changes = ledger.purgeAccount(uuid(1));
 
@@ -179,10 +183,11 @@ void main() {
     test(
       'a surviving referenceOnly pocket keeps the account referenceOnly',
       () {
-        ledger.addEntry(
-          entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(2)),
-        );
-        ledger.deleteAccount(uuid(1));
+        ledger
+          ..addEntry(
+            entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(2)),
+          )
+          ..deleteAccount(uuid(1));
 
         final changes = ledger.purgeAccount(uuid(1));
 
@@ -205,13 +210,13 @@ void main() {
     );
 
     test('an unreferenced pocket goes while a referenced sibling stays', () {
-      ledger.addPocket(pocket(uuid(8), name: 'second'), uuid(1));
-      ledger.addEntry(
-        entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(8)),
-      );
-      ledger.deleteAccount(uuid(1));
-
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addPocket(pocket(uuid(8), name: 'second'), uuid(1))
+        ..addEntry(
+          entry(id: uuid(4), amount: Decimal.fromInt(100), sourceID: uuid(8)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.moneySources[uuid(2)], isNull);
       expect(
@@ -231,9 +236,10 @@ void main() {
     });
 
     test('a referenceOnly account is a no-op', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(ledger.purgeAccount(uuid(1)), isEmpty);
       expect(
@@ -262,14 +268,15 @@ void main() {
 
   group('purge never touches entries', () {
     test('purgeAccount leaves the entries map unchanged', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(1)));
-      ledger.addEntry(
-        entry(id: uuid(5), amount: Decimal.fromInt(100), sourceID: uuid(2)),
-      );
-      ledger.addEntry(
-        entry(id: uuid(6), amount: Decimal.fromInt(-20), sourceID: uuid(3)),
-      );
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(1)))
+        ..addEntry(
+          entry(id: uuid(5), amount: Decimal.fromInt(100), sourceID: uuid(2)),
+        )
+        ..addEntry(
+          entry(id: uuid(6), amount: Decimal.fromInt(-20), sourceID: uuid(3)),
+        )
+        ..deleteAccount(uuid(1));
       final before = {...ledger.entries};
 
       final changes = ledger.purgeAccount(uuid(1));
@@ -280,8 +287,9 @@ void main() {
     });
 
     test('a tombstoning purge leaves unrelated entries unchanged', () {
-      ledger.addEntry(entry(id: uuid(4), sourceID: uuid(3)));
-      ledger.deleteAccount(uuid(1));
+      ledger
+        ..addEntry(entry(id: uuid(4), sourceID: uuid(3)))
+        ..deleteAccount(uuid(1));
       final before = {...ledger.entries};
 
       ledger.purgeAccount(uuid(1));

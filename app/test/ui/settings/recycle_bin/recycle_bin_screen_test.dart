@@ -13,7 +13,7 @@ const _restoreLabel = 'Restore';
 const _launchLabel = 'Open bin';
 
 class _BinLauncher extends StatelessWidget {
-  const _BinLauncher();
+  const new();
 
   @override
   Widget build(BuildContext context) {

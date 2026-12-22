@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs format checks across every package and the strict analysis on staged files before allowing a
+# Runs format checks across every package and analysis of every package before allowing a
 # commit, mirroring .github/workflows/quality.yml's format and analyze jobs. Activate once per clone with:
 #   git config core.hooksPath .githooks
 set -euo pipefail
@@ -30,7 +30,7 @@ for package in "${packages[@]}"; do
   (cd "$package" && dart format --output=none --set-exit-if-changed .)
 done
 
-echo "pre-commit: analyze (strict rules apply to staged files)"
+echo "pre-commit: analyze every package, conventions on staged files"
 tool/analyze_changed.sh --staged
 
 echo "pre-commit: lint checks passed"

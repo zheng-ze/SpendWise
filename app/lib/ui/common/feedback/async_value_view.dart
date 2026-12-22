@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 
 class AsyncValueView<T> extends StatelessWidget {
-  const AsyncValueView({
-    super.key,
+  const new({
     required this.value,
     required this.onRetry,
     required this.data,
+    super.key,
     this.errorTitle = loadErrorDefaultTitle,
     this.fullPage = false,
   });

@@ -234,9 +234,7 @@ void main() {
       final steps = harness.recordSteps();
 
       expect(children, hasLength(3));
-      for (final index in children) {
-        harness.viewModel.requestCategoryDetail(index);
-      }
+      children.forEach(harness.viewModel.requestCategoryDetail);
       expect(steps.steps, hasLength(children.length));
       expect([
         for (final step in steps.steps) _requested(step).mainID,

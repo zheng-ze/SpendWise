@@ -22,7 +22,7 @@ void main() {
       sourceID: accountID,
     ),
     frequency: RecurrenceFrequency.monthly,
-    anchor: DateTime.utc(2026, 10, 1),
+    anchor: DateTime.utc(2026, 10),
     lastResolvedDate: DateTime.utc(2026, 9, 30),
   );
 

@@ -21,7 +21,7 @@ final DateFormat _monthInitial = DateFormat('MMMMM', formatLocale);
 
 @immutable
 class DayHeaderLabel {
-  const DayHeaderLabel({required this.dayNumber, required this.caption});
+  const new({required this.dayNumber, required this.caption});
 
   final String dayNumber;
   final String caption;

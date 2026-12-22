@@ -17,7 +17,7 @@ typedef TrendsBreakdownIdentity = ({
 
 @immutable
 class TrendsAverageComparisonRow {
-  const TrendsAverageComparisonRow({
+  const new({
     required this.bucketID,
     required this.mainBucketID,
     required this.isDirect,
@@ -34,10 +34,8 @@ class TrendsAverageComparisonRow {
 
 @immutable
 class TrendsAverageComparison {
-  TrendsAverageComparison({
-    required this.header,
-    required List<TrendsAverageComparisonRow> rows,
-  }) : rows = List.unmodifiable(rows);
+  new({required this.header, required List<TrendsAverageComparisonRow> rows})
+    : rows = List.unmodifiable(rows);
 
   final String header;
   final List<TrendsAverageComparisonRow> rows;

@@ -60,9 +60,7 @@ void main() {
       await container.read(sourceEditFormViewModelProvider(account.id).future);
       final viewModel = container.read(
         sourceEditFormViewModelProvider(account.id).notifier,
-      );
-
-      viewModel.setBalance('150');
+      )..setBalance('150');
       await viewModel.save();
 
       expect(ledger.state.entries, hasLength(2));
@@ -84,9 +82,7 @@ void main() {
       await container.read(sourceEditFormViewModelProvider(account.id).future);
       final viewModel = container.read(
         sourceEditFormViewModelProvider(account.id).notifier,
-      );
-
-      viewModel.setBalance('150');
+      )..setBalance('150');
       await viewModel.save();
       viewModel.setName('Daily wallet');
       await viewModel.save();
@@ -105,9 +101,7 @@ void main() {
     await container.read(sourceEditFormViewModelProvider(account.id).future);
     final viewModel = container.read(
       sourceEditFormViewModelProvider(account.id).notifier,
-    );
-
-    viewModel.setBalance('40');
+    )..setBalance('40');
     await viewModel.save();
 
     final posted = ledger.state.entries.values
@@ -127,9 +121,7 @@ void main() {
     await container.read(sourceEditFormViewModelProvider(account.id).future);
     final viewModel = container.read(
       sourceEditFormViewModelProvider(account.id).notifier,
-    );
-
-    viewModel.setBalance('');
+    )..setBalance('');
     await viewModel.save();
 
     expect(ledger.state.entries, isEmpty);
@@ -196,9 +188,7 @@ void main() {
     await container.read(sourceEditFormViewModelProvider(account.id).future);
     final viewModel = container.read(
       sourceEditFormViewModelProvider(account.id).notifier,
-    );
-
-    viewModel.setType(AccountType.checking);
+    )..setType(AccountType.checking);
     expect(
       container
           .read(sourceEditFormViewModelProvider(account.id))
@@ -237,8 +227,9 @@ void main() {
     );
     final recorder = StepRecorder<SourceEditStep>(viewModel);
 
-    viewModel.setName('Daily wallet');
-    viewModel.setBalance('150');
+    viewModel
+      ..setName('Daily wallet')
+      ..setBalance('150');
 
     expect(recorder.steps, isEmpty);
   });

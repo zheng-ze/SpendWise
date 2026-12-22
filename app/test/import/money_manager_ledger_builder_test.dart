@@ -81,8 +81,8 @@ void main() {
   group('accounts', () {
     test('are the union of Account values and transfer destinations', () {
       final ledger = build([
-        row(account: 'Cash'),
-        transfer(account: 'Cash', destination: 'System'),
+        row(),
+        transfer(destination: 'System'),
         transfer(account: 'Bank', destination: 'Savings'),
       ]);
 
@@ -99,22 +99,19 @@ void main() {
     });
 
     test('a name shared by a row account and a destination is one account', () {
-      final ledger = build([
-        row(account: 'Bank'),
-        transfer(account: 'Cash', destination: 'Bank'),
-      ]);
+      final ledger = build([row(account: 'Bank'), transfer()]);
 
       expect(accountNames(ledger), ['Bank', 'Cash']);
     });
 
     test('a repeated name creates one account', () {
-      final ledger = build([row(account: 'Cash'), row(account: 'Cash')]);
+      final ledger = build([row(), row()]);
 
       expect(accountNames(ledger), ['Cash']);
     });
 
     test('a destination-only account is created', () {
-      final ledger = build([transfer(account: 'Cash', destination: 'OA')]);
+      final ledger = build([transfer(destination: 'OA')]);
 
       expect(accountNames(ledger), contains('OA'));
     });
@@ -137,7 +134,7 @@ void main() {
     });
 
     test('are created with the fixed presentation fields', () {
-      final ledger = build([row(category: 'Food')]);
+      final ledger = build([row()]);
 
       final category = categoryNamed(ledger, 'Food');
       expect(category.symbol, 'tag');
@@ -147,13 +144,13 @@ void main() {
     });
 
     test('a repeated root category is created once', () {
-      final ledger = build([row(category: 'Food'), row(category: 'Food')]);
+      final ledger = build([row(), row()]);
 
       expect(ledger.categories, hasLength(1));
     });
 
     test('a subcategory creates a child and the entry books to it', () {
-      final ledger = build([row(category: 'Food', subcategory: 'Lunch')]);
+      final ledger = build([row(subcategory: 'Lunch')]);
 
       final root = categoryNamed(ledger, 'Food');
       final child = categoryNamed(ledger, 'Lunch');
@@ -164,14 +161,10 @@ void main() {
 
     test('a child is created once per kind, parent and name', () {
       final ledger = build([
-        row(category: 'Food', subcategory: 'Lunch'),
-        row(category: 'Food', subcategory: 'Lunch'),
+        row(subcategory: 'Lunch'),
+        row(subcategory: 'Lunch'),
         row(category: 'Drink', subcategory: 'Lunch'),
-        row(
-          type: MoneyManagerRowType.income,
-          category: 'Food',
-          subcategory: 'Lunch',
-        ),
+        row(type: MoneyManagerRowType.income, subcategory: 'Lunch'),
       ]);
 
       final names = ledger.categories.values.map((c) => c.name).toList();
@@ -179,7 +172,7 @@ void main() {
     });
 
     test('a row without subcategory books to the root', () {
-      final ledger = build([row(category: 'Food')]);
+      final ledger = build([row()]);
 
       expect(onlyEntry(ledger).categoryID, categoryNamed(ledger, 'Food').id);
     });
@@ -193,7 +186,7 @@ void main() {
 
   group('entries', () {
     test('an expense is stored negated and books to its account', () {
-      final ledger = build([row(amount: '2.0', account: 'GrabPay')]);
+      final ledger = build([row(account: 'GrabPay')]);
 
       final entry = onlyEntry(ledger);
       expect(entry.amount, Decimal.parse('-2'));
@@ -213,9 +206,7 @@ void main() {
     });
 
     test('a transfer is positive from the account to the destination', () {
-      final ledger = build([
-        transfer(account: 'Cash', destination: 'Bank', amount: '10'),
-      ]);
+      final ledger = build([transfer()]);
 
       final ids = {for (final a in accountsOf(ledger)) a.name: a.id};
       final entry = onlyEntry(ledger);
@@ -256,27 +247,25 @@ void main() {
 
   group('entry name', () {
     test('uses the Note first', () {
-      final ledger = build([
-        row(note: 'Coffee', subcategory: 'Drinks', category: 'Food'),
-      ]);
+      final ledger = build([row(note: 'Coffee', subcategory: 'Drinks')]);
 
       expect(onlyEntry(ledger).name, 'Coffee');
     });
 
     test('falls back to the Subcategory', () {
-      final ledger = build([row(subcategory: 'Drinks', category: 'Food')]);
+      final ledger = build([row(subcategory: 'Drinks')]);
 
       expect(onlyEntry(ledger).name, 'Drinks');
     });
 
     test('falls back to the Category', () {
-      final ledger = build([row(category: 'Food')]);
+      final ledger = build([row()]);
 
       expect(onlyEntry(ledger).name, 'Food');
     });
 
     test('a transfer without a note is named Transfer to the destination', () {
-      final ledger = build([transfer(destination: 'Bank')]);
+      final ledger = build([transfer()]);
 
       expect(onlyEntry(ledger).name, 'Transfer to Bank');
     });
@@ -303,7 +292,7 @@ void main() {
 
     test('uppercase injected ids are stored lowercase', () {
       final ledger = buildMoneyManagerLedger([
-        row(category: 'Food', subcategory: 'Lunch'),
+        row(subcategory: 'Lunch'),
         transfer(),
       ], newIDFn: hexIds(prefix: _hexIdPrefix.toUpperCase()));
 

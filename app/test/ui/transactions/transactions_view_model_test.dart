@@ -172,12 +172,9 @@ void main() {
     test('previous month crosses January into the prior December', () async {
       final container = containerFor(buildLedger());
       stateOf(container, null);
-      final viewModel = container.read(
-        transactionsViewModelProvider(null).notifier,
-      );
-
-      viewModel.setDate(DateTime.utc(2026, 1, 1));
-      viewModel.previousMonth();
+      container.read(transactionsViewModelProvider(null).notifier)
+        ..setDate(DateTime.utc(2026))
+        ..previousMonth();
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
       expect(state.selectedDate, DateTime.utc(2025, 12));
@@ -186,15 +183,12 @@ void main() {
     test('next month crosses December into the next January', () async {
       final container = containerFor(buildLedger());
       stateOf(container, null);
-      final viewModel = container.read(
-        transactionsViewModelProvider(null).notifier,
-      );
-
-      viewModel.setDate(DateTime.utc(2026, 12, 31, 23));
-      viewModel.nextMonth();
+      container.read(transactionsViewModelProvider(null).notifier)
+        ..setDate(DateTime.utc(2026, 12, 31, 23))
+        ..nextMonth();
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
-      expect(state.selectedDate, DateTime.utc(2027, 1));
+      expect(state.selectedDate, DateTime.utc(2027));
     });
 
     test(
@@ -202,12 +196,9 @@ void main() {
       () async {
         final container = containerFor(buildLedger());
         stateOf(container, null);
-        final viewModel = container.read(
-          transactionsViewModelProvider(null).notifier,
-        );
-
-        viewModel.setDate(DateTime.utc(2026, 3, 17, 22));
-        viewModel.nextMonth();
+        container.read(transactionsViewModelProvider(null).notifier)
+          ..setDate(DateTime.utc(2026, 3, 17, 22))
+          ..nextMonth();
 
         final state = container
             .read(transactionsViewModelProvider(null))
@@ -230,7 +221,7 @@ void main() {
           amount: dec('-7'),
           name: 'April',
           sourceID: account.id,
-          date: DateTime.utc(2026, 4, 1),
+          date: DateTime.utc(2026, 4),
         );
         final container = containerFor(
           buildLedger(
@@ -242,11 +233,9 @@ void main() {
           scopeIDs: {account.id},
         );
         stateOf(container, scope);
-        final viewModel = container.read(
-          transactionsViewModelProvider(scope).notifier,
-        );
-
-        viewModel.setDate(DateTime.utc(2026, 3));
+        container
+            .read(transactionsViewModelProvider(scope).notifier)
+            .setDate(DateTime.utc(2026, 3));
 
         final state = container
             .read(transactionsViewModelProvider(scope))
@@ -268,7 +257,7 @@ void main() {
           amount: dec('-5'),
           name: 'April scoped expense',
           sourceID: account.id,
-          date: DateTime.utc(2026, 4, 1),
+          date: DateTime.utc(2026, 4),
         );
         final mayIncome = Entry(
           amount: dec('20'),
@@ -296,12 +285,9 @@ void main() {
           ),
         );
         stateOf(container, scope);
-        final viewModel = container.read(
-          transactionsViewModelProvider(scope).notifier,
-        );
-
-        viewModel.setDate(DateTime.utc(2026, 4));
-        viewModel.nextMonth();
+        container.read(transactionsViewModelProvider(scope).notifier)
+          ..setDate(DateTime.utc(2026, 4))
+          ..nextMonth();
 
         final state = container
             .read(transactionsViewModelProvider(scope))
@@ -318,11 +304,9 @@ void main() {
     test('shows an empty register for an empty selected month', () async {
       final container = containerFor(buildLedger());
       stateOf(container, null);
-      final viewModel = container.read(
-        transactionsViewModelProvider(null).notifier,
-      );
-
-      viewModel.setDate(DateTime.utc(2026, 5));
+      container
+          .read(transactionsViewModelProvider(null).notifier)
+          .setDate(DateTime.utc(2026, 5));
 
       final state = container.read(transactionsViewModelProvider(null)).value!;
       expect(state.daySections, isEmpty);
@@ -497,8 +481,9 @@ void main() {
 
       final before = current(container);
       clock = DateTime.utc(2026, 3, 11);
-      container.invalidate(clockProvider);
-      container.read(todayProvider);
+      container
+        ..invalidate(clockProvider)
+        ..read(todayProvider);
       unawaited(container.pump());
 
       final state = current(container);

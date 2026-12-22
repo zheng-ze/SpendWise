@@ -15,11 +15,11 @@ bool usesBudgetAmountPad(BuildContext context) =>
     AppSheetPresentation.desktop;
 
 class BudgetAmountInput extends StatelessWidget {
-  const BudgetAmountInput({
-    super.key,
+  const new({
     required this.controller,
     required this.amountText,
     required this.onChanged,
+    super.key,
   });
 
   final TextEditingController controller;
@@ -59,11 +59,7 @@ class BudgetAmountInput extends StatelessWidget {
 }
 
 class BudgetAmountPad extends StatelessWidget {
-  const BudgetAmountPad({
-    super.key,
-    required this.controller,
-    required this.onChanged,
-  });
+  const new({required this.controller, required this.onChanged, super.key});
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;

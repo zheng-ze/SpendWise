@@ -63,24 +63,14 @@ LedgerState _populate() {
     DateTime.utc(2025, 1, 10),
     categoryID: foodID,
   );
-  entry(
-    '${p}000000000003',
-    '100.00',
-    DateTime.utc(2025, 6, 1),
-    categoryID: payID,
-  );
+  entry('${p}000000000003', '100.00', DateTime.utc(2025, 6), categoryID: payID);
   entry(
     '${p}000000000004',
     '-20.00',
     DateTime.utc(2025, 12, 31),
     categoryID: foodID,
   );
-  entry(
-    '${p}000000000005',
-    '7.00',
-    DateTime.utc(2026, 1, 1),
-    categoryID: payID,
-  );
+  entry('${p}000000000005', '7.00', DateTime.utc(2026), categoryID: payID);
   entry(
     '${p}000000000006',
     '200.00',
@@ -170,7 +160,7 @@ void main() {
         expect(spread.slots[i].year, year);
         expect(
           spread.slots[i].window,
-          DateRange(DateTime.utc(year, 1, 1), DateTime.utc(year + 1, 1, 1)),
+          DateRange(DateTime.utc(year), DateTime.utc(year + 1)),
         );
       }
     }
@@ -223,11 +213,11 @@ void main() {
       today: _today,
     );
     final table = <List<Object?>>[
-      [DateTime.utc(2024, 12, 1), 2024],
-      [DateTime.utc(2022, 6, 1), 2024],
-      [DateTime.utc(2021, 1, 1), 2021],
+      [DateTime.utc(2024, 12), 2024],
+      [DateTime.utc(2022, 6), 2024],
+      [DateTime.utc(2021), 2021],
       [null, 2027],
-      [DateTime.utc(2028, 1, 1), 2027],
+      [DateTime.utc(2028), 2027],
     ];
     for (final row in table) {
       expect(spread(row[0] as DateTime?).earliestSpreadEndYear, row[1]);
@@ -239,7 +229,7 @@ void main() {
       items: analysisItems(_populate()),
       endYear: _endYear,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2024, 12, 1),
+      firstRecordMonth: DateTime.utc(2024, 12),
       today: _today,
     );
     final first = build();
@@ -254,7 +244,7 @@ void main() {
       ).where((item) => item.date != DateTime.utc(2025, 12, 31)),
       endYear: _endYear,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2024, 12, 1),
+      firstRecordMonth: DateTime.utc(2024, 12),
       today: _today,
     );
     expect(changed == first, isFalse);
@@ -262,17 +252,17 @@ void main() {
   });
 
   test('newEntryRaisesTheCurrentSlot', () {
-    final state = _populate();
-    state.addEntry(
-      Entry(
-        id: 'f0000000-0000-0000-0000-000000000001',
-        amount: Decimal.parse('-2.00'),
-        name: 'entry',
-        sourceID: checkingID,
-        categoryID: foodID,
-        date: DateTime.utc(2027, 5, 12),
-      ),
-    );
+    final state = _populate()
+      ..addEntry(
+        Entry(
+          id: 'f0000000-0000-0000-0000-000000000001',
+          amount: Decimal.parse('-2.00'),
+          name: 'entry',
+          sourceID: checkingID,
+          categoryID: foodID,
+          date: DateTime.utc(2027, 5, 12),
+        ),
+      );
 
     final updated = _spread(state, CategoryKind.expense);
 
@@ -280,13 +270,12 @@ void main() {
   });
 
   test('deletingTheEarliestEntryMovesTheAnchorToTheCurrentYear', () {
-    final state = _populate();
-    state.deleteEntry(_earliestID);
+    final state = _populate()..deleteEntry(_earliestID);
 
     final accepted = _spread(state, CategoryKind.expense);
     final first = evaluate(const FirstRecordMonthQuery(), state, today: _today);
 
-    expect(first, DateTime.utc(2025, 1, 1));
+    expect(first, DateTime.utc(2025));
     expect(accepted.earliestSpreadEndYear, 2027);
     expect(_slot(accepted, 2025).total, Decimal.parse('30.00'));
   });
@@ -311,10 +300,10 @@ void main() {
   });
 
   test('queriesCompareByYearAndKind', () {
-    final first = YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense);
-    final same = YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense);
-    final otherKind = YearSpreadQuery(endYear: 2027, kind: CategoryKind.income);
-    final otherYear = YearSpreadQuery(
+    const first = YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense);
+    const same = YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense);
+    const otherKind = YearSpreadQuery(endYear: 2027, kind: CategoryKind.income);
+    const otherYear = YearSpreadQuery(
       endYear: 2026,
       kind: CategoryKind.expense,
     );
@@ -346,12 +335,12 @@ void main() {
   });
 
   test('a spread without slots has an empty whole window', () {
-    final spread = YearSpread(
+    const spread = YearSpread(
       endYear: _endYear,
       kind: CategoryKind.expense,
       currentYear: _endYear,
       earliestSpreadEndYear: _endYear,
-      slots: const [],
+      slots: [],
     );
 
     expect(

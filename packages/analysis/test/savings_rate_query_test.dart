@@ -12,8 +12,8 @@ import 'support/evaluate.dart';
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
-final _futureMonth = DateTime.utc(2027, 7, 1);
+final _endMonth = DateTime.utc(2027, 5);
+final _futureMonth = DateTime.utc(2027, 7);
 
 Entry _entry(int index, String categoryID, String amount, DateTime date) {
   return Entry(
@@ -27,20 +27,17 @@ Entry _entry(int index, String categoryID, String amount, DateTime date) {
 }
 
 LedgerState _populated() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(
-    testCategory(id: payID, name: 'Category', kind: CategoryKind.income),
-  );
-  state.addCategory(
-    testCategory(id: foodID, name: 'Category', kind: CategoryKind.expense),
-  );
-  state.addEntry(_entry(0, payID, '100.00', DateTime.utc(2027, 4, 2)));
-  state.addEntry(_entry(1, foodID, '-40.00', DateTime.utc(2027, 4, 9)));
-  state.addEntry(_entry(2, payID, '100.00', DateTime.utc(2027, 7, 2)));
-  return state;
+  return LedgerState()
+    ..addAccount(
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(
+      testCategory(id: payID, name: 'Category', kind: CategoryKind.income),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Category'))
+    ..addEntry(_entry(0, payID, '100.00', DateTime.utc(2027, 4, 2)))
+    ..addEntry(_entry(1, foodID, '-40.00', DateTime.utc(2027, 4, 9)))
+    ..addEntry(_entry(2, payID, '100.00', DateTime.utc(2027, 7, 2)));
 }
 
 SavingsRate _expected(LedgerState state, DateTime endMonth) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const fallbackSymbolIcon = Icons.circle_outlined;
+const IconData fallbackSymbolIcon = Icons.circle_outlined;
 
 const _chromeIcons = <String, IconData>{
   'menu_book': Icons.menu_book,

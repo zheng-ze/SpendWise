@@ -13,11 +13,7 @@ const _amountSeparator = ': ';
 
 @immutable
 class TrendsBreakdownHeader {
-  const TrendsBreakdownHeader({
-    required this.title,
-    required this.range,
-    required this.total,
-  });
+  const new({required this.title, required this.range, required this.total});
 
   final String title;
   final String range;
@@ -26,7 +22,7 @@ class TrendsBreakdownHeader {
 
 @immutable
 class TrendsInsight {
-  const TrendsInsight({required this.title, required this.value});
+  const new({required this.title, required this.value});
 
   final String title;
   final String value;
@@ -34,7 +30,7 @@ class TrendsInsight {
 
 @immutable
 class TrendsInsights {
-  TrendsInsights({required List<TrendsInsight> observations})
+  new({required List<TrendsInsight> observations})
     : observations = List.unmodifiable(observations);
 
   final List<TrendsInsight> observations;
@@ -44,7 +40,7 @@ class TrendsInsights {
 
 @immutable
 class TrendsWholePeriod {
-  const TrendsWholePeriod({
+  const new({
     required this.breakdown,
     required this.header,
     required this.insights,

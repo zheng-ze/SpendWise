@@ -4,11 +4,10 @@ import 'package:test/test.dart';
 import 'package:test_support/builders.dart';
 
 LedgerState _stateWithEntry({String? categoryID}) {
-  final state = LedgerState();
-  state.addAccount(account(uuid(1)));
-  state.addCategory(category(uuid(2)));
-  state.addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: categoryID));
-  return state;
+  return LedgerState()
+    ..addAccount(account(uuid(1)))
+    ..addCategory(category(uuid(2)))
+    ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: categoryID));
 }
 
 void main() {
@@ -24,12 +23,12 @@ void main() {
   });
 
   test('archiveEntry ignores system, missing and already binned ids', () {
-    final state = _stateWithEntry();
-    state.setOpeningBalance(
-      date: DateTime.utc(2026),
-      Decimal.fromInt(5),
-      uuid(1),
-    );
+    final state = _stateWithEntry()
+      ..setOpeningBalance(
+        date: DateTime.utc(2026),
+        Decimal.fromInt(5),
+        uuid(1),
+      );
     final system = state.entries.values
         .where((e) => e.systemKind != null)
         .single;
@@ -56,12 +55,12 @@ void main() {
   });
 
   test('purgeEntry removes a binned entry and sweeps its references', () {
-    final state = _stateWithEntry(categoryID: uuid(2));
-    state.archiveEntry(uuid(3));
-    state.deleteAccount(uuid(1));
-    state.deleteCategory(uuid(2));
-    state.purgeAccount(uuid(1));
-    state.purgeCategory(uuid(2));
+    final state = _stateWithEntry(categoryID: uuid(2))
+      ..archiveEntry(uuid(3))
+      ..deleteAccount(uuid(1))
+      ..deleteCategory(uuid(2))
+      ..purgeAccount(uuid(1))
+      ..purgeCategory(uuid(2));
     expect(
       state.moneySources[uuid(1)]!.lifecycle,
       LifecycleState.referenceOnly,
@@ -89,17 +88,17 @@ void main() {
   });
 
   test('binned entries keep their holder and category referenced', () {
-    final state = _stateWithEntry(categoryID: uuid(2));
-    state.archiveEntry(uuid(3));
+    final state = _stateWithEntry(categoryID: uuid(2))..archiveEntry(uuid(3));
 
     expect(state.entriesReferencing(uuid(1)), 1);
     expect(state.entryCount({uuid(1)}), 1);
     expect(state.entryCountReferencing(uuid(2)), 1);
 
-    state.deleteAccount(uuid(1));
-    state.deleteCategory(uuid(2));
-    state.purgeAccount(uuid(1));
-    state.purgeCategory(uuid(2));
+    state
+      ..deleteAccount(uuid(1))
+      ..deleteCategory(uuid(2))
+      ..purgeAccount(uuid(1))
+      ..purgeCategory(uuid(2));
 
     expect(
       state.moneySources[uuid(1)]!.lifecycle,
@@ -121,16 +120,14 @@ void main() {
   });
 
   test('deleteEntry hard deletes a binned entry', () {
-    final state = _stateWithEntry();
-    state.archiveEntry(uuid(3));
+    final state = _stateWithEntry()..archiveEntry(uuid(3));
 
     expect(state.deleteEntry(uuid(3)), [DeleteEntry(uuid(3))]);
     expect(state.binnedEntries, isEmpty);
   });
 
   test('resolvePlans does not re-create a binned occurrence', () {
-    final state = LedgerState();
-    state.addAccount(account(uuid(1)));
+    final state = LedgerState()..addAccount(account(uuid(1)));
     final recurring = RecurringPlan(
       id: uuid(2),
       template: EntryTemplate(
@@ -337,14 +334,13 @@ void main() {
   test(
     'a pocket and its account referenced only by a binned entry survive',
     () {
-      final state = LedgerState();
-      state.addAccount(account(uuid(1)));
-      state.addPocket(pocket(uuid(2)), uuid(1));
-      state.addEntry(entry(id: uuid(3), sourceID: uuid(2)));
-      state.archiveEntry(uuid(3));
-
-      state.deleteAccount(uuid(1));
-      state.purgeAccount(uuid(1));
+      final state = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(2)))
+        ..archiveEntry(uuid(3))
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(state.moneySources.keys, unorderedEquals([uuid(1), uuid(2)]));
       expect(
@@ -361,17 +357,14 @@ void main() {
   test(
     'a parent category referenced only through a binned child entry stays',
     () {
-      final state = LedgerState();
-      state.addAccount(account(uuid(1)));
-      state.addCategory(category(uuid(2)));
-      state.addCategory(category(uuid(4), parent: uuid(2)));
-      state.addEntry(
-        entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(4)),
-      );
-      state.archiveEntry(uuid(3));
-
-      state.deleteCategory(uuid(2));
-      state.purgeCategory(uuid(2));
+      final state = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addCategory(category(uuid(2)))
+        ..addCategory(category(uuid(4), parent: uuid(2)))
+        ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(4)))
+        ..archiveEntry(uuid(3))
+        ..deleteCategory(uuid(2))
+        ..purgeCategory(uuid(2));
 
       expect(state.categories.keys, unorderedEquals([uuid(2), uuid(4)]));
       expect(

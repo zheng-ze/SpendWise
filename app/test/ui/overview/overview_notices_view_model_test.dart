@@ -28,7 +28,7 @@ void main() {
   ];
 
   void receive(ProviderContainer container, SaveBannerState state) =>
-      container.read(saveStateProvider.notifier).receive(state);
+      container.read(saveStateProvider.notifier).value = state;
 
   test('a clear save state shows no notice', () {
     final container = buildContainer();
@@ -112,8 +112,8 @@ void main() {
       ledger.commands.addAccount(account);
       ledger.commands.addCategory(category);
       ledger.commands.addPlan(planNamed('Rent plan'));
-      container = overviewContainer(ledger, clock: () => now);
-      container.listen(overviewViewModelProvider, (previous, next) {});
+      container = overviewContainer(ledger, clock: () => now)
+        ..listen(overviewViewModelProvider, (previous, next) {});
       keepNoticesAlive();
     });
 

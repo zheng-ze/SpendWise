@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/boot/providers.dart';
@@ -23,9 +24,8 @@ final _selectionProvider = NotifierProvider<IdSelectionNotifier, String?>(
 final _events = <String>[];
 final _stepEvents = <String>[];
 
-final _ownerProvider = Provider.autoDispose.family<String, String>(
-  (ref, id) => id,
-);
+final ProviderFamily<String, String> _ownerProvider = Provider.autoDispose
+    .family<String, String>((ref, id) => id);
 
 class _LedgerSource extends Notifier<Ledger?> {
   @override
@@ -39,7 +39,7 @@ final _ledgerSourceProvider = NotifierProvider<_LedgerSource, Ledger?>(
 );
 
 class _Host extends ConsumerStatefulWidget {
-  const _Host();
+  const new();
 
   @override
   ConsumerState<_Host> createState() => _HostState();
@@ -90,7 +90,7 @@ class _HostState extends ConsumerState<_Host> {
 }
 
 class _Harness {
-  _Harness(this.tester, this.container);
+  new(this.tester, this.container);
 
   final WidgetTester tester;
   final ProviderContainer container;
@@ -111,8 +111,8 @@ class _Harness {
 
   String? get selection => container.read(_selectionProvider);
 
-  void select(String id) =>
-      container.read(_selectionProvider.notifier).select(id);
+  set selection(String? id) =>
+      container.read(_selectionProvider.notifier).value = id;
 
   void setWindow(Size size) {
     addTearDown(tester.view.resetPhysicalSize);
@@ -128,7 +128,6 @@ class _Harness {
   AppSheetRoute<void> pushSheet() {
     final route = AppSheetRoute<void>(
       presentation: AppSheetPresentation.phone,
-      showShellNavigation: false,
       builder: (_) => const AppSheet(header: Text('sheet'), body: Text('body')),
     );
     navigator.currentState!.push(route);
@@ -146,7 +145,7 @@ Future<_Harness> _pump(WidgetTester tester) async {
     overrides: [
       ledgerProvider.overrideWith((ref) => ref.watch(_ledgerSourceProvider)),
       platformInfoProvider.overrideWithValue(
-        PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
+        const PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
       ),
     ],
   );
@@ -176,9 +175,10 @@ void main() {
   testWidgets('the detail step listener follows the shown id', (tester) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
-    harness.select('b');
-    harness.clear();
+    harness
+      ..selection = 'a'
+      ..selection = 'b'
+      ..clear();
     await harness.settle();
 
     expect(harness.stepEvents, ['open a', 'close a', 'open b', 'close b']);
@@ -189,7 +189,7 @@ void main() {
   ) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     expect(find.text('page a'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
     final sheet = harness.pushSheet();
     await harness.settle();
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     expect(find.text('page a'), findsNothing);
 
@@ -216,7 +216,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     harness.setWindow(_openSize);
@@ -231,7 +231,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     harness.navigator.currentState!.pop();
@@ -246,10 +246,10 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
-    harness.select('b');
+    harness.selection = 'b';
     harness.navigator.currentState!.pop();
     await harness.settle();
 
@@ -260,7 +260,7 @@ void main() {
 
   testWidgets('dispose removes the page and closes the owners', (tester) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
@@ -279,7 +279,7 @@ void main() {
   ) async {
     final harness = await _pump(tester);
 
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
 
     expect(harness.events, ['shown a', 'open a']);
@@ -290,11 +290,11 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
-    harness.select('b');
+    harness.selection = 'b';
     await harness.settle();
 
     expect(harness.events, ['shown b', 'open b']);
@@ -304,7 +304,7 @@ void main() {
 
   testWidgets('clearing the selection closes the owners', (tester) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 
@@ -319,7 +319,7 @@ void main() {
     tester,
   ) async {
     final harness = await _pump(tester);
-    harness.select('a');
+    harness.selection = 'a';
     await harness.settle();
     harness.events.clear();
 

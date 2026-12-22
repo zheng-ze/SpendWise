@@ -7,11 +7,11 @@ const double _underlineThickness = 3;
 const _indicatorBottom = 0.0;
 
 class TopTabBar extends StatelessWidget {
-  const TopTabBar({
-    super.key,
+  const new({
     required this.titles,
     required this.selectedIndex,
     required this.onSelected,
+    super.key,
   });
 
   final List<String> titles;

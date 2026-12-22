@@ -22,10 +22,10 @@ final _today = DateTime.utc(2026, 10, 23);
 
 void main() {
   test('breakdown shares use parent totals and equal children rank by name then ID', () {
-    final state = _state();
-    state.addCategory(_category(_firstID, 'Zulu', parent: _mainID));
-    state.addCategory(_category(_thirdID, 'Alpha', parent: _mainID));
-    state.addCategory(_category(_secondID, 'Alpha', parent: _mainID));
+    final state = _state()
+      ..addCategory(_category(_firstID, 'Zulu', parent: _mainID))
+      ..addCategory(_category(_thirdID, 'Alpha', parent: _mainID))
+      ..addCategory(_category(_secondID, 'Alpha', parent: _mainID));
     _book(state, _firstID, '-10');
     _book(state, _secondID, '-10');
     _book(state, _thirdID, '-10');
@@ -62,8 +62,8 @@ void main() {
   });
 
   test('zero children remain reachable and zero Direct is a chip without a breakdown row', () {
-    final state = _state();
-    state.addCategory(_category(_firstID, 'Empty', parent: _mainID));
+    final state = _state()
+      ..addCategory(_category(_firstID, 'Empty', parent: _mainID));
 
     final body = _project(state).body.valueOrNull!;
 
@@ -90,7 +90,7 @@ void main() {
       final state = _state();
       final direct = _book(state, _mainID, '-9');
 
-      final projected = _project(state, scope: SubScope(_firstID));
+      final projected = _project(state, scope: const SubScope(_firstID));
       final body = projected.body.valueOrNull!;
 
       expect(projected.scope, const AllScope());
@@ -115,7 +115,7 @@ void main() {
       expect(body.totals.scopeTotal, Decimal.fromInt(25));
       expect(row.id, income.id);
       expect(row.amountKind, AmountKind.income);
-      expect(formatSignedMoney(row.amount), '+S\$25.00');
+      expect(formatSignedMoney(row.amount), r'+S$25.00');
       expect(row.title, 'Merchant');
       expect(row.note, isEmpty);
       expect(row.accountLine, 'Direct to Food / Checking');
@@ -135,13 +135,13 @@ void main() {
     final selection = body.trend!.selection!;
 
     expect(body.trend!.bars[body.trend!.selectedIndex].value, 0);
-    expect(selection.headline.amount, '-S\$0.00');
+    expect(selection.headline.amount, r'-S$0.00');
     expect(selection.rows, isEmpty);
   });
 
   test('missing main uses Uncategorized and retains matching entries', () {
-    final fixture = _state();
-    fixture.addCategory(_category(_firstID, 'Child', parent: _mainID));
+    final fixture = _state()
+      ..addCategory(_category(_firstID, 'Child', parent: _mainID));
     final entry = _book(fixture, _firstID, '-3');
     final state = LedgerState(
       moneySources: fixture.moneySources,
@@ -157,7 +157,7 @@ void main() {
     expect(body.title, 'Uncategorized');
     expect(body.sections.single.rows.single.id, entry.id);
     expect(body.amountKind, AmountKind.expense);
-    expect(formatSignedMoney(-body.totals.scopeTotal), '-S\$3.00');
+    expect(formatSignedMoney(-body.totals.scopeTotal), r'-S$3.00');
   });
 
   test('pending and failed retained values and stale revisions never become ready content', () {
@@ -213,8 +213,9 @@ LedgerState _state({CategoryKind kind = CategoryKind.expense}) {
     name: 'Checking',
     type: AccountType.checking,
   );
-  state.addAccount(account);
-  state.addCategory(_category(_mainID, 'Food', kind: kind));
+  state
+    ..addAccount(account)
+    ..addCategory(_category(_mainID, 'Food', kind: kind));
   return state;
 }
 

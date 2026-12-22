@@ -28,7 +28,7 @@ const _defaultMaxCells = 10000000;
 final _columnLetters = RegExp('^[A-Za-z]+');
 
 final class XlsxReader {
-  const XlsxReader({this.maxCells = _defaultMaxCells});
+  const new({this.maxCells = _defaultMaxCells});
 
   final int maxCells;
 

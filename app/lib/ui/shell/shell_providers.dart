@@ -32,16 +32,19 @@ ShellLayoutMode resolveShellLayoutMode({
   }
 }
 
-final shellWindowSizeProvider = Provider.autoDispose<Size>((ref) => Size.zero);
+final Provider<Size> shellWindowSizeProvider = Provider.autoDispose<Size>(
+  (ref) => Size.zero,
+);
 
-final shellLayoutModeProvider = Provider.autoDispose<ShellLayoutMode>((ref) {
-  final platform = ref.watch(platformInfoProvider);
-  return resolveShellLayoutMode(
-    isWeb: platform.isWeb,
-    targetPlatform: platform.targetPlatform,
-    windowSize: ref.watch(shellWindowSizeProvider),
-  );
-}, dependencies: [platformInfoProvider, shellWindowSizeProvider]);
+final Provider<ShellLayoutMode> shellLayoutModeProvider =
+    Provider.autoDispose<ShellLayoutMode>((ref) {
+      final platform = ref.watch(platformInfoProvider);
+      return resolveShellLayoutMode(
+        isWeb: platform.isWeb,
+        targetPlatform: platform.targetPlatform,
+        windowSize: ref.watch(shellWindowSizeProvider),
+      );
+    }, dependencies: [platformInfoProvider, shellWindowSizeProvider]);
 
 class SelectedDestinationNotifier
     extends ValueSelectionNotifier<ShellDestination> {
@@ -49,7 +52,8 @@ class SelectedDestinationNotifier
   ShellDestination initial() => ShellDestination.overview;
 }
 
-final selectedDestinationProvider =
+final NotifierProvider<SelectedDestinationNotifier, ShellDestination>
+selectedDestinationProvider =
     NotifierProvider.autoDispose<SelectedDestinationNotifier, ShellDestination>(
       SelectedDestinationNotifier.new,
     );

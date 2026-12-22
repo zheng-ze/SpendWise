@@ -17,9 +17,10 @@ Future<DocumentScannerChannel?> selectDocumentScanner({
       await (isAndroidScannerEligible ?? _isAndroidScannerAvailable)();
   return selectPlatformAdapter<DocumentScannerChannel>(
     <DocumentScannerChannel? Function()>[
-      eligible
-          ? () => DocumentScannerChannel(_documentScannerChannelName)
-          : () => null,
+      if (eligible)
+        () => DocumentScannerChannel(_documentScannerChannelName)
+      else
+        () => null,
     ],
   );
 }

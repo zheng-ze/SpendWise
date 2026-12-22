@@ -7,11 +7,11 @@ const _defaultPreviousLabel = 'Previous';
 const _defaultNextLabel = 'Next';
 
 class PeriodStepper extends StatelessWidget {
-  const PeriodStepper({
-    super.key,
+  const new({
     required this.label,
     required this.onPrevious,
     required this.onNext,
+    super.key,
     this.previousEnabled = true,
     this.nextEnabled = true,
     this.previousLabel = _defaultPreviousLabel,
@@ -56,7 +56,7 @@ class PeriodStepper extends StatelessWidget {
 }
 
 class _StepperArrow extends StatelessWidget {
-  const _StepperArrow({
+  const new({
     required this.icon,
     required this.label,
     required this.enabled,
@@ -120,7 +120,7 @@ class _StepperArrow extends StatelessWidget {
 }
 
 class _DashedOutline extends CustomPainter {
-  const _DashedOutline({
+  const new({
     required this.color,
     required this.radius,
     required this.dash,

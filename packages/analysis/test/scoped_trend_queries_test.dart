@@ -22,11 +22,11 @@ const _mayAllTotal = '31.00';
 const _june2026AllTotal = '1.00';
 const _monthAllTotal = '42.00';
 
-final _may = DateTime.utc(2027, 5, 1);
-final _january = DateTime.utc(2027, 1, 1);
-final _june = DateTime.utc(2027, 6, 1);
-final _june2026 = DateTime.utc(2026, 6, 1);
-final _december = DateTime.utc(2027, 12, 1);
+final _may = DateTime.utc(2027, 5);
+final _january = DateTime.utc(2027);
+final _june = DateTime.utc(2027, 6);
+final _june2026 = DateTime.utc(2026, 6);
+final _december = DateTime.utc(2027, 12);
 
 TransactionCategory _child(String id, String name) {
   return TransactionCategory(
@@ -45,23 +45,15 @@ LedgerState _populated() {
     ..addAccount(
       Account(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
-    ..addCategory(
-      testCategory(id: _mainID, name: 'Main', kind: CategoryKind.expense),
-    )
+    ..addCategory(testCategory(id: _mainID, name: 'Main'))
     ..addCategory(_child(_childAID, 'Child A'))
     ..addCategory(_child(_childBID, 'Child B'))
-    ..addCategory(
-      testCategory(
-        id: _childlessID,
-        name: 'Childless',
-        kind: CategoryKind.expense,
-      ),
-    )
+    ..addCategory(testCategory(id: _childlessID, name: 'Childless'))
     ..addCategory(
       testCategory(id: _payID, name: 'Pay', kind: CategoryKind.income),
     );
   final bookings = <(String, DateTime, String?)>[
-    ('-1.00', DateTime.utc(2026, 6, 1), _childAID),
+    ('-1.00', DateTime.utc(2026, 6), _childAID),
     ('-2.00', DateTime.utc(2027, 1, 5), _childAID),
     ('-3.00', DateTime.utc(2027, 1, 6), _childBID),
     ('-5.00', DateTime.utc(2027, 1, 7), _mainID),
@@ -132,7 +124,7 @@ void main() {
 
       expect(all.endMonth, _may);
       expect(all.slots.map((slot) => slot.month).toList(), [
-        for (var back = 11; back >= 0; back--) DateTime.utc(2027, 5 - back, 1),
+        for (var back = 11; back >= 0; back--) DateTime.utc(2027, 5 - back),
       ]);
       expect(_slot(all, _june2026).total, Decimal.parse(_june2026AllTotal));
       expect(_slot(all, _june2026).itemCount, 1);
@@ -140,8 +132,8 @@ void main() {
       expect(_slot(all, _january).itemCount, 3);
       expect(_slot(all, _may).total, Decimal.parse(_mayAllTotal));
       expect(_slot(all, _may).itemCount, 3);
-      expect(_slot(all, DateTime.utc(2027, 2, 1)).total, Decimal.zero);
-      expect(_slot(all, DateTime.utc(2027, 2, 1)).itemCount, 0);
+      expect(_slot(all, DateTime.utc(2027, 2)).total, Decimal.zero);
+      expect(_slot(all, DateTime.utc(2027, 2)).itemCount, 0);
       expect(_slotsTotal(all), Decimal.parse(_monthAllTotal));
     });
   });

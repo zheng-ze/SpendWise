@@ -33,7 +33,7 @@ const _cameraDenied = 'camera_access_denied';
 const _documentScannerChannel = MethodChannel('spendwise/document_scanner');
 
 class _PresenterHost extends ConsumerWidget {
-  const _PresenterHost();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
@@ -50,7 +50,7 @@ class _PresenterHost extends ConsumerWidget {
 }
 
 class _RecurrenceCountingForm extends EntryFormNotifier {
-  _RecurrenceCountingForm() : super(null);
+  new() : super(null);
 
   int recurrenceRequests = 0;
 
@@ -80,8 +80,9 @@ Future<_StashedHost> _pumpStashedHost(
   final host = _StashedHost();
   final consumer = Consumer(
     builder: (context, ref, _) {
-      host.context = context;
-      host.ref = ref;
+      host
+        ..context = context
+        ..ref = ref;
       return child;
     },
   );
@@ -250,9 +251,9 @@ void main() {
       scanStripEnabled: false,
     );
     await openAdd(tester);
-    final form = containerOf(tester)
-        .read(entryFormViewModelProvider(null).notifier);
-    form.setName('Draft entry');
+    containerOf(tester)
+        .read(entryFormViewModelProvider(null).notifier)
+        .setName('Draft entry');
     tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
@@ -274,9 +275,9 @@ void main() {
       scanStripEnabled: false,
     );
     await openAdd(tester);
-    final form = containerOf(tester)
-        .read(entryFormViewModelProvider(null).notifier);
-    form.setName('Draft entry');
+    containerOf(tester)
+        .read(entryFormViewModelProvider(null).notifier)
+        .setName('Draft entry');
     tester.widget<TextField>(addFormFields.first).focusNode!.requestFocus();
     await tester.pumpAndSettle();
 
@@ -536,7 +537,7 @@ void main() {
               .requestScan(
                 ReceiptScanSource.camera,
                 preCapturedBytes: Uint8List(0),
-                onPrefill: ({name, amount, required date}) {
+                onPrefill: ({required date, name, amount}) {
                   draft['name'] = name;
                   draft['amount'] = amount;
                   draft['date'] = date;

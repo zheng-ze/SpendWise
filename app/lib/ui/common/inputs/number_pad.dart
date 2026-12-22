@@ -21,12 +21,12 @@ const _digitRows = [
 ];
 
 class NumberPad extends StatelessWidget {
-  const NumberPad({
-    super.key,
+  const new({
     required this.enabled,
     required this.onDigit,
     required this.onDecimal,
     required this.onBackspace,
+    super.key,
   });
 
   final bool enabled;
@@ -74,7 +74,7 @@ class NumberPad extends StatelessWidget {
 }
 
 class _PadKey extends StatelessWidget {
-  const _PadKey({
+  const new({
     required this.onTap,
     required this.child,
     required this.semanticLabel,

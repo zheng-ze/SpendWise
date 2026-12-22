@@ -9,10 +9,10 @@ import 'package:test_support/test_support.dart';
 import 'analysis_test_support.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
-final _checkingID = testId(100);
-final _payID = testId(101);
-final _foodID = testId(102);
+final _endMonth = DateTime.utc(2027, 5);
+final String _checkingID = testId(100);
+final String _payID = testId(101);
+final String _foodID = testId(102);
 
 int _entryCounter = 0;
 

@@ -5,7 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 const _badgeWidth = 30.0;
 
 class DateBadge extends StatelessWidget {
-  const DateBadge({super.key, required this.day, required this.month});
+  const new({required this.day, required this.month, super.key});
 
   final String day;
 

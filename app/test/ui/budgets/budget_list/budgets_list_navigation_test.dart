@@ -33,7 +33,7 @@ void main() {
           ledger: ledger,
           size: size,
         );
-        final amount = find.text('S\$100.00');
+        final amount = find.text(r'S$100.00');
         await tester.drag(amount, const Offset(-200, 0));
         await tester.pumpAndSettle();
         expect(ledger.state.budgets.containsKey(budget.id), isTrue);

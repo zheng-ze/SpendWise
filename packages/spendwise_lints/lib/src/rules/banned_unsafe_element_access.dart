@@ -35,9 +35,10 @@ class BannedUnsafeElementAccess extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
-    registry.addMethodInvocation(this, visitor);
+    registry
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 }
 

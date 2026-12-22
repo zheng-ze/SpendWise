@@ -31,8 +31,8 @@ import '../../support/step_recorder.dart';
 import 'overview_fixture.dart';
 
 Future<ProviderContainer> _keptContainer(Ledger ledger) async {
-  final container = overviewContainer(ledger);
-  container.listen(overviewViewModelProvider, (_, _) {});
+  final container = overviewContainer(ledger)
+    ..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return container;
 }
@@ -44,8 +44,8 @@ Future<ProviderContainer> _chosenContainer(
   final preferences = DisplayPreferences(
     accountBalanceIDs: ChosenSourceIDs(chosen),
   );
-  final container = overviewContainer(ledger, preferences: preferences);
-  container.listen(overviewViewModelProvider, (_, _) {});
+  final container = overviewContainer(ledger, preferences: preferences)
+    ..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return container;
 }
@@ -103,8 +103,8 @@ Future<ProviderContainer> _pocketContainer(
   String? chosen,
 }) async {
   final preferences = DisplayPreferences(savingsPocketID: chosen);
-  final container = overviewContainer(ledger, preferences: preferences);
-  container.listen(overviewViewModelProvider, (_, _) {});
+  final container = overviewContainer(ledger, preferences: preferences)
+    ..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return container;
 }
@@ -188,7 +188,9 @@ void main() {
         final current = container.read(displayPreferencesProvider);
 
         await _preferences(container).replace(
-          current.copyWith(accountBalanceIDs: ChosenSourceIDs({checkingID})),
+          current.copyWith(
+            accountBalanceIDs: ChosenSourceIDs(const {checkingID}),
+          ),
         );
         await container.pump();
 
@@ -221,7 +223,7 @@ void main() {
         container,
         overviewAccountBalancesProvider,
         (current) => current.copyWith(
-          accountBalanceIDs: ChosenSourceIDs({savingsID}),
+          accountBalanceIDs: ChosenSourceIDs(const {savingsID}),
           overviewWidgets: [OverviewWidgetKind.today],
         ),
       );
@@ -238,7 +240,7 @@ void main() {
         container,
         overviewAccountBalancesProvider,
         (current) => current.copyWith(
-          accountBalanceIDs: ChosenSourceIDs({savingsID, checkingID}),
+          accountBalanceIDs: ChosenSourceIDs(const {savingsID, checkingID}),
         ),
       );
 
@@ -528,8 +530,7 @@ void main() {
       final container = overviewContainer(
         ledger,
         runner: (state) => Completer<List<AnalysisItem>>().future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       final viewState = _viewState(container);
@@ -545,8 +546,7 @@ void main() {
         runner: (state) => failing
             ? Future.error(StateError('boom'))
             : syncComputeRunner(state),
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
       expect(_viewState(container).paceVsUsual, isSectionFailed);
 
@@ -579,8 +579,7 @@ void main() {
       ledger,
       runner: (state) =>
           failing ? Future.error(StateError('boom')) : syncComputeRunner(state),
-    );
-    container.listen(overviewViewModelProvider, (_, _) {});
+    )..listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = OverviewSnapshot(container);
     expect(failed.today, isSectionFailed);
@@ -616,8 +615,7 @@ void main() {
       ledger,
       runner: (state) =>
           failing ? Future.error(StateError('boom')) : syncComputeRunner(state),
-    );
-    container.listen(overviewViewModelProvider, (_, _) {});
+    )..listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = OverviewSnapshot(container);
     expect(failed.topCategories, isSectionFailed);
@@ -638,8 +636,7 @@ void main() {
       ledger,
       runner: (state) =>
           failing ? Future.error(StateError('boom')) : syncComputeRunner(state),
-    );
-    container.listen(overviewViewModelProvider, (_, _) {});
+    )..listen(overviewViewModelProvider, (_, _) {});
     await pumpEventQueue();
     final failed = OverviewSnapshot(container);
     expect(failed.spendingOverTime, isSectionFailed);
@@ -656,11 +653,11 @@ void main() {
   test('Spending over time rolls over to the new month with the day', () async {
     var now = DateTime.utc(2026, 10, 31);
     final ledger = Ledger(state: defaultState());
-    final container = overviewContainer(ledger, clock: () => now);
-    container.listen(overviewViewModelProvider, (_, _) {});
+    final container = overviewContainer(ledger, clock: () => now)
+      ..listen(overviewViewModelProvider, (_, _) {});
     await settleAnalysis(container, ledger);
 
-    now = DateTime.utc(2026, 11, 1);
+    now = DateTime.utc(2026, 11);
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 
@@ -675,11 +672,11 @@ void main() {
   test('This month rolls over to the new month with the day', () async {
     var now = DateTime.utc(2026, 10, 31);
     final ledger = Ledger(state: defaultState());
-    final container = overviewContainer(ledger, clock: () => now);
-    container.listen(overviewViewModelProvider, (_, _) {});
+    final container = overviewContainer(ledger, clock: () => now)
+      ..listen(overviewViewModelProvider, (_, _) {});
     await settleAnalysis(container, ledger);
 
-    now = DateTime.utc(2026, 11, 1);
+    now = DateTime.utc(2026, 11);
     container.invalidate(todayProvider);
     await settleAnalysis(container, ledger);
 
@@ -797,20 +794,25 @@ void main() {
 
   group('Needs attention', () {
     test('a ledger with every entry categorized gives no attention', () async {
-      final state = emptyState();
-      state.addEntry(
-        entry(1, '-10.00', DateTime.utc(2026, 10, 2), categoryID: groceriesID),
-      );
+      final state = emptyState()
+        ..addEntry(
+          entry(
+            1,
+            '-10.00',
+            DateTime.utc(2026, 10, 2),
+            categoryID: groceriesID,
+          ),
+        );
       final container = await _keptContainer(Ledger(state: state));
 
       expect(_viewState(container).attention, isNull);
     });
 
     test('an uncategorized entry gives the mapped attention', () async {
-      final state = emptyState();
-      state.addEntry(
-        entry(1, '-10.00', DateTime.utc(2026, 10, 2), name: 'NTUC FP 0210'),
-      );
+      final state = emptyState()
+        ..addEntry(
+          entry(1, '-10.00', DateTime.utc(2026, 10, 2), name: 'NTUC FP 0210'),
+        );
       final ledger = Ledger(state: state);
       final container = await _keptContainer(ledger);
 

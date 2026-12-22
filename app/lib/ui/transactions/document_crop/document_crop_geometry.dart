@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-const _imageOrigin = Offset.zero;
+const Offset _imageOrigin = Offset.zero;
 const _imageEdge = 0.0;
 
 class DocumentCorners extends Equatable {
-  const DocumentCorners({
+  const new({
     required this.topLeft,
     required this.topRight,
     required this.bottomRight,

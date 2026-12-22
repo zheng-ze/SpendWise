@@ -26,7 +26,7 @@ class _FlushProbe {
 }
 
 class _Snapshot {
-  _Snapshot(LedgerView state)
+  new(LedgerView state)
     : moneySources = Map.of(state.moneySources),
       entries = Map.of(state.entries),
       binnedEntries = Map.of(state.binnedEntries),

@@ -33,7 +33,7 @@ typedef TrendsBreakdownRow = ({
 
 @immutable
 class TrendsBreakdown {
-  TrendsBreakdown({
+  new({
     required this.sourceRevision,
     required this.period,
     required this.kind,
@@ -58,7 +58,7 @@ class TrendsBreakdown {
 }
 
 final class TrendsEmptyBreakdown extends TrendsBreakdown {
-  TrendsEmptyBreakdown({
+  new({
     required super.sourceRevision,
     required super.period,
     required super.kind,

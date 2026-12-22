@@ -7,9 +7,7 @@ void addStandardAccounts(LedgerState state) {
     ..addAccount(
       testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
     )
-    ..addAccount(
-      testAccount(id: savingsID, name: 'Savings', type: AccountType.savings),
-    );
+    ..addAccount(testAccount(id: savingsID, name: 'Savings'));
 }
 
 void addStandardCategories(LedgerState state) {

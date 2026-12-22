@@ -35,8 +35,9 @@ class BannedEnumDefaultCase extends AnalysisRule {
   ) {
     if (!isCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addSwitchStatement(this, visitor);
-    registry.addSwitchExpression(this, visitor);
+    registry
+      ..addSwitchStatement(this, visitor)
+      ..addSwitchExpression(this, visitor);
   }
 }
 

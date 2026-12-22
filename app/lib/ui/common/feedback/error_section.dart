@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 
 class ErrorSection extends StatelessWidget {
-  const ErrorSection({
-    super.key,
+  const new({
     required this.subject,
     required this.error,
+    super.key,
     this.onRetry,
   });
 

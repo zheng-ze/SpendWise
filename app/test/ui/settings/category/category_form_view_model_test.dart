@@ -62,8 +62,8 @@ void main() {
   }
 
   TransactionCategory category({
-    String? id,
     required String name,
+    String? id,
     CategoryKind kind = CategoryKind.expense,
     String? parentID,
   }) => testCategory(
@@ -204,11 +204,9 @@ void main() {
       final container = buildContainer(Ledger());
       const args = CategoryFormArgs();
       await openAlive(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.setName('   ');
+      container
+          .read(categoryFormViewModelProvider(args).notifier)
+          .setName('   ');
 
       expect(
         container.read(categoryFormViewModelProvider(args)).value?.canSave,
@@ -224,9 +222,7 @@ void main() {
       final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.setName('Groceries');
+      )..setName('Groceries');
       await viewModel.save();
 
       expect(ledger.state.categories.values, hasLength(1));
@@ -239,12 +235,10 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.setName('Groceries');
-      viewModel.setIncludeInAnalysis(value: false);
+      final viewModel =
+          container.read(categoryFormViewModelProvider(args).notifier)
+            ..setName('Groceries')
+            ..setIncludeInAnalysis(value: false);
       await viewModel.save();
 
       expect(ledger.state.categories.values.single.includeInAnalysis, isFalse);
@@ -396,11 +390,9 @@ void main() {
       const args = CategoryFormArgs();
       await openAlive(container, args);
       final recorder = recordSteps(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestPickParent();
+      container
+          .read(categoryFormViewModelProvider(args).notifier)
+          .requestPickParent();
 
       expect(recorder.single, isA<PickParentRequested>());
     });
@@ -414,12 +406,9 @@ void main() {
       const args = CategoryFormArgs();
       await openAlive(container, args);
       final recorder = recordSteps(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestPickParent();
-      viewModel.applyPickedParent(parent.id);
+      container.read(categoryFormViewModelProvider(args).notifier)
+        ..requestPickParent()
+        ..applyPickedParent(parent.id);
 
       final formState = container
           .read(categoryFormViewModelProvider(args))
@@ -439,9 +428,7 @@ void main() {
       final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestPickParent();
+      )..requestPickParent();
       ledger.commands.deleteCategory(parent.id);
       viewModel.applyPickedParent(parent.id);
 
@@ -476,12 +463,9 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.applyPickedParent(expenseParent.id);
-      viewModel.setKind(CategoryKind.income);
+      container.read(categoryFormViewModelProvider(args).notifier)
+        ..applyPickedParent(expenseParent.id)
+        ..setKind(CategoryKind.income);
 
       expect(
         container.read(categoryFormViewModelProvider(args)).value?.parentID,
@@ -496,11 +480,9 @@ void main() {
       const args = CategoryFormArgs();
       await openAlive(container, args);
       final recorder = recordSteps(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestPickSymbol();
+      container
+          .read(categoryFormViewModelProvider(args).notifier)
+          .requestPickSymbol();
 
       expect(recorder.single, isA<PickSymbolRequested>());
     });
@@ -515,8 +497,9 @@ void main() {
       );
       const picked = Color(0xFF34C759);
 
-      viewModel.requestPickSymbol();
-      viewModel.applyPickedSymbolAndColor('cart', picked);
+      viewModel
+        ..requestPickSymbol()
+        ..applyPickedSymbolAndColor('cart', picked);
 
       final formState = container
           .read(categoryFormViewModelProvider(args))
@@ -557,9 +540,7 @@ void main() {
       await openAlive(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.setParentID(existing.id);
+      )..setParentID(existing.id);
       await viewModel.save();
 
       final formState = container
@@ -577,11 +558,9 @@ void main() {
       final args = CategoryFormArgs(category: existing);
       await openAlive(container, args);
       final recorder = recordSteps(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestDelete();
+      container
+          .read(categoryFormViewModelProvider(args).notifier)
+          .requestDelete();
 
       expect(recorder.single, isA<DeleteConfirmationRequested>());
     });
@@ -599,9 +578,7 @@ void main() {
         final recorder = recordSteps(container, args);
         final viewModel = container.read(
           categoryFormViewModelProvider(args).notifier,
-        );
-
-        viewModel.requestDelete();
+        )..requestDelete();
         await viewModel.applyDeleteConfirmed(confirmed: true);
 
         expect(
@@ -623,9 +600,7 @@ void main() {
       final recorder = recordSteps(container, args);
       final viewModel = container.read(
         categoryFormViewModelProvider(args).notifier,
-      );
-
-      viewModel.requestDelete();
+      )..requestDelete();
       await viewModel.applyDeleteConfirmed(confirmed: false);
 
       expect(ledger.state.categories, hasLength(1));
@@ -638,7 +613,7 @@ void main() {
       final entry = Entry(
         name: 'Groceries',
         amount: Decimal.parse('-10'),
-        date: DateTime.utc(2024, 1, 1),
+        date: DateTime.utc(2024),
         sourceID: account.id,
         categoryID: existing.id,
       );
@@ -665,7 +640,7 @@ void main() {
       final entry = Entry(
         name: 'Groceries',
         amount: Decimal.parse('-10'),
-        date: DateTime.utc(2024, 1, 1),
+        date: DateTime.utc(2024),
         sourceID: account.id,
         categoryID: existing.id,
       ).settingLifecycle(LifecycleState.archived);
@@ -805,11 +780,9 @@ void main() {
       final container = buildContainer(ledger);
       const args = CategoryFormArgs();
       await openAlive(container, args);
-      final viewModel = container.read(
-        categoryFormViewModelProvider(args).notifier,
-      );
-      viewModel.setName('Snacks');
-      viewModel.setParentID(parent.id);
+      container.read(categoryFormViewModelProvider(args).notifier)
+        ..setName('Snacks')
+        ..setParentID(parent.id);
 
       ledger.commands.deleteCategory(parent.id);
 
@@ -1021,11 +994,10 @@ void main() {
         final container = buildContainer(ledger);
         final args = CategoryFormArgs(category: existing);
         await openAlive(container, args);
-        final viewModel = container.read(
-          categoryFormViewModelProvider(args).notifier,
-        );
-        viewModel.setName('Draft name');
-        viewModel.setParentID(existing.id);
+        final viewModel =
+            container.read(categoryFormViewModelProvider(args).notifier)
+              ..setName('Draft name')
+              ..setParentID(existing.id);
         await viewModel.save();
         final recorder = recordSteps(container, args);
 
@@ -1068,9 +1040,7 @@ void main() {
         final recorder = recordSteps(container, args);
         final viewModel = container.read(
           categoryFormViewModelProvider(args).notifier,
-        );
-
-        viewModel.setName('Groceries');
+        )..setName('Groceries');
         await viewModel.save();
 
         final formState = container

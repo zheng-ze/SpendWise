@@ -7,7 +7,7 @@ import 'package:test_support/test_support.dart';
 
 import 'support/evaluate.dart';
 
-final _categoryIDs = [testId(101), testId(102), testId(103)];
+final List<String> _categoryIDs = [testId(101), testId(102), testId(103)];
 
 final _baselineDates = [
   DateTime.utc(2027, 2, 2),
@@ -37,10 +37,10 @@ void _expense(
 }
 
 LedgerState _stateWithCategories() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    );
   for (final id in _categoryIDs) {
     state.addCategory(testCategory(id: id, name: 'Category $id'));
   }

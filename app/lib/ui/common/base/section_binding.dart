@@ -5,11 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:spendwise/ui/common/base/section_state.dart';
 
 class SectionBinding<T> extends ConsumerWidget {
-  const SectionBinding({
-    super.key,
-    required this.provider,
-    required this.builder,
-  });
+  const new({required this.provider, required this.builder, super.key});
 
   final ProviderListenable<SectionState<T>> provider;
   final Widget Function(SectionState<T> section) builder;

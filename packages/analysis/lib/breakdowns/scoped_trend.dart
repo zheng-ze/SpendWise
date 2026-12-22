@@ -15,11 +15,7 @@ const scopedTrendDecemberMonth = 12;
 DateTime scopedTrendAnchor(DateTime day, AnalysisPeriodMode mode) {
   return switch (mode) {
     AnalysisPeriodMode.month => monthWindow(day).start,
-    AnalysisPeriodMode.year => DateTime.utc(
-      day.year,
-      scopedTrendDecemberMonth,
-      1,
-    ),
+    AnalysisPeriodMode.year => DateTime.utc(day.year, scopedTrendDecemberMonth),
   };
 }
 

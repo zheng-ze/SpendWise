@@ -35,9 +35,9 @@ void main() {
   test('keywordMissFallsBackToLastCurrencyNumber', () {
     final text = textOf([
       'Store',
-      'Item A \$4.00',
-      'Item B \$6.50',
-      'Cash tendered \$10.50',
+      r'Item A $4.00',
+      r'Item B $6.50',
+      r'Cash tendered $10.50',
     ]);
 
     expect(extractAmount(text), Decimal.parse('10.50'));
@@ -68,7 +68,7 @@ void main() {
   });
 
   test('parsesThousandsSeparatorCurrency', () {
-    final text = textOf(['Store', 'TOTAL \$1,234.56']);
+    final text = textOf(['Store', r'TOTAL $1,234.56']);
 
     expect(extractAmount(text), Decimal.parse('1234.56'));
   });

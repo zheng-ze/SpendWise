@@ -32,7 +32,7 @@ enum _Corner {
 }
 
 class DocumentCropScreen extends StatefulWidget {
-  const DocumentCropScreen({super.key, required this.imageBytes});
+  const new({required this.imageBytes, super.key});
 
   final Uint8List imageBytes;
 
@@ -113,7 +113,7 @@ class _DocumentCropScreenState extends State<DocumentCropScreen> {
 }
 
 class _CropCanvas extends StatelessWidget {
-  const _CropCanvas({
+  const new({
     required this.image,
     required this.corners,
     required this.onDragCorner,
@@ -173,11 +173,7 @@ class _CropCanvas extends StatelessWidget {
 }
 
 class _CropOverlayPainter extends CustomPainter {
-  const _CropOverlayPainter({
-    required this.corners,
-    required this.scale,
-    required this.color,
-  });
+  const new({required this.corners, required this.scale, required this.color});
 
   final DocumentCorners corners;
   final double scale;
@@ -204,7 +200,7 @@ class _CropOverlayPainter extends CustomPainter {
 }
 
 class _CornerHandle extends StatelessWidget {
-  const _CornerHandle({
+  const new({
     required this.position,
     required this.onDrag,
     required this.scale,
@@ -214,7 +210,7 @@ class _CornerHandle extends StatelessWidget {
   final ValueChanged<Offset> onDrag;
   final double scale;
 
-  static const _handleRadius = _handleSize / 2;
+  static const double _handleRadius = _handleSize / 2;
   static const _handleSize = 28.0;
   static const _handleFillOpacity = 0.8;
   static const _handleBorderWidth = 2.0;

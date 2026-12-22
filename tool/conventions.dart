@@ -4,6 +4,7 @@ import 'convention_rules.dart';
 import 'git_changed.dart';
 import 'git_rules.dart';
 import 'import_graph.dart';
+import 'lint_config_rules.dart';
 import 'pubspec_rules.dart';
 import 'repo_packages.dart';
 
@@ -140,7 +141,8 @@ bool _hasRepoRule(String? group) =>
     group == null ||
     graphRules.any((rule) => rule.group == group) ||
     gitRules.any((rule) => rule.group == group) ||
-    pubspecRules.any((rule) => rule.group == group);
+    pubspecRules.any((rule) => rule.group == group) ||
+    lintConfigRules.any((rule) => rule.group == group);
 
 List<String> _changedPaths(_Options options, List<String> selected) =>
     switch (options.mode) {
@@ -160,6 +162,7 @@ List<Object> _repoFindings(_Options options, List<String> selected) {
   return [
     ...gitViolations(mode: mode, value: options.value, group: group),
     ...pubspecFindings(pubspecPathsIn(packages, scope), group: group),
+    ...lintConfigFindings(packages: packages, selected: scope, group: group),
     if (graphInGroup) ...cycleFindings(packages: packages, selected: scope),
     if (graphInGroup)
       ...unusedDependencyFindings(packages: packages, selected: scope),

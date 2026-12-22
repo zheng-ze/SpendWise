@@ -93,8 +93,9 @@ class AnalysisQueriesNotifier extends Notifier<AnalysisQueries?> {
     void publish() => state = queries;
     queries.addListener(publish);
     ref.onDispose(() {
-      queries.removeListener(publish);
-      queries.dispose();
+      queries
+        ..removeListener(publish)
+        ..dispose();
     });
     return queries;
   }
@@ -126,21 +127,23 @@ class AppBootNotifier extends Notifier<AppPhase> {
   AppPhase build() {
     final saveState = ref.read(saveStateProvider.notifier);
     final boot = _boot = AppBoot(
-      createStore: () async => ref.read(storeProvider),
+      createStore: () async => await ref.read(storeProvider),
       seedChanges: () => seedChanges(today: ref.read(todayProvider)),
       now: () => startOfDayUtc(ref.read(clockProvider)()),
-      onSaveState: saveState.receive,
+      onSaveState: (banner) => saveState.value = banner,
       onRetry: () {
-        ref.invalidate(storeProvider);
-        ref.invalidate(ledgerDatabaseProvider);
-        ref.invalidate(databaseConnectionProvider);
+        ref
+          ..invalidate(storeProvider)
+          ..invalidate(ledgerDatabaseProvider)
+          ..invalidate(databaseConnectionProvider);
       },
     );
     void publish() => state = boot.phase;
     boot.addListener(publish);
     ref.onDispose(() {
-      boot.removeListener(publish);
-      boot.dispose();
+      boot
+        ..removeListener(publish)
+        ..dispose();
     });
     boot.launch();
     return boot.phase;
@@ -182,7 +185,7 @@ final moneyManagerImporterProvider = Provider<MoneyManagerImporter?>((ref) {
 final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
   final ledger = ref.watch(ledgerProvider);
   if (ledger == null) {
-    throw LedgerNotReady('Ledger commands require a ready ledger.');
+    throw const LedgerNotReady('Ledger commands require a ready ledger.');
   }
   return ledger.commands;
 });

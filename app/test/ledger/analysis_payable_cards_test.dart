@@ -11,7 +11,7 @@ const _categoryID = '00000000-0000-4000-8000-0000000000c1';
 const _incomeCategoryID = '00000000-0000-4000-8000-0000000000c2';
 const _defaultStatementDay = 10;
 final _may15 = DateTime.utc(2027, 5, 15);
-final _owedDate = DateTime.utc(2027, 1, 1);
+final _owedDate = DateTime.utc(2027);
 
 void _addCategory(Ledger ledger) {
   ledger.commands.addCategory(

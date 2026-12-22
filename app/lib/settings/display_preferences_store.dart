@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 
 class DisplayPreferencesStore {
-  DisplayPreferencesStore(this.prefs);
+  new(this.prefs);
 
   static Future<DisplayPreferencesStore> open() async =>
       DisplayPreferencesStore(await SharedPreferences.getInstance());

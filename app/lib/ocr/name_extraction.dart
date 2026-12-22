@@ -28,7 +28,7 @@ final _boilerplateKeywords = [
   'MANAGER',
 ];
 final _greetingKeywords = ['WELCOME TO', 'CUSTOMER COPY', 'DUPLICATE'];
-final _alphabeticCharacter = RegExp(r'[a-zA-Z]');
+final _alphabeticCharacter = RegExp('[a-zA-Z]');
 final _digit = RegExp(r'\d');
 final _whitespaceRun = RegExp(r'\s+');
 

@@ -24,14 +24,14 @@ const _initialSymbolName = 'Tag';
 const _chosenColor = Color(0xFF34C759);
 const _barrierTap = Offset(160, 10);
 
-final _nameField = find.descendant(
+final Finder _nameField = find.descendant(
   of: find.byType(CategoryForm),
   matching: find.byType(TextField),
 );
-final _saveButton = find.widgetWithText(TextButton, _saveLabel);
+final Finder _saveButton = find.widgetWithText(TextButton, _saveLabel);
 
 class _FlakyCategoryFormNotifier extends CategoryFormNotifier {
-  _FlakyCategoryFormNotifier(super.args, this._shouldFail);
+  new(super._args, this._shouldFail);
 
   final bool Function() _shouldFail;
 

@@ -16,7 +16,7 @@ const _accountTitle = 'Edit Account';
 const _subpocketTitle = 'Edit Subpocket';
 const _balanceHint = 'Balance';
 
-const _fieldContentPadding = EdgeInsets.zero;
+const EdgeInsets _fieldContentPadding = EdgeInsets.zero;
 
 Future<void> showSourceEditFormSheet({
   required BuildContext context,
@@ -31,7 +31,7 @@ Future<void> showSourceEditFormSheet({
 }
 
 class SourceEditForm extends ConsumerStatefulWidget {
-  const SourceEditForm({super.key, required this.holderID});
+  const new({required this.holderID, super.key});
 
   final String holderID;
 
@@ -72,7 +72,7 @@ class _SourceEditFormState extends ConsumerState<SourceEditForm>
 }
 
 class _SourceEditFormBody extends StatelessWidget {
-  const _SourceEditFormBody({required this.formState, required this.viewModel});
+  const new({required this.formState, required this.viewModel});
 
   final SourceEditFormViewState formState;
   final SourceEditFormViewModel viewModel;

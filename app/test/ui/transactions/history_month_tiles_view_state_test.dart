@@ -4,7 +4,7 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 const _upperID = 'ABCDEF01-2345-6789-ABCD-EF0123456789';
-final _lowerID = _upperID.toLowerCase();
+final String _lowerID = _upperID.toLowerCase();
 
 BiggestEntryRow _entry({String id = _upperID, String title = 'Lunch'}) =>
     BiggestEntryRow(
@@ -41,8 +41,8 @@ void main() {
 
     test('different months are unequal', () {
       expect(
-        HistoryMonthTilesKey.forMonth(DateTime.utc(2026, 10, 1)),
-        isNot(HistoryMonthTilesKey.forMonth(DateTime.utc(2026, 11, 1))),
+        HistoryMonthTilesKey.forMonth(DateTime.utc(2026, 10)),
+        isNot(HistoryMonthTilesKey.forMonth(DateTime.utc(2026, 11))),
       );
     });
   });

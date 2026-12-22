@@ -26,7 +26,7 @@ const _lunchID = 'bbbbbbbb-0000-4000-8000-000000000002';
 const _payID = 'bbbbbbbb-0000-4000-8000-000000000003';
 const _unnamedID = 'bbbbbbbb-0000-4000-8000-000000000004';
 const _transferID = 'bbbbbbbb-0000-4000-8000-000000000005';
-final _today = DateTime.utc(2027, 6, 1);
+final _today = DateTime.utc(2027, 6);
 const _marchLabel = 'Mar 2027';
 const _aprilLabel = 'Apr 2027';
 
@@ -75,7 +75,7 @@ Ledger _ledger() {
   ledger.commands.addCategory(
     _category(_salaryID, 'Salary', CategoryKind.income),
   );
-  final entries = [
+  [
     _entry(
       id: _beansID,
       amount: '-8.00',
@@ -111,13 +111,12 @@ Ledger _ledger() {
       month: 4,
       day: 20,
     ),
-  ];
-  entries.forEach(ledger.commands.addEntry);
+  ].forEach(ledger.commands.addEntry);
   return ledger;
 }
 
 class _InjectedQueries extends AnalysisQueries with QueryStubs {
-  _InjectedQueries({required super.ledger, this.injected})
+  new({required super.ledger, this.injected})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
         today: _today,
@@ -129,8 +128,8 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
   }
 
   AnalysisQueryResult<List<SearchMonth>>? injected;
-  var retryCount = 0;
-  var lastQuery = '';
+  int retryCount = 0;
+  String lastQuery = '';
 
   @override
   Future<void> retry() async {
@@ -174,8 +173,8 @@ List<HistorySearchMonthGroup> _groupsOf(
 
 AnalysisQueryResult<List<SearchMonth>> _result(
   List<SearchMonth>? value, {
-  AnalysisQueryState state = AnalysisQueryState.ready,
   required int? revision,
+  AnalysisQueryState state = AnalysisQueryState.ready,
 }) {
   return AnalysisQueryResult(
     value: value,

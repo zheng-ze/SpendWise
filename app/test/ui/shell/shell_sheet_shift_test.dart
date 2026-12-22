@@ -101,15 +101,15 @@ Widget _shellHome(ShellDetail detail) => AppShell(
   },
 );
 
-const _pageKey = ValueKey('page-probe');
-const _sheetKey = ValueKey('sheet-probe');
-const _nestedKey = ValueKey('nested-probe');
+const ValueKey<String> _pageKey = ValueKey('page-probe');
+const ValueKey<String> _sheetKey = ValueKey('sheet-probe');
+const ValueKey<String> _nestedKey = ValueKey('nested-probe');
 const _openSize = Size(1024, 800);
 const _phoneSize = Size(400, 800);
 const _shortSize = Size(1024, 400);
 
 class _StateProbe extends StatefulWidget {
-  const _StateProbe({super.key, required this.label});
+  const new({required this.label, super.key});
 
   final String label;
 

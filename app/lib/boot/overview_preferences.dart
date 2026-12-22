@@ -17,7 +17,7 @@ final savingsPocketIDProvider = Provider<String?>(
 );
 
 class OverviewPreferences {
-  const OverviewPreferences(this._ref);
+  const new(this._ref);
 
   final Ref _ref;
 

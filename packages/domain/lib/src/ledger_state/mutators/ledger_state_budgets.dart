@@ -51,13 +51,12 @@ extension LedgerStateBudgets on LedgerState {
   }
 
   List<LedgerChange> _removeBudgetCategorized(String categoryID) {
-    final match = _budgets.values
-        .where((budget) => budget.categoryID == categoryID)
-        .map((budget) => budget.id)
-        .toList();
-    for (final budgetID in match) {
-      _budgets.remove(budgetID);
-    }
+    final match =
+        _budgets.values
+            .where((budget) => budget.categoryID == categoryID)
+            .map((budget) => budget.id)
+            .toList()
+          ..forEach(_budgets.remove);
     return match.map(DeleteBudget.new).toList();
   }
 }

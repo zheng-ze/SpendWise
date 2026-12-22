@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 
 class SliverTray extends StatelessWidget {
-  const SliverTray({
-    super.key,
-    this.title,
-    this.trailing,
-    required this.slivers,
-  });
+  const new({required this.slivers, super.key, this.title, this.trailing});
 
   final String? title;
   final Widget? trailing;

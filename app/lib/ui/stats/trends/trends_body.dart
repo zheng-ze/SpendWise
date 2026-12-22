@@ -9,7 +9,7 @@ import 'package:spendwise/ui/stats/trends/trends_whole_period.dart';
 
 @immutable
 class TrendsPeriodRow {
-  const TrendsPeriodRow({
+  const new({
     required this.rangeLabel,
     required this.previousEnabled,
     required this.nextEnabled,
@@ -22,7 +22,7 @@ class TrendsPeriodRow {
 
 @immutable
 class TrendsBar {
-  const TrendsBar({
+  const new({
     required this.label,
     required this.semanticLabel,
     required this.value,
@@ -35,7 +35,7 @@ class TrendsBar {
 
 @immutable
 class TrendsHeadline {
-  const TrendsHeadline({
+  const new({
     required this.title,
     required this.sublabel,
     required this.amountKind,
@@ -52,20 +52,20 @@ class TrendsHeadline {
 
 @immutable
 class TrendsUsual {
-  const TrendsUsual({required this.title, required this.body});
+  const new({required this.title, required this.body});
 
   final String title;
   final String body;
 }
 
 sealed class TrendsBody {
-  const TrendsBody();
+  const new();
 
   TrendsBounds get bounds;
 }
 
 final class TrendsEmptyBody extends TrendsBody {
-  const TrendsEmptyBody({
+  const new({
     required this.period,
     required this.bounds,
     this.bars,
@@ -81,6 +81,7 @@ final class TrendsEmptyBody extends TrendsBody {
                  selectedIndex != null &&
                  headline != null &&
                  usual != null),
+         'Bars, selection, headline and usual come together.',
        );
 
   final TrendsPeriodRow period;
@@ -94,7 +95,7 @@ final class TrendsEmptyBody extends TrendsBody {
 }
 
 final class TrendsReadyBody extends TrendsBody {
-  const TrendsReadyBody({
+  const new({
     required this.period,
     required this.bars,
     required this.selectedIndex,

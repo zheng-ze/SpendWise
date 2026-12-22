@@ -11,8 +11,7 @@ import 'package:spendwise/ui/theme/user_text_limits.dart';
 enum BudgetCardDensity { regular, compact }
 
 class BudgetCard extends StatelessWidget {
-  const BudgetCard({
-    super.key,
+  const new({
     required this.name,
     required this.amounts,
     required this.status,
@@ -22,6 +21,7 @@ class BudgetCard extends StatelessWidget {
     required this.savedHex,
     required this.rank,
     required this.chartColours,
+    super.key,
     this.allowance,
     this.forecast,
     this.density = BudgetCardDensity.regular,
@@ -50,7 +50,7 @@ class BudgetCard extends StatelessWidget {
   static const _allowanceGap = 2.0;
   static const _barHeight = 7.0;
   static const _barRadius = 4.0;
-  static const _fullWidth = double.infinity;
+  static const double _fullWidth = double.infinity;
 
   @override
   Widget build(BuildContext context) {

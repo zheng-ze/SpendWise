@@ -37,17 +37,17 @@ const _staleNewestMayTotal = '34.00';
 const _recoveredMayTotal = '32.00';
 
 final _decemberToday = DateTime.utc(2027, 12, 15);
-final _may = DateTime.utc(2027, 5, 1);
-final _january = DateTime.utc(2027, 1, 1);
-final _june = DateTime.utc(2027, 6, 1);
-final _december = DateTime.utc(2027, 12, 1);
+final _may = DateTime.utc(2027, 5);
+final _january = DateTime.utc(2027);
+final _june = DateTime.utc(2027, 6);
+final _december = DateTime.utc(2027, 12);
 final _yearPeriod = DateTime.utc(2027, 6, 15);
 
 void _populate(Ledger ledger) {
   ledger.commands.addAccount(
     Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
   );
-  for (final category in [
+  [
     TransactionCategory(
       id: _mainID,
       name: 'Main',
@@ -93,9 +93,7 @@ void _populate(Ledger ledger) {
       parentID: null,
       symbol: 'tag',
     ),
-  ]) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   void entry(String id, String amount, DateTime date, {String? categoryID}) {
     ledger.commands.addEntry(
       Entry(
@@ -113,7 +111,7 @@ void _populate(Ledger ledger) {
   entry(
     '${p}000000000001',
     '-1.00',
-    DateTime.utc(2026, 6, 1),
+    DateTime.utc(2026, 6),
     categoryID: _childAID,
   );
   entry(
@@ -719,7 +717,7 @@ void main() {
     expect(before.state, AnalysisQueryState.ready);
     expect(_slotsTotal(before.value!), Decimal.parse(_yearAllTotal));
 
-    queries.setToday(DateTime.utc(2027, 6, 1));
+    queries.setToday(DateTime.utc(2027, 6));
     expect(setup.runner.calls, calls);
 
     final after = queries.read(

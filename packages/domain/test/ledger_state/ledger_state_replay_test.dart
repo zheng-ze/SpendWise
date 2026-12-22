@@ -5,10 +5,10 @@ import 'package:test_support/builders.dart';
 
 void main() {
   test('replaying init rebuilds an equivalent state', () {
-    final built = LedgerState();
-    built.addAccount(account(uuid(1), name: 'wallet'));
-    built.addCategory(category(uuid(2), name: 'food'));
-    built.addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)));
+    final built = LedgerState()
+      ..addAccount(account(uuid(1), name: 'wallet'))
+      ..addCategory(category(uuid(2), name: 'food'))
+      ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)));
 
     final replayed = LedgerState.replaying([
       UpsertAccount(account(uuid(1), name: 'wallet')),
@@ -20,15 +20,13 @@ void main() {
   });
 
   test('a state serialized to upserts and replayed is unchanged', () {
-    final original = LedgerState();
-    original.addAccount(account(uuid(1), name: 'wallet'));
-    original.addPocket(pocket(uuid(2), name: 'jar'), uuid(1));
-    original.addCategory(category(uuid(3), name: 'food'));
-    original.addCategory(category(uuid(4), name: 'snacks', parent: uuid(3)));
-    original.addEntry(
-      entry(id: uuid(5), sourceID: uuid(2), categoryID: uuid(4)),
-    );
-    original.addPlan(plan(uuid(6), sourceID: uuid(1), categoryID: uuid(3)));
+    final original = LedgerState()
+      ..addAccount(account(uuid(1), name: 'wallet'))
+      ..addPocket(pocket(uuid(2), name: 'jar'), uuid(1))
+      ..addCategory(category(uuid(3), name: 'food'))
+      ..addCategory(category(uuid(4), name: 'snacks', parent: uuid(3)))
+      ..addEntry(entry(id: uuid(5), sourceID: uuid(2), categoryID: uuid(4)))
+      ..addPlan(plan(uuid(6), sourceID: uuid(1), categoryID: uuid(3)));
 
     final replayed = LedgerState.replaying(serializeToUpserts(original));
 
@@ -36,59 +34,56 @@ void main() {
   });
 
   test('purging a pocket unlinks it from the parent account', () {
-    final state = LedgerState();
-    state.addAccount(account(uuid(1)));
-    state.addPocket(pocket(uuid(2)), uuid(1));
-
-    state.deletePocket(uuid(2));
-    state.purgePocket(uuid(2));
+    final state = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..deletePocket(uuid(2))
+      ..purgePocket(uuid(2));
 
     expect(state.moneySources[uuid(2)], isNull);
     expect(state.moneySources[uuid(1)]!.asAccount!.subPocketIDs, isEmpty);
   });
 
   test('replaying that same deletion leaves the parent link in place', () {
-    final state = LedgerState();
-    state.addAccount(account(uuid(1)));
-    state.addPocket(pocket(uuid(2)), uuid(1));
-
-    state.apply([DeleteMoneySource(uuid(2))]);
+    final state = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..apply([DeleteMoneySource(uuid(2))]);
 
     expect(state.moneySources[uuid(2)], isNull);
     expect(state.moneySources[uuid(1)]!.asAccount!.subPocketIDs, {uuid(2)});
   });
 
   test('deletion changes remove rows from every replay table', () {
-    final state = LedgerState();
-    state.addAccount(account(uuid(1)));
-    state.addCategory(category(uuid(2)));
-    state.addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)));
-    state.addPlan(plan(uuid(4), sourceID: uuid(1), categoryID: uuid(2)));
-    state.apply([
-      UpsertEntry(
-        Entry(
-          id: uuid(5),
-          date: DateTime.utc(2026),
-          amount: Decimal.fromInt(-10),
-          name: 'archived',
-          sourceID: uuid(1),
-          categoryID: uuid(2),
-          lifecycle: LifecycleState.archived,
+    final state = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addCategory(category(uuid(2)))
+      ..addEntry(entry(id: uuid(3), sourceID: uuid(1), categoryID: uuid(2)))
+      ..addPlan(plan(uuid(4), sourceID: uuid(1), categoryID: uuid(2)))
+      ..apply([
+        UpsertEntry(
+          Entry(
+            id: uuid(5),
+            date: DateTime.utc(2026),
+            amount: Decimal.fromInt(-10),
+            name: 'archived',
+            sourceID: uuid(1),
+            categoryID: uuid(2),
+            lifecycle: LifecycleState.archived,
+          ),
         ),
-      ),
-      UpsertBudget(
-        Budget(id: uuid(6), categoryID: uuid(2), limit: Decimal.fromInt(100)),
-      ),
-    ]);
-
-    state.apply([
-      DeleteMoneySource(uuid(1)),
-      DeleteCategory(uuid(2)),
-      DeleteEntry(uuid(3)),
-      DeleteEntry(uuid(5)),
-      DeletePlan(uuid(4)),
-      DeleteBudget(uuid(6)),
-    ]);
+        UpsertBudget(
+          Budget(id: uuid(6), categoryID: uuid(2), limit: Decimal.fromInt(100)),
+        ),
+      ])
+      ..apply([
+        DeleteMoneySource(uuid(1)),
+        DeleteCategory(uuid(2)),
+        DeleteEntry(uuid(3)),
+        DeleteEntry(uuid(5)),
+        DeletePlan(uuid(4)),
+        DeleteBudget(uuid(6)),
+      ]);
 
     expect(state.moneySources, isEmpty);
     expect(state.categories, isEmpty);

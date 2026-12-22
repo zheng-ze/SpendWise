@@ -30,7 +30,7 @@ const _otherEntryIDs = [
   'bbbbbbbb-0000-4000-8000-000000000004',
 ];
 
-final _april = DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+final _april = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 
 TransactionCategory _category(String id, String name, CategoryKind kind) {
   return TransactionCategory(
@@ -104,7 +104,7 @@ List<Entry> _fourExpenses() {
   ];
 }
 
-final _may = DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1));
+final _may = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 6));
 final _aprilKey = HistoryMonthTilesKey.forMonth(DateTime.utc(2027, 4, 15));
 final _mayKey = HistoryMonthTilesKey.forMonth(DateTime.utc(2027, 5, 15));
 
@@ -112,8 +112,8 @@ typedef _Shown = HistoryMonthTilesShown;
 
 AnalysisQueryResult<T> _result<T>(
   T? value, {
-  AnalysisQueryState state = AnalysisQueryState.ready,
   required int? revision,
+  AnalysisQueryState state = AnalysisQueryState.ready,
 }) {
   return AnalysisQueryResult(
     value: value,
@@ -123,10 +123,10 @@ AnalysisQueryResult<T> _result<T>(
 }
 
 class _InjectedQueries extends AnalysisQueries with QueryStubs {
-  _InjectedQueries({required super.ledger, this.biggest, this.accounts})
+  new({required super.ledger, this.biggest, this.accounts})
     : super(
         cache: AnalysisCache(runner: syncComputeRunner),
-        today: DateTime.utc(2027, 6, 1),
+        today: DateTime.utc(2027, 6),
       ) {
     stub<BiggestEntriesQuery, List<BiggestEntry>>(
       (_, real) => biggest ?? real(),
@@ -136,7 +136,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
 
   final AnalysisQueryResult<List<BiggestEntry>>? biggest;
   final AnalysisQueryResult<ByAccount>? accounts;
-  var retryCount = 0;
+  int retryCount = 0;
 
   @override
   Future<void> retry() async => retryCount++;
@@ -145,7 +145,7 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
 ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   final overrides = [
     ledgerProvider.overrideWithValue(ledger),
-    clockProvider.overrideWithValue(() => DateTime.utc(2027, 6, 1)),
+    clockProvider.overrideWithValue(() => DateTime.utc(2027, 6)),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     if (queries != null)
       analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
@@ -405,9 +405,7 @@ void main() {
       final container = _container(ledger, queries: queries);
       final provider = historyMonthTilesViewModelProvider(_aprilKey);
       final subscription = container.listen(provider, (_, _) {});
-      final viewModel = container.read(provider.notifier);
-
-      viewModel.retry();
+      final viewModel = container.read(provider.notifier)..retry();
       expect(queries.retryCount, 1);
       subscription.close();
       await pumpEventQueue();

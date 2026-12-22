@@ -7,7 +7,7 @@ const _topSpacing = 12.0;
 const _deleteLabel = 'Delete entry';
 
 class EditEntryDeleteAction extends StatelessWidget {
-  const EditEntryDeleteAction({super.key, required this.onDelete});
+  const new({required this.onDelete, super.key});
 
   final VoidCallback onDelete;
 

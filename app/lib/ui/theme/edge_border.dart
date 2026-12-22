@@ -5,7 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_colors.dart';
 const edgeThickness = 1.0;
 
 BorderSide edgeSide(SpendWiseColors colors) {
-  return BorderSide(color: colors.edge, width: edgeThickness);
+  return BorderSide(color: colors.edge);
 }
 
 Border bottomEdgeBorder(SpendWiseColors colors) {

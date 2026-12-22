@@ -30,7 +30,7 @@ typedef BudgetListSummary = ({
 });
 
 class BudgetsListViewState {
-  const BudgetsListViewState({
+  const new({
     this.overview,
     this.cards = const [],
     this.forecasts,
@@ -98,8 +98,9 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     implements BudgetsListViewModel {
   @override
   BudgetsListViewState build() {
-    ref.watch(ledgerSessionProvider);
-    ref.watch(analysisQueriesProvider);
+    ref
+      ..watch(ledgerSessionProvider)
+      ..watch(analysisQueriesProvider);
     final currentLedger = ledger;
     final queries = analysisQueries;
     final month = ref.watch(budgetsMonthProvider);
@@ -143,14 +144,15 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
 
   @override
   void requestBudgetDetail(String budgetID) {
-    ref.read(selectedBudgetProvider.notifier).select(budgetID);
+    ref.read(selectedBudgetProvider.notifier).value = budgetID;
   }
 
   @override
   void requestNewBudget() => emitStep(BudgetFormRequested());
 }
 
-final budgetsListViewModelProvider =
+final AsyncNotifierProvider<BudgetsListNotifier, BudgetsListViewState>
+budgetsListViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       BudgetsListNotifier,
       BudgetsListViewState

@@ -17,8 +17,7 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 List<MonthBarSlot> _twelveMonths() => [
-  for (var index = 0; index < 12; index++)
-    MonthBarSlot(value: 40 + index * 10, status: MonthBarStatus.value),
+  for (var index = 0; index < 12; index++) MonthBarSlot(value: 40 + index * 10),
 ];
 
 void main() {

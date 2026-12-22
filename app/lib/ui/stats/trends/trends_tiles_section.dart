@@ -14,11 +14,7 @@ List<Widget> trendsTileCards(TrendsTiles tiles, VoidCallback onRetry) => [
 ];
 
 class TrendsTilesColumn extends StatelessWidget {
-  const TrendsTilesColumn({
-    super.key,
-    required this.tiles,
-    required this.onRetry,
-  });
+  const new({required this.tiles, required this.onRetry, super.key});
 
   final TrendsTiles tiles;
   final VoidCallback onRetry;

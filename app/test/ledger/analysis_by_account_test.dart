@@ -8,7 +8,7 @@ const _seedSavings = 'OCBC Savings';
 const _seedCard = 'Amex Card';
 
 final _today = DateTime.utc(2026, 10, 3);
-final _window = DateRange(DateTime.utc(2026, 10, 1), DateTime.utc(2026, 11, 1));
+final _window = DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 11));
 
 Decimal _d(String value) => Decimal.parse(value);
 

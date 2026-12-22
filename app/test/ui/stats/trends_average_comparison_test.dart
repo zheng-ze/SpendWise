@@ -159,11 +159,7 @@ Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
 }
 
 class _OmittedAverageQueries extends AnalysisQueries with QueryStubs {
-  _OmittedAverageQueries({
-    required super.ledger,
-    required super.cache,
-    required super.today,
-  }) {
+  new({required super.ledger, required super.cache, required super.today}) {
     stub<TrendsPageQuery, TrendsPage>((_, real) {
       final result = real();
       final altered = switch (result.value) {

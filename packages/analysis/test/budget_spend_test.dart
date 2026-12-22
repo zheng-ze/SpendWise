@@ -54,7 +54,7 @@ void main() {
         kind: kind ?? CategoryKind.expense,
       );
 
-  test('a parent budget picks up each child\'s spend that month', () {
+  test("a parent budget picks up each child's spend that month", () {
     final items = [item(foodID, '30'), item(hawkerID, '20')];
 
     final spend = budgetSpend(budget(foodID), month, items, state);

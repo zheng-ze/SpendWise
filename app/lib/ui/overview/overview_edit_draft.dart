@@ -1,7 +1,7 @@
 import 'package:spendwise/settings/display_preferences.dart';
 
 class OverviewEditDraft {
-  OverviewEditDraft({
+  new({
     required List<OverviewWidgetKind> kinds,
     required List<OverviewWidgetKind> cardKinds,
   }) : kinds = List.unmodifiable(kinds),

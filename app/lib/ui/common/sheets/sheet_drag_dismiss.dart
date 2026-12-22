@@ -9,12 +9,12 @@ const _flingVelocity = 700.0;
 
 const _springBackDuration = Duration(milliseconds: 200);
 
-const _springBackCurve = Curves.easeOut;
+const Cubic _springBackCurve = Curves.easeOut;
 
 const _noOffset = 0.0;
 
 class SheetDragHandle {
-  const SheetDragHandle({required this.offset, required this.update});
+  const new({required this.offset, required this.update});
 
   final double Function() offset;
 
@@ -22,7 +22,7 @@ class SheetDragHandle {
 }
 
 class SheetDismissPhysics extends ClampingScrollPhysics {
-  const SheetDismissPhysics({super.parent, required this.handle});
+  const new({required this.handle, super.parent});
 
   final SheetDragHandle handle;
 
@@ -54,7 +54,7 @@ class SheetDismissPhysics extends ClampingScrollPhysics {
 }
 
 class SheetDragScope extends InheritedWidget {
-  const SheetDragScope({super.key, required this.handle, required super.child});
+  const new({required this.handle, required super.child, super.key});
 
   final SheetDragHandle? handle;
 
@@ -66,7 +66,7 @@ class SheetDragScope extends InheritedWidget {
 }
 
 class SheetDismissScrollConfiguration extends StatelessWidget {
-  const SheetDismissScrollConfiguration({super.key, required this.child});
+  const new({required this.child, super.key});
 
   final Widget child;
 
@@ -82,11 +82,11 @@ class SheetDismissScrollConfiguration extends StatelessWidget {
 }
 
 class SheetDragDismiss extends StatefulWidget {
-  const SheetDragDismiss({
-    super.key,
+  const new({
     required this.enabled,
     required this.onDismiss,
     required this.child,
+    super.key,
   });
 
   final bool enabled;

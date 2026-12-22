@@ -7,13 +7,13 @@ const _enterDuration = Duration(milliseconds: 240);
 
 const _exitDuration = Duration(milliseconds: 200);
 
-const _enterCurve = Curves.easeOutCubic;
+const Cubic _enterCurve = Curves.easeOutCubic;
 
-const _exitCurve = Curves.easeInCubic;
+const Cubic _exitCurve = Curves.easeInCubic;
 
 const _surfaceHeight = 192.0;
 
-const _collapsedAlignment = Alignment.topCenter;
+const Alignment _collapsedAlignment = Alignment.topCenter;
 
 const _hidden = 0.0;
 
@@ -25,11 +25,7 @@ typedef InputSurfaceBuilder = Widget Function(
 );
 
 class AnimatedInputSurface extends StatefulWidget {
-  const AnimatedInputSurface({
-    super.key,
-    required this.child,
-    required this.builder,
-  });
+  const new({required this.child, required this.builder, super.key});
 
   final Widget? child;
 

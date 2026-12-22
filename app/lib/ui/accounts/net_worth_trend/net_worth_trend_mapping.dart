@@ -9,7 +9,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class NetWorthTrendChart extends Equatable {
-  NetWorthTrendChart({
+  new({
     required List<double> values,
     required this.minY,
     required this.maxY,
@@ -27,7 +27,7 @@ class NetWorthTrendChart extends Equatable {
 }
 
 class NetWorthTrendTileView extends Equatable {
-  const NetWorthTrendTileView({
+  const new({
     required this.aside,
     required this.subLine,
     required this.headline,

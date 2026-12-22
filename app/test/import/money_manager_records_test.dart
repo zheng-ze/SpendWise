@@ -78,9 +78,7 @@ DateTime dateOf(String serial, {bool date1904 = false}) {
 void main() {
   group('header and shape', () {
     test('reads the account from column B, not the duplicate in column L', () {
-      final parsed = parsedRows([
-        row(account: 'Cash', duplicateAccount: 'Shadow'),
-      ]);
+      final parsed = parsedRows([row()]);
 
       expect(parsed.single.account, 'Cash');
     });
@@ -145,8 +143,8 @@ void main() {
     });
 
     test('rejects columns in the wrong order', () {
-      final header = [...moneyManagerHeader];
-      header.setRange(7, 9, ['Description', 'Tag']);
+      final header = [...moneyManagerHeader]
+        ..setRange(7, 9, ['Description', 'Tag']);
 
       final errors = headerErrors(header);
 
@@ -331,7 +329,7 @@ void main() {
 
   group('amount', () {
     test('parses decimal text', () {
-      final parsed = parsedRows([row(amount: '2.0'), row(amount: '1046.65')]);
+      final parsed = parsedRows([row(), row(amount: '1046.65')]);
 
       expect(parsed[0].amount, Decimal.parse('2'));
       expect(parsed[1].amount, Decimal.parse('1046.65'));

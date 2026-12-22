@@ -4,6 +4,7 @@ import 'package:analysis/queries/search_query.dart';
 import 'package:analysis/search.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -18,7 +19,7 @@ abstract class HistorySearchViewModel {
 class HistorySearchNotifier
     extends AsyncNotifier<SectionState<List<HistorySearchMonthGroup>>>
     implements HistorySearchViewModel {
-  HistorySearchNotifier(this.query);
+  new(this.query);
 
   final String query;
 
@@ -44,7 +45,12 @@ class HistorySearchNotifier
   }
 }
 
-final historySearchViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  HistorySearchNotifier,
+  SectionState<List<HistorySearchMonthGroup>>,
+  String
+>
+historySearchViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       HistorySearchNotifier,
       SectionState<List<HistorySearchMonthGroup>>,

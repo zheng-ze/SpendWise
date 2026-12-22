@@ -12,7 +12,7 @@ const _tryAgainLabel = 'Try again';
 const _populatedTrayTitle = 'Next up';
 
 class _FlakyPlanListNotifier extends PlanListNotifier {
-  _FlakyPlanListNotifier(this._shouldFail);
+  new(this._shouldFail);
 
   final bool Function() _shouldFail;
 

@@ -6,20 +6,20 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class TrendLineChartYLabels {
-  const TrendLineChartYLabels({required this.min, required this.max});
+  const new({required this.min, required this.max});
 
   final String min;
   final String max;
 }
 
 class TrendLineChart extends StatelessWidget {
-  const TrendLineChart({
-    super.key,
+  const new({
     required this.values,
     required this.minY,
     required this.maxY,
     required this.highlightIndex,
     required this.xLabels,
+    super.key,
     this.step = false,
     this.referenceY,
     this.yLabels,
@@ -47,14 +47,12 @@ class TrendLineChart extends StatelessWidget {
       getDotPainter: (_, _, _, _) => FlDotCirclePainter(
         radius: trendLineChartDotRadius,
         color: colors.selectedMark,
-        strokeWidth: 0,
         strokeColor: colors.surface,
       ),
     );
     final line = LineChartBarData(
       spots: spots,
       color: colors.action,
-      barWidth: trendLineChartLineWidth,
       isStepLineChart: step,
       dotData: dot,
     );
@@ -62,7 +60,6 @@ class TrendLineChart extends StatelessWidget {
     final xIntervals = (xLabels.length - 1).clamp(1, xLabels.length);
     final bottomTitles = SideTitles(
       showTitles: true,
-      reservedSize: trendLineChartXLabelReservedSize,
       interval: lastX / xIntervals,
       getTitlesWidget: (value, meta) => _TrendLineChartXLabel(
         value: value,
@@ -121,7 +118,7 @@ class TrendLineChart extends StatelessWidget {
 }
 
 class _TrendLineChartYLabel extends StatelessWidget {
-  const _TrendLineChartYLabel({
+  const new({
     required this.value,
     required this.minY,
     required this.maxY,
@@ -144,7 +141,7 @@ class _TrendLineChartYLabel extends StatelessWidget {
 }
 
 class _TrendLineChartXLabel extends StatelessWidget {
-  const _TrendLineChartXLabel({
+  const new({
     required this.value,
     required this.meta,
     required this.labels,

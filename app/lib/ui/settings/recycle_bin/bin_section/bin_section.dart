@@ -1,7 +1,7 @@
 part of '../recycle_bin_sections.dart';
 
 class BinSectionTray extends StatelessWidget {
-  const BinSectionTray({super.key, required this.title, required this.rows});
+  const new({required this.title, required this.rows, super.key});
 
   final String title;
   final List<Widget> rows;
@@ -21,11 +21,11 @@ class BinSectionTray extends StatelessWidget {
 }
 
 class BinEntriesSection extends StatelessWidget {
-  const BinEntriesSection({
-    super.key,
+  const new({
     required this.rows,
     required this.onRestore,
     required this.onRequestPurge,
+    super.key,
   });
 
   final List<BinEntryRow> rows;
@@ -50,13 +50,13 @@ class BinEntriesSection extends StatelessWidget {
 }
 
 class BinSection extends StatelessWidget {
-  const BinSection({
-    super.key,
+  const new({
     required this.title,
     required this.sectionIcon,
     required this.rows,
     required this.onRestore,
     required this.onRequestPurge,
+    super.key,
   });
 
   final String title;

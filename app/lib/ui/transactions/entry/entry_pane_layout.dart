@@ -5,10 +5,10 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 const _alertGap = 8.0;
 
 class EntryPaneLayout extends StatelessWidget {
-  const EntryPaneLayout({
-    super.key,
+  const new({
     required this.body,
     required this.footer,
+    super.key,
     this.inputSurface,
     this.alert,
     this.onAlertAction,

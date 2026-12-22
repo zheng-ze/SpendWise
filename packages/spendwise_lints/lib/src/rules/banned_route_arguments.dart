@@ -35,9 +35,10 @@ class BannedRouteArguments extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
-    registry.addInstanceCreationExpression(this, visitor);
+    registry
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor)
+      ..addInstanceCreationExpression(this, visitor);
   }
 }
 

@@ -13,11 +13,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class PaceVsUsualTray extends StatelessWidget {
-  const PaceVsUsualTray({
-    super.key,
-    required this.pace,
-    required this.viewModel,
-  });
+  const new({required this.pace, required this.viewModel, super.key});
 
   final SectionState<OverviewPaceVsUsual> pace;
   final OverviewViewModel viewModel;
@@ -43,7 +39,7 @@ class PaceVsUsualTray extends StatelessWidget {
 }
 
 class _PaceHistoryNeeded extends StatelessWidget {
-  const _PaceHistoryNeeded();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +59,7 @@ class _PaceHistoryNeeded extends StatelessWidget {
 }
 
 class PaceVsUsualContent extends StatelessWidget {
-  const PaceVsUsualContent({super.key, required this.pace});
+  const new({required this.pace, super.key});
 
   final OverviewPaceAvailable pace;
 
@@ -99,7 +95,7 @@ class PaceVsUsualContent extends StatelessWidget {
 }
 
 class _PaceLegend extends StatelessWidget {
-  const _PaceLegend({required this.monthLabel});
+  const new({required this.monthLabel});
 
   final String monthLabel;
 
@@ -127,11 +123,7 @@ class _PaceLegend extends StatelessWidget {
 }
 
 class _PaceLegendItem extends StatelessWidget {
-  const _PaceLegendItem({
-    required this.label,
-    required this.color,
-    required this.dashed,
-  });
+  const new({required this.label, required this.color, required this.dashed});
 
   final String label;
   final Color color;
@@ -163,7 +155,7 @@ class _PaceLegendItem extends StatelessWidget {
 }
 
 class _SwatchPainter extends CustomPainter {
-  const _SwatchPainter({required this.color, required this.dashed});
+  const new({required this.color, required this.dashed});
 
   final Color color;
   final bool dashed;
@@ -192,16 +184,15 @@ class _SwatchPainter extends CustomPainter {
 }
 
 class PaceLineChart extends StatelessWidget {
-  const PaceLineChart({super.key, required this.chart});
+  const new({required this.chart, super.key});
 
   final OverviewPaceChart chart;
 
   static const _height = 120.0;
-  static const _lineWidth = 2.0;
   static const _usualLineWidth = 1.5;
   static const _dashLength = 5;
   static const _dashGap = 4;
-  static const _usualDashPattern = [_dashLength, _dashGap];
+  static const List<int> _usualDashPattern = [_dashLength, _dashGap];
   static const _dotRadius = 4.0;
   static const _dotStrokeWidth = 2.0;
   static const _firstDay = 1.0;
@@ -227,7 +218,6 @@ class PaceLineChart extends StatelessWidget {
     final soFar = LineChartBarData(
       spots: spots,
       color: colors.action,
-      barWidth: _lineWidth,
       isStrokeCapRound: true,
       dotData: dot,
     );

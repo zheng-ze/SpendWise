@@ -11,11 +11,6 @@ class CategoryTotals {
     required this.scopeTotal,
   }) : childTotals = Map.unmodifiable(childTotals);
 
-  final Decimal mainTotal;
-  final Map<String, Decimal> childTotals;
-  final Decimal directTotal;
-  final Decimal scopeTotal;
-
   factory CategoryTotals.compute({
     required Iterable<AnalysisItem> scanned,
     required List<TransactionCategory> children,
@@ -49,6 +44,11 @@ class CategoryTotals {
       scopeTotal: scopeTotal,
     );
   }
+
+  final Decimal mainTotal;
+  final Map<String, Decimal> childTotals;
+  final Decimal directTotal;
+  final Decimal scopeTotal;
 }
 
 Decimal _sumBucket(Iterable<AnalysisItem> items, String bucketID) {

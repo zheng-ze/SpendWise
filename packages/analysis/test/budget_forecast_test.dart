@@ -6,15 +6,15 @@ import 'package:test_support/test_support.dart';
 
 import 'support/pace_items.dart';
 
-final _diningBudgetID = testId(31);
-final _groceriesBudgetID = testId(32);
-final _transportBudgetID = testId(33);
-final _unscopedBudgetID = testId(34);
-final _childBudgetID = testId(35);
-final _diningChildID = testId(20);
+final String _diningBudgetID = testId(31);
+final String _groceriesBudgetID = testId(32);
+final String _transportBudgetID = testId(33);
+final String _unscopedBudgetID = testId(34);
+final String _childBudgetID = testId(35);
+final String _diningChildID = testId(20);
 final _lastDayOfOctober = DateTime.utc(2026, 10, 31);
-final _augustFirstRecord = DateTime.utc(2026, 8, 1);
-final _october = DateTime.utc(2026, 10, 1);
+final _augustFirstRecord = DateTime.utc(2026, 8);
+final _october = DateTime.utc(2026, 10);
 
 Budget _diningBudget([Decimal? limit]) => Budget(
   id: _diningBudgetID,
@@ -43,7 +43,7 @@ List<Budget> _paceBudgets() => [
 LedgerView _state(List<Budget> budgets) {
   final categories = [
     for (final key in [paceDining, paceGroceries, paceTransport])
-      testCategory(id: paceCategoryIDs[key]!, name: key),
+      testCategory(id: paceCategoryIDs[key], name: key),
     testCategory(
       id: _diningChildID,
       name: 'child',
@@ -249,7 +249,7 @@ void main() {
     test('exactly three complete months is enough for forecasts', () {
       final result = _forecasts(
         _paceBudgets(),
-        firstRecordMonth: DateTime.utc(2026, 7, 1),
+        firstRecordMonth: DateTime.utc(2026, 7),
       );
 
       expect(result.hasBaseline, isTrue);

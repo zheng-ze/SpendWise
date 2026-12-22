@@ -1,5 +1,5 @@
 final class LedgerNotReady implements Exception {
-  const LedgerNotReady(this.message);
+  const new(this.message);
 
   final String message;
 

@@ -41,9 +41,7 @@ void main() {
 
       expect(
         () => container.read(entryCommandsProvider),
-        throwsA(
-          predicate((Object e) => '$e'.contains('require a ready ledger')),
-        ),
+        throwsA(predicate((e) => '$e'.contains('require a ready ledger'))),
       );
     });
   });

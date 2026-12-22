@@ -16,7 +16,7 @@ void main() {
 
     test('constructed collections reject mutation', () {
       final preferences = DisplayPreferences(
-        overviewWidgets: [OverviewWidgetKind.today],
+        overviewWidgets: const [OverviewWidgetKind.today],
       );
 
       expect(
@@ -68,33 +68,37 @@ void main() {
     });
 
     test('holds lowercase IDs and equals the lowercase-built instance', () {
-      final upper = ChosenSourceIDs({'ABCDEF01-2345-4789-ABCD-EF0123456789'});
-      final lower = ChosenSourceIDs({'abcdef01-2345-4789-abcd-ef0123456789'});
+      final upper = ChosenSourceIDs(const {
+        'ABCDEF01-2345-4789-ABCD-EF0123456789',
+      });
+      final lower = ChosenSourceIDs(const {
+        'abcdef01-2345-4789-abcd-ef0123456789',
+      });
 
       expect(upper.ids, {'abcdef01-2345-4789-abcd-ef0123456789'});
       expect(upper, lower);
     });
 
     test('equality ignores order and instance', () {
-      final first = ChosenSourceIDs({'a', 'b'});
-      final second = ChosenSourceIDs({'b', 'a'});
+      final first = ChosenSourceIDs(const {'a', 'b'});
+      final second = ChosenSourceIDs(const {'b', 'a'});
 
       expect(first, second);
       expect(first.hashCode, second.hashCode);
-      expect(first, isNot(ChosenSourceIDs({'a'})));
+      expect(first, isNot(ChosenSourceIDs(const {'a'})));
     });
   });
 
   group('DisplayPreferences accountBalanceIDs', () {
     test('equality and hashCode include the chosen IDs', () {
       final first = DisplayPreferences(
-        accountBalanceIDs: ChosenSourceIDs({'a', 'b'}),
+        accountBalanceIDs: ChosenSourceIDs(const {'a', 'b'}),
       );
       final same = DisplayPreferences(
-        accountBalanceIDs: ChosenSourceIDs({'b', 'a'}),
+        accountBalanceIDs: ChosenSourceIDs(const {'b', 'a'}),
       );
       final other = DisplayPreferences(
-        accountBalanceIDs: ChosenSourceIDs({'a'}),
+        accountBalanceIDs: ChosenSourceIDs(const {'a'}),
       );
 
       expect(first, same);
@@ -103,7 +107,7 @@ void main() {
     });
 
     test('copyWith replaces the chosen IDs and keeps them when omitted', () {
-      final chosen = ChosenSourceIDs({'a'});
+      final chosen = ChosenSourceIDs(const {'a'});
       final copied = DisplayPreferences.defaults.copyWith(
         accountBalanceIDs: chosen,
       );

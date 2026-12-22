@@ -43,10 +43,10 @@ StepRecorder<OverviewStep> _recordSteps(ProviderContainer container) =>
 
 void main() {
   testWidgets('Set a monthly cap requests the Budgets section', (tester) async {
-    final state = emptyState();
-    state.addEntry(
-      entry(1, '-5.00', fixtureToday, name: 'Lunch', categoryID: groceriesID),
-    );
+    final state = emptyState()
+      ..addEntry(
+        entry(1, '-5.00', fixtureToday, name: 'Lunch', categoryID: groceriesID),
+      );
     final container = await _pumpBareOverviewScreen(tester, state);
     final steps = _recordSteps(container);
 

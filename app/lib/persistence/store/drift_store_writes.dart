@@ -1,13 +1,13 @@
 part of 'drift_ledger_store.dart';
 
-sealed class _IngestItem {}
+sealed class _IngestItem;
 
 final class _Barrier extends _IngestItem {
   final Completer<void> reached = Completer<void>();
 }
 
 final class _ChangeBatch extends _IngestItem {
-  _ChangeBatch(this.changes);
+  new(this.changes);
 
   final List<LedgerChange> changes;
 }
@@ -96,8 +96,9 @@ extension _DriftStoreWrites on DriftLedgerStore {
 
   Future<void> _deleteMoneySource(String id) => db.batch((batch) {
     final key = normalizedID(id);
-    batch.deleteWhere(db.accounts, (row) => row.id.equals(key));
-    batch.deleteWhere(db.subPockets, (row) => row.id.equals(key));
+    batch
+      ..deleteWhere(db.accounts, (row) => row.id.equals(key))
+      ..deleteWhere(db.subPockets, (row) => row.id.equals(key));
   });
 
   Future<void> _delete<T extends Table, D extends DataClass>(

@@ -6,9 +6,9 @@ const _pagePadding = EdgeInsetsDirectional.fromSTEB(14, 12, 14, 14);
 const _backPadding = EdgeInsets.only(bottom: 4);
 
 class PageHeader extends StatelessWidget {
-  const PageHeader({
-    super.key,
+  const new({
     required this.title,
+    super.key,
     this.onBack,
     this.disabledBack = false,
     this.subtitle,

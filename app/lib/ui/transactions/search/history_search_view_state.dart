@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class HistorySearchMonthGroup extends Equatable {
-  HistorySearchMonthGroup({
+  new({
     required this.monthLabel,
     required List<HistorySearchRow> rows,
     required this.income,
@@ -22,7 +22,7 @@ class HistorySearchMonthGroup extends Equatable {
 }
 
 class HistorySearchRow extends Equatable {
-  HistorySearchRow({
+  new({
     required String entryId,
     required this.title,
     required this.caption,

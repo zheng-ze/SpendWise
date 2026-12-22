@@ -10,8 +10,8 @@ class EntryTemplate with HolderReferencing {
   EntryTemplate({
     required this.amount,
     required this.name,
-    String? categoryID,
     required String sourceID,
+    String? categoryID,
     String? destinationID,
     this.includeInAnalysis = true,
     String? note,

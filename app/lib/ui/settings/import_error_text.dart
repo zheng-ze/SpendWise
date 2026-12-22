@@ -34,13 +34,17 @@ List<String> _rejectedMessages(List<MoneyManagerImportError> errors) {
     for (var index = 0; index < errors.length; index++)
       if (errors[index] case final MoneyManagerRowError rowError)
         (index, rowError),
-  ];
-  rowErrors.sort((a, b) {
-    final byRow = a.$2.sheetRow.compareTo(b.$2.sheetRow);
-    return byRow != 0 ? byRow : a.$1.compareTo(b.$1);
-  });
+  ]..sort(_compareRowErrors);
   final rowMessages = [for (final (_, error) in rowErrors) _rowMessage(error)];
   return [...fileMessages, ...rowMessages];
+}
+
+int _compareRowErrors(
+  (int, MoneyManagerRowError) a,
+  (int, MoneyManagerRowError) b,
+) {
+  final byRow = a.$2.sheetRow.compareTo(b.$2.sheetRow);
+  return byRow != 0 ? byRow : a.$1.compareTo(b.$1);
 }
 
 String _fileMessage(MoneyManagerImportError error) {

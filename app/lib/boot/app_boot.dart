@@ -16,12 +16,12 @@ typedef StoreFactory = Future<LedgerStore> Function();
 typedef SeedBuilder = List<LedgerChange> Function();
 
 class AppBoot extends ChangeNotifier {
-  AppBoot({
+  new({
     required this.createStore,
     required this.seedChanges,
+    required this.now,
     this.onSaveState,
     this.onRetry,
-    required this.now,
     this.logger = defaultAppLogger,
   });
 

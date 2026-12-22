@@ -16,11 +16,10 @@ List<DateTime> usualBaselineMonths({
   final firstMonth = DateTime.utc(
     firstRecordMonth.year,
     firstRecordMonth.month,
-    1,
   );
   final candidates = [
     for (var back = _baselineWindowMonths; back >= 1; back--)
-      DateTime.utc(day.year, day.month - back, 1),
+      DateTime.utc(day.year, day.month - back),
   ];
   return [
     for (final month in candidates)

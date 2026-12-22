@@ -5,14 +5,14 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-final _groceriesID = testId(1);
-final _diningID = testId(2);
-final _transportID = testId(3);
-final _hobbiesID = testId(4);
+final String _groceriesID = testId(1);
+final String _diningID = testId(2);
+final String _transportID = testId(3);
+final String _hobbiesID = testId(4);
 
 final _today = DateTime.utc(2026, 10, 3);
-final _julyFirst = DateTime.utc(2026, 7, 1);
-final _septemberFirst = DateTime.utc(2026, 9, 1);
+final _julyFirst = DateTime.utc(2026, 7);
+final _septemberFirst = DateTime.utc(2026, 9);
 
 const _baselineMonths = [7, 8, 9, 7, 8];
 const _baselineAmount = '20';

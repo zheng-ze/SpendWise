@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _unboundedExtent = double.infinity;
+const double _unboundedExtent = double.infinity;
 
 class LoadingSkeleton extends StatelessWidget {
-  const LoadingSkeleton({super.key, this.lines = _defaultLines});
+  const new({super.key, this.lines = _defaultLines});
 
   static const _defaultLines = 3;
 
@@ -26,7 +26,7 @@ class LoadingSkeleton extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.color, required this.wide});
+  const new({required this.color, required this.wide});
 
   final Color color;
 
@@ -64,7 +64,7 @@ class _Bar extends StatelessWidget {
 }
 
 class LoadingTrays extends StatelessWidget {
-  const LoadingTrays({super.key, this.trays = _defaultTrays});
+  const new({super.key, this.trays = _defaultTrays});
 
   static const _defaultTrays = 3;
 

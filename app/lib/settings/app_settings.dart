@@ -1,7 +1,7 @@
 import 'package:spendwise/settings/display_preferences_store.dart';
 
 class AppSettings {
-  const AppSettings();
+  const new();
 
   Future<bool> scanStripEnabled() async {
     final store = await DisplayPreferencesStore.open();

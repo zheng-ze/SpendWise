@@ -26,7 +26,7 @@ const _noTiles = TrendsTiles(
 );
 
 class _Fixture {
-  _Fixture(this.page, this.mapping, this.tileReads);
+  new(this.page, this.mapping, this.tileReads);
 
   final TrendsPage page;
   final TrendsMapping mapping;

@@ -5,7 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class MonthBarColumn {
-  const MonthBarColumn({
+  const new({
     required this.slot,
     required this.label,
     required this.semanticLabel,
@@ -17,9 +17,9 @@ class MonthBarColumn {
 }
 
 class MonthBarChart extends StatelessWidget {
-  const MonthBarChart({
-    super.key,
+  const new({
     required this.columns,
+    super.key,
     this.selectedIndex,
     this.onSelect,
     this.limit,
@@ -38,7 +38,6 @@ class MonthBarChart extends StatelessWidget {
 
   static const _defaultBarsHeight = 92.0;
   static const _topMargin = 10.0;
-  static const _baselineWidth = 1.0;
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +54,7 @@ class MonthBarChart extends StatelessWidget {
     );
     final baseline = DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: colors.control, width: _baselineWidth),
-        ),
+        border: Border(bottom: BorderSide(color: colors.control)),
       ),
       child: chart,
     );
@@ -74,7 +71,7 @@ class MonthBarChart extends StatelessWidget {
 }
 
 class _MonthAxis extends StatelessWidget {
-  const _MonthAxis({
+  const new({
     required this.columns,
     required this.selectedIndex,
     required this.onSelect,
@@ -100,7 +97,7 @@ class _MonthAxis extends StatelessWidget {
 }
 
 class _AxisCell extends StatelessWidget {
-  const _AxisCell({
+  const new({
     required this.column,
     required this.index,
     required this.selected,

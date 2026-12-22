@@ -1,12 +1,12 @@
 part of '../recycle_bin_sections.dart';
 
 class SwipeableBinRow extends StatelessWidget {
-  const SwipeableBinRow({
-    super.key,
+  const new({
     required this.row,
     required this.onRestore,
     required this.onRequestPurge,
     required this.child,
+    super.key,
   });
 
   final BinRow row;
@@ -18,7 +18,6 @@ class SwipeableBinRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tile = Dismissible(
       key: ValueKey((row.kind, row.id)),
-      direction: DismissDirection.horizontal,
       background: const BinRestoreBackground(),
       secondaryBackground: const BinPurgeBackground(),
       confirmDismiss: (direction) async {
@@ -43,7 +42,7 @@ class SwipeableBinRow extends StatelessWidget {
 }
 
 class BinRestoreBackground extends StatelessWidget {
-  const BinRestoreBackground({super.key});
+  const new({super.key});
 
   static const _backgroundPadding = EdgeInsets.symmetric(horizontal: 20);
 
@@ -61,7 +60,7 @@ class BinRestoreBackground extends StatelessWidget {
 }
 
 class BinPurgeBackground extends StatelessWidget {
-  const BinPurgeBackground({super.key});
+  const new({super.key});
 
   static const _backgroundPadding = EdgeInsets.symmetric(horizontal: 20);
 

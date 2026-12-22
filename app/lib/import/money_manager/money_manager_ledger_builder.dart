@@ -10,17 +10,14 @@ LedgerState buildMoneyManagerLedger(
   String Function() newIDFn = newID,
 }) {
   final ledger = LedgerState();
-  final builder = _LedgerBuilder(ledger, newIDFn);
-  for (final row in rows) {
-    builder.addRow(row);
-  }
+  rows.forEach(_LedgerBuilder(ledger, newIDFn).addRow);
   return ledger;
 }
 
 typedef _CategoryKey = (CategoryKind kind, String? parent, String name);
 
 final class _LedgerBuilder {
-  _LedgerBuilder(this._ledger, this._newID);
+  new(this._ledger, this._newID);
 
   final LedgerState _ledger;
   final String Function() _newID;

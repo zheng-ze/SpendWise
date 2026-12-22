@@ -40,9 +40,7 @@ void main() {
 
   test('two openHistoryTrends calls leave only the latest pending', () {
     final container = _newContainer();
-    final controller = _controller(container);
-
-    controller.openHistoryTrends();
+    final controller = _controller(container)..openHistoryTrends();
     final first = _pendingRequest(container);
     controller.openHistoryTrends();
     final second = _pendingRequest(container);
@@ -54,18 +52,16 @@ void main() {
 
   test('consume clears the pending request when it matches', () {
     final container = _newContainer();
-    final controller = _controller(container);
-    controller.openHistoryTrends();
-
-    controller.consume(_pendingRequest(container));
+    _controller(container)
+      ..openHistoryTrends()
+      ..consume(_pendingRequest(container));
 
     expect(container.read(shellNavigationProvider), isNull);
   });
 
   test('consume of a stale request leaves the replacement pending', () {
     final container = _newContainer();
-    final controller = _controller(container);
-    controller.openHistoryTrends();
+    final controller = _controller(container)..openHistoryTrends();
     final stale = _pendingRequest(container);
     controller.openHistoryTrends();
     final replacement = _pendingRequest(container);
@@ -101,9 +97,8 @@ void main() {
 
   test('repeated openNewPlanEntry calls are distinct requests', () {
     final container = _newContainer();
-    final controller = container.read(newPlanEntryRequestProvider.notifier);
-
-    controller.openNewPlanEntry();
+    final controller = container.read(newPlanEntryRequestProvider.notifier)
+      ..openNewPlanEntry();
     final first = container.read(newPlanEntryRequestProvider)!;
     controller.openNewPlanEntry();
     final second = container.read(newPlanEntryRequestProvider)!;
@@ -114,8 +109,8 @@ void main() {
 
   test('new plan entry consume clears a match and ignores a stale request', () {
     final container = _newContainer();
-    final controller = container.read(newPlanEntryRequestProvider.notifier);
-    controller.openNewPlanEntry();
+    final controller = container.read(newPlanEntryRequestProvider.notifier)
+      ..openNewPlanEntry();
     final stale = container.read(newPlanEntryRequestProvider)!;
     controller.openNewPlanEntry();
     final current = container.read(newPlanEntryRequestProvider)!;

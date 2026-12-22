@@ -32,7 +32,7 @@ MatchedDayInsights _insights(
 }) => MatchedDayInsights(
   today: _today,
   selectedMonth: DateTime.utc(2026, 10),
-  firstRecordMonth: DateTime.utc(2026, 1),
+  firstRecordMonth: DateTime.utc(2026),
   observedWindow: DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 10, 15)),
   elapsedDayCount: 14,
   state: state,
@@ -64,7 +64,7 @@ WeekSoFar _week({
   return WeekSoFar(
     today: day,
     weekStart: weekStart,
-    firstRecordMonth: DateTime.utc(2026, 1),
+    firstRecordMonth: DateTime.utc(2026),
     observedWindow: DateRange(weekStart, addDays(day, 1)),
     elapsedDayCount: elapsedDayCount,
     observedTotal: _d('130'),

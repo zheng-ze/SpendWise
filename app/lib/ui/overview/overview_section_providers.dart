@@ -53,7 +53,7 @@ ProviderListenable<AnalysisQueryResult<R>> _readOf<R>(_Read<R> read) {
   );
 }
 
-final _revisionProvider = Provider.autoDispose<int>((ref) {
+final Provider<int> _revisionProvider = Provider.autoDispose<int>((ref) {
   final session = requireLedgerSession(
     ref.watch(ledgerSessionProvider),
     _owner,
@@ -63,14 +63,13 @@ final _revisionProvider = Provider.autoDispose<int>((ref) {
   );
 });
 
-final overviewTodayProvider = Provider.autoDispose<SectionState<TodaySummary>>((
-  ref,
-) {
+final Provider<SectionState<TodaySummary>>
+overviewTodayProvider = Provider.autoDispose<SectionState<TodaySummary>>((ref) {
   final today = ref.watch(_readOf((reads) => reads.read(const TodayQuery())));
   return sectionStateOf(today, ref.watch(_revisionProvider), (value) => value);
 });
 
-final overviewRecentProvider =
+final Provider<SectionState<List<OverviewEntryRow>>> overviewRecentProvider =
     Provider.autoDispose<SectionState<List<OverviewEntryRow>>>((ref) {
       final day = ref.watch(todayProvider);
       final recent = ref.watch(_readOf((reads) => reads.read(RecentQuery())));
@@ -85,13 +84,16 @@ final overviewRecentProvider =
       );
     });
 
-final overviewRecordedTodayProvider = Provider.autoDispose<bool>((ref) {
-  final day = ref.watch(todayProvider);
-  final recent = ref.watch(_readOf((reads) => reads.read(RecentQuery())));
-  return overviewRecordedToday(recent.value, day);
-});
+final Provider<bool> overviewRecordedTodayProvider = Provider.autoDispose<bool>(
+  (ref) {
+    final day = ref.watch(todayProvider);
+    final recent = ref.watch(_readOf((reads) => reads.read(RecentQuery())));
+    return overviewRecordedToday(recent.value, day);
+  },
+);
 
-final overviewUpcomingProvider =
+final Provider<SectionState<List<OverviewUpcomingRow>>>
+overviewUpcomingProvider =
     Provider.autoDispose<SectionState<List<OverviewUpcomingRow>>>((ref) {
       final upcoming = ref.watch(
         _readOf((reads) => reads.read(UpcomingQuery())),
@@ -107,7 +109,7 @@ final overviewUpcomingProvider =
       );
     });
 
-final overviewThisMonthProvider =
+final Provider<SectionState<OverviewThisMonth>> overviewThisMonthProvider =
     Provider.autoDispose<SectionState<OverviewThisMonth>>((ref) {
       final month = monthWindow(ref.watch(todayProvider));
       final revision = ref.watch(_revisionProvider);
@@ -125,14 +127,14 @@ final overviewThisMonthProvider =
       final summaryValue = summary.value;
       final daysValue = days.value;
       if (summaryValue == null || daysValue == null) {
-        return SectionFailed<OverviewThisMonth>();
+        return const SectionFailed<OverviewThisMonth>();
       }
       return SectionReady(
         overviewThisMonth(summaryValue, daysValue, month.start),
       );
     });
 
-final overviewBudgetWatchProvider =
+final Provider<SectionState<OverviewBudgetWatch>> overviewBudgetWatchProvider =
     Provider.autoDispose<SectionState<OverviewBudgetWatch>>((ref) {
       final month = monthWindow(ref.watch(todayProvider));
       final revision = ref.watch(_revisionProvider);
@@ -154,14 +156,14 @@ final overviewBudgetWatchProvider =
       final budgetsValue = budgets.value;
       final forecastsValue = forecasts.value;
       if (budgetsValue == null || forecastsValue == null) {
-        return SectionFailed<OverviewBudgetWatch>();
+        return const SectionFailed<OverviewBudgetWatch>();
       }
       return SectionReady(
         overviewBudgetWatch(budgetsValue, forecastsValue, ledger),
       );
     });
 
-final overviewInsightsProvider =
+final Provider<SectionState<OverviewInsights>> overviewInsightsProvider =
     Provider.autoDispose<SectionState<OverviewInsights>>((ref) {
       final insights = ref.watch(
         _readOf((reads) => reads.read(const MatchedDayInsightsQuery())),
@@ -177,18 +179,19 @@ final overviewInsightsProvider =
       );
     });
 
-final overviewInsightsSettledEmptyProvider = Provider.autoDispose<bool>((ref) {
-  final insights = ref.watch(
-    _readOf((reads) => reads.read(const MatchedDayInsightsQuery())),
-  );
-  final settled = insights.value;
-  if (insights.state == AnalysisQueryState.failed || settled == null) {
-    return false;
-  }
-  return settled.state == InsightState.available && settled.changes.isEmpty;
-});
+final Provider<bool> overviewInsightsSettledEmptyProvider =
+    Provider.autoDispose<bool>((ref) {
+      final insights = ref.watch(
+        _readOf((reads) => reads.read(const MatchedDayInsightsQuery())),
+      );
+      final settled = insights.value;
+      if (insights.state == AnalysisQueryState.failed || settled == null) {
+        return false;
+      }
+      return settled.state == InsightState.available && settled.changes.isEmpty;
+    });
 
-final overviewWeekSoFarProvider =
+final Provider<SectionState<OverviewWeekSoFar>> overviewWeekSoFarProvider =
     Provider.autoDispose<SectionState<OverviewWeekSoFar>>((ref) {
       final week = ref.watch(
         _readOf((reads) => reads.read(const WeekSoFarQuery())),
@@ -200,7 +203,7 @@ final overviewWeekSoFarProvider =
       );
     });
 
-final overviewPaceProvider =
+final Provider<SectionState<OverviewPaceVsUsual>> overviewPaceProvider =
     Provider.autoDispose<SectionState<OverviewPaceVsUsual>>((ref) {
       final pace = ref.watch(
         _readOf((reads) => reads.read(const MonthPaceQuery())),
@@ -212,7 +215,8 @@ final overviewPaceProvider =
       );
     });
 
-final overviewSubscriptionsProvider =
+final Provider<SectionState<OverviewSubscriptions>>
+overviewSubscriptionsProvider =
     Provider.autoDispose<SectionState<OverviewSubscriptions>>((ref) {
       final subscriptions = ref.watch(
         _readOf((reads) => reads.read(const SubscriptionsQuery())),
@@ -228,7 +232,8 @@ final overviewSubscriptionsProvider =
       );
     });
 
-final overviewTopCategoriesProvider =
+final Provider<SectionState<OverviewTopCategories>>
+overviewTopCategoriesProvider =
     Provider.autoDispose<SectionState<OverviewTopCategories>>((ref) {
       final month = monthWindow(ref.watch(todayProvider)).start;
       final breakdown = ref.watch(
@@ -254,7 +259,8 @@ final overviewTopCategoriesProvider =
       );
     });
 
-final overviewSpendingOverTimeProvider =
+final Provider<SectionState<OverviewSpendingOverTime>>
+overviewSpendingOverTimeProvider =
     Provider.autoDispose<SectionState<OverviewSpendingOverTime>>((ref) {
       final month = monthWindow(ref.watch(todayProvider)).start;
       final spread = ref.watch(
@@ -271,7 +277,7 @@ final overviewSpendingOverTimeProvider =
       );
     });
 
-final overviewSafeToSpendProvider =
+final Provider<SectionState<OverviewSafeToSpend>> overviewSafeToSpendProvider =
     Provider.autoDispose<SectionState<OverviewSafeToSpend>>((ref) {
       final safe = ref.watch(
         _readOf((reads) => reads.read(const SafeToSpendQuery())),
@@ -289,7 +295,8 @@ final overviewSafeToSpendProvider =
       );
     });
 
-final overviewCardStatementsProvider =
+final Provider<SectionState<List<OverviewCardStatementRow>>>
+overviewCardStatementsProvider =
     Provider.autoDispose<SectionState<List<OverviewCardStatementRow>>>((ref) {
       final cards = ref.watch(
         _readOf((reads) => reads.read(const PayableCardsQuery())),
@@ -301,7 +308,7 @@ final overviewCardStatementsProvider =
       );
     });
 
-final overviewAccountBalancesProvider =
+final Provider<List<OverviewBalanceRow>> overviewAccountBalancesProvider =
     Provider.autoDispose<List<OverviewBalanceRow>>((ref) {
       final chosen = ref.watch(chosenAccountIDsProvider);
       ref.watch(_revisionProvider);
@@ -311,7 +318,7 @@ final overviewAccountBalancesProvider =
       );
     });
 
-final overviewSavingsPocketProvider =
+final Provider<OverviewSavingsPocket?> overviewSavingsPocketProvider =
     Provider.autoDispose<OverviewSavingsPocket?>((ref) {
       final pocketID = ref.watch(savingsPocketIDProvider);
       ref.watch(_revisionProvider);
@@ -321,10 +328,12 @@ final overviewSavingsPocketProvider =
       );
     });
 
-final overviewAttentionProvider = Provider.autoDispose<OverviewAttention?>((
-  ref,
-) {
-  ref.watch(_revisionProvider);
-  final ledger = requireLedgerView(ref.watch(ledgerSessionProvider), _owner);
-  return overviewAttention(ledger.attentionItems(), ledger);
-});
+final Provider<OverviewAttention?> overviewAttentionProvider =
+    Provider.autoDispose<OverviewAttention?>((ref) {
+      ref.watch(_revisionProvider);
+      final ledger = requireLedgerView(
+        ref.watch(ledgerSessionProvider),
+        _owner,
+      );
+      return overviewAttention(ledger.attentionItems(), ledger);
+    });

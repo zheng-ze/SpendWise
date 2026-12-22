@@ -30,7 +30,7 @@ Future<void> pumpAppSheet(
 }
 
 class _ContractSheetOpener extends StatelessWidget {
-  const _ContractSheetOpener({
+  const new({
     required this.sheet,
     required this.label,
     required this.presentation,

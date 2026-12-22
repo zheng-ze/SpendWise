@@ -21,8 +21,7 @@ const int _twoColumnCount = 2;
 const _stackedCardRowGap = 0.0;
 
 class TrendsOpenLayout extends StatelessWidget {
-  const TrendsOpenLayout({
-    super.key,
+  const new({
     required this.body,
     required this.kind,
     required this.scope,
@@ -34,6 +33,7 @@ class TrendsOpenLayout extends StatelessWidget {
     required this.onSelectPeriod,
     required this.onOpenCategory,
     required this.onRetry,
+    super.key,
   });
 
   final TrendsReadyBody body;
@@ -73,7 +73,7 @@ class TrendsOpenLayout extends StatelessWidget {
 }
 
 class _TrendsOpenContent extends StatelessWidget {
-  const _TrendsOpenContent({
+  const new({
     required this.body,
     required this.kind,
     required this.scope,
@@ -129,7 +129,7 @@ class _TrendsOpenContent extends StatelessWidget {
 }
 
 class _TrendsOpenTopCard extends StatelessWidget {
-  const _TrendsOpenTopCard({
+  const new({
     required this.body,
     required this.kind,
     required this.twoColumns,
@@ -170,7 +170,6 @@ class _TrendsOpenTopCard extends StatelessWidget {
     );
     final topContent = twoColumns
         ? Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(width: trendsOpenControlsColumnWidth, child: controls),
               const SizedBox(width: trendsOpenColumnGap),
@@ -186,7 +185,7 @@ class _TrendsOpenTopCard extends StatelessWidget {
 }
 
 class _TrendsOpenCards extends StatelessWidget {
-  const _TrendsOpenCards({
+  const new({
     required this.body,
     required this.scope,
     required this.twoColumns,
@@ -247,7 +246,7 @@ class _TrendsOpenCards extends StatelessWidget {
 }
 
 class _TrendsHeadlineCard extends StatelessWidget {
-  const _TrendsHeadlineCard({required this.body});
+  const new({required this.body});
 
   final TrendsReadyBody body;
 

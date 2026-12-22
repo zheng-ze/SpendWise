@@ -1,10 +1,8 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/ui/common/base/value_selection_notifier.dart';
 
-class IdSelectionNotifier extends Notifier<String?> {
+class IdSelectionNotifier extends ValueSelectionNotifier<String?> {
   @override
-  String? build() => null;
+  String? initial() => null;
 
-  void select(String id) => state = id;
-
-  void clear() => state = null;
+  void clear() => value = null;
 }

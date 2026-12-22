@@ -209,7 +209,7 @@ void main() {
 
     expect(openings, hasLength(4));
     expect(openings.map((entry) => entry.date).toSet(), <DateTime>{
-      DateTime.utc(2026, 1, 1),
+      DateTime.utc(2026),
     });
     expect(openings.map((entry) => entry.amount).toSet(), <Decimal>{
       Decimal.fromInt(5000),
@@ -318,7 +318,7 @@ void main() {
 final _fixedToday = DateTime.utc(2026, 8, 12);
 
 class _CollidingIds {
-  _CollidingIds({required this.collideAt});
+  new({required this.collideAt});
 
   final int collideAt;
   int minted = 0;
@@ -327,8 +327,7 @@ class _CollidingIds {
   String next() {
     final index = minted++;
     if (index == collideAt + 1 && _last.isNotEmpty) return _last;
-    _last =
+    return _last =
         '00000000-0000-4000-8000-${index.toRadixString(16).padLeft(12, '0')}';
-    return _last;
   }
 }

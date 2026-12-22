@@ -29,13 +29,13 @@ void main() {
         DateTime.utc(2025, 10),
         DateTime.utc(2025, 11),
         DateTime.utc(2025, 12),
-        DateTime.utc(2026, 1),
+        DateTime.utc(2026),
       ]);
     });
   });
 
   test('trendMonths year range returns all twelve months ascending', () {
-    final months = trendMonths(DateTime.utc(2026, 5, 1), isYearRange: true);
+    final months = trendMonths(DateTime.utc(2026, 5), isYearRange: true);
 
     expect(months, [
       for (var month = 1; month <= 12; month++) DateTime.utc(2026, month),
@@ -50,7 +50,7 @@ void main() {
         AnalysisItem(
           bucketID: null,
           amount: dec('10'),
-          date: DateTime.utc(2026, 7, 1),
+          date: DateTime.utc(2026, 7),
           kind: CategoryKind.expense,
         ),
         AnalysisItem(
@@ -69,7 +69,7 @@ void main() {
         AnalysisItem(
           bucketID: null,
           amount: dec('10'),
-          date: DateTime.utc(2026, 8, 1),
+          date: DateTime.utc(2026, 8),
           kind: CategoryKind.expense,
         ),
       ];

@@ -9,7 +9,9 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _missingPlanTitle = '';
 
-final planPaneProvider = Provider.autoDispose<ShellPane?>((ref) {
+final Provider<ShellPane?> planPaneProvider = Provider.autoDispose<ShellPane?>((
+  ref,
+) {
   final planID = ref.watch(selectedPlanProvider);
   final phone = ref.watch(shellLayoutModeProvider) == ShellLayoutMode.phone;
   if (planID == null || phone) return null;
@@ -28,7 +30,7 @@ final planPaneProvider = Provider.autoDispose<ShellPane?>((ref) {
 }, dependencies: [shellLayoutModeProvider]);
 
 class PlanPaneBody extends ConsumerWidget {
-  const PlanPaneBody({super.key, required this.planID});
+  const new({required this.planID, super.key});
 
   final String planID;
 

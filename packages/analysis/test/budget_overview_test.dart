@@ -322,7 +322,7 @@ void main() {
 
     test('the first day divides over the rest of the month', () {
       final value = perDay(
-        allowance(today: DateTime.utc(2026, 10, 1), spent: '0'),
+        allowance(today: DateTime.utc(2026, 10), spent: '0'),
       );
 
       expect(value.round(scale: 2), dec('40.00'));
@@ -365,7 +365,6 @@ void main() {
         allowance(
           today: DateTime.utc(2026, 12, 30),
           month: const YearMonth(2026, 12),
-          cap: '1200',
           spent: '0',
         ),
       );

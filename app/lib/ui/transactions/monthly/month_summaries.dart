@@ -5,7 +5,7 @@ const _daysPerWeek = 7;
 
 @immutable
 class WeekSummary {
-  const WeekSummary({
+  const new({
     required this.range,
     required this.income,
     required this.expenses,
@@ -20,7 +20,7 @@ class WeekSummary {
 
 @immutable
 class MonthSummary {
-  const MonthSummary({
+  const new({
     required this.month,
     required this.income,
     required this.expenses,

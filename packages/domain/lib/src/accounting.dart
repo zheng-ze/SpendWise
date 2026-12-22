@@ -104,10 +104,11 @@ abstract final class Accounting {
         final sources = ledger.moneySources;
         var income = Decimal.zero;
         var expense = Decimal.zero;
-        if (sources[entry.destinationID]?.incomingTransfersAsExpenses == true) {
+        if (sources[entry.destinationID]?.incomingTransfersAsExpenses ??
+            false) {
           expense = entry.amount;
         }
-        if (sources[entry.sourceID]?.incomingTransfersAsExpenses == true) {
+        if (sources[entry.sourceID]?.incomingTransfersAsExpenses ?? false) {
           income = entry.amount;
         }
         return (income: income, expense: expense);

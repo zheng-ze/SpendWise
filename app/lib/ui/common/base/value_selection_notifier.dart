@@ -6,5 +6,7 @@ abstract class ValueSelectionNotifier<T> extends Notifier<T> {
   @override
   T build() => initial();
 
-  void set(T value) => state = value;
+  T get value => state;
+
+  set value(T next) => state = next;
 }

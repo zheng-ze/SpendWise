@@ -12,23 +12,23 @@ import 'package:spendwise/ui/settings/category/parent_picker.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _emptyContentPadding = EdgeInsets.zero;
+const EdgeInsets _emptyContentPadding = EdgeInsets.zero;
 const _trailingGap = 8.0;
 const _trailingIconSize = 20.0;
-const _expandIcon = Icons.expand_more;
-const _collapseIcon = Icons.expand_less;
-const _lockIcon = Icons.lock_outline;
-const _chevronIcon = Icons.chevron_right;
+const IconData _expandIcon = Icons.expand_more;
+const IconData _collapseIcon = Icons.expand_less;
+const IconData _lockIcon = Icons.lock_outline;
+const IconData _chevronIcon = Icons.chevron_right;
 const _analysisTitle = 'Count in Trends and budgets';
 const _categoryTypeHint = 'The type is fixed once entries use this category.';
 const _subcategoryCountHint = 'Include this subcategory in totals';
 
 class CategoryFormNameField extends StatelessWidget {
-  const CategoryFormNameField({
-    super.key,
+  const new({
     required this.controller,
     required this.onChanged,
     required this.autofocus,
+    super.key,
   });
 
   static const _hint = 'Name';
@@ -49,13 +49,9 @@ class CategoryFormNameField extends StatelessWidget {
 }
 
 class CategoryKindSelector extends StatelessWidget {
-  const CategoryKindSelector({
-    super.key,
-    required this.kind,
-    required this.onKindSelected,
-  });
+  const new({required this.kind, required this.onKindSelected, super.key});
 
-  static const _options = [
+  static const List<SegmentedOption<CategoryKind>> _options = [
     SegmentedOption(value: CategoryKind.expense, label: 'Expense'),
     SegmentedOption(value: CategoryKind.income, label: 'Income'),
   ];
@@ -74,11 +70,11 @@ class CategoryKindSelector extends StatelessWidget {
 }
 
 class CategorySymbolTile extends StatelessWidget {
-  const CategorySymbolTile({
-    super.key,
+  const new({
     required this.symbol,
     required this.color,
     required this.onTap,
+    super.key,
   });
 
   static const _title = 'Icon and colour';
@@ -108,14 +104,14 @@ class CategorySymbolTile extends StatelessWidget {
 }
 
 class CategoryAnalysisSwitch extends StatelessWidget {
-  const CategoryAnalysisSwitch({
-    super.key,
+  const new({
     required this.value,
     required this.onChanged,
+    super.key,
     this.hint,
   });
 
-  static const _title = _analysisTitle;
+  static const String _title = _analysisTitle;
   final bool value;
   final ValueChanged<bool> onChanged;
   final String? hint;
@@ -134,11 +130,11 @@ class CategoryAnalysisSwitch extends StatelessWidget {
 }
 
 class CategoryMoreOptions extends StatefulWidget {
-  const CategoryMoreOptions({
-    super.key,
+  const new({
     required this.includeInAnalysis,
     required this.onIncludeInAnalysisChanged,
     required this.isSubcategory,
+    super.key,
   });
 
   static const _title = 'More options';
@@ -182,17 +178,17 @@ class _CategoryMoreOptionsState extends State<CategoryMoreOptions> {
 }
 
 class CategoryMoreOptionsSection extends StatelessWidget {
-  const CategoryMoreOptionsSection({
-    super.key,
+  const new({
     required this.includeInAnalysis,
     required this.onIncludeInAnalysisChanged,
     required this.kind,
     required this.isSubcategory,
     required this.parentLabel,
+    super.key,
   });
 
   static const _label = 'More options';
-  static const _labelPadding = EdgeInsets.only(bottom: 8.0);
+  static const _labelPadding = EdgeInsets.only(bottom: 8);
 
   final bool includeInAnalysis;
   final ValueChanged<bool> onIncludeInAnalysisChanged;
@@ -222,7 +218,7 @@ class CategoryMoreOptionsSection extends StatelessWidget {
 }
 
 class CategoryTypeRow extends StatelessWidget {
-  const CategoryTypeRow({super.key, required this.kind, required this.hint});
+  const new({required this.kind, required this.hint, super.key});
 
   static const _title = 'Type';
   static const _captionGap = 4.0;
@@ -259,11 +255,7 @@ class CategoryTypeRow extends StatelessWidget {
 }
 
 class CategoryParentTile extends StatelessWidget {
-  const CategoryParentTile({
-    super.key,
-    required this.parentLabel,
-    required this.onTap,
-  });
+  const new({required this.parentLabel, required this.onTap, super.key});
 
   static const _title = 'Inside';
 
@@ -285,7 +277,7 @@ class CategoryParentTile extends StatelessWidget {
 }
 
 class _TrailingChevron extends StatelessWidget {
-  const _TrailingChevron();
+  const new();
 
   @override
   Widget build(BuildContext context) {

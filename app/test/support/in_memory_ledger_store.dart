@@ -5,7 +5,7 @@ import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 
 class InMemoryLedgerStore implements LedgerStore {
-  InMemoryLedgerStore({LedgerState? state, bool hasSeeded = false})
+  new({LedgerState? state, bool hasSeeded = false})
     : _state = state ?? LedgerState(),
       _seeded = hasSeeded;
 
@@ -66,9 +66,7 @@ class InMemoryLedgerStore implements LedgerStore {
   }
 
   void _drain() {
-    for (final batch in _pending) {
-      _state.apply(batch);
-    }
+    _pending.forEach(_state.apply);
     _pending.clear();
   }
 }

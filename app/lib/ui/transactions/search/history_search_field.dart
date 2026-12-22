@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class HistorySearchField extends StatefulWidget {
-  const HistorySearchField({
-    super.key,
-    required this.query,
-    required this.onChanged,
-  });
+  const new({required this.query, required this.onChanged, super.key});
 
   final String query;
 
@@ -17,9 +13,9 @@ class HistorySearchField extends StatefulWidget {
 
   static const clearTooltip = 'Clear search';
 
-  static const _searchIcon = Icons.search;
+  static const IconData _searchIcon = Icons.search;
 
-  static const _clearIcon = Icons.close;
+  static const IconData _clearIcon = Icons.close;
 
   static const _iconSize = 18.0;
 

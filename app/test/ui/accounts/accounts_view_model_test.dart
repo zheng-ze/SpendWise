@@ -14,7 +14,7 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
-    subPocketIDs: {'a0000000-0000-0000-0000-000000000002'},
+    subPocketIDs: const {'a0000000-0000-0000-0000-000000000002'},
   );
   final rentPocket = SubPocket(
     id: 'a0000000-0000-0000-0000-000000000002',
@@ -51,9 +51,8 @@ void main() {
     'toggleExpanded opens and closes an account, single-open at a time',
     () async {
       final container = buildContainer(buildLedger());
-      final viewModel = container.read(accountsViewModelProvider.notifier);
-
-      viewModel.toggleExpanded(checking.id);
+      final viewModel = container.read(accountsViewModelProvider.notifier)
+        ..toggleExpanded(checking.id);
       expect(
         container.read(accountsViewModelProvider).value?.expandedAccountId,
         checking.id,
@@ -78,9 +77,8 @@ void main() {
     () async {
       final ledger = buildLedger();
       final container = buildContainer(ledger);
-      final viewModel = container.read(accountsViewModelProvider.notifier);
-
-      viewModel.toggleExpanded(checking.id);
+      final viewModel = container.read(accountsViewModelProvider.notifier)
+        ..toggleExpanded(checking.id);
       expect(
         container.read(accountsViewModelProvider).value?.expandedAccountId,
         checking.id,
@@ -102,9 +100,8 @@ void main() {
   test('deleteAccount leaves an unrelated expansion alone', () async {
     final ledger = buildLedger();
     final container = buildContainer(ledger);
-    final viewModel = container.read(accountsViewModelProvider.notifier);
-
-    viewModel.toggleExpanded(checking.id);
+    final viewModel = container.read(accountsViewModelProvider.notifier)
+      ..toggleExpanded(checking.id);
     await viewModel.deleteAccount(savings.id);
 
     expect(
@@ -115,8 +112,8 @@ void main() {
 
   test('a failing deleteAccount leaves the account expanded', () async {
     final container = buildContainer(ThrowingDeleteLedger(buildState()));
-    final viewModel = container.read(accountsViewModelProvider.notifier);
-    viewModel.toggleExpanded(checking.id);
+    final viewModel = container.read(accountsViewModelProvider.notifier)
+      ..toggleExpanded(checking.id);
 
     await expectLater(viewModel.deleteAccount(checking.id), throwsStateError);
 
@@ -289,7 +286,7 @@ void main() {
 }
 
 class _ThrowingDeleteCommands extends LedgerCommands {
-  const _ThrowingDeleteCommands(super.commit);
+  const new(super._commit);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
@@ -297,7 +294,7 @@ class _ThrowingDeleteCommands extends LedgerCommands {
 }
 
 class ThrowingDeleteLedger extends Ledger {
-  ThrowingDeleteLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -305,7 +302,7 @@ class ThrowingDeleteLedger extends Ledger {
 }
 
 class ListenerTrackingLedger extends Ledger {
-  ListenerTrackingLedger(LedgerState state) : super(state: state);
+  new(LedgerState state) : super(state: state);
 
   bool get isListened => hasListeners;
 }

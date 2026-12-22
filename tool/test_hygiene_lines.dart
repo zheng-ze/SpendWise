@@ -7,7 +7,7 @@ import 'test_bodies.dart';
 const _suppressingArguments = {'skip', 'solo', 'retry'};
 const _suppressingAnnotations = {'Skip', 'Retry'};
 const _suppressingCalls = {'fail', 'markTestSkipped'};
-const _groupCallees = {...testCallees, 'group'};
+const Set<String> _groupCallees = {...testCallees, 'group'};
 const _waitCalls = {'Future.delayed', 'sleep'};
 const _timeoutType = 'Timeout';
 const _fileSystemTypes = {
@@ -27,8 +27,8 @@ const _ioCalls = {
   'Image.file',
   'Image.network',
 };
-final _networkImport = RegExp(r'^package:(http|dio|web_socket_channel)/');
-final _mockingImport = RegExp(r'^package:mockito/');
+final _networkImport = RegExp('^package:(http|dio|web_socket_channel)/');
+final _mockingImport = RegExp('^package:mockito/');
 const _goldenNames = {'matchesGoldenFile', 'goldenFileComparator'};
 
 List<int> suppressedTestLines(List<String> lines) {

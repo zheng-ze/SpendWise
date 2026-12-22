@@ -8,9 +8,10 @@ class PlansCashFlowNotifier extends AsyncNotifier<PlansCashFlowTileView?>
     with LedgerBackedNotifier<PlansCashFlowTileView?> {
   @override
   PlansCashFlowTileView? build() {
-    ref.watch(ledgerSessionProvider);
-    ref.watch(analysisQueriesProvider);
-    ref.watch(todayProvider);
+    ref
+      ..watch(ledgerSessionProvider)
+      ..watch(analysisQueriesProvider)
+      ..watch(todayProvider);
     final currentLedger = ledger;
     final queries = analysisQueries;
     final flow = queries.read(const PlansCashFlowQuery()).value;
@@ -18,7 +19,8 @@ class PlansCashFlowNotifier extends AsyncNotifier<PlansCashFlowTileView?>
   }
 }
 
-final plansCashFlowViewModelProvider =
+final AsyncNotifierProvider<PlansCashFlowNotifier, PlansCashFlowTileView?>
+plansCashFlowViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       PlansCashFlowNotifier,
       PlansCashFlowTileView?

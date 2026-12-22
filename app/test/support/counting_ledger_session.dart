@@ -9,7 +9,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
 class CountingLedger extends Ledger {
-  CountingLedger({super.state});
+  new({super.state});
 
   int listeners = 0;
 
@@ -27,7 +27,7 @@ class CountingLedger extends Ledger {
 }
 
 class CountingCache extends AnalysisCache {
-  CountingCache({super.runner});
+  new({super.runner});
 
   int listeners = 0;
 
@@ -48,7 +48,9 @@ class SessionHolder extends Notifier<LedgerSession?> {
   @override
   LedgerSession? build() => null;
 
-  void replace(LedgerSession session) => state = session;
+  LedgerSession? get session => state;
+
+  set session(LedgerSession? value) => state = value;
 }
 
 final sessionHolderProvider = NotifierProvider<SessionHolder, LedgerSession?>(
@@ -56,7 +58,7 @@ final sessionHolderProvider = NotifierProvider<SessionHolder, LedgerSession?>(
 );
 
 class Counted {
-  Counted(this.ledger, this.cache);
+  new(this.ledger, this.cache);
 
   final CountingLedger ledger;
   final CountingCache cache;
@@ -91,6 +93,6 @@ ProviderContainer containerFor(
     ],
   );
   addTearDown(container.dispose);
-  container.read(sessionHolderProvider.notifier).replace(session());
+  container.read(sessionHolderProvider.notifier).session = session();
   return container;
 }

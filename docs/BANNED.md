@@ -4,9 +4,10 @@ One row per ban that tooling enforces or will enforce. `tool/conventions.dart` r
 rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rules; the `git` rules in
 `tool/git_rules.dart` compare files with the base branch, the `pubspec` rules in
 `tool/pubspec_rules.dart` read every dependency entry of a `pubspec.yaml`, and the `graph` rules in
-`tool/import_graph.dart` read the import graph of all packages. Regex, plugin and pubspec rules
+`tool/import_graph.dart` read the import graph of all packages. The `config` rules in
+`tool/lint_config_rules.dart` check the lint setup itself. Analyzer lints fail in every file. Regex and pubspec rules
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
-whole tree. The failure message names the rule id and the alternative.
+whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative.
 
 A test (`tool/test/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
 no check, or the alternative here differs from the one the check reports. Columns are fixed; keep
@@ -59,7 +60,7 @@ the same PR.
 | MONEY-2 | num in lib code | use Decimal | regex | none | #711 | enforced |
 | MONEY-3 | Decimal.toDouble() outside the chart helper | use chartValue or chartRatio from app/lib/ui/format/chart_value.dart | plugin | app/lib/ui/format/chart_value.dart | #711 | enforced |
 | MONEY-4 | toStringAsFixed outside app/lib/ui/format/ | use the formatting helpers in money_format.dart | regex | app/lib/ui/format/ | #711 | enforced |
-| MONEY-5 | unscaled Decimal rounding and toInt truncation | use Decimal.round(scale: ...) | plugin | none | #711 | enforced |
+| MONEY-5 | unscaled Decimal rounding and toInt truncation | use roundWhole, floorWhole, ceilWhole or Decimal.round(scale: ...) | plugin | packages/domain/lib/src/accounting/decimal_math.dart | #711 | enforced |
 | MONEY-6 | Decimal division without an explicit scale | use toDecimal(scaleOnInfinitePrecision: ...) | plugin | none | #711 | enforced |
 | MONEY-7 | Decimal.toString() and Decimal interpolation outside the format and mapper seams | use money_format.dart | plugin | app/lib/ui/format/, app/lib/persistence/mappers/, packages/domain/lib/src/accounting/decimal_text.dart | #711 | enforced |
 | MONEY-8 | int.parse, double.parse and num.parse | use tryParse, and Decimal.tryParse for money | regex | none | #711 | enforced |
@@ -185,7 +186,7 @@ do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_memb
 analyzer diagnostic with no lint rule of that name, so `analyzer.errors` alone enables it. On Dart
 3.13.7 `deprecated_member_use_from_same_package` is a linter rule: the `analyzer.errors` entry alone
 never fires, so DEPR-2 needs the `linter.rules` entry as well, the same shape as MONEY-11.
-`banned_tracker_test.dart` therefore requires a `- name` entry for every lint-row name except
+`banned_tracker_test.dart` therefore requires a `name: true` entry for every lint-row name except
 `deprecated_member_use`, and a test fails if that exemption ever stops being true.
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that
@@ -262,6 +263,10 @@ applied to `packages/ocr`, which owns the platform channels.
 | DATA-5 | a drift .watch() stream whose result is dropped | cancel it | plugin | none | #723 | enforced |
 | DATA-6 | editing or deleting a released drift schema snapshot | add a new migration step | git | none | #723 | enforced |
 | DATA-8 | Map<String, dynamic> and Map<String, Object?> outside the JSON mappers | use a typed model | plugin | app/lib/persistence/mappers/ | #723 | enforced |
+| LINT-1 | an analyze run that lets info-level lints pass | run dart analyze with --fatal-infos | config | none | #728 | enforced |
+| LINT-2 | a package with its own lint list | include only the shared root analysis_options.yaml | config | packages/spendwise_lints/analysis_options.yaml | #728 | enforced |
+| LINT-3 | a weakened or unpinned shared lint set | keep very_good_analysis pinned with every vetted lint enabled | config | none | #728 | enforced |
+| LINT-4 | an analyze run that lets warnings pass | run dart analyze with --fatal-warnings | config | none | #728 | enforced |
 
 The TYPE rules check lib code only (`app/lib` and the `packages/*/lib` directories except
 `spendwise_lints`); tests, `tool/` and `app/tool/` are out of scope. TYPE-1 and TYPE-5 have no guard

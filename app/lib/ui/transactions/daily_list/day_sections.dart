@@ -5,7 +5,7 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 @immutable
 class DaySection {
-  const DaySection({
+  const new({
     required this.date,
     required this.rows,
     required this.income,

@@ -26,12 +26,12 @@ const _segmentLabelPadding = 2.0;
 const _keypadSegmentPadding = 5.0;
 
 class NewEntryForm extends StatefulWidget {
-  const NewEntryForm({
-    super.key,
+  const new({
     required this.formKey,
     required this.viewModel,
     required this.state,
     required this.display,
+    super.key,
     this.frame = EntryFormFrame.sheet,
     this.alert,
     this.onAlertAction,
@@ -224,7 +224,7 @@ class _NewEntryFormState extends State<NewEntryForm> {
 }
 
 class _NewEntryBody extends ConsumerWidget {
-  const _NewEntryBody({
+  const new({
     required this.formKey,
     required this.viewModel,
     required this.state,
@@ -260,7 +260,7 @@ class _NewEntryBody extends ConsumerWidget {
   final ValueChanged<PointerDownEvent> onOutsideDown;
   final void Function(FocusNode, PointerUpEvent) onOutsideUp;
 
-  static const _kindOptions = [
+  static const List<SegmentedOption<EntryFormKind>> _kindOptions = [
     SegmentedOption(value: EntryFormKind.expense, label: 'Expense'),
     SegmentedOption(value: EntryFormKind.income, label: 'Income'),
     SegmentedOption(value: EntryFormKind.transfer, label: 'Transfer'),

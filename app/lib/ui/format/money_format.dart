@@ -5,6 +5,8 @@ import 'package:spendwise/ui/format/format_locale.dart';
 
 enum AmountKind { income, expense, transfer }
 
+const currencySymbol = r'S$';
+
 const _keptFractionDigits = 2;
 
 const _inspectedFractionDigits = 3;
@@ -69,7 +71,7 @@ BigInt _roundedWhole(Decimal magnitude) {
 String formatMoney(Decimal amount, {bool symbol = true}) {
   final negative = amount < Decimal.zero;
   final body = _roundedTwoPlaces(amount.abs(), grouped: true);
-  return '${negative ? '-' : ''}${symbol ? r'S$' : ''}$body';
+  return '${negative ? '-' : ''}${symbol ? currencySymbol : ''}$body';
 }
 
 String formatSignedMoney(
@@ -89,7 +91,7 @@ String formatSignedMoney(
           : '',
   };
   final body = _roundedTwoPlaces(amount.abs(), grouped: true);
-  return '$prefix${symbol ? r'S$' : ''}$body';
+  return '$prefix${symbol ? currencySymbol : ''}$body';
 }
 
 String formatPlainAmount(Decimal amount) {

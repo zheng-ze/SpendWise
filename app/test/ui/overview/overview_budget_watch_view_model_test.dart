@@ -14,8 +14,8 @@ import 'overview_fixture.dart';
 
 final _unscopedLimit = Decimal.fromInt(1200);
 
-const _diningOverChip = 'Over by S\$98.15';
-const _transportOverChip = 'Over by S\$11.07';
+const _diningOverChip = r'Over by S$98.15';
+const _transportOverChip = r'Over by S$11.07';
 const _onPaceChip = 'On pace';
 
 Ledger _paceLedger({bool unscoped = true}) {
@@ -37,8 +37,8 @@ Ledger _seedLedger() {
 }
 
 Future<OverviewSnapshot> _settled(Ledger ledger) async {
-  final container = overviewContainer(ledger, clock: () => paceToday);
-  container.listen(overviewViewModelProvider, (_, _) {});
+  final container = overviewContainer(ledger, clock: () => paceToday)
+    ..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return OverviewSnapshot(container);
 }
@@ -51,8 +51,7 @@ Future<OverviewSnapshot> _settledWithForecastRead(
     ledger,
     clock: () => paceToday,
     extraOverrides: [forecastReadOverride(transform)],
-  );
-  container.listen(overviewViewModelProvider, (_, _) {});
+  )..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return OverviewSnapshot(container);
 }
@@ -102,8 +101,7 @@ void main() {
         ledger,
         clock: () => paceToday,
         runner: (_) => pending.future,
-      );
-      container.listen(overviewViewModelProvider, (_, _) {});
+      )..listen(overviewViewModelProvider, (_, _) {});
       await pumpEventQueue();
 
       final viewState = OverviewSnapshot(container);
@@ -121,8 +119,7 @@ void main() {
           ledger,
           clock: () => paceToday,
           runner: (_) => Future.error(StateError('boom')),
-        );
-        container.listen(overviewViewModelProvider, (_, _) {});
+        )..listen(overviewViewModelProvider, (_, _) {});
         await pumpEventQueue();
 
         final viewState = OverviewSnapshot(container);

@@ -11,11 +11,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class InsightsTray extends StatelessWidget {
-  const InsightsTray({
-    super.key,
-    required this.insights,
-    required this.viewModel,
-  });
+  const new({required this.insights, required this.viewModel, super.key});
 
   final SectionState<OverviewInsights> insights;
   final OverviewViewModel viewModel;
@@ -43,7 +39,7 @@ class InsightsTray extends StatelessWidget {
 }
 
 class InsightRows extends StatelessWidget {
-  const InsightRows({super.key, required this.rows});
+  const new({required this.rows, super.key});
 
   final List<OverviewInsightRow> rows;
 
@@ -64,7 +60,7 @@ class InsightRows extends StatelessWidget {
 }
 
 class InsightRow extends StatelessWidget {
-  const InsightRow({super.key, required this.row});
+  const new({required this.row, super.key});
 
   final OverviewInsightRow row;
 

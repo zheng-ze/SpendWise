@@ -29,7 +29,7 @@ const _twoEditMayTotal = '195.00';
 const _firstEditID = 'c0000000-0000-0000-0000-000000000001';
 const _secondEditID = 'c0000000-0000-0000-0000-000000000002';
 
-final _may = DateTime.utc(2027, 5, 1);
+final _may = DateTime.utc(2027, 5);
 
 void _populate(Ledger ledger) {
   ledger.commands.addAccount(
@@ -46,7 +46,7 @@ void _populate(Ledger ledger) {
       incomingTransfersAsExpenses: true,
     ),
   );
-  for (final category in [
+  [
     TransactionCategory(
       id: _mainID,
       name: 'Main',
@@ -110,9 +110,7 @@ void _populate(Ledger ledger) {
       parentID: _excludedParentID,
       symbol: 'tag',
     ),
-  ]) {
-    ledger.commands.addCategory(category);
-  }
+  ].forEach(ledger.commands.addCategory);
   void entry(
     String id,
     String amount,
@@ -140,7 +138,7 @@ void _populate(Ledger ledger) {
   entry(
     '${p}000000000001',
     '-10.00',
-    DateTime.utc(2027, 5, 1),
+    DateTime.utc(2027, 5),
     categoryID: _childID,
   );
   entry(
@@ -195,13 +193,13 @@ void _populate(Ledger ledger) {
   entry(
     '${p}000000000010',
     '-99.00',
-    DateTime.utc(2027, 6, 1),
+    DateTime.utc(2027, 6),
     categoryID: _childID,
   );
   entry(
     '${p}000000000011',
     '-3.00',
-    DateTime.utc(2026, 1, 1),
+    DateTime.utc(2026),
     categoryID: _childlessID,
   );
   entry(
@@ -213,7 +211,7 @@ void _populate(Ledger ledger) {
   entry(
     '${p}000000000013',
     '-5.00',
-    DateTime.utc(2027, 1, 1),
+    DateTime.utc(2027),
     categoryID: _childlessID,
   );
   entry(
@@ -678,7 +676,7 @@ void main() {
     );
     expect(before.state, AnalysisQueryState.ready);
 
-    queries.setToday(DateTime.utc(2027, 6, 1));
+    queries.setToday(DateTime.utc(2027, 6));
     expect(setup.runner.calls, calls);
 
     final after = queries.read(

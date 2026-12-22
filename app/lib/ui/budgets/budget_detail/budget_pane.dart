@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
@@ -14,8 +15,8 @@ const _editLabel = 'Edit';
 
 typedef BudgetPaneHeader = ({String title, String subtitle});
 
-final budgetPaneHeaderProvider = Provider.autoDispose
-    .family<BudgetPaneHeader, String>((ref, budgetID) {
+final ProviderFamily<BudgetPaneHeader, String> budgetPaneHeaderProvider =
+    Provider.autoDispose.family<BudgetPaneHeader, String>((ref, budgetID) {
       ref.watch(analysisQueriesProvider);
       final state = ref.watch(ledgerProvider)?.state;
       final budget = state?.budgets[budgetID];
@@ -28,31 +29,33 @@ final budgetPaneHeaderProvider = Provider.autoDispose
       return (title: title, subtitle: formatMonthLabel(month));
     });
 
-final budgetPaneProvider = Provider.autoDispose<ShellPane?>((ref) {
-  final budgetID = ref.watch(selectedBudgetProvider);
-  final phone = ref.watch(shellLayoutModeProvider) == ShellLayoutMode.phone;
-  if (budgetID == null || phone) return null;
-  final header = ref.watch(budgetPaneHeaderProvider(budgetID));
-  void requestEdit() =>
-      ref.read(budgetDetailViewModelProvider(budgetID).notifier).requestEdit();
-  final edit = TextButton.icon(
-    onPressed: requestEdit,
-    icon: const Icon(Icons.edit_outlined),
-    label: const Text(_editLabel),
-  );
-  final detail = ShellDetail(
-    id: budgetID,
-    title: header.title,
-    subtitle: header.subtitle,
-    bodyBuilder: (_) => BudgetPaneBody(budgetID: budgetID),
-    headerActions: [edit],
-  );
-  void close() => ref.read(selectedBudgetProvider.notifier).clear();
-  return (detail: detail, close: close);
-}, dependencies: [shellLayoutModeProvider]);
+final Provider<ShellPane?> budgetPaneProvider =
+    Provider.autoDispose<ShellPane?>((ref) {
+      final budgetID = ref.watch(selectedBudgetProvider);
+      final phone = ref.watch(shellLayoutModeProvider) == ShellLayoutMode.phone;
+      if (budgetID == null || phone) return null;
+      final header = ref.watch(budgetPaneHeaderProvider(budgetID));
+      void requestEdit() => ref
+          .read(budgetDetailViewModelProvider(budgetID).notifier)
+          .requestEdit();
+      final edit = TextButton.icon(
+        onPressed: requestEdit,
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text(_editLabel),
+      );
+      final detail = ShellDetail(
+        id: budgetID,
+        title: header.title,
+        subtitle: header.subtitle,
+        bodyBuilder: (_) => BudgetPaneBody(budgetID: budgetID),
+        headerActions: [edit],
+      );
+      void close() => ref.read(selectedBudgetProvider.notifier).clear();
+      return (detail: detail, close: close);
+    }, dependencies: [shellLayoutModeProvider]);
 
 class BudgetPaneBody extends ConsumerWidget {
-  const BudgetPaneBody({super.key, required this.budgetID});
+  const new({required this.budgetID, super.key});
 
   final String budgetID;
 

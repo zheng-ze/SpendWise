@@ -38,14 +38,14 @@ void main() {
 
   test('differing changes compare unequal', () {
     final a = PlanResolution(changes: [change()], failures: const []);
-    final b = PlanResolution(changes: const [], failures: const []);
+    const b = PlanResolution(changes: [], failures: []);
 
     expect(a, isNot(equals(b)));
   });
 
   test('differing failures compare unequal', () {
     final a = PlanResolution(changes: const [], failures: [failure()]);
-    final b = PlanResolution(changes: const [], failures: const []);
+    const b = PlanResolution(changes: [], failures: []);
 
     expect(a, isNot(equals(b)));
   });

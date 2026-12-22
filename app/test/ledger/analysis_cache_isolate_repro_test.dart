@@ -51,7 +51,7 @@ void main() {
         name: 'transfer',
         sourceID: account.id,
         destinationID: pocket.id,
-        date: DateTime.utc(2026, 8, 1),
+        date: DateTime.utc(2026, 8),
       ),
     );
 

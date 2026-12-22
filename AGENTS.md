@@ -83,9 +83,11 @@ change, and record a reason that code cannot express in the feature's entry unde
 
 Run `cd packages/domain && dart format . && dart test`, then `cd packages/analysis && dart format . && dart test`,
 then `cd app && flutter test`, then
-`tool/analyze_changed.sh --staged` (or `--base origin/main`). Strict lint rules and source conventions
+`tool/analyze_changed.sh --staged` (or `--base origin/main`). Analyzer errors, warnings and info-level
+lints must be zero in every package. The shared lint set is `very_good_analysis` in the root
+`analysis_options.yaml`; do not add per-package lint lists or `// ignore` comments. Source conventions
 apply to every file you edit, including violations that were already there; fix them in the same
-change. Legacy files you did not edit are not cleaned up. Errors and warnings must be zero everywhere.
+change.
 
 Banned patterns are tracked in `docs/BANNED.md` and enforced by `tool/conventions.dart` (regex) and
 `packages/spendwise_lints/` (analyzer plugin; run `dart test` there after changing a rule). A failure

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-const _emptyRect = Rect.zero;
+const Rect _emptyRect = Rect.zero;
 
 const _emptyExtent = 0.0;
 

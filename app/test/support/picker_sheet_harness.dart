@@ -27,8 +27,8 @@ class PickerOpener<T> {
 Future<PickerOpener<T>> openPicker<T>(
   WidgetTester tester, {
   required Size size,
-  List<Override> overrides = const [],
   required Future<T?> Function(BuildContext context) open,
+  List<Override> overrides = const [],
 }) async {
   useSheetSize(tester, size);
   final opener = PickerOpener<T>();

@@ -46,7 +46,7 @@ Future<void> _failLatest(ManualRunner runner) async {
 }
 
 class _Scripted {
-  _Scripted(this.ledger, this.queries);
+  new(this.ledger, this.queries);
 
   final Ledger ledger;
   final AnalysisQueries queries;
@@ -105,7 +105,7 @@ void main() {
       expect(harness.body, const SectionLoading<TrendsBody>());
 
       await _finish(runner, ledger);
-      expect(harness.ready.headline.amount, '-S\$35.00');
+      expect(harness.ready.headline.amount, r'-S$35.00');
     });
 
     test('deleting the last record never shows the empty ledger before the refresh lands', () async {
@@ -138,8 +138,8 @@ void main() {
       runner.pending.first.complete(const <AnalysisItem>[]);
       await harness.settle();
 
-      expect(newer, '-S\$35.00');
-      expect(harness.ready.headline.amount, '-S\$35.00');
+      expect(newer, r'-S$35.00');
+      expect(harness.ready.headline.amount, r'-S$35.00');
     });
   });
 
@@ -256,17 +256,17 @@ void main() {
     test('a today ahead of the queries clock shows skeletons and reads nothing future-sensitive', () async {
       final scripted = await _scripted(DateTime.utc(2026, 9, 30));
 
-      final body = scripted.project(DateTime.utc(2026, 10, 1));
+      final body = scripted.project(DateTime.utc(2026, 10));
 
       expect(body, const SectionLoading<TrendsBody>());
-      scripted.queries.setToday(DateTime.utc(2026, 10, 1));
-      expect(scripted.project(DateTime.utc(2026, 10, 1)), isTrendsReady);
+      scripted.queries.setToday(DateTime.utc(2026, 10));
+      expect(scripted.project(DateTime.utc(2026, 10)), isTrendsReady);
     });
 
     test('a year boundary mismatch is loading, not an error', () async {
       final scripted = await _scripted(DateTime.utc(2026, 12, 31));
 
-      final body = scripted.project(DateTime.utc(2027, 1, 1));
+      final body = scripted.project(DateTime.utc(2027));
 
       expect(body, const SectionLoading<TrendsBody>());
     });

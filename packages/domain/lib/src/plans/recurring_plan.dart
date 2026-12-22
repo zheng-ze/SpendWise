@@ -7,12 +7,12 @@ import 'package:meta/meta.dart';
 @immutable
 class RecurringPlan {
   RecurringPlan({
-    String? id,
     required this.template,
     required this.frequency,
     required DateTime anchor,
-    DateTime? endDate,
     required DateTime lastResolvedDate,
+    String? id,
+    DateTime? endDate,
   }) : id = normalizedOrNewID(id),
        anchor = startOfDayUtc(anchor),
        endDate = endDate == null ? null : startOfDayUtc(endDate),

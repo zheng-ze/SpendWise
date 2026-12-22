@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -16,7 +17,7 @@ final _layoutModeProvider = StateProvider<ShellLayoutMode>(
   (ref) => ShellLayoutMode.open,
 );
 
-final _layoutOverride = shellLayoutModeProvider.overrideWith(
+final Override _layoutOverride = shellLayoutModeProvider.overrideWith(
   (ref) => ref.watch(_layoutModeProvider),
 );
 
@@ -35,7 +36,7 @@ void main() {
     );
     addTearDown(subscription.close);
 
-    container.read(historyEntrySelectionProvider.notifier).select('entry-a');
+    container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
     container.read(_layoutModeProvider.notifier).state = ShellLayoutMode.phone;
 
@@ -49,10 +50,9 @@ void main() {
       (_, _) {},
     );
     addTearDown(subscription.close);
-    final notifier = container.read(historyEntrySelectionProvider.notifier);
-
-    notifier.select('entry-a');
-    notifier.select('entry-a');
+    container.read(historyEntrySelectionProvider.notifier)
+      ..value = 'entry-a'
+      ..value = 'entry-a';
 
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
   });
@@ -63,7 +63,7 @@ void main() {
       historyEntrySelectionProvider,
       (_, _) {},
     );
-    container.read(historyEntrySelectionProvider.notifier).select('entry-a');
+    container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     subscription.close();
     await pumpEventQueue(times: 1);
 
@@ -80,9 +80,8 @@ void main() {
       (_, _) {},
     );
     addTearDown(subscription.close);
-    host.container
-        .read(historyEntrySelectionProvider.notifier)
-        .select(entry.id);
+    host.container.read(historyEntrySelectionProvider.notifier).value =
+        entry.id;
 
     unawaited(
       openEditEntry(context: host.context, ref: host.ref, entryId: entry.id),
@@ -103,9 +102,8 @@ void main() {
       (_, _) {},
     );
     addTearDown(subscription.close);
-    host.container
-        .read(historyEntrySelectionProvider.notifier)
-        .select('other-entry');
+    host.container.read(historyEntrySelectionProvider.notifier).value =
+        'other-entry';
 
     unawaited(
       openEditEntry(context: host.context, ref: host.ref, entryId: entry.id),

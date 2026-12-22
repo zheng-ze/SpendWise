@@ -8,7 +8,6 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 final _wholeDollarsSuffix = RegExp(r'\.00$');
@@ -17,12 +16,12 @@ String _wholeWhenExact(Decimal amount) =>
     formatMoney(amount).replaceFirst(_wholeDollarsSuffix, '');
 
 class TodayTray extends StatelessWidget {
-  const TodayTray({
-    super.key,
+  const new({
     required this.today,
     required this.day,
     required this.recorded,
     required this.viewModel,
+    super.key,
   });
 
   final SectionState<TodaySummary> today;
@@ -61,10 +60,7 @@ class TodayTray extends StatelessWidget {
       padding: const EdgeInsets.all(_padding),
       decoration: BoxDecoration(
         color: isLight ? colors.surface : colors.tint,
-        border: Border.all(
-          color: isLight ? colors.edge : colors.tint,
-          width: edgeThickness,
-        ),
+        border: Border.all(color: isLight ? colors.edge : colors.tint),
         borderRadius: _radius,
       ),
       child: SizedBox(width: overviewFullWidth, child: content),
@@ -73,12 +69,12 @@ class TodayTray extends StatelessWidget {
 }
 
 class TodayContent extends StatelessWidget {
-  const TodayContent({
-    super.key,
+  const new({
     required this.day,
     required this.summary,
     required this.recorded,
     required this.onSetMonthlyCap,
+    super.key,
   });
 
   final DateTime day;
@@ -120,11 +116,11 @@ class TodayContent extends StatelessWidget {
 }
 
 class DailyGuide extends StatelessWidget {
-  const DailyGuide({
-    super.key,
+  const new({
     required this.summary,
     required this.label,
     required this.onSetMonthlyCap,
+    super.key,
   });
 
   final TodaySummary summary;
@@ -161,14 +157,15 @@ class DailyGuide extends StatelessWidget {
 }
 
 class MonthlyCapAction extends StatelessWidget {
-  const MonthlyCapAction({super.key, required this.onPressed});
+  const new({required this.onPressed, super.key});
 
   final VoidCallback onPressed;
 
   static const _minWidth = 48.0;
   static const _minHeight = 48.0;
-  static const _padding = EdgeInsets.zero;
-  static const _alignment = AlignmentDirectional.centerStart;
+  static const EdgeInsets _padding = EdgeInsets.zero;
+  static const AlignmentDirectional _alignment =
+      AlignmentDirectional.centerStart;
 
   @override
   Widget build(BuildContext context) {

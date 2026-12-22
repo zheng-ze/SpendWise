@@ -11,7 +11,7 @@ const _weekdayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const _weekdayHeaderBottomGap = 6.0;
 
 class MonthGridWeekdayHeader extends StatelessWidget {
-  const MonthGridWeekdayHeader({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +31,7 @@ class MonthGridWeekdayHeader extends StatelessWidget {
 }
 
 class MonthGridLayout extends StatelessWidget {
-  const MonthGridLayout({
-    super.key,
-    required this.month,
-    required this.cellBuilder,
-  });
+  const new({required this.month, required this.cellBuilder, super.key});
 
   final DateTime month;
   final MonthGridCellBuilder cellBuilder;
@@ -57,7 +53,7 @@ class MonthGridLayout extends StatelessWidget {
 }
 
 class _WeekRow extends StatelessWidget {
-  const _WeekRow({required this.week, required this.cellBuilder});
+  const new({required this.week, required this.cellBuilder});
 
   final List<DateTime?> week;
   final MonthGridCellBuilder cellBuilder;
@@ -76,7 +72,7 @@ class _WeekRow extends StatelessWidget {
 }
 
 class _CellSlot extends StatelessWidget {
-  const _CellSlot({required this.isFirst, required this.child});
+  const new({required this.isFirst, required this.child});
 
   final bool isFirst;
   final Widget child;

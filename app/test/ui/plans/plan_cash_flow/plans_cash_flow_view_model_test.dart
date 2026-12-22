@@ -20,7 +20,7 @@ RecurringPlan _plan(String name, {String sourceID = _checkingID}) =>
       ),
       frequency: RecurrenceFrequency.monthly,
       anchor: DateTime.utc(2026, 10, 20),
-      lastResolvedDate: DateTime.utc(2026, 10, 1),
+      lastResolvedDate: DateTime.utc(2026, 10),
     );
 
 Ledger _ledger({
@@ -81,7 +81,7 @@ void main() {
   });
 
   test('hides the tile when no spendable account exists', () {
-    final plan = _plan('Gym', sourceID: _checkingID);
+    final plan = _plan('Gym');
     final setup = _setup(_ledger(plans: [plan], type: AccountType.card));
 
     expect(_tile(setup.container), isNull);

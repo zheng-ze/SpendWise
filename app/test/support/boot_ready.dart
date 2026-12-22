@@ -6,7 +6,7 @@ import 'package:spendwise/boot/providers.dart';
 Future<T> awaitPhase<T extends AppPhase>(
   ProviderContainer container, {
   Duration? timeout,
-}) async {
+}) {
   Future<T> wait() async {
     while (container.read(appBootProvider) is! T) {
       await pumpEventQueue(times: 1);

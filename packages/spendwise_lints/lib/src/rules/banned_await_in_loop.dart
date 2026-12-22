@@ -35,14 +35,15 @@ class BannedAwaitInLoop extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addForStatement(this, visitor);
-    registry.addForElement(this, visitor);
+    registry
+      ..addForStatement(this, visitor)
+      ..addForElement(this, visitor);
   }
 }
 
 class _Scan extends RecursiveAstVisitor<void> {
-  var awaits = 0;
-  var unsafe = false;
+  int awaits = 0;
+  bool unsafe = false;
 
   @override
   void visitAwaitExpression(AwaitExpression node) {
@@ -79,7 +80,7 @@ class _References extends RecursiveAstVisitor<void> {
   _References(this.elements);
 
   final Set<Element> elements;
-  var found = false;
+  bool found = false;
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {

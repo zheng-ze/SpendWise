@@ -9,7 +9,9 @@ const _indexFile = 'INDEX.md';
 const _markdownExtension = '.md';
 const _greptilePathPrefix = 'docs/knowledge/';
 
-const _notInDefaults = {OverviewWidgetKind.topCategories};
+const Set<OverviewWidgetKind> _notInDefaults = {
+  OverviewWidgetKind.topCategories,
+};
 
 final _marker = RegExp(
   r'^Last reconciled: (\d{4}-\d{2}-\d{2}|[0-9a-f]{7,40})$',

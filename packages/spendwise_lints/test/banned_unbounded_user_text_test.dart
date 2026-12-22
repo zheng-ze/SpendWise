@@ -86,7 +86,7 @@ Widget f(String name) => Text(name);
         '''
 $_domainImport
 $a11yClasses
-Widget f(Account a) => Text('Paid ${'\$'}{a.name}');
+Widget f(Account a) => Text('Paid ${r'$'}{a.name}');
 ''';
     await expectReportIn(uiFile, source, 'Text', last: true);
   }
@@ -144,7 +144,7 @@ Widget f(Account a) => Text(a.name, maxLines: 1, overflow: 1);
     await expectCleanIn(uiFile, '''
 $_domainImport
 $a11yClasses
-Widget f(Account a) => Text('${'\$'}{a.count}');
+Widget f(Account a) => Text('${r'$'}{a.count}');
 ''');
   }
 

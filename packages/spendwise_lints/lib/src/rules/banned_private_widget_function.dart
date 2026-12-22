@@ -37,8 +37,9 @@ class BannedPrivateWidgetFunction extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addFunctionDeclaration(this, visitor);
-    registry.addMethodDeclaration(this, visitor);
+    registry
+      ..addFunctionDeclaration(this, visitor)
+      ..addMethodDeclaration(this, visitor);
   }
 }
 

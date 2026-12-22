@@ -20,7 +20,7 @@ const _maxRetries = 2;
 const _retryBackoff = Duration(milliseconds: 200);
 
 class DriftLedgerStore implements LedgerStore {
-  DriftLedgerStore(this.db, {this._armTimer = armRealTimer});
+  new(this.db, {this._armTimer = armRealTimer});
 
   final rows.LedgerDatabase db;
 

@@ -32,7 +32,7 @@ bool _isRegisterScrollable(Element element) {
 }
 
 class HistoryPane {
-  HistoryPane(this.container, this.entries);
+  new(this.container, this.entries);
 
   final ProviderContainer container;
   final List<Entry> entries;

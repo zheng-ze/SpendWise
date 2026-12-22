@@ -19,7 +19,7 @@ enum SummaryMetricEmphasis { primary, supporting }
 
 @immutable
 class SummaryMetric {
-  const SummaryMetric({
+  const new({
     required this.label,
     required this.amount,
     this.kind,
@@ -33,11 +33,11 @@ class SummaryMetric {
 }
 
 class ResponsiveSummaryCard extends StatelessWidget {
-  const ResponsiveSummaryCard({
-    super.key,
-    required this.metrics,
-    required this.wideComposition,
-  }) : assert(metrics.length == _summaryMetricCount);
+  const new({required this.metrics, required this.wideComposition, super.key})
+    : assert(
+        metrics.length == _summaryMetricCount,
+        'The summary card needs exactly $_summaryMetricCount metrics.',
+      );
 
   final List<SummaryMetric> metrics;
   final bool wideComposition;
@@ -117,7 +117,7 @@ _SummaryMetricData _summaryMetric(BuildContext context, SummaryMetric metric) {
 }
 
 class _SummaryMetricView extends StatelessWidget {
-  const _SummaryMetricView({required this.metric});
+  const new({required this.metric});
 
   final _SummaryMetricData metric;
 
@@ -141,7 +141,7 @@ class _SummaryMetricView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         label,
-        SizedBox(height: _summaryLabelAmountGap),
+        const SizedBox(height: _summaryLabelAmountGap),
         value,
       ],
     );
@@ -151,7 +151,7 @@ class _SummaryMetricView extends StatelessWidget {
 List<Widget> _metricRow(List<_SummaryMetricView> metrics, List<double> widths) {
   return [
     for (var index = 0; index < metrics.length; index++) ...[
-      if (index > 0) SizedBox(width: _summaryColumnGap),
+      if (index > 0) const SizedBox(width: _summaryColumnGap),
       Expanded(
         flex: (widths[index] * _summaryFlexScale).round(),
         child: metrics[index],
@@ -161,7 +161,7 @@ List<Widget> _metricRow(List<_SummaryMetricView> metrics, List<double> widths) {
 }
 
 class _SummaryContent extends StatelessWidget {
-  const _SummaryContent({
+  const new({
     required this.metrics,
     required this.widths,
     required this.useWideRow,
@@ -184,7 +184,7 @@ class _SummaryContent extends StatelessWidget {
     if (!supportingValuesFit) {
       final children = <Widget>[];
       for (var index = 0; index < metrics.length; index++) {
-        if (index > 0) children.add(SizedBox(height: _summaryStackGap));
+        if (index > 0) children.add(const SizedBox(height: _summaryStackGap));
         children.add(metrics[index]);
       }
       return Column(
@@ -202,7 +202,7 @@ class _SummaryContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ...metrics.take(1),
-        SizedBox(height: _summaryStackGap),
+        const SizedBox(height: _summaryStackGap),
         supportingRow,
       ],
     );

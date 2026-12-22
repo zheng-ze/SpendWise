@@ -1,7 +1,7 @@
 part of '../category_map.dart';
 
 class _MapBlock extends StatelessWidget {
-  const _MapBlock({
+  const new({
     required this.tile,
     required this.labelInside,
     required this.selected,
@@ -39,7 +39,7 @@ class _MapBlock extends StatelessWidget {
 }
 
 class _MapLabel extends StatelessWidget {
-  const _MapLabel({required this.tile, required this.fill});
+  const new({required this.tile, required this.fill});
 
   static const _labelMaxLines = 3;
 

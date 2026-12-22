@@ -59,13 +59,15 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
   }
 }
 
-final planNoticeDismissalsProvider =
+final NotifierProvider<PlanNoticeDismissalsNotifier, Set<PlanNoticeKey>>
+planNoticeDismissalsProvider =
     NotifierProvider.autoDispose<
       PlanNoticeDismissalsNotifier,
       Set<PlanNoticeKey>
     >(PlanNoticeDismissalsNotifier.new);
 
-final overviewNoticesProvider =
+final NotifierProvider<OverviewNoticesNotifier, List<OverviewNotice>>
+overviewNoticesProvider =
     NotifierProvider.autoDispose<OverviewNoticesNotifier, List<OverviewNotice>>(
       OverviewNoticesNotifier.new,
     );

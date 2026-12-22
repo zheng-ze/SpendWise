@@ -7,13 +7,13 @@ void main() {
 
   group('formatMoney', () {
     test('shows the symbol with grouping and two decimal places', () {
-      expect(formatMoney(dec('3200')), 'S\$3,200.00');
-      expect(formatMoney(dec('1234567.5')), 'S\$1,234,567.50');
-      expect(formatMoney(dec('0')), 'S\$0.00');
+      expect(formatMoney(dec('3200')), r'S$3,200.00');
+      expect(formatMoney(dec('1234567.5')), r'S$1,234,567.50');
+      expect(formatMoney(dec('0')), r'S$0.00');
     });
 
     test('shows the magnitude of a negative amount with a leading minus', () {
-      expect(formatMoney(dec('-42.5')), '-S\$42.50');
+      expect(formatMoney(dec('-42.5')), r'-S$42.50');
     });
 
     test('a bare variant omits the symbol but keeps grouping and sign', () {
@@ -22,10 +22,10 @@ void main() {
     });
 
     test('rounds half even without converting through double', () {
-      expect(formatMoney(dec('1.005')), 'S\$1.00');
-      expect(formatMoney(dec('1.015')), 'S\$1.02');
-      expect(formatMoney(dec('1.025')), 'S\$1.02');
-      expect(formatMoney(dec('2.675')), 'S\$2.68');
+      expect(formatMoney(dec('1.005')), r'S$1.00');
+      expect(formatMoney(dec('1.015')), r'S$1.02');
+      expect(formatMoney(dec('1.025')), r'S$1.02');
+      expect(formatMoney(dec('2.675')), r'S$2.68');
     });
   });
 
@@ -33,25 +33,25 @@ void main() {
     test('income is prefixed positive and expense negative', () {
       expect(
         formatSignedMoney(dec('12.5'), kind: AmountKind.income),
-        '+S\$12.50',
+        r'+S$12.50',
       );
       expect(
         formatSignedMoney(dec('12.5'), kind: AmountKind.expense),
-        '-S\$12.50',
+        r'-S$12.50',
       );
     });
 
     test('a transfer carries no sign', () {
       expect(
         formatSignedMoney(dec('12.5'), kind: AmountKind.transfer),
-        'S\$12.50',
+        r'S$12.50',
       );
     });
 
     test('without a kind the sign follows the value', () {
-      expect(formatSignedMoney(dec('3032.6')), '+S\$3,032.60');
-      expect(formatSignedMoney(dec('-167.4')), '-S\$167.40');
-      expect(formatSignedMoney(dec('0')), 'S\$0.00');
+      expect(formatSignedMoney(dec('3032.6')), r'+S$3,032.60');
+      expect(formatSignedMoney(dec('-167.4')), r'-S$167.40');
+      expect(formatSignedMoney(dec('0')), r'S$0.00');
     });
 
     test('a bare variant omits the symbol but keeps the sign', () {

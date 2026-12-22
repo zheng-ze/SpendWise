@@ -7,7 +7,7 @@ import 'package:spendwise/ui/format/date_format.dart';
 const _rangeSeparator = ' - ';
 
 class OverviewSpendingOverTime extends Equatable {
-  OverviewSpendingOverTime({
+  new({
     required this.rangeTitle,
     required List<OverviewSpendingMonth> months,
     required this.isEmpty,
@@ -22,7 +22,7 @@ class OverviewSpendingOverTime extends Equatable {
 }
 
 class OverviewSpendingMonth extends Equatable {
-  const OverviewSpendingMonth({
+  const new({
     required this.label,
     required this.semanticLabel,
     required this.value,

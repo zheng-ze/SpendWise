@@ -20,7 +20,7 @@ const _loadErrorTitle = "Couldn't load the budget form";
 const _saveErrorTitle = 'Could not save budget';
 
 const _fieldGap = 16.0;
-const _footerWidth = double.infinity;
+const double _footerWidth = double.infinity;
 
 Future<void> showBudgetFormSheet({
   required BuildContext context,
@@ -37,7 +37,7 @@ Future<void> showBudgetFormSheet({
 }
 
 class BudgetForm extends ConsumerStatefulWidget {
-  const BudgetForm({super.key, required this.draftKey});
+  const new({required this.draftKey, super.key});
 
   final BudgetDraftKey draftKey;
 
@@ -74,7 +74,7 @@ class _BudgetFormState extends ConsumerState<BudgetForm> {
 }
 
 class _BudgetFormBody extends StatelessWidget {
-  const _BudgetFormBody({
+  const new({
     required this.formState,
     required this.viewModel,
     required this.amountController,

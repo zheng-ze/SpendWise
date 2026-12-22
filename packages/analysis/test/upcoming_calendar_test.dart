@@ -11,12 +11,12 @@ const _planID = 'b0000000-0000-0000-0000-000000000001';
 const _laterPlanID = 'b0000000-0000-0000-0000-000000000002';
 const _entryID = 'c0000000-0000-0000-0000-000000000001';
 const _laterEntryID = 'c0000000-0000-0000-0000-000000000002';
-final _today = DateTime.utc(2026, 10, 1);
+final _today = DateTime.utc(2026, 10);
 final _cutDay = DateTime.utc(2026, 10, 5);
 final _window = DateRange(_today, DateTime.utc(2026, 10, 7));
 
 LedgerView _ledger() {
-  final state = LedgerState()
+  return LedgerState()
     ..addAccount(
       Account(id: _checkingID, name: 'Checking', type: AccountType.checking),
     )
@@ -83,17 +83,16 @@ LedgerView _ledger() {
         categoryID: _categoryID,
         date: _cutDay,
       ),
+    )
+    ..addEntry(
+      Entry(
+        id: _laterEntryID,
+        amount: Decimal.parse('-9'),
+        name: 'Dinner',
+        sourceID: _checkingID,
+        date: _cutDay,
+      ),
     );
-  state.addEntry(
-    Entry(
-      id: _laterEntryID,
-      amount: Decimal.parse('-9'),
-      name: 'Dinner',
-      sourceID: _checkingID,
-      date: _cutDay,
-    ),
-  );
-  return state;
 }
 
 void main() {

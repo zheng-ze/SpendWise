@@ -13,7 +13,7 @@ const _firstEntryID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _secondEntryID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 final _today = DateTime.utc(2027, 4, 7);
-final _april = DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1));
+final _april = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
 final _offsetApril = DateRange(
   DateTime.utc(2027, 4, 1, 9, 30),
   DateTime.utc(2027, 5, 1, 17),
@@ -29,13 +29,12 @@ Entry _expense(String id, String amount, DateTime date) => Entry(
 );
 
 LedgerState _setup() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
-  state.addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
-  return state;
+  return LedgerState()
+    ..addAccount(
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'))
+    ..addEntry(_expense(_firstEntryID, '-13.50', DateTime.utc(2027, 4, 3)));
 }
 
 void main() {
@@ -108,10 +107,7 @@ void main() {
   });
 
   test('by account reversed window throws', () {
-    final reversed = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 4, 1),
-    );
+    final reversed = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 4));
 
     expect(
       () => evaluate(ByAccountQuery(window: reversed), _setup(), today: _today),

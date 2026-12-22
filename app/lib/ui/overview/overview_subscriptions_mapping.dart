@@ -11,11 +11,11 @@ import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_projection.dart';
 
 sealed class OverviewSubscriptions {
-  const OverviewSubscriptions();
+  const new();
 }
 
 class OverviewSubscriptionsEmpty extends OverviewSubscriptions with Equatable {
-  const OverviewSubscriptionsEmpty();
+  const new();
 
   @override
   List<Object?> get props => [];
@@ -24,7 +24,7 @@ class OverviewSubscriptionsEmpty extends OverviewSubscriptions with Equatable {
 @immutable
 class OverviewSubscriptionsAvailable extends OverviewSubscriptions
     with Equatable {
-  OverviewSubscriptionsAvailable({
+  new({
     required this.monthlyTotal,
     required this.planCountLabel,
     required List<OverviewUpcomingRow> rows,

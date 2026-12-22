@@ -14,7 +14,7 @@ import 'support/evaluate.dart';
 const _flaggedID = '99999999-9999-9999-9999-999999999999';
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 
 LedgerState _populate() {
   final state = standardBook()
@@ -58,8 +58,8 @@ LedgerState _populate() {
   );
   entry(entryIDFor(2), '-10.00', DateTime.utc(2027, 1, 5), categoryID: foodID);
   entry(entryIDFor(3), '40.00', DateTime.utc(2027, 1, 31), categoryID: payID);
-  entry(entryIDFor(4), '-5.00', DateTime.utc(2027, 2, 1), categoryID: foodID);
-  entry(entryIDFor(5), '-7.00', DateTime.utc(2027, 4, 1), categoryID: foodID);
+  entry(entryIDFor(4), '-5.00', DateTime.utc(2027, 2), categoryID: foodID);
+  entry(entryIDFor(5), '-7.00', DateTime.utc(2027, 4), categoryID: foodID);
   entry(
     entryIDFor(6),
     '-999.00',
@@ -93,7 +93,7 @@ LedgerState _populate() {
   state.setOpeningBalance(
     Decimal.parse('100'),
     checkingID,
-    date: DateTime.utc(2027, 3, 1),
+    date: DateTime.utc(2027, 3),
   );
   return state;
 }
@@ -110,7 +110,7 @@ MonthSpread _spread(
 
 MonthSlot _slot(MonthSpread spread, int year, int month) {
   return spread.slots.singleWhere(
-    (slot) => slot.month == DateTime.utc(year, month, 1),
+    (slot) => slot.month == DateTime.utc(year, month),
   );
 }
 
@@ -125,7 +125,7 @@ void main() {
       expect(spread.earliestSpreadEndMonth, _endMonth);
       expect(spread.slots, hasLength(12));
       for (var i = 0; i < 12; i++) {
-        final want = DateTime.utc(2026, 6 + i, 1);
+        final want = DateTime.utc(2026, 6 + i);
         expect(spread.slots[i].month, want);
         expect(spread.slots[i].window, monthWindow(want));
       }
@@ -158,7 +158,7 @@ void main() {
   });
 
   test('emptyMonthsAreZeroForBothKinds', () {
-    final june = DateTime.utc(2027, 6, 1);
+    final june = DateTime.utc(2027, 6);
     final spread = _spread(
       LedgerState(),
       CategoryKind.expense,
@@ -174,7 +174,7 @@ void main() {
 
   test('currentSlotMatchesPeriodQueryForBothKinds', () {
     final state = _populate();
-    final may = DateRange(_endMonth, DateTime.utc(2027, 6, 1));
+    final may = DateRange(_endMonth, DateTime.utc(2027, 6));
 
     final period = evaluate(PeriodQuery(window: may), state, today: _today);
     final expense = _spread(state, CategoryKind.expense);
@@ -191,7 +191,7 @@ void main() {
     final historical = _spread(
       state,
       CategoryKind.expense,
-      endMonth: DateTime.utc(2026, 6, 1),
+      endMonth: DateTime.utc(2026, 6),
     );
     for (final slot in historical.slots) {
       expect(slot.total, Decimal.zero);
@@ -203,7 +203,7 @@ void main() {
       items: const [],
       endMonth: _endMonth,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2027, 7, 1),
+      firstRecordMonth: DateTime.utc(2027, 7),
       today: _today,
     );
     for (final slot in futureOnly.slots) {
@@ -213,11 +213,8 @@ void main() {
     expect(futureOnly.earliestSpreadEndMonth, _endMonth);
 
     expect(
-      () => _spread(
-        state,
-        CategoryKind.expense,
-        endMonth: DateTime.utc(2027, 6, 1),
-      ),
+      () =>
+          _spread(state, CategoryKind.expense, endMonth: DateTime.utc(2027, 6)),
       throwsA(isA<InvalidAnalysisInput>()),
     );
   });
@@ -227,10 +224,10 @@ void main() {
       items: const [],
       endMonth: _endMonth,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2025, 6, 1),
+      firstRecordMonth: DateTime.utc(2025, 6),
       today: _today,
     );
-    expect(older.earliestSpreadEndMonth, DateTime.utc(2026, 5, 1));
+    expect(older.earliestSpreadEndMonth, DateTime.utc(2026, 5));
     expect(
       monthSpread(
         items: const [],
@@ -248,7 +245,7 @@ void main() {
       items: analysisItems(_populate()),
       endMonth: _endMonth,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2026, 12, 1),
+      firstRecordMonth: DateTime.utc(2026, 12),
       today: _today,
     );
     final first = build();
@@ -260,10 +257,10 @@ void main() {
     final changed = monthSpread(
       items: analysisItems(
         _populate(),
-      ).where((item) => item.date != DateTime.utc(2027, 2, 1)),
+      ).where((item) => item.date != DateTime.utc(2027, 2)),
       endMonth: _endMonth,
       kind: CategoryKind.expense,
-      firstRecordMonth: DateTime.utc(2026, 12, 1),
+      firstRecordMonth: DateTime.utc(2026, 12),
       today: _today,
     );
     expect(changed == first, isFalse);
@@ -271,17 +268,17 @@ void main() {
   });
 
   test('newEntryRaisesTheCurrentSlot', () {
-    final state = _populate();
-    state.addEntry(
-      Entry(
-        id: 'f0000000-0000-0000-0000-000000000001',
-        amount: Decimal.parse('-2.00'),
-        name: 'entry',
-        sourceID: checkingID,
-        categoryID: foodID,
-        date: DateTime.utc(2027, 5, 12),
-      ),
-    );
+    final state = _populate()
+      ..addEntry(
+        Entry(
+          id: 'f0000000-0000-0000-0000-000000000001',
+          amount: Decimal.parse('-2.00'),
+          name: 'entry',
+          sourceID: checkingID,
+          categoryID: foodID,
+          date: DateTime.utc(2027, 5, 12),
+        ),
+      );
 
     final updated = _spread(state, CategoryKind.expense);
 
@@ -304,8 +301,7 @@ void main() {
   test(
     'deletingTheEarliestEntryKeepsTheSpreadAnchoredAndTheMonthPreRecord',
     () {
-      final state = _populate();
-      state.deleteEntry(entryIDFor(1));
+      final state = _populate()..deleteEntry(entryIDFor(1));
 
       final accepted = _spread(state, CategoryKind.expense);
       final month = evaluate(
@@ -327,17 +323,17 @@ void main() {
     final spread = _spread(
       state,
       CategoryKind.expense,
-      today: DateTime.utc(2027, 6, 1),
+      today: DateTime.utc(2027, 6),
     );
-    expect(spread.currentMonth, DateTime.utc(2027, 6, 1));
+    expect(spread.currentMonth, DateTime.utc(2027, 6));
     expect(_slot(spread, 2027, 5).total, Decimal.parse('12.00'));
     expect(_slot(spread, 2027, 5).itemCount, 2);
 
     final june = _spread(
       state,
       CategoryKind.income,
-      endMonth: DateTime.utc(2027, 6, 1),
-      today: DateTime.utc(2027, 6, 1),
+      endMonth: DateTime.utc(2027, 6),
+      today: DateTime.utc(2027, 6),
     );
     expect(_slot(june, 2027, 6).total, Decimal.zero);
     expect(_slot(june, 2027, 6).itemCount, 0);
@@ -363,8 +359,8 @@ void main() {
   });
 
   test('the whole window runs from the first slot to the last', () {
-    final first = DateRange(DateTime.utc(2026, 6, 1), DateTime.utc(2026, 7, 1));
-    final last = DateRange(DateTime.utc(2027, 5, 1), DateTime.utc(2027, 6, 1));
+    final first = DateRange(DateTime.utc(2026, 6), DateTime.utc(2026, 7));
+    final last = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 6));
     MonthSlot slot(DateRange window) => MonthSlot(
       month: window.start,
       window: window,

@@ -39,12 +39,12 @@ bool isCoverageExcluded(String libraryPath) {
 }
 
 final _blockComment = RegExp(r'/\*[\s\S]*?\*/');
-final _lineComment = RegExp(r'//.*');
+final _lineComment = RegExp('//.*');
 final _singleQuoted = RegExp(r"'(?:\\.|[^'\\\n])*'");
 final _doubleQuoted = RegExp(r'"(?:\\.|[^"\\\n])*"');
 final _typedef = RegExp(r'\btypedef\b[^;]*;');
 final _constDeclaration = RegExp(r'^const\s[^;=]*=[^;]*;', multiLine: true);
-final _arrow = RegExp(r'=>');
+final _arrow = RegExp('=>');
 final _functionBody = RegExp(r'\)\s*(async\*?|sync\*)?\s*\{');
 final _accessorBody = RegExp(r'\b(get|set)\s+\w+\s*\{');
 

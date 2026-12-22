@@ -53,7 +53,7 @@ class _FailureProbe {
 }
 
 class _FailingLedger extends Ledger {
-  _FailingLedger(this._probe);
+  new(this._probe);
 
   final _FailureProbe _probe;
 
@@ -65,7 +65,7 @@ class _FailingLedger extends Ledger {
 }
 
 class _FailingQueries extends AnalysisQueries with QueryStubs {
-  _FailingQueries(this._probe)
+  new(this._probe)
     : super(
         ledger: Ledger(),
         cache: AnalysisCache(runner: syncComputeRunner),
@@ -91,17 +91,19 @@ void main() {
     test('$key view model does not retry a failed build', () {
       fakeAsync((async) {
         final probe = _FailureProbe();
-        final container = ProviderContainer(
-          overrides: [
-            ledgerSessionProvider.overrideWithValue(_failingSession(probe)),
-            analysisQueriesProvider.overrideWith(
-              () => FixedAnalysisQueries(_FailingQueries(probe)),
-            ),
-          ],
-        );
-        container.listen(value, (previous, next) {}, onError: (_, _) {});
-
-        container.read(value);
+        final container =
+            ProviderContainer(
+                overrides: [
+                  ledgerSessionProvider.overrideWithValue(
+                    _failingSession(probe),
+                  ),
+                  analysisQueriesProvider.overrideWith(
+                    () => FixedAnalysisQueries(_FailingQueries(probe)),
+                  ),
+                ],
+              )
+              ..listen(value, (previous, next) {}, onError: (_, _) {})
+              ..read(value);
         async.flushMicrotasks();
         final failuresBeforeRetryDelay = probe.failures;
         async.elapse(_pastRetryDelay);
@@ -120,21 +122,21 @@ void main() {
   test('Overview view model does not retry a build without a ledger', () {
     fakeAsync((async) {
       var builds = 0;
-      final container = ProviderContainer(
-        overrides: [
-          ledgerSessionProvider.overrideWith((ref) {
-            builds += 1;
-            return null;
-          }),
-        ],
-      );
-      container.listen(
-        overviewViewModelProvider,
-        (previous, next) {},
-        onError: (_, _) {},
-      );
-
-      container.read(overviewViewModelProvider);
+      final container =
+          ProviderContainer(
+              overrides: [
+                ledgerSessionProvider.overrideWith((ref) {
+                  builds += 1;
+                  return null;
+                }),
+              ],
+            )
+            ..listen(
+              overviewViewModelProvider,
+              (previous, next) {},
+              onError: (_, _) {},
+            )
+            ..read(overviewViewModelProvider);
       async.flushMicrotasks();
       final buildsBeforeRetryDelay = builds;
       async.elapse(_pastRetryDelay);

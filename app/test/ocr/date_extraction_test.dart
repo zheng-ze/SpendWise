@@ -10,7 +10,7 @@ RecognizedText textOf(List<String> lines) {
 
 void main() {
   test('impossibleDayFallsBackToToday', () {
-    final today = DateTime.utc(2025, 1, 1);
+    final today = DateTime.utc(2025);
 
     for (final raw in ['31/04/2024', '31/02/2024', '30/02/2024']) {
       final result = extractDate(textOf([raw]), locale: 'en_GB', now: today);

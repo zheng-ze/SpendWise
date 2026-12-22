@@ -8,13 +8,10 @@ const _idEquality = SetEquality<String>();
 
 @immutable
 class Account {
-  static const int minStatementDay = 1;
-  static const int maxStatementDay = 28;
-
   Account({
-    String? id,
     required this.name,
     required this.type,
+    String? id,
     Set<String> subPocketIDs = const {},
     this.incomingTransfersAsExpenses = false,
     this.includeInNetWorth = true,
@@ -22,6 +19,8 @@ class Account {
     this.lifecycle = LifecycleState.active,
   }) : id = normalizedOrNewID(id),
        subPocketIDs = Set.unmodifiable(subPocketIDs.map(normalizedID));
+  static const int minStatementDay = 1;
+  static const int maxStatementDay = 28;
 
   final String id;
   final String name;

@@ -32,7 +32,7 @@ const _accountsSymbol = 'wallet';
 const _pocketsSymbol = 'inbox';
 
 class RecycleBinScreen extends ConsumerStatefulWidget {
-  const RecycleBinScreen({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<RecycleBinScreen> createState() => _RecycleBinScreenState();
@@ -81,17 +81,15 @@ List<Widget> _spaced(List<Widget> sections) {
     if (index > 0) spaced.add(const SizedBox(height: _sectionGap));
     spaced.add(section);
   }
-  spaced.add(const SizedBox(height: _sectionGap));
-  spaced.add(const BinFooterHint());
-  spaced.add(const SizedBox(height: _footerClearance));
+  spaced
+    ..add(const SizedBox(height: _sectionGap))
+    ..add(const BinFooterHint())
+    ..add(const SizedBox(height: _footerClearance));
   return spaced;
 }
 
 class _RecycleBinScreenBody extends StatelessWidget {
-  const _RecycleBinScreenBody({
-    required this.viewState,
-    required this.viewModel,
-  });
+  const new({required this.viewState, required this.viewModel});
 
   final RecycleBinViewState viewState;
   final RecycleBinViewModel viewModel;

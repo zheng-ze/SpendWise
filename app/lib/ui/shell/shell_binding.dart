@@ -8,11 +8,7 @@ const _missingScopeMessage =
     'ShellLayoutModeScope ancestor.';
 
 class ShellLayoutModeScope extends InheritedWidget {
-  const ShellLayoutModeScope({
-    super.key,
-    required this.mode,
-    required super.child,
-  });
+  const new({required this.mode, required super.child, super.key});
 
   final ShellLayoutMode mode;
 
@@ -35,7 +31,7 @@ class ShellLayoutModeScope extends InheritedWidget {
 }
 
 class ShellWindowBinding extends StatelessWidget {
-  const ShellWindowBinding({super.key, this.child});
+  const new({super.key, this.child});
 
   final Widget? child;
 
@@ -50,7 +46,7 @@ class ShellWindowBinding extends StatelessWidget {
 }
 
 class _ShellLayoutModePublisher extends ConsumerWidget {
-  const _ShellLayoutModePublisher({this.child});
+  const new({this.child});
 
   final Widget? child;
 

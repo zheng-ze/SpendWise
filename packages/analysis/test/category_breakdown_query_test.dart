@@ -28,8 +28,8 @@ const _year2026ExpenseTotal = '7.00';
 const _year2027ExpenseTotal = '189.00';
 const _futureDecemberTotal = '7.00';
 
-final _may = DateTime.utc(2027, 5, 1);
-final _june = DateTime.utc(2027, 6, 1);
+final _may = DateTime.utc(2027, 5);
+final _june = DateTime.utc(2027, 6);
 final _mayWindow = DateRange(_may, _june);
 
 LedgerState _populated() {
@@ -44,7 +44,7 @@ LedgerState _populated() {
         incomingTransfersAsExpenses: true,
       ),
     );
-  final categories = [
+  [
     testCategory(id: _mainID, name: 'Main'),
     testCategory(id: _childID, name: 'Child', parentID: _mainID),
     testCategory(id: _childlessID, name: 'Childless'),
@@ -60,8 +60,7 @@ LedgerState _populated() {
       name: 'Excluded child',
       parentID: _excludedParentID,
     ),
-  ];
-  categories.forEach(state.addCategory);
+  ].forEach(state.addCategory);
 
   var count = 0;
   void entry(
@@ -85,7 +84,7 @@ LedgerState _populated() {
     );
   }
 
-  entry('-10.00', DateTime.utc(2027, 5, 1), categoryID: _childID);
+  entry('-10.00', DateTime.utc(2027, 5), categoryID: _childID);
   entry('-20.00', DateTime.utc(2027, 5, 31), categoryID: _mainID);
   entry('-15.00', DateTime.utc(2027, 5, 12), categoryID: _childlessID);
   entry('50.00', DateTime.utc(2027, 5, 10), categoryID: _payID);
@@ -99,10 +98,10 @@ LedgerState _populated() {
   entry('-8.00', DateTime.utc(2027, 5, 7), categoryID: _excludedChildID);
   entry('22.00', DateTime.utc(2027, 5, 8), destinationID: savingsID);
   entry('40.00', DateTime.utc(2027, 5, 9), destinationID: _flaggedID);
-  entry('-99.00', DateTime.utc(2027, 6, 1), categoryID: _childID);
-  entry('-3.00', DateTime.utc(2026, 1, 1), categoryID: _childlessID);
+  entry('-99.00', DateTime.utc(2027, 6), categoryID: _childID);
+  entry('-3.00', DateTime.utc(2026), categoryID: _childlessID);
   entry('-4.00', DateTime.utc(2026, 12, 31), categoryID: _childlessID);
-  entry('-5.00', DateTime.utc(2027, 1, 1), categoryID: _childlessID);
+  entry('-5.00', DateTime.utc(2027), categoryID: _childlessID);
   entry('-7.00', DateTime.utc(2028, 12, 15), categoryID: _childID);
   return state;
 }
@@ -129,7 +128,7 @@ PeriodBreakdown _breakdown(
 }
 
 DateRange _yearWindow(int year) =>
-    DateRange(DateTime.utc(year, 1, 1), DateTime.utc(year + 1, 1, 1));
+    DateRange(DateTime.utc(year), DateTime.utc(year + 1));
 
 void main() {
   test('mayBreakdownMatchesPeriodAndMonthSlotAtBothLevels', () {
@@ -212,7 +211,7 @@ void main() {
   test('yearBreakdownCoversCalendarYearAndCountsFutureDecember', () {
     final state = _populated();
     final spread = evaluate(
-      YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense),
+      const YearSpreadQuery(endYear: 2027, kind: CategoryKind.expense),
       state,
     );
 
@@ -262,7 +261,7 @@ void main() {
 
     expect(
       () => evaluate(
-        YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
+        const YearSpreadQuery(endYear: 2028, kind: CategoryKind.expense),
         state,
       ),
       throwsA(isA<InvalidAnalysisInput>()),
@@ -287,10 +286,7 @@ void main() {
     expect(evaluate(month(_may), state).window, monthWindow(_may));
     expect(month(DateTime.utc(2027, 5, 20, 14, 45)), month(_may));
     expect(month(DateTime.utc(2027, 5, 20, 14, 45)), month(_may));
-    expect(
-      year(DateTime.utc(2027, 12, 31, 23, 59)),
-      year(DateTime.utc(2027, 1, 1)),
-    );
+    expect(year(DateTime.utc(2027, 12, 31, 23, 59)), year(DateTime.utc(2027)));
   });
 
   test('modeAloneSeparatesJanuaryReadsWithSharedWindowStart', () {
@@ -309,12 +305,9 @@ void main() {
 
     expect(
       monthRead.window,
-      DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2027, 2, 1)),
+      DateRange(DateTime.utc(2027), DateTime.utc(2027, 2)),
     );
-    expect(
-      yearRead.window,
-      DateRange(DateTime.utc(2027, 1, 1), DateTime.utc(2028, 1, 1)),
-    );
+    expect(yearRead.window, DateRange(DateTime.utc(2027), DateTime.utc(2028)));
     expect(monthRead.window.start, yearRead.window.start);
     expect(monthRead.total, Decimal.parse('5.00'));
     expect(yearRead.total, Decimal.parse(_year2027ExpenseTotal));
@@ -344,7 +337,7 @@ void main() {
     final januaryMonth = read(januaryWall, month);
     expect(
       januaryMonth.window,
-      DateRange(DateTime.utc(2026, 1, 1), DateTime.utc(2026, 2, 1)),
+      DateRange(DateTime.utc(2026), DateTime.utc(2026, 2)),
     );
     expect(januaryMonth.total, Decimal.parse('3.00'));
     expect(query(DateTime.utc(2026, 1, 15), month), query(januaryWall, month));
@@ -352,7 +345,7 @@ void main() {
     final januaryYear = read(januaryWall, year);
     expect(
       januaryYear.window,
-      DateRange(DateTime.utc(2026, 1, 1), DateTime.utc(2027, 1, 1)),
+      DateRange(DateTime.utc(2026), DateTime.utc(2027)),
     );
     expect(januaryYear.total, Decimal.parse(_year2026ExpenseTotal));
     expect(query(DateTime.utc(2026, 6, 15), year), query(januaryWall, year));
@@ -360,7 +353,7 @@ void main() {
     final decemberMonth = read(decemberWall, month);
     expect(
       decemberMonth.window,
-      DateRange(DateTime.utc(2025, 12, 1), DateTime.utc(2026, 1, 1)),
+      DateRange(DateTime.utc(2025, 12), DateTime.utc(2026)),
     );
     expect(decemberMonth.total, Decimal.zero);
     expect(decemberMonth.rows, isEmpty);
@@ -372,7 +365,7 @@ void main() {
     final decemberYear = read(decemberWall, year);
     expect(
       decemberYear.window,
-      DateRange(DateTime.utc(2025, 1, 1), DateTime.utc(2026, 1, 1)),
+      DateRange(DateTime.utc(2025), DateTime.utc(2026)),
     );
     expect(decemberYear.total, Decimal.zero);
     expect(decemberYear.rows, isEmpty);
@@ -449,7 +442,7 @@ void main() {
 
     final july = _breakdown(
       state,
-      period: DateTime.utc(2027, 7, 1),
+      period: DateTime.utc(2027, 7),
       level: BreakdownLevel.subcategories,
     );
     expect(july.total, Decimal.zero);

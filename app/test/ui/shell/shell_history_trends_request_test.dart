@@ -28,7 +28,7 @@ const _scopedFlow = TransactionsFlow(
 );
 
 class _LoadingTransactionsNotifier extends TransactionsNotifier {
-  _LoadingTransactionsNotifier(super.scope);
+  new(super.scope);
 
   @override
   TransactionsViewState build() {
@@ -43,14 +43,14 @@ class _LoadingTransactionsNotifier extends TransactionsNotifier {
 }
 
 class _FailedTransactionsNotifier extends TransactionsNotifier {
-  _FailedTransactionsNotifier(super.scope);
+  new(super.scope);
 
   @override
   TransactionsViewState build() {
     final built = super.build();
     unawaited(
       Future.microtask(() {
-        if (ref.mounted) state = AsyncError('failed', StackTrace.empty);
+        if (ref.mounted) state = const AsyncError('failed', StackTrace.empty);
       }),
     );
     return built;
@@ -224,9 +224,8 @@ void main() {
       _requestTrends(container);
       await tester.pumpAndSettle();
       final openRoute = tester.state(_trends);
-      final mode = container.read(budgetShellModeFixture.notifier);
-
-      mode.state = ShellLayoutMode.open;
+      final mode = container.read(budgetShellModeFixture.notifier)
+        ..state = ShellLayoutMode.open;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
 

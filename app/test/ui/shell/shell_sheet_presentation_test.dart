@@ -6,7 +6,7 @@ import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 import '../../support/enum_labels.dart';
 
-const _expectedPresentations = {
+const Map<ShellLayoutMode, AppSheetPresentation> _expectedPresentations = {
   ShellLayoutMode.phone: AppSheetPresentation.phone,
   ShellLayoutMode.open: AppSheetPresentation.open,
   ShellLayoutMode.desktop: AppSheetPresentation.desktop,

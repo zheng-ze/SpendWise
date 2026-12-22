@@ -1,17 +1,18 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
-sealed class BudgetLimitEditorStep {}
+sealed class BudgetLimitEditorStep;
 
-class BudgetLimitEditorSaved extends BudgetLimitEditorStep {}
+class BudgetLimitEditorSaved extends BudgetLimitEditorStep;
 
 class BudgetLimitEditorState {
-  const BudgetLimitEditorState({required this.amountText, this.error});
+  const new({required this.amountText, this.error});
 
   final String amountText;
   final LedgerError? error;
@@ -35,7 +36,7 @@ class BudgetLimitEditorState {
 }
 
 class BudgetLimitDraftKey {
-  BudgetLimitDraftKey({required this.budgetID, required this.initialLimit});
+  new({required this.budgetID, required this.initialLimit});
 
   final String budgetID;
   final Decimal initialLimit;
@@ -51,7 +52,7 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
         LedgerBackedNotifier<BudgetLimitEditorState>,
         StepEmitter<BudgetLimitEditorStep>
     implements BudgetLimitEditorViewModel {
-  BudgetLimitEditorNotifier(this.draftKey);
+  new(this.draftKey);
 
   final BudgetLimitDraftKey draftKey;
 
@@ -85,7 +86,12 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
   }
 }
 
-final budgetLimitEditorViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  BudgetLimitEditorNotifier,
+  BudgetLimitEditorState,
+  BudgetLimitDraftKey
+>
+budgetLimitEditorViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<
       BudgetLimitEditorNotifier,
       BudgetLimitEditorState,

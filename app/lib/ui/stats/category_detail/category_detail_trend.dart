@@ -14,12 +14,12 @@ const _emptySelectionMessage = 'No entries in this period';
 const _emptySelectionPadding = EdgeInsets.symmetric(vertical: 20);
 
 class CategoryDetailTrend extends StatelessWidget {
-  const CategoryDetailTrend({
-    super.key,
+  const new({
     required this.trend,
     required this.viewModel,
     required this.onDeleteEntry,
     required this.state,
+    super.key,
   });
 
   final CategoryDetailTrendBody trend;

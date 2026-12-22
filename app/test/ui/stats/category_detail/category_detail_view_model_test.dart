@@ -78,9 +78,7 @@ void main() {
     initialDate: DateTime.utc(2026, 3, 15),
   );
 
-  Future<CategoryDetailViewState> openDetail(
-    ProviderContainer container,
-  ) async {
+  Future<CategoryDetailViewState> openDetail(ProviderContainer container) {
     final provider = categoryDetailViewModelProvider(args);
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
@@ -100,7 +98,7 @@ void main() {
     expect(body.mainCategory?.id, food.id);
     expect(body.children.map((c) => c.id), [hawker.id]);
     expect(body.trend!.selection!.headline.title, 'March 2026');
-    expect(body.trend!.selection!.headline.amount, '-S\$0.00');
+    expect(body.trend!.selection!.headline.amount, r'-S$0.00');
   });
 
   test(
@@ -111,7 +109,7 @@ void main() {
         name: 'Earlier',
         sourceID: account.id,
         categoryID: food.id,
-        date: DateTime.utc(2024, 6, 1),
+        date: DateTime.utc(2024, 6),
       );
       final incoming = Entry(
         amount: dec('-8'),
@@ -126,9 +124,7 @@ void main() {
       await openDetail(container);
       final viewModel = container.read(
         categoryDetailViewModelProvider(args).notifier,
-      );
-
-      viewModel.setTrendMode(AnalysisPeriodMode.year);
+      )..setTrendMode(AnalysisPeriodMode.year);
       final yearState = await waitForTrend(
         container,
         args,
@@ -140,7 +136,7 @@ void main() {
       expect(yearState.detailDate, DateTime.utc(2026, 3));
       expect(yearTrend.bars[yearTrend.selectedIndex].semanticLabel, '2026');
       expect(yearTrend.selection!.headline.title, '2026');
-      expect(yearTrend.selection!.headline.amount, '-S\$8.00');
+      expect(yearTrend.selection!.headline.amount, r'-S$8.00');
       expect(yearTrend.selection!.rows.single.id, incoming.id);
 
       viewModel.setTrendMode(AnalysisPeriodMode.month);
@@ -158,7 +154,7 @@ void main() {
         'March 2026',
       );
       expect(monthTrend.selection!.headline.title, 'March 2026');
-      expect(monthTrend.selection!.headline.amount, '-S\$8.00');
+      expect(monthTrend.selection!.headline.amount, r'-S$8.00');
       expect(monthTrend.selection!.rows.single.id, incoming.id);
     },
   );
@@ -187,11 +183,7 @@ void main() {
   test('retry keeps the detail ready', () async {
     final container = buildContainer(buildLedger());
     await openDetail(container);
-    final viewModel = container.read(
-      categoryDetailViewModelProvider(args).notifier,
-    );
-
-    viewModel.retry();
+    container.read(categoryDetailViewModelProvider(args).notifier).retry();
     final state = await waitForDetail(container, args).timeout(_readyTimeout);
 
     expect(state.body, isA<SectionReady<CategoryDetailReadyBody>>());
@@ -202,11 +194,9 @@ void main() {
     () async {
       final container = buildContainer(buildLedger());
       await openDetail(container);
-      final viewModel = container.read(
-        categoryDetailViewModelProvider(args).notifier,
-      );
-
-      viewModel.setScope(const DirectScope());
+      container
+          .read(categoryDetailViewModelProvider(args).notifier)
+          .setScope(const DirectScope());
 
       final state = await waitForDetail(container, args);
       final body = state.body.valueOrNull!;
@@ -288,8 +278,8 @@ void main() {
     final provider = categoryDetailViewModelProvider(args);
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
-    final viewModel = container.read(provider.notifier);
-    viewModel.setScope(SubScope(hawker.id));
+    final viewModel = container.read(provider.notifier)
+      ..setScope(SubScope(hawker.id));
 
     final loading = await waitForBody<SectionLoading<CategoryDetailReadyBody>>(
       container,

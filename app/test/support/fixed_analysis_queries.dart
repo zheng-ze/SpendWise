@@ -2,7 +2,7 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 
 class FixedAnalysisQueries extends AnalysisQueriesNotifier {
-  FixedAnalysisQueries(this.queries);
+  new(this.queries);
 
   final AnalysisQueries? queries;
 

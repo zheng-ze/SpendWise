@@ -79,10 +79,7 @@ void main() {
 
   test('stalePreviousValueSurvivesALedgerChangeWithinTheCap', () async {
     final h = setupAnalysis();
-    final window = DateRange(
-      DateTime.utc(2027, 5, 1),
-      DateTime.utc(2027, 6, 1),
-    );
+    final window = DateRange(DateTime.utc(2027, 5), DateTime.utc(2027, 6));
     await settle(h.runner, h.ledger);
     final ready = h.queries.read(PeriodQuery(window: window));
     expect(ready.state, AnalysisQueryState.ready);

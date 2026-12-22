@@ -9,10 +9,10 @@ import 'support/evaluate.dart';
 
 final _today = DateTime.utc(2027, 5, 15);
 final _nextDay = DateTime.utc(2027, 5, 16);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 final _planAnchor = DateTime.utc(2027, 4, 16);
-final _futureMonth = DateTime.utc(2027, 9, 1);
-final _planID = testId(103);
+final _futureMonth = DateTime.utc(2027, 9);
+final String _planID = testId(103);
 
 int _entryCounter = 0;
 
@@ -34,26 +34,26 @@ void _addMonthlyPlan(LedgerState state) {
     name: 'plan',
     categoryID: foodID,
     sourceID: checkingID,
-    includeInAnalysis: true,
   );
-  state.addPlan(
-    RecurringPlan(
-      id: _planID,
-      template: template,
-      frequency: RecurrenceFrequency.monthly,
-      anchor: _planAnchor,
-      lastResolvedDate: subtractDays(_planAnchor, 1),
-    ),
-  );
-  state.resolvePlans(_nextDay);
+  state
+    ..addPlan(
+      RecurringPlan(
+        id: _planID,
+        template: template,
+        frequency: RecurrenceFrequency.monthly,
+        anchor: _planAnchor,
+        lastResolvedDate: subtractDays(_planAnchor, 1),
+      ),
+    )
+    ..resolvePlans(_nextDay);
 }
 
 LedgerState _populated() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(testCategory(id: foodID, name: 'Food'));
+  final state = LedgerState()
+    ..addAccount(
+      testAccount(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(testCategory(id: foodID, name: 'Food'));
   _addExpense(state, '-40.00', DateTime.utc(2027, 4, 9));
   _addExpense(state, '-25.00', DateTime.utc(2027, 5, 3));
   _addMonthlyPlan(state);

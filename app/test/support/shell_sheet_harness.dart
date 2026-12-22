@@ -11,7 +11,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 const sheetCompletionTimeout = Duration(seconds: 5);
 
-const sheetDraftKey = ValueKey('sheet-draft');
+const ValueKey<String> sheetDraftKey = ValueKey('sheet-draft');
 
 void useShellWindow(
   WidgetTester tester,

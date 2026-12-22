@@ -11,7 +11,7 @@ void main() {
   AnalysisItem item(Decimal amount, {String? bucketID}) => AnalysisItem(
     bucketID: bucketID ?? foodID,
     amount: amount,
-    date: DateTime.utc(2026, 7, 1),
+    date: DateTime.utc(2026, 7),
     kind: CategoryKind.expense,
   );
 
@@ -72,7 +72,7 @@ void main() {
       AnalysisItem(
         bucketID: foodID,
         amount: dec('20'),
-        date: DateTime.utc(2026, 7, 1),
+        date: DateTime.utc(2026, 7),
         kind: CategoryKind.income,
       ),
     ];

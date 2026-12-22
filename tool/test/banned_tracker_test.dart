@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../convention_rules.dart';
 import '../git_rules.dart';
 import '../import_graph.dart';
+import '../lint_config_rules.dart';
 import '../pubspec_rules.dart';
 
 const _trackerFile = '../docs/BANNED.md';
@@ -22,6 +23,7 @@ const _lintMechanism = 'lint';
 const _gitMechanism = 'git';
 const _pubspecMechanism = 'pubspec';
 const _graphMechanism = 'graph';
+const _configMechanism = 'config';
 const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
@@ -34,16 +36,16 @@ const _pureDiagnosticNames = {
 };
 
 final _lintNames = RegExp(
-  r'(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
-  r'|use_string_buffers'
-  r'|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
-  r'|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
-  r'|null_check_on_nullable_type_parameter|parameter_assignments'
-  r'|hash_and_equals|test_types_in_equals|unawaited_futures'
-  r'|cancel_subscriptions|close_sinks|implementation_imports'
-  r'|always_use_package_imports|depend_on_referenced_packages'
-  r'|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
-  r'|duplicate_import|unnecessary_import)',
+  '(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
+  '|use_string_buffers'
+  '|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
+  '|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
+  '|null_check_on_nullable_type_parameter|parameter_assignments'
+  '|hash_and_equals|test_types_in_equals|unawaited_futures'
+  '|cancel_subscriptions|close_sinks|implementation_imports'
+  '|always_use_package_imports|depend_on_referenced_packages'
+  '|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
+  '|duplicate_import|unnecessary_import)',
 );
 final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
 
@@ -77,7 +79,7 @@ List<_Row> _parseRows() {
   return rows.where((row) => row.id != 'Rule id' && row.id != '---').toList();
 }
 
-final _rows = _parseRows();
+final List<_Row> _rows = _parseRows();
 
 Set<String> _rowIds(String mechanism) => _rows
     .where((row) => row.mechanism == mechanism && row.status == _enforcedStatus)
@@ -138,7 +140,7 @@ List<String> _rootOptionLines() => File(
 bool _enabled(String name, List<String> lines) {
   if (!lines.contains('$name: error')) return false;
   if (_pureDiagnosticNames.contains(name)) return true;
-  return lines.contains('- $name');
+  return lines.contains('$name: true');
 }
 
 void main() {
@@ -175,7 +177,7 @@ void main() {
     test('a pure diagnostic has no lint rule of its own', () {
       final lines = _rootOptionLines();
       final stale = _pureDiagnosticNames
-          .where((name) => lines.contains('- $name'))
+          .where((name) => lines.contains('$name: true'))
           .toList();
       expect(stale, isEmpty);
     });
@@ -195,6 +197,11 @@ void main() {
       expect(_rowIds(_graphMechanism), registered);
     });
 
+    test('every config rule has an enforced row and every row has a rule', () {
+      final registered = lintConfigRules.map((rule) => rule.id).toSet();
+      expect(_rowIds(_configMechanism), registered);
+    });
+
     test('every row names a known mechanism', () {
       final known = {
         _regexMechanism,
@@ -203,6 +210,7 @@ void main() {
         _gitMechanism,
         _pubspecMechanism,
         _graphMechanism,
+        _configMechanism,
       };
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
@@ -232,21 +240,28 @@ void main() {
       expect(mismatched.map((row) => row.id), isEmpty);
     });
 
-    test('the pubspec and graph row text matches the failure message', () {
-      final texts = {
-        for (final rule in pubspecRules)
-          rule.id: (rule.banned, rule.alternative),
-        for (final rule in graphRules) rule.id: (rule.banned, rule.alternative),
-      };
-      final mismatched = _rows
-          .where(
-            (row) =>
-                row.mechanism == _pubspecMechanism ||
-                row.mechanism == _graphMechanism,
-          )
-          .where((row) => texts[row.id] != (row.banned, row.alternative));
-      expect(mismatched.map((row) => row.id), isEmpty);
-    });
+    test(
+      'the pubspec, graph and config row text matches the failure message',
+      () {
+        final texts = {
+          for (final rule in pubspecRules)
+            rule.id: (rule.banned, rule.alternative),
+          for (final rule in graphRules)
+            rule.id: (rule.banned, rule.alternative),
+          for (final rule in lintConfigRules)
+            rule.id: (rule.banned, rule.alternative),
+        };
+        final mismatched = _rows
+            .where(
+              (row) =>
+                  row.mechanism == _pubspecMechanism ||
+                  row.mechanism == _graphMechanism ||
+                  row.mechanism == _configMechanism,
+            )
+            .where((row) => texts[row.id] != (row.banned, row.alternative));
+        expect(mismatched.map((row) => row.id), isEmpty);
+      },
+    );
 
     test('the package list names every package directory', () {
       final onDisk = Directory(_packagesDirectory)

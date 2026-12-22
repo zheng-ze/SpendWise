@@ -99,8 +99,7 @@ List<UpcomingItem> upcomingItems({
       scope: scope,
     ))
       statement,
-  ];
-  items.sort(_byDateThenKindThenID);
+  ]..sort(_byDateThenKindThenID);
   return List.unmodifiable(items);
 }
 

@@ -18,7 +18,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 class BootChrome extends ConsumerWidget {
-  const BootChrome({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,10 +46,10 @@ const _loadingSemanticsLabel = 'Loading your data';
 const _failureTitle = "Couldn't load your data";
 const _failureMessage =
     'Something went wrong loading your data. Please try again.';
-const _retryWidth = double.infinity;
+const double _retryWidth = double.infinity;
 
 class _OverviewTabEntry extends ConsumerWidget {
-  const _OverviewTabEntry();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,9 +60,9 @@ class _OverviewTabEntry extends ConsumerWidget {
     );
 
     return OverviewFlow(
-      onHistorySelected: () => ref
-          .read(selectedDestinationProvider.notifier)
-          .set(ShellDestination.history),
+      onHistorySelected: () =>
+          ref.read(selectedDestinationProvider.notifier).value =
+              ShellDestination.history,
       onBudgetsSelected: () =>
           ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets),
       onPlansSelected: () =>
@@ -77,7 +77,7 @@ class _OverviewTabEntry extends ConsumerWidget {
 }
 
 class _BootPage extends StatelessWidget {
-  const _BootPage({required this.children});
+  const new({required this.children});
 
   final List<Widget> children;
 
@@ -93,7 +93,7 @@ class _BootPage extends StatelessWidget {
 }
 
 class _BootContent extends StatelessWidget {
-  const _BootContent({required this.children});
+  const new({required this.children});
 
   final List<Widget> children;
 
@@ -107,7 +107,7 @@ class _BootContent extends StatelessWidget {
 }
 
 class _BootLoading extends StatelessWidget {
-  const _BootLoading();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class _BootLoading extends StatelessWidget {
 }
 
 class _LoadFailure extends ConsumerWidget {
-  const _LoadFailure({required this.error});
+  const new({required this.error});
 
   final Object error;
 

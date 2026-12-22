@@ -12,7 +12,7 @@ const _budgetedSubtitle = 'Has a budget';
 const _rootCategoryIconSize = 24.0;
 const _childCategoryIconSize = 20.0;
 const _childRowIndent = 32.0;
-const _checkIcon = Icons.check;
+const IconData _checkIcon = Icons.check;
 
 Future<BudgetScopeChoice?> showBudgetCategoryPickerSheet({
   required BuildContext context,
@@ -27,7 +27,7 @@ Future<BudgetScopeChoice?> showBudgetCategoryPickerSheet({
 }
 
 class _BudgetCategoryPicker extends StatelessWidget {
-  const _BudgetCategoryPicker({required this.options, required this.selected});
+  const new({required this.options, required this.selected});
 
   final List<BudgetScopeOption> options;
   final BudgetScopeChoice? selected;
@@ -46,7 +46,7 @@ class _BudgetCategoryPicker extends StatelessWidget {
 }
 
 class _ScopeRow extends StatelessWidget {
-  const _ScopeRow({required this.option, required this.selected});
+  const new({required this.option, required this.selected});
 
   final BudgetScopeOption option;
   final bool selected;

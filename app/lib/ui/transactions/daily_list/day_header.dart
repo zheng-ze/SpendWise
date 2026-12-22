@@ -24,10 +24,10 @@ double _registerDayHeaderExtent(TextScaler textScaler) {
 }
 
 class DayHeader extends StatelessWidget {
-  const DayHeader({super.key, required this.day, required this.net})
+  const new({required this.day, required this.net, super.key})
     : registerStyle = false;
 
-  const DayHeader.register({super.key, required this.day, required this.net})
+  const new register({required this.day, required this.net, super.key})
     : registerStyle = true;
 
   final DateTime day;
@@ -90,7 +90,7 @@ class DayHeader extends StatelessWidget {
 }
 
 class _RegisterDayHeader extends StatelessWidget {
-  const _RegisterDayHeader({required this.day, required this.net});
+  const new({required this.day, required this.net});
 
   final DateTime day;
   final Decimal net;
@@ -149,11 +149,11 @@ class _RegisterDayHeader extends StatelessWidget {
 }
 
 class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const DayHeaderDelegate({
+  const new({
     required this.day,
     required this.net,
-    this.registerStyle = false,
     required this.textScaler,
+    this.registerStyle = false,
   });
 
   final DateTime day;

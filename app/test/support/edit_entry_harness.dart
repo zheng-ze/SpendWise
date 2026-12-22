@@ -52,7 +52,7 @@ class EditHost {
 }
 
 class _CapturingHost extends ConsumerWidget {
-  const _CapturingHost(this.host);
+  const new(this.host);
 
   final EditHost host;
 

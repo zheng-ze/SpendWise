@@ -20,11 +20,7 @@ const _chartQualifierGap = 8.0;
 const _sublabelGap = 2.0;
 
 class TrendsDayOfWeekCard extends StatelessWidget {
-  const TrendsDayOfWeekCard({
-    super.key,
-    required this.tile,
-    required this.onRetry,
-  });
+  const new({required this.tile, required this.onRetry, super.key});
 
   final SectionState<TrendsDayOfWeek> tile;
   final VoidCallback onRetry;
@@ -48,7 +44,7 @@ class TrendsDayOfWeekCard extends StatelessWidget {
 }
 
 class _ReadyDayOfWeek extends StatelessWidget {
-  const _ReadyDayOfWeek({required this.content});
+  const new({required this.content});
 
   final TrendsDayOfWeek content;
 
@@ -94,7 +90,7 @@ class _ReadyDayOfWeek extends StatelessWidget {
 }
 
 class _PeakHeadline extends StatelessWidget {
-  const _PeakHeadline({required this.peak});
+  const new({required this.peak});
 
   final TrendsDayOfWeekPeak peak;
 
@@ -142,7 +138,7 @@ class _PeakHeadline extends StatelessWidget {
 }
 
 class _WeekdayChart extends StatelessWidget {
-  const _WeekdayChart({required this.content});
+  const new({required this.content});
 
   final TrendsDayOfWeek content;
 

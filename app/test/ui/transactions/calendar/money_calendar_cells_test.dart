@@ -21,7 +21,7 @@ void main() {
     final cells = moneyCalendarCells(const [], _month, _today);
 
     expect(cells, hasLength(30));
-    expect(cells.first.date, DateTime.utc(2026, 6, 1));
+    expect(cells.first.date, DateTime.utc(2026, 6));
     expect(cells.last.date, DateTime.utc(2026, 6, 30));
   });
 

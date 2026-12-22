@@ -3,8 +3,8 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:test/test.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
-final _currentMonth = monthSerial(_today);
-final _monthGrid = TrendsContext(
+final int _currentMonth = monthSerial(_today);
+final TrendsGrid _monthGrid = TrendsContext(
   currentMonth: _currentMonth,
 ).grid(AnalysisPeriodMode.month);
 final _bounds = TrendsBounds.fromFirstRecord(
@@ -35,7 +35,7 @@ void main() {
     test('an empty ledger or a future first record does not page back', () {
       final empty = TrendsBounds.fromFirstRecord(null, _currentMonth);
       final future = TrendsBounds.fromFirstRecord(
-        DateTime.utc(2027, 1),
+        DateTime.utc(2027),
         _currentMonth,
       );
 
@@ -65,13 +65,13 @@ void main() {
 
     test('month grid stops only at complete runtime calendar years', () {
       final grid = _monthGrid;
-      final firstJanuary = monthSerial(DateTime.utc(-271820, 1));
+      final firstJanuary = monthSerial(DateTime.utc(-271820));
       final lastDecember = monthSerial(DateTime.utc(275759, 12));
       final firstPage = grid.basis(firstJanuary, firstJanuary);
       final lastPage = grid.basis(lastDecember, lastDecember);
 
       expect(monthStartOf(firstPage.end), DateTime.utc(-271820, 12));
-      expect(monthStartOf(firstPage.selected), DateTime.utc(-271820, 1));
+      expect(monthStartOf(firstPage.selected), DateTime.utc(-271820));
       expect(grid.canPage(firstPage.end, -1), isFalse);
       expect(monthStartOf(lastPage.end), DateTime.utc(275759, 12));
       expect(grid.canPage(lastPage.end, 1), isFalse);

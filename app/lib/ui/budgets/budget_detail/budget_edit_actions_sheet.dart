@@ -8,8 +8,8 @@ const _sheetTitle = 'Edit budget';
 const _changeLimitLabel = 'Change limit';
 const _deleteLabel = 'Delete budget';
 
-const _changeLimitIcon = Icons.edit_outlined;
-const _deleteIcon = Icons.delete_outline;
+const IconData _changeLimitIcon = Icons.edit_outlined;
+const IconData _deleteIcon = Icons.delete_outline;
 
 enum BudgetEditAction { changeLimit, delete }
 
@@ -26,7 +26,7 @@ Future<BudgetEditAction?> showBudgetEditActionsSheet({
 }
 
 class _BudgetEditActions extends StatelessWidget {
-  const _BudgetEditActions();
+  const new();
 
   @override
   Widget build(BuildContext context) {

@@ -11,7 +11,7 @@ import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class NetWorthTrendSection extends ConsumerWidget {
-  const NetWorthTrendSection({super.key, this.bottomGap = 0});
+  const new({super.key, this.bottomGap = 0});
 
   final double bottomGap;
 
@@ -27,7 +27,7 @@ class NetWorthTrendSection extends ConsumerWidget {
 }
 
 class NetWorthTrendColumn extends StatelessWidget {
-  const NetWorthTrendColumn({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class NetWorthTrendColumn extends StatelessWidget {
 }
 
 class NetWorthTrendTile extends StatelessWidget {
-  const NetWorthTrendTile({super.key, required this.view});
+  const new({required this.view, super.key});
 
   final NetWorthTrendTileView view;
 
@@ -77,7 +77,7 @@ class NetWorthTrendTile extends StatelessWidget {
 }
 
 class NetWorthTrendSummary extends StatelessWidget {
-  const NetWorthTrendSummary({super.key, required this.view});
+  const new({required this.view, super.key});
 
   final NetWorthTrendTileView view;
 
@@ -106,7 +106,7 @@ class NetWorthTrendSummary extends StatelessWidget {
 }
 
 class NetWorthTrendLineChart extends StatelessWidget {
-  const NetWorthTrendLineChart({super.key, required this.chart});
+  const new({required this.chart, super.key});
 
   final NetWorthTrendChart chart;
 
@@ -123,7 +123,7 @@ class NetWorthTrendLineChart extends StatelessWidget {
 }
 
 class NetWorthTrendLegend extends StatelessWidget {
-  const NetWorthTrendLegend({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

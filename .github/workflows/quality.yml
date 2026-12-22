@@ -57,7 +57,7 @@ jobs:
           done
 
   analyze:
-    name: Analyze (strict rules on edited files)
+    name: Analyze (strict rules)
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -101,18 +101,6 @@ jobs:
         run: |
           base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           tool/analyze_changed.sh --base "$base"
-
-      - name: Report legacy lint baseline
-        if: always()
-        shell: bash
-        run: |
-          source tool/packages.sh
-          count=0
-          for package in "${packages[@]}"; do
-            hits="$(cd "$package" && dart analyze --format=machine 2>&1 | grep -c '^INFO|' || true)"
-            count=$((count + hits))
-          done
-          echo "Legacy info-level lint violations: $count" >> "$GITHUB_STEP_SUMMARY"
 
   changes:
     name: Changed paths

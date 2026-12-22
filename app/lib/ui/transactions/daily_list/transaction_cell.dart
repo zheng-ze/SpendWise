@@ -11,15 +11,15 @@ import 'package:spendwise/ui/transactions/daily_list/register_insets.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 class TransactionCell extends StatelessWidget {
-  const TransactionCell({super.key, required this.row, this.onTap})
+  const new({required this.row, super.key, this.onTap})
     : isRegisterStyle = false,
       isLastInDay = false;
 
-  const TransactionCell.register({
-    super.key,
+  const new register({
     required this.row,
-    this.onTap,
     required this.isLastInDay,
+    super.key,
+    this.onTap,
   }) : isRegisterStyle = true;
 
   final TransactionRow row;
@@ -87,11 +87,7 @@ class TransactionCell extends StatelessWidget {
 }
 
 class _RegisterTransactionCell extends StatelessWidget {
-  const _RegisterTransactionCell({
-    required this.row,
-    required this.isLastInDay,
-    this.onTap,
-  });
+  const new({required this.row, required this.isLastInDay, this.onTap});
 
   final TransactionRow row;
   final bool isLastInDay;

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const shareBarFullWidth = double.infinity;
+const double shareBarFullWidth = double.infinity;
 
 const shareBarPillRadiusFraction = 0.5;
 
 class ShareBar extends StatelessWidget {
-  const ShareBar({
-    super.key,
+  const new({
     required this.ratio,
     required this.color,
     required this.thickness,
+    super.key,
   });
 
   final double ratio;

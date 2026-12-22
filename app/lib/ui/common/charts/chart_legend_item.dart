@@ -5,7 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 const _swatchLabelGap = 6.0;
 
 class ChartLegendItem extends StatelessWidget {
-  const ChartLegendItem({super.key, required this.label, required this.swatch});
+  const new({required this.label, required this.swatch, super.key});
 
   final String label;
   final Widget swatch;

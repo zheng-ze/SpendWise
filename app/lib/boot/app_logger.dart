@@ -10,7 +10,7 @@ abstract interface class AppLogger {
 }
 
 class DeveloperLogger implements AppLogger {
-  const DeveloperLogger();
+  const new();
 
   @override
   void error(String message, {Object? error, StackTrace? stackTrace}) {

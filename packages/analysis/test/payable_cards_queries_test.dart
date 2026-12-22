@@ -11,31 +11,32 @@ const _categoryID = '00000000-0000-4000-8000-0000000000c1';
 const _incomeCategoryID = '00000000-0000-4000-8000-0000000000c2';
 const _defaultStatementDay = 10;
 final _may15 = DateTime.utc(2027, 5, 15);
-final _owedDate = DateTime.utc(2027, 1, 1);
+final _owedDate = DateTime.utc(2027);
 
 void _addCategories(LedgerState state) {
-  state.addCategory(
-    TransactionCategory(
-      id: _incomeCategoryID,
-      name: 'Refund',
-      kind: CategoryKind.income,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: _categoryID,
-      name: 'Food',
-      kind: CategoryKind.expense,
-      colorHex: '#000000',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
+  state
+    ..addCategory(
+      TransactionCategory(
+        id: _incomeCategoryID,
+        name: 'Refund',
+        kind: CategoryKind.income,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: _categoryID,
+        name: 'Food',
+        kind: CategoryKind.expense,
+        colorHex: '#000000',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
 }
 
 Account _account(
@@ -99,7 +100,7 @@ void main() {
     final state = _setup();
     _addOwingCard(state, 1, statementDay: 20);
     _addOwingCard(state, 2, statementDay: 17);
-    _addOwingCard(state, 3, statementDay: 10);
+    _addOwingCard(state, 3);
 
     final cards = _cards(state);
 
@@ -130,8 +131,9 @@ void main() {
     final state = _setup();
     _addOwingCard(state, 1);
     _addOwingCard(state, 2);
-    state.deleteAccount(testId(2));
-    state.addAccount(_account(3, statementDay: null));
+    state
+      ..deleteAccount(testId(2))
+      ..addAccount(_account(3, statementDay: null));
     _charge(state, 3, '-50.00', _owedDate);
 
     expect(_idNumbers(_cards(state)), [1]);
@@ -140,8 +142,9 @@ void main() {
   test('pocketIsNotListedAsACard', () {
     final state = _setup();
     _addOwingCard(state, 1);
-    state.addAccount(_account(2, type: AccountType.savings));
-    state.addPocket(SubPocket(id: testId(3), name: 'Goal'), testId(2));
+    state
+      ..addAccount(_account(2, type: AccountType.savings))
+      ..addPocket(SubPocket(id: testId(3), name: 'Goal'), testId(2));
 
     expect(_idNumbers(_cards(state)), [1]);
   });
@@ -156,15 +159,13 @@ void main() {
   });
 
   test('noEligibleCardGivesEmptyList', () {
-    final state = _setup();
-    state.addAccount(_account(1, type: AccountType.checking));
+    final state = _setup()..addAccount(_account(1, type: AccountType.checking));
 
     expect(_cards(state), isEmpty);
   });
 
   test('onlyZeroPayableCardsGiveEmptyList', () {
-    final state = _setup();
-    state.addAccount(_account(1));
+    final state = _setup()..addAccount(_account(1));
     _addOwingCard(state, 2, owed: '10.00');
 
     expect(_cards(state), isEmpty);
@@ -201,7 +202,7 @@ void main() {
 
   test('decemberRollsTheCutIntoJanuary', () {
     final state = _setup();
-    _addOwingCard(state, 1, statementDay: 10);
+    _addOwingCard(state, 1);
 
     final card = _cards(state, today: DateTime.utc(2027, 12, 20)).single;
 
@@ -220,9 +221,9 @@ void main() {
   });
 
   test('checkingAndSavingsAccountsAreNeverListed', () {
-    final state = _setup();
-    state.addAccount(_account(1, type: AccountType.checking));
-    state.addAccount(_account(2, type: AccountType.savings));
+    final state = _setup()
+      ..addAccount(_account(1, type: AccountType.checking))
+      ..addAccount(_account(2, type: AccountType.savings));
     _charge(state, 1, '-50.00', _owedDate);
     _charge(state, 2, '-50.00', _owedDate);
 

@@ -58,7 +58,7 @@ void main() {
       amount: dec('500'),
       name: 'Salary',
       sourceID: checkingAccount.id,
-      date: DateTime.utc(2026, 10, 1),
+      date: DateTime.utc(2026, 10),
     );
     final presentation = await presentationFor(
       detailLedger(budgets: [detailBudget()], entries: [income]),

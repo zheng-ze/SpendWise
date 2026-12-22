@@ -12,11 +12,11 @@ const accountFieldGap = 16.0;
 const _nameHint = 'Name';
 
 class AccountFieldsCard extends StatefulWidget {
-  const AccountFieldsCard({
-    super.key,
+  const new({
     required this.fields,
     required this.actions,
     required this.balanceHint,
+    super.key,
     this.showsTypeFields = true,
     this.showsBalance = true,
     this.extras = const [],

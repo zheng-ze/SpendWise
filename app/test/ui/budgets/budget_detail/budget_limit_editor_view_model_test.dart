@@ -134,12 +134,10 @@ void main() {
       budgetID: _budgetID,
       initialLimit: Decimal.fromInt(100),
     );
-    container.listen(budgetLimitEditorViewModelProvider(first), (_, _) {});
-    container.listen(budgetLimitEditorViewModelProvider(second), (_, _) {});
-
     container
-        .read(budgetLimitEditorViewModelProvider(first).notifier)
-        .setAmount('5');
+      ..listen(budgetLimitEditorViewModelProvider(first), (_, _) {})
+      ..listen(budgetLimitEditorViewModelProvider(second), (_, _) {})
+      ..read(budgetLimitEditorViewModelProvider(first).notifier).setAmount('5');
 
     final other = container.read(budgetLimitEditorViewModelProvider(second));
     expect(other.requireValue.amountText, '100.00');

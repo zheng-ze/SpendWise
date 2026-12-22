@@ -10,12 +10,11 @@ List<LedgerChange> buildSeed(
   required DateTime today,
   IdFactory? newID,
 }) {
-  final builder = _SeedBuilder(
+  _SeedBuilder(
     state: state,
     today: startOfDayUtc(today),
     newID: newID ?? _uniqueID,
-  );
-  builder.build();
+  ).build();
   return _serialize(state);
 }
 
@@ -29,7 +28,7 @@ List<LedgerChange> _serialize(LedgerState state) => <LedgerChange>[
 String _uniqueID() => newID();
 
 class _SeedBuilder {
-  _SeedBuilder({required this.state, required this.today, required this.newID});
+  new({required this.state, required this.today, required this.newID});
 
   final LedgerState state;
   final DateTime today;

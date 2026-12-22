@@ -10,13 +10,13 @@ const _spentLabel = 'Spent';
 const _incomeLabel = 'Income';
 
 class TransactionsSummary extends StatelessWidget {
-  const TransactionsSummary({
-    super.key,
+  const new({
     required this.net,
     required this.expenses,
     required this.income,
     required this.wideComposition,
     required this.bottomSpacing,
+    super.key,
   });
 
   final Decimal net;

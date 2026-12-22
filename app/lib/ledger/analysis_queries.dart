@@ -11,7 +11,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/query_memo.dart';
 
 class AnalysisQueries extends ChangeNotifier implements AnalysisReads {
-  AnalysisQueries({
+  new({
     required this.ledger,
     required this.cache,
     required DateTime today,

@@ -33,10 +33,11 @@ class BannedEnumName extends AnalysisRule {
   ) {
     if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addPrefixedIdentifier(this, visitor);
-    registry.addPropertyAccess(this, visitor);
-    registry.addMethodInvocation(this, visitor);
-    registry.addIndexExpression(this, visitor);
+    registry
+      ..addPrefixedIdentifier(this, visitor)
+      ..addPropertyAccess(this, visitor)
+      ..addMethodInvocation(this, visitor)
+      ..addIndexExpression(this, visitor);
   }
 }
 

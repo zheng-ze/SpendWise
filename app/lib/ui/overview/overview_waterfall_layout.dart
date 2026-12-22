@@ -11,11 +11,7 @@ class OverviewWaterfallParentData extends ContainerBoxParentData<RenderBox> {
 
 class OverviewWaterfallSlot
     extends ParentDataWidget<OverviewWaterfallParentData> {
-  const OverviewWaterfallSlot({
-    super.key,
-    required this.span,
-    required super.child,
-  });
+  const new({required this.span, required super.child, super.key});
 
   final int span;
 
@@ -35,12 +31,12 @@ class OverviewWaterfallSlot
 }
 
 class OverviewWaterfall extends MultiChildRenderObjectWidget {
-  const OverviewWaterfall({
-    super.key,
+  const new({
     required this.columnCount,
     required this.gap,
-    this.rowGap,
     required super.children,
+    super.key,
+    this.rowGap,
   });
 
   final int columnCount;
@@ -74,11 +70,7 @@ class RenderOverviewWaterfall extends RenderBox
           RenderBox,
           OverviewWaterfallParentData
         > {
-  RenderOverviewWaterfall({
-    required this._columnCount,
-    required this._gap,
-    this._rowGap,
-  });
+  new({required this._columnCount, required this._gap, this._rowGap});
 
   int _columnCount;
   int get columnCount => _columnCount;

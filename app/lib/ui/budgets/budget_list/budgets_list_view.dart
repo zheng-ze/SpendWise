@@ -42,7 +42,7 @@ int budgetListColumnCount({
 }
 
 class BudgetsRoot extends ConsumerWidget {
-  const BudgetsRoot({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,10 +87,10 @@ class BudgetsRoot extends ConsumerWidget {
 enum BudgetsSection { allSpending, categoryBudgets }
 
 class BudgetsListView extends StatelessWidget {
-  const BudgetsListView({
-    super.key,
+  const new({
     required this.viewState,
     required this.viewModel,
+    super.key,
     this.desktop = false,
     this.columns = _singleColumn,
     this.showFloatingAction = true,
@@ -161,8 +161,9 @@ class BudgetsListView extends StatelessWidget {
             viewModel: viewModel,
           ),
         };
-        content.add(widget);
-        content.add(const SizedBox(height: _sectionGap));
+        content
+          ..add(widget)
+          ..add(const SizedBox(height: _sectionGap));
       }
       content.add(const FabReserveSpace());
     }
@@ -191,11 +192,7 @@ class BudgetsListView extends StatelessWidget {
 }
 
 class _AllSpendingSection extends StatelessWidget {
-  const _AllSpendingSection({
-    super.key,
-    required this.viewState,
-    required this.viewModel,
-  });
+  const new({required this.viewState, required this.viewModel, super.key});
   final BudgetsListViewState viewState;
   final BudgetsListViewModel viewModel;
 
@@ -278,11 +275,11 @@ class _AllSpendingSection extends StatelessWidget {
 }
 
 class _CategoryBudgetsSection extends StatelessWidget {
-  const _CategoryBudgetsSection({
-    super.key,
+  const new({
     required this.viewState,
     required this.viewModel,
     required this.columns,
+    super.key,
   });
   final BudgetsListViewState viewState;
   final BudgetsListViewModel viewModel;
@@ -337,7 +334,7 @@ class _CategoryBudgetsSection extends StatelessWidget {
 }
 
 class _BudgetCardLayout extends StatelessWidget {
-  const _BudgetCardLayout({required this.columns, required this.children});
+  const new({required this.columns, required this.children});
   final int columns;
   final List<Widget> children;
 

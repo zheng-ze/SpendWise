@@ -4,7 +4,7 @@ import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class EdgeDivider extends StatelessWidget {
-  const EdgeDivider({super.key, this.axis = Axis.horizontal});
+  const new({super.key, this.axis = Axis.horizontal});
 
   final Axis axis;
 

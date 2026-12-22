@@ -30,7 +30,7 @@ class _ProbeSteps extends Notifier<int> with StepEmitter<String> {
 final _probeStepsProvider = NotifierProvider<_ProbeSteps, int>(_ProbeSteps.new);
 
 class _ProbeFlow extends FlowBase<String> {
-  const _ProbeFlow({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -68,7 +68,10 @@ Future<ProviderContainer> _pumpBoundShell(
   final container = ProviderContainer(
     overrides: [
       platformInfoProvider.overrideWith(
-        (ref) => PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
+        (ref) => const PlatformInfo(
+          isWeb: false,
+          targetPlatform: TargetPlatform.iOS,
+        ),
       ),
     ],
   );
@@ -89,13 +92,13 @@ Future<bool?> _openTestDialog(BuildContext context) {
 }
 
 class _DeleteConfirmation {
-  _DeleteConfirmation(this.context) {
+  new(this.context) {
     result = _confirm();
   }
 
   final BuildContext context;
   late final Future<bool> result;
-  var mutated = false;
+  bool mutated = false;
 
   Future<bool> _confirm() async {
     final confirmed = await showDeleteConfirmation(

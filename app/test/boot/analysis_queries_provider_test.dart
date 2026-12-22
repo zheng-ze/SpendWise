@@ -37,17 +37,18 @@ LedgerState _stateWithExpense() {
     parentID: null,
     symbol: 'tag',
   );
-  state.addCategory(category);
-  state.addEntry(
-    Entry(
-      id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-      amount: Decimal.parse('-10.00'),
-      name: 'lunch',
-      sourceID: account.id,
-      categoryID: category.id,
-      date: DateTime.utc(2027, 4, 7),
-    ),
-  );
+  state
+    ..addCategory(category)
+    ..addEntry(
+      Entry(
+        id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+        amount: Decimal.parse('-10.00'),
+        name: 'lunch',
+        sourceID: account.id,
+        categoryID: category.id,
+        date: DateTime.utc(2027, 4, 7),
+      ),
+    );
   return state;
 }
 
@@ -195,10 +196,7 @@ void main() {
         queries
             .read(
               PeriodQuery(
-                window: DateRange(
-                  DateTime.utc(2027, 4, 1),
-                  DateTime.utc(2027, 5, 1),
-                ),
+                window: DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
               ),
             )
             .value

@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -21,25 +22,25 @@ Decimal applyOriginalSign({
   return originalAmount < Decimal.zero ? -magnitude : magnitude;
 }
 
-sealed class PlanFormStep {}
+sealed class PlanFormStep;
 
-class PickRecurrenceRequested extends PlanFormStep {}
+class PickRecurrenceRequested extends PlanFormStep;
 
 class PickCategoryRequested extends PlanFormStep {
-  PickCategoryRequested({required this.kind, required this.categoryID});
+  new({required this.kind, required this.categoryID});
 
   final CategoryKind kind;
   final String? categoryID;
 }
 
-class PickAnchorRequested extends PlanFormStep {}
+class PickAnchorRequested extends PlanFormStep;
 
-class PickEndDateRequested extends PlanFormStep {}
+class PickEndDateRequested extends PlanFormStep;
 
-class PlanFormSaved extends PlanFormStep {}
+class PlanFormSaved extends PlanFormStep;
 
 class PlanFormViewState {
-  const PlanFormViewState({
+  const new({
     required this.name,
     required this.amountText,
     required this.frequency,
@@ -115,7 +116,7 @@ abstract class PlanFormViewModel {
 class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
     with LedgerBackedNotifier<PlanFormViewState>, StepEmitter<PlanFormStep>
     implements PlanFormViewModel {
-  PlanFormNotifier(this._planID);
+  new(this._planID);
 
   final String _planID;
 
@@ -265,7 +266,8 @@ class PlanFormNotifier extends AsyncNotifier<PlanFormViewState>
   }
 }
 
-final planFormViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<PlanFormNotifier, PlanFormViewState, String>
+planFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<PlanFormNotifier, PlanFormViewState, String>(
       PlanFormNotifier.new,
       retry: (_, _) => null,

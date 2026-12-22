@@ -25,18 +25,18 @@ const _usualNoteSuffix = ' over the same days of the last three weeks.';
 const _mondayDayCount = 1;
 
 sealed class OverviewInsights extends Equatable {
-  const OverviewInsights();
+  const new();
 
   @override
   List<Object?> get props => const [];
 }
 
 class OverviewInsightsHistoryNeeded extends OverviewInsights {
-  const OverviewInsightsHistoryNeeded();
+  const new();
 }
 
 class OverviewInsightsAvailable extends OverviewInsights {
-  const OverviewInsightsAvailable({required this.rows});
+  const new({required this.rows});
 
   final List<OverviewInsightRow> rows;
 
@@ -45,7 +45,7 @@ class OverviewInsightsAvailable extends OverviewInsights {
 }
 
 class OverviewInsightRow extends Equatable {
-  const OverviewInsightRow({
+  const new({
     required this.lead,
     required this.amount,
     required this.tail,
@@ -62,18 +62,18 @@ class OverviewInsightRow extends Equatable {
 }
 
 sealed class OverviewWeekSoFar extends Equatable {
-  const OverviewWeekSoFar();
+  const new();
 
   @override
   List<Object?> get props => const [];
 }
 
 class OverviewWeekHistoryNeeded extends OverviewWeekSoFar {
-  const OverviewWeekHistoryNeeded();
+  const new();
 }
 
 class OverviewWeekAvailable extends OverviewWeekSoFar {
-  const OverviewWeekAvailable({
+  const new({
     required this.range,
     required this.total,
     required this.comparison,

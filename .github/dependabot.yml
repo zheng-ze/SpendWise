@@ -9,6 +9,8 @@ updates:
       - "/packages/test_support"
       - "/packages/domain"
       - "/packages/ocr"
+      - "/packages/spendwise_lints"
+      - "/tool"
 
     schedule:
       interval: "weekly"

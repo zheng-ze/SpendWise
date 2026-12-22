@@ -27,7 +27,7 @@ Ledger trendsLedger({bool withEntry = true}) {
     name: 'Lunch',
     sourceID: trendsSourceID,
     categoryID: trendsFoodID,
-    date: DateTime.utc(now.year, now.month, 1),
+    date: DateTime.utc(now.year, now.month),
   );
   return Ledger(
     state: LedgerState(

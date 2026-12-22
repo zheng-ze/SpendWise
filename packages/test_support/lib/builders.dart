@@ -54,12 +54,12 @@ TransactionCategory category(
 );
 
 Entry entry({
+  required String sourceID,
   String? id,
   DateTime? date,
   Decimal? amount,
   String name = 'e',
   String? categoryID,
-  required String sourceID,
   String? destinationID,
   bool includeInAnalysis = true,
 }) => Entry(

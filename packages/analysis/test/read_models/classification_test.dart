@@ -23,10 +23,10 @@ void main() {
 
   group('analysisItems gates', () {
     test('a normal expense produces an item with an absolute amount', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addEntry(entry(amount: money(-50), categoryID: cat, sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addEntry(entry(amount: money(-50), categoryID: cat, sourceID: a));
 
       final items = expenseItems(ledger);
 
@@ -36,27 +36,27 @@ void main() {
     });
 
     test('income produces no expense item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(1000), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(1000), sourceID: a));
 
       expect(expenseItems(ledger), isEmpty);
     });
 
     test('a plain transfer produces no expense item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(200), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(200), sourceID: a, destinationID: b));
 
       expect(expenseItems(ledger), isEmpty);
     });
 
     test('a transfer into a treat-as-expense holder produces expense', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       final items = expenseItems(ledger);
 
@@ -69,10 +69,10 @@ void main() {
     });
 
     test('a transfer out of a treat-as-expense holder produces income', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       final items = analysisItems(ledger);
 
@@ -83,10 +83,10 @@ void main() {
     });
 
     test('a transfer between two treat-as-expense holders produces both', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       final items = analysisItems(ledger);
 
@@ -99,26 +99,14 @@ void main() {
     });
 
     test('two accounts of the same eligible type share a synthetic bucket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(
-        account(
-          b,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
-      ledger.addAccount(
-        account(
-          parent,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
-      ledger.addEntry(
-        entry(amount: money(150), sourceID: a, destinationID: parent),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true))
+        ..addAccount(account(parent, incomingTransfersAsExpenses: true))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b))
+        ..addEntry(
+          entry(amount: money(150), sourceID: a, destinationID: parent),
+        );
 
       final items = expenseItems(ledger);
 
@@ -131,14 +119,14 @@ void main() {
       );
     });
 
-    test('a transfer into a pocket buckets by the pocket\'s parent type', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b, type: AccountType.investment));
-      ledger.addPocket(pocket(child, incomingTransfersAsExpenses: true), b);
-      ledger.addEntry(
-        entry(amount: money(400), sourceID: a, destinationID: child),
-      );
+    test("a transfer into a pocket buckets by the pocket's parent type", () {
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b, type: AccountType.investment))
+        ..addPocket(pocket(child, incomingTransfersAsExpenses: true), b)
+        ..addEntry(
+          entry(amount: money(400), sourceID: a, destinationID: child),
+        );
 
       final items = expenseItems(ledger);
 
@@ -150,16 +138,10 @@ void main() {
     });
 
     test('the income leg of a transfer never carries a synthetic bucket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(
-        account(
-          a,
-          type: AccountType.savings,
-          incomingTransfersAsExpenses: true,
-        ),
-      );
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       final items = itemsOfKind(ledger, CategoryKind.income);
 
@@ -168,18 +150,18 @@ void main() {
     });
 
     test('a transfer between two unflagged holders produces nothing', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       expect(analysisItems(ledger), isEmpty);
     });
 
     test('a self transfer on a flagged holder nets to zero', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: a));
 
       final items = analysisItems(ledger);
 
@@ -194,11 +176,11 @@ void main() {
     });
 
     test('an entry excluded from analysis produces no item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(
-        entry(amount: money(-100), sourceID: a, includeInAnalysis: false),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(
+          entry(amount: money(-100), sourceID: a, includeInAnalysis: false),
+        );
 
       expect(analysisItems(ledger), isEmpty);
     });
@@ -217,11 +199,11 @@ void main() {
 
   group('archived holders keep their analysis history', () {
     test('an archived source keeps its expense item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addEntry(entry(amount: money(-80), categoryID: cat, sourceID: a));
-      ledger.deleteAccount(a);
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addEntry(entry(amount: money(-80), categoryID: cat, sourceID: a))
+        ..deleteAccount(a);
 
       final items = expenseItems(ledger);
 
@@ -231,10 +213,10 @@ void main() {
     });
 
     test('an archived source keeps its income item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(900), sourceID: a));
-      ledger.deleteAccount(a);
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(900), sourceID: a))
+        ..deleteAccount(a);
 
       final items = itemsOfKind(ledger, CategoryKind.income);
 
@@ -243,10 +225,10 @@ void main() {
     });
 
     test('an archived transfer destination keeps its expense item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
 
       expect(expenseItems(ledger).single.amount, money(300));
 
@@ -263,11 +245,11 @@ void main() {
     });
 
     test('an archived transfer source keeps the survivor income item', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
-      ledger.deleteAccount(a);
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b))
+        ..deleteAccount(a);
 
       final items = analysisItems(ledger);
 
@@ -277,11 +259,11 @@ void main() {
     });
 
     test('a reference-only holder keeps its items', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(-80), sourceID: a));
-      ledger.deleteAccount(a);
-      ledger.purgeAccount(a);
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(-80), sourceID: a))
+        ..deleteAccount(a)
+        ..purgeAccount(a);
 
       expect(ledger.moneySources[a]?.lifecycle, LifecycleState.referenceOnly);
       expect(expenseItems(ledger).single.amount, money(80));
@@ -294,11 +276,15 @@ void main() {
     final april = DateTime.utc(2026, 4);
 
     test('an expense item dates to its entry', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(
-        entry(amount: money(-50), sourceID: a, date: DateTime.utc(2026, 5, 15)),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(
+          entry(
+            amount: money(-50),
+            sourceID: a,
+            date: DateTime.utc(2026, 5, 15),
+          ),
+        );
 
       final items = expenseItems(ledger);
 
@@ -308,11 +294,15 @@ void main() {
     });
 
     test('an income item dates to its entry', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(
-        entry(amount: money(700), sourceID: a, date: DateTime.utc(2026, 5, 15)),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(
+          entry(
+            amount: money(700),
+            sourceID: a,
+            date: DateTime.utc(2026, 5, 15),
+          ),
+        );
 
       final items = itemsOfKind(ledger, CategoryKind.income);
 
@@ -322,17 +312,17 @@ void main() {
     });
 
     test('a treat-as-expense transfer item dates to its entry', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b, incomingTransfersAsExpenses: true));
-      ledger.addEntry(
-        entry(
-          amount: money(300),
-          sourceID: a,
-          destinationID: b,
-          date: DateTime.utc(2026, 5, 15),
-        ),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b, incomingTransfersAsExpenses: true))
+        ..addEntry(
+          entry(
+            amount: money(300),
+            sourceID: a,
+            destinationID: b,
+            date: DateTime.utc(2026, 5, 15),
+          ),
+        );
 
       final items = expenseItems(ledger);
 
@@ -342,17 +332,17 @@ void main() {
     });
 
     test('the income leg of a transfer dates to its entry', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a, incomingTransfersAsExpenses: true));
-      ledger.addAccount(account(b));
-      ledger.addEntry(
-        entry(
-          amount: money(300),
-          sourceID: a,
-          destinationID: b,
-          date: DateTime.utc(2026, 5, 15),
-        ),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a, incomingTransfersAsExpenses: true))
+        ..addAccount(account(b))
+        ..addEntry(
+          entry(
+            amount: money(300),
+            sourceID: a,
+            destinationID: b,
+            date: DateTime.utc(2026, 5, 15),
+          ),
+        );
 
       final items = itemsOfKind(ledger, CategoryKind.income);
 
@@ -362,14 +352,22 @@ void main() {
     });
 
     test('two entries in adjacent months land in their own windows', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(
-        entry(amount: money(-50), sourceID: a, date: DateTime.utc(2026, 5, 15)),
-      );
-      ledger.addEntry(
-        entry(amount: money(-20), sourceID: a, date: DateTime.utc(2026, 4, 15)),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(
+          entry(
+            amount: money(-50),
+            sourceID: a,
+            date: DateTime.utc(2026, 5, 15),
+          ),
+        )
+        ..addEntry(
+          entry(
+            amount: money(-20),
+            sourceID: a,
+            date: DateTime.utc(2026, 4, 15),
+          ),
+        );
 
       final items = expenseItems(ledger);
 
@@ -381,30 +379,28 @@ void main() {
 
   group('category resolution', () {
     test('a category excluded from analysis hides its expenses', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat, includeInAnalysis: false));
-      ledger.addEntry(entry(amount: money(-100), categoryID: cat, sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat, includeInAnalysis: false))
+        ..addEntry(entry(amount: money(-100), categoryID: cat, sourceID: a));
 
       expect(expenseItems(ledger), isEmpty);
     });
 
     test('a parent excluded from analysis hides its child expenses', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
-      ledger.addEntry(
-        entry(amount: money(-100), categoryID: child, sourceID: a),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(parent, includeInAnalysis: false))
+        ..addCategory(category(child, parent: parent))
+        ..addEntry(entry(amount: money(-100), categoryID: child, sourceID: a));
 
       expect(expenseItems(ledger), isEmpty);
     });
 
     test('an uncategorized expense is included', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(-40), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(-40), sourceID: a));
 
       final items = expenseItems(ledger);
 
@@ -414,11 +410,11 @@ void main() {
     });
 
     test('an archived category still buckets under its id', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addEntry(entry(amount: money(-70), categoryID: cat, sourceID: a));
-      ledger.deleteCategory(cat);
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addEntry(entry(amount: money(-70), categoryID: cat, sourceID: a))
+        ..deleteCategory(cat);
 
       final items = expenseItems(ledger);
 
@@ -444,12 +440,12 @@ void main() {
 
   group('kind tagging', () {
     test('analysis items tag expense and income separately', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addCategory(category(inc, kind: CategoryKind.income));
-      ledger.addEntry(entry(amount: money(-60), categoryID: cat, sourceID: a));
-      ledger.addEntry(entry(amount: money(900), categoryID: inc, sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addCategory(category(inc, kind: CategoryKind.income))
+        ..addEntry(entry(amount: money(-60), categoryID: cat, sourceID: a))
+        ..addEntry(entry(amount: money(900), categoryID: inc, sourceID: a));
 
       final expense = expenseItems(ledger).single;
       final income = itemsOfKind(ledger, CategoryKind.income).single;
@@ -461,20 +457,20 @@ void main() {
     });
 
     test('income honors the analysis exclusion', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(
-        category(inc, kind: CategoryKind.income, includeInAnalysis: false),
-      );
-      ledger.addEntry(entry(amount: money(500), categoryID: inc, sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(
+          category(inc, kind: CategoryKind.income, includeInAnalysis: false),
+        )
+        ..addEntry(entry(amount: money(500), categoryID: inc, sourceID: a));
 
       expect(itemsOfKind(ledger, CategoryKind.income), isEmpty);
     });
 
     test('an uncategorized income keeps the income kind', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(500), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(500), sourceID: a));
 
       final items = analysisItems(ledger);
 
@@ -486,11 +482,11 @@ void main() {
 
   group('income totals', () {
     test('income sums positive non-transfer entries', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(1000), sourceID: a));
-      ledger.addEntry(entry(amount: money(500), sourceID: a));
-      ledger.addEntry(entry(amount: money(-200), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(1000), sourceID: a))
+        ..addEntry(entry(amount: money(500), sourceID: a))
+        ..addEntry(entry(amount: money(-200), sourceID: a));
 
       expect(
         analysisItems(ledger).total(kind: CategoryKind.income),
@@ -499,13 +495,13 @@ void main() {
     });
 
     test('income ignores transfers and excluded entries', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b));
-      ledger.addEntry(entry(amount: money(300), sourceID: a, destinationID: b));
-      ledger.addEntry(
-        entry(amount: money(999), sourceID: a, includeInAnalysis: false),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b))
+        ..addEntry(entry(amount: money(300), sourceID: a, destinationID: b))
+        ..addEntry(
+          entry(amount: money(999), sourceID: a, includeInAnalysis: false),
+        );
 
       expect(
         analysisItems(ledger).total(kind: CategoryKind.income),
@@ -514,19 +510,19 @@ void main() {
     });
 
     test('a total with nothing surviving its filters is zero', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(-40), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(-40), sourceID: a));
 
       expect(analysisItems(ledger).total(buckets: {cat}), Decimal.zero);
     });
 
     test('the null bucket selects uncategorized items', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addEntry(entry(amount: money(-40), sourceID: a));
-      ledger.addEntry(entry(amount: money(-25), categoryID: cat, sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addEntry(entry(amount: money(-40), sourceID: a))
+        ..addEntry(entry(amount: money(-25), categoryID: cat, sourceID: a));
 
       expect(analysisItems(ledger).total(buckets: {null}), money(40));
     });
@@ -534,16 +530,12 @@ void main() {
 
   group('roll-up', () {
     test('roll-up folds subcategories into their parent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(parent));
-      ledger.addCategory(category(child, parent: parent));
-      ledger.addEntry(
-        entry(amount: money(-30), categoryID: parent, sourceID: a),
-      );
-      ledger.addEntry(
-        entry(amount: money(-70), categoryID: child, sourceID: a),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(parent))
+        ..addCategory(category(child, parent: parent))
+        ..addEntry(entry(amount: money(-30), categoryID: parent, sourceID: a))
+        ..addEntry(entry(amount: money(-70), categoryID: child, sourceID: a));
 
       final sums = rollUp(
         analysisItems(ledger).filtered(kind: CategoryKind.expense),
@@ -554,16 +546,12 @@ void main() {
     });
 
     test('bucket totals separate each child from the parent direct', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(parent));
-      ledger.addCategory(category(child, parent: parent));
-      ledger.addEntry(
-        entry(amount: money(-30), categoryID: parent, sourceID: a),
-      );
-      ledger.addEntry(
-        entry(amount: money(-70), categoryID: child, sourceID: a),
-      );
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(parent))
+        ..addCategory(category(child, parent: parent))
+        ..addEntry(entry(amount: money(-30), categoryID: parent, sourceID: a))
+        ..addEntry(entry(amount: money(-70), categoryID: child, sourceID: a));
 
       final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
       final mainTotal = items.total(buckets: {parent, child});
@@ -575,9 +563,9 @@ void main() {
     });
 
     test('uncategorized items form their own bucket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addEntry(entry(amount: money(-45), sourceID: a));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addEntry(entry(amount: money(-45), sourceID: a));
 
       final sums = rollUp(
         analysisItems(ledger).filtered(kind: CategoryKind.expense),
@@ -588,8 +576,7 @@ void main() {
     });
 
     test('a null bucket stays null, a missing input id passes through', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
 
       expect(mainBucketID(cat, ledger), cat);
       expect(mainBucketID(null, ledger), isNull);
@@ -598,8 +585,7 @@ void main() {
     test(
       'a synthetic bucket id has no category row and rolls up under itself',
       () {
-        final ledger = LedgerState();
-        ledger.addAccount(account(a));
+        final ledger = LedgerState()..addAccount(account(a));
         final syntheticID = syntheticTransferExpenseBucketID(
           AccountType.savings,
         );
@@ -609,8 +595,7 @@ void main() {
     );
 
     test('rollUp keeps a synthetic bucket distinct from Uncategorized', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
       final syntheticID = syntheticTransferExpenseBucketID(AccountType.savings);
 
       final items = [
@@ -647,26 +632,25 @@ void main() {
     );
 
     test('mainBucketID resolves a mixed-case leaf to its parent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(hexSource));
-      ledger.addCategory(category(hexParent));
-      ledger.addCategory(category(hexChild, parent: hexParent));
+      final ledger = LedgerState()
+        ..addAccount(account(hexSource))
+        ..addCategory(category(hexParent))
+        ..addCategory(category(hexChild, parent: hexParent));
 
       expect(mainBucketID(hexChild.toUpperCase(), ledger), hexParent);
     });
 
     test('mainBucketID returns a normalized id for a mixed-case main', () {
-      final ledger = LedgerState();
-      ledger.addCategory(category(hexParent));
+      final ledger = LedgerState()..addCategory(category(hexParent));
 
       expect(mainBucketID(hexParent.toUpperCase(), ledger), hexParent);
     });
 
     test('rollUp files a mixed-case bucket under its parent', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(hexSource));
-      ledger.addCategory(category(hexParent));
-      ledger.addCategory(category(hexChild, parent: hexParent));
+      final ledger = LedgerState()
+        ..addAccount(account(hexSource))
+        ..addCategory(category(hexParent))
+        ..addCategory(category(hexChild, parent: hexParent));
 
       final items = [
         AnalysisItem(
@@ -724,13 +708,13 @@ void main() {
     });
 
     test('filtered and total accept a mixed-case bucket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(hexSource));
-      ledger.addCategory(category(hexChild));
-      ledger.addEntry(
-        entry(amount: money(-60), categoryID: hexChild, sourceID: hexSource),
-      );
-      ledger.addEntry(entry(amount: money(-15), sourceID: hexSource));
+      final ledger = LedgerState()
+        ..addAccount(account(hexSource))
+        ..addCategory(category(hexChild))
+        ..addEntry(
+          entry(amount: money(-60), categoryID: hexChild, sourceID: hexSource),
+        )
+        ..addEntry(entry(amount: money(-15), sourceID: hexSource));
 
       final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
 
@@ -739,13 +723,13 @@ void main() {
     });
 
     test('a mixed-case bucket set keeps matching the null bucket', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(hexSource));
-      ledger.addCategory(category(hexChild));
-      ledger.addEntry(
-        entry(amount: money(-60), categoryID: hexChild, sourceID: hexSource),
-      );
-      ledger.addEntry(entry(amount: money(-15), sourceID: hexSource));
+      final ledger = LedgerState()
+        ..addAccount(account(hexSource))
+        ..addCategory(category(hexChild))
+        ..addEntry(
+          entry(amount: money(-60), categoryID: hexChild, sourceID: hexSource),
+        )
+        ..addEntry(entry(amount: money(-15), sourceID: hexSource));
 
       final items = analysisItems(ledger).filtered(kind: CategoryKind.expense);
 
@@ -947,17 +931,12 @@ void main() {
 
   group('returned collections are unmodifiable', () {
     LedgerState seeded() {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(parent));
-      ledger.addCategory(category(child, parent: parent));
-      ledger.addEntry(
-        entry(amount: money(-30), categoryID: parent, sourceID: a),
-      );
-      ledger.addEntry(
-        entry(amount: money(-70), categoryID: child, sourceID: a),
-      );
-      return ledger;
+      return LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(parent))
+        ..addCategory(category(child, parent: parent))
+        ..addEntry(entry(amount: money(-30), categoryID: parent, sourceID: a))
+        ..addEntry(entry(amount: money(-70), categoryID: child, sourceID: a));
     }
 
     final spare = AnalysisItem(

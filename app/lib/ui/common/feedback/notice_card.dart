@@ -5,7 +5,7 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class NoticeCardAction {
-  const NoticeCardAction({required this.label, required this.onPressed});
+  const new({required this.label, required this.onPressed});
 
   final String label;
 
@@ -13,9 +13,9 @@ class NoticeCardAction {
 }
 
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({
-    super.key,
+  const new({
     required this.title,
+    super.key,
     this.body,
     this.primaryAction,
     this.secondaryAction,
@@ -83,10 +83,7 @@ class NoticeCard extends StatelessWidget {
 }
 
 class _NoticeActions extends StatelessWidget {
-  const _NoticeActions({
-    required this.primaryAction,
-    required this.secondaryAction,
-  });
+  const new({required this.primaryAction, required this.secondaryAction});
 
   final NoticeCardAction? primaryAction;
 

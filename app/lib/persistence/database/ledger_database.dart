@@ -21,14 +21,14 @@ const _listTablesSql =
   ],
 )
 class LedgerDatabase extends _$LedgerDatabase {
-  LedgerDatabase(super.executor);
+  new(super.e);
 
   @override
   int get schemaVersion => _freshSchemaVersion;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async => m.createAll(),
+    onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from >= _freshSchemaVersion) return;
       final rows = await m.database.customSelect(_listTablesSql).get();

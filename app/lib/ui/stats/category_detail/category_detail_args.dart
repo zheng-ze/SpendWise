@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 
 class CategoryDetailArgs extends Equatable {
-  const CategoryDetailArgs({
+  const new({
     required this.mainID,
     required this.kind,
     required this.isYearRange,

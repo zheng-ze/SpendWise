@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class IconMedallion extends StatelessWidget {
-  const IconMedallion.row({super.key, required this.icon, this.iconColor})
+  const new row({required this.icon, super.key, this.iconColor})
     : size = _rowSize,
       radius = _rowRadius,
       iconSize = _rowIconSize;
 
-  const IconMedallion.empty({super.key, required this.icon, this.iconColor})
+  const new empty({required this.icon, super.key, this.iconColor})
     : size = _emptySize,
       radius = _emptyRadius,
       iconSize = _emptyIconSize;

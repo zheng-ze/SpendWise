@@ -15,7 +15,7 @@ const _providerConstructors = {
   'ChangeNotifierProvider',
 };
 const autoDisposeName = 'autoDispose';
-const _providerModifiers = {autoDisposeName, 'family'};
+const Set<String> _providerModifiers = {autoDisposeName, 'family'};
 const _refTypeNames = ['Ref', 'WidgetRef'];
 const _notifierTypeNames = [
   'Notifier',

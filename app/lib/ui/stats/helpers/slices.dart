@@ -16,7 +16,7 @@ const _fractionScale = 12;
 
 @immutable
 class Slice {
-  const Slice({
+  const new({
     required this.bucketID,
     required this.amount,
     required this.fraction,
@@ -54,12 +54,10 @@ List<Slice> slices(
 
   final total = sums.values.fold(Decimal.zero, (sum, amount) => sum + amount);
 
-  final result = [
+  return [
     for (final entry in sums.entries)
       _slice(entry.key, entry.value, total, state),
-  ];
-  result.sort((a, b) => b.amount.compareTo(a.amount));
-  return result;
+  ]..sort((a, b) => b.amount.compareTo(a.amount));
 }
 
 Slice _slice(

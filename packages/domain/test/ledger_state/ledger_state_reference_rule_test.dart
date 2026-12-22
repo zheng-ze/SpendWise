@@ -7,15 +7,14 @@ void main() {
   test(
     'purgeAccountWhoseEntriesOnlyReferenceItsPocketsKeepsItReferenceOnly',
     () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(uuid(1)));
-      ledger.addPocket(pocket(uuid(2)), uuid(1));
-      ledger.addEntry(
-        entry(id: uuid(3), amount: Decimal.fromInt(100), sourceID: uuid(2)),
-      );
-
-      ledger.deleteAccount(uuid(1));
-      ledger.purgeAccount(uuid(1));
+      final ledger = LedgerState()
+        ..addAccount(account(uuid(1)))
+        ..addPocket(pocket(uuid(2)), uuid(1))
+        ..addEntry(
+          entry(id: uuid(3), amount: Decimal.fromInt(100), sourceID: uuid(2)),
+        )
+        ..deleteAccount(uuid(1))
+        ..purgeAccount(uuid(1));
 
       expect(
         ledger.moneySources[uuid(1)]?.lifecycle,
@@ -30,23 +29,23 @@ void main() {
   );
 
   test('deletingLastDirectEntryKeepsAccountWhilePocketStillReferenced', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addPocket(pocket(uuid(2)), uuid(1));
-    ledger.addAccount(account(uuid(5), name: 'other'));
-    ledger.addEntry(
-      entry(
-        id: uuid(3),
-        amount: Decimal.fromInt(-10),
-        sourceID: uuid(1),
-        destinationID: uuid(5),
-      ),
-    );
-    ledger.addEntry(entry(id: uuid(4), sourceID: uuid(2)));
-    ledger.deleteAccount(uuid(1));
-    ledger.purgeAccount(uuid(1));
-    ledger.deleteAccount(uuid(5));
-    ledger.purgeAccount(uuid(5));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..addAccount(account(uuid(5), name: 'other'))
+      ..addEntry(
+        entry(
+          id: uuid(3),
+          amount: Decimal.fromInt(-10),
+          sourceID: uuid(1),
+          destinationID: uuid(5),
+        ),
+      )
+      ..addEntry(entry(id: uuid(4), sourceID: uuid(2)))
+      ..deleteAccount(uuid(1))
+      ..purgeAccount(uuid(1))
+      ..deleteAccount(uuid(5))
+      ..purgeAccount(uuid(5));
 
     final changes = ledger.deleteEntry(uuid(3));
 
@@ -63,20 +62,20 @@ void main() {
   });
 
   test('retargetingATransferOffItsDestinationRemovesTheDereferencedRow', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addAccount(account(uuid(2), name: 'other'));
-    ledger.addAccount(account(uuid(5), name: 'dropped'));
-    ledger.addEntry(
-      entry(
-        id: uuid(3),
-        amount: Decimal.fromInt(10),
-        sourceID: uuid(1),
-        destinationID: uuid(5),
-      ),
-    );
-    ledger.deleteAccount(uuid(5));
-    ledger.purgeAccount(uuid(5));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addAccount(account(uuid(2), name: 'other'))
+      ..addAccount(account(uuid(5), name: 'dropped'))
+      ..addEntry(
+        entry(
+          id: uuid(3),
+          amount: Decimal.fromInt(10),
+          sourceID: uuid(1),
+          destinationID: uuid(5),
+        ),
+      )
+      ..deleteAccount(uuid(5))
+      ..purgeAccount(uuid(5));
 
     final changes = ledger.updateEntry(
       entry(
@@ -92,12 +91,12 @@ void main() {
   });
 
   test('lastPocketTombstoneCascadesToDereferencedParent', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(uuid(1)));
-    ledger.addPocket(pocket(uuid(2)), uuid(1));
-    ledger.addEntry(entry(id: uuid(3), sourceID: uuid(2)));
-    ledger.deleteAccount(uuid(1));
-    ledger.purgeAccount(uuid(1));
+    final ledger = LedgerState()
+      ..addAccount(account(uuid(1)))
+      ..addPocket(pocket(uuid(2)), uuid(1))
+      ..addEntry(entry(id: uuid(3), sourceID: uuid(2)))
+      ..deleteAccount(uuid(1))
+      ..purgeAccount(uuid(1));
 
     final changes = ledger.deleteEntry(uuid(3));
 

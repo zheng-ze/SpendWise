@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 
-const pickerDoneKey = ValueKey('picker-done');
+const ValueKey<String> pickerDoneKey = ValueKey('picker-done');
 
-const pickerTodayKey = ValueKey('picker-today');
+const ValueKey<String> pickerTodayKey = ValueKey('picker-today');
 
 const _headerPadding = EdgeInsets.only(bottom: 8);
 
-const _headerHeight = kMinInteractiveDimension;
+const double _headerHeight = kMinInteractiveDimension;
 
 const _titleSpacing = 8.0;
 
@@ -19,8 +19,8 @@ AppSheetPresentation _phonePresentation(BuildContext context) =>
 
 Future<T?> showPickerAppSheet<T>(
   BuildContext context, {
-  AppSheetPresentation Function(BuildContext)? presentation,
   required WidgetBuilder builder,
+  AppSheetPresentation Function(BuildContext)? presentation,
   void Function(AppSheetRoute<T>)? onRouteCreated,
 }) {
   final resolver = presentation ?? _phonePresentation;
@@ -34,10 +34,10 @@ Future<T?> showPickerAppSheet<T>(
 }
 
 class AppPickerSheet extends StatelessWidget {
-  const AppPickerSheet({
-    super.key,
+  const new({
     required this.title,
     required this.body,
+    super.key,
     this.leading,
     this.trailing,
   });
@@ -62,12 +62,7 @@ class AppPickerSheet extends StatelessWidget {
 }
 
 class AppPickerHeader extends StatelessWidget {
-  const AppPickerHeader({
-    super.key,
-    required this.title,
-    this.leading,
-    this.trailing,
-  });
+  const new({required this.title, super.key, this.leading, this.trailing});
 
   final String title;
   final Widget? leading;

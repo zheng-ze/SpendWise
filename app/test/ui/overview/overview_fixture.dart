@@ -28,9 +28,12 @@ const cardID = '33333333-3333-4333-8333-333333333333';
 const groceriesID = '44444444-4444-4444-8444-444444444444';
 const salaryID = '55555555-5555-4555-8555-555555555555';
 
-final isSectionLoading = isA<SectionLoading<Object?>>();
-final isSectionReady = isA<SectionReady<Object?>>();
-final isSectionFailed = isA<SectionFailed<Object?>>();
+final TypeMatcher<SectionLoading<Object?>> isSectionLoading =
+    isA<SectionLoading<Object?>>();
+final TypeMatcher<SectionReady<Object?>> isSectionReady =
+    isA<SectionReady<Object?>>();
+final TypeMatcher<SectionFailed<Object?>> isSectionFailed =
+    isA<SectionFailed<Object?>>();
 
 final fixtureToday = DateTime.utc(2026, 10, 3);
 
@@ -38,44 +41,43 @@ String entryID(int n) =>
     'e0000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 
 LedgerState emptyState() {
-  final state = LedgerState();
-  state.addAccount(
-    Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-  );
-  state.addAccount(
-    Account(id: savingsID, name: 'Savings', type: AccountType.savings),
-  );
-  state.addAccount(
-    Account(
-      id: cardID,
-      name: 'Amex Card',
-      type: AccountType.card,
-      statementDay: 15,
-    ),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: groceriesID,
-      name: 'Groceries',
-      kind: CategoryKind.expense,
-      colorHex: '#29755E',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  state.addCategory(
-    TransactionCategory(
-      id: salaryID,
-      name: 'Salary',
-      kind: CategoryKind.income,
-      colorHex: '#28684F',
-      includeInAnalysis: true,
-      parentID: null,
-      symbol: 'tag',
-    ),
-  );
-  return state;
+  return LedgerState()
+    ..addAccount(
+      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+    )
+    ..addAccount(
+      Account(id: savingsID, name: 'Savings', type: AccountType.savings),
+    )
+    ..addAccount(
+      Account(
+        id: cardID,
+        name: 'Amex Card',
+        type: AccountType.card,
+        statementDay: 15,
+      ),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: groceriesID,
+        name: 'Groceries',
+        kind: CategoryKind.expense,
+        colorHex: '#29755E',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    )
+    ..addCategory(
+      TransactionCategory(
+        id: salaryID,
+        name: 'Salary',
+        kind: CategoryKind.income,
+        colorHex: '#28684F',
+        includeInAnalysis: true,
+        parentID: null,
+        symbol: 'tag',
+      ),
+    );
 }
 
 Entry entry(
@@ -108,71 +110,70 @@ RecurringPlan monthlyPlan(String name, String amount, DateTime anchor) =>
       ),
       frequency: RecurrenceFrequency.monthly,
       anchor: anchor,
-      lastResolvedDate: DateTime.utc(2026, 10, 1),
+      lastResolvedDate: DateTime.utc(2026, 10),
     );
 
 LedgerState defaultState() {
-  final state = emptyState();
-  state.addBudget(null, Decimal.parse('1200'));
-  state.addEntry(
-    entry(
-      1,
-      '3200.00',
-      DateTime.utc(2026, 10, 3),
-      name: 'Monthly pay',
-      categoryID: salaryID,
-    ),
-  );
-  state.addEntry(
-    entry(
-      2,
-      '500.00',
-      DateTime.utc(2026, 10, 3),
-      name: 'To savings',
-      destinationID: savingsID,
-    ),
-  );
-  state.addEntry(
-    entry(
-      3,
-      '-42.50',
-      DateTime.utc(2026, 10, 3),
-      name: 'Shop run',
-      sourceID: cardID,
-      categoryID: groceriesID,
-    ),
-  );
-  state.addEntry(
-    entry(
-      4,
-      '-3.20',
-      DateTime.utc(2026, 10, 3),
-      name: 'Snack',
-      sourceID: cardID,
-      categoryID: groceriesID,
-    ),
-  );
-  state.addEntry(
-    entry(
-      5,
-      '-8.00',
-      DateTime.utc(2026, 10, 2),
-      name: 'Yesterday bite',
-      categoryID: groceriesID,
-    ),
-  );
-  state.addEntry(
-    entry(
-      6,
-      '-1200.00',
-      DateTime.utc(2026, 11, 3),
-      name: 'Rent',
-      categoryID: groceriesID,
-    ),
-  );
-  state.addPlan(monthlyPlan('Streaming', '-19.98', DateTime.utc(2026, 10, 20)));
-  state.addPlan(monthlyPlan('Wages', '3200.00', DateTime.utc(2026, 10, 25)));
-  return state;
+  return emptyState()
+    ..addBudget(null, Decimal.parse('1200'))
+    ..addEntry(
+      entry(
+        1,
+        '3200.00',
+        DateTime.utc(2026, 10, 3),
+        name: 'Monthly pay',
+        categoryID: salaryID,
+      ),
+    )
+    ..addEntry(
+      entry(
+        2,
+        '500.00',
+        DateTime.utc(2026, 10, 3),
+        name: 'To savings',
+        destinationID: savingsID,
+      ),
+    )
+    ..addEntry(
+      entry(
+        3,
+        '-42.50',
+        DateTime.utc(2026, 10, 3),
+        name: 'Shop run',
+        sourceID: cardID,
+        categoryID: groceriesID,
+      ),
+    )
+    ..addEntry(
+      entry(
+        4,
+        '-3.20',
+        DateTime.utc(2026, 10, 3),
+        name: 'Snack',
+        sourceID: cardID,
+        categoryID: groceriesID,
+      ),
+    )
+    ..addEntry(
+      entry(
+        5,
+        '-8.00',
+        DateTime.utc(2026, 10, 2),
+        name: 'Yesterday bite',
+        categoryID: groceriesID,
+      ),
+    )
+    ..addEntry(
+      entry(
+        6,
+        '-1200.00',
+        DateTime.utc(2026, 11, 3),
+        name: 'Rent',
+        categoryID: groceriesID,
+      ),
+    )
+    ..addPlan(monthlyPlan('Streaming', '-19.98', DateTime.utc(2026, 10, 20)))
+    ..addPlan(monthlyPlan('Wages', '3200.00', DateTime.utc(2026, 10, 25)));
 }
 
 Future<void> settleAnalysis(ProviderContainer container, Ledger ledger) async {
@@ -205,7 +206,7 @@ ProviderContainer overviewContainer(
 }
 
 class OverviewSnapshot {
-  OverviewSnapshot(ProviderContainer container)
+  new(ProviderContainer container)
     : day = container.read(todayProvider),
       today = _read(container, overviewTodayProvider),
       recent = _read(container, overviewRecentProvider),

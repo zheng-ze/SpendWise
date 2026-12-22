@@ -53,7 +53,7 @@ void main() {
     id: 'a0000000-0000-0000-0000-000000000001',
     name: 'Main Checking',
     type: AccountType.checking,
-    subPocketIDs: {'a0000000-0000-0000-0000-000000000003'},
+    subPocketIDs: const {'a0000000-0000-0000-0000-000000000003'},
   );
   final card = Account(
     id: 'a0000000-0000-0000-0000-000000000002',
@@ -161,8 +161,8 @@ void main() {
 
   testWidgets('a closed account form sheet discards its draft', (tester) async {
     final container = await pumpFlow(tester, buildLedger());
-    final accounts = container.read(accountsViewModelProvider.notifier);
-    accounts.requestNewAccount();
+    final accounts = container.read(accountsViewModelProvider.notifier)
+      ..requestNewAccount();
     await tester.pumpAndSettle();
     container
         .read(accountFormViewModelProvider.notifier)
@@ -213,9 +213,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final formContext = tester.element(find.byType(AccountForm));
-      final navigator = Navigator.of(formContext, rootNavigator: true);
-      navigator.pop(const PickerChose('a0000000-0000-0000-0000-000000000001'));
-      navigator.pop();
+      Navigator.of(formContext, rootNavigator: true)
+        ..pop(const PickerChose('a0000000-0000-0000-0000-000000000001'))
+        ..pop();
       await tester.pump(_midTransition);
       expect(find.byType(AccountForm), findsOneWidget);
       expect(
@@ -414,9 +414,9 @@ Future<void> _verifyMoneySegmentLifetime(
   selectDestination(container, ShellDestination.money);
   await _pumpAccountsShell(tester, container);
   expect(find.byType(BudgetsFlow), findsNothing);
-  container.read(moneySegmentProvider.notifier).show(MoneySegment.budgets);
+  container.read(moneySegmentProvider.notifier).value = MoneySegment.budgets;
   await tester.pumpAndSettle();
-  container.read(selectedBudgetProvider.notifier).select(_retainedBudgetId);
+  container.read(selectedBudgetProvider.notifier).value = _retainedBudgetId;
   await tester.pumpAndSettle();
   final elements = _moneyFlowElements(tester);
   final context = tester.element(find.byType(AppShell));
@@ -433,7 +433,7 @@ Future<void> _verifyMoneySegmentLifetime(
   _expectSameFlowElements(tester, elements);
   expect(find.byType(AccountsFlow, skipOffstage: false), findsNothing);
 
-  container.read(moneySegmentProvider.notifier).show(MoneySegment.accounts);
+  container.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsFlow, skipOffstage: false), findsNothing);
   expect(container.read(selectedBudgetProvider.exists), isFalse);

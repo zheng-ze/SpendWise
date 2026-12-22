@@ -165,16 +165,14 @@ void main() {
     });
 
     test('a spanning card occupies both columns for the next card', () {
-      final columns = _columns3();
-      columns.place(span: 2, height: 100);
+      final columns = _columns3()..place(span: 2, height: 100);
 
       expect(columns.place(span: 1, height: 50), (column: 2, top: 0.0));
       expect(columns.place(span: 1, height: 50), (column: 2, top: 60.0));
     });
 
     test('the gap is included in top offsets and the total height', () {
-      final columns = _columns3();
-      columns.place(span: 1, height: 100);
+      final columns = _columns3()..place(span: 1, height: 100);
       final second = columns.place(span: 1, height: 100);
       columns.place(span: 1, height: 100);
       final below = columns.place(span: 1, height: 40);

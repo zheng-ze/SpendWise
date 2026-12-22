@@ -11,11 +11,7 @@ import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class SubscriptionsTray extends StatelessWidget {
-  const SubscriptionsTray({
-    super.key,
-    required this.subscriptions,
-    required this.viewModel,
-  });
+  const new({required this.subscriptions, required this.viewModel, super.key});
 
   final SectionState<OverviewSubscriptions> subscriptions;
   final OverviewViewModel viewModel;
@@ -42,7 +38,7 @@ class SubscriptionsTray extends StatelessWidget {
 }
 
 class _SubscriptionsEmpty extends StatelessWidget {
-  const _SubscriptionsEmpty({required this.onAddPlan});
+  const new({required this.onAddPlan});
 
   final VoidCallback onAddPlan;
 
@@ -63,7 +59,7 @@ class _SubscriptionsEmpty extends StatelessWidget {
 }
 
 class SubscriptionsContent extends StatelessWidget {
-  const SubscriptionsContent({super.key, required this.subscriptions});
+  const new({required this.subscriptions, super.key});
 
   final OverviewSubscriptionsAvailable subscriptions;
 

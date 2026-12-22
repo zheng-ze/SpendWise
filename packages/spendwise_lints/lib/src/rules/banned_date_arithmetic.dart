@@ -39,8 +39,9 @@ class BannedDateArithmetic extends AnalysisRule {
   ) {
     if (context.definingUnit.file.path.contains(_timeSeam)) return;
     final visitor = _Visitor(this);
-    registry.addMethodInvocation(this, visitor);
-    registry.addPropertyAccess(this, visitor);
+    registry
+      ..addMethodInvocation(this, visitor)
+      ..addPropertyAccess(this, visitor);
   }
 }
 

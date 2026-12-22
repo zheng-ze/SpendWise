@@ -3,9 +3,9 @@ import 'package:equatable/equatable.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 
 class HistoryMonthTilesKey extends Equatable {
-  const HistoryMonthTilesKey._({required this.month});
+  const new _({required this.month});
 
-  factory HistoryMonthTilesKey.forMonth(DateTime date) =>
+  factory forMonth(DateTime date) =>
       HistoryMonthTilesKey._(month: startOfMonthUtc(date));
 
   final DateTime month;
@@ -15,7 +15,7 @@ class HistoryMonthTilesKey extends Equatable {
 }
 
 class HistoryMonthTilesViewState extends Equatable {
-  const HistoryMonthTilesViewState({required this.body});
+  const new({required this.body});
 
   final HistoryMonthTilesBody body;
 
@@ -24,12 +24,12 @@ class HistoryMonthTilesViewState extends Equatable {
 }
 
 sealed class HistoryMonthTilesBody {
-  const HistoryMonthTilesBody();
+  const new();
 }
 
 final class HistoryMonthTilesHidden extends HistoryMonthTilesBody
     with Equatable {
-  const HistoryMonthTilesHidden();
+  const new();
 
   @override
   List<Object?> get props => [];
@@ -37,10 +37,7 @@ final class HistoryMonthTilesHidden extends HistoryMonthTilesBody
 
 final class HistoryMonthTilesShown extends HistoryMonthTilesBody
     with Equatable {
-  const HistoryMonthTilesShown({
-    required this.biggest,
-    required this.byAccount,
-  });
+  const new({required this.biggest, required this.byAccount});
 
   final SectionState<List<BiggestEntryRow>> biggest;
   final SectionState<List<AccountActivityRow>> byAccount;
@@ -50,7 +47,7 @@ final class HistoryMonthTilesShown extends HistoryMonthTilesBody
 }
 
 class BiggestEntryRow extends Equatable {
-  BiggestEntryRow({
+  new({
     required String entryId,
     required this.date,
     required this.title,
@@ -69,7 +66,7 @@ class BiggestEntryRow extends Equatable {
 }
 
 class AccountActivityRow extends Equatable {
-  AccountActivityRow({
+  new({
     required String accountID,
     required this.name,
     required this.spent,

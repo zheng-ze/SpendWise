@@ -30,9 +30,9 @@ TransactionCategory _category(String name, {String? parentID}) => testCategory(
   symbol: 'restaurant',
 );
 
-final _food = _category('Food');
-final _dining = _category('Dining', parentID: _food.id);
-final _transport = _category('Transport');
+final TransactionCategory _food = _category('Food');
+final TransactionCategory _dining = _category('Dining', parentID: _food.id);
+final TransactionCategory _transport = _category('Transport');
 
 Ledger _ledgerWith() {
   final categories = [_food, _dining, _transport];

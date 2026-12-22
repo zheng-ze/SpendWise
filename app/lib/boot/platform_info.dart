@@ -2,10 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PlatformInfo {
-  const PlatformInfo({required this.isWeb, required this.targetPlatform});
+  const new({required this.isWeb, required this.targetPlatform});
 
-  PlatformInfo.current()
-    : this(isWeb: kIsWeb, targetPlatform: defaultTargetPlatform);
+  new current() : this(isWeb: kIsWeb, targetPlatform: defaultTargetPlatform);
 
   final bool isWeb;
 

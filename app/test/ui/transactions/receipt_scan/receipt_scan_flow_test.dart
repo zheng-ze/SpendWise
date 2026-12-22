@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:domain/domain.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:ocr/ocr.dart';
 import 'package:spendwise/ocr/amount_extraction.dart';
 import 'package:spendwise/ocr/date_extraction.dart';
@@ -22,14 +23,19 @@ const _otherErrorCode = 'invalid_image';
 const _pickedBytes = [1, 2, 3];
 
 RecognizedText _textOf(List<String> lines) {
-  return RecognizedText([
-    for (final text in lines)
-      RecognizedLine(text: text, recognizedLanguages: const []),
-  ]);
+  return RecognizedText([for (final text in lines) RecognizedLine(text: text)]);
+}
+
+class _UnavailablePicker extends ImagePickerPlatform {
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) => throw StateError('no camera');
 }
 
 class _InMemoryRecognizer implements TextRecognizer {
-  _InMemoryRecognizer(this.text);
+  new(this.text);
 
   final RecognizedText text;
   bool disposed = false;
@@ -42,7 +48,7 @@ class _InMemoryRecognizer implements TextRecognizer {
 }
 
 class _MidnightRecognizer implements TextRecognizer {
-  _MidnightRecognizer(this._inner, this._onRecognize);
+  new(this._inner, this._onRecognize);
 
   final TextRecognizer _inner;
   final void Function() _onRecognize;
@@ -53,7 +59,8 @@ class _MidnightRecognizer implements TextRecognizer {
   @override
   Future<RecognizedText> recognize(RecognizableImage image) async {
     _onRecognize();
-    return _inner.recognize(image);
+    final text = await _inner.recognize(image);
+    return text;
   }
 }
 
@@ -73,9 +80,9 @@ class _CapturingRecognizer implements TextRecognizer {
 DateTime _todayUtc() => DateTime.utc(2026, 3, 14);
 
 void _ignoreExtracted({
+  required DateTime date,
   String? name,
   Decimal? amount,
-  required DateTime date,
 }) {}
 
 void main() {
@@ -101,7 +108,7 @@ void main() {
   test('runs recognition through an injected recognizer instead of the ML Kit channel', () async {
     messenger.setMockMethodCallHandler(mlKitChannel, null);
 
-    final recognized = _textOf(['Coffee Shop', 'Total \$12.50', '01/15/2026']);
+    final recognized = _textOf(['Coffee Shop', r'Total $12.50', '01/15/2026']);
     final recognizer = _InMemoryRecognizer(recognized);
 
     String? capturedName;
@@ -113,7 +120,7 @@ void main() {
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => recognizer,
-      onExtracted: ({name, amount, required date}) =>
+      onExtracted: ({required date, name, amount}) =>
           (capturedName = name, capturedAmount = amount, capturedDate = date),
     );
 
@@ -135,7 +142,7 @@ void main() {
       recognizer: () => _MidnightRecognizer(recognizer, () {
         day = DateTime.utc(2026, 3, 11);
       }),
-      onExtracted: ({name, amount, required date}) => capturedDate = date,
+      onExtracted: ({required date, name, amount}) => capturedDate = date,
     );
 
     expect(capturedDate, DateTime.utc(2026, 3, 11));
@@ -152,7 +159,7 @@ void main() {
         today: _todayUtc,
         source: ReceiptScanSource.camera,
         preCapturedBytes: Uint8List(0),
-        onExtracted: ({name, amount, required date}) => capturedDate = date,
+        onExtracted: ({required date, name, amount}) => capturedDate = date,
         onStop: (value) => stop = value,
       );
 
@@ -171,7 +178,7 @@ void main() {
       source: ReceiptScanSource.camera,
       preCapturedBytes: Uint8List(0),
       recognizer: () => null,
-      onExtracted: ({name, amount, required date}) =>
+      onExtracted: ({required date, name, amount}) =>
           (capturedName = name, capturedAmount = amount, capturedDate = date),
     );
 
@@ -181,7 +188,7 @@ void main() {
   });
 
   test('extracts name, amount and date from recognized receipt text', () {
-    final recognized = _textOf(['Coffee Shop', 'Total \$12.50', '01/15/2026']);
+    final recognized = _textOf(['Coffee Shop', r'Total $12.50', '01/15/2026']);
 
     final name = extractName(recognized);
     final amount = extractAmount(recognized);
@@ -205,7 +212,7 @@ void main() {
             await runReceiptScan(
               today: _todayUtc,
               source: source,
-              onExtracted: ({name, amount, required date}) => extractedCalls++,
+              onExtracted: ({required date, name, amount}) => extractedCalls++,
               onStop: (value) => stop = value,
             );
 
@@ -238,12 +245,28 @@ void main() {
       await runReceiptScan(
         today: _todayUtc,
         source: ReceiptScanSource.gallery,
-        onExtracted: ({name, amount, required date}) => extractedCalls++,
+        onExtracted: ({required date, name, amount}) => extractedCalls++,
         onStop: (value) => stop = value,
       );
 
       expect(stop, ReceiptScanStop.pickerFailed);
       expect(extractedCalls, 0);
+    });
+
+    test('a picker that cannot launch stops as pickerFailed', () async {
+      final original = ImagePickerPlatform.instance;
+      addTearDown(() => ImagePickerPlatform.instance = original);
+      ImagePickerPlatform.instance = _UnavailablePicker();
+      ReceiptScanStop? stop;
+
+      await runReceiptScan(
+        today: _todayUtc,
+        source: ReceiptScanSource.camera,
+        onExtracted: _ignoreExtracted,
+        onStop: (value) => stop = value,
+      );
+
+      expect(stop, ReceiptScanStop.pickerFailed);
     });
 
     test('a picked image is recognized from its bytes', () async {
@@ -260,7 +283,7 @@ void main() {
         today: _todayUtc,
         source: ReceiptScanSource.gallery,
         recognizer: () => recognizer,
-        onExtracted: ({name, amount, required date}) => capturedDate = date,
+        onExtracted: ({required date, name, amount}) => capturedDate = date,
         onStop: (value) => stop = value,
       );
 

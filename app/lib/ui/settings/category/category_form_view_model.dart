@@ -1,6 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -29,7 +30,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
         LedgerBackedNotifier<CategoryFormViewState>,
         StepEmitter<CategoryFormStep>
     implements CategoryFormViewModel {
-  CategoryFormNotifier(this._args);
+  new(this._args);
 
   final CategoryFormArgs _args;
 
@@ -61,8 +62,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
   @override
   Future<CategoryFormViewState> build() async {
     ref.watch(ledgerSessionProvider);
-    final currentLedger = ledger;
-    currentLedger.addListener(_onLedgerChanged);
+    final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     final category = _category;
     return CategoryFormViewState(
@@ -184,7 +184,12 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
   }
 }
 
-final categoryFormViewModelProvider = AsyncNotifierProvider.autoDispose
+final AsyncNotifierProviderFamily<
+  CategoryFormNotifier,
+  CategoryFormViewState,
+  CategoryFormArgs
+>
+categoryFormViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<CategoryFormNotifier, CategoryFormViewState, CategoryFormArgs>(
       CategoryFormNotifier.new,
       retry: (_, _) => null,

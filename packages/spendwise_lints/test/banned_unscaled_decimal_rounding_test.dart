@@ -2,6 +2,7 @@ import 'package:spendwise_lints/src/rules/banned_unscaled_decimal_rounding.dart'
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
+import 'support/package_root.dart';
 
 @reflectiveTest
 class BannedUnscaledDecimalRoundingTest extends MoneyRuleTest {
@@ -107,6 +108,16 @@ int f(Plain p) => p.toBigInt().toInt();
 $moneyImport
 Decimal f(Decimal d) => d.round();
 ''');
+  }
+
+  Future<void> test_allows_bare_rounding_in_the_whole_unit_seam() async {
+    const path =
+        '$checkedPackageRoot/packages/domain/lib/src/accounting/decimal_math.dart';
+    newFile(path, '''
+$moneyImport
+Decimal f(Decimal d) => d.round();
+''');
+    await assertNoDiagnosticsInFile(path);
   }
 }
 

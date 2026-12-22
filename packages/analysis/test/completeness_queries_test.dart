@@ -75,14 +75,11 @@ PeriodCompletenessResult _week(
 void main() {
   group('PeriodCompletenessResult', () {
     test('compares its classification inputs', () {
-      final window = DateRange(
-        DateTime.utc(2027, 4, 1),
-        DateTime.utc(2027, 5, 1),
-      );
+      final window = DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5));
       PeriodCompletenessResult build() => PeriodCompletenessResult(
         window: window,
-        firstRecordMonth: DateTime.utc(2027, 1, 1),
-        today: DateTime.utc(2027, 5, 1),
+        firstRecordMonth: DateTime.utc(2027),
+        today: DateTime.utc(2027, 5),
         state: PeriodCompleteness.complete,
       );
 
@@ -92,14 +89,14 @@ void main() {
   });
 
   group('classifyPeriod', () {
-    final firstRecord = DateTime.utc(2027, 1, 1);
+    final firstRecord = DateTime.utc(2027);
     final today = DateTime.utc(2027, 5, 15);
 
     test('covers the month cases', () {
       expect(
         _classify(
-          DateTime.utc(2027, 4, 1),
-          DateTime.utc(2027, 5, 1),
+          DateTime.utc(2027, 4),
+          DateTime.utc(2027, 5),
           firstRecord: firstRecord,
           today: today,
         ),
@@ -107,8 +104,8 @@ void main() {
       );
       expect(
         _classify(
-          DateTime.utc(2027, 5, 1),
-          DateTime.utc(2027, 6, 1),
+          DateTime.utc(2027, 5),
+          DateTime.utc(2027, 6),
           firstRecord: firstRecord,
           today: today,
         ),
@@ -116,8 +113,8 @@ void main() {
       );
       expect(
         _classify(
-          DateTime.utc(2027, 7, 1),
-          DateTime.utc(2027, 8, 1),
+          DateTime.utc(2027, 7),
+          DateTime.utc(2027, 8),
           firstRecord: firstRecord,
           today: today,
         ),
@@ -125,8 +122,8 @@ void main() {
       );
       expect(
         _classify(
-          DateTime.utc(2026, 12, 1),
-          DateTime.utc(2027, 1, 1),
+          DateTime.utc(2026, 12),
+          DateTime.utc(2027),
           firstRecord: firstRecord,
           today: today,
         ),
@@ -134,8 +131,8 @@ void main() {
       );
       expect(
         _classify(
-          DateTime.utc(2027, 4, 1),
-          DateTime.utc(2027, 5, 1),
+          DateTime.utc(2027, 4),
+          DateTime.utc(2027, 5),
           firstRecord: null,
           today: today,
         ),
@@ -144,11 +141,11 @@ void main() {
     });
 
     test('a month ending exactly today is complete', () {
-      final firstOfJune = DateTime.utc(2027, 6, 1);
+      final firstOfJune = DateTime.utc(2027, 6);
 
       expect(
         _classify(
-          DateTime.utc(2027, 5, 1),
+          DateTime.utc(2027, 5),
           firstOfJune,
           firstRecord: firstRecord,
           today: firstOfJune,
@@ -158,7 +155,7 @@ void main() {
       expect(
         _classify(
           firstOfJune,
-          DateTime.utc(2027, 7, 1),
+          DateTime.utc(2027, 7),
           firstRecord: firstRecord,
           today: firstOfJune,
         ),
@@ -225,7 +222,7 @@ void main() {
 
       expect(
         evaluate(const FirstRecordMonthQuery(), state),
-        DateTime.utc(2027, 1, 1),
+        DateTime.utc(2027),
       );
     });
 
@@ -237,22 +234,17 @@ void main() {
         '-13.50',
         date: DateTime.utc(2027, 1, 4),
       );
-      _addExpense(
-        state,
-        _secondEntryID,
-        '-7.00',
-        date: DateTime.utc(2027, 4, 1),
-      );
+      _addExpense(state, _secondEntryID, '-7.00', date: DateTime.utc(2027, 4));
       expect(
         evaluate(const FirstRecordMonthQuery(), state),
-        DateTime.utc(2027, 1, 1),
+        DateTime.utc(2027),
       );
 
       state.deleteEntry(_firstEntryID);
 
       expect(
         evaluate(const FirstRecordMonthQuery(), state),
-        DateTime.utc(2027, 4, 1),
+        DateTime.utc(2027, 4),
       );
       expect(
         _month(state, DateTime.utc(2027, 1, 15)).state,
@@ -263,7 +255,7 @@ void main() {
 
   group('MonthCompletenessQuery', () {
     test('an empty ledger classifies every month as pre-record', () {
-      final result = _month(_setup(), DateTime.utc(2027, 4, 1));
+      final result = _month(_setup(), DateTime.utc(2027, 4));
 
       expect(result.state, PeriodCompleteness.preRecord);
       expect(result.firstRecordMonth, isNull);
@@ -282,10 +274,10 @@ void main() {
 
       expect(
         april.window,
-        DateRange(DateTime.utc(2027, 4, 1), DateTime.utc(2027, 5, 1)),
+        DateRange(DateTime.utc(2027, 4), DateTime.utc(2027, 5)),
       );
       expect(april.state, PeriodCompleteness.complete);
-      expect(april.firstRecordMonth, DateTime.utc(2027, 1, 1));
+      expect(april.firstRecordMonth, DateTime.utc(2027));
       expect(april.today, DateTime.utc(2027, 5, 15));
       expect(
         _month(state, DateTime.utc(2027, 5, 2)).state,
@@ -305,26 +297,26 @@ void main() {
         '-13.50',
         date: DateTime.utc(2027, 4, 5),
       );
-      final april = DateTime.utc(2027, 4, 1);
+      final april = DateTime.utc(2027, 4);
 
       expect(
         _month(state, april, today: DateTime.utc(2027, 4, 30)).state,
         PeriodCompleteness.incomplete,
       );
       expect(
-        _month(state, april, today: DateTime.utc(2027, 5, 1)).state,
+        _month(state, april, today: DateTime.utc(2027, 5)).state,
         PeriodCompleteness.complete,
       );
     });
 
     test('equivalent month inputs build equal queries', () {
       expect(
-        MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
+        MonthCompletenessQuery(month: DateTime.utc(2027, 4)),
         MonthCompletenessQuery(month: DateTime.utc(2027, 4, 15, 10, 30)),
       );
       expect(
-        MonthCompletenessQuery(month: DateTime.utc(2027, 4, 1)),
-        isNot(MonthCompletenessQuery(month: DateTime.utc(2027, 5, 1))),
+        MonthCompletenessQuery(month: DateTime.utc(2027, 4)),
+        isNot(MonthCompletenessQuery(month: DateTime.utc(2027, 5))),
       );
     });
   });
@@ -347,7 +339,7 @@ void main() {
       );
 
       final past = _week(state, DateTime.utc(2027, 5, 5, 15, 30));
-      final preRecord = _week(state, DateTime.utc(2027, 1, 1));
+      final preRecord = _week(state, DateTime.utc(2027));
 
       expect(
         past.window,

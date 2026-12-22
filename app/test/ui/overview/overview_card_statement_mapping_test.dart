@@ -36,12 +36,12 @@ void main() {
     final row = overviewCardStatements([_card()]).single;
 
     expect(row.cardName, 'Visa');
-    expect(row.payable, 'S\$399.60');
-    expect(row.cycleAmount, 'S\$285.10');
+    expect(row.payable, r'S$399.60');
+    expect(row.cycleAmount, r'S$285.10');
   });
 
   test('words several days to the cut in the plural', () {
-    final row = overviewCardStatements([_card(daysToCut: 12)]).single;
+    final row = overviewCardStatements([_card()]).single;
 
     expect(row.daysToCut, '12 days');
   });
@@ -60,7 +60,7 @@ void main() {
 
   test('keeps the input order', () {
     final rows = overviewCardStatements([
-      _card(name: 'Visa'),
+      _card(),
       _card(name: 'Amex', accountID: _secondCardID),
     ]);
 

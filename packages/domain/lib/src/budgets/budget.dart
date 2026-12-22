@@ -6,7 +6,7 @@ import 'package:meta/meta.dart';
 
 @immutable
 class Budget {
-  Budget({String? id, required this.categoryID, required this.limit})
+  Budget({required this.categoryID, required this.limit, String? id})
     : id = normalizedOrNewID(id);
 
   final String id;

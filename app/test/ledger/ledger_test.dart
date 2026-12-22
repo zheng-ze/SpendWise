@@ -6,7 +6,7 @@ import 'package:test_support/test_support.dart';
 SubPocket _pocket({String name = 'pocket'}) => SubPocket(name: name);
 
 class _ExplodingPlan extends RecurringPlan {
-  _ExplodingPlan({required super.template})
+  new({required super.template})
     : super(
         frequency: RecurrenceFrequency.monthly,
         anchor: DateTime.utc(2026, 1, 10),
@@ -21,10 +21,10 @@ class _ExplodingPlan extends RecurringPlan {
 }
 
 RecurringPlan _plan({
-  String? id,
   required EntryTemplate template,
   required DateTime anchor,
   required DateTime lastResolvedDate,
+  String? id,
 }) => RecurringPlan(
   id: id,
   template: template,

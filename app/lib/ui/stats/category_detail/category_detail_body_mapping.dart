@@ -23,8 +23,8 @@ CategoryDetailReadyBody mapCategoryDetailBody(
   CategoryDetailTrendBody? trend,
 }) {
   final title = period.mainCategory?.name ?? uncategorizedName;
-  final children = period.children.toList();
-  children.sort((a, b) => _compareChildren(a, b, period));
+  final children = period.children.toList()
+    ..sort((a, b) => _compareChildren(a, b, period));
   final rows = children
       .map((child) => _childRow(child, period, title))
       .toList();

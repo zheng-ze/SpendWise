@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 
-const _unboundedExtent = double.infinity;
+const double _unboundedExtent = double.infinity;
 
 const _emptyExtent = 0.0;
 
@@ -12,12 +12,12 @@ enum SheetPinnedSlot { top, body, bottom }
 
 class SheetPinnedLayout
     extends SlottedMultiChildRenderObjectWidget<SheetPinnedSlot, RenderBox> {
-  const SheetPinnedLayout({
-    super.key,
+  const new({
     required this.maxHeight,
     required this.top,
     required this.body,
     required this.bottom,
+    super.key,
   });
 
   final double maxHeight;
@@ -56,9 +56,11 @@ class SheetPinnedLayout
 
 class _SheetPinnedRenderLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<SheetPinnedSlot, RenderBox> {
-  _SheetPinnedRenderLayout(this._maxHeight);
+  new(this._maxHeight);
 
   double _maxHeight;
+
+  double get maxHeight => _maxHeight;
 
   set maxHeight(double value) {
     if (sameDouble(value, _maxHeight)) return;

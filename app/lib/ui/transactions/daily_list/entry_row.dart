@@ -7,11 +7,11 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 class EntryRow extends ConsumerWidget {
-  const EntryRow({
-    super.key,
+  const new({
     required this.row,
     required this.onDeleteEntry,
     required this.state,
+    super.key,
   });
 
   final TransactionRow row;

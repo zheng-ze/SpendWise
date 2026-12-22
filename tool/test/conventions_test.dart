@@ -107,7 +107,8 @@ const _boundarySeams = [
   'app/lib/persistence/store/drift_store_scheduling.dart',
   'packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart',
 ];
-const _expectedScopes = {
+const Map<String, ({List<String> exclude, List<String> include})>
+_expectedScopes = {
   'MONEY-1': (include: _domainAndAnalysisCodeRoots, exclude: _none),
   'MONEY-2': (include: _allCodeRoots, exclude: _none),
   'MONEY-4': (include: _allCodeRoots, exclude: _formatSeam),
@@ -225,7 +226,7 @@ const _expectedScopes = {
   'TEST-15': (include: testRoots, exclude: _none),
   'TEST-16': (include: testRoots, exclude: _none),
 };
-const _expectedGroups = {
+const Map<String, String> _expectedGroups = {
   'MONEY-1': 'money',
   'MONEY-2': 'money',
   'MONEY-4': 'money',
@@ -338,7 +339,7 @@ Future<Directory> _repoWithLegacyViolation() async {
   await _git(repo, [
     'config',
     'core.hooksPath',
-    Platform.isWindows ? 'NUL' : '/dev/null',
+    if (Platform.isWindows) 'NUL' else '/dev/null',
   ]);
   _write(repo, _legacyPath, _violatingLine);
   _write(repo, _editedPath, _cleanLine);

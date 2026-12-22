@@ -31,7 +31,7 @@ Future<String?> openPocketPicker(
 }
 
 class _PocketPickerSheet extends StatelessWidget {
-  const _PocketPickerSheet({required this.groups});
+  const new({required this.groups});
 
   final List<OverviewPocketGroup> groups;
 
@@ -50,7 +50,7 @@ class _PocketPickerSheet extends StatelessWidget {
 }
 
 class _PocketGroupList extends StatelessWidget {
-  const _PocketGroupList({required this.groups});
+  const new({required this.groups});
 
   final List<OverviewPocketGroup> groups;
 
@@ -72,7 +72,7 @@ class _PocketGroupList extends StatelessWidget {
 }
 
 class PocketGroupSection extends StatelessWidget {
-  const PocketGroupSection({super.key, required this.group});
+  const new({required this.group, super.key});
 
   final OverviewPocketGroup group;
 
@@ -95,7 +95,7 @@ class PocketGroupSection extends StatelessWidget {
 }
 
 class PocketRow extends StatelessWidget {
-  const PocketRow({super.key, required this.pocket});
+  const new({required this.pocket, super.key});
 
   final OverviewPocketChoice pocket;
 

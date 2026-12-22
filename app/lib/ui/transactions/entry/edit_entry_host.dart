@@ -22,11 +22,11 @@ const _loadAlert = SheetAlertData(
 );
 
 class EditEntryHost extends ConsumerStatefulWidget {
-  const EditEntryHost({
-    super.key,
+  const new({
     required this.entryId,
     required this.frame,
     required this.onDismiss,
+    super.key,
   });
 
   final String entryId;

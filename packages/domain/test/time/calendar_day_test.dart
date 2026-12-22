@@ -52,11 +52,11 @@ void main() {
   test('shiftMonthThenClampDayIgnoresTheSourceDayOfMonth', () {
     expect(
       shiftMonthThenClampDayUtc(DateTime.utc(2026, 3, 31), -2, day: 1),
-      DateTime.utc(2026, 1, 1),
+      DateTime.utc(2026),
     );
     expect(
-      shiftMonthThenClampDayUtc(DateTime.utc(2026, 3, 1), -2, day: 1),
-      DateTime.utc(2026, 1, 1),
+      shiftMonthThenClampDayUtc(DateTime.utc(2026, 3), -2, day: 1),
+      DateTime.utc(2026),
     );
   });
 
@@ -71,7 +71,7 @@ void main() {
     test('addDays moves across month and year boundaries', () {
       expect(addDays(DateTime.utc(2026, 1, 31), 1), DateTime.utc(2026, 2));
       expect(addDays(DateTime.utc(2026, 12, 31), 1), DateTime.utc(2027));
-      expect(addDays(DateTime.utc(2026, 3, 1), -1), DateTime.utc(2026, 2, 28));
+      expect(addDays(DateTime.utc(2026, 3), -1), DateTime.utc(2026, 2, 28));
     });
 
     test('addDays crosses a DST change by exactly whole days', () {
@@ -91,25 +91,19 @@ void main() {
     });
 
     test('subtractDays is addDays backwards', () {
-      expect(
-        subtractDays(DateTime.utc(2026, 3, 1), 1),
-        DateTime.utc(2026, 2, 28),
-      );
-      expect(
-        subtractDays(DateTime.utc(2026, 3, 1), -1),
-        DateTime.utc(2026, 3, 2),
-      );
+      expect(subtractDays(DateTime.utc(2026, 3), 1), DateTime.utc(2026, 2, 28));
+      expect(subtractDays(DateTime.utc(2026, 3), -1), DateTime.utc(2026, 3, 2));
     });
 
     test('daysBetween counts whole days with the sign of the direction', () {
-      final from = DateTime.utc(2026, 3, 1);
+      final from = DateTime.utc(2026, 3);
       expect(daysBetween(from, DateTime.utc(2026, 3, 8)), 7);
       expect(daysBetween(DateTime.utc(2026, 3, 8), from), -7);
       expect(daysBetween(from, from), 0);
     });
 
     test('daysBetween truncates a partial day', () {
-      final from = DateTime.utc(2026, 3, 1);
+      final from = DateTime.utc(2026, 3);
       expect(daysBetween(from, DateTime.utc(2026, 3, 2, 23, 59)), 1);
     });
 

@@ -54,7 +54,7 @@ FixedVsFlexible fixedVsFlexible({
 }) {
   final end = monthWindow(endMonth).start;
   final window = DateRange(
-    DateTime.utc(end.year, end.month - (_monthsInWindow - 1), 1),
+    DateTime.utc(end.year, end.month - (_monthsInWindow - 1)),
     monthWindow(end).end,
   );
   final total = _expenseSum(items, window);

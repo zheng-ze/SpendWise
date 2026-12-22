@@ -9,7 +9,7 @@ const _accountID = '11111111-1111-1111-1111-111111111111';
 const _otherID = '44444444-4444-4444-4444-444444444444';
 const _currentOnlyID = '55555555-5555-5555-5555-555555555555';
 final _today = DateTime.utc(2026, 10, 15);
-final _endMonth = DateTime.utc(2026, 10, 1);
+final _endMonth = DateTime.utc(2026, 10);
 
 void _addCategory(
   LedgerState state,
@@ -163,7 +163,7 @@ void main() {
       expect(actualMonths, [
         for (var index = 0; index < 12; index++) DateTime.utc(2026, index + 1),
       ]);
-      expect(actualMonths, isNot(contains(DateTime.utc(2027, 1))));
+      expect(actualMonths, isNot(contains(DateTime.utc(2027))));
       expect(summary.spread.slots.last.total, Decimal.fromInt(120));
       expect(summary.breakdown.total, Decimal.fromInt(1110));
       expect(

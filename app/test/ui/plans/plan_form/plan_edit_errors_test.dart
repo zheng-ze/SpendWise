@@ -10,17 +10,17 @@ import '../../../support/sheet_contract.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const _mode = ShellLayoutMode.phone;
+const ShellLayoutMode _mode = ShellLayoutMode.phone;
 const _sheetTitle = 'Edit plan';
 const _loadErrorMessage =
     "Couldn't load this plan\nBad state: Data unavailable";
 const _saveLabel = 'Save plan';
 const _retryLabel = 'Try again';
 
-final _editButton = find.widgetWithText(FilledButton, _sheetTitle);
+final Finder _editButton = find.widgetWithText(FilledButton, _sheetTitle);
 
 class _FlakyPlanFormNotifier extends PlanFormNotifier {
-  _FlakyPlanFormNotifier(super.planID, this._shouldFail);
+  new(super._planID, this._shouldFail);
 
   final bool Function() _shouldFail;
 

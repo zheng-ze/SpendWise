@@ -3,17 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 
 class FormSectionCard extends StatelessWidget {
-  const FormSectionCard({
-    super.key,
-    this.padding = defaultPadding,
-    required this.children,
-  });
+  const new({required this.children, super.key, this.padding = defaultPadding});
 
-  static const defaultPadding = EdgeInsets.symmetric(horizontal: 10.0);
+  static const defaultPadding = EdgeInsets.symmetric(horizontal: 10);
 
   static const fieldsPadding = EdgeInsets.symmetric(
-    horizontal: 10.0,
-    vertical: 6.0,
+    horizontal: 10,
+    vertical: 6,
   );
 
   final EdgeInsetsGeometry padding;

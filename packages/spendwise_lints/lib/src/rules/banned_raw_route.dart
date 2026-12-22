@@ -20,7 +20,7 @@ const _rawRouteTypes = {
   'CupertinoPage',
 };
 
-const _rawRouteSupertypes = {..._rawRouteTypes, 'PageRoute'};
+const Set<String> _rawRouteSupertypes = {..._rawRouteTypes, 'PageRoute'};
 
 const _pushMethods = {
   'push',
@@ -64,9 +64,10 @@ class BannedRawRoute extends AnalysisRule {
     final path = context.definingUnit.file.path;
     if (!isProductionFile(path) || pathInAny(path, [_routeSeam])) return;
     final visitor = _Visitor(this);
-    registry.addInstanceCreationExpression(this, visitor);
-    registry.addClassDeclaration(this, visitor);
-    registry.addMethodInvocation(this, visitor);
+    registry
+      ..addInstanceCreationExpression(this, visitor)
+      ..addClassDeclaration(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 }
 

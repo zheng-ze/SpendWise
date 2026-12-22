@@ -12,23 +12,24 @@ const _planAmount = '-20';
 const _monthsInSpread = 12;
 
 final _today = DateTime.utc(2027, 5, 15);
-final _endMonth = DateTime.utc(2027, 5, 1);
+final _endMonth = DateTime.utc(2027, 5);
 final _planAnchor = DateTime.utc(2027, 1, 10);
-final _wholeWindow = DateRange(DateTime.utc(2026, 6, 1), DateTime.utc(2027, 6));
+final _wholeWindow = DateRange(DateTime.utc(2026, 6), DateTime.utc(2027, 6));
 
 class _Book {
   _Book() {
-    state.addAccount(
-      Account(id: checkingID, name: 'Checking', type: AccountType.checking),
-    );
-    state.addAccount(
-      Account(
-        id: _vaultID,
-        name: 'Vault',
-        type: AccountType.savings,
-        incomingTransfersAsExpenses: true,
-      ),
-    );
+    state
+      ..addAccount(
+        Account(id: checkingID, name: 'Checking', type: AccountType.checking),
+      )
+      ..addAccount(
+        Account(
+          id: _vaultID,
+          name: 'Vault',
+          type: AccountType.savings,
+          incomingTransfersAsExpenses: true,
+        ),
+      );
     addStandardCategories(state);
   }
 
@@ -46,7 +47,6 @@ class _Book {
       sourceID: checkingID,
       categoryID: categoryID,
       date: date,
-      includeInAnalysis: true,
     );
     state.addEntry(entry);
     return entry;
@@ -75,8 +75,9 @@ class _Book {
       anchor: start,
       lastResolvedDate: subtractDays(start, 1),
     );
-    state.addPlan(made);
-    state.resolvePlans(_today);
+    state
+      ..addPlan(made)
+      ..resolvePlans(_today);
     return made;
   }
 
@@ -106,8 +107,9 @@ void main() {
   });
 
   test('everyday plus planned equals total', () {
-    final book = _Book()..plan();
-    book.manual('-35.5', DateTime.utc(2027, 3, 3));
+    final book = _Book()
+      ..plan()
+      ..manual('-35.5', DateTime.utc(2027, 3, 3));
 
     final result = book.read();
 
@@ -117,9 +119,10 @@ void main() {
   });
 
   test('total equals the expense month spread slots', () {
-    final book = _Book()..plan();
-    book.manual('-12.25', DateTime.utc(2026, 7, 9));
-    book.manual('-8', DateTime.utc(2027, 5, 2));
+    final book = _Book()
+      ..plan()
+      ..manual('-12.25', DateTime.utc(2026, 7, 9))
+      ..manual('-8', DateTime.utc(2027, 5, 2));
     final items = analysisItems(book.state);
 
     final spread = monthSpread(
@@ -139,8 +142,7 @@ void main() {
   });
 
   test('manual entries are never planned', () {
-    final book = _Book();
-    book.manual(_planAmount, DateTime.utc(2027, 2, 10));
+    final book = _Book()..manual(_planAmount, DateTime.utc(2027, 2, 10));
 
     final result = book.read();
 
@@ -225,10 +227,11 @@ void main() {
   });
 
   test('months outside the window are left out', () {
-    final book = _Book()..plan();
-    book.manual('-9', DateTime.utc(2026, 5, 31));
-    book.manual('-7', DateTime.utc(2026, 6, 1));
-    book.manual('-3', DateTime.utc(2027, 6, 1));
+    final book = _Book()
+      ..plan()
+      ..manual('-9', DateTime.utc(2026, 5, 31))
+      ..manual('-7', DateTime.utc(2026, 6))
+      ..manual('-3', DateTime.utc(2027, 6));
 
     final result = book.read();
 
@@ -246,8 +249,9 @@ void main() {
   });
 
   test('shares add to 100.0 and round half away from zero to a tenth', () {
-    final book = _Book()..plan(amount: '-1');
-    book.manual('-3.5', DateTime.utc(2027, 3, 3));
+    final book = _Book()
+      ..plan(amount: '-1')
+      ..manual('-3.5', DateTime.utc(2027, 3, 3));
 
     final result = book.read();
 
@@ -260,8 +264,9 @@ void main() {
   });
 
   test('a share exactly halfway between tenths rounds away from zero', () {
-    final book = _Book()..plan(amount: '-1');
-    book.manual('-75', DateTime.utc(2027, 3, 3));
+    final book = _Book()
+      ..plan(amount: '-1')
+      ..manual('-75', DateTime.utc(2027, 3, 3));
 
     final result = book.read();
 

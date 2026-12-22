@@ -9,12 +9,12 @@ import 'package:meta/meta.dart';
 @immutable
 class Entry with HolderReferencing {
   Entry({
-    String? id,
     required DateTime date,
     required this.amount,
     required this.name,
-    String? categoryID,
     required String sourceID,
+    String? id,
+    String? categoryID,
     String? destinationID,
     this.includeInAnalysis = true,
     this.lifecycle = LifecycleState.active,

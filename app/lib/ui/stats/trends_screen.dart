@@ -20,11 +20,7 @@ const _trendsTitle = 'Trends';
 const _pagePadding = EdgeInsetsDirectional.fromSTEB(14, 0, 14, 14);
 
 class TrendsScreen extends ConsumerWidget {
-  const TrendsScreen({
-    super.key,
-    this.useOpenComposition = false,
-    this.onBackPressed,
-  });
+  const new({super.key, this.useOpenComposition = false, this.onBackPressed});
 
   final bool useOpenComposition;
   final VoidCallback? onBackPressed;
@@ -33,15 +29,11 @@ class TrendsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final intent = ref.watch(trendsIntentProvider);
     final scope = ref.watch(trendsBreakdownScopeProvider);
-    final TrendsViewModel viewModel = ref.read(
-      trendsViewModelProvider.notifier,
-    );
-    final SectionState<TrendsBody> body = switch (ref.watch(
-      trendsViewModelProvider,
-    )) {
+    final viewModel = ref.read(trendsViewModelProvider.notifier);
+    final body = switch (ref.watch(trendsViewModelProvider)) {
       AsyncData(:final value) => value.body,
-      AsyncError() => const SectionFailed(),
-      AsyncLoading() => const SectionLoading(),
+      AsyncError() => const SectionFailed<TrendsBody>(),
+      AsyncLoading() => const SectionLoading<TrendsBody>(),
     };
     final onBackPressed = this.onBackPressed;
     final showStandaloneKindControl =
@@ -81,7 +73,7 @@ class TrendsScreen extends ConsumerWidget {
 }
 
 class _TrendsBodyView extends StatelessWidget {
-  const _TrendsBodyView({
+  const new({
     required this.body,
     required this.kind,
     required this.mode,
@@ -133,7 +125,7 @@ class _TrendsBodyView extends StatelessWidget {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView({
+  const new({
     required this.body,
     required this.modeControl,
     required this.viewModel,
@@ -176,7 +168,7 @@ class _EmptyView extends StatelessWidget {
 }
 
 class _EmptyMonthView extends StatelessWidget {
-  const _EmptyMonthView({
+  const new({
     required this.modeControl,
     required this.periodRow,
     required this.bars,
@@ -217,7 +209,7 @@ class _EmptyMonthView extends StatelessWidget {
 }
 
 class _ReadyView extends StatelessWidget {
-  const _ReadyView({
+  const new({
     required this.body,
     required this.kind,
     required this.modeControl,

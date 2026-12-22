@@ -32,8 +32,9 @@ class BannedValidationAssert extends AnalysisRule {
   ) {
     if (!isRecoverableFailureFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addAssertStatement(this, visitor);
-    registry.addAssertInitializer(this, visitor);
+    registry
+      ..addAssertStatement(this, visitor)
+      ..addAssertInitializer(this, visitor);
   }
 }
 

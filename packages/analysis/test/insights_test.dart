@@ -8,15 +8,15 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 import 'package:test_support/test_support.dart';
 
-final _groceriesID = testId(1);
-final _diningID = testId(2);
-final _transportID = testId(3);
-final _hobbiesID = testId(4);
-final _snacksID = testId(5);
+final String _groceriesID = testId(1);
+final String _diningID = testId(2);
+final String _transportID = testId(3);
+final String _hobbiesID = testId(4);
+final String _snacksID = testId(5);
 
 final _today = DateTime.utc(2026, 10, 3);
-final _julyFirst = DateTime.utc(2026, 7, 1);
-final _septemberFirst = DateTime.utc(2026, 9, 1);
+final _julyFirst = DateTime.utc(2026, 7);
+final _septemberFirst = DateTime.utc(2026, 9);
 
 LedgerView _state() {
   final state = LedgerState();
@@ -93,7 +93,7 @@ List<AnalysisItem> _groceriesAndDining() => [
     ['20', '20', '25', '25', '45'],
     months: [7, 7, 8, 8, 9],
   ),
-  _expense(_groceriesID, '40.00', DateTime.utc(2026, 10, 1)),
+  _expense(_groceriesID, '40.00', DateTime.utc(2026, 10)),
   _expense(_groceriesID, '33.50', DateTime.utc(2026, 10, 3)),
   ..._monthly(
     _diningID,
@@ -142,9 +142,9 @@ void main() {
       );
       expect(result.elapsedDayCount, 3);
       expect(result.baselineWindows, [
-        DateRange(DateTime.utc(2026, 7, 1), DateTime.utc(2026, 7, 4)),
-        DateRange(DateTime.utc(2026, 8, 1), DateTime.utc(2026, 8, 4)),
-        DateRange(DateTime.utc(2026, 9, 1), DateTime.utc(2026, 9, 4)),
+        DateRange(DateTime.utc(2026, 7), DateTime.utc(2026, 7, 4)),
+        DateRange(DateTime.utc(2026, 8), DateTime.utc(2026, 8, 4)),
+        DateRange(DateTime.utc(2026, 9), DateTime.utc(2026, 9, 4)),
       ]);
       expect(result.changes.map((c) => c.bucketID), [_groceriesID, _diningID]);
       final groceries = result.changes[0];
@@ -280,7 +280,7 @@ void main() {
       final items = _groceriesAndDining();
       for (final (:first, :never) in [
         (first: null, never: true),
-        (first: DateTime.utc(2026, 8, 1), never: false),
+        (first: DateTime.utc(2026, 8), never: false),
       ]) {
         final result = _categories(
           items,
@@ -290,7 +290,7 @@ void main() {
         expect(result.state, InsightState.historyNeeded);
         expect(result.baselineWindows, isEmpty);
         expect(result.changes, isEmpty);
-        expect(result.observedWindow.start, DateTime.utc(2026, 10, 1));
+        expect(result.observedWindow.start, DateTime.utc(2026, 10));
       }
     });
 
@@ -298,10 +298,10 @@ void main() {
       final items = [
         ..._monthly(_groceriesID, ['30', '30', '30']),
         _expense(_groceriesID, '30', DateTime.utc(2026, 7, 4)),
-        _expense(_groceriesID, '30', DateTime.utc(2026, 7, 1)),
+        _expense(_groceriesID, '30', DateTime.utc(2026, 7)),
         _expense(_groceriesID, '30', DateTime.utc(2026, 8, 3)),
         _expense(_groceriesID, '30', DateTime.utc(2026, 9, 3)),
-        _expense(_groceriesID, '100', DateTime.utc(2026, 10, 1)),
+        _expense(_groceriesID, '100', DateTime.utc(2026, 10)),
         _expense(_groceriesID, '100', DateTime.utc(2026, 10, 4)),
         _expense(_groceriesID, '100', DateTime.utc(2026, 9, 30)),
       ];
@@ -319,21 +319,21 @@ void main() {
       final leap = _categories(
         const [],
         today: DateTime.utc(2028, 5, 31),
-        firstRecord: DateTime.utc(2028, 1, 1),
+        firstRecord: DateTime.utc(2028),
       );
       expect(
         leap.baselineWindows.first,
-        DateRange(DateTime.utc(2028, 2, 1), DateTime.utc(2028, 3, 1)),
+        DateRange(DateTime.utc(2028, 2), DateTime.utc(2028, 3)),
       );
       final rollover = _categories(
         const [],
         today: DateTime.utc(2027, 1, 31),
-        firstRecord: DateTime.utc(2026, 10, 1),
+        firstRecord: DateTime.utc(2026, 10),
       );
       expect(rollover.baselineWindows, [
-        DateRange(DateTime.utc(2026, 10, 1), DateTime.utc(2026, 11, 1)),
-        DateRange(DateTime.utc(2026, 11, 1), DateTime.utc(2026, 12, 1)),
-        DateRange(DateTime.utc(2026, 12, 1), DateTime.utc(2027, 1, 1)),
+        DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 11)),
+        DateRange(DateTime.utc(2026, 11), DateTime.utc(2026, 12)),
+        DateRange(DateTime.utc(2026, 12), DateTime.utc(2027)),
       ]);
     });
 
@@ -373,7 +373,7 @@ void main() {
       expect(qualifies('239.99', '600'), isFalse, reason: 'relative below 20%');
       expect(qualifies('30', '30'), isTrue);
       expect(qualifies('29.99', '30'), isFalse, reason: 'change below 20');
-      expect(qualifies('240', '600', 5), isTrue);
+      expect(qualifies('240', '600'), isTrue);
       expect(qualifies('240', '600', 4), isFalse, reason: 'fewer than 5');
     });
 
@@ -550,7 +550,7 @@ void main() {
     test('anyBaselineWeekBeforeTheFirstRecordNeedsHistory', () {
       for (final (:first, :never) in [
         (first: null, never: true),
-        (first: DateTime.utc(2026, 10, 1), never: false),
+        (first: DateTime.utc(2026, 10), never: false),
       ]) {
         final result = _week(
           fiveBaseline,
@@ -568,7 +568,7 @@ void main() {
       final straddling = _week(
         const [],
         today: DateTime.utc(2026, 9, 20),
-        firstRecord: DateTime.utc(2026, 9, 1),
+        firstRecord: DateTime.utc(2026, 9),
       );
       expect(straddling.state, InsightState.historyNeeded);
     });

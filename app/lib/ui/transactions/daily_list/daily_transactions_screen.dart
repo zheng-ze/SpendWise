@@ -39,13 +39,13 @@ const _segmentTopGap = 8.0;
 const _searchTopGap = 8.0;
 const _searchWideBottomGap = 8.0;
 const _moneyCalendarTopGap = 10.0;
-const _viewOptions = [
+const List<SegmentedOption<HistoryView>> _viewOptions = [
   SegmentedOption(value: HistoryView.list, label: _listSegmentLabel),
   SegmentedOption(value: HistoryView.calendar, label: _calendarSegmentLabel),
 ];
 
 class TransactionsScreen extends ConsumerWidget {
-  const TransactionsScreen({
+  const new({
     super.key,
     this.scope,
     this.onBackPressed,
@@ -83,7 +83,7 @@ class TransactionsScreen extends ConsumerWidget {
 }
 
 class _TransactionsScreenBody extends StatelessWidget {
-  const _TransactionsScreenBody({
+  const new({
     required this.state,
     required this.viewModel,
     required this.showsHistoryCards,
@@ -160,7 +160,7 @@ class _TransactionsScreenBody extends StatelessWidget {
 }
 
 class _TransactionsReadyLayout extends StatelessWidget {
-  const _TransactionsReadyLayout({
+  const new({
     required this.header,
     required this.content,
     this.summary,
@@ -211,7 +211,7 @@ class _TransactionsReadyLayout extends StatelessWidget {
 }
 
 class _TransactionsHeader extends StatelessWidget {
-  const _TransactionsHeader({
+  const new({
     required this.title,
     required this.selectedDate,
     required this.viewModel,
@@ -279,14 +279,14 @@ class _TransactionsHeader extends StatelessWidget {
         paddedPeriod,
         ?viewSegment,
         ?paddedSearch,
-        SizedBox(height: _periodSummaryGap),
+        const SizedBox(height: _periodSummaryGap),
       ],
     );
   }
 }
 
 class _PeriodRow extends StatelessWidget {
-  const _PeriodRow({
+  const new({
     required this.selectedDate,
     required this.onPrevious,
     required this.onNext,
@@ -313,7 +313,7 @@ class _PeriodRow extends StatelessWidget {
 }
 
 class _HistoryLeading extends StatelessWidget {
-  const _HistoryLeading({
+  const new({
     required this.state,
     required this.viewModel,
     required this.showsMoneyCalendarCard,
@@ -343,7 +343,7 @@ class _HistoryLeading extends StatelessWidget {
 }
 
 class _MoneyCalendarSlot extends ConsumerWidget {
-  const _MoneyCalendarSlot({required this.state});
+  const new({required this.state});
 
   final TransactionsViewState state;
 
@@ -374,7 +374,7 @@ class _MoneyCalendarSlot extends ConsumerWidget {
 }
 
 class _HistoryContentSwitch extends StatelessWidget {
-  const _HistoryContentSwitch({
+  const new({
     required this.state,
     required this.viewModel,
     required this.showsViewSwitch,
@@ -415,11 +415,7 @@ class _HistoryContentSwitch extends StatelessWidget {
 }
 
 class _DailyContent extends StatelessWidget {
-  const _DailyContent({
-    required this.state,
-    required this.viewModel,
-    this.leading,
-  });
+  const new({required this.state, required this.viewModel, this.leading});
 
   final TransactionsViewState state;
   final TransactionsViewModel viewModel;
@@ -479,7 +475,7 @@ class _DailyContent extends StatelessWidget {
 const _registerDayGap = 10.0;
 
 class _DaySliverList extends StatelessWidget {
-  const _DaySliverList({required this.section, required this.viewModel});
+  const new({required this.section, required this.viewModel});
 
   final DaySection section;
   final TransactionsViewModel viewModel;
@@ -508,9 +504,9 @@ class _DaySliverList extends StatelessWidget {
 }
 
 class _NoTransactions extends StatelessWidget {
-  const _NoTransactions();
+  const new();
 
-  static const _icon = Icons.inbox_outlined;
+  static const IconData _icon = Icons.inbox_outlined;
   static const _title = 'No transactions';
 
   @override

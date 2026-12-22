@@ -42,8 +42,8 @@ const _loadErrorTitle = "Couldn't load this plan";
 const _saveErrorTitle = 'Could not save plan';
 
 const _fieldGap = 16.0;
-const _footerWidth = double.infinity;
-const _lockIcon = Icons.lock_outline;
+const double _footerWidth = double.infinity;
+const IconData _lockIcon = Icons.lock_outline;
 const _lockIconSize = 16.0;
 const _lockGap = 6.0;
 const _lockedAccountMaxWidth = 200.0;
@@ -65,7 +65,7 @@ Future<void> showPlanFormSheet({
 }
 
 class PlanForm extends ConsumerStatefulWidget {
-  const PlanForm({super.key, required this.planID});
+  const new({required this.planID, super.key});
 
   final String planID;
 
@@ -78,7 +78,8 @@ class _PlanFormState extends ConsumerState<PlanForm>
   late final TextEditingController _nameController = TextEditingController();
   late final TextEditingController _amountController = TextEditingController();
 
-  late final _provider = planFormViewModelProvider(widget.planID);
+  late final AsyncNotifierProvider<PlanFormNotifier, PlanFormViewState>
+  _provider = planFormViewModelProvider(widget.planID);
 
   ModalRoute<Object?>? _route;
   final List<ModalRoute<dynamic>> _pickerRoutes = [];
@@ -111,9 +112,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
   void _closePickers() {
     final routes = List.of(_pickerRoutes);
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      for (final route in routes) {
-        dismissSheetRoute(route);
-      }
+      routes.forEach(dismissSheetRoute);
     });
   }
 
@@ -235,7 +234,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
 }
 
 class _PlanFormBody extends StatelessWidget {
-  const _PlanFormBody({
+  const new({
     required this.formState,
     required this.viewModel,
     required this.nameController,

@@ -38,17 +38,16 @@ void main() {
   );
 
   LedgerState seeded() {
-    final state = LedgerState();
-    state.addAccount(
-      Account(id: accountID, name: 'Checking', type: AccountType.cash),
-    );
-    state.addAccount(
-      Account(id: otherAccountID, name: 'Savings', type: AccountType.savings),
-    );
-    state.addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID);
-    state.addCategory(category(expenseCategoryID));
-    state.addCategory(category(incomeCategoryID, kind: CategoryKind.income));
-    return state;
+    return LedgerState()
+      ..addAccount(
+        Account(id: accountID, name: 'Checking', type: AccountType.cash),
+      )
+      ..addAccount(
+        Account(id: otherAccountID, name: 'Savings', type: AccountType.savings),
+      )
+      ..addPocket(SubPocket(id: pocketID, name: 'Bills'), accountID)
+      ..addCategory(category(expenseCategoryID))
+      ..addCategory(category(incomeCategoryID, kind: CategoryKind.income));
   }
 
   EntryTemplate template({
@@ -157,8 +156,9 @@ void main() {
 
   group('plans that are not blocked', () {
     test('a plan with nothing due', () {
-      final state = seeded()..addPlan(plan());
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()
+        ..addPlan(plan())
+        ..deleteCategory(expenseCategoryID);
 
       expect(state.blockedPlans(today: DateTime.utc(2026, 2, 10)), isEmpty);
     });
@@ -182,7 +182,7 @@ void main() {
     });
 
     test('dates after the end date are ignored', () {
-      final ended = plan(endDate: DateTime.utc(2026, 2, 1));
+      final ended = plan(endDate: DateTime.utc(2026, 2));
       final state = rawState(storedPlan: ended);
 
       expect(state.blockedPlans(today: apr20), isEmpty);
@@ -191,8 +191,9 @@ void main() {
 
   group('category in the bin', () {
     test('restores the category itself', () {
-      final state = seeded()..addPlan(plan());
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()
+        ..addPlan(plan())
+        ..deleteCategory(expenseCategoryID);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -204,11 +205,11 @@ void main() {
     });
 
     test('restores the archived parent instead of the child', () {
-      final state = seeded();
-      state.addCategory(category(parentCategoryID));
-      state.addCategory(category(childCategoryID, parentID: parentCategoryID));
-      state.addPlan(plan(entryTemplate: template(categoryID: childCategoryID)));
-      state.deleteCategory(parentCategoryID);
+      final state = seeded()
+        ..addCategory(category(parentCategoryID))
+        ..addCategory(category(childCategoryID, parentID: parentCategoryID))
+        ..addPlan(plan(entryTemplate: template(categoryID: childCategoryID)))
+        ..deleteCategory(parentCategoryID);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -222,9 +223,9 @@ void main() {
 
   group('pocket in the bin', () {
     test('as the source restores the pocket', () {
-      final state = seeded();
-      state.addPlan(plan(entryTemplate: template(sourceID: pocketID)));
-      state.deletePocket(pocketID);
+      final state = seeded()
+        ..addPlan(plan(entryTemplate: template(sourceID: pocketID)))
+        ..deletePocket(pocketID);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -241,8 +242,9 @@ void main() {
         amount: Decimal.fromInt(25),
         destinationID: pocketID,
       );
-      state.addPlan(plan(entryTemplate: transferTemplate));
-      state.deletePocket(pocketID);
+      state
+        ..addPlan(plan(entryTemplate: transferTemplate))
+        ..deletePocket(pocketID);
 
       expect(state.blockedPlans(today: feb20), [
         blocked(
@@ -369,8 +371,9 @@ void main() {
 
   group('counting', () {
     LedgerState binnedCategoryState({Map<String, Entry>? entries}) {
-      final state = seeded()..addPlan(plan());
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()
+        ..addPlan(plan())
+        ..deleteCategory(expenseCategoryID);
       return entries == null
           ? state
           : LedgerState(
@@ -408,11 +411,11 @@ void main() {
     });
 
     test('lists blocked plans in id order', () {
-      final state = seeded();
-      state.addPlan(plan(id: uuid(9)));
-      state.addPlan(plan(id: lettersPlanID));
-      state.addPlan(plan(id: uuid(10)));
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()
+        ..addPlan(plan(id: uuid(9)))
+        ..addPlan(plan(id: lettersPlanID))
+        ..addPlan(plan(id: uuid(10)))
+        ..deleteCategory(expenseCategoryID);
 
       final ids = state.blockedPlans(today: feb20).map((p) => p.planID);
 
@@ -440,8 +443,9 @@ void main() {
 
   group('purity', () {
     test('does not mutate the state', () {
-      final state = seeded()..addPlan(plan());
-      state.deleteCategory(expenseCategoryID);
+      final state = seeded()
+        ..addPlan(plan())
+        ..deleteCategory(expenseCategoryID);
       final plansBefore = Map.of(state.plans);
       final categoriesBefore = Map.of(state.categories);
 
@@ -455,17 +459,17 @@ void main() {
 
   group('parity with resolvePlans failures', () {
     test('groups the same earliest date and count per plan', () {
-      final state = seeded();
-      state.addCategory(category(parentCategoryID));
+      final state = seeded()..addCategory(category(parentCategoryID));
       final pocketTemplate = template(sourceID: pocketID);
       final parentTemplate = template(categoryID: parentCategoryID);
-      state.addPlan(plan(id: uuid(11)));
-      state.addPlan(plan(id: uuid(12), entryTemplate: pocketTemplate));
-      state.addPlan(plan(id: uuid(13), entryTemplate: parentTemplate));
-      state.resolvePlans(feb20);
-      state.updatePlan(plan(id: uuid(11)));
-      state.deleteCategory(expenseCategoryID);
-      state.deletePocket(pocketID);
+      state
+        ..addPlan(plan(id: uuid(11)))
+        ..addPlan(plan(id: uuid(12), entryTemplate: pocketTemplate))
+        ..addPlan(plan(id: uuid(13), entryTemplate: parentTemplate))
+        ..resolvePlans(feb20)
+        ..updatePlan(plan(id: uuid(11)))
+        ..deleteCategory(expenseCategoryID)
+        ..deletePocket(pocketID);
 
       final actual = state
           .blockedPlans(today: apr20)

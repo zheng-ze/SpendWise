@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:spendwise/ui/strings/app_strings.dart';
 
-const _unboundedExtent = double.infinity;
+const double _unboundedExtent = double.infinity;
 
 const _sheetPadding = 16.0;
 
 class SheetShell extends StatelessWidget {
-  const SheetShell({super.key, required this.children});
+  const new({required this.children, super.key});
 
   final List<Widget> children;
 
@@ -30,13 +30,13 @@ class SheetShell extends StatelessWidget {
 }
 
 class FormScaffold extends StatelessWidget {
-  const FormScaffold({
-    super.key,
+  const new({
     required this.title,
     required this.canSave,
     required this.onSave,
     required this.error,
     required this.child,
+    super.key,
   });
 
   final String title;

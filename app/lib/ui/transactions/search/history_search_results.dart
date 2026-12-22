@@ -19,8 +19,8 @@ import 'package:spendwise/ui/transactions/top_categories_section.dart';
 const historySearchNoMatchesTitle = 'No matches';
 const historySearchErrorMessage = "Couldn't load your search results";
 
-const _emptyIcon = Icons.search_off;
-const _rowIcon = Icons.receipt_long_outlined;
+const IconData _emptyIcon = Icons.search_off;
+const IconData _rowIcon = Icons.receipt_long_outlined;
 const _incomeLabel = 'Income';
 const _expenseLabel = 'Expense';
 const _trayTopGap = 10.0;
@@ -36,11 +36,7 @@ const _amountMaxWidth = 120.0;
 const _skeletonLines = 4;
 
 class HistorySearchResults extends StatelessWidget {
-  const HistorySearchResults({
-    super.key,
-    required this.query,
-    required this.onOpenEntry,
-  });
+  const new({required this.query, required this.onOpenEntry, super.key});
 
   final String query;
   final ValueChanged<String> onOpenEntry;
@@ -56,11 +52,7 @@ class HistorySearchResults extends StatelessWidget {
 }
 
 class HistorySearchResultsSliver extends ConsumerWidget {
-  const HistorySearchResultsSliver({
-    super.key,
-    required this.query,
-    required this.onOpenEntry,
-  });
+  const new({required this.query, required this.onOpenEntry, super.key});
 
   final String query;
   final ValueChanged<String> onOpenEntry;
@@ -101,7 +93,7 @@ class HistorySearchResultsSliver extends ConsumerWidget {
 }
 
 class _SearchTray extends StatelessWidget {
-  const _SearchTray({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -115,7 +107,7 @@ class _SearchTray extends StatelessWidget {
 }
 
 class _MonthSliver extends StatelessWidget {
-  const _MonthSliver({required this.group, required this.onOpenEntry});
+  const new({required this.group, required this.onOpenEntry});
 
   final HistorySearchMonthGroup group;
   final ValueChanged<String> onOpenEntry;
@@ -156,7 +148,7 @@ class _MonthSliver extends StatelessWidget {
 }
 
 class _SearchRow extends StatelessWidget {
-  const _SearchRow({
+  const new({
     required this.row,
     required this.isLast,
     required this.onOpenEntry,
@@ -179,7 +171,7 @@ class _SearchRow extends StatelessWidget {
 }
 
 class _Totals extends StatelessWidget {
-  const _Totals({required this.income, required this.expense});
+  const new({required this.income, required this.expense});
 
   final Decimal income;
   final Decimal expense;
@@ -208,7 +200,7 @@ class _Totals extends StatelessWidget {
 }
 
 class _SignedAmount extends StatelessWidget {
-  const _SignedAmount({required this.value});
+  const new({required this.value});
 
   final Decimal value;
 
@@ -222,7 +214,7 @@ class _SignedAmount extends StatelessWidget {
 }
 
 class _SearchRowFrame extends StatelessWidget {
-  const _SearchRowFrame({required this.isLast, required this.child});
+  const new({required this.isLast, required this.child});
 
   final bool isLast;
   final Widget child;
@@ -241,7 +233,7 @@ class _SearchRowFrame extends StatelessWidget {
 }
 
 class _SearchRowContent extends StatelessWidget {
-  const _SearchRowContent({required this.row});
+  const new({required this.row});
 
   final HistorySearchRow row;
 

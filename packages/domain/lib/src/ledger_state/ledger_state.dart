@@ -139,7 +139,7 @@ class LedgerState extends LedgerView {
     assert(() {
       _assertChecked();
       return true;
-    }());
+    }(), 'Invariants must hold after a mutation.');
     return changes;
   }
 
@@ -147,7 +147,7 @@ class LedgerState extends LedgerView {
     assert(() {
       _assertChecked();
       return true;
-    }());
+    }(), 'Invariants must hold after plan resolution.');
     return resolution;
   }
 

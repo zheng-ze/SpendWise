@@ -11,11 +11,11 @@ import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import '../support/boot_ready.dart';
 
 class _CloseCountingExecutor extends QueryExecutor {
-  _CloseCountingExecutor(this._inner);
+  new(this._inner);
 
   final QueryExecutor _inner;
 
-  var closeCalls = 0;
+  int closeCalls = 0;
 
   final _closed = Completer<void>();
 
@@ -68,7 +68,7 @@ class _CloseCountingExecutor extends QueryExecutor {
 }
 
 final class _DatabaseDisposeCounter extends ProviderObserver {
-  var ledgerDatabaseDisposes = 0;
+  int ledgerDatabaseDisposes = 0;
 
   @override
   void didDisposeProvider(ProviderObserverContext context) {
@@ -79,7 +79,7 @@ final class _DatabaseDisposeCounter extends ProviderObserver {
 }
 
 class _FlakyOpener {
-  var calls = 0;
+  int calls = 0;
 
   Future<QueryExecutor> open() async {
     calls += 1;

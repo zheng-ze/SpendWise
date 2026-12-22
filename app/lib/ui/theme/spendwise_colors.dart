@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class SpendWiseColors extends ThemeExtension<SpendWiseColors> {
-  const SpendWiseColors({
+  const new({
     required this.base,
     required this.surface,
     required this.raised,

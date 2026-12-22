@@ -5,7 +5,7 @@ import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 
 class Ledger extends ChangeNotifier {
-  Ledger({LedgerState? state, EventBus? bus})
+  new({LedgerState? state, EventBus? bus})
     : _state = state ?? LedgerState(),
       bus = bus ?? EventBus();
 
@@ -26,13 +26,16 @@ class Ledger extends ChangeNotifier {
   int get revision => _revision;
 
   List<LedgerChange> _mutate(List<LedgerChange> Function(LedgerState) mutator) {
-    assert(ChangeNotifier.debugAssertNotDisposed(this));
+    assert(
+      ChangeNotifier.debugAssertNotDisposed(this),
+      'The ledger was used after being disposed.',
+    );
 
     final changes = mutator(_state);
     assert(() {
       _state.assertInvariants();
       return true;
-    }());
+    }(), 'Ledger invariants must hold after every mutation.');
     return _commit(changes);
   }
 

@@ -33,8 +33,9 @@ class BannedStoredBuildContext extends AnalysisRule {
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addFieldDeclaration(this, visitor);
-    registry.addTopLevelVariableDeclaration(this, visitor);
+    registry
+      ..addFieldDeclaration(this, visitor)
+      ..addTopLevelVariableDeclaration(this, visitor);
   }
 }
 

@@ -4,7 +4,7 @@ Color _selectionFill(bool selected, Color mark, Color fallback) =>
     selected ? mark : fallback;
 
 class _Tappable extends StatelessWidget {
-  const _Tappable({required this.onTap, required this.child});
+  const new({required this.onTap, required this.child});
 
   final VoidCallback? onTap;
   final Widget child;
@@ -26,14 +26,13 @@ TextPainter _measure(
   int maxLines,
   String? ellipsis,
 ) {
-  final painter = TextPainter(
+  return TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: direction,
     textScaler: scaler,
     maxLines: maxLines,
     ellipsis: ellipsis,
   )..layout(maxWidth: maxWidth);
-  return painter;
 }
 
 TextStyle _blockLabelStyle(BuildContext context) {

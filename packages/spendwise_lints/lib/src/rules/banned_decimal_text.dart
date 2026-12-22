@@ -39,8 +39,9 @@ class BannedDecimalText extends AnalysisRule {
     final path = context.definingUnit.file.path;
     if (!isCheckedFile(path) || pathInAny(path, _textSeams)) return;
     final visitor = _Visitor(this);
-    registry.addMethodInvocation(this, visitor);
-    registry.addInterpolationExpression(this, visitor);
+    registry
+      ..addMethodInvocation(this, visitor)
+      ..addInterpolationExpression(this, visitor);
   }
 }
 

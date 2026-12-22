@@ -67,9 +67,9 @@ void main() {
     );
 
     final months = monthSummaries(state, day(2026), now: day(2026, 7, 15));
-    final july = months.firstWhere((m) => m.month == day(2026, 7, 1));
+    final july = months.firstWhere((m) => m.month == day(2026, 7));
 
-    final statsTotal = statsExpenseTotal(state, day(2026, 7, 1));
+    final statsTotal = statsExpenseTotal(state, day(2026, 7));
 
     expect(july.expenses, dec('100'));
     expect(statsTotal, dec('100'));

@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('Decimal is nameable through the barrel alone', () {
-    final Decimal amount = Decimal.fromInt(-25);
+    final amount = Decimal.fromInt(-25);
 
     expect(amount, Decimal.parse('-25'));
     expect(
@@ -18,11 +18,8 @@ void main() {
   });
 
   test('the accounting types are nameable through the barrel alone', () {
-    final NetWorth worth = NetWorth(Decimal.zero, Decimal.zero);
-    final DateRange window = DateRange(
-      DateTime.utc(2026, 4),
-      DateTime.utc(2026, 5),
-    );
+    final worth = NetWorth(Decimal.zero, Decimal.zero);
+    final window = DateRange(DateTime.utc(2026, 4), DateTime.utc(2026, 5));
     const CategoryResolution resolution = Uncategorized();
 
     expect(worth.asset, Decimal.zero);
@@ -32,7 +29,7 @@ void main() {
   });
 
   test('planGeneratedEntryIDs is nameable through the barrel alone', () {
-    final Set<String> ids = planGeneratedEntryIDs(
+    final ids = planGeneratedEntryIDs(
       ledger: LedgerState(),
       window: DateRange(DateTime.utc(2026, 4), DateTime.utc(2026, 5)),
       today: DateTime.utc(2026, 4, 15),
@@ -42,7 +39,7 @@ void main() {
   });
 
   test('replay is nameable through the barrel alone', () {
-    final LedgerState state = LedgerState.replaying([
+    final state = LedgerState.replaying([
       UpsertAccount(
         Account(id: _accountID, name: 'wallet', type: AccountType.savings),
       ),
@@ -54,8 +51,7 @@ void main() {
           sourceID: _accountID,
         ),
       ),
-    ]);
-    state.apply([UpsertCategory(_category)]);
+    ])..apply([UpsertCategory(_category)]);
 
     expect(state.entries.values.single.name, 'rent');
     expect(state.categories[_category.id], _category);

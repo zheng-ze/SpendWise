@@ -11,18 +11,14 @@ import 'package:spendwise/ui/strings/app_strings.dart';
 const _headerRowMinHeight = 48.0;
 const _headerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
 const _segmentPadding = EdgeInsets.symmetric(horizontal: 16);
-const _options = [
+const List<SegmentedOption<MoneySegment>> _options = [
   SegmentedOption(value: MoneySegment.budgets, label: 'Budgets'),
   SegmentedOption(value: MoneySegment.accounts, label: 'Accounts'),
   SegmentedOption(value: MoneySegment.plans, label: 'Plans'),
 ];
 
 class MoneyHeader extends ConsumerWidget {
-  const MoneyHeader({
-    super.key,
-    required this.segment,
-    required this.presentation,
-  });
+  const new({required this.segment, required this.presentation, super.key});
 
   final MoneySegment segment;
   final ShellPagePresentation presentation;
@@ -50,7 +46,8 @@ class MoneyHeader extends ConsumerWidget {
       options: _options,
       value: segment,
       small: presentation == ShellPagePresentation.singleColumn,
-      onChanged: (value) => ref.read(moneySegmentProvider.notifier).show(value),
+      onChanged: (value) =>
+          ref.read(moneySegmentProvider.notifier).value = value,
     );
     return Column(
       children: [
@@ -63,7 +60,7 @@ class MoneyHeader extends ConsumerWidget {
 }
 
 class _BudgetsMonthSelector extends ConsumerWidget {
-  const _BudgetsMonthSelector();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,13 +68,13 @@ class _BudgetsMonthSelector extends ConsumerWidget {
       value: ref.watch(budgetsMonthProvider),
       step: MonthYearStep.month,
       onChanged: (value) =>
-          ref.read(budgetsMonthChoiceProvider.notifier).set(value),
+          ref.read(budgetsMonthChoiceProvider.notifier).value = value,
     );
   }
 }
 
 class _MoneyAction extends ConsumerWidget {
-  const _MoneyAction({required this.segment});
+  const new({required this.segment});
 
   final MoneySegment segment;
 

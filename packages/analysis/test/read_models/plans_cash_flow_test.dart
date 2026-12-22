@@ -6,11 +6,11 @@ import 'package:test/test.dart';
 import 'package:test_support/builders.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
-final _dbs = uuid(1);
-final _card = uuid(2);
-final _savings = uuid(3);
-final _pocket = uuid(4);
-final _archived = uuid(5);
+final String _dbs = uuid(1);
+final String _card = uuid(2);
+final String _savings = uuid(3);
+final String _pocket = uuid(4);
+final String _archived = uuid(5);
 
 Decimal _d(String value) => Decimal.parse(value);
 
@@ -37,10 +37,10 @@ List<MoneySource> _sources({
 RecurringPlan _plan(
   int n, {
   required String amount,
+  required DateTime anchor,
   String? source,
   String? destination,
   RecurrenceFrequency frequency = RecurrenceFrequency.monthly,
-  required DateTime anchor,
   DateTime? cursor,
   DateTime? endDate,
 }) {

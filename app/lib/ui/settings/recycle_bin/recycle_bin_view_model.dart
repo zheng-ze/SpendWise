@@ -12,7 +12,7 @@ import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 enum BinRowKind { entry, account, pocket, category }
 
 class BinRow {
-  const BinRow({
+  const new({
     required this.kind,
     required this.id,
     required this.name,
@@ -30,7 +30,7 @@ class BinRow {
 }
 
 class BinEntryRow extends BinRow {
-  const BinEntryRow({
+  const new({
     required super.id,
     required super.name,
     required String super.symbolName,
@@ -72,9 +72,8 @@ List<BinRow> _sortedArchivedRows<T>(
   bool Function(T item) isArchived,
   BinRow Function(T item) toRow,
 ) {
-  final rows = source.where(isArchived).map(toRow).toList()
+  return source.where(isArchived).map(toRow).toList()
     ..sort((a, b) => a.name.compareTo(b.name));
-  return rows;
 }
 
 List<BinRow> _accountRows(LedgerView state) => _sortedArchivedRows(
@@ -112,16 +111,16 @@ List<BinRow> _categoryRows(LedgerView state) => _sortedArchivedRows(
   ),
 );
 
-sealed class RecycleBinStep {}
+sealed class RecycleBinStep;
 
 class PurgeConfirmationRequested extends RecycleBinStep {
-  PurgeConfirmationRequested(this.row);
+  new(this.row);
 
   final BinRow row;
 }
 
 class RecycleBinViewState {
-  const RecycleBinViewState({
+  const new({
     required this.entries,
     required this.accounts,
     required this.pockets,
@@ -150,8 +149,7 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
   @override
   RecycleBinViewState build() {
     ref.watch(ledgerSessionProvider);
-    final currentLedger = ledger;
-    currentLedger.addListener(_onLedgerChanged);
+    final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     return _viewState();
   }
@@ -206,7 +204,8 @@ class RecycleBinNotifier extends AsyncNotifier<RecycleBinViewState>
   }
 }
 
-final recycleBinViewModelProvider =
+final AsyncNotifierProvider<RecycleBinNotifier, RecycleBinViewState>
+recycleBinViewModelProvider =
     AsyncNotifierProvider.autoDispose<RecycleBinNotifier, RecycleBinViewState>(
       RecycleBinNotifier.new,
       retry: (_, _) => null,

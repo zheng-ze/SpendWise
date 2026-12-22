@@ -33,8 +33,8 @@ class _ThrowingRules extends InsightRules {
   }
 }
 
-final _checkingID = testId(100);
-final _foodID = testId(101);
+final String _checkingID = testId(100);
+final String _foodID = testId(101);
 final _queriesToday = DateTime.utc(2027, 5, 15);
 
 int _entryCounter = 0;

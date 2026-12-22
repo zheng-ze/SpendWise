@@ -4,7 +4,7 @@ const _defaultSize = 20.0;
 const _strokeWidth = 2.0;
 
 class InlineSpinner extends StatelessWidget {
-  const InlineSpinner({super.key, this.size = _defaultSize});
+  const new({super.key, this.size = _defaultSize});
 
   final double size;
 

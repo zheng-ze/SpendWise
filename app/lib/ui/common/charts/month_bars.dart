@@ -10,10 +10,7 @@ enum MonthBarStatus { value, incomplete, gap, blank }
 
 @immutable
 class MonthBarSlot {
-  const MonthBarSlot({
-    this.value = _emptyValue,
-    this.status = MonthBarStatus.value,
-  });
+  const new({this.value = _emptyValue, this.status = MonthBarStatus.value});
 
   final double value;
 
@@ -21,9 +18,9 @@ class MonthBarSlot {
 }
 
 class MonthBars extends StatelessWidget {
-  const MonthBars({
-    super.key,
+  const new({
     required this.slots,
+    super.key,
     this.selectedIndex,
     this.onSelect,
     this.maxValue,
@@ -40,23 +37,21 @@ class MonthBars extends StatelessWidget {
 
   static const _barWidth = 16.0;
 
-  static const _transparent = Colors.transparent;
+  static const Color _transparent = Colors.transparent;
 
   static const _noStroke = BorderSide(width: 0, color: _transparent);
-
-  static const _limitLineWidth = 2.0;
 
   static const _limitDashLength = 6;
 
   static const _limitDashGap = 4;
 
-  static const _limitDashPattern = [_limitDashLength, _limitDashGap];
+  static const List<int> _limitDashPattern = [_limitDashLength, _limitDashGap];
 
   static const _barRadius = BorderRadius.vertical(
     top: Radius.circular(_topRadius),
   );
 
-  static const _tooltipTransparent = Colors.transparent;
+  static const Color _tooltipTransparent = Colors.transparent;
 
   final List<MonthBarSlot> slots;
 
@@ -103,7 +98,6 @@ class MonthBars extends StatelessWidget {
           HorizontalLine(
             y: limitLine,
             color: lineColor,
-            strokeWidth: _limitLineWidth,
             dashArray: _limitDashPattern,
           ),
       ],

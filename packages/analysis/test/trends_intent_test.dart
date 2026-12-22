@@ -5,7 +5,7 @@ import 'package:domain/domain.dart';
 import 'package:test/test.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
-final _currentMonth = monthSerial(_today);
+final int _currentMonth = monthSerial(_today);
 final _context = TrendsContext(
   currentMonth: _currentMonth,
   bounds: TrendsBounds.fromFirstRecord(DateTime.utc(2020, 3), _currentMonth),

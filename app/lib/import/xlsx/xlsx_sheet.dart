@@ -1,5 +1,5 @@
 final class XlsxSheet {
-  const XlsxSheet({required this.rows, required this.date1904});
+  const new({required this.rows, required this.date1904});
 
   final List<List<String>> rows;
 
@@ -7,7 +7,7 @@ final class XlsxSheet {
 }
 
 final class XlsxReadFailure implements Exception {
-  const XlsxReadFailure(this.message, {this.cause});
+  const new(this.message, {this.cause});
 
   final String message;
 

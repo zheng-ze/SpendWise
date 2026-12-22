@@ -22,10 +22,7 @@ Future<ReceiptChoice?> showReceiptChoiceSheet({
   required AppSheetPresentation Function(BuildContext) presentation,
   void Function(AppSheetRoute<ReceiptChoice>)? onRouteCreated,
 }) {
-  final sheet = AppPickerSheet(
-    title: _titleLabel,
-    body: const _ReceiptChoiceBody(),
-  );
+  const sheet = AppPickerSheet(title: _titleLabel, body: _ReceiptChoiceBody());
   return showPickerAppSheet<ReceiptChoice>(
     context,
     presentation: presentation,
@@ -35,7 +32,7 @@ Future<ReceiptChoice?> showReceiptChoiceSheet({
 }
 
 class _ReceiptChoiceBody extends StatelessWidget {
-  const _ReceiptChoiceBody();
+  const new();
 
   @override
   Widget build(BuildContext context) {

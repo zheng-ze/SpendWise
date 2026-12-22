@@ -8,7 +8,7 @@ const _daysUnit = 'days';
 const _closesPrefix = 'Closes ';
 
 class OverviewCardStatementRow extends Equatable {
-  const OverviewCardStatementRow({
+  const new({
     required this.cardName,
     required this.payable,
     required this.daysToCut,

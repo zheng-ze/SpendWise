@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 
 class MoneyTransactionsRoute extends AppPageRoute<void> {
-  MoneyTransactionsRoute({
-    required this.preferredSourceId,
-    required super.builder,
-  });
+  new({required this.preferredSourceId, required super.builder});
 
   final String? preferredSourceId;
 }

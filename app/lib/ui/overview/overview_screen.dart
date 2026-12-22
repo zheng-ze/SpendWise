@@ -13,7 +13,7 @@ import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class OverviewScreen extends ConsumerWidget {
-  const OverviewScreen({
+  const new({
     super.key,
     this.layoutMode = ShellLayoutMode.phone,
     this.presentation = ShellPagePresentation.fullPage,
@@ -41,7 +41,7 @@ class OverviewScreen extends ConsumerWidget {
 }
 
 class _OverviewBody extends StatelessWidget {
-  const _OverviewBody({
+  const new({
     required this.layoutMode,
     required this.presentation,
     required this.day,
@@ -81,7 +81,7 @@ class _OverviewBody extends StatelessWidget {
 }
 
 class _OverviewHeader extends StatelessWidget {
-  const _OverviewHeader({required this.day, required this.onEditOverview});
+  const new({required this.day, required this.onEditOverview});
 
   final DateTime day;
   final VoidCallback onEditOverview;

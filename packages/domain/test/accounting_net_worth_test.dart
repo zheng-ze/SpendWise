@@ -9,11 +9,11 @@ void main() {
   final p = uuid(3);
 
   test('net worth splits by sign, not by type', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a, type: AccountType.savings));
-    ledger.addAccount(account(b, type: AccountType.card));
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(-300), sourceID: b));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addAccount(account(b, type: AccountType.card))
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(-300), sourceID: b));
 
     final worth = Accounting.netWorth(ledger);
 
@@ -22,29 +22,29 @@ void main() {
   });
 
   test('a card in credit is an asset', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a, type: AccountType.card));
-    ledger.addEntry(entry(amount: money(250), sourceID: a));
+    final ledger = LedgerState()
+      ..addAccount(account(a, type: AccountType.card))
+      ..addEntry(entry(amount: money(250), sourceID: a));
 
     expect(Accounting.netWorth(ledger), NetWorth(money(250), Decimal.zero));
   });
 
   test('net worth excludes an account flagged out of it', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addAccount(account(b, includeInNetWorth: false));
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(5000), sourceID: b));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addAccount(account(b, includeInNetWorth: false))
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(5000), sourceID: b));
 
     expect(Accounting.netWorth(ledger).asset, money(1000));
   });
 
   test('net worth counts pocket balances through the parent', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addPocket(pocket(p), a);
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(400), sourceID: a, destinationID: p));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addPocket(pocket(p), a)
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(400), sourceID: a, destinationID: p));
 
     final worth = Accounting.netWorth(ledger);
 
@@ -53,22 +53,22 @@ void main() {
   });
 
   test('net worth excludes an archived account', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addAccount(account(b));
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(5000), sourceID: b));
-    ledger.deleteAccount(b);
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addAccount(account(b))
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(5000), sourceID: b))
+      ..deleteAccount(b);
 
     expect(Accounting.netWorth(ledger).asset, money(1000));
   });
 
   test('an archived account still counts as a transfer endpoint', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addAccount(account(b));
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(400), sourceID: a, destinationID: b));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addAccount(account(b))
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(400), sourceID: a, destinationID: b));
 
     expect(Accounting.netWorth(ledger).asset, money(1000));
 
@@ -88,22 +88,22 @@ void main() {
   });
 
   test('an account-to-account transfer is zero sum for net worth', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addAccount(account(b));
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(400), sourceID: a, destinationID: b));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addAccount(account(b))
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(400), sourceID: a, destinationID: b));
 
     expect(Accounting.netWorth(ledger).asset, money(1000));
   });
 
   test('an archived pocket leaves its parent total', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addPocket(pocket(p), a);
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(400), sourceID: a, destinationID: p));
-    ledger.deletePocket(p);
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addPocket(pocket(p), a)
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(400), sourceID: a, destinationID: p))
+      ..deletePocket(p);
 
     expect(Accounting.netWorth(ledger).asset, money(600));
   });
@@ -116,21 +116,21 @@ void main() {
   });
 
   test('a pocket is never counted at top level', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a, includeInNetWorth: false));
-    ledger.addPocket(pocket(p), a);
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(400), sourceID: a, destinationID: p));
+    final ledger = LedgerState()
+      ..addAccount(account(a, includeInNetWorth: false))
+      ..addPocket(pocket(p), a)
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(400), sourceID: a, destinationID: p));
 
     expect(Accounting.netWorth(ledger).asset, Decimal.zero);
   });
 
   test('a liability pocket contributes through its active parent account', () {
-    final ledger = LedgerState();
-    ledger.addAccount(account(a));
-    ledger.addPocket(pocket(p), a);
-    ledger.addEntry(entry(amount: money(1000), sourceID: a));
-    ledger.addEntry(entry(amount: money(-150), sourceID: p));
+    final ledger = LedgerState()
+      ..addAccount(account(a))
+      ..addPocket(pocket(p), a)
+      ..addEntry(entry(amount: money(1000), sourceID: a))
+      ..addEntry(entry(amount: money(-150), sourceID: p));
 
     expect(Accounting.netWorth(ledger), NetWorth(money(850), Decimal.zero));
   });
@@ -140,31 +140,30 @@ void main() {
     final dayBefore = DateTime.utc(2026, 3, 9);
 
     LedgerState ledgerWithTwoAccounts() {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addAccount(account(b));
-      return ledger;
+      return LedgerState()
+        ..addAccount(account(a))
+        ..addAccount(account(b));
     }
 
     test('an entry on the cutoff day is excluded', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
-      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(100), sourceID: a, date: dayBefore))
+        ..addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
 
       expect(Accounting.netWorth(ledger, before: cutoff).asset, money(100));
     });
 
     test('the entry on the day before is included', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
 
       expect(Accounting.netWorth(ledger, before: cutoff).asset, money(100));
     });
 
     test('a time-of-day cutoff normalises to its named day', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
-      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(100), sourceID: a, date: dayBefore))
+        ..addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
 
       final worth = Accounting.netWorth(
         ledger,
@@ -175,9 +174,9 @@ void main() {
     });
 
     test('a local cutoff normalises to its named day', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
-      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(100), sourceID: a, date: dayBefore))
+        ..addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
 
       final worth = Accounting.netWorth(
         ledger,
@@ -188,16 +187,16 @@ void main() {
     });
 
     test('a transfer dated before the cutoff keeps both endpoints', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore));
-      ledger.addEntry(
-        entry(
-          amount: money(400),
-          sourceID: a,
-          destinationID: b,
-          date: dayBefore,
-        ),
-      );
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore))
+        ..addEntry(
+          entry(
+            amount: money(400),
+            sourceID: a,
+            destinationID: b,
+            date: dayBefore,
+          ),
+        );
 
       final worth = Accounting.netWorth(ledger, before: cutoff);
 
@@ -205,11 +204,16 @@ void main() {
     });
 
     test('a transfer dated on the cutoff is excluded from both endpoints', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore));
-      ledger.addEntry(
-        entry(amount: money(400), sourceID: a, destinationID: b, date: cutoff),
-      );
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(1000), sourceID: a, date: dayBefore))
+        ..addEntry(
+          entry(
+            amount: money(400),
+            sourceID: a,
+            destinationID: b,
+            date: cutoff,
+          ),
+        );
 
       final worth = Accounting.netWorth(ledger, before: cutoff);
 
@@ -217,9 +221,9 @@ void main() {
     });
 
     test('without a cutoff every entry counts', () {
-      final ledger = ledgerWithTwoAccounts();
-      ledger.addEntry(entry(amount: money(100), sourceID: a, date: dayBefore));
-      ledger.addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
+      final ledger = ledgerWithTwoAccounts()
+        ..addEntry(entry(amount: money(100), sourceID: a, date: dayBefore))
+        ..addEntry(entry(amount: money(50), sourceID: a, date: cutoff));
 
       expect(Accounting.netWorth(ledger).asset, money(150));
     });

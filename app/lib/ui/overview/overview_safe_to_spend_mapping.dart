@@ -5,18 +5,18 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 
 sealed class OverviewSafeToSpend {
-  const OverviewSafeToSpend();
+  const new();
 }
 
 class OverviewSafeToSpendNoAccount extends OverviewSafeToSpend with Equatable {
-  const OverviewSafeToSpendNoAccount();
+  const new();
 
   @override
   List<Object?> get props => [];
 }
 
 class OverviewSafeToSpendFigures extends OverviewSafeToSpend with Equatable {
-  const OverviewSafeToSpendFigures({
+  const new({
     required this.spendableBalance,
     required this.cardsOwed,
     required this.plannedOutflows,

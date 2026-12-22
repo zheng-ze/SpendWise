@@ -34,7 +34,7 @@ class ManualClock {
 }
 
 class _Armed implements AppTimer {
-  _Armed(this.delay, this.onFire, this.owner);
+  new(this.delay, this.onFire, this.owner);
 
   final Duration delay;
   final void Function() onFire;
@@ -67,12 +67,12 @@ class FlakyInterceptor extends QueryInterceptor {
       await inner.rollback();
       throw const _DiskFailure();
     }
-    return super.commitTransaction(inner);
+    await super.commitTransaction(inner);
   }
 }
 
 class _DiskFailure implements Exception {
-  const _DiskFailure();
+  const new();
 
   @override
   String toString() => 'disk failure';
@@ -123,7 +123,7 @@ void main() {
     symbol: 'fork',
   );
 
-  Future<void> settle() => pumpEventQueue(times: 20);
+  Future<void> settle() => pumpEventQueue();
 
   Future<void> debouncedSave() async {
     await settle();
@@ -500,8 +500,8 @@ void main() {
     });
 
     test('flushNow starts the store when it was never started', () async {
-      final unstarted = DriftLedgerStore(db, armTimer: clock.arm);
-      unstarted.enqueue([UpsertAccount(account('a1', 'v1'))]);
+      final unstarted = DriftLedgerStore(db, armTimer: clock.arm)
+        ..enqueue([UpsertAccount(account('a1', 'v1'))]);
 
       await unstarted.flushNow();
 
@@ -726,8 +726,8 @@ void main() {
             sourceID: 'a1',
           ),
           frequency: RecurrenceFrequency.monthly,
-          anchor: DateTime.utc(2026, 1, 1),
-          lastResolvedDate: DateTime.utc(2026, 1, 1),
+          anchor: DateTime.utc(2026),
+          lastResolvedDate: DateTime.utc(2026),
         );
 
         store.enqueue([UpsertPlan(plan)]);
@@ -780,8 +780,8 @@ void main() {
         sourceID: 'a1',
       ),
       frequency: RecurrenceFrequency.monthly,
-      anchor: DateTime.utc(2026, 1, 1),
-      lastResolvedDate: DateTime.utc(2026, 1, 1),
+      anchor: DateTime.utc(2026),
+      lastResolvedDate: DateTime.utc(2026),
     );
 
     domain.Budget budget(String id) =>
@@ -812,8 +812,9 @@ void main() {
 
     test('anArchivedEntryPersistsAsLifecycleOneAndReloadsIntoTheBin', () async {
       final active = entry('e1', '12.34');
-      store.enqueue([UpsertAccount(account('a', 'wallet'))]);
-      store.enqueue([UpsertEntry(active)]);
+      store
+        ..enqueue([UpsertAccount(account('a', 'wallet'))])
+        ..enqueue([UpsertEntry(active)]);
       await store.flushNow();
 
       store.enqueue([
@@ -1096,7 +1097,7 @@ void main() {
       await store.flushNow();
     }
 
-    Future<rows.Entry> selectEntryRow(String id) async =>
+    Future<rows.Entry> selectEntryRow(String id) =>
         (db.select(db.entries)..where((row) => row.id.equals(id))).getSingle();
 
     test('aNotedEntryRoundTripsThroughTheStore', () async {
@@ -1144,12 +1145,7 @@ void main() {
         );
 
         await writeEntryChange(
-          buildNotedEntry(
-            'e-u',
-            amount: '20',
-            sourceID: 'a',
-            destinationID: 'b',
-          ),
+          buildNotedEntry('e-u', amount: '20', destinationID: 'b'),
         );
 
         final row = await selectEntryRow('e-u');
@@ -1286,7 +1282,7 @@ void main() {
       await store.flushNow();
     }
 
-    Future<rows.Plan> selectPlanRow(String id) async =>
+    Future<rows.Plan> selectPlanRow(String id) =>
         (db.select(db.plans)..where((row) => row.id.equals(id))).getSingle();
 
     test('aNotedPlanRoundTripsThroughTheStore', () async {

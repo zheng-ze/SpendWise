@@ -6,13 +6,13 @@ import 'package:meta/meta.dart';
 @immutable
 class TransactionCategory {
   TransactionCategory({
-    String? id,
     required this.name,
     required this.kind,
     required this.colorHex,
     required this.includeInAnalysis,
     required String? parentID,
     required this.symbol,
+    String? id,
     this.lifecycle = LifecycleState.active,
   }) : id = normalizedOrNewID(id),
        parentID = normalizedOptionalID(parentID);

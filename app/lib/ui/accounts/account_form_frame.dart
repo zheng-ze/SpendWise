@@ -8,15 +8,15 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
 const _errorSubject = 'account';
 const _saveLabel = 'Save';
-const _saveWidth = double.infinity;
+const double _saveWidth = double.infinity;
 
 class AccountFormFrame extends StatelessWidget {
-  const AccountFormFrame({
-    super.key,
+  const new({
     required this.title,
     required this.children,
     required this.error,
     required this.onSave,
+    super.key,
   });
 
   final String title;

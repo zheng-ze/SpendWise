@@ -11,14 +11,14 @@ const _emptyBody =
     'Record an expense to start your monthly picture and breakdown.';
 
 class TrendsLoadingView extends StatelessWidget {
-  const TrendsLoadingView({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => const LoadingTrays();
 }
 
 class TrendsErrorView extends StatelessWidget {
-  const TrendsErrorView({super.key, required this.onRetry});
+  const new({required this.onRetry, super.key});
 
   final VoidCallback onRetry;
 
@@ -33,7 +33,7 @@ class TrendsErrorView extends StatelessWidget {
 }
 
 class TrendsEmptyView extends StatelessWidget {
-  const TrendsEmptyView({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -19,7 +19,7 @@ class PluginAndroidEngine implements AndroidEngine {
       imageBytes,
     );
     if (result == null) {
-      throw TextRecognitionFailure(
+      throw const TextRecognitionFailure(
         'Android text-recognition channel returned null',
       );
     }

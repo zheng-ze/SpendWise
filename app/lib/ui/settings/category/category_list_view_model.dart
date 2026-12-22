@@ -4,17 +4,17 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 
-sealed class CategoryListStep {}
+sealed class CategoryListStep;
 
 class CategoryFormRequested extends CategoryListStep {
-  CategoryFormRequested({this.category, this.presetParentID});
+  new({this.category, this.presetParentID});
 
   final TransactionCategory? category;
   final String? presetParentID;
 }
 
 class CategoryListViewState {
-  const CategoryListViewState({required this.income, required this.expense});
+  const new({required this.income, required this.expense});
 
   final List<TransactionCategory> income;
   final List<TransactionCategory> expense;
@@ -35,8 +35,7 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
   @override
   CategoryListViewState build() {
     ref.watch(ledgerSessionProvider);
-    final currentLedger = ledger;
-    currentLedger.addListener(_onLedgerChanged);
+    final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     return _viewState();
   }
@@ -67,7 +66,8 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
   }
 }
 
-final categoryListViewModelProvider =
+final AsyncNotifierProvider<CategoryListNotifier, CategoryListViewState>
+categoryListViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       CategoryListNotifier,
       CategoryListViewState

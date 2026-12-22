@@ -23,9 +23,7 @@ void main() {
   test('cannot save with a blank name', () async {
     final container = buildContainer(Ledger());
     await container.read(accountFormViewModelProvider.future);
-    final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-    viewModel.setName('   ');
+    container.read(accountFormViewModelProvider.notifier).setName('   ');
 
     expect(
       container.read(accountFormViewModelProvider).value?.canSave,
@@ -55,10 +53,9 @@ void main() {
     );
     final container = buildContainer(ledger);
     await container.read(accountFormViewModelProvider.future);
-    final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-    viewModel.setKind(AccountFormKind.subpocket);
-    viewModel.setName('Rent');
+    final viewModel = container.read(accountFormViewModelProvider.notifier)
+      ..setKind(AccountFormKind.subpocket)
+      ..setName('Rent');
 
     expect(
       container.read(accountFormViewModelProvider).value?.canSave,
@@ -93,8 +90,9 @@ void main() {
     final viewModel = container.read(accountFormViewModelProvider.notifier);
     final recorder = StepRecorder<AccountFormStep>(viewModel);
 
-    viewModel.setName('Rent');
-    viewModel.applyPickedParent(account.id);
+    viewModel
+      ..setName('Rent')
+      ..applyPickedParent(account.id);
 
     expect(recorder.steps, isEmpty);
   });
@@ -146,10 +144,9 @@ void main() {
       final ledger = Ledger();
       final container = buildContainer(ledger);
       await container.read(accountFormViewModelProvider.future);
-      final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-      viewModel.setName('Wallet');
-      viewModel.setBalance('100');
+      final viewModel = container.read(accountFormViewModelProvider.notifier)
+        ..setName('Wallet')
+        ..setBalance('100');
       await viewModel.save();
 
       expect(ledger.state.entries, hasLength(1));
@@ -161,10 +158,9 @@ void main() {
     final ledger = Ledger();
     final container = buildContainer(ledger);
     await container.read(accountFormViewModelProvider.future);
-    final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-    viewModel.setName('Wallet');
-    viewModel.setStatementDay(5);
+    final viewModel = container.read(accountFormViewModelProvider.notifier)
+      ..setName('Wallet')
+      ..setStatementDay(5);
     await viewModel.save();
 
     expect(ledger.state.activeAccounts.single.statementDay, isNull);
@@ -174,11 +170,10 @@ void main() {
     final ledger = Ledger();
     final container = buildContainer(ledger);
     await container.read(accountFormViewModelProvider.future);
-    final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-    viewModel.setName('Visa');
-    viewModel.setType(AccountType.card);
-    viewModel.setStatementDay(15);
+    final viewModel = container.read(accountFormViewModelProvider.notifier)
+      ..setName('Visa')
+      ..setType(AccountType.card)
+      ..setStatementDay(15);
     await viewModel.save();
 
     expect(ledger.state.activeAccounts.single.statementDay, 15);
@@ -193,11 +188,10 @@ void main() {
     );
     final container = buildContainer(ledger);
     await container.read(accountFormViewModelProvider.future);
-    final viewModel = container.read(accountFormViewModelProvider.notifier);
-
-    viewModel.setKind(AccountFormKind.subpocket);
-    viewModel.setName('Rent');
-    viewModel.applyPickedParent(account.id);
+    final viewModel = container.read(accountFormViewModelProvider.notifier)
+      ..setKind(AccountFormKind.subpocket)
+      ..setName('Rent')
+      ..applyPickedParent(account.id);
     await viewModel.save();
 
     expect(

@@ -74,10 +74,8 @@ extension LedgerStatePlans on LedgerState {
       _removePlansWhere((plan) => plan.template.categoryID == categoryID);
 
   List<LedgerChange> _removePlansWhere(bool Function(RecurringPlan) doomed) {
-    final removed = _plans.values.where(doomed).map((plan) => plan.id).toList();
-    for (final planID in removed) {
-      _plans.remove(planID);
-    }
+    final removed = _plans.values.where(doomed).map((plan) => plan.id).toList()
+      ..forEach(_plans.remove);
     return removed.map(DeletePlan.new).toList();
   }
 }

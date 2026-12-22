@@ -50,8 +50,9 @@ class BannedMutationWhileIterating extends AnalysisRule {
   ) {
     if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
-    registry.addForStatement(this, visitor);
-    registry.addMethodInvocation(this, visitor);
+    registry
+      ..addForStatement(this, visitor)
+      ..addMethodInvocation(this, visitor);
   }
 }
 

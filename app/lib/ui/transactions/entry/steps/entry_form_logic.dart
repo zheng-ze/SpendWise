@@ -28,13 +28,13 @@ bool canSaveEntryForm({
 Entry signedEntryForSave({
   required EntryFormKind kind,
   required Decimal magnitude,
-  String? id,
   required DateTime date,
   required String name,
-  String? categoryId,
   required String sourceId,
-  String? destinationId,
   required bool includeInAnalysis,
+  String? id,
+  String? categoryId,
+  String? destinationId,
   String? note,
   SystemEntryKind? systemKind,
 }) {

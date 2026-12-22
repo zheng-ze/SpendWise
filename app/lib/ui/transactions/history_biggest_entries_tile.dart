@@ -13,11 +13,7 @@ const historyBiggestEntryRowVerticalPadding = 7.0;
 const _amountMaxWidth = 120.0;
 
 class HistoryBiggestEntriesTile extends StatelessWidget {
-  const HistoryBiggestEntriesTile({
-    super.key,
-    required this.rows,
-    required this.onOpenEntry,
-  });
+  const new({required this.rows, required this.onOpenEntry, super.key});
 
   final List<BiggestEntryRow> rows;
   final ValueChanged<String> onOpenEntry;
@@ -44,7 +40,7 @@ class HistoryBiggestEntriesTile extends StatelessWidget {
 }
 
 class _BiggestEntryRowFrame extends StatelessWidget {
-  const _BiggestEntryRowFrame({required this.isLast, required this.child});
+  const new({required this.isLast, required this.child});
 
   final bool isLast;
   final Widget child;
@@ -65,7 +61,7 @@ class _BiggestEntryRowFrame extends StatelessWidget {
 }
 
 class _BiggestEntryRowContent extends StatelessWidget {
-  const _BiggestEntryRowContent({required this.row});
+  const new({required this.row});
 
   final BiggestEntryRow row;
 

@@ -23,17 +23,17 @@ const _chooseDateLabel = 'Choose date';
 const _weeklyLabel = 'Every week';
 const _endDay = '20';
 
-final _groceries = _expenseCategory(
+final TransactionCategory _groceries = _expenseCategory(
   'c0000000-0000-0000-0000-0000000000f1',
   _groceriesName,
 );
-final _dining = _expenseCategory(
+final TransactionCategory _dining = _expenseCategory(
   'c0000000-0000-0000-0000-0000000000f2',
   _diningName,
 );
 final _anchor = DateTime.utc(2026, 3, 5);
-final _editButton = find.widgetWithText(FilledButton, _sheetTitle);
-final _form = find.byType(PlanForm);
+final Finder _editButton = find.widgetWithText(FilledButton, _sheetTitle);
+final Finder _form = find.byType(PlanForm);
 
 TransactionCategory _expenseCategory(String id, String name) =>
     TransactionCategory(
@@ -69,7 +69,7 @@ LedgerState _state(RecurringPlan plan) => LedgerState(
 );
 
 class _SaveFailingCommands extends LedgerCommands {
-  const _SaveFailingCommands(super.commit);
+  const new(super._commit);
 
   @override
   List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now) =>
@@ -77,7 +77,7 @@ class _SaveFailingCommands extends LedgerCommands {
 }
 
 class _SaveFailingLedger extends Ledger {
-  _SaveFailingLedger({super.state});
+  new({super.state});
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -155,7 +155,7 @@ void main() {
   testWidgets('choosing Never removes the end date from the plan', (
     tester,
   ) async {
-    final ledger = _ledgerWith(_plan(endDate: DateTime.utc(2026, 6, 1)));
+    final ledger = _ledgerWith(_plan(endDate: DateTime.utc(2026, 6)));
     await _pumpEdit(tester, ledger);
 
     await _tapFormRow(tester, 'Ends');

@@ -11,11 +11,11 @@ void main() {
 
   group('category resolution', () {
     test('includedInAnalysis honors entry and category exclusions', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat, includeInAnalysis: false));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat, includeInAnalysis: false))
+        ..addCategory(category(parent, includeInAnalysis: false))
+        ..addCategory(category(child, parent: parent));
 
       expect(Accounting.includedInAnalysis(entry(sourceID: a), ledger), isTrue);
       expect(
@@ -42,11 +42,11 @@ void main() {
     });
 
     test('resolveCategory reports each outcome as its own case', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat))
+        ..addCategory(category(parent, includeInAnalysis: false))
+        ..addCategory(category(child, parent: parent));
 
       expect(
         Accounting.resolveCategory(entry(sourceID: a), ledger),
@@ -80,9 +80,9 @@ void main() {
     });
 
     test('an excluded category resolves as excluded', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(cat, includeInAnalysis: false));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(cat, includeInAnalysis: false));
       final excluded = entry(amount: money(-100), categoryID: cat, sourceID: a);
 
       expect(Accounting.resolveCategory(excluded, ledger), isA<Excluded>());
@@ -90,18 +90,17 @@ void main() {
     });
 
     test('a child of an excluded parent resolves as excluded', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
-      ledger.addCategory(category(parent, includeInAnalysis: false));
-      ledger.addCategory(category(child, parent: parent));
+      final ledger = LedgerState()
+        ..addAccount(account(a))
+        ..addCategory(category(parent, includeInAnalysis: false))
+        ..addCategory(category(child, parent: parent));
       final hidden = entry(amount: money(-100), categoryID: child, sourceID: a);
 
       expect(Accounting.resolveCategory(hidden, ledger), isA<Excluded>());
     });
 
     test('a missing category resolves as uncategorized', () {
-      final ledger = LedgerState();
-      ledger.addAccount(account(a));
+      final ledger = LedgerState()..addAccount(account(a));
       final dangling = entry(amount: money(-70), categoryID: cat, sourceID: a);
 
       expect(

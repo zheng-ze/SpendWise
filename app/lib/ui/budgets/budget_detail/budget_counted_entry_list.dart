@@ -11,11 +11,11 @@ import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 const _registerDayGap = 10.0;
 
 class BudgetCountedEntryList extends StatelessWidget {
-  const BudgetCountedEntryList({
-    super.key,
+  const new({
     required this.onDeleteEntry,
     required this.state,
     required this.counted,
+    super.key,
   });
 
   final ValueChanged<String> onDeleteEntry;
@@ -48,7 +48,7 @@ class BudgetCountedEntryList extends StatelessWidget {
 }
 
 class _BudgetDayGroup extends StatelessWidget {
-  const _BudgetDayGroup({
+  const new({
     required this.day,
     required this.rows,
     required this.onDeleteEntry,
@@ -79,7 +79,7 @@ class _BudgetDayGroup extends StatelessWidget {
 }
 
 class _CountedEntryRow extends ConsumerWidget {
-  const _CountedEntryRow({
+  const new({
     required this.entry,
     required this.onDeleteEntry,
     required this.state,

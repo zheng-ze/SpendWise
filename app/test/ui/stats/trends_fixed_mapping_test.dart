@@ -6,9 +6,9 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_fixed_mapping.dart';
 import 'package:spendwise/ui/stats/trends/trends_tiles.dart';
 
-final DateTime _windowStart = DateTime.utc(2025, 4, 1);
-final DateTime _endMonth = DateTime.utc(2026, 3, 1);
-final DateTime _windowEnd = DateTime.utc(2026, 4, 1);
+final DateTime _windowStart = DateTime.utc(2025, 4);
+final DateTime _endMonth = DateTime.utc(2026, 3);
+final DateTime _windowEnd = DateTime.utc(2026, 4);
 
 const int _fullTenths = 1000;
 
@@ -58,7 +58,7 @@ void main() {
   });
 
   test('amounts and labels come from the read through the money format', () {
-    final read = _read(planned: '50', everyday: '150');
+    final read = _read();
 
     final mapped = mapFixedVsFlexible(read);
 

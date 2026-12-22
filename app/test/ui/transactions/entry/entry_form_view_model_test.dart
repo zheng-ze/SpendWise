@@ -15,13 +15,13 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
-  _ImmediateScanCoordinator() : super(null);
+  new() : super(null);
 
   @override
   Future<void> requestScan(
     ReceiptScanSource source, {
-    Uint8List? preCapturedBytes,
     required ScanResultHandler onPrefill,
+    Uint8List? preCapturedBytes,
   }) async {
     onPrefill(
       name: 'Scanned shop',
@@ -32,14 +32,14 @@ class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
 }
 
 class _UpdateFailingCommands extends LedgerCommands {
-  const _UpdateFailingCommands(super.commit);
+  const new(super._commit);
 
   @override
   List<LedgerChange> updateEntry(Entry entry) => throw UnknownEntry(entry.id);
 }
 
 class _UpdateFailingLedger extends Ledger {
-  _UpdateFailingLedger({super.state});
+  new({super.state});
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -47,14 +47,14 @@ class _UpdateFailingLedger extends Ledger {
 }
 
 class _ArchiveFailingCommands extends LedgerCommands {
-  const _ArchiveFailingCommands(super.commit);
+  const new(super._commit);
 
   @override
   List<LedgerChange> archiveEntry(String rawID) => throw UnknownEntry(rawID);
 }
 
 class _ArchiveFailingLedger extends Ledger {
-  _ArchiveFailingLedger({super.state});
+  new({super.state});
 
   @override
   LedgerCommands createCommands(LedgerCommit commit) =>
@@ -111,7 +111,7 @@ void main() {
   ) async {
     final provider = entryFormViewModelProvider(key);
     container.listen(provider, (_, _) {});
-    return container.read(provider.future);
+    return await container.read(provider.future);
   }
 
   Entry notedEntry({String? id, String? note}) => Entry(
@@ -199,14 +199,11 @@ void main() {
     test('canSave becomes true once amount, name and source are set', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.setAmount('12.50');
-      viewModel.setName('Snacks');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..setAmount('12.50')
+        ..setName('Snacks')
+        ..applyPickedSource(checking.id)
+        ..applyPickedCategory(coffee.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.canSave, isTrue);
@@ -233,14 +230,12 @@ void main() {
         final ledger = buildLedger();
         final container = containerFor(ledger);
         await stateOf(container, null);
-        final viewModel = container.read(
-          entryFormViewModelProvider(null).notifier,
-        );
-
-        viewModel.setAmount('12.50');
-        viewModel.setName('New expense');
-        viewModel.applyPickedSource(checking.id);
-        viewModel.applyPickedCategory(coffee.id);
+        final viewModel =
+            container.read(entryFormViewModelProvider(null).notifier)
+              ..setAmount('12.50')
+              ..setName('New expense')
+              ..applyPickedSource(checking.id)
+              ..applyPickedCategory(coffee.id);
         await viewModel.save();
 
         expect(ledger.state.entries.length, 1);
@@ -263,11 +258,12 @@ void main() {
 
       final anchor = (await stateOf(container, null)).date;
 
-      viewModel.setAmount('20');
-      viewModel.setName('Rent');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
+      viewModel
+        ..setAmount('20')
+        ..setName('Rent')
+        ..applyPickedSource(checking.id)
+        ..applyPickedCategory(coffee.id)
+        ..applyPickedRecurrence(RecurrenceFrequency.monthly);
       await viewModel.save();
 
       expect(ledger.state.plans.length, 1);
@@ -293,7 +289,9 @@ void main() {
       Entry entry,
     ) async {
       await stateOf(container, entry.id);
-      return container.read(entryFormViewModelProvider(entry.id).notifier);
+      return await container.read(
+        entryFormViewModelProvider(entry.id).notifier,
+      );
     }
 
     EntryFormViewState stateFor(ProviderContainer container, Entry entry) =>
@@ -314,9 +312,7 @@ void main() {
         await stateOf(container, entry.id);
         final viewModel = container.read(
           entryFormViewModelProvider(entry.id).notifier,
-        );
-
-        viewModel.setName('Updated name');
+        )..setName('Updated name');
         await viewModel.save();
 
         expect(ledger.state.entries[entry.id]!.name, 'Updated name');
@@ -343,9 +339,7 @@ void main() {
         await stateOf(container, entry.id);
         final viewModel = container.read(
           entryFormViewModelProvider(entry.id).notifier,
-        );
-
-        viewModel.setName('Renamed coffee run');
+        )..setName('Renamed coffee run');
         ledger.commands.deleteEntry(entry.id);
         await viewModel.save();
 
@@ -401,8 +395,9 @@ void main() {
       final container = containerFor(ledger);
       final viewModel = await openedEditor(container, entry.id);
 
-      viewModel.setNote('edited memo');
-      viewModel.setName('Updated name');
+      viewModel
+        ..setNote('edited memo')
+        ..setName('Updated name');
       await viewModel.save();
 
       expect(ledger.state.entries[entry.id]!.name, 'Updated name');
@@ -516,11 +511,11 @@ void main() {
   });
 
   group('edit-system', () {
-    final openingDate = DateTime.utc(2026, 1, 1);
+    final openingDate = DateTime.utc(2026);
     final editedDate = DateTime.utc(2026, 1, 5);
 
     Entry openingBalance() => Entry(
-      date: DateTime.utc(2026, 1, 1),
+      date: DateTime.utc(2026),
       amount: dec('250'),
       name: 'Opening balance',
       sourceID: checking.id,
@@ -550,12 +545,10 @@ void main() {
       final ledger = buildLedger(entries: {entry.id: entry});
       final container = containerFor(ledger);
       await stateOf(container, entry.id);
-      final viewModel = container.read(
-        entryFormViewModelProvider(entry.id).notifier,
-      );
-
-      viewModel.setAmount('300');
-      viewModel.applyPickedDate(editedDate);
+      final viewModel =
+          container.read(entryFormViewModelProvider(entry.id).notifier)
+            ..setAmount('300')
+            ..applyPickedDate(editedDate);
 
       final edited = container
           .read(entryFormViewModelProvider(entry.id))
@@ -583,12 +576,10 @@ void main() {
       final ledger = buildLedger(entries: {entry.id: entry});
       final container = containerFor(ledger);
       await stateOf(container, entry.id);
-      final viewModel = container.read(
-        entryFormViewModelProvider(entry.id).notifier,
-      );
-
-      viewModel.setAmount('300');
-      viewModel.applyPickedDate(editedDate);
+      final viewModel =
+          container.read(entryFormViewModelProvider(entry.id).notifier)
+            ..setAmount('300')
+            ..applyPickedDate(editedDate);
       await viewModel.save();
       ledger.commands.archiveEntry(entry.id);
 
@@ -650,11 +641,9 @@ void main() {
     test('applyPickedSource sets the source', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.applyPickedSource(checking.id);
+      container
+          .read(entryFormViewModelProvider(null).notifier)
+          .applyPickedSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.sourceId, checking.id);
@@ -663,11 +652,9 @@ void main() {
     test('applyPickedCategory sets the category', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.applyPickedCategory(coffee.id);
+      container
+          .read(entryFormViewModelProvider(null).notifier)
+          .applyPickedCategory(coffee.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.categoryId, coffee.id);
@@ -676,12 +663,9 @@ void main() {
     test('setKind clears the category selection', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.applyPickedCategory(coffee.id);
-      viewModel.setKind(EntryFormKind.income);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..applyPickedCategory(coffee.id)
+        ..setKind(EntryFormKind.income);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.categoryId, isNull);
@@ -692,67 +676,56 @@ void main() {
       () async {
         final container = containerFor(buildLedger());
         await stateOf(container, null);
-        final viewModel = container.read(
-          entryFormViewModelProvider(null).notifier,
-        );
-
-        viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-        viewModel.setEndDateEnabled(value: true);
-        viewModel.applyPickedEndDate(DateTime.utc(2026, 3, 1));
-
-        viewModel.applyPickedDate(DateTime.utc(2026, 6, 1));
+        container.read(entryFormViewModelProvider(null).notifier)
+          ..applyPickedRecurrence(RecurrenceFrequency.monthly)
+          ..setEndDateEnabled(value: true)
+          ..applyPickedEndDate(DateTime.utc(2026, 3))
+          ..applyPickedDate(DateTime.utc(2026, 6));
 
         final state = container.read(entryFormViewModelProvider(null)).value!;
-        expect(state.date, DateTime.utc(2026, 6, 1));
-        expect(state.endDate, DateTime.utc(2026, 6, 1));
+        expect(state.date, DateTime.utc(2026, 6));
+        expect(state.endDate, DateTime.utc(2026, 6));
       },
     );
 
     test('applyPickedEndDate enables and sets the end date together', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..applyPickedRecurrence(RecurrenceFrequency.monthly)
+        ..applyPickedEndDate(DateTime.utc(2026, 12));
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isTrue);
-      expect(state.endDate, DateTime.utc(2026, 12, 1));
+      expect(state.endDate, DateTime.utc(2026, 12));
     });
 
     test('a null picked end date and Never keep the cached end date', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-
-      viewModel.applyPickedEndDate(null);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..applyPickedRecurrence(RecurrenceFrequency.monthly)
+            ..applyPickedEndDate(null);
       var state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isFalse);
       expect(state.endDate, isNull);
 
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
-      viewModel.setEndDateEnabled(value: false);
+      viewModel
+        ..applyPickedEndDate(DateTime.utc(2026, 12))
+        ..setEndDateEnabled(value: false);
       state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isFalse);
-      expect(state.endDate, DateTime.utc(2026, 12, 1));
+      expect(state.endDate, DateTime.utc(2026, 12));
     });
 
     test('Does not repeat clears the end date and Never state', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-      viewModel.applyPickedEndDate(DateTime.utc(2026, 12, 1));
-
-      viewModel.applyPickedRecurrence(null);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..applyPickedRecurrence(RecurrenceFrequency.monthly)
+        ..applyPickedEndDate(DateTime.utc(2026, 12))
+        ..applyPickedRecurrence(null);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.hasEndDate, isFalse);
@@ -792,11 +765,8 @@ void main() {
     test('a step emitted with no listener is dropped, not replayed', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final notifier = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      notifier.requestPickDate();
+      final notifier = container.read(entryFormViewModelProvider(null).notifier)
+        ..requestPickDate();
       final steps = StepRecorder(notifier);
 
       expect(steps.steps, isEmpty);
@@ -819,11 +789,9 @@ void main() {
     test('sets the source on a fresh new-entry form', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.prefillSource(checking.id);
+      container
+          .read(entryFormViewModelProvider(null).notifier)
+          .prefillSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.sourceId, checking.id);
@@ -832,12 +800,9 @@ void main() {
     test('never overwrites a source the user already chose', () async {
       final container = containerFor(buildLedger());
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.applyPickedSource(savings.id);
-      viewModel.prefillSource(checking.id);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..applyPickedSource(savings.id)
+        ..prefillSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.sourceId, savings.id);
@@ -850,14 +815,12 @@ void main() {
       final ledger = buildLedger(entries: {existing.id: existing});
       final container = containerFor(ledger);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..setAmount('12.50')
+            ..setName('New expense')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id);
       await viewModel.save();
 
       final added = ledger.state.entries.values
@@ -872,15 +835,13 @@ void main() {
       final ledger = buildLedger(entries: {existing.id: existing});
       final container = containerFor(ledger);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-
-      viewModel.setAmount('20');
-      viewModel.setName('Rent');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..setAmount('20')
+            ..setName('Rent')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id)
+            ..applyPickedRecurrence(RecurrenceFrequency.monthly);
       await viewModel.save();
 
       expect(ledger.state.plans.length, 1);
@@ -898,14 +859,12 @@ void main() {
       final container = containerFor(ledger);
       final initial = await stateOf(container, missingID);
       expect(initial.mode, EntryFormMode.newEntry);
-      final viewModel = container.read(
-        entryFormViewModelProvider(missingID).notifier,
-      );
-
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      final viewModel =
+          container.read(entryFormViewModelProvider(missingID).notifier)
+            ..setAmount('12.50')
+            ..setName('New expense')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id);
       await viewModel.save();
 
       final added = ledger.state.entries.values
@@ -921,15 +880,13 @@ void main() {
       final ledger = buildLedger(entries: {existing.id: existing});
       final container = containerFor(ledger);
       await stateOf(container, missingID);
-      final viewModel = container.read(
-        entryFormViewModelProvider(missingID).notifier,
-      );
-
-      viewModel.setAmount('20');
-      viewModel.setName('Rent');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
-      viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
+      final viewModel =
+          container.read(entryFormViewModelProvider(missingID).notifier)
+            ..setAmount('20')
+            ..setName('Rent')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id)
+            ..applyPickedRecurrence(RecurrenceFrequency.monthly);
       await viewModel.save();
 
       expect(ledger.state.plans.length, 1);
@@ -944,14 +901,15 @@ void main() {
   group('add note draft', () {
     Future<EntryFormNotifier> openedAdd(ProviderContainer container) async {
       await stateOf(container, null);
-      return container.read(entryFormViewModelProvider(null).notifier);
+      return await container.read(entryFormViewModelProvider(null).notifier);
     }
 
     Future<void> fillRequired(EntryFormNotifier viewModel) async {
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      viewModel
+        ..setAmount('12.50')
+        ..setName('New expense')
+        ..applyPickedSource(checking.id)
+        ..applyPickedCategory(coffee.id);
     }
 
     test('a new form starts with an empty note draft', () async {
@@ -964,10 +922,10 @@ void main() {
     test('setNote updates the draft without touching other fields', () async {
       final container = containerFor(buildLedger());
       final viewModel = await openedAdd(container);
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-
-      viewModel.setNote('lunch receipt');
+      viewModel
+        ..setAmount('12.50')
+        ..setName('New expense')
+        ..setNote('lunch receipt');
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.noteText, 'lunch receipt');
@@ -1006,8 +964,9 @@ void main() {
         final container = containerFor(ledger);
         final viewModel = await openedAdd(container);
         await fillRequired(viewModel);
-        viewModel.applyPickedRecurrence(RecurrenceFrequency.weekly);
-        viewModel.setNote('  split\nrent  ');
+        viewModel
+          ..applyPickedRecurrence(RecurrenceFrequency.weekly)
+          ..setNote('  split\nrent  ');
         await viewModel.save();
         final today = container.read(todayProvider);
         final threeWeeksOn = addDays(today, 21);
@@ -1029,8 +988,9 @@ void main() {
         final container = containerFor(ledger);
         final viewModel = await openedAdd(container);
         await fillRequired(viewModel);
-        viewModel.applyPickedRecurrence(RecurrenceFrequency.monthly);
-        viewModel.setNote('   ');
+        viewModel
+          ..applyPickedRecurrence(RecurrenceFrequency.monthly)
+          ..setNote('   ');
         await viewModel.save();
 
         expect(ledger.state.plans.values.single.template.note, isNull);
@@ -1041,10 +1001,10 @@ void main() {
     test('setKind keeps the note draft while clearing the category', () async {
       final container = containerFor(buildLedger());
       final viewModel = await openedAdd(container);
-      viewModel.applyPickedCategory(coffee.id);
-      viewModel.setNote('keep me');
-
-      viewModel.setKind(EntryFormKind.income);
+      viewModel
+        ..applyPickedCategory(coffee.id)
+        ..setNote('keep me')
+        ..setKind(EntryFormKind.income);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
       expect(state.noteText, 'keep me');
@@ -1061,12 +1021,9 @@ void main() {
       );
       addTearDown(container.dispose);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.setNote('typed note');
-
-      viewModel.requestScan(ReceiptScanSource.gallery);
+      container.read(entryFormViewModelProvider(null).notifier)
+        ..setNote('typed note')
+        ..requestScan(ReceiptScanSource.gallery);
       await pumpEventQueue();
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
@@ -1080,13 +1037,12 @@ void main() {
       final ledger = buildLedger();
       final container = containerFor(ledger);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..setAmount('12.50')
+            ..setName('New expense')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id);
 
       await Future.wait([viewModel.save(), viewModel.save()]);
 
@@ -1097,13 +1053,12 @@ void main() {
       final ledger = buildLedger();
       final container = containerFor(ledger);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..setAmount('12.50')
+            ..setName('New expense')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id);
       await viewModel.save();
       expect(ledger.state.entries.length, 1);
 
@@ -1116,13 +1071,12 @@ void main() {
       final ledger = buildLedger();
       final container = containerFor(ledger);
       await stateOf(container, null);
-      final viewModel = container.read(
-        entryFormViewModelProvider(null).notifier,
-      );
-      viewModel.setAmount('12.50');
-      viewModel.setName('New expense');
-      viewModel.applyPickedSource(checking.id);
-      viewModel.applyPickedCategory(coffee.id);
+      final viewModel =
+          container.read(entryFormViewModelProvider(null).notifier)
+            ..setAmount('12.50')
+            ..setName('New expense')
+            ..applyPickedSource(checking.id)
+            ..applyPickedCategory(coffee.id);
       ledger.commands.deleteAccount(checking.id);
       await viewModel.save();
       expect(
@@ -1217,11 +1171,9 @@ void main() {
         final ledger = buildLedger();
         final container = containerFor(ledger);
         await stateOf(container, null);
-        final viewModel = container.read(
-          entryFormViewModelProvider(null).notifier,
-        );
-        viewModel.setName('Draft');
-        viewModel.applyPickedCategory(coffee.id);
+        container.read(entryFormViewModelProvider(null).notifier)
+          ..setName('Draft')
+          ..applyPickedCategory(coffee.id);
         final seen = <EntryFormDisplay>[];
         final subscription = container.listen(
           entryFormDisplayProvider(null),
@@ -1250,5 +1202,20 @@ void main() {
         expect(form.categoryId, coffee.id);
       },
     );
+  });
+
+  test('a retired Add session saves nothing', () async {
+    final entry = notedEntry();
+    final ledger = buildLedger(entries: {entry.id: entry});
+    final container = containerFor(ledger);
+    await stateOf(container, entry.id);
+    final notifier =
+        container.read(entryFormViewModelProvider(entry.id).notifier)
+          ..setName('Changed')
+          ..bindAddLifetime(() => false);
+
+    await notifier.save();
+
+    expect(ledger.state.entries[entry.id]?.name, entry.name);
   });
 }

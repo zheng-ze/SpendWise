@@ -11,19 +11,18 @@ import 'support/evaluate.dart';
 final _today = DateTime.utc(2026, 10, 3);
 
 LedgerState _state() {
-  final state = LedgerState();
-  state.addAccount(
-    testAccount(id: testId(2), name: 'Checking', type: AccountType.checking),
-  );
-  state.addCategory(
-    testCategory(
-      id: testId(1),
-      name: 'Dining',
-      colorHex: '#FF9500',
-      symbol: 'restaurant',
-    ),
-  );
-  return state;
+  return LedgerState()
+    ..addAccount(
+      testAccount(id: testId(2), name: 'Checking', type: AccountType.checking),
+    )
+    ..addCategory(
+      testCategory(
+        id: testId(1),
+        name: 'Dining',
+        colorHex: '#FF9500',
+        symbol: 'restaurant',
+      ),
+    );
 }
 
 String _addDiningBudget(LedgerState state) {
@@ -47,7 +46,7 @@ void main() {
 
   test('equivalent month inputs are equal queries', () {
     expect(
-      BudgetsQuery(month: DateTime.utc(2026, 10, 1)),
+      BudgetsQuery(month: DateTime.utc(2026, 10)),
       BudgetsQuery(month: DateTime.utc(2026, 10, 28)),
     );
   });
@@ -58,7 +57,7 @@ void main() {
     final lower = BudgetDetailQuery(
       budgetID: id,
       displayedYear: DateTime.utc(2026, 3, 9),
-      selectedMonth: DateTime.utc(2026, 10, 1),
+      selectedMonth: DateTime.utc(2026, 10),
     );
     final upper = BudgetDetailQuery(
       budgetID: id.toUpperCase(),
@@ -137,7 +136,7 @@ void main() {
   });
 
   test('budget detail values compare their money and slot state', () {
-    final month = YearMonth(2026, 10);
+    const month = YearMonth(2026, 10);
     final slot = BudgetMonthSlot(
       month: month,
       spend: dec('12'),

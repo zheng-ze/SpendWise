@@ -2,7 +2,7 @@ part of '../category_map.dart';
 
 @immutable
 class CategoryMapTile {
-  const CategoryMapTile({
+  const new({
     required this.label,
     required this.share,
     required this.shareText,

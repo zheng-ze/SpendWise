@@ -1,10 +1,10 @@
-import 'package:decimal/decimal.dart';
+import 'package:domain/domain.dart';
 import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 
 enum MoneyManagerRowType { expense, income, transferOut }
 
 final class MoneyManagerRow {
-  const MoneyManagerRow({
+  const new({
     required this.sheetRow,
     required this.type,
     required this.date,
@@ -28,79 +28,79 @@ final class MoneyManagerRow {
 }
 
 sealed class MoneyManagerImportError {
-  const MoneyManagerImportError();
+  const new();
 }
 
 sealed class MoneyManagerRowError extends MoneyManagerImportError {
-  const MoneyManagerRowError(this.sheetRow);
+  const new(this.sheetRow);
 
   final int sheetRow;
 }
 
 final class UnreadableFile extends MoneyManagerImportError {
-  const UnreadableFile();
+  const new();
 }
 
 final class MissingColumns extends MoneyManagerImportError {
-  const MissingColumns(this.names);
+  const new(this.names);
 
   final List<String> names;
 }
 
 final class UnexpectedColumns extends MoneyManagerImportError {
-  const UnexpectedColumns();
+  const new();
 }
 
 final class NoRows extends MoneyManagerImportError {
-  const NoRows();
+  const new();
 }
 
 final class InvalidDate extends MoneyManagerRowError {
-  const InvalidDate(super.sheetRow);
+  const new(super.sheetRow);
 }
 
 final class MissingAccount extends MoneyManagerRowError {
-  const MissingAccount(super.sheetRow);
+  const new(super.sheetRow);
 }
 
 final class MissingCategory extends MoneyManagerRowError {
-  const MissingCategory(super.sheetRow);
+  const new(super.sheetRow);
 }
 
 final class MissingDestination extends MoneyManagerRowError {
-  const MissingDestination(super.sheetRow);
+  const new(super.sheetRow);
 }
 
 final class UnsupportedType extends MoneyManagerRowError {
-  const UnsupportedType(super.sheetRow, this.value);
+  const new(super.sheetRow, this.value);
 
   final String value;
 }
 
 final class InvalidAmount extends MoneyManagerRowError {
-  const InvalidAmount(super.sheetRow, this.text);
+  const new(super.sheetRow, this.text);
 
   final String text;
 }
 
 final class UnsupportedCurrency extends MoneyManagerRowError {
-  const UnsupportedCurrency(super.sheetRow, this.value);
+  const new(super.sheetRow, this.value);
 
   final String value;
 }
 
 sealed class MoneyManagerParseResult {
-  const MoneyManagerParseResult();
+  const new();
 }
 
 final class MoneyManagerRecords extends MoneyManagerParseResult {
-  const MoneyManagerRecords(this.rows);
+  const new(this.rows);
 
   final List<MoneyManagerRow> rows;
 }
 
 final class MoneyManagerRecordsFailed extends MoneyManagerParseResult {
-  const MoneyManagerRecordsFailed(this.errors);
+  const new(this.errors);
 
   final List<MoneyManagerImportError> errors;
 }
@@ -195,7 +195,7 @@ bool _isExpectedHeader(List<String> header) {
 }
 
 final class _RowCells {
-  const _RowCells(this._cells);
+  const new(this._cells);
 
   final List<String> _cells;
 
@@ -281,7 +281,7 @@ Decimal? _parseAmount(String text) {
 DateTime? _parseDate(String text, bool date1904) {
   final serial = Decimal.tryParse(text);
   if (serial == null) return null;
-  final day = serial.floor(scale: 0).toBigInt();
+  final day = floorWhole(serial).toBigInt();
   final maxDay = date1904
       ? _maxSerialDay1900 - _daysBetweenEpochs
       : _maxSerialDay1900;

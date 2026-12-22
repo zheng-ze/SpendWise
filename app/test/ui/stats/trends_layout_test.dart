@@ -29,11 +29,7 @@ const _julyTitle = 'July 2026';
 final _testToday = DateTime.utc(2026, 10, 15);
 
 class _TrendsApp extends StatelessWidget {
-  const _TrendsApp({
-    required this.container,
-    required this.mode,
-    required this.size,
-  });
+  const new({required this.container, required this.mode, required this.size});
 
   final ProviderContainer container;
   final ShellLayoutMode mode;
@@ -286,7 +282,6 @@ void main() {
         tester,
         _rankedLedger(),
         mode: ShellLayoutMode.desktop,
-        size: _openSize,
       );
       final container = setup.container;
       await _selectJuly(tester);

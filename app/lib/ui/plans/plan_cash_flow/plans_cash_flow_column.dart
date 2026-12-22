@@ -6,7 +6,7 @@ import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_tile.dart';
 const _contentPadding = EdgeInsets.all(12);
 
 class PlansCashFlowColumn extends StatelessWidget {
-  const PlansCashFlowColumn({super.key, required this.view});
+  const new({required this.view, super.key});
 
   final PlansCashFlowTileView? view;
 

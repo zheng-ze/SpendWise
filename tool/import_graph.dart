@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:math' show min;
 
+import 'package:yaml/yaml.dart';
+
 import 'findings.dart';
 import 'pubspec_rules.dart';
 import 'repo_packages.dart';
@@ -26,20 +28,21 @@ const unusedDependencyRule = GraphRule(
   banned: 'a declared dependency that no file imports',
   alternative: 'remove it from the pubspec.yaml',
 );
-const graphRules = [cycleRule, unusedDependencyRule];
+const List<GraphRule> graphRules = [cycleRule, unusedDependencyRule];
 
 const _dartExtension = '.dart';
 const _packagePrefix = 'package:';
 const _dartPrefix = 'dart:';
 const _optionsFile = 'analysis_options.yaml';
 const _newline = '\n';
+const _includeKey = 'include';
 const _commandLineOnlyDependencies = {'build_runner', 'drift_dev', 'coverage'};
 final _directive = RegExp(
   r"^[ \t]*(?:import|export)\s+'([^']+)'((?:\s+if\s*\([^)]*\)\s*'[^']+')*)",
   multiLine: true,
 );
 final _configuredUri = RegExp(r"if\s*\([^)]*\)\s*'([^']+)'");
-final _packageReference = RegExp(r'package:([a-z0-9_]+)/');
+final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
 class _Edge {
   const _Edge(this.target, this.line);
@@ -194,15 +197,31 @@ Set<String> _importedPackages(String file) => {
 };
 
 Set<String> _referencedPackages(RepoPackage package) {
-  final options = File('${package.path}/$_optionsFile');
   return {
     for (final file in _dartFilesUnder(package.path))
       ..._importedPackages(file),
-    if (options.existsSync())
-      for (final match in _packageReference.allMatches(
-        options.readAsStringSync(),
-      ))
-        match.group(1)!,
+    ..._optionsPackages('${package.path}/$_optionsFile', {}),
+  };
+}
+
+Iterable<String> _relativeIncludes(String options) {
+  final root = loadYaml(options);
+  final include = root is YamlMap ? root[_includeKey] : null;
+  final includes = include is YamlList ? include : [include];
+  return includes.whereType<String>().where(
+    (uri) => !uri.startsWith(_packagePrefix),
+  );
+}
+
+Set<String> _optionsPackages(String path, Set<String> visited) {
+  final options = File(path);
+  if (!visited.add(path) || !options.existsSync()) return const {};
+  final text = options.readAsStringSync();
+  final folder = path.substring(0, path.lastIndexOf('/') + 1);
+  return {
+    for (final match in _packageReference.allMatches(text)) match.group(1)!,
+    for (final include in _relativeIncludes(text))
+      ..._optionsPackages(_normalize('$folder$include'), visited),
   };
 }
 

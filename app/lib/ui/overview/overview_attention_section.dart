@@ -8,11 +8,7 @@ import 'package:spendwise/ui/overview/overview_rows.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
 class AttentionTray extends StatelessWidget {
-  const AttentionTray({
-    super.key,
-    required this.attention,
-    required this.viewModel,
-  });
+  const new({required this.attention, required this.viewModel, super.key});
 
   final OverviewAttention attention;
   final OverviewViewModel viewModel;

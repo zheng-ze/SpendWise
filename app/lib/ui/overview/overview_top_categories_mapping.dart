@@ -10,10 +10,8 @@ const _soFarSuffix = ' so far';
 const _topCategoriesRowLimit = 3;
 
 class OverviewTopCategories extends Equatable {
-  OverviewTopCategories({
-    required this.caption,
-    required List<OverviewTopCategoryRow> rows,
-  }) : rows = List.unmodifiable(rows);
+  new({required this.caption, required List<OverviewTopCategoryRow> rows})
+    : rows = List.unmodifiable(rows);
 
   final String caption;
   final List<OverviewTopCategoryRow> rows;
@@ -23,7 +21,7 @@ class OverviewTopCategories extends Equatable {
 }
 
 class OverviewTopCategoryRow extends Equatable {
-  const OverviewTopCategoryRow({
+  const new({
     required this.name,
     required this.symbolName,
     required this.savedHex,

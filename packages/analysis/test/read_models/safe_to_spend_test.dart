@@ -7,14 +7,14 @@ import 'package:test/test.dart';
 import 'package:test_support/builders.dart';
 
 final _today = DateTime.utc(2026, 10, 3);
-final _dbs = uuid(1);
-final _card = uuid(2);
-final _savings = uuid(3);
-final _pocket = uuid(4);
-final _binnedCard = uuid(5);
-final _cardPocket = uuid(6);
-final _other = uuid(7);
-final _secondCard = uuid(8);
+final String _dbs = uuid(1);
+final String _card = uuid(2);
+final String _savings = uuid(3);
+final String _pocket = uuid(4);
+final String _binnedCard = uuid(5);
+final String _cardPocket = uuid(6);
+final String _other = uuid(7);
+final String _secondCard = uuid(8);
 
 Decimal _d(String value) => Decimal.parse(value);
 
@@ -47,10 +47,10 @@ List<MoneySource> _sources() => [
 RecurringPlan _plan(
   int n, {
   required String amount,
+  required DateTime anchor,
   String? source,
   String? destination,
   RecurrenceFrequency frequency = RecurrenceFrequency.monthly,
-  required DateTime anchor,
   DateTime? cursor,
   DateTime? endDate,
 }) {
@@ -220,7 +220,7 @@ void main() {
     test('the earliest income plan wins', () {
       final ledger = _world(
         plans: [
-          _salary(n: 1, anchor: _oct(25)),
+          _salary(anchor: _oct(25)),
           _salary(n: 2, anchor: _oct(12)),
           _salary(n: 3, anchor: _oct(30)),
         ],
@@ -291,7 +291,7 @@ void main() {
     test('the anchor respects the resolve cursor', () {
       final ledger = _world(
         plans: [
-          _salary(n: 1, anchor: _oct(25), cursor: _oct(25)),
+          _salary(anchor: _oct(25), cursor: _oct(25)),
           _salary(n: 2, anchor: DateTime.utc(2026, 11, 10)),
         ],
       );

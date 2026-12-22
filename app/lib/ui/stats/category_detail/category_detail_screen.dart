@@ -16,11 +16,7 @@ const _statusPadding = EdgeInsets.all(24);
 const _errorMessage = 'Could not load category details';
 
 class CategoryDetailScreen extends ConsumerWidget {
-  const CategoryDetailScreen({
-    super.key,
-    required this.args,
-    this.onBackPressed,
-  });
+  const new({required this.args, super.key, this.onBackPressed});
 
   final CategoryDetailArgs args;
   final VoidCallback? onBackPressed;
@@ -28,10 +24,9 @@ class CategoryDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = categoryDetailViewModelProvider(args);
-    final CategoryDetailViewModel viewModel = ref.read(provider.notifier);
+    final viewModel = ref.read(provider.notifier);
     final viewState = ref.watch(provider).asData?.value;
-    final SectionState<CategoryDetailReadyBody> body =
-        viewState?.body ?? const SectionLoading();
+    final body = viewState?.body ?? const SectionLoading();
     final ledger = ref.watch(ledgerProvider);
     final category = ledger?.state.categories[args.mainID];
     final title = body.valueOrNull?.title ?? category?.name ?? 'Uncategorized';
@@ -64,7 +59,7 @@ class CategoryDetailScreen extends ConsumerWidget {
 }
 
 class _CategoryDetailReadyView extends StatelessWidget {
-  const _CategoryDetailReadyView({
+  const new({
     required this.body,
     required this.viewModel,
     required this.state,
@@ -113,7 +108,7 @@ class _CategoryDetailReadyView extends StatelessWidget {
 }
 
 class _CategoryDetailErrorView extends StatelessWidget {
-  const _CategoryDetailErrorView({required this.onRetry});
+  const new({required this.onRetry});
 
   final VoidCallback onRetry;
 
