@@ -19,6 +19,7 @@ void main() {
 
     container.read(_selectionProvider.notifier).selectedId = 'id-a';
     expect(container.read(_selectionProvider), 'id-a');
+    expect(container.read(_selectionProvider.notifier).selectedId, 'id-a');
 
     container.read(_selectionProvider.notifier).clear();
     expect(container.read(_selectionProvider), isNull);

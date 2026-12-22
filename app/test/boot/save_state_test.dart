@@ -22,6 +22,7 @@ void main() {
       container.read(saveStateProvider.notifier).banner = state;
 
       expect(container.read(saveStateProvider), state);
+      expect(container.read(saveStateProvider.notifier).banner, state);
     });
   }
 }
