@@ -1203,4 +1203,19 @@ void main() {
       },
     );
   });
+
+  test('a retired Add session saves nothing', () async {
+    final entry = notedEntry();
+    final ledger = buildLedger(entries: {entry.id: entry});
+    final container = containerFor(ledger);
+    await stateOf(container, entry.id);
+    final notifier =
+        container.read(entryFormViewModelProvider(entry.id).notifier)
+          ..setName('Changed')
+          ..bindAddLifetime(() => false);
+
+    await notifier.save();
+
+    expect(ledger.state.entries[entry.id]?.name, entry.name);
+  });
 }

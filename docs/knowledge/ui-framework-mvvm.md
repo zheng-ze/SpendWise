@@ -115,7 +115,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   callback. The controller releases ownership only after that invalidation has run, so a fresh Add
   never starts before the old receipt state is discarded. The coordinator's existing captured
   `initiatingRef.mounted` checks then reject an old scan's prefill and final state; receipt scan code
-  is unchanged. Setting `EntryFormNotifier.isAddCurrent` lets the presenter gate only `save`,
+  is unchanged. `EntryFormNotifier.bindAddLifetime` lets the presenter gate only `save`,
   `requestScan` and `applyCroppedDocument` on the live session; an unbound form (Edit) is ungated. A failed Ledger save is not retirement: the session, route, draft and error stay.
   `AppShell` captures the controller when it opens Add and calls `ownerDisposed` from `dispose`
   without reading `WidgetRef`. Owner disposal retires the session; with an installed route it removes

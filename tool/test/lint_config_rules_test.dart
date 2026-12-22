@@ -20,7 +20,7 @@ const _pinned =
 
 String _root({Map<String, bool> overrides = const {}, String? include}) {
   final rules = {
-    for (final name in vettedLints) name: true,
+    for (final name in requiredLints) name: true,
     'public_member_api_docs': false,
     ...overrides,
   };
@@ -108,12 +108,14 @@ void main() {
     expect(found, contains('$_domainOptions:3: [LINT-2]'));
   });
 
-  test('LINT-3 reports a disabled vetted lint', () async {
-    final found = await _findings({
-      _rootPath: _root(overrides: {vettedLints.first: false}),
-    });
+  test('LINT-3 reports a removed vetted or root lint', () async {
+    for (final name in [vettedLints.first, requiredLints.last]) {
+      final found = await _findings({
+        _rootPath: _root().replaceFirst('    $name: true\n', ''),
+      });
 
-    expect(found, contains('[LINT-3]'));
+      expect(found, contains('[LINT-3]'), reason: name);
+    }
   });
 
   test('LINT-3 reports an opt-out that is not recorded', () async {
@@ -138,5 +140,39 @@ void main() {
     });
 
     expect(found, contains('$_domainPubspec:3: [LINT-3]'));
+  });
+
+  test('LINT-1 and LINT-4 report a script that never analyzes', () async {
+    final found = await _findings({_scriptPath: 'dart format .\n'});
+
+    expect(found, contains('[LINT-1]'));
+    expect(found, contains('[LINT-4]'));
+  });
+
+  test('LINT-2 reports a package formatter override', () async {
+    final found = await _findings({
+      _domainOptions: '${_include}formatter:\n  page_width: 120\n',
+    });
+
+    expect(found, contains('$_domainOptions:2: [LINT-2]'));
+  });
+
+  test('LINT-2 and LINT-3 report an exclude that is not allowed', () async {
+    const exclude = 'analyzer:\n  exclude:\n    - lib/**\n';
+    final found = await _findings({
+      _rootPath: '${_root()}$exclude',
+      _domainOptions: '$_include$exclude',
+    });
+
+    expect(found, contains('[LINT-3]'));
+    expect(found, contains('$_domainOptions:4: [LINT-2]'));
+  });
+
+  test('LINT-3 reports packages that pin different versions', () async {
+    final found = await _findings({
+      _domainPubspec: _pinned.replaceFirst('1.0.0', '2.0.0'),
+    });
+
+    expect(found, contains('[LINT-3]'));
   });
 }

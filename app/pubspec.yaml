@@ -37,6 +37,7 @@ dev_dependencies:
   fake_async: ^1.3.3
   flutter_test:
     sdk: flutter
+  image_picker_platform_interface: ^2.11.2
   test_support:
     path: ../packages/test_support
   very_good_analysis: 11.0.0

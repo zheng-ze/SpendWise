@@ -5,9 +5,9 @@ rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rule
 `tool/git_rules.dart` compare files with the base branch, the `pubspec` rules in
 `tool/pubspec_rules.dart` read every dependency entry of a `pubspec.yaml`, and the `graph` rules in
 `tool/import_graph.dart` read the import graph of all packages. The `config` rules in
-`tool/lint_config_rules.dart` check the lint setup itself. Analyzer lints fail in every file. Regex, plugin and pubspec rules
+`tool/lint_config_rules.dart` check the lint setup itself. Analyzer lints fail in every file. Regex and pubspec rules
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
-whole tree. The failure message names the rule id and the alternative.
+whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative.
 
 A test (`tool/test/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
 no check, or the alternative here differs from the one the check reports. Columns are fixed; keep
@@ -186,7 +186,7 @@ do not print `DEPR-1` or `DEPR-2`. The two differ in mechanism. `deprecated_memb
 analyzer diagnostic with no lint rule of that name, so `analyzer.errors` alone enables it. On Dart
 3.13.7 `deprecated_member_use_from_same_package` is a linter rule: the `analyzer.errors` entry alone
 never fires, so DEPR-2 needs the `linter.rules` entry as well, the same shape as MONEY-11.
-`banned_tracker_test.dart` therefore requires a `- name` entry for every lint-row name except
+`banned_tracker_test.dart` therefore requires a `name: true` entry for every lint-row name except
 `deprecated_member_use`, and a test fails if that exemption ever stops being true.
 
 DATE-7 (comparing `DateTime` values with different `isUtc`) has no row. `isUtc` is a runtime value that

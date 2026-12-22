@@ -61,12 +61,17 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   final String? entryId;
 
   ReceiptEntryCoordinator? _coordinator;
-  bool Function()? isAddCurrent;
+  bool Function()? _isAddCurrent;
 
   Entry? get _persisted =>
       entryId == null ? null : ledger.state.entries[entryId];
 
-  bool get _addActive => isAddCurrent?.call() ?? true;
+  void bindAddLifetime(bool Function() isCurrent) {
+    if (!ref.mounted) return;
+    _isAddCurrent = isCurrent;
+  }
+
+  bool get _addActive => _isAddCurrent?.call() ?? true;
 
   @override
   Future<EntryFormViewState> build() async {

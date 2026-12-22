@@ -255,7 +255,7 @@ class _AddSession {
       _providerRef.invalidate(receiptEntryCoordinatorProvider(null));
     }
     final notifier = _providerRef.read(formProvider.notifier)
-      ..isAddCurrent = () => !retired && _attempt == attempt;
+      ..bindAddLifetime(() => !retired && _attempt == attempt);
     return _AddAttempt(
       attempt: attempt,
       future: _providerRef.read(formProvider.future),

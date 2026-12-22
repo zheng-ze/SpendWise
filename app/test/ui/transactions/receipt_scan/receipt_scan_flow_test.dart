@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:domain/domain.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:ocr/ocr.dart';
 import 'package:spendwise/ocr/amount_extraction.dart';
 import 'package:spendwise/ocr/date_extraction.dart';
@@ -23,6 +24,14 @@ const _pickedBytes = [1, 2, 3];
 
 RecognizedText _textOf(List<String> lines) {
   return RecognizedText([for (final text in lines) RecognizedLine(text: text)]);
+}
+
+class _UnavailablePicker extends ImagePickerPlatform {
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) => throw StateError('no camera');
 }
 
 class _InMemoryRecognizer implements TextRecognizer {
@@ -242,6 +251,22 @@ void main() {
 
       expect(stop, ReceiptScanStop.pickerFailed);
       expect(extractedCalls, 0);
+    });
+
+    test('a picker that cannot launch stops as pickerFailed', () async {
+      final original = ImagePickerPlatform.instance;
+      addTearDown(() => ImagePickerPlatform.instance = original);
+      ImagePickerPlatform.instance = _UnavailablePicker();
+      ReceiptScanStop? stop;
+
+      await runReceiptScan(
+        today: _todayUtc,
+        source: ReceiptScanSource.camera,
+        onExtracted: _ignoreExtracted,
+        onStop: (value) => stop = value,
+      );
+
+      expect(stop, ReceiptScanStop.pickerFailed);
     });
 
     test('a picked image is recognized from its bytes', () async {
