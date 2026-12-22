@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_tile.dart';

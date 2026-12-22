@@ -1,5 +1,5 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';

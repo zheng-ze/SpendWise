@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';

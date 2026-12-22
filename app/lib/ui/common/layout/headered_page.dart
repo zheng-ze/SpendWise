@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HeaderedPage extends StatelessWidget {
   const new({required this.header, required this.body, super.key});

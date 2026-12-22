@@ -1,8 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -23,6 +22,7 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/material_tooltip_finder.dart';
 import '../../support/phone_shell.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
@@ -187,7 +187,7 @@ void main() {
 
     container.read(accountsViewModelProvider.notifier).openAccount(checking.id);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Previous month'));
+    await tester.tap(findMaterialTooltip('Previous month'));
     await tester.pumpAndSettle();
     expect(find.text(currentMonth), findsNothing);
 

@@ -1,8 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:domain/domain.dart' show Account;
-import 'package:flutter/cupertino.dart';
-
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const int _firstDay = Account.minStatementDay;

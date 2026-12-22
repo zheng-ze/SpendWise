@@ -1,8 +1,7 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';

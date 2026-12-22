@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 bool isKindLocked({
   required bool isEditing,

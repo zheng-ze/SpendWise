@@ -1,6 +1,6 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';

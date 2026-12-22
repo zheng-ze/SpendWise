@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/charts/month_bars.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';

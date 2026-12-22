@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_mapping.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';

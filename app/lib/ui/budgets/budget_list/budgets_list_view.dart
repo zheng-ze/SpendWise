@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_card.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_forecast_legend.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';

@@ -1,6 +1,6 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';

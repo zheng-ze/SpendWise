@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/stats/trends/trends_category_movers_card.dart';
 import 'package:spendwise/ui/stats/trends/trends_day_of_week_card.dart';

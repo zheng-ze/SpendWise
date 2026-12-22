@@ -92,8 +92,12 @@ PubspecEntry _entryFor(String section, YamlScalar key, YamlNode value) {
   );
 }
 
+const _designPackages = ['material_ui', 'cupertino_ui'];
+
 bool _isFlutterDependency(PubspecEntry entry) =>
-    entry.isFlutterSdk || entry.name.startsWith('${_flutterPackage}_');
+    entry.isFlutterSdk ||
+    _designPackages.contains(entry.name) ||
+    entry.name.startsWith('${_flutterPackage}_');
 
 bool _isLoosePin(PubspecEntry entry) =>
     entry.section == overridesSection ||
