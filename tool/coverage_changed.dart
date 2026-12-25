@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'coverage_exclusions.dart';
 import 'git_changed.dart';
+import 'lcov.dart';
 
-const _sourcePrefix = 'SF:';
-const _lineRecordPrefix = 'DA:';
-const _recordSeparator = ',';
 const _libraryMarker = 'lib/';
 const _percentScale = 100;
 const _percentDigits = 1;
+const _minimumLineOption = 'min';
+const _minimumBranchOption = 'min-branch';
 
 Map<String, String> _parseArguments(List<String> arguments) {
   final values = <String, String>{};
@@ -16,33 +16,6 @@ Map<String, String> _parseArguments(List<String> arguments) {
     values[arguments[i].replaceFirst('--', '')] = arguments[i + 1];
   }
   return values;
-}
-
-String _libraryPath(String path) {
-  final marker = path.lastIndexOf('/$_libraryMarker');
-  if (marker >= 0) return path.substring(marker + 1);
-  return path;
-}
-
-Map<String, Map<int, int>> _readHits(File report) {
-  final hitsBySource = <String, Map<int, int>>{};
-  late Map<int, int> current;
-  for (final line in report.readAsLinesSync()) {
-    if (line.startsWith(_sourcePrefix)) {
-      final path = _libraryPath(line.substring(_sourcePrefix.length));
-      current = hitsBySource.putIfAbsent(path, () => {});
-      continue;
-    }
-    if (!line.startsWith(_lineRecordPrefix)) continue;
-    final parts = line
-        .substring(_lineRecordPrefix.length)
-        .split(_recordSeparator);
-    final number = int.parse(parts[0]);
-    final hits = int.parse(parts[1]);
-    final previous = current[number] ?? 0;
-    current[number] = hits > previous ? hits : previous;
-  }
-  return hitsBySource;
 }
 
 List<String> _changedLibraryFiles(String package, String base) {
@@ -55,11 +28,53 @@ List<String> _changedLibraryFiles(String package, String base) {
       .toList();
 }
 
+String? _shortfall(
+  String file,
+  String kind,
+  List<CoverageRecord> records,
+  double minimum,
+) {
+  if (records.isEmpty) return null;
+  final missed = records.where((record) => record.hits == 0).toList();
+  final hit = records.length - missed.length;
+  final percent = hit * _percentScale / records.length;
+  if (percent >= minimum) return null;
+  final lines = {for (final record in missed) record.line}.toList()..sort();
+  final shown = percent.toStringAsFixed(_percentDigits);
+  return '$file: $shown% $kind coverage, needs $minimum%; '
+      'uncovered at lines ${lines.join(', ')}';
+}
+
+List<String> _fileFailures(
+  String file,
+  SourceCoverage coverage,
+  double minimumLine,
+  double? minimumBranch,
+) => [
+  ?_shortfall(file, 'line', coverage.lines, minimumLine),
+  if (minimumBranch != null)
+    ?_shortfall(file, 'branch', coverage.branches, minimumBranch),
+];
+
 void main(List<String> arguments) {
   final options = _parseArguments(arguments);
   final package = options['package']!;
-  final minimum = double.parse(options['min']!);
-  final hitsBySource = _readHits(File(options['lcov']!));
+  final minimum = double.parse(options[_minimumLineOption]!);
+  final branchOption = options[_minimumBranchOption];
+  final minimumBranch = branchOption == null
+      ? null
+      : double.parse(branchOption);
+  final lcovPath = options['lcov']!;
+  final report = parseLcov(File(lcovPath).readAsLinesSync());
+  if (minimumBranch != null &&
+      report.values.every((source) => source.branches.isEmpty)) {
+    stderr.writeln(
+      'coverage_changed: $lcovPath has no BRDA record, so branch coverage '
+      'cannot be checked. Collect it with --branch-coverage.',
+    );
+    exitCode = 1;
+    return;
+  }
   final List<String> changed;
   try {
     changed = _changedLibraryFiles(package, options['base']!);
@@ -71,28 +86,23 @@ void main(List<String> arguments) {
 
   final failures = <String>[];
   for (final path in changed) {
-    final hits = hitsBySource[path];
-    final loaded = hits != null && hits.isNotEmpty;
-    if (!loaded &&
-        !hasExecutableCode(File('$package/$path').readAsStringSync())) {
+    final coverage = report[path];
+    if (coverage != null && coverage.lines.isNotEmpty) {
+      final file = '$package/$path';
+      failures.addAll(_fileFailures(file, coverage, minimum, minimumBranch));
       continue;
     }
-    if (!loaded) {
-      failures.add(
-        '$package/$path: no coverage data (no test loads this file)',
-      );
-      continue;
-    }
-    final hit = hits.values.where((count) => count > 0).length;
-    final percent = hit * _percentScale / hits.length;
-    if (percent >= minimum) continue;
-    final shown = percent.toStringAsFixed(_percentDigits);
-    failures.add('$package/$path: $shown% line coverage, needs $minimum%');
+    if (!hasExecutableCode(File('$package/$path').readAsStringSync())) continue;
+    failures.add('$package/$path: no coverage data (no test loads this file)');
   }
 
   if (failures.isEmpty) {
+    final branches = minimumBranch == null
+        ? ''
+        : ' and $minimumBranch% branches';
     stdout.writeln(
-      'coverage_changed: ${changed.length} edited files in $package meet $minimum%',
+      'coverage_changed: ${changed.length} edited files in $package meet '
+      '$minimum%$branches',
     );
     return;
   }

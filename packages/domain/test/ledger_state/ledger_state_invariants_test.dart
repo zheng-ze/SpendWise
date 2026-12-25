@@ -744,6 +744,15 @@ void main() {
   });
 
   group('clause 6, entry and category kinds cohere', () {
+    test('a dangling category ID violates nothing', () {
+      final state = LedgerState(
+        moneySources: {accountID: AccountSource(account())},
+        entries: {entryID: entry(categoryID: uuid(9))},
+      );
+
+      expect(state.assertInvariants, returnsNormally);
+    });
+
     final categoryID = uuid(5);
 
     TransactionCategory expenseCategory() => TransactionCategory(

@@ -56,19 +56,16 @@ extension LedgerStateSweep on LedgerState {
       ..._detachAndTombstonePocket(holderID),
       ..._removePlansReferencing({holderID}),
     ];
-    if (parent == null) return changes;
-
-    return [...changes, ..._sweepHolder(parent.id)];
+    return [...changes, if (parent != null) ..._sweepHolder(parent.id)];
   }
 
   bool _isCategoryReferenced(String id, [Set<String>? seen]) {
     final visited = seen ?? <String>{};
-    if (!visited.add(id)) return false;
-    if (!_categories.containsKey(id)) return false;
-    if (entryCountReferencing(id) > 0) return true;
-
-    return _children(
-      id,
-    ).any((child) => _isCategoryReferenced(child.id, visited));
+    return visited.add(id) &&
+        _categories.containsKey(id) &&
+        (entryCountReferencing(id) > 0 ||
+            _children(
+              id,
+            ).any((child) => _isCategoryReferenced(child.id, visited)));
   }
 }

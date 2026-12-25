@@ -53,8 +53,6 @@ extension LedgerStatePockets on LedgerState {
 
   bool _willOutliveParentAccount(SubPocket pocket) {
     final parent = _owningAccount(pocket.id);
-    if (parent == null) return true;
-
-    return !parent.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle);
+    return !(parent?.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle) ?? false);
   }
 }

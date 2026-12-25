@@ -95,7 +95,8 @@ names the rule id and the alternative. `tool/analyze_changed.sh --all` checks th
 scripts and their tests live in the `tool/` package (`cd tool && dart test`). `tool/packages.txt`
 lists every package once; the hook, `analyze_changed.sh` and CI read it, so add a new package there.
 
-CI also requires line coverage on every edited source file: 100 percent in `packages/domain` and `packages/analysis`, 80 percent
-in `app`. UI files, constants files and the `lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
+CI also requires coverage on every edited source file: 100 percent of lines and branches in
+`packages/domain` and `packages/analysis`, 80 percent of lines in `app`. UI files, constants files and the
+`lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
 whole-app figure, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.

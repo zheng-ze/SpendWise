@@ -8,13 +8,11 @@ extension LedgerStatePurge on LedgerState {
       return _checked([]);
     }
 
-    final changes = <LedgerChange>[];
-    for (final pocketID in account.subPocketIDs.toList()) {
-      final pocket = _moneySources[pocketID]?.asPocket;
-      if (pocket == null) continue;
-
-      changes.addAll(_purgeHolder(pocketID));
-    }
+    final changes = [
+      for (final pocketID in account.subPocketIDs.toList())
+        if (_moneySources[pocketID]?.asPocket != null)
+          ..._purgeHolder(pocketID),
+    ];
 
     return _checked([...changes, ..._purgeHolder(id)]);
   }
