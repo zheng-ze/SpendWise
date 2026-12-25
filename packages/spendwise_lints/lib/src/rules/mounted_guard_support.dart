@@ -304,38 +304,43 @@ class _Flow extends RecursiveAstVisitor<void> {
   @override
   void visitSwitchStatement(SwitchStatement node) {
     node.expression.accept(this);
-    final entry = _unsafe;
     final outerBreaks = _breaks;
     _breaks = false;
-    var exit = !_coversEveryValue(node) && entry;
+    var unmatched = _unsafe;
+    var entered = false;
+    var exit = false;
     for (final member in node.members) {
+      _unsafe = unmatched;
+      final (whenTrue, whenFalse) = _matched(_guardOf(member));
+      unmatched = unmatched || whenFalse;
+      entered = entered || whenTrue;
       if (member.statements.isEmpty && member != node.members.last) continue;
-      _unsafe = entry;
-      _enter(member);
+      _unsafe = entered;
+      entered = false;
       member.statements.accept(this);
       exit = exit || _unsafe;
     }
-    _unsafe = exit || _breaks;
+    final skipped = !_coversEveryValue(node) && unmatched;
+    _unsafe = exit || skipped || _breaks;
     _breaks = outerBreaks;
   }
 
-  void _enter(SwitchMember member) {
-    if (member is! SwitchPatternCase) return;
-    final guard = member.guardedPattern.whenClause;
-    if (guard == null) return;
-    final (whenTrue, _) = _condition(guard.expression);
-    _unsafe = whenTrue;
-  }
+  WhenClause? _guardOf(SwitchMember member) =>
+      member is SwitchPatternCase ? member.guardedPattern.whenClause : null;
+
+  (bool, bool) _matched(WhenClause? guard) =>
+      guard == null ? (_unsafe, _unsafe) : _condition(guard.expression);
 
   @override
   void visitSwitchExpression(SwitchExpression node) {
     node.expression.accept(this);
-    final entry = _unsafe;
+    var unmatched = _unsafe;
     var exit = false;
     for (final branch in node.cases) {
-      _unsafe = entry;
-      final guard = branch.guardedPattern.whenClause;
-      if (guard != null) _unsafe = _condition(guard.expression).$1;
+      _unsafe = unmatched;
+      final (whenTrue, whenFalse) = _matched(branch.guardedPattern.whenClause);
+      unmatched = unmatched || whenFalse;
+      _unsafe = whenTrue;
       branch.expression.accept(this);
       exit = exit || _unsafe;
     }

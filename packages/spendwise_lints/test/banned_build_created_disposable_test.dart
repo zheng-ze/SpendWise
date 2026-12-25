@@ -216,7 +216,7 @@ class Screen {
 
   Future<void> test_reports_a_controller_created_in_map() => expectReportIn(
     uiFile,
-    building('[1].map((value) => TextEditingController());'),
+    building('[1].map((value) => TextEditingController()).toList();'),
     'TextEditingController',
     last: true,
   );

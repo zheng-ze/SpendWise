@@ -395,6 +395,16 @@ class Wrapper {
         '    leaked.dispose();\n'
         '  }',
       );
+
+  Future<void> test_reports_a_field_released_only_by_a_shadowed_method() =>
+      expectLeak(
+        'final leaked = FocusNode();\n'
+        '  void release() => leaked.dispose();\n'
+        '  void dispose() {\n'
+        '    void release() {}\n'
+        '    release();\n'
+        '  }',
+      );
 }
 
 void main() {

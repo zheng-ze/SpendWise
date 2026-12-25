@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/receiver_support.dart';
@@ -29,26 +30,41 @@ const disposableTypes = {
   'StreamSubscription',
 };
 
-const _synchronousIterableMethods = {
+const _eagerIterableMethods = {
   'any',
   'every',
-  'expand',
   'firstWhere',
   'fold',
   'forEach',
   'indexWhere',
   'lastWhere',
-  'map',
   'reduce',
   'removeWhere',
   'retainWhere',
   'singleWhere',
-  'skipWhile',
   'sort',
+};
+const _lazyIterableMethods = {
+  'expand',
+  'map',
+  'skipWhile',
   'takeWhile',
   'where',
 };
-const _iterableTypeNames = ['Iterable', 'Map'];
+const Set<String> _lazyViews = {
+  ..._lazyIterableMethods,
+  'cast',
+  'followedBy',
+  'indexed',
+  'iterator',
+  'nonNulls',
+  'skip',
+  'take',
+  'whereType',
+};
+const _copyingCalls = {'addAll', 'from', 'insertAll', 'of'};
+const _mapTypeName = 'Map';
+const List<String> _iterableTypeNames = ['Iterable', _mapTypeName];
 
 bool isDisposableType(DartType? type) =>
     disposableTypes.any((name) => hasSupertypeNamed(type, name));
@@ -75,9 +91,44 @@ bool _isInvokedInPlace(FunctionExpression function) {
 }
 
 bool _iterates(MethodInvocation call) {
-  if (!_synchronousIterableMethods.contains(call.methodName.name)) return false;
+  final name = call.methodName.name;
+  final isLazy = _lazyIterableMethods.contains(name);
+  if (!isLazy && !_eagerIterableMethods.contains(name)) return false;
   final type = receiverTypeOf(call, call.realTarget);
-  return _iterableTypeNames.any((name) => hasSupertypeNamed(type, name));
+  if (!_iterableTypeNames.any((name) => hasSupertypeNamed(type, name))) {
+    return false;
+  }
+  return !isLazy || hasSupertypeNamed(type, _mapTypeName) || _isRead(call);
+}
+
+bool _isRead(Expression iterable) {
+  final parent = iterable.parent;
+  return switch (parent) {
+    ParenthesizedExpression() => _isRead(parent),
+    SpreadElement() || ForEachParts() => true,
+    MethodInvocation() => _readsView(parent, parent.methodName.name),
+    PropertyAccess() => _readsView(parent, parent.propertyName.name),
+    PrefixedIdentifier() => _readsView(parent, parent.identifier.name),
+    VariableDeclaration() => _isReadNearby(parent),
+    ArgumentList() => _isCopy(parent.parent),
+    _ => false,
+  };
+}
+
+bool _isReadNearby(VariableDeclaration variable) {
+  final reads = _LocalReads(variable);
+  variable.thisOrAncestorOfType<FunctionBody>()?.accept(reads);
+  return reads.found;
+}
+
+bool _readsView(Expression access, String member) =>
+    !_lazyViews.contains(member) || _isRead(access);
+
+bool _isCopy(AstNode? call) {
+  if (call is MethodInvocation) {
+    return _copyingCalls.contains(call.methodName.name);
+  }
+  return _copyingCalls.contains(creationOf(call)?.name);
 }
 
 bool isStateClass(ClassDeclaration node) {
@@ -174,19 +225,43 @@ class _InvocationCollector extends RecursiveAstVisitor<void> {
   final ClassDeclaration owner;
   final Set<String> names;
   final found = <MethodInvocation>[];
-  final _followed = <String>{};
+  final _followed = <Element>{};
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (names.contains(node.methodName.name)) found.add(node);
-    if (_isOnThis(node)) _follow(node.methodName.name);
+    if (_isOnThis(node)) _follow(node.methodName.element?.baseElement);
     super.visitMethodInvocation(node);
   }
 
-  void _follow(String name) {
-    if (!_followed.add(name)) return;
-    for (final method in methodsNamed(owner, name)) {
-      method.accept(this);
+  void _follow(Element? called) {
+    if (called == null || !_followed.add(called)) return;
+    for (final method in owner.body.childEntities) {
+      if (method is! MethodDeclaration) continue;
+      if (method.declaredFragment?.element == called) method.accept(this);
     }
+  }
+}
+
+class _LocalReads extends RecursiveAstVisitor<void> {
+  _LocalReads(this.variable);
+
+  final VariableDeclaration variable;
+  bool found = false;
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    if (node != variable) super.visitVariableDeclaration(node);
+  }
+
+  @override
+  void visitFunctionExpression(FunctionExpression node) {
+    if (runsSynchronously(node)) super.visitFunctionExpression(node);
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.element != variable.declaredFragment?.element) return;
+    found = found || _isRead(node);
   }
 }

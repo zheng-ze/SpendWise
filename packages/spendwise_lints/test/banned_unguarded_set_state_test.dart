@@ -330,6 +330,54 @@ await load();
 
   Future<void> test_ignores_test_files() =>
       expectCleanIn(testFile, screen('await load();\n    setState(() {});'));
+
+  Future<void> test_reports_a_case_after_an_awaited_guard() =>
+      expectUnguarded('''
+switch (flag) {
+      case true when await check():
+        return;
+      case true:
+        break;
+      case false:
+        break;
+    }
+    setState(() {});''');
+
+  Future<void> test_reports_a_case_sharing_a_body_with_an_awaited_guard() =>
+      expectUnguarded('''
+switch (flag) {
+      case true when await check():
+      case false:
+        setState(() {});
+      case true:
+        return;
+    }''');
+
+  Future<void> test_reports_an_unmatched_awaited_guard() => expectUnguarded('''
+switch (1) {
+      case 1 when await check():
+        return;
+    }
+    setState(() {});''');
+
+  Future<void> test_reports_a_switch_expression_after_an_awaited_guard() =>
+      expectUnguarded('''
+final _ = switch (flag) {
+      true when await check() => throw Object(),
+      _ => 1,
+    };
+    setState(() {});''');
+
+  Future<void> test_allows_cases_with_guards_that_do_not_await() =>
+      expectGuarded('''
+switch (flag) {
+      case true when 1 > 0:
+        return;
+      case true:
+      case false:
+        break;
+    }
+    setState(() {});''');
 }
 
 void main() {

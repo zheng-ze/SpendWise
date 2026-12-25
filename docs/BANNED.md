@@ -250,8 +250,9 @@ within one member, and both count descendants in the widget tree only: builder c
 LIFE-2 matches subtypes of the listed types. It accepts a release in `dispose`, in a same-class
 method that `dispose` calls, in a `for` loop over a list literal of fields, or in a `ref.onDispose`
 callback. A class that is not a `State` and has no `dispose` may release in its own `cancel`. A
-synchronous iterable callback, such as `map` or `forEach`, runs as part of the code around it for
-LIFE-1, LIFE-3, LIFE-6, LIFE-7 and NAV-4. LIFE-6 allows futures in a `build` that returns a `Future`,
+synchronous iterable callback, such as `forEach`, runs as part of the code around it for LIFE-1,
+LIFE-3, LIFE-6, LIFE-7 and NAV-4. A lazy one, such as `map` or `where`, does so only when the same
+code reads the result, directly or through a local variable. LIFE-6 allows futures in a `build` that returns a `Future`,
 `FutureOr` or `Stream`, so notifier builds may await.
 
 RIVER-5 and RIVER-6 treat a widget or notifier `build`, its builder closures and the create callback

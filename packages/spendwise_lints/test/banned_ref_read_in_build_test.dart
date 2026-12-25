@@ -197,8 +197,8 @@ class Screen {
 
   Future<void> test_reports_read_in_a_map_callback() => expectReportOnName(
     uiFile,
-    inWidgetBuild('[1].map((x) => ref.read(source));'),
-    'ref.read(source));',
+    inWidgetBuild('[1].map((x) => ref.read(source)).toList();'),
+    'ref.read(source)).toList();',
     'read',
   );
 

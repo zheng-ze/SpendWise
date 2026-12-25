@@ -143,12 +143,16 @@ bool _isMember(AstNode node) =>
     node is FunctionDeclaration && node.parent is CompilationUnit;
 
 bool _isReadOnlyUse(SimpleIdentifier use) => switch (use.parent) {
-  NamedArgument() || SpreadElement() || ForEachParts() => true,
+  final NamedArgument argument => _isWidgetArgument(argument),
+  SpreadElement() || ForEachParts() => true,
   PrefixedIdentifier(:final identifier) => _readOnlyListMembers.contains(
     identifier.name,
   ),
   _ => false,
 };
+
+bool _isWidgetArgument(NamedArgument argument) =>
+    isWidgetType(creationOf(argument.parent?.parent)?.type);
 
 class _MutationFinder extends RecursiveAstVisitor<void> {
   _MutationFinder(this.target);

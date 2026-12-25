@@ -203,7 +203,7 @@ class Loader {
 
   Future<void> test_reports_an_effect_in_a_map_callback() => expectReportIn(
     uiFile,
-    buildWith('[1].map((value) => load());'),
+    buildWith('[1].map((value) => load()).toList();'),
     'load',
     last: true,
   );

@@ -262,6 +262,20 @@ void f(List<Widget> rows) {
 ''';
     await expectReportIn(uiFile, source, 'new', last: true);
   }
+
+  Future<void> test_reports_a_list_handed_to_a_helper_by_name() async {
+    const source =
+        '''
+$widgetClasses
+void fill({List<Widget>? rows}) {}
+Widget f() {
+  final rows = <Widget>[];
+  fill(rows: rows);
+  return ListView(children: rows);
+}
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
 }
 
 void main() {
