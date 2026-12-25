@@ -1,10 +1,9 @@
-import 'convention_rules.dart';
+import 'convention_rule.dart';
 import 'test_assertion_lines.dart';
 import 'test_hygiene_lines.dart';
 import 'test_state_lines.dart';
 
 const testsGroup = 'tests';
-const List<String> testRoots = [...allTestRoots, 'tool/test/'];
 const ioSeams = [
   'app/test/conventions/repo_conventions_test.dart',
   'app/test/platform/orientation_config_test.dart',

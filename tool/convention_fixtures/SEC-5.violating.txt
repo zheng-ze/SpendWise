@@ -10,3 +10,8 @@ const apiToken =
     'abcdef123456';
 final password =
     r"hunter22";
+final body = {'apiKey': 'abcd1234'};
+final body = {"password": "hunter22"};
+final accessTokenValue = 'abcd1234';
+const clientSecretProduction = 'abcd1234';
+const passwordTypedByAdmin = 'hunter22';

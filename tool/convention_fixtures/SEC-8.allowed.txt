@@ -7,3 +7,4 @@ final uri = Uri.parse(
 );
 final total = first + second;
 final uri = Uri.parse(join(base, path));
+final uri = Uri.tryParse(raw);

@@ -4,3 +4,4 @@ final totals = await Isolate.run(() => analysisItems(state));
 final recompute = (LedgerState state) => CategoryTotals.compute(state);
 await recompute(state);
 final totals = ledger.CategoryTotals.compute(items);
+final totals = CategoryTotals.compute<int>(items);

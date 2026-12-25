@@ -1,3 +1,5 @@
 final now = clock();
 final now = MyDateTime.now();
 final now = DateTime.nowhere;
+final now = MyDateTime.timestamp();
+final at = entry.timestamp;

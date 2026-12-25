@@ -14,6 +14,10 @@ const _declarationOnly = <String, String>{
 
 const _constantsOnly = <String, String>{
   'top-level constants': "const _gap = 4.0;\nconst _label = 'x';",
+  'static const members':
+      'abstract final class A {\n  static const gap = 4.0;\n'
+      "  static const List<String> names = ['a;', 'b'];\n}",
+  'static const members on one line': 'class A { static const gap = 4.0; }',
 };
 const _executable = <String, String>{
   'getter with block body':
@@ -22,6 +26,7 @@ const _executable = <String, String>{
   'arrow function': 'int twice(int x) => x * 2;',
   'field initializer': 'class A { final int size = 3; }',
   'top-level variable': 'var counter = 0;',
+  'static field': 'class A { static const a = 1; static var b = 2; }',
   'setter': 'class A { int _v = 0; set v(int x) { _v = x; } }',
 };
 

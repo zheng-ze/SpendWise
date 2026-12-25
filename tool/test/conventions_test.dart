@@ -22,6 +22,7 @@ const _nextSnapshotPath = 'app/drift_schemas/drift_schema_v2.json';
 const _persistenceGroupKey = 'persistence';
 const _migrationAlternative = 'add a new migration step';
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
+const _packagesWithoutLibRoot = {'tool'};
 const _allCodeRoots = [
   'app/lib/',
   'packages/domain/lib/',
@@ -35,6 +36,7 @@ const _allCodeRoots = [
   'packages/ocr/test/',
   'packages/test_support/test/',
   'packages/spendwise_lints/test/',
+  'app/integration_test/',
 ];
 const _allLibRoots = [
   'app/lib/',
@@ -44,7 +46,12 @@ const _allLibRoots = [
   'packages/test_support/lib/',
   'packages/spendwise_lints/lib/',
 ];
-const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
+const _allSourceRoots = [
+  'app/lib/',
+  'app/test/',
+  'app/integration_test/',
+  'packages/',
+];
 const _domainAndAnalysisCodeRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
@@ -69,6 +76,7 @@ const _widgetSeams = ['app/lib/ui/', 'app/lib/main.dart'];
 const _flutterRoots = [
   'app/lib/',
   'app/test/',
+  'app/integration_test/',
   'packages/ocr/lib/',
   'packages/ocr/test/',
 ];
@@ -76,6 +84,7 @@ const _appLibRoots = ['app/lib/'];
 const _allDartRoots = [
   'app/lib/',
   'app/test/',
+  'app/integration_test/',
   'app/tool/',
   'packages/',
   'tool/',
@@ -504,7 +513,7 @@ void main() {
           found.lineNumber,
       ];
 
-      for (final id in ['SEC-5', 'SEC-7', 'SEC-8']) {
+      for (final id in ['DATE-3', 'SEC-5', 'SEC-7', 'SEC-8']) {
         test('$id reports every statement of its violating sample', () {
           final lines = _nonEmpty(_fixture(id, 'violating')).toList();
           final starts = lines.where(
@@ -587,18 +596,100 @@ void main() {
         expect(linesOf('SEC-8', lines), isEmpty);
       });
 
+      test('TYPE-6 reports each where call of its violating sample', () {
+        expect(linesOf('TYPE-6', _fixture('TYPE-6', 'violating')), [
+          1,
+          2,
+          3,
+          9,
+        ]);
+      });
+
+      test('STR-2 reports each RegExp of its violating sample', () {
+        expect(linesOf('STR-2', _fixture('STR-2', 'violating')), [
+          1,
+          2,
+          4,
+          7,
+          10,
+          12,
+          13,
+          14,
+        ]);
+      });
+
+      test('DATE-3 reports the line where a wrapped epoch call starts', () {
+        final lines = [
+          'final a = 1;',
+          'final d = DateTime.fromMillisecondsSinceEpoch(',
+          '  read(row(column)),',
+          ');',
+          'final e = DateTime.utc(2026, isUtc: true);',
+        ];
+        expect(linesOf('DATE-3', lines), [2]);
+      });
+
+      test('DATE-3 ignores isUtc that belongs to the next call', () {
+        final lines = [
+          'final a = DateTime.fromMicrosecondsSinceEpoch(value);',
+          'final b = convert(value, isUtc: true);',
+        ];
+        expect(linesOf('DATE-3', lines), [1]);
+      });
+
+      test('SEC-7 follows a wrapped provider chain', () {
+        final lines = [
+          'ref',
+          '    .read(appLoggerProvider)',
+          "    .error('x', error: token);",
+        ];
+        expect(linesOf('SEC-7', lines), [2]);
+      });
+
+      test('TYPE-6 reports the wrapped orElse of firstWhere', () {
+        final lines = [
+          'final kind = kinds.firstWhere(',
+          '  (kind) => matches(kind),',
+          '  orElse: () => fallback,',
+          ');',
+        ];
+        expect(linesOf('TYPE-6', lines), [3]);
+      });
+
       test('SEC-8 sees a plus after a nested call', () {
         final lines = ['final u = Uri.parse(', '  host(a) + path,', ');'];
         expect(linesOf('SEC-8', lines), [1]);
       });
     });
 
+    test('every listed package is covered by the lib and test roots', () {
+      final packages = [
+        for (final line in File('packages.txt').readAsLinesSync())
+          if (line.isNotEmpty && !line.startsWith('#')) line.split(' ').first,
+      ];
+      final covered = packages.where(
+        (name) => !_packagesWithoutLibRoot.contains(name),
+      );
+      expect(packages, containsAll(_packagesWithoutLibRoot));
+      expect(allLibRoots, containsAll(covered.map((name) => '$name/lib/')));
+      expect(testRoots, containsAll(covered.map((name) => '$name/test/')));
+    });
+
+    test('integration tests are checked as tests', () {
+      const root = 'app/integration_test/';
+      expect(allDartRoots, contains(root));
+      expect(testRoots, contains(root));
+      expect(unitTestRoots, isNot(contains(root)));
+    });
+
     test('every rule has its documented scope', () {
-      final scopes = {
-        for (final rule in conventionRules)
-          rule.id: (include: rule.include, exclude: rule.exclude),
-      };
-      expect(scopes, _expectedScopes);
+      final ids = conventionRules.map((rule) => rule.id);
+      expect(ids.toSet(), _expectedScopes.keys.toSet());
+      for (final rule in conventionRules) {
+        final expected = _expectedScopes[rule.id]!;
+        expect(rule.include, expected.include, reason: rule.id);
+        expect(rule.exclude, expected.exclude, reason: rule.id);
+      }
     });
 
     test('every rule has its documented group', () {
@@ -690,12 +781,6 @@ void main() {
       final result = await _runCli(repo, []);
       expect(result.exitCode, 2);
       expect(result.stderr, contains('usage'));
-    });
-
-    test('--print-files lists the selected files', () async {
-      final result = await _runCli(repo, ['--all', '--print-files']);
-      expect(result.stdout, contains(_legacyPath));
-      expect(result.stdout, contains(_editedPath));
     });
 
     test('explicit files are checked', () async {
@@ -793,21 +878,6 @@ void main() {
       _write(repo, _snapshotPath, '{"edited": true}\n');
       final result = await _runPersistence(repo, ['--all']);
       expect(result.exitCode, 0);
-    });
-
-    test('--repo-rules checks the snapshots and no source rule', () async {
-      await _commitOnFeature(repo, () {
-        _write(repo, _snapshotPath, '{"edited": true}\n');
-        _write(repo, _editedPath, _violatingLine);
-      });
-      final result = await _runCli(repo, [
-        '--base',
-        _mainBranch,
-        '--repo-rules',
-      ]);
-      expect(result.exitCode, 1);
-      expect(result.stderr, contains('$_snapshotPath: [DATA-6]'));
-      expect(result.stderr, isNot(contains('ASYNC-7')));
     });
 
     test('explicit files run no immutability check', () async {

@@ -11,3 +11,9 @@ final RegExp _wrapped =
     RegExp(
   '[0-9]',
 );
+final _all = [RegExp('a'), RegExp('b')];
+final Map<String, RegExp> _byName = {
+  'digits': RegExp('[0-9]'),
+  'space': RegExp(' '),
+};
+final _joined = Matcher(first: RegExp('a'), second: [RegExp('b')]);

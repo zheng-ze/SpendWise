@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'dart:math' show min;
 
 import 'package:yaml/yaml.dart';
 
 import 'findings.dart';
 import 'pubspec_rules.dart';
+import 'repo_files.dart';
 import 'repo_packages.dart';
 
 class GraphRule extends RepoRule {
@@ -51,8 +51,8 @@ class _Edge {
   final int line;
 }
 
-Iterable<String> _dartFilesUnder(String root) =>
-    walkFiles(Directory(root)).where((path) => path.endsWith(_dartExtension));
+Iterable<String> _dartFilesUnder(RepoFiles files, String root) =>
+    files.under(root).where((path) => path.endsWith(_dartExtension));
 
 String? _resolve(String uri, String from, Map<String, RepoPackage> byName) {
   if (uri.startsWith(_dartPrefix)) return null;
@@ -96,13 +96,16 @@ List<_Edge> _edgesOf(
   return edges;
 }
 
-Map<String, List<_Edge>> _importGraph(List<RepoPackage> packages) {
+Map<String, List<_Edge>> _importGraph(
+  List<RepoPackage> packages,
+  RepoFiles files,
+) {
   final byName = {for (final package in packages) package.name: package};
   final graph = <String, List<_Edge>>{};
   for (final package in packages) {
-    for (final file in _dartFilesUnder(package.libPath)) {
+    for (final file in _dartFilesUnder(files, package.libPath)) {
       final path = normalizePath(file);
-      graph[path] = _edgesOf(path, File(file).readAsStringSync(), byName);
+      graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }
   }
   for (final edges in graph.values) {
@@ -162,8 +165,9 @@ class _Tarjan {
 List<Finding> cycleFindings({
   required List<RepoPackage> packages,
   required Set<String>? selected,
+  required RepoFiles files,
 }) {
-  final graph = _importGraph(packages);
+  final graph = _importGraph(packages, files);
   final tarjan = _Tarjan(graph)..run();
   final findings = <Finding>[];
   for (final members in tarjan.components) {
@@ -178,17 +182,17 @@ List<Finding> cycleFindings({
   return findings;
 }
 
-Set<String> _importedPackages(String file) => {
-  for (final directive in _directiveUris(File(file).readAsStringSync()))
+Set<String> _importedPackages(String text) => {
+  for (final directive in _directiveUris(text))
     if (directive.uri.startsWith(_packagePrefix))
       _packageReference.firstMatch(directive.uri)!.group(1)!,
 };
 
-Set<String> _referencedPackages(RepoPackage package) {
+Set<String> _referencedPackages(RepoPackage package, RepoFiles files) {
   return {
-    for (final file in _dartFilesUnder(package.path))
-      ..._importedPackages(file),
-    ..._optionsPackages('${package.path}/$_optionsFile', {}),
+    for (final file in _dartFilesUnder(files, package.path))
+      ..._importedPackages(files.read(file) ?? ''),
+    ..._optionsPackages('${package.path}/$_optionsFile', files, {}),
   };
 }
 
@@ -201,15 +205,18 @@ Iterable<String> _relativeIncludes(String options) {
   );
 }
 
-Set<String> _optionsPackages(String path, Set<String> visited) {
-  final options = File(path);
-  if (!visited.add(path) || !options.existsSync()) return const {};
-  final text = options.readAsStringSync();
+Set<String> _optionsPackages(
+  String path,
+  RepoFiles files,
+  Set<String> visited,
+) {
+  final text = visited.add(path) ? files.read(path) : null;
+  if (text == null) return const {};
   final folder = path.substring(0, path.lastIndexOf('/') + 1);
   return {
     for (final match in _packageReference.allMatches(text)) match.group(1)!,
     for (final include in _relativeIncludes(text))
-      ..._optionsPackages(normalizePath('$folder$include'), visited),
+      ..._optionsPackages(normalizePath('$folder$include'), files, visited),
   };
 }
 
@@ -220,11 +227,12 @@ bool _isTouched(RepoPackage package, Set<String>? selected) =>
 List<Finding> unusedDependencyFindings({
   required List<RepoPackage> packages,
   required Set<String>? selected,
+  required RepoFiles files,
 }) {
   final findings = <Finding>[];
   for (final package in packages.where((p) => _isTouched(p, selected))) {
-    final referenced = _referencedPackages(package);
-    final entries = parsePubspec(File(package.pubspecPath).readAsStringSync());
+    final referenced = _referencedPackages(package, files);
+    final entries = parsePubspec(files.read(package.pubspecPath) ?? '');
     for (final entry in entries) {
       if (entry.section == overridesSection) continue;
       if (_commandLineOnlyDependencies.contains(entry.name)) continue;

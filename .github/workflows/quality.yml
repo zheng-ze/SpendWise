@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -67,6 +69,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Dart
@@ -93,6 +96,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
@@ -144,6 +148,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # A skipped job counts as passing for required checks, unlike a workflow-level paths filter.
@@ -159,11 +164,11 @@ jobs:
           files=""
           if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
 
-          changed() { [ -z "$base" ] || echo "$files" | grep -qE "$1"; }
+          changed() { [ -z "$base" ] || grep -qE "$1" <<< "$files"; }
           # docs/BANNED.md is checked against the rules by tool tests, so it counts as code.
           not_docs() {
-            [ -z "$base" ] || echo "$files" | grep -qE '^docs/BANNED\.md$' ||
-              echo "$files" | grep -qvE '^docs/|\.md$'
+            [ -z "$base" ] || grep -qE '^docs/BANNED\.md$' <<< "$files" ||
+              grep -qvE '^docs/|\.md$' <<< "$files"
           }
           flag() { if "$@"; then echo true; else echo false; fi; }
 
@@ -176,7 +181,7 @@ jobs:
 
           # Coverage is only gated on edited app files, so skip the instrumentation cost when no
           # app source changed and on pushes, which have no base to diff against.
-          app_source_edited() { [ -n "$base" ] && echo "$files" | grep -qE '^app/lib/.*\.dart$'; }
+          app_source_edited() { [ -n "$base" ] && grep -qE '^app/lib/.*\.dart$' <<< "$files"; }
           echo "app_coverage=$(flag app_source_edited)" >> "$GITHUB_OUTPUT"
 
   domain-tests:
@@ -190,6 +195,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
@@ -232,6 +238,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
@@ -274,6 +281,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
@@ -307,6 +315,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -348,15 +358,32 @@ jobs:
   app-coverage:
     name: Tests (app)
     needs: [changes, app-tests]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
+      - name: Require the jobs this check reports
+        shell: bash
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          APP_TESTS_RESULT: ${{ needs.app-tests.result }}
+        run: |
+          if [ "$CHANGES_RESULT" != success ]; then
+            echo "::error::Changed paths ended with: $CHANGES_RESULT"
+            exit 1
+          fi
+          if [ "$APP_TESTS_RESULT" != success ] && [ "$APP_TESTS_RESULT" != skipped ]; then
+            echo "::error::App tests ended with: $APP_TESTS_RESULT"
+            exit 1
+          fi
+
       # Without edited app source there is no coverage gate; the job still passes so the required
       # check "Tests (app)" reports.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Dart
@@ -415,6 +442,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -429,35 +458,18 @@ jobs:
         run: |
           set -euo pipefail
 
+          source tool/packages.sh
           : > /tmp/codegen-dirs
 
-          prepare_codegen() {
-            directory="$1"
-            package_type="$2"
-
+          for directory in "${packages[@]}"; do
             if grep -Eq '^[[:space:]]*build_runner:' "$directory/pubspec.yaml"; then
               echo "Found build_runner in $directory"
-              echo "$directory|$package_type" >> /tmp/codegen-dirs
-
-              if [ "$package_type" = "flutter" ]; then
-                (
-                  cd "$directory"
-                  flutter pub get
-                )
-              else
-                (
-                  cd "$directory"
-                  dart pub get
-                )
-              fi
+              echo "$directory" >> /tmp/codegen-dirs
+              pub_get "$directory"
             else
               echo "No build_runner in $directory; skipping."
             fi
-          }
-
-          prepare_codegen packages/domain dart
-          prepare_codegen packages/ocr flutter
-          prepare_codegen app flutter
+          done
 
           # Record the repository state after dependency resolution so that
           # package lockfiles created by `pub get` do not cause false positives.
@@ -468,9 +480,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          while IFS='|' read -r directory package_type; do
-            [ -z "$directory" ] && continue
-
+          while read -r directory; do
             echo "Running build_runner in $directory"
 
             (

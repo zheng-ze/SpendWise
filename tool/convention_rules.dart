@@ -1,129 +1,40 @@
 import 'boundary_lines.dart';
 import 'comment_lines.dart';
+import 'convention_rule.dart';
 import 'findings.dart';
 import 'i18n_lines.dart';
 import 'line_matches.dart';
+import 'source_lines.dart';
 import 'test_rules.dart';
 import 'text_literal_lines.dart';
 
-const dartExtension = '.dart';
-const generatedSuffix = '.g.dart';
-
-class ConventionRule {
-  const ConventionRule({
-    required this.id,
-    required this.group,
-    required this.banned,
-    required this.alternative,
-    required this.include,
-    this.pattern,
-    this.lineFinder,
-    this.exclude = const [],
-    this.allowedLines = const [],
-    this.seamPatterns = const {},
-  }) : assert(
-         (pattern == null) != (lineFinder == null),
-         'a rule sets exactly one of pattern and lineFinder',
-       );
-
-  final String id;
-  final String group;
-  final String banned;
-  final String alternative;
-  final RegExp? pattern;
-  final List<int> Function(List<String> lines)? lineFinder;
-
-  final List<String> include;
-  final List<String> exclude;
-
-  final List<String> allowedLines;
-
-  final Map<String, RegExp> seamPatterns;
-
-  String get samplePath => '${include.first}sample.dart';
-
-  bool appliesTo(String path) {
-    if (!isSource(path)) return false;
-    if (exclude.any(path.startsWith)) return false;
-    return include.any(path.startsWith);
-  }
-
-  RegExp? patternFor(String? path) {
-    if (path == null) return pattern;
-    for (final seam in seamPatterns.entries) {
-      if (path.startsWith(seam.key)) return seam.value;
-    }
-    return pattern;
-  }
-
-  bool isViolation(String line, {String? path}) {
-    final pattern = patternFor(path);
-    if (pattern == null || !pattern.hasMatch(line)) return false;
-    return !allowedLines.any(line.contains);
-  }
-}
-
-class Violation {
-  const Violation(this.rule, this.path, this.lineNumber);
-
-  final ConventionRule rule;
-  final String path;
-  final int lineNumber;
-
-  @override
-  String toString() =>
-      '$path:$lineNumber: [${rule.id}] ${rule.banned}; ${rule.alternative}';
-}
-
-List<Violation> violationsIn(
-  ConventionRule rule,
-  String path,
-  List<String> lines,
-) {
-  if (!rule.appliesTo(path)) return const [];
-  final finder = rule.lineFinder;
-  if (finder != null) {
-    return [for (final number in finder(lines)) Violation(rule, path, number)];
-  }
-  return [
-    for (var i = 0; i < lines.length; i++)
-      if (rule.isViolation(lines[i], path: path)) Violation(rule, path, i + 1),
-  ];
-}
-
-bool isSource(String path) =>
-    path.endsWith(dartExtension) && !path.endsWith(generatedSuffix);
+export 'convention_rule.dart';
 
 const _libRoots = ['app/lib/', 'packages/domain/lib/', 'packages/ocr/lib/'];
-const _allLibRoots = [
+const _lintPluginLibRoot = 'packages/spendwise_lints/lib/';
+const List<String> allLibRoots = [
   'app/lib/',
   'packages/domain/lib/',
   'packages/analysis/lib/',
   'packages/ocr/lib/',
   'packages/test_support/lib/',
-  'packages/spendwise_lints/lib/',
-];
-const unitTestRoots = [
-  'app/test/',
-  'packages/domain/test/',
-  'packages/analysis/test/',
-  'packages/ocr/test/',
-  'packages/test_support/test/',
-];
-const List<String> allTestRoots = [
-  ...unitTestRoots,
-  'packages/spendwise_lints/test/',
+  _lintPluginLibRoot,
 ];
 const _datesGroup = 'dates';
 const _moneyGroup = 'money';
 const _enumsGroup = 'enums';
 const _formatSeam = ['app/lib/ui/format/'];
-const _allSourceRoots = ['app/lib/', 'app/test/', 'packages/'];
+const _allSourceRoots = [
+  'app/lib/',
+  'app/test/',
+  'app/integration_test/',
+  'packages/',
+];
 const _domainAndAnalysisRoots = [
   'packages/domain/lib/',
   'packages/analysis/lib/',
 ];
-const List<String> _allCodeRoots = [..._allLibRoots, ...allTestRoots];
+const List<String> _allCodeRoots = [...allLibRoots, ...allTestRoots];
 const List<String> _domainAndAnalysisCodeRoots = [
   ..._domainAndAnalysisRoots,
   'packages/domain/test/',
@@ -144,6 +55,7 @@ const _widgetSeams = ['app/lib/ui/', 'app/lib/main.dart'];
 const _flutterRoots = [
   'app/lib/',
   'app/test/',
+  'app/integration_test/',
   'packages/ocr/lib/',
   'packages/ocr/test/',
 ];
@@ -160,14 +72,26 @@ const _appLibRoots = ['app/lib/'];
 const _seamsGroup = 'seams';
 const _securityGroup = 'security';
 const _stringsGroup = 'strings';
-final _inlineRegExpPattern = RegExp(
-  r'(?<!^final\s+(?:RegExp\s+)?\w+\s*=\s*)\bRegExp\(',
-  multiLine: true,
-);
 const _secretNames = 'token|password|secret|apikey|credential';
+const _typeArguments = '(?:<[^;]*?>)?';
+const _descriptiveSuffixes = 'type|name|label|title|hint|field|header';
 const _callArguments = r'(?:[^()]|\([^()]*\))*?';
 const _secretNamesWithPii = '$_secretNames|payload|email';
 const _nestingDepth = 3;
+
+String _balancedArguments() {
+  var found = _callArguments;
+  for (var depth = 0; depth < _nestingDepth; depth++) {
+    found = '(?:[^()]|${r'\('}$found${r'\)'})*?';
+  }
+  return found;
+}
+
+final _localDateTimePattern = RegExp(
+  r'(?<![\w.])DateTime\(|\bDateTime\.from(?:Milli|Micro)secondsSinceEpoch\('
+  '(?!${_balancedArguments()}'
+  r'\bisUtc:\s*true\b)',
+);
 
 String _withinCall(String target) {
   var found = '$_callArguments(?:$target)';
@@ -178,12 +102,17 @@ String _withinCall(String target) {
 }
 
 final _loggedSecretPattern = RegExp(
-  '(?:\\bdeveloper\\.log|logger\\.\\w+)\\(${_withinCall(_secretNamesWithPii)}',
+  r'(?:\bdeveloper\.log|logger(?:\w*\))?\s*\.\w+)'
+  '\\(${_withinCall(_secretNamesWithPii)}',
   caseSensitive: false,
 );
-final _builtUriPattern = RegExp(r'Uri\.parse\(' + _withinCall(r'\+|\$'));
+final _builtUriPattern = RegExp(
+  r'Uri\.(?:parse|tryParse)\(' + _withinCall(r'\+|\$'),
+);
 final _hardcodedSecretPattern = RegExp(
-  """($_secretNames|passwd|privatekey)\\s*[:=]\\s*r?['"][^'"]{4,}['"]|['"]https://""",
+  '($_secretNames|passwd|privatekey)'
+  '${r'(?!\w*?(?:'}$_descriptiveSuffixes)${r's?(?!\w))'}'
+  r"""\w*['"]?\s*[:=]\s*r?['"][^'"]{4,}['"]|['"]https://""",
   caseSensitive: false,
 );
 const _xmlNamespaceSeam = ['app/test/support/xlsx_namespaces.dart'];
@@ -202,18 +131,13 @@ const _boundarySeams = [
   'packages/domain/lib/src/ledger_state/mutators/ledger_state_transaction.dart',
 ];
 
-const _seamRoots = [
-  'app/lib/',
-  'packages/domain/lib/',
-  'packages/analysis/lib/',
-  'packages/ocr/lib/',
-  'packages/test_support/lib/',
+final List<String> _seamRoots = [
+  for (final root in allLibRoots)
+    if (root != _lintPluginLibRoot) root,
 ];
-const _seamRootsWithoutOcr = [
-  'app/lib/',
-  'packages/domain/lib/',
-  'packages/analysis/lib/',
-  'packages/test_support/lib/',
+final List<String> _seamRootsWithoutOcr = [
+  for (final root in _seamRoots)
+    if (root != 'packages/ocr/lib/') root,
 ];
 const _platformInfoSeam = 'app/lib/boot/platform_info.dart';
 const _nativeConnectionSeam =
@@ -221,6 +145,7 @@ const _nativeConnectionSeam =
 const allDartRoots = [
   'app/lib/',
   'app/test/',
+  'app/integration_test/',
   'app/tool/',
   'packages/',
   'tool/',
@@ -316,10 +241,12 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'DATE-3',
     group: _datesGroup,
-    banned: 'local DateTime(...) constructor',
+    banned:
+        'local DateTime(...) constructor, and fromMillisecondsSinceEpoch or '
+        'fromMicrosecondsSinceEpoch without isUtc: true',
     alternative:
         'use DateTime.utc(...) or startOfDayUtc, and the injected clock',
-    pattern: RegExp(r'(?<![\w.])DateTime\('),
+    lineFinder: (lines) => regexLineNumbers(lines, _localDateTimePattern),
     include: _allSourceRoots,
     exclude: const [
       'app/lib/ui/shell/day_ticker.dart',
@@ -338,9 +265,9 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'DATE-5',
     group: _datesGroup,
-    banned: 'DateTime.now() outside the boot clock',
+    banned: 'DateTime.now() and DateTime.timestamp() outside the boot clock',
     alternative: 'use an injected clock',
-    pattern: RegExp(r'\bDateTime\.now\b'),
+    pattern: RegExp(r'\bDateTime\.(now|timestamp)\b'),
     include: _allSourceRoots,
     exclude: const ['app/lib/boot/providers.dart'],
   ),
@@ -395,10 +322,10 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'LIFE-10',
     group: _lifecycleGroup,
-    banned: 'MediaQuery.of(context)',
+    banned: 'MediaQuery.of(context) and MediaQuery.maybeOf(context)',
     alternative:
         'use MediaQuery.sizeOf, viewInsetsOf or paddingOf, which rebuild only when that one property changes',
-    pattern: RegExp(r'\bMediaQuery\.of\('),
+    pattern: RegExp(r'\bMediaQuery\.(maybeOf|of)\('),
     include: _uiRoots,
   ),
   ConventionRule(
@@ -452,9 +379,9 @@ final conventionRules = <ConventionRule>[
   ConventionRule(
     id: 'SEC-4',
     group: _securityGroup,
-    banned: 'plain http:// URL',
+    banned: 'plain http:// URL and Uri.http',
     alternative: 'use https://',
-    pattern: RegExp("""['"]http://"""),
+    pattern: RegExp(r"""['"]http://|\bUri\.http\("""),
     include: _allCodeRoots,
     exclude: _xmlNamespaceSeam,
   ),
@@ -465,7 +392,7 @@ final conventionRules = <ConventionRule>[
         'hardcoded keys, passwords, tokens and URLs outside app/lib/boot/app_config.dart',
     alternative: 'use --dart-define through one config seam',
     lineFinder: (lines) => regexLineNumbers(lines, _hardcodedSecretPattern),
-    include: _allLibRoots,
+    include: allLibRoots,
     exclude: _configSeam,
   ),
   ConventionRule(
@@ -485,12 +412,12 @@ final conventionRules = <ConventionRule>[
     banned: 'logging tokens, passwords, payloads or PII',
     alternative: 'log an error type only',
     lineFinder: (lines) => regexLineNumbers(lines, _loggedSecretPattern),
-    include: _allLibRoots,
+    include: allLibRoots,
   ),
   ConventionRule(
     id: 'SEC-8',
     group: _securityGroup,
-    banned: 'string-concatenated or interpolated Uri.parse',
+    banned: 'string-concatenated or interpolated Uri.parse and Uri.tryParse',
     alternative: 'use Uri(...) or Uri.https',
     lineFinder: (lines) => regexLineNumbers(lines, _builtUriPattern),
     include: _allCodeRoots,
@@ -505,13 +432,13 @@ final conventionRules = <ConventionRule>[
     ),
     include: _allCodeRoots,
   ),
-  ConventionRule(
+  const ConventionRule(
     id: 'STR-2',
     group: _stringsGroup,
     banned: 'RegExp( outside a top-level final',
     alternative: 'use a top-level final',
-    lineFinder: (lines) => regexLineNumbers(lines, _inlineRegExpPattern),
-    include: _allLibRoots,
+    lineFinder: inlineRegExpLines,
+    include: allLibRoots,
   ),
   ConventionRule(
     id: 'BOUND-1',
@@ -580,10 +507,11 @@ final conventionRules = <ConventionRule>[
     id: 'NAV-5',
     group: _navigationGroup,
     banned:
-        'showDialog, showModalBottomSheet, showCupertinoDialog, showCupertinoModalPopup, showBottomSheet and showGeneralDialog',
+        'showDialog, showModalBottomSheet, showCupertinoDialog, showCupertinoModalPopup, showBottomSheet, showGeneralDialog, showCupertinoSheet and showAdaptiveDialog',
     alternative: 'use AppSheet or the destructive confirmation helper',
     pattern: RegExp(
-      r'\b(showDialog|showModalBottomSheet|showCupertinoDialog|showCupertinoModalPopup|showBottomSheet|showGeneralDialog)\b',
+      r'\b(showDialog|showModalBottomSheet|showCupertinoDialog|showCupertinoModalPopup|showBottomSheet|showGeneralDialog|'
+      r'showCupertinoSheet|showAdaptiveDialog)\b',
     ),
     include: _uiRoots,
     exclude: _sheetSeam,
@@ -688,7 +616,13 @@ final conventionRules = <ConventionRule>[
     group: _deprecatedGroup,
     banned: 'a bare or import-prefixed compute( call',
     alternative: 'use runInIsolate from app/lib/boot/compute_runner.dart',
-    pattern: RegExp(r'(?<![.\w])compute\(|\b[a-z]\w*\.compute\('),
+    pattern: RegExp(
+      r'(?<![.\w])compute'
+      '$_typeArguments'
+      r'\(|\b[a-z]\w*\.compute'
+      '$_typeArguments'
+      r'\(',
+    ),
     include: _appLibRoots,
   ),
   ConventionRule(
@@ -712,7 +646,11 @@ final conventionRules = <ConventionRule>[
     group: _seamsGroup,
     banned: 'Timer and Future.delayed',
     alternative: 'use app_timer.dart in app/lib/boot/app_timer.dart',
-    pattern: RegExp(r'\bTimer\b|\bFuture\.delayed\b'),
+    pattern: RegExp(
+      r'\bTimer\b|\bFuture'
+      '$_typeArguments'
+      r'\.delayed\b',
+    ),
     include: _seamRoots,
     exclude: const ['app/lib/boot/app_timer.dart'],
   ),
@@ -767,16 +705,25 @@ final conventionRules = <ConventionRule>[
     group: _seamsGroup,
     banned: 'Isolate.run and Flutter compute(',
     alternative: 'use runInIsolate in app/lib/boot/compute_runner.dart',
-    pattern: RegExp(r'\bIsolate\.run\b|(?<![.\w])compute\('),
+    pattern: RegExp(
+      r'\bIsolate\.run\b|(?<![.\w])compute'
+      '$_typeArguments'
+      r'\(',
+    ),
     include: _seamRoots,
     exclude: const ['app/lib/boot/compute_runner.dart'],
   ),
   ConventionRule(
     id: 'SEAM-10',
     group: _seamsGroup,
-    banned: 'jsonEncode and jsonDecode',
+    banned:
+        'jsonEncode, jsonDecode, json.encode, json.decode, JsonEncoder and '
+        'JsonDecoder',
     alternative: 'use app/lib/persistence/mappers/',
-    pattern: RegExp(r'\b(jsonEncode|jsonDecode)\b'),
+    pattern: RegExp(
+      r'\b(jsonEncode|jsonDecode|JsonEncoder|JsonDecoder)\b|'
+      r'\bjson\.(encode|decode)\b',
+    ),
     include: _seamRoots,
     exclude: const ['app/lib/persistence/mappers/'],
   ),
@@ -836,7 +783,11 @@ final conventionRules = <ConventionRule>[
     group: _asyncGroup,
     banned: 'Future.then chain',
     alternative: 'use async and await',
-    pattern: RegExp(r'\.then\('),
+    pattern: RegExp(
+      r'\.then'
+      '$_typeArguments'
+      r'\(',
+    ),
     include: allDartRoots,
   ),
   ConventionRule(
@@ -887,9 +838,7 @@ final conventionRules = <ConventionRule>[
     group: _typesGroup,
     banned: 'firstWhere with orElse',
     alternative: 'use firstWhereOrNull',
-    pattern: RegExp(
-      r'\b(first|last|single)Where\b[^;]*\borElse\b|^\s*orElse\s*:',
-    ),
+    lineFinder: whereOrElseLines,
     include: _seamRoots,
   ),
   ConventionRule(

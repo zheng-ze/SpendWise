@@ -409,6 +409,31 @@ flutter:
       expect('${result.stderr}', contains('$_appPubspec:3: [BOUND-21]'));
     });
 
+    test('BOUND-21 checks a package that a file is renamed out of', () async {
+      for (final mode in [
+        ['--base', _mainBranch],
+        ['--staged'],
+      ]) {
+        final repo = await _repo({
+          _domainPubspec: '${_cleanPubspec}dependencies:\n  meta: ^1.0.0\n',
+          'packages/domain/lib/a.dart': "import 'package:meta/meta.dart';\n",
+        });
+        await _git(repo, ['switch', '-q', '-c', 'feature']);
+        await _git(repo, ['mv', 'packages/domain/lib/a.dart', 'app/a.dart']);
+        if (mode.first == '--base') {
+          await _git(repo, ['commit', '-q', '-m', 'move']);
+        }
+
+        final result = await _run(repo, [...mode, '--group', 'boundaries']);
+
+        expect(
+          result.stderr,
+          contains('$_domainPubspec:3: [BOUND-21]'),
+          reason: mode.first,
+        );
+      }
+    });
+
     test('BOUND-21 skips overrides and command-line tools', () async {
       final repo = await _repo({
         _appPubspec:

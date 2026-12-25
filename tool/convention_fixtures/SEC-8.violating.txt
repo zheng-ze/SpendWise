@@ -12,3 +12,4 @@ final uri = Uri.parse(
 final uri = Uri.parse(join(base + path));
 final uri = Uri.parse(join(wrap(base + path)));
 final uri = Uri.parse(join('$base'));
+final uri = Uri.tryParse(base + path);

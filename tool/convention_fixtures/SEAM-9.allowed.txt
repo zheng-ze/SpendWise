@@ -6,3 +6,5 @@ final result = await ref.read(computeRunnerProvider).run(parse, data);
 final value = recompute(state);
 final value = precompute(state);
 final t = anything.compute(items);
+final totals = CategoryTotals.compute<int>(items);
+final less = compute < limit;

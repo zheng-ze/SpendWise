@@ -111,9 +111,18 @@ linter:
     unnecessary_null_checks: true
     use_named_constants: true
     unreachable_from_main: true
-    use_if_null_to_convert_nulls_to_bools: true
     use_full_hex_values_for_flutter_colors: true
     specify_nonobvious_property_types: true
     sized_box_shrink_expand: true
+    no_literal_bool_comparisons: true
+    prefer_void_to_null: true
+    simple_directive_paths: true
+    simplify_variable_pattern: true
+    switch_on_type: true
+    matching_super_parameters: true
+    unnecessary_ignore: true
+    unnecessary_unawaited: true
+    use_null_aware_elements: true
+    use_truncating_division: true
     lines_longer_than_80_chars: false
     public_member_api_docs: false

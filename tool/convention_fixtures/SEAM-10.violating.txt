@@ -2,3 +2,7 @@ final map = jsonDecode(text);
 final text = jsonEncode(map);
 import 'dart:convert' show jsonEncode;
 final decoded = jsonDecode(raw) as Map<String, Object?>;
+final map = json.decode(text);
+final text = json.encode(map);
+const encoder = JsonEncoder.withIndent('  ');
+const decoder = JsonDecoder();

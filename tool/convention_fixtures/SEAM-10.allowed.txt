@@ -2,3 +2,5 @@ final map = mapper.fromJson(text);
 final text = mapper.toJson(entry);
 import 'dart:convert';
 final bytes = utf8.encode(text);
+final bytes = utf8.encode(text);
+final value = json.length;

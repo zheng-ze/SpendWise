@@ -498,4 +498,56 @@ void main() {
     expect(found, isNot(contains('$_workflowPath:1:')));
     expect(found, contains('$_workflowPath:2: [HYG-12]'));
   });
+
+  test(
+    'HYG-1 reports every ignored file when a .gitignore is edited',
+    () async {
+      final repo = await _repo({'app/old.log': 'x\n'});
+      await _git(repo, ['commit', '-qm', 'test: base']);
+      _write(repo, {'.gitignore': '*.log\n'});
+      await _git(repo, ['add', '.gitignore']);
+
+      final staged = await _run(repo, ['--staged']);
+      await _git(repo, ['commit', '-qm', 'test: ignore']);
+      final based = await _run(repo, ['--base', 'HEAD~1']);
+
+      for (final found in [staged, based]) {
+        expect(found, contains('app/old.log:1: [HYG-1]'));
+      }
+    },
+  );
+
+  test('HYG-14 reports golden images and test screenshots', () async {
+    const paths = [
+      'app/test/goldens/a.txt',
+      'goldens/b.txt',
+      'app/test/ui/c.PNG',
+      'test/d.jpg',
+      'packages/ocr/test/e.jpeg',
+    ];
+    final found = await _findings({for (final path in paths) path: 'x\n'});
+
+    for (final path in paths) {
+      expect(found, contains('$path:1: [HYG-14]'));
+    }
+  });
+
+  test('HYG-14 allows fixtures, screenshots and other images', () async {
+    final found = await _findings({
+      'packages/ocr/test/fixtures/a.png': 'x\n',
+      'docs/screenshots/test/b.png': 'x\n',
+      'app/assets/c.png': 'x\n',
+      'app/latest/d.png': 'x\n',
+    });
+
+    expect(found, isEmpty);
+  });
+
+  test('HYG-14 ignores a deleted golden image', () async {
+    final repo = await _repo({'app/test/a.png': 'x\n'});
+    await _git(repo, ['commit', '-qm', 'test: base']);
+    await _git(repo, ['rm', '-q', 'app/test/a.png']);
+
+    expect(await _run(repo, ['--staged']), isEmpty);
+  });
 }

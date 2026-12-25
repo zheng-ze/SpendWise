@@ -2,3 +2,7 @@ final kind = kinds.firstWhereOrNull((kind) => kind.code == code);
 final kind = kinds.where((kind) => kind.code == code).firstOrNull;
 final kind = kinds.firstWhere((kind) => kind.code == code);
 final orElseCount = 1;
+final label = value.maybeWhen(
+  data: (data) => data,
+  orElse: () => fallback,
+);

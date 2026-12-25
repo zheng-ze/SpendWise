@@ -44,6 +44,8 @@ final _firing = <String, List<String>>{
     'void f() => Future.delayed(wait);',
     'void f() => tester.pump(const Duration(seconds: 1));',
     'void f() => tester.pump(Duration(seconds: 1));',
+    'void f() => Future<void>.delayed(wait);',
+    'void f() => Future<Map<String, int>>.delayed(wait);',
   ],
   'TEST-5': ['final random = Random();'],
   'TEST-6': [
@@ -127,6 +129,15 @@ void main() {
     'void f() => expect(stream, emitsInOrder([1]));',
     'void f() => expect(() async => run(), throwsStateError);',
     'void f() => expect(() async => run(), throwsA(isA<StateError>()));',
+    'void f() => expect(stream, emitsInAnyOrder([1]));',
+    'void f() => expect(stream, emitsAnyOf([1, 2]));',
+    'void f() => expect(stream, neverEmits(1));',
+    'void f() => expect(stream, mayEmit(1));',
+    'void f() => expect(store.save(), throwsStateError);',
+    'void f() => expect(save(), throwsA(isA<StateError>()));',
+    'void f() => expect(Ledger(), throwsStateError);',
+    'void f() => expect(const Ledger(), throwsStateError);',
+    'void f() => expect(factories[0](), throwsStateError);',
   ],
   'TEST-15': ['final timer = Stopwatch();'],
   'TEST-16': [
@@ -208,6 +219,9 @@ void main() {
   'TEST-14': [
     'Future<void> f() async {\n  await expectLater(a, emits(1));\n}',
     'void f() => expect(() => run(), throwsStateError);',
+    'void f() => expect(store.save, throwsStateError);',
+    'void f() => expect(save, throwsA(isA<StateError>()));',
+    'void f() => expect(store.count(), 1);',
   ],
   'TEST-16': [
     '''
