@@ -70,6 +70,7 @@ env ${index_file:+"GIT_INDEX_FILE=$index_file"} dart tool/conventions.dart "${mo
 
 if [[ "$failed" -ne 0 ]]; then
   echo "analyze_changed: fix every violation reported above." >&2
+  echo "Banned patterns and their alternatives are listed in docs/BANNED.md." >&2
   exit 1
 fi
 echo "analyze_changed: checks passed"

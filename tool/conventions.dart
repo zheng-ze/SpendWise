@@ -18,6 +18,8 @@ const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
     '[--group <key>]';
 const _usageExitCode = 2;
+const _trackerPointer =
+    'Banned patterns and their alternatives are listed in docs/BANNED.md.';
 
 class _Options {
   _Options({
@@ -123,7 +125,9 @@ int _run(List<String> arguments) {
     return 0;
   }
   violations.forEach(stderr.writeln);
-  stderr.writeln('conventions: fix every violation in the files you edited.');
+  stderr
+    ..writeln('conventions: fix every violation in the files you edited.')
+    ..writeln(_trackerPointer);
   return 1;
 }
 

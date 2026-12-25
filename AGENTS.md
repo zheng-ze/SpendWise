@@ -100,3 +100,7 @@ CI also requires coverage on every edited source file: 100 percent of lines and 
 `lib/main.dart` entry point are excluded (`tool/coverage_exclusions.dart`). To see the
 whole-app figure, run
 `cd app && flutter test --coverage && dart run tool/coverage_summary.dart coverage/lcov.info`.
+
+When the same correction comes up a second time, change the API so the mistake cannot happen; if that
+is not possible, add a check. Write prose only when neither can express it. If the fix does not fit
+the current change, file a ticket.

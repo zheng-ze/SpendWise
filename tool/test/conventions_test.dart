@@ -18,6 +18,8 @@ const _thenCall = 'then';
 const _violatingLine = 'load().$_thenCall((value) => use(value));\n';
 const _cleanLine = 'final value = await load();\n';
 const _mainBranch = 'main';
+const _trackerPath = 'docs/BANNED.md';
+const _analyzeScript = 'analyze_changed.sh';
 const _snapshotPath = 'app/drift_schemas/drift_schema_v1.json';
 const _nextSnapshotPath = 'app/drift_schemas/drift_schema_v2.json';
 const _persistenceGroupKey = 'persistence';
@@ -617,6 +619,12 @@ void main() {
     });
   });
 
+  test('the analyze script points to the tracker', () {
+    final script = File(_analyzeScript).readAsStringSync();
+
+    expect(script, contains(_trackerPath));
+  });
+
   group('conventions CLI', () {
     late Directory repo;
 
@@ -630,6 +638,7 @@ void main() {
       expect(result.exitCode, 1);
       expect(result.stderr, contains('$_editedPath:1: [ASYNC-7]'));
       expect(result.stderr, contains('use async and await'));
+      expect(result.stderr, contains(_trackerPath));
       expect(result.stderr, isNot(contains(_legacyPath)));
     });
 
@@ -651,6 +660,8 @@ void main() {
       await git(repo, ['commit', '-q', '-am', 'edit']);
       final result = await runCli(_cli, repo, ['--base', _mainBranch]);
       expect(result.exitCode, 0);
+      expect(result.stdout, isNot(contains(_trackerPath)));
+      expect(result.stderr, isNot(contains(_trackerPath)));
     });
 
     test('--all reports the legacy file too', () async {
