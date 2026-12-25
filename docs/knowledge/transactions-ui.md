@@ -60,6 +60,10 @@ History also has a List / Calendar segment and a search field; scoped lists have
 - `app/lib/ui/transactions/monthly/month_summaries.dart` - shared month/week projection helper;
   it remains available to other consumers although Transactions no longer presents that view.
 - `app/lib/ui/transactions/entry/` - the entry form, shared by Add and Edit entry.
+- `app/lib/ui/transactions/entry/entry_draft.dart` - `EntryDraft`, the immutable form data and
+  rules: field transitions, system-entry locks, `problems` (the set of missing or invalid fields),
+  `canSave` and `toEntry`. `EntryFormViewState` wraps one beside `error`, `scanning`, `scanStop` and
+  `dismissed`; the notifier forwards picker results to it and runs save and delete.
 - `app/lib/ui/transactions/entry/edit_entry_presenter.dart` - `openEditEntry`, which supplies the
   `EditEntryHost` builder. `edit_entry_presentation_controller.dart` - the
   container-scoped `EditEntryPresentationController`: duplicate-open guard, invalidation of
@@ -327,7 +331,7 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
   pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category),
   amount, name, date, source pickers (plus a To row for transfers, else a Category row), Note and
-  an "Include in analysis" toggle; recurrence with Ends exists only in Add. `canSave` is a pure function that requires a category for expense and income (transfers and system entries such as an opening balance have none), so Save stays disabled until one is chosen for a user entry; deeper rules are the
+  an "Include in analysis" toggle; recurrence with Ends exists only in Add. `EntryDraft.canSave` requires a category for expense and income (transfers and system entries such as an opening balance have none), so Save stays disabled until one is chosen for a user entry; deeper rules are the
   domain validator's job and surface via the `ErrorSection` ("Could not save entry: <error>"). Save
   semantics: sign is applied from kind; edit saves and dismisses; new without
   recurrence calls `addEntry`; new with recurrence builds an `EntryTemplate` and calls `addPlan`
@@ -408,7 +412,7 @@ captured initiating-Ref guards continue to reject late results after Add retirem
 `noteText` is the draft behind the inline Note row; the host retains the Note controller
 and focus node beside Name's; Note focus alone does not change the phone sheet height.
 (`app/lib/ui/transactions/entry/new_entry_form.dart`, `new_entry_rows.dart`,
-`entry_form_state.dart` - `EntryFormViewState.noteText`,
+`entry_draft.dart` - `EntryDraft.noteText`,
 `app/lib/ui/common/pickers/receipt_choice_sheet.dart`,
 `app/lib/ui/transactions/receipt_scan/receipt_scan_stop_host.dart`,
 `app/lib/ui/transactions/receipt_scan/receipt_entry_coordinator.dart`)

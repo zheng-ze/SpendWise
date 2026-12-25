@@ -128,7 +128,7 @@ void main() {
     await tester.tap(find.text('Coffee'));
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsNothing);
-    expect(container.read(provider).value!.categoryId, editCoffee.id);
+    expect(container.read(provider).value!.draft.categoryId, editCoffee.id);
   }, timeout: uiTestTimeout);
 
   Future<ProviderContainer> pumpHost(

@@ -65,11 +65,11 @@ class NewEntryRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final transfer = state.kind == EntryFormKind.transfer;
-    final editing = state.isEditing;
-    final locked = state.isSystemEntry;
-    final recurrence = editing ? null : state.recurrence;
-    final endDate = state.endDate;
+    final transfer = state.draft.kind == EntryFormKind.transfer;
+    final editing = state.draft.isEditing;
+    final locked = state.draft.isSystemEntry;
+    final recurrence = editing ? null : state.draft.recurrence;
+    final endDate = state.draft.endDate;
 
     void open(VoidCallback request) {
       FocusManager.instance.primaryFocus?.unfocus();
@@ -134,7 +134,7 @@ class NewEntryRows extends StatelessWidget {
     final analysisSwitch = Align(
       alignment: AlignmentDirectional.centerEnd,
       child: Switch(
-        value: state.includeInAnalysis,
+        value: state.draft.includeInAnalysis,
         materialTapTargetSize: _switchTapTarget,
         onChanged: locked
             ? null
@@ -182,7 +182,7 @@ class NewEntryRows extends StatelessWidget {
       picker(
         'date',
         'Date',
-        formatEntryDate(state.date),
+        formatEntryDate(state.draft.date),
         viewModel.requestPickDate,
       ),
       if (!editing)
@@ -196,7 +196,7 @@ class NewEntryRows extends StatelessWidget {
         picker(
           'ends',
           'Ends',
-          state.hasEndDate && endDate != null
+          state.draft.hasEndDate && endDate != null
               ? formatEntryDate(endDate)
               : _neverEndsLabel,
           viewModel.requestPickEnds,
@@ -210,7 +210,7 @@ class NewEntryRows extends StatelessWidget {
         onTap: locked
             ? null
             : () => viewModel.setIncludeInAnalysis(
-                value: !state.includeInAnalysis,
+                value: !state.draft.includeInAnalysis,
               ),
       ),
       if (receiptEnabled && !editing)
@@ -236,7 +236,7 @@ class NewEntryRows extends StatelessWidget {
     if (recurrence != null) children.add(const _RecurringHint());
 
     final group = FormSectionCard(children: children);
-    if (!state.canDelete) return group;
+    if (!state.draft.canDelete) return group;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

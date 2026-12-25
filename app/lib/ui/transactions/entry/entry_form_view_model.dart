@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
-import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
@@ -89,65 +88,31 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
         ),
       );
     });
-    return EntryFormViewState(
-      mode: entry == null ? EntryFormMode.newEntry : EntryFormMode.editing,
-      kind: entryFormKindOf(entry),
-      amountText: entry == null ? '' : formatPlainAmount(entry.amount.abs()),
-      nameText: entry?.name ?? '',
-      noteText: entry?.note ?? '',
-      date: entry?.date ?? today,
-      sourceId: entry?.sourceID,
-      destinationId: entry?.destinationID,
-      categoryId: entry?.categoryID,
-      includeInAnalysis: entry?.includeInAnalysis ?? true,
-      recurrence: null,
-      hasEndDate: false,
-      endDate: null,
-      isSystemEntry: entry?.systemKind != null,
-      entryId: entry?.id,
-    );
+    return EntryFormViewState(draft: EntryDraft.forEntry(entry, today: today));
   }
 
-  @override
-  void setKind(EntryFormKind kind) {
-    updateState(
-      (current) => current.copyWith(
-        kind: kind,
-        categoryId: () => null,
-        destinationId: kind == EntryFormKind.transfer ? null : () => null,
-      ),
-    );
-  }
+  void _edit(EntryDraft Function(EntryDraft draft) change) =>
+      updateState((current) => current.copyWith(draft: change(current.draft)));
 
   @override
-  void setAmount(String raw) =>
-      updateState((current) => current.copyWith(amountText: raw));
+  void setKind(EntryFormKind kind) => _edit((draft) => draft.withKind(kind));
 
   @override
-  void setName(String raw) {
-    if (state.value?.isSystemEntry ?? false) return;
-    updateState((current) => current.copyWith(nameText: raw));
-  }
+  void setAmount(String raw) => _edit((draft) => draft.withAmount(raw));
 
   @override
-  void setNote(String raw) =>
-      updateState((current) => current.copyWith(noteText: raw));
+  void setName(String raw) => _edit((draft) => draft.withName(raw));
 
   @override
-  void setIncludeInAnalysis({required bool value}) {
-    if (state.value?.isSystemEntry ?? false) return;
-    updateState((current) => current.copyWith(includeInAnalysis: value));
-  }
+  void setNote(String raw) => _edit((draft) => draft.withNote(raw));
 
   @override
-  void setEndDateEnabled({required bool value}) {
-    updateState(
-      (current) => current.copyWith(
-        hasEndDate: value,
-        endDate: !value || current.endDate != null ? null : () => current.date,
-      ),
-    );
-  }
+  void setIncludeInAnalysis({required bool value}) =>
+      _edit((draft) => draft.withIncludeInAnalysis(value: value));
+
+  @override
+  void setEndDateEnabled({required bool value}) =>
+      _edit((draft) => draft.withEndDateEnabled(value: value));
 
   @override
   void requestPickDate() => emitStep(PickDateRequested());
@@ -155,13 +120,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   @override
   void applyPickedDate(DateTime? date) {
     if (date == null) return;
-    updateState((current) {
-      final endDate = current.endDate;
-      final adjustedEnd = endDate != null && endDate.isBefore(date)
-          ? date
-          : endDate;
-      return current.copyWith(date: date, endDate: () => adjustedEnd);
-    });
+    _edit((draft) => draft.withDate(date));
   }
 
   @override
@@ -176,48 +135,38 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   @override
   void applyPickedEndDate(DateTime? date) {
     if (date == null) return;
-    updateState(
-      (current) => current.copyWith(hasEndDate: true, endDate: () => date),
-    );
+    _edit((draft) => draft.withEndDate(date));
   }
 
   @override
   void requestPickSource() => emitStep(PickSourceRequested());
 
   @override
-  void applyPickedSource(String? id) =>
-      updateState((current) => current.copyWith(sourceId: () => id));
+  void applyPickedSource(String? id) => _edit((draft) => draft.withSource(id));
 
   @override
   void requestPickDestination() => emitStep(PickDestinationRequested());
 
   @override
   void applyPickedDestination(String? id) =>
-      updateState((current) => current.copyWith(destinationId: () => id));
+      _edit((draft) => draft.withDestination(id));
 
   @override
   void requestPickCategory() {
-    if (state.value?.isSystemEntry ?? false) return;
+    if (state.value?.draft.isSystemEntry ?? false) return;
     emitStep(PickCategoryRequested());
   }
 
   @override
   void applyPickedCategory(String? id) =>
-      updateState((current) => current.copyWith(categoryId: () => id));
+      _edit((draft) => draft.withCategory(id));
 
   @override
   void requestPickRecurrence() => emitStep(PickRecurrenceRequested());
 
   @override
-  void applyPickedRecurrence(RecurrenceFrequency? frequency) {
-    updateState(
-      (current) => current.copyWith(
-        recurrence: () => frequency,
-        hasEndDate: frequency != null && current.hasEndDate,
-        endDate: frequency == null ? () => null : null,
-      ),
-    );
-  }
+  void applyPickedRecurrence(RecurrenceFrequency? frequency) =>
+      _edit((draft) => draft.withRecurrence(frequency));
 
   bool _saving = false;
 
@@ -225,7 +174,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   Future<void> save() async {
     final current = state.value;
     if (current == null ||
-        !current.canSave ||
+        !current.draft.canSave ||
         current.dismissed ||
         _saving ||
         !_addActive) {
@@ -241,25 +190,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   }
 
   Future<void> _persist(EntryFormViewState current) async {
-    final parsedAmount = current.parsedAmount;
-    final sourceId = current.sourceId;
-    if (parsedAmount == null || sourceId == null) return;
-
-    final magnitude = parsedAmount.abs();
-    final isEditing = current.mode == EntryFormMode.editing;
-    final signedEntry = signedEntryForSave(
-      kind: current.kind,
-      magnitude: magnitude,
-      id: current.entryId,
-      date: current.date,
-      name: current.nameText.trim(),
-      categoryId: current.categoryId,
-      sourceId: sourceId,
-      destinationId: current.destinationId,
-      includeInAnalysis: current.includeInAnalysis,
-      note: current.noteText,
-      systemKind: isEditing ? _persisted?.systemKind : null,
+    final draft = current.draft;
+    final entry = draft.toEntry(
+      systemKind: draft.isEditing ? _persisted?.systemKind : null,
     );
+    if (entry == null) return;
 
     final useCase = EntrySaveUseCase(
       entries: ref.read(entryCommandsProvider),
@@ -267,12 +202,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     );
     try {
       useCase.run(
-        entry: signedEntry,
-        isEditing: isEditing,
-        anchor: current.date,
+        entry: entry,
+        isEditing: draft.isEditing,
+        anchor: draft.date,
         today: ref.read(todayProvider),
-        recurrence: current.recurrence,
-        endDate: current.hasEndDate ? current.endDate : null,
+        recurrence: draft.recurrence,
+        endDate: draft.hasEndDate ? draft.endDate : null,
       );
       _dismiss();
     } on LedgerError catch (thrown) {
@@ -288,10 +223,10 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   @override
   Future<void> delete() async {
     final current = state.value;
-    final id = current?.entryId;
+    final id = current?.draft.entryId;
     if (current == null ||
         id == null ||
-        current.isSystemEntry ||
+        current.draft.isSystemEntry ||
         current.dismissed ||
         _saving) {
       return;
@@ -317,30 +252,16 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   }
 
   @override
-  void prefillSource(String? id) {
-    if (id == null) return;
-    updateState((current) {
-      if (current.mode != EntryFormMode.newEntry) return current;
-      if (current.sourceId != null) return current;
-      return current.copyWith(sourceId: () => id);
-    });
-  }
+  void prefillSource(String? id) =>
+      _edit((draft) => draft.withSourcePrefill(id));
 
   void _applyScanResult({
     required DateTime date,
     String? name,
     Decimal? amount,
-  }) {
-    updateState(
-      (current) => current.copyWith(
-        nameText: name ?? current.nameText,
-        amountText: amount == null
-            ? current.amountText
-            : formatPlainAmount(amount),
-        date: date,
-      ),
-    );
-  }
+  }) => _edit(
+    (draft) => draft.withScanResult(date: date, name: name, amount: amount),
+  );
 
   @override
   void requestDocumentCrop(Uint8List bytes) =>
@@ -440,10 +361,10 @@ EntryFormDisplay projectEntryFormDisplay(
   EntryFormViewState? state,
   LedgerView? ledger,
 ) {
-  final category = _categoryDisplay(ledger, state?.categoryId);
+  final category = _categoryDisplay(ledger, state?.draft.categoryId);
   return EntryFormDisplay(
-    sourceLabel: _sourceDisplayLabel(ledger, state?.sourceId),
-    destinationLabel: _sourceDisplayLabel(ledger, state?.destinationId),
+    sourceLabel: _sourceDisplayLabel(ledger, state?.draft.sourceId),
+    destinationLabel: _sourceDisplayLabel(ledger, state?.draft.destinationId),
     categoryLabel: category.categoryLabel,
     categorySymbol: category.categorySymbol,
     categoryColorHex: category.categoryColorHex,

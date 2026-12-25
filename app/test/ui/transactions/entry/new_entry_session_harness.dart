@@ -173,14 +173,14 @@ class EntryHarness {
   Map<String, Object?> get draft {
     final state = container.read(entryFormViewModelProvider(null)).value!;
     return {
-      'amount': state.amountText,
-      'name': state.nameText,
-      'date': state.date,
-      'source': state.sourceId,
-      'destination': state.destinationId,
-      'category': state.categoryId,
-      'recurrence': state.recurrence,
-      'endDate': state.endDate,
+      'amount': state.draft.amountText,
+      'name': state.draft.nameText,
+      'date': state.draft.date,
+      'source': state.draft.sourceId,
+      'destination': state.draft.destinationId,
+      'category': state.draft.categoryId,
+      'recurrence': state.draft.recurrence,
+      'endDate': state.draft.endDate,
     };
   }
 }

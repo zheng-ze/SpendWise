@@ -167,9 +167,9 @@ Future<void> _pickSource(
   final outcome = await showSourcePickerSheet(
     context: context,
     sheetPresentation: sheetPresentation,
-    title: formState?.kind == EntryFormKind.transfer ? 'From' : 'Account',
+    title: formState?.draft.kind == EntryFormKind.transfer ? 'From' : 'Account',
     state: ledger.state,
-    selectedId: formState?.sourceId,
+    selectedId: formState?.draft.sourceId,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
@@ -194,7 +194,7 @@ Future<void> _pickDestination(
     sheetPresentation: sheetPresentation,
     title: 'To',
     state: ledger.state,
-    selectedId: formState?.destinationId,
+    selectedId: formState?.draft.destinationId,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
@@ -214,7 +214,7 @@ Future<void> _pickCategory(
   final ledger = ref.read(ledgerProvider);
   if (ledger == null) return;
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
-  final categoryKind = formState?.kind == EntryFormKind.income
+  final categoryKind = formState?.draft.kind == EntryFormKind.income
       ? CategoryKind.income
       : CategoryKind.expense;
   final outcome = await showCategoryPickerSheet(
@@ -222,7 +222,7 @@ Future<void> _pickCategory(
     sheetPresentation: sheetPresentation,
     state: ledger.state,
     kind: categoryKind,
-    selectedId: formState?.categoryId,
+    selectedId: formState?.draft.categoryId,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
@@ -243,7 +243,7 @@ Future<void> _pickRecurrence(
   final chosen = await showRecurrencePickerSheet(
     context: context,
     sheetPresentation: sheetPresentation,
-    selected: formState?.recurrence,
+    selected: formState?.draft.recurrence,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
@@ -288,7 +288,7 @@ Future<void> _pickDate(
     context: context,
     sheetPresentation: sheetPresentation,
     title: 'Date',
-    initialDate: formState?.date ?? today,
+    initialDate: formState?.draft.date ?? today,
     firstDate: DateTime.utc(_datePickerFirstYear),
     onRouteCreated: onRouteCreated,
   );
@@ -312,8 +312,8 @@ Future<void> _pickEndDate(
     context: context,
     sheetPresentation: sheetPresentation,
     title: 'End date',
-    initialDate: formState?.endDate ?? formState?.date ?? today,
-    firstDate: formState?.date ?? DateTime.utc(_datePickerFirstYear),
+    initialDate: formState?.draft.endDate ?? formState?.draft.date ?? today,
+    firstDate: formState?.draft.date ?? DateTime.utc(_datePickerFirstYear),
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
@@ -333,8 +333,8 @@ Future<void> _pickEnds(
   final provider = entryFormViewModelProvider(formKey);
   final formState = ref.read(provider).value;
   if (formState == null ||
-      formState.mode != EntryFormMode.newEntry ||
-      formState.recurrence == null ||
+      formState.draft.mode != EntryFormMode.newEntry ||
+      formState.draft.recurrence == null ||
       !_isCurrent(isCurrent)) {
     return;
   }
@@ -342,11 +342,11 @@ Future<void> _pickEnds(
   final choice = await showEndsChoiceSheet(
     context: context,
     presentation: sheetPresentation,
-    hasEndDate: formState.hasEndDate,
+    hasEndDate: formState.draft.hasEndDate,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
-  if (ref.read(provider).value?.recurrence == null) return;
+  if (ref.read(provider).value?.draft.recurrence == null) return;
   switch (choice) {
     case null:
       return;
@@ -376,7 +376,8 @@ Future<void> _pickReceipt(
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final addable =
-      formState?.mode == EntryFormMode.newEntry && formState?.scanning == false;
+      formState?.draft.mode == EntryFormMode.newEntry &&
+      formState?.scanning == false;
   if (!addable || !_isCurrent(isCurrent)) return;
   if (!context.mounted) return;
   final choice = await showReceiptChoiceSheet(

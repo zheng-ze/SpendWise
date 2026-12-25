@@ -63,11 +63,17 @@ class HistoryPane {
   EntryFormNotifier formOf(Entry entry) =>
       container.read(entryFormViewModelProvider(entry.id).notifier);
 
-  String amountTextOf(Entry entry) =>
-      container.read(entryFormViewModelProvider(entry.id)).value!.amountText;
+  String amountTextOf(Entry entry) => container
+      .read(entryFormViewModelProvider(entry.id))
+      .value!
+      .draft
+      .amountText;
 
-  String? categoryIdOf(Entry entry) =>
-      container.read(entryFormViewModelProvider(entry.id)).value!.categoryId;
+  String? categoryIdOf(Entry entry) => container
+      .read(entryFormViewModelProvider(entry.id))
+      .value!
+      .draft
+      .categoryId;
 
   WidgetRef flowRef(WidgetTester tester) =>
       tester.element(find.byType(TransactionsFlow)) as WidgetRef;
