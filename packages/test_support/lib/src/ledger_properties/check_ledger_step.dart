@@ -37,12 +37,52 @@ LedgerOutcome checkLedgerStep(
   expect(ledgerRows(before), rowsBefore, reason: 'snapshot changed by $op');
   final copy = before.snapshot()..apply(replayed?.call(changes) ?? changes);
   expect(ledgerRows(copy), ledgerRows(ledger), reason: 'replay of $op');
+  _expectStoredRules(ledger, op);
+  if (op.kind != LedgerOpKind.replaceContents) {
+    _expectSystemKindsKept(before, ledger, op);
+  }
   final held = _heldTotal(ledger);
   _expectBalancesMatchEntries(ledger, held, op);
   if (changes.every((change) => _onlyMovesMoney(change, before))) {
     expect(held, _heldTotal(before), reason: 'transfer $op');
   }
   return changes.isEmpty ? LedgerOutcome.noChange : LedgerOutcome.changed;
+}
+
+void _expectStoredRules(LedgerView ledger, LedgerOp op) {
+  final budgeted = ledger.budgets.values.map(
+    (budget) => ledger.categories[budget.categoryID]?.lifecycle,
+  );
+  expect(
+    budgeted,
+    isNot(contains(LifecycleState.referenceOnly)),
+    reason: 'budget on a purged category after $op',
+  );
+  expect(
+    ledger.plans.values.map((plan) => plan.template.amount),
+    isNot(contains(Decimal.zero)),
+    reason: 'zero plan after $op',
+  );
+  final outliving = ledger.categories.values.where((category) {
+    final parent = ledger.categories[category.parentID];
+    return parent != null &&
+        !parent.lifecycle.isAtLeastAsAliveAs(category.lifecycle);
+  });
+  expect(outliving, isEmpty, reason: 'child outlives parent after $op');
+  final ineligible = ledger.moneySources.values.where(
+    (source) =>
+        source.incomingTransfersAsExpenses &&
+        Accounting.expensingType(source.id, ledger) == null,
+  );
+  expect(ineligible, isEmpty, reason: 'ineligible transfer flag after $op');
+}
+
+void _expectSystemKindsKept(LedgerView before, LedgerView after, LedgerOp op) {
+  final earlier = {...before.entries, ...before.binnedEntries};
+  final later = {...after.entries, ...after.binnedEntries};
+  for (final id in earlier.keys.where(later.containsKey)) {
+    expect(later[id]?.systemKind, earlier[id]?.systemKind, reason: '$op');
+  }
 }
 
 bool _onlyMovesMoney(LedgerChange change, LedgerView before) {

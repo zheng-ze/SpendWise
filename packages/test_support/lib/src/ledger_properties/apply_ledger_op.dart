@@ -79,17 +79,35 @@ List<LedgerChange> applyLedgerOp(LedgerState ledger, LedgerOp op) {
 }
 
 List<LedgerChange> _updateEntry(LedgerState ledger, LedgerPicks picks) {
-  final id = picks.existingId(ledger.entries.keys);
-  final previous = ledger.entries[id];
-  final keepsSystemKind = picks.chance(80);
-  final next = pickedEntry(
-    picks,
-    id,
-    ledger,
-    systemKind: keepsSystemKind ? previous?.systemKind : null,
+  final systemIDs = ledger.entries.values
+      .where((entry) => entry.systemKind != null)
+      .map((entry) => entry.id);
+  final id = picks.existingId(
+    systemIDs.isNotEmpty && picks.chance(40) ? systemIDs : ledger.entries.keys,
   );
+  final previous = ledger.entries[id];
+  final keepsSystemKind = picks.chance(60);
+  final systemKind = keepsSystemKind ? previous?.systemKind : null;
+  final next = previous == null || previous.systemKind == null
+      ? pickedEntry(picks, id, ledger, systemKind: systemKind)
+      : _editedSystemEntry(picks, previous, systemKind);
   return ledger.updateEntry(next);
 }
+
+Entry _editedSystemEntry(
+  LedgerPicks picks,
+  Entry previous,
+  SystemEntryKind? systemKind,
+) => Entry(
+  id: previous.id,
+  date: picks.date(),
+  amount: picks.amount(),
+  name: previous.name,
+  sourceID: previous.sourceID,
+  categoryID: previous.categoryID,
+  includeInAnalysis: previous.includeInAnalysis,
+  systemKind: systemKind,
+);
 
 const List<LedgerOpKind> _nestableKinds = [
   LedgerOpKind.addEntry,

@@ -33,11 +33,19 @@ TransactionCategory pickedCategory(
   String id,
   LedgerView ledger,
 ) {
-  final parentID = picks.optionalId(ledger.categories.keys);
-  final parentKind = ledger.categories[parentID]?.kind;
-  final kind = parentKind == null || picks.chance(10)
-      ? picks.of(CategoryKind.values)
-      : parentKind;
+  final anyKind = picks.of(CategoryKind.values);
+  final lockedKind = ledger.categories[id]?.kind ?? anyKind;
+  final parents = ledger.categories.values
+      .where(
+        (category) =>
+            picks.chance(5) ||
+            category.id != id &&
+                category.parentID == null &&
+                category.kind == lockedKind,
+      )
+      .map((category) => category.id);
+  final parentID = picks.optionalId(parents);
+  final kind = picks.chance(10) ? picks.of(CategoryKind.values) : lockedKind;
   return TransactionCategory(
     id: id,
     name: 'category ${picks.number(10)}',

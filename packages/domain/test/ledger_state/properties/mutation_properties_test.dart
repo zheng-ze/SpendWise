@@ -5,7 +5,7 @@ import 'package:test_support/ledger_properties.dart';
 
 import 'property_run_settings.dart';
 
-const _cycles = 100;
+const _cycles = 1000;
 const _steps = 50;
 const _timeout = Timeout(Duration(minutes: 5));
 

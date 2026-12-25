@@ -48,9 +48,49 @@ int _expectSameSpend(LedgerState ledger) {
       final at = YearMonth(ledgerPropertyEpoch.year, month);
       final rows = budgetCountedEntries(budget, at, ledger);
       final spend = budgetSpend(budget, at, items, ledger);
-      expect(spend, budgetCountedTotal(rows), reason: '$budget $at');
+      final expected = _spendFromEntries(budget, at, ledger);
+      expect(spend, expected, reason: '$budget $at');
+      expect(budgetCountedTotal(rows), expected, reason: '$budget $at');
       counted += rows.length;
     }
   }
   return counted;
+}
+
+Decimal _spendFromEntries(Budget budget, YearMonth at, LedgerView ledger) {
+  final sourceIDs = ledger.moneySources.keys.toSet();
+  return ledger.entries.values
+      .where((entry) => Accounting.applies(entry, sourceIDs))
+      .where((entry) => entry.includeInAnalysis)
+      .where((entry) => entry.date.year == at.year)
+      .where((entry) => entry.date.month == at.month)
+      .fold(Decimal.zero, (sum, entry) => sum + _cost(budget, entry, ledger));
+}
+
+Decimal _cost(Budget budget, Entry entry, LedgerView ledger) {
+  if (entry.isTransfer) {
+    final counts =
+        budget.categoryID == null && _expenses(entry.destinationID, ledger);
+    return counts ? entry.amount : Decimal.zero;
+  }
+  if (entry.amount > Decimal.zero) return Decimal.zero;
+
+  final category = ledger.categories[entry.categoryID];
+  final parent = ledger.categories[category?.parentID];
+  final excluded =
+      category?.includeInAnalysis == false ||
+      parent?.includeInAnalysis == false;
+  final inScope =
+      budget.categoryID == null ||
+      category?.id == budget.categoryID ||
+      parent?.id == budget.categoryID;
+  return !excluded && inScope ? -entry.amount : Decimal.zero;
+}
+
+bool _expenses(String? holderID, LedgerView ledger) {
+  final holder = ledger.moneySources[holderID];
+  if (holder == null || !holder.incomingTransfersAsExpenses) return false;
+
+  final account = holder.asAccount ?? ledger.owningAccount(holder.id);
+  return account?.type.allowsTransfersAsExpense ?? false;
 }
