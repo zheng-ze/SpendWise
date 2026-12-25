@@ -32,7 +32,7 @@ void dispatchEntryFormStep(
   BuildContext context,
   WidgetRef ref,
   String? formKey,
-  EntryFormStep step, {
+  EntryRouteStep step, {
   required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool useRootNavigator = false,
   bool Function()? isCurrent,

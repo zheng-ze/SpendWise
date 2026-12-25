@@ -274,10 +274,15 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
         recurrence: current.recurrence,
         endDate: current.hasEndDate ? current.endDate : null,
       );
-      updateState((c) => c.copyWith(dismissed: true));
+      _dismiss();
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
     }
+  }
+
+  void _dismiss() {
+    updateState((c) => c.copyWith(dismissed: true));
+    emitStep(EntryDismissRequested());
   }
 
   @override
@@ -293,7 +298,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     }
     try {
       ref.read(entryCommandsProvider).archiveEntry(id);
-      updateState((c) => c.copyWith(dismissed: true));
+      _dismiss();
     } on LedgerError catch (thrown) {
       updateState((c) => c.copyWith(error: () => thrown));
     }

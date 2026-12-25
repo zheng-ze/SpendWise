@@ -418,7 +418,7 @@ void main() {
       expect(ledger.state.entries.containsKey(entry.id), isFalse);
       expect(ledger.state.binnedEntries.containsKey(entry.id), isTrue);
       expect(stateFor(container, entry).dismissed, isTrue);
-      expect(steps.steps, isEmpty);
+      expect(steps.steps, [isA<EntryDismissRequested>()]);
       ledger.commands.restoreEntry(entry.id);
       expect(ledger.state.entries.containsKey(entry.id), isTrue);
     });

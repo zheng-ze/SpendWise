@@ -176,7 +176,11 @@ bool isMountedCheck(Expression expression) => switch (expression) {
 bool isBuilderArgument(FunctionExpression function) {
   final parent = function.parent;
   if (parent is! NamedArgument) return false;
-  final name = parent.name.lexeme.toLowerCase();
+  return isBuilderName(parent.name.lexeme);
+}
+
+bool isBuilderName(String argumentName) {
+  final name = argumentName.toLowerCase();
   return name.endsWith(_builderSuffix) || name == buildName;
 }
 

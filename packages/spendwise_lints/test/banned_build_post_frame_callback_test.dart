@@ -116,6 +116,148 @@ class Screen extends State<StatefulWidget> {
 ''');
   }
 
+  Future<void> test_reports_a_method_called_from_build() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) {
+    schedule();
+    return Widget();
+  }
+
+  void schedule() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_reports_a_top_level_function_called_from_build() async {
+    const source =
+        '''
+$lifecycleClasses
+void schedule() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {});
+}
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) {
+    schedule();
+    return Widget();
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_reports_a_helper_reached_through_another_helper() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) {
+    first();
+    return Widget();
+  }
+
+  void first() => second();
+
+  void second() {
+    first();
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_reports_a_local_function_called_from_build() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) {
+    void schedule() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {});
+    }
+
+    schedule();
+    return Widget();
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_reports_a_builder_tear_off() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) => Builder(builder: helper);
+
+  Widget helper(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    return Widget();
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_allows_a_helper_called_only_from_a_callback() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) =>
+      Button(onPressed: () => schedule());
+
+  void schedule() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+  }
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
+  Future<void> test_allows_a_callback_inside_a_helper() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) => helper();
+
+  Widget helper() => Button(
+    onPressed: () {
+      WidgetsBinding.instance.addPostFrameCallback((_) {});
+    },
+  );
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
+  Future<void> test_allows_a_helper_called_only_from_init_state() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  void initState() {
+    schedule();
+  }
+
+  void schedule() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+  }
+
+  Widget build(BuildContext context) => Widget();
+}
+''';
+    await expectCleanIn(uiFile, source);
+  }
+
   Future<void> test_ignores_a_registration_outside_production_code() =>
       expectCleanIn(testFile, '''
 $lifecycleClasses

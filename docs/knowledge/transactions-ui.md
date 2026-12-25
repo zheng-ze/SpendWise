@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-21
+Last reconciled: 2026-12-26
 
 ## Feature overview
 
@@ -83,8 +83,10 @@ History also has a List / Calendar segment and a search field; scoped lists have
   Repeat picker opens with no frequency preset. `open` returns early while a session exists, so a
   request made while Add entry is open is dropped. Its private Add session owns the duplicate guard, the exact
   `AppSheetRoute`, the only null-form Step listener, one held Step dispatched on the first mounted frame and one
-  completion that settles at `route.completed`. `EntryForm.onDismiss` is supplied only by Add and
-  closes exactly that route even under a picker; Edit dismisses through `EditEntryHost.onDismiss`.
+  completion that settles at `route.completed`. A successful save or delete emits one
+  `EntryDismissRequested` Step: Add closes exactly its route, even under a picker or before the first
+  mounted frame, and Edit calls `EditEntryHost.onDismiss` once. Edit also dismisses when its entry no
+  longer exists, from a listener set up in `initState`.
   Save, Back, drag or barrier dismissal, route removal, `AppShell` disposal and container
   disposal all retire the session once: the Step subscription closes and the receipt coordinator
   is invalidated in a deferred microtask. Route pop retires the session at `route.popped`;

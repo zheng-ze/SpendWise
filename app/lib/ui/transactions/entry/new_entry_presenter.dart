@@ -135,11 +135,8 @@ class NewEntryPresentationController {
       session.ref.read(shellLayoutModeProvider),
     );
     session.listenForSteps();
-    Widget buildEntryForm(BuildContext context) => EntryForm(
-      key: newEntryFormKey,
-      onDismiss: session.close,
-      onRetry: session.retryInitialization,
-    );
+    Widget buildEntryForm(BuildContext context) =>
+        EntryForm(key: newEntryFormKey, onRetry: session.retryInitialization);
     unawaited(
       showAppSheet<void>(
         context,
@@ -226,7 +223,7 @@ class _AddSession {
   AppSheetRoute<void>? route;
   AppSheetRoute<ReceiptChoice>? _receiptRoute;
   StepSubscription? _steps;
-  EntryFormStep? _pendingStep;
+  EntryRouteStep? _pendingStep;
   bool retired = false;
   bool _mounted = false;
   String? _sourceId;
@@ -298,6 +295,15 @@ class _AddSession {
   }
 
   void _receive(EntryFormStep step) {
+    switch (step) {
+      case EntryDismissRequested():
+        close();
+      case EntryRouteStep():
+        _dispatchWhenMounted(step);
+    }
+  }
+
+  void _dispatchWhenMounted(EntryRouteStep step) {
     if (!_mounted) {
       _pendingStep = step;
       return;
@@ -328,7 +334,7 @@ class _AddSession {
     if (step != null) _dispatch(step);
   }
 
-  void _dispatch(EntryFormStep step) {
+  void _dispatch(EntryRouteStep step) {
     final context = owner.target;
     final liveRoute = route;
     if (context == null || liveRoute == null || !eligible) return;

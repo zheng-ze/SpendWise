@@ -9,17 +9,8 @@ import 'package:spendwise/ui/transactions/entry/new_entry_form.dart';
 
 const _loadErrorMessage = "Couldn't load the entry form";
 
-void _scheduleDismiss(BuildContext context, VoidCallback? onDismiss) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (onDismiss != null) return onDismiss();
-    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
-  });
-}
-
 class EntryForm extends ConsumerWidget {
-  const new({super.key, this.onDismiss, this.onRetry});
-
-  final VoidCallback? onDismiss;
+  const new({super.key, this.onRetry});
 
   final VoidCallback? onRetry;
 
@@ -39,7 +30,6 @@ class EntryForm extends ConsumerWidget {
         onAlertAction: failed ? onRetry : null,
       );
     }
-    if (state.dismissed) _scheduleDismiss(context, onDismiss);
     final saveError = state.error;
     final saveAlert = saveError == null
         ? null

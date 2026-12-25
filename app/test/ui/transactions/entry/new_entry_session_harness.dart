@@ -299,8 +299,10 @@ Future<void> openAdd(WidgetTester tester, EntryHarness harness) async {
   await tester.pumpAndSettle();
 }
 
-VoidCallback addDismiss(WidgetTester tester) =>
-    tester.widget<EntryForm>(find.byType(EntryForm)).onDismiss!;
+VoidCallback addDismiss(WidgetTester tester) {
+  final route = ModalRoute.of(tester.element(find.byType(EntryForm)))!;
+  return () => route.navigator!.removeRoute(route);
+}
 
 Future<void> resize(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetPhysicalSize);
