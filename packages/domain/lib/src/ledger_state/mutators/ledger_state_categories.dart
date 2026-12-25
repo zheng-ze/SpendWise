@@ -3,6 +3,7 @@ part of '../ledger_state.dart';
 extension LedgerStateCategories on LedgerState {
   List<LedgerChange> addCategory(TransactionCategory category) {
     if (_categories.containsKey(category.id)) throw IdCollision(category.id);
+    _requireStorable(category.id, category.lifecycle);
 
     _validateParent(category);
     _categories[category.id] = category;

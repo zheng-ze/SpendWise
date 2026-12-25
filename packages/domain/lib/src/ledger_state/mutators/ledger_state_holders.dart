@@ -17,4 +17,16 @@ extension LedgerStateHolders on LedgerState {
   List<LedgerChange> deletePocket(String rawID) => _deletePocket(rawID);
 
   List<LedgerChange> restorePocket(String rawID) => _restorePocket(rawID);
+
+  void _requireStorable(String id, LifecycleState lifecycle) {
+    if (lifecycle.isAtLeastAsAliveAs(LifecycleState.archived)) return;
+
+    throw InactiveReference(id);
+  }
+
+  void _requireLive(Entry entry) {
+    if (entry.lifecycle.isActive) return;
+
+    throw InactiveReference(entry.id);
+  }
 }

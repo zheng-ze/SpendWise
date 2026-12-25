@@ -6,6 +6,7 @@ extension LedgerStateEntries on LedgerState {
         _binnedEntries.containsKey(entry.id)) {
       throw IdCollision(entry.id);
     }
+    _requireLive(entry);
 
     final stored = _validated(entry);
     _entries[stored.id] = stored;
@@ -22,6 +23,7 @@ extension LedgerStateEntries on LedgerState {
             entry.includeInAnalysis != previous.includeInAnalysis)) {
       throw SystemEntryLocked(entry.id);
     }
+    _requireLive(entry);
 
     final stored = _validated(entry, previous: previous);
     _entries[stored.id] = stored;

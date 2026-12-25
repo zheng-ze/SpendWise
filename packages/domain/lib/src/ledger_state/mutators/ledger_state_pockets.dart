@@ -7,6 +7,7 @@ extension LedgerStatePockets on LedgerState {
     if (parent == null) throw UnknownAccount(accountID);
     if (_moneySources.containsKey(pocket.id)) throw IdCollision(pocket.id);
     if (!parent.lifecycle.isActive) throw InactiveReference(accountID);
+    _requireStorable(pocket.id, pocket.lifecycle);
 
     final linked = parent.addSubPocket(pocket.id);
     _moneySources[pocket.id] = PocketSource(pocket);

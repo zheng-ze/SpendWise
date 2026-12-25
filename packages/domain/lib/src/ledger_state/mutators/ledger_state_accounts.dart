@@ -5,6 +5,7 @@ extension LedgerStateAccounts on LedgerState {
     if (_moneySources.containsKey(account.id)) {
       throw IdCollision(account.id);
     }
+    _requireStorable(account.id, account.lifecycle);
     final stored = account
         .withNormalizedStatementDay()
         .withEligibleTransferFlag()
