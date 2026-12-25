@@ -79,7 +79,7 @@ extension LedgerStatePurge on LedgerState {
     if (_isCategoryReferenced(category.id)) {
       final kept = category.settingLifecycle(LifecycleState.referenceOnly);
       _categories[kept.id] = kept;
-      return [UpsertCategory(kept)];
+      return [UpsertCategory(kept), ..._removePlansCategorized(kept.id)];
     }
 
     _categories.remove(category.id);
