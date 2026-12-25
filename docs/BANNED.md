@@ -355,7 +355,8 @@ row: an unused dependency is BOUND-21, and no second check reports it. An `any` 
 source stay under BOUND-20. HYG-1 reads the repository's `.gitignore` files only, and a committed
 `.env` file is also reported by HYG-7. With `--staged`, the file rules read the staged content.
 HYG-6 reports a stale row when any pubspec is edited. HYG-8 scans the history of the checked-out
-commit on a pull request or push, and of every branch on the weekly run. HYG-11 skips trailing whitespace in Markdown, and skips
+commit on a pull request or push, and of every branch on the weekly run. `.gitleaksignore` lists confirmed false positives in history
+by exact fingerprint; a real secret is rotated and never listed. HYG-11 skips trailing whitespace in Markdown, and skips
 `app/drift_schemas/` because DATA-6 forbids editing a released snapshot. HYG-12 reads the YAML under
 `.github/`; it recognizes `uses:`, `image:`, `container:` and references to a named registry, so a
 bare Docker Hub name inside a shell command is not seen. HYG-5 and HYG-8 run only in CI.
