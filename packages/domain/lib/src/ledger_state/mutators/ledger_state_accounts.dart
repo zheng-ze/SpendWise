@@ -24,7 +24,7 @@ extension LedgerStateAccounts on LedgerState {
         .withSubPockets(existing.subPocketIDs)
         .settingLifecycle(_editableLifecycle(existing.lifecycle));
     _moneySources[stored.id] = AccountSource(stored);
-    return _checked([UpsertAccount(stored), ..._demotePocketsBelow(stored)]);
+    return _checked([UpsertAccount(stored), ..._alignPocketsWith(stored)]);
   }
 
   List<LedgerChange> _deleteAccount(String rawID) {
@@ -59,18 +59,20 @@ extension LedgerStateAccounts on LedgerState {
     );
   }
 
-  List<LedgerChange> _demotePocketsBelow(Account account) {
+  List<LedgerChange> _alignPocketsWith(Account account) {
     final changes = <LedgerChange>[];
     for (final pocketID in account.subPocketIDs) {
       final pocket = _moneySources[pocketID]?.asPocket;
-      if (pocket == null ||
-          account.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle)) {
-        continue;
-      }
+      if (pocket == null) continue;
 
-      final demoted = pocket.settingLifecycle(account.lifecycle);
-      _moneySources[pocketID] = PocketSource(demoted);
-      changes.add(UpsertPocket(demoted));
+      final eligible = pocket.withEligibleTransferFlag(account.type);
+      final aligned = account.lifecycle.isAtLeastAsAliveAs(eligible.lifecycle)
+          ? eligible
+          : eligible.settingLifecycle(account.lifecycle);
+      if (aligned == pocket) continue;
+
+      _moneySources[pocketID] = PocketSource(aligned);
+      changes.add(UpsertPocket(aligned));
     }
     return changes;
   }

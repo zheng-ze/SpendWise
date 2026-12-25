@@ -10,9 +10,10 @@ extension LedgerStatePockets on LedgerState {
     _requireStorable(pocket.id, pocket.lifecycle);
 
     final linked = parent.addSubPocket(pocket.id);
-    _moneySources[pocket.id] = PocketSource(pocket);
+    final eligible = pocket.withEligibleTransferFlag(parent.type);
+    _moneySources[eligible.id] = PocketSource(eligible);
     _moneySources[linked.id] = AccountSource(linked);
-    return _checked([UpsertPocket(pocket), UpsertAccount(linked)]);
+    return _checked([UpsertPocket(eligible), UpsertAccount(linked)]);
   }
 
   List<LedgerChange> _updatePocket(SubPocket pocket) {
@@ -22,9 +23,13 @@ extension LedgerStatePockets on LedgerState {
     final requested = pocket.settingLifecycle(
       _editableLifecycle(existing.lifecycle),
     );
-    final stored = _willOutliveParentAccount(requested)
+    final alive = _willOutliveParentAccount(requested)
         ? requested.settingLifecycle(existing.lifecycle)
         : requested;
+    final parent = _owningAccount(pocket.id);
+    final stored = parent == null
+        ? alive
+        : alive.withEligibleTransferFlag(parent.type);
     _moneySources[stored.id] = PocketSource(stored);
     return _checked([UpsertPocket(stored)]);
   }
