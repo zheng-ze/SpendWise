@@ -9,7 +9,8 @@ rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rule
 `tool/hygiene_rules.dart` and `tool/dependency_registry.dart` check files of every kind, and `ci` rules
 run only in a workflow. Analyzer lints fail in every file. Regex and pubspec rules
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
-whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative.
+whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative,
+and when a check fails, `tool/conventions.dart` and `tool/analyze_changed.sh` also point to this file.
 The analyzer reports no issues when the plugin fails to load, so `tool/analyze_changed.sh` first analyzes a
 canary package with one known violation and fails unless that rule reports it. The canary keeps one
 directory per checkout under `$TMPDIR`, because the analyzer compiles and keeps a plugin copy per analyzed
