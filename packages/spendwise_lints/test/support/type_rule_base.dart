@@ -1,7 +1,6 @@
-import 'enum_rule_base.dart';
+import 'path_rule_base.dart';
 
-export 'enum_rule_base.dart'
-    show domainFile, generatedFile, mappersFile, outsideFile, testFile, uiFile;
+export 'path_rule_base.dart';
 
 const collectionStubs = '''
 extension IterableStubs<T> on Iterable<T> {
@@ -18,24 +17,7 @@ extension ListStubs<T> on List<T> {
 }
 ''';
 
-abstract class TypeRuleTest extends EnumRuleTest {
+abstract class TypeRuleTest extends PathRuleTest {
   @override
-  Future<void> expectReportIn(
-    String path,
-    String source,
-    String snippet, {
-    bool last = false,
-  }) async {
-    newFile(path, '$collectionStubs$source');
-    final index = last ? source.lastIndexOf(snippet) : source.indexOf(snippet);
-    await assertDiagnosticsInFile(path, [
-      lint(collectionStubs.length + index, snippet.length),
-    ]);
-  }
-
-  @override
-  Future<void> expectCleanIn(String path, String source) async {
-    newFile(path, '$collectionStubs$source');
-    await assertNoDiagnosticsInFile(path);
-  }
+  String get preamble => collectionStubs;
 }

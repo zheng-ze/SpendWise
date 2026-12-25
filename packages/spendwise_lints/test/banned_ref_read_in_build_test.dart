@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_ref_read_in_build.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 @reflectiveTest

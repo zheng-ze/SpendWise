@@ -5,9 +5,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _timeSeam = 'packages/domain/lib/src/time/';
 const _bannedMethods = {'add', 'subtract'};
@@ -16,33 +15,27 @@ const _differenceMethod = 'difference';
 const _hourCountGetter = 'inHours';
 const _hoursPerDay = 24;
 
-class BannedDateArithmetic extends AnalysisRule {
+class BannedDateArithmetic extends BannedRule {
   BannedDateArithmetic()
     : super(
-        name: 'date_6',
+        'DATE-6',
+        banned:
+            'DateTime.add, DateTime.subtract, difference(...).inDays and '
+            'difference(...).inHours ~/ 24',
+        alternative:
+            'use addDays, subtractDays or daysBetween from '
+            'package:domain/domain.dart',
+        plural: true,
         description:
             'DateTime.add, DateTime.subtract and difference(...).inDays '
             'shift calendar days by elapsed time, which is wrong across DST.',
       );
 
-  static const LintCode code = LintCode(
-    'date_6',
-    'DATE-6: DateTime.add, DateTime.subtract and difference(...).inDays '
-        'are banned',
-    correctionMessage:
-        'Use addDays, subtractDays or daysBetween from '
-        'package:domain/domain.dart.',
-  );
+  @override
+  bool appliesTo(String path) => !path.contains(_timeSeam);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (context.definingUnit.file.path.contains(_timeSeam)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addMethodInvocation(this, visitor)
@@ -68,7 +61,7 @@ bool _isDateDifference(Expression expression) {
 }
 
 bool _isDifferenceHours(Expression expression) {
-  final (target, name) = switch (unwrapParentheses(expression)) {
+  final (target, name) = switch (expression.unParenthesized) {
     PropertyAccess(:final target, :final propertyName) => (
       target,
       propertyName.name,

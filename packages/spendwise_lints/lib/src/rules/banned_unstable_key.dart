@@ -3,9 +3,8 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _freshKeys = {'UniqueKey', 'GlobalKey'};
 const _valueKeys = {'ValueKey', 'Key', 'ObjectKey', 'PageStorageKey'};
@@ -20,31 +19,21 @@ const _entryIndex = 'key';
 const _mapView = 'asMap';
 const _entries = 'entries';
 
-class BannedUnstableKey extends AnalysisRule {
+class BannedUnstableKey extends BannedRule {
   BannedUnstableKey()
     : super(
-        name: 'widg_7',
+        'WIDG-7',
+        banned:
+            'UniqueKey() or GlobalKey() created in build, and index-based keys',
+        alternative: 'use a stable ValueKey of the item id',
+        plural: true,
         description:
             'A key created in build or taken from a list position changes '
             'identity on rebuild or reorder, so the element loses its state.',
       );
 
-  static const LintCode code = LintCode(
-    'widg_7',
-    'WIDG-7: UniqueKey() or GlobalKey() created in build, and an index-based '
-        'key, are banned',
-    correctionMessage: 'Use a stable ValueKey of the item id.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     _Visitor(this).register(registry, this);
   }
 }

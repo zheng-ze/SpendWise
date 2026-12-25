@@ -1,7 +1,7 @@
 import 'package:spendwise_lints/src/rules/enum_requires_code.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 const _coded = '''
 enum Kind {
@@ -21,7 +21,7 @@ enum Kind {
 ''';
 
 @reflectiveTest
-class EnumRequiresCodeTest extends EnumRuleTest {
+class EnumRequiresCodeTest extends PathRuleTest {
   @override
   EnumRequiresCode createRule() => EnumRequiresCode();
 

@@ -3,7 +3,8 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _forEachName = 'forEach';
@@ -40,30 +41,22 @@ const _mutators = {
   'retainWhere',
 };
 
-class BannedMutationWhileIterating extends AnalysisRule {
+class BannedMutationWhileIterating extends BannedRule {
   BannedMutationWhileIterating()
     : super(
-        name: 'type_9',
+        'TYPE-9',
+        banned: 'mutating a collection while iterating it',
+        alternative: 'iterate a copy',
         description:
             'Adding to or removing from a collection while iterating it '
             'throws ConcurrentModificationError.',
       );
 
-  static const LintCode code = LintCode(
-    'type_9',
-    'TYPE-9: mutating a collection while iterating it is banned',
-    correctionMessage: 'Iterate a copy.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addForStatement(this, visitor)
@@ -73,7 +66,7 @@ class BannedMutationWhileIterating extends AnalysisRule {
 
 String? _collectionKey(Expression? expression) {
   if (expression == null) return null;
-  final inner = unwrapParentheses(expression);
+  final inner = expression.unParenthesized;
   if (!isCollectionType(inner.staticType)) return null;
   final simple = inner is SimpleIdentifier;
   if (!simple && inner is! PrefixedIdentifier && inner is! PropertyAccess) {
@@ -100,7 +93,7 @@ _Step? _lazyStep(Expression expression) => switch (expression) {
 typedef _Iteration = ({String key, String? view});
 
 _Iteration? _iterationOf(Expression iterable) {
-  var current = unwrapParentheses(iterable);
+  var current = iterable.unParenthesized;
   String? view;
   var keepsElements = true;
   while (true) {
@@ -112,7 +105,7 @@ _Iteration? _iterationOf(Expression iterable) {
     if (isKeyView) view = step.name;
     final keeps = isKeyView || _keyKeepingMethods.contains(step.name);
     keepsElements = keepsElements && keeps;
-    current = unwrapParentheses(step.source);
+    current = step.source.unParenthesized;
   }
 }
 

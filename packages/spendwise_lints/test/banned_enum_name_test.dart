@@ -1,11 +1,10 @@
 import 'package:spendwise_lints/src/rules/banned_enum_name.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
-import 'support/package_root.dart';
+import 'support/path_rule_base.dart';
 
 @reflectiveTest
-class BannedEnumNameTest extends EnumRuleTest {
+class BannedEnumNameTest extends PathRuleTest {
   @override
   BannedEnumName createRule() => BannedEnumName();
 

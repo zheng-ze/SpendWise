@@ -2,40 +2,29 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _futureName = 'Future';
 const _randomName = 'Random';
 const _navigationPrefixes = ['push', 'pop', 'maybePop', 'replace', 'remove'];
 
-class BannedBuildSideEffect extends AnalysisRule {
+class BannedBuildSideEffect extends BannedRule {
   BannedBuildSideEffect()
     : super(
-        name: 'life_6',
+        'LIFE-6',
+        banned:
+            'a side effect in build: Random, a future, navigation, a dialog '
+            'or setState',
+        alternative: 'move it out of build',
         description:
             'build runs on every rebuild in any order, so a side effect in it '
             'repeats, races or throws.',
       );
 
-  static const LintCode code = LintCode(
-    'life_6',
-    'LIFE-6: a side effect in build (Random, a future, navigation, a dialog '
-        'or setState) is banned',
-    correctionMessage: 'Move it out of build.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this)..register(registry, this);
     registry.addMethodInvocation(this, visitor);
   }

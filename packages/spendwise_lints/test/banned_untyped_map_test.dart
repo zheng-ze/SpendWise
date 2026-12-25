@@ -1,10 +1,10 @@
 import 'package:spendwise_lints/src/rules/banned_untyped_map.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 @reflectiveTest
-class BannedUntypedMapTest extends EnumRuleTest {
+class BannedUntypedMapTest extends PathRuleTest {
   @override
   BannedUntypedMap createRule() => BannedUntypedMap();
 

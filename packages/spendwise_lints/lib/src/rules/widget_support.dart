@@ -2,8 +2,9 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _widgetName = 'Widget';
 const _directionArgument = 'scrollDirection';
@@ -31,15 +32,6 @@ const _sizeKeepingCalls = {
 
 bool isWidgetType(DartType? type) => hasSupertypeNamed(type, _widgetName);
 
-bool hasSupertypeNamed(DartType? type, String name) {
-  if (type is! InterfaceType) return false;
-  if (type.element.name == name) return true;
-  return type.allSupertypes.any((supertype) => supertype.element.name == name);
-}
-
-String? createdClassName(InstanceCreationExpression node) =>
-    node.constructorName.type.element?.name;
-
 bool isBuilderFunction(FunctionExpression function) {
   final type = function.staticType;
   if (type is! FunctionType) return false;
@@ -51,7 +43,7 @@ bool isBuilderFunction(FunctionExpression function) {
 
 bool isHorizontal(Creation creation) {
   final axis = namedArgumentOf(creation.arguments, _directionArgument);
-  return _memberName(axis) == _horizontal;
+  return memberName(axis) == _horizontal;
 }
 
 Expression? finalLocalInitializer(Expression expression) {
@@ -59,9 +51,7 @@ Expression? finalLocalInitializer(Expression expression) {
   final element = expression.element;
   if (element is! LocalVariableElement) return null;
   if (!element.isFinal && !element.isConst) return null;
-  final finder = _DeclarationFinder(element);
-  _memberOf(expression).accept(finder);
-  return finder.initializer;
+  return declarationIn(_memberOf(expression), element)?.initializer;
 }
 
 bool isDynamicChildren(Expression children) => !_isFixedSize(children, {});
@@ -90,7 +80,7 @@ bool _isFixedReference(Expression source, Set<Element> visited) {
   if (element is LocalVariableElement) {
     return _isFixedLocal(source, element, visited);
   }
-  final name = _memberName(source);
+  final name = memberName(source);
   if (name != _indexedView && !_mapViews.contains(name)) return false;
   final target = switch (source) {
     PrefixedIdentifier() => source.prefix,
@@ -143,14 +133,6 @@ Element? _elementOf(Expression expression) => switch (expression) {
   _ => null,
 };
 
-String? _memberName(Expression? expression) => switch (expression) {
-  SimpleIdentifier() => expression.name,
-  PrefixedIdentifier() => expression.identifier.name,
-  PropertyAccess() => expression.propertyName.name,
-  DotShorthandPropertyAccess() => expression.propertyName.name,
-  _ => null,
-};
-
 AstNode _memberOf(AstNode node) =>
     node.thisOrAncestorMatching(_isMember) ?? node;
 
@@ -167,21 +149,6 @@ bool _isReadOnlyUse(SimpleIdentifier use) => switch (use.parent) {
   ),
   _ => false,
 };
-
-class _DeclarationFinder extends RecursiveAstVisitor<void> {
-  _DeclarationFinder(this.target);
-
-  final Element target;
-  Expression? initializer;
-
-  @override
-  void visitVariableDeclaration(VariableDeclaration node) {
-    if (node.declaredFragment?.element == target) {
-      initializer = node.initializer;
-    }
-    super.visitVariableDeclaration(node);
-  }
-}
 
 class _MutationFinder extends RecursiveAstVisitor<void> {
   _MutationFinder(this.target);

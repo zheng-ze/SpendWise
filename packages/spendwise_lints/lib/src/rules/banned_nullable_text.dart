@@ -4,36 +4,29 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type_system.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/string_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _toStringMethod = 'toString';
 
-class BannedNullableText extends AnalysisRule {
+class BannedNullableText extends BannedRule {
   BannedNullableText()
     : super(
-        name: 'str_4',
+        'STR-4',
+        banned: 'interpolating a nullable value and toString() on one',
+        alternative: 'handle the null case',
+        plural: true,
         description:
             'Interpolating a nullable value or calling toString() on one '
             'prints the word null.',
       );
 
-  static const LintCode code = LintCode(
-    'str_4',
-    'STR-4: interpolating a nullable value and toString() on one are banned',
-    correctionMessage: 'Handle the null case.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this, context.typeSystem);
     registry
       ..addInterpolationExpression(this, visitor)

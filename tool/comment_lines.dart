@@ -1,4 +1,3 @@
-final ignoreCommentPattern = RegExp(r'//\s*ignore(_for_file)?:');
 const _lineComment = '//';
 const _blockOpen = '/*';
 const _blockClose = '*/';

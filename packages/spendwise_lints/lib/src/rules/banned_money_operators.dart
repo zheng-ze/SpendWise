@@ -4,8 +4,9 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const Set<TokenType> _shiftOperators = {
   TokenType.LT_LT,
@@ -23,30 +24,23 @@ const Set<TokenType> _moneyArithmeticOperators = {
   TokenType.TILDE_SLASH,
 };
 
-class BannedMoneyOperators extends AnalysisRule {
+class BannedMoneyOperators extends BannedRule {
   BannedMoneyOperators()
     : super(
-        name: 'money_10',
+        'MONEY-10',
+        banned: '== on double, bit shifts, and ~/ or % on amounts',
+        alternative: 'use Decimal comparison and arithmetic',
+        plural: true,
         description:
             'Comparing doubles with ==, bit shifts and integer division or '
             'modulo on amounts give wrong or surprising results.',
       );
 
-  static const LintCode code = LintCode(
-    'money_10',
-    'MONEY-10: == on double, bit shifts, and ~/ or % on amounts are banned',
-    correctionMessage: 'Use Decimal comparison and arithmetic.',
-  );
+  @override
+  bool appliesTo(String path) => isCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addBinaryExpression(this, visitor)

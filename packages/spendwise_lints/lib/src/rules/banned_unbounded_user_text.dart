@@ -4,10 +4,11 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _domainLibrary = 'package:domain/';
 const _appLibrary = 'package:spendwise/';
@@ -24,31 +25,22 @@ const _appTextFields = {'name', 'note', 'memo', 'payee'};
 const _maxLines = 'maxLines';
 const _overflow = 'overflow';
 
-class BannedUnboundedUserText extends AnalysisRule {
+class BannedUnboundedUserText extends BannedRule {
   BannedUnboundedUserText()
     : super(
-        name: 'i18n_11',
+        'I18N-11',
+        banned: 'Text showing user-entered data without maxLines or overflow',
+        alternative: 'set overflow: TextOverflow.ellipsis and maxLines',
         description:
             'A Text showing a name or note the user typed can be any length '
             'and breaks the layout without maxLines and overflow.',
       );
 
-  static const LintCode code = LintCode(
-    'i18n_11',
-    'I18N-11: Text showing user-entered data without maxLines or overflow is '
-        'banned',
-    correctionMessage: 'Set overflow: TextOverflow.ellipsis and maxLines.',
-  );
+  @override
+  bool appliesTo(String path) => isUiProductionFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isUiProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     _Visitor(this).register(registry, this);
   }
 }

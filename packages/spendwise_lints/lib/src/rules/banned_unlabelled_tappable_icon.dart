@@ -2,10 +2,11 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _glyphClasses = {'Icon', 'Image'};
 const Set<String> _labellingClasses = {semanticsClass, tooltipClass};
@@ -20,30 +21,22 @@ const Set<String> _tappableClasses = {
   'FilledButton',
 };
 
-class BannedUnlabelledTappableIcon extends AnalysisRule {
+class BannedUnlabelledTappableIcon extends BannedRule {
   BannedUnlabelledTappableIcon()
     : super(
-        name: 'i18n_7',
+        'I18N-7',
+        banned: 'a tappable Icon or Image without a semantic label',
+        alternative: 'set semanticLabel',
         description:
             'An Icon or Image that is the only content of a tap target has '
             'no accessible name without a semanticLabel.',
       );
 
-  static const LintCode code = LintCode(
-    'i18n_7',
-    'I18N-7: a tappable Icon or Image without a semantic label is banned',
-    correctionMessage: 'Set semanticLabel.',
-  );
+  @override
+  bool appliesTo(String path) => isUiProductionFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isUiProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     _Visitor(this).register(registry, this);
   }
 }

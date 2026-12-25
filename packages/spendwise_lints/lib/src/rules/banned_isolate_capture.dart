@@ -4,42 +4,36 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _isolateName = 'Isolate';
 const _runName = 'run';
 const _runInIsolateName = 'runInIsolate';
 const _stateName = 'State';
 
-class BannedIsolateCapture extends AnalysisRule {
+class BannedIsolateCapture extends BannedRule {
   BannedIsolateCapture()
     : super(
-        name: 'async_4',
+        'ASYNC-4',
+        banned:
+            'an Isolate.run or runInIsolate closure that captures this, ref '
+            'or context',
+        alternative: 'pass data as arguments',
         description:
             'An isolate closure that captures this, a Ref or a BuildContext '
             'copies the whole object graph or fails at runtime.',
       );
 
-  static const LintCode code = LintCode(
-    'async_4',
-    'ASYNC-4: an isolate closure that captures this, ref or context is banned',
-    correctionMessage: 'Pass the data as arguments.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

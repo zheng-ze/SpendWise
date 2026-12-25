@@ -7,28 +7,19 @@ import 'pubspec_rules.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
 
-class GraphRule extends RepoRule {
-  const GraphRule({
-    required super.id,
-    required super.group,
-    required super.banned,
-    required super.alternative,
-  });
-}
-
-const cycleRule = GraphRule(
+const cycleRule = RepoRule(
   id: 'BOUND-8',
   group: boundariesGroup,
   banned: 'a circular import',
   alternative: 'extract the shared type',
 );
-const unusedDependencyRule = GraphRule(
+const unusedDependencyRule = RepoRule(
   id: 'BOUND-21',
   group: boundariesGroup,
   banned: 'a declared dependency that no file imports',
   alternative: 'remove it from the pubspec.yaml',
 );
-const List<GraphRule> graphRules = [cycleRule, unusedDependencyRule];
+const List<RepoRule> graphRules = [cycleRule, unusedDependencyRule];
 
 const _dartExtension = '.dart';
 const _packagePrefix = 'package:';

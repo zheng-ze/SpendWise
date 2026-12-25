@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../lint_config_rules.dart';
 
 import 'support/compiled_cli.dart';
+import 'support/temp_repo.dart';
 
 final String _cli = compileConventions();
 
@@ -22,43 +23,21 @@ const _sourceImport = "import 'package:spendwise/sample.dart';\n";
 const _otherImport = "import 'package:spendwise/other.dart';\n";
 const _edited = '{"edited": true}\n';
 
-Future<void> _git(Directory repo, List<String> arguments) async {
-  final result = await Process.run('git', [
-    '-c',
-    'user.name=t',
-    '-c',
-    'user.email=t@example.invalid',
-    '-c',
-    'commit.gpgsign=false',
-    '-c',
-    'core.hooksPath=/dev/null',
-    ...arguments,
-  ], workingDirectory: repo.path);
-  if (result.exitCode != 0) throw StateError('${result.stderr}');
-}
-
-void _write(Directory repo, String path, String content) {
-  final file = File('${repo.path}/$path');
-  file.parent.createSync(recursive: true);
-  file.writeAsStringSync(content);
-}
-
 Future<void> _stage(Directory repo, Map<String, String> files) async {
   for (final entry in files.entries) {
-    _write(repo, entry.key, entry.value);
+    writeFile(repo, entry.key, entry.value);
   }
-  await _git(repo, ['add', '-A']);
+  await git(repo, ['add', '-A']);
 }
 
 Future<void> _commit(Directory repo, Map<String, String> files) async {
   await _stage(repo, files);
-  await _git(repo, ['commit', '-qm', 'test: change']);
+  await git(repo, ['commit', '-qm', 'test: change']);
 }
 
 Future<Directory> _repo() async {
-  final repo = Directory.systemTemp.createTempSync('staged_checks');
-  addTearDown(() => repo.deleteSync(recursive: true));
-  await _git(repo, ['init', '-q', '-b', _mainBranch]);
+  final repo = temporaryDirectory('staged_checks');
+  await git(repo, ['init', '-q', '-b', _mainBranch]);
   await _commit(repo, {
     'tool/packages.txt': 'app flutter\n',
     _pubspecPath: _cleanPubspec,
@@ -68,20 +47,17 @@ Future<Directory> _repo() async {
 }
 
 Future<String> _staged(Directory repo) async {
-  final result = await Process.run('dart', [
-    _cli,
-    '--staged',
-  ], workingDirectory: repo.path);
+  final result = await runCli(_cli, repo, ['--staged']);
   return '${result.stderr}';
 }
 
 Future<void> _markReleased(Directory repo) =>
-    _git(repo, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    git(repo, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
 
 Future<Directory> _featureWithNewSnapshot() async {
   final repo = await _repo();
   await _markReleased(repo);
-  await _git(repo, ['switch', '-q', '-c', 'feature']);
+  await git(repo, ['switch', '-q', '-c', 'feature']);
   await _commit(repo, {_nextSnapshotPath: '{}\n'});
   return repo;
 }
@@ -93,7 +69,7 @@ void main() {
     test('a staged violation hidden by the disk copy is reported', () async {
       final repo = await _repo();
       await _stage(repo, {_sourcePath: _violatingSource});
-      _write(repo, _sourcePath, _cleanSource);
+      writeFile(repo, _sourcePath, _cleanSource);
 
       expect(await _staged(repo), contains('$_sourcePath:1: [DATE-1]'));
     });
@@ -109,7 +85,7 @@ void main() {
     test('an unstaged violation is not reported', () async {
       final repo = await _repo();
       await _stage(repo, {_sourcePath: _cleanSource});
-      _write(repo, _sourcePath, _violatingSource);
+      writeFile(repo, _sourcePath, _violatingSource);
 
       expect(await _staged(repo), isEmpty);
     });
@@ -119,7 +95,7 @@ void main() {
       await _stage(repo, {
         _pubspecPath: '${_cleanPubspec}dependencies:\n  mockito: ^5.0.0\n',
       });
-      _write(repo, _pubspecPath, _cleanPubspec);
+      writeFile(repo, _pubspecPath, _cleanPubspec);
 
       expect(await _staged(repo), contains('$_pubspecPath:3: [BOUND-9]'));
     });
@@ -139,7 +115,7 @@ void main() {
         _sourcePath: _otherImport,
         _otherPath: _sourceImport,
       });
-      _write(repo, _sourcePath, _cleanSource);
+      writeFile(repo, _sourcePath, _cleanSource);
       File('${repo.path}/$_otherPath').deleteSync();
 
       final found = await _staged(repo);
@@ -161,28 +137,28 @@ void main() {
       final repo = await _featureWithNewSnapshot();
       await _stage(repo, {_snapshotPath: _edited});
 
-      expect(await _staged(repo), contains('$_snapshotPath: [DATA-6]'));
+      expect(await _staged(repo), contains('$_snapshotPath:1: [DATA-6]'));
     });
 
     test('compares with HEAD without origin/main', () async {
       final repo = await _repo();
       await _stage(repo, {_snapshotPath: _edited});
 
-      expect(await _staged(repo), contains('$_snapshotPath: [DATA-6]'));
+      expect(await _staged(repo), contains('$_snapshotPath:1: [DATA-6]'));
     });
 
     test('rejects editing a snapshot that a merge brings in', () async {
       final repo = await _repo();
-      await _git(repo, ['switch', '-q', '-c', 'feature']);
+      await git(repo, ['switch', '-q', '-c', 'feature']);
       await _commit(repo, {'note.txt': 'x\n'});
-      await _git(repo, ['switch', '-q', _mainBranch]);
+      await git(repo, ['switch', '-q', _mainBranch]);
       await _commit(repo, {_nextSnapshotPath: '{}\n'});
       await _markReleased(repo);
-      await _git(repo, ['switch', '-q', 'feature']);
-      await _git(repo, ['merge', '-q', '--no-commit', '--no-ff', _mainBranch]);
+      await git(repo, ['switch', '-q', 'feature']);
+      await git(repo, ['merge', '-q', '--no-commit', '--no-ff', _mainBranch]);
       await _stage(repo, {_nextSnapshotPath: _edited});
 
-      expect(await _staged(repo), contains('$_nextSnapshotPath: [DATA-6]'));
+      expect(await _staged(repo), contains('$_nextSnapshotPath:1: [DATA-6]'));
     });
   });
 }

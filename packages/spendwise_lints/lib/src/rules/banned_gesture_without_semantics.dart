@@ -2,37 +2,30 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _gestureClasses = {'GestureDetector', 'InkWell'};
 
-class BannedGestureWithoutSemantics extends AnalysisRule {
+class BannedGestureWithoutSemantics extends BannedRule {
   BannedGestureWithoutSemantics()
     : super(
-        name: 'i18n_8',
+        'I18N-8',
+        banned: 'GestureDetector and InkWell without Semantics',
+        alternative: 'wrap in Semantics',
+        plural: true,
         description:
             'A GestureDetector or InkWell with no Semantics and no text in '
             'its subtree is invisible to a screen reader.',
       );
 
-  static const LintCode code = LintCode(
-    'i18n_8',
-    'I18N-8: GestureDetector and InkWell without Semantics are banned',
-    correctionMessage: 'Wrap in Semantics.',
-  );
+  @override
+  bool appliesTo(String path) => isUiProductionFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isUiProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     _Visitor(this).register(registry, this);
   }
 }

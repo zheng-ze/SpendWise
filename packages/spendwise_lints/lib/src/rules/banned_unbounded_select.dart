@@ -3,38 +3,30 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/drift_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _loadingSeam = 'app/lib/persistence/store/drift_store_loading.dart';
 const _getName = 'get';
 const _rawSelectName = 'customSelect';
 
-class BannedUnboundedSelect extends AnalysisRule {
+class BannedUnboundedSelect extends BannedRule {
   BannedUnboundedSelect()
     : super(
-        name: 'data_3',
+        'DATA-3',
+        banned: 'a drift .get() without a limit',
+        alternative: 'paginate or limit',
         description:
             'A drift get() without a limit reads every row of a table that '
             'grows with the ledger.',
       );
 
-  static const LintCode code = LintCode(
-    'data_3',
-    'DATA-3: a drift .get() without a limit on a growing table is banned',
-    correctionMessage: 'Paginate or limit.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
@@ -55,7 +47,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 }
 
 bool _isRawSelect(Expression target) {
-  final unwrapped = unwrapParentheses(target);
+  final unwrapped = target.unParenthesized;
   return unwrapped is MethodInvocation &&
       unwrapped.methodName.name == _rawSelectName;
 }

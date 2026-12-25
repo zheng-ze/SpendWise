@@ -1,6 +1,5 @@
 import 'package:analyzer/dart/ast/ast.dart';
 
-import 'comment_lines.dart';
 import 'test_ast.dart';
 import 'test_bodies.dart';
 
@@ -63,17 +62,10 @@ List<int> unseededRandomLines(List<String> lines) => callLines(
   (call) => call.callee == 'Random' && call.argumentList.arguments.isEmpty,
 );
 
-List<int> noisyTestLines(List<String> lines) {
-  final source = ParsedSource(lines);
-  final printed = source.linesOf([
-    for (final call in source.calls)
-      if (call.callee == 'print' || call.callee == 'debugPrint') call.node,
-  ]);
-  final suppressed = commentLineNumbers(
-    lines,
-  ).where((number) => ignoreCommentPattern.hasMatch(lines[number - 1]));
-  return {...printed, ...suppressed}.toList()..sort();
-}
+List<int> printedTestLines(List<String> lines) => callLines(
+  lines,
+  (call) => call.callee == 'print' || call.callee == 'debugPrint',
+);
 
 List<int> untimedWidgetTestLines(List<String> lines) => callLines(
   lines,

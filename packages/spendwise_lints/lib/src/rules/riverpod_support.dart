@@ -4,7 +4,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _providerConstructors = {
   'Provider',
@@ -40,13 +40,6 @@ bool isAsyncValueType(DartType? type) =>
 
 bool isRefCall(MethodInvocation node, String name) =>
     node.methodName.name == name && isRefType(node.target?.staticType);
-
-(Expression, SimpleIdentifier)? memberAccess(Expression? expression) =>
-    switch (expression) {
-      PrefixedIdentifier() => (expression.prefix, expression.identifier),
-      PropertyAccess() => (expression.realTarget, expression.propertyName),
-      _ => null,
-    };
 
 List<String>? _targetChain(Expression? expression) => switch (expression) {
   SimpleIdentifier() => [expression.name],

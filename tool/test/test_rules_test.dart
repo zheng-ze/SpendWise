@@ -1,6 +1,7 @@
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../findings.dart';
 import '../test_rules.dart';
 
 String _inMain(String body) => 'void main() {\n  $body\n}';
@@ -48,11 +49,7 @@ final _firing = <String, List<String>>{
     'void f() => Future<Map<String, int>>.delayed(wait);',
   ],
   'TEST-5': ['final random = Random();'],
-  'TEST-6': [
-    "void f() => print('a');",
-    "void f() => debugPrint('a');",
-    '// ignore_for_file: avoid_print',
-  ],
+  'TEST-6': ["void f() => print('a');", "void f() => debugPrint('a');"],
   'TEST-7': [
     _inMain("testWidgets('a', body);"),
     _timed('const Timeout(Duration(seconds: 1))'),
@@ -256,7 +253,7 @@ void f() {
   ],
 };
 
-List<Violation> _findings(String id, String source) {
+List<Finding> _findings(String id, String source) {
   final rule = testConventionRules.firstWhere((rule) => rule.id == id);
   return violationsIn(rule, rule.samplePath, source.split('\n'));
 }
@@ -291,6 +288,6 @@ void main() {
   test('a finding names the line of the banned call', () {
     final found = _findings('TEST-15', '\n\nfinal timer = Stopwatch();');
 
-    expect(found.single.lineNumber, 3);
+    expect(found.single.line, 3);
   });
 }

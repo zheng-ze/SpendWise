@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_intl_format.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/a11y_rule_base.dart';
 import 'support/widget_rule_base.dart';
 
 const _intlSource = '''

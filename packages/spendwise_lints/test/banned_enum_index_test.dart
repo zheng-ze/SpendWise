@@ -1,7 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_enum_index.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 const _listMembers = '''
 extension ListMembers<T> on List<T> {
@@ -9,7 +9,7 @@ extension ListMembers<T> on List<T> {
 }''';
 
 @reflectiveTest
-class BannedEnumIndexTest extends EnumRuleTest {
+class BannedEnumIndexTest extends PathRuleTest {
   @override
   BannedEnumIndex createRule() => BannedEnumIndex();
 

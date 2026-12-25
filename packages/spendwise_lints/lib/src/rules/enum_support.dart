@@ -4,21 +4,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/receiver_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
-
-const codedEnumRoots = [
-  'app/lib/persistence/mappers/',
-  'app/lib/settings/',
-  'packages/domain/lib/',
-];
 
 const _valuesName = 'values';
 const _coreEnumOwners = {'Enum', 'EnumName'};
-
-bool isCodedEnumFile(String path) =>
-    isCheckedFile(path) && pathInAny(path, codedEnumRoots);
 
 bool isEnumType(DartType? type) {
   final bounded = boundedType(type);
@@ -45,7 +34,7 @@ bool isCoreEnumMember(Element? element) {
 
 bool isValuesList(Expression? expression) {
   if (expression == null) return false;
-  final identifier = switch (unwrapParentheses(expression)) {
+  final identifier = switch (expression.unParenthesized) {
     PrefixedIdentifier(:final identifier) => identifier,
     PropertyAccess(:final propertyName) => propertyName,
     DotShorthandPropertyAccess(:final propertyName) => propertyName,

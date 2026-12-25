@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../effective_lints.dart';
+import '../findings.dart';
 import '../git_rules.dart';
 import '../hygiene_rules.dart';
 import '../import_graph.dart';
@@ -38,19 +40,17 @@ const _pureDiagnosticNames = {
   'unnecessary_import',
 };
 
-final _lintNames = RegExp(
-  '(?:(?:avoid|deprecated|do_not_use)_[a-z_]+|use_rethrow_when_possible'
-  '|use_string_buffers'
-  '|throw_in_finally|control_flow_in_finally|unrelated_type_equality_checks'
-  '|collection_methods_unrelated_type|cast_nullable_to_non_nullable'
-  '|null_check_on_nullable_type_parameter|parameter_assignments'
-  '|hash_and_equals|test_types_in_equals|unawaited_futures'
-  '|cancel_subscriptions|close_sinks|implementation_imports'
-  '|always_use_package_imports|depend_on_referenced_packages'
-  '|secure_pubspec_urls|sort_pub_dependencies|directives_ordering'
-  '|duplicate_import|unnecessary_import)',
-);
-final _pluginRuleName = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
+final _lintNames = RegExp(r'\b[a-z0-9]+(?:_[a-z0-9]+)+\b');
+final Map<String, List<RepoRule>> _ruleSets = {
+  _regexMechanism: conventionRules,
+  _gitMechanism: gitRules,
+  _pubspecMechanism: pubspecRules,
+  _graphMechanism: graphRules,
+  _configMechanism: lintConfigRules,
+  _hygieneMechanism: hygieneRules,
+  _ciMechanism: ciRules,
+};
+final _pluginRuleId = RegExp(r"super\(\s*'([A-Z0-9]+-\d+)'");
 
 class _Row {
   _Row(List<String> cells)
@@ -89,16 +89,13 @@ Set<String> _rowIds(String mechanism) => _rows
     .map((row) => row.id)
     .toSet();
 
-String _trackerId(String lintName) =>
-    lintName.toUpperCase().replaceAll('_', '-');
-
 Set<String> _pluginRuleIds() {
   final directory = Directory(_pluginRulesDirectory);
   if (!directory.existsSync()) return {};
   final ids = <String>{};
   for (final file in directory.listSync().whereType<File>()) {
-    final matches = _pluginRuleName.allMatches(file.readAsStringSync());
-    ids.addAll(matches.map((match) => _trackerId(match.group(1)!)));
+    final matches = _pluginRuleId.allMatches(file.readAsStringSync());
+    ids.addAll(matches.map((match) => match.group(1)!));
   }
   return ids;
 }
@@ -136,15 +133,10 @@ List<String> _lintRowNames() => _lintRows()
     .map((match) => match.group(0)!)
     .toList();
 
-List<String> _rootOptionLines() => File(
-  _rootOptionsFile,
-).readAsLinesSync().map((line) => line.trim()).toList();
-
-bool _enabled(String name, List<String> lines) {
-  if (!lines.contains('$name: error')) return false;
-  if (_pureDiagnosticNames.contains(name)) return true;
-  return lines.contains('$name: true');
-}
+LintSet? _effectiveLints() => effectiveLintSet(
+  yamlMapOf(File(_rootOptionsFile).readAsStringSync()),
+  repoRoot: _repoRoot,
+);
 
 void main() {
   group('banned tracker', () {
@@ -152,21 +144,36 @@ void main() {
       expect(_rows, isNotEmpty);
     });
 
-    test('every regex rule has an enforced row', () {
-      final registered = conventionRules.map((rule) => rule.id).toSet();
-      expect(_rowIds(_regexMechanism), registered);
-    });
-
     test('every enforced plugin rule has a row and every row has a rule', () {
       expect(_rowIds(_pluginMechanism), _pluginRuleIds());
     });
 
-    test('every lint row names rules the root options enable as errors', () {
-      final lines = _rootOptionLines();
-      final named = _lintRowNames();
-      final missing = named.where((name) => !_enabled(name, lines));
-      expect(named, isNotEmpty);
+    test('the effective lint set enforces every required and row lint', () {
+      final lints = _effectiveLints()!;
+      final named = _lintRowNames().toSet().difference(_pureDiagnosticNames);
+      final missing = {
+        ...requiredLints,
+        ...named,
+      }.where((name) => !lints.enforces(name));
       expect(missing, isEmpty);
+    });
+
+    test('no row diagnostic is silenced', () {
+      final silenced = _effectiveLints()!.silenced;
+      expect(_lintRowNames().where(silenced.contains), isEmpty);
+    });
+
+    test('the effective set keeps every strict mode', () {
+      expect(_effectiveLints()!.strictModes, {
+        'strict-casts',
+        'strict-inference',
+        'strict-raw-types',
+      });
+    });
+
+    test('LINT-3 requires every lint that a row names', () {
+      final named = _lintRowNames().toSet().difference(_pureDiagnosticNames);
+      expect(named.difference(requiredLints.toSet()), isEmpty);
     });
 
     test('every lint row names a check', () {
@@ -178,40 +185,27 @@ void main() {
     });
 
     test('a pure diagnostic has no lint rule of its own', () {
-      final lines = _rootOptionLines();
-      final stale = _pureDiagnosticNames
-          .where((name) => lines.contains('$name: true'))
-          .toList();
-      expect(stale, isEmpty);
+      final enabled = _effectiveLints()!.enabled;
+      expect(_pureDiagnosticNames.where(enabled.contains), isEmpty);
     });
 
-    test('every git rule has an enforced row and every row has a rule', () {
-      final registered = gitRules.map((rule) => rule.id).toSet();
-      expect(_rowIds(_gitMechanism), registered);
-    });
+    for (final MapEntry(key: mechanism, value: rules) in _ruleSets.entries) {
+      test('every $mechanism rule has a row and every row has a rule', () {
+        expect(_rowIds(mechanism), {for (final rule in rules) rule.id});
+      });
 
-    test('every pubspec rule has an enforced row and every row has a rule', () {
-      final registered = pubspecRules.map((rule) => rule.id).toSet();
-      expect(_rowIds(_pubspecMechanism), registered);
-    });
+      test('the $mechanism row text matches the failure message', () {
+        final texts = {
+          for (final rule in rules) rule.id: (rule.banned, rule.alternative),
+        };
+        final mismatched = _rows
+            .where((row) => row.mechanism == mechanism)
+            .where((row) => texts[row.id] != (row.banned, row.alternative));
+        expect(mismatched.map((row) => row.id), isEmpty);
+      });
+    }
 
-    test('every graph rule has an enforced row and every row has a rule', () {
-      final registered = graphRules.map((rule) => rule.id).toSet();
-      expect(_rowIds(_graphMechanism), registered);
-    });
-
-    test('every config rule has an enforced row and every row has a rule', () {
-      final registered = lintConfigRules.map((rule) => rule.id).toSet();
-      expect(_rowIds(_configMechanism), registered);
-    });
-
-    test('every hygiene rule has an enforced row and every row has a rule', () {
-      final registered = {for (final rule in hygieneRules) rule.id};
-      expect(_rowIds(_hygieneMechanism), registered);
-    });
-
-    test('every CI rule has a row and its workflow reports it', () {
-      expect(_rowIds(_ciMechanism), ciRules.map((rule) => rule.id).toSet());
+    test('every CI rule is reported by its workflow', () {
       for (final rule in ciRules) {
         final workflow = File('$_repoRoot/${rule.workflow}').readAsStringSync();
         final message = '[${rule.id}] ${rule.banned}; ${rule.alternative}';
@@ -220,71 +214,10 @@ void main() {
     });
 
     test('every row names a known mechanism', () {
-      final known = {
-        _regexMechanism,
-        _pluginMechanism,
-        _lintMechanism,
-        _gitMechanism,
-        _pubspecMechanism,
-        _graphMechanism,
-        _configMechanism,
-        _hygieneMechanism,
-        _ciMechanism,
-      };
+      final known = {..._ruleSets.keys, _pluginMechanism, _lintMechanism};
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
     });
-
-    test('the row text matches the failure message', () {
-      final byId = {for (final rule in conventionRules) rule.id: rule};
-      final mismatched = _rows
-          .where((row) => row.mechanism == _regexMechanism)
-          .where((row) {
-            final rule = byId[row.id];
-            return rule?.alternative != row.alternative ||
-                rule?.banned != row.banned;
-          });
-      expect(mismatched.map((row) => row.id), isEmpty);
-    });
-
-    test('the git row text matches the failure message', () {
-      final byId = {for (final rule in gitRules) rule.id: rule};
-      final mismatched = _rows
-          .where((row) => row.mechanism == _gitMechanism)
-          .where((row) {
-            final rule = byId[row.id];
-            return rule?.alternative != row.alternative ||
-                rule?.banned != row.banned;
-          });
-      expect(mismatched.map((row) => row.id), isEmpty);
-    });
-
-    test(
-      'the pubspec, graph and config row text matches the failure message',
-      () {
-        final texts = {
-          for (final rule in pubspecRules)
-            rule.id: (rule.banned, rule.alternative),
-          for (final rule in graphRules)
-            rule.id: (rule.banned, rule.alternative),
-          for (final rule in lintConfigRules)
-            rule.id: (rule.banned, rule.alternative),
-          for (final rule in [...hygieneRules, ...ciRules])
-            rule.id: (rule.banned, rule.alternative),
-        };
-        final mismatched = _rows
-            .where(
-              (row) =>
-                  row.mechanism == _pubspecMechanism ||
-                  row.mechanism == _graphMechanism ||
-                  row.mechanism == _configMechanism ||
-                  row.mechanism == _hygieneMechanism ||
-                  row.mechanism == _ciMechanism,
-            )
-            .where((row) => texts[row.id] != (row.banned, row.alternative));
-        expect(mismatched.map((row) => row.id), isEmpty);
-      },
-    );
 
     test('the package list names every package directory', () {
       final onDisk = Directory(_packagesDirectory)

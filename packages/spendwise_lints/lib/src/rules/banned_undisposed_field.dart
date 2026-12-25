@@ -4,41 +4,31 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
 
 const _releaseNames = {'dispose', 'cancel'};
 const _cancelName = 'cancel';
 const _onDisposeName = 'onDispose';
 
-class BannedUndisposedField extends AnalysisRule {
+class BannedUndisposedField extends BannedRule {
   BannedUndisposedField()
     : super(
-        name: 'life_2',
+        'LIFE-2',
+        banned:
+            'a controller, focus node, animation controller, timer or '
+            'subscription field with no dispose() or cancel()',
+        alternative: 'dispose it in State.dispose',
         description:
             'A controller, focus node, timer or subscription the class creates '
             'leaks unless the class releases it in dispose.',
       );
 
-  static const LintCode code = LintCode(
-    'life_2',
-    'LIFE-2: a controller, focus node, animation controller, timer or '
-        'subscription field with no dispose() or cancel() is banned',
-    correctionMessage: 'Dispose it in State.dispose.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }

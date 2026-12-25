@@ -5,37 +5,29 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/type_system.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/enum_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
-class BannedEnumDefaultCase extends AnalysisRule {
+class BannedEnumDefaultCase extends BannedRule {
   BannedEnumDefaultCase()
     : super(
-        name: 'enum_6',
+        'ENUM-6',
+        banned: 'default: and _ => in a switch over an enum or sealed type',
+        alternative:
+            'list every case so the analyzer checks exhaustiveness '
+            '(no_default_cases)',
+        plural: true,
         description:
             'A default or wildcard case in a switch over an enum or sealed '
             'type hides every case added later from exhaustiveness checking.',
       );
 
-  static const LintCode code = LintCode(
-    'enum_6',
-    'ENUM-6: default: and _ => are banned in a switch over an enum or '
-        'sealed type',
-    correctionMessage:
-        'List every case so the analyzer checks exhaustiveness '
-        '(no_default_cases).',
-  );
+  @override
+  bool appliesTo(String path) => isCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this, context.typeSystem);
     registry
       ..addSwitchStatement(this, visitor)

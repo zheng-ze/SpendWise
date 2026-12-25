@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../findings.dart';
 
 import 'support/compiled_cli.dart';
+import 'support/temp_repo.dart';
 
 final String _cli = compileConventions();
 
@@ -35,45 +36,16 @@ Map<String, String> _cleanRepo() => {
   _wrapperPath: 'distributionSha256Sum=${'a' * 64}\n',
 };
 
-Future<void> _git(Directory repo, List<String> arguments) async {
-  final result = await Process.run('git', [
-    '-c',
-    'user.name=t',
-    '-c',
-    'user.email=t@example.invalid',
-    '-c',
-    'commit.gpgsign=false',
-    '-c',
-    'core.hooksPath=/dev/null',
-    ...arguments,
-  ], workingDirectory: repo.path);
-  if (result.exitCode != 0) throw StateError('${result.stderr}');
-}
-
-void _write(Directory repo, Map<String, String> files) {
-  for (final entry in files.entries) {
-    final file = File('${repo.path}/${entry.key}');
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(entry.value);
-  }
-}
-
 Future<Directory> _repo(Map<String, String> changes) async {
-  final repo = Directory.systemTemp.createTempSync('hygiene');
-  addTearDown(() => repo.deleteSync(recursive: true));
-  _write(repo, {..._cleanRepo(), ...changes});
-  await _git(repo, ['init', '-q']);
-  await _git(repo, ['add', '-A', '-f']);
+  final repo = temporaryDirectory('hygiene');
+  writeFiles(repo, {..._cleanRepo(), ...changes});
+  await git(repo, ['init', '-q']);
+  await git(repo, ['add', '-A', '-f']);
   return repo;
 }
 
 Future<String> _run(Directory repo, List<String> mode) async {
-  final result = await Process.run('dart', [
-    _cli,
-    ...mode,
-    '--group',
-    hygieneGroup,
-  ], workingDirectory: repo.path);
+  final result = await runCli(_cli, repo, [...mode, '--group', hygieneGroup]);
   return '${result.stderr}';
 }
 
@@ -229,12 +201,12 @@ void main() {
 
   test('--staged and --base report only edited files', () async {
     final repo = await _repo({'old.txt': 'x '});
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    _write(repo, {'new.txt': 'y '});
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['commit', '-qm', 'test: base']);
+    writeFiles(repo, {'new.txt': 'y '});
+    await git(repo, ['add', '-A']);
 
     final staged = await _run(repo, ['--staged']);
-    await _git(repo, ['commit', '-qm', 'test: next']);
+    await git(repo, ['commit', '-qm', 'test: next']);
     final based = await _run(repo, ['--base', 'HEAD~1']);
 
     for (final found in [staged, based]) {
@@ -245,8 +217,8 @@ void main() {
 
   test('HYG-6 reports a deleted registry in the edited pubspecs', () async {
     final repo = await _repo({});
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    await _git(repo, ['rm', '-q', _registryPath]);
+    await git(repo, ['commit', '-qm', 'test: base']);
+    await git(repo, ['rm', '-q', _registryPath]);
 
     final found = await _run(repo, ['--staged']);
 
@@ -393,18 +365,18 @@ void main() {
     final repo = await _repo({
       _registryPath: '$_header| gone | money | a | MIT |\n',
     });
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    _write(repo, {'note.txt': 'x\n'});
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['commit', '-qm', 'test: base']);
+    writeFiles(repo, {'note.txt': 'x\n'});
+    await git(repo, ['add', '-A']);
 
     expect(await _run(repo, ['--staged']), isEmpty);
   });
 
   test('HYG-6 reports a row made stale by a pubspec edit', () async {
     final repo = await _repo({});
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    _write(repo, {_pubspecPath: 'name: domain\n'});
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['commit', '-qm', 'test: base']);
+    writeFiles(repo, {_pubspecPath: 'name: domain\n'});
+    await git(repo, ['add', '-A']);
 
     final found = await _run(repo, ['--staged']);
 
@@ -414,7 +386,7 @@ void main() {
   test('--staged reads the staged content, not the working tree', () async {
     final repo = await _repo({'.env': 'x\n', 'a.txt': '$_conflictStart a\n'});
     File('${repo.path}/.env').deleteSync();
-    _write(repo, {'a.txt': 'clean\n'});
+    writeFiles(repo, {'a.txt': 'clean\n'});
 
     final found = await _run(repo, ['--staged']);
 
@@ -425,7 +397,7 @@ void main() {
   test('--staged reads names outside ASCII and skips links', () async {
     final repo = await _repo({'café.txt': 'x '});
     Link('${repo.path}/link').createSync('missing ');
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['add', '-A']);
 
     final found = await _run(repo, ['--staged']);
 
@@ -435,7 +407,7 @@ void main() {
 
   test('HYG-1 ignores exclude files outside .gitignore', () async {
     final repo = await _repo({'kept.txt': 'x\n'});
-    _write(repo, {'.git/info/exclude': 'kept.txt\n'});
+    writeFiles(repo, {'.git/info/exclude': 'kept.txt\n'});
 
     expect(await _run(repo, ['--all']), isEmpty);
   });
@@ -444,11 +416,11 @@ void main() {
     final repo = await _repo({
       _registryPath: '$_header| decimal | | a | MIT |\n',
     });
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    _write(repo, {
+    await git(repo, ['commit', '-qm', 'test: base']);
+    writeFiles(repo, {
       _pubspecPath: _pubspec('domain', '  decimal: ^3.2.7\n  uuid: ^4.0.0\n'),
     });
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['add', '-A']);
 
     final found = await _run(repo, ['--staged']);
 
@@ -458,11 +430,11 @@ void main() {
 
   test('--staged HYG-6 reads the staged registry and pubspecs', () async {
     final repo = await _repo({});
-    await _git(repo, ['commit', '-qm', 'test: base']);
+    await git(repo, ['commit', '-qm', 'test: base']);
     final added = _pubspec('domain', '  decimal: ^3.2.7\n  uuid: ^4.0.0\n');
-    _write(repo, {_pubspecPath: added});
-    await _git(repo, ['add', '-A']);
-    _write(repo, {
+    writeFiles(repo, {_pubspecPath: added});
+    await git(repo, ['add', '-A']);
+    writeFiles(repo, {
       _registryPath: '$_header$_decimalRow| uuid | ids | a | MIT |\n',
       _pubspecPath: _pubspec('domain', '  decimal: ^3.2.7\n'),
     });
@@ -503,12 +475,12 @@ void main() {
     'HYG-1 reports every ignored file when a .gitignore is edited',
     () async {
       final repo = await _repo({'app/old.log': 'x\n'});
-      await _git(repo, ['commit', '-qm', 'test: base']);
-      _write(repo, {'.gitignore': '*.log\n'});
-      await _git(repo, ['add', '.gitignore']);
+      await git(repo, ['commit', '-qm', 'test: base']);
+      writeFiles(repo, {'.gitignore': '*.log\n'});
+      await git(repo, ['add', '.gitignore']);
 
       final staged = await _run(repo, ['--staged']);
-      await _git(repo, ['commit', '-qm', 'test: ignore']);
+      await git(repo, ['commit', '-qm', 'test: ignore']);
       final based = await _run(repo, ['--base', 'HEAD~1']);
 
       for (final found in [staged, based]) {
@@ -545,8 +517,8 @@ void main() {
 
   test('HYG-14 ignores a deleted golden image', () async {
     final repo = await _repo({'app/test/a.png': 'x\n'});
-    await _git(repo, ['commit', '-qm', 'test: base']);
-    await _git(repo, ['rm', '-q', 'app/test/a.png']);
+    await git(repo, ['commit', '-qm', 'test: base']);
+    await git(repo, ['rm', '-q', 'app/test/a.png']);
 
     expect(await _run(repo, ['--staged']), isEmpty);
   });

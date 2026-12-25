@@ -7,6 +7,7 @@ import '../convention_rules.dart';
 import '../pubspec_rules.dart';
 
 import 'support/compiled_cli.dart';
+import 'support/temp_repo.dart';
 
 final String _cli = compileConventions();
 
@@ -25,34 +26,16 @@ const _boundaries = ['--all', '--group', 'boundaries'];
 ConventionRule _rule(String id) =>
     conventionRules.firstWhere((rule) => rule.id == id);
 
-Future<ProcessResult> _git(Directory repo, List<String> arguments) =>
-    Process.run('git', arguments, workingDirectory: repo.path);
-
-void _write(Directory repo, String path, String content) {
-  final file = File('${repo.path}/$path');
-  file.parent.createSync(recursive: true);
-  file.writeAsStringSync(content);
-}
-
 Future<Directory> _repo(Map<String, String> files) async {
-  final repo = Directory.systemTemp.createTempSync('boundary_checks');
-  addTearDown(() => repo.deleteSync(recursive: true));
-  await _git(repo, ['init', '-q', '-b', _mainBranch]);
-  await _git(repo, ['config', 'user.email', 'test@example.com']);
-  await _git(repo, ['config', 'user.name', 'Test']);
-  await _git(repo, ['config', 'commit.gpgsign', 'false']);
-  await _git(repo, ['config', 'core.hooksPath', '/dev/null']);
-  _write(repo, _packagesListing, 'packages/domain dart\napp flutter\n');
-  _write(repo, _domainPubspec, _cleanPubspec);
-  _write(repo, _appPubspec, _appHeader);
-  files.forEach((path, content) => _write(repo, path, content));
-  await _git(repo, ['add', '.']);
-  await _git(repo, ['commit', '-q', '-m', 'base']);
+  final repo = temporaryDirectory('boundary_checks');
+  await git(repo, ['init', '-q', '-b', _mainBranch]);
+  writeFile(repo, _packagesListing, 'packages/domain dart\napp flutter\n');
+  writeFile(repo, _domainPubspec, _cleanPubspec);
+  writeFile(repo, _appPubspec, _appHeader);
+  writeFiles(repo, files);
+  await git(repo, ['add', '.']);
+  await git(repo, ['commit', '-q', '-m', 'base']);
   return repo;
-}
-
-Future<ProcessResult> _run(Directory repo, List<String> arguments) {
-  return Process.run('dart', [_cli, ...arguments], workingDirectory: repo.path);
 }
 
 Future<ProcessResult> _runOnFeature(
@@ -60,14 +43,14 @@ Future<ProcessResult> _runOnFeature(
   Map<String, String> edits, {
   List<String> deletes = const [],
 }) async {
-  await _git(repo, ['switch', '-q', '-c', 'feature']);
-  edits.forEach((path, content) => _write(repo, path, content));
+  await git(repo, ['switch', '-q', '-c', 'feature']);
+  writeFiles(repo, edits);
   for (final path in deletes) {
     File('${repo.path}/$path').deleteSync();
   }
-  await _git(repo, ['add', '-A']);
-  await _git(repo, ['commit', '-q', '-m', 'change']);
-  final result = await _run(repo, [
+  await git(repo, ['add', '-A']);
+  await git(repo, ['commit', '-q', '-m', 'change']);
+  final result = await runCli(_cli, repo, [
     '--base',
     _mainBranch,
     '--group',
@@ -178,7 +161,7 @@ flutter:
   group('pubspec rules through the CLI', () {
     Future<String> reported(String pubspec, {String path = _appPubspec}) async {
       final repo = await _repo({path: pubspec});
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       return '${result.stderr}';
     }
 
@@ -254,7 +237,7 @@ flutter:
 
     test('a clean pubspec passes', () async {
       final repo = await _repo({});
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect(result.exitCode, 0);
     });
 
@@ -285,7 +268,7 @@ flutter:
         _importerPath: _crossImport,
         _importedPath: _backImport,
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect(result.exitCode, 1);
       expect('${result.stderr}', contains('$_importerPath:1: [BOUND-8]'));
       expect('${result.stderr}', contains('$_importedPath:1: [BOUND-8]'));
@@ -299,7 +282,7 @@ flutter:
             "import 'c.dart'\n    if (dart.library.io) 'a.dart';\n",
         'app/lib/c.dart': '',
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', contains('app/lib/a.dart:1: [BOUND-8]'));
       expect('${result.stderr}', contains('app/lib/b.dart:1: [BOUND-8]'));
       expect('${result.stderr}', isNot(contains('app/lib/c.dart')));
@@ -309,7 +292,7 @@ flutter:
       final repo = await _repo({
         _importerPath: "import 'package:spendwise/importer.dart';\n",
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', contains('$_importerPath:1: [BOUND-8]'));
     });
 
@@ -321,7 +304,7 @@ flutter:
               "import 'dart:async';\nimport '../top.dart';\n",
           'app/lib/top.dart': '',
         });
-        final result = await _run(repo, _boundaries);
+        final result = await runCli(_cli, repo, _boundaries);
         expect(result.exitCode, 0);
       },
     );
@@ -352,7 +335,7 @@ flutter:
             '${_appHeader}dependencies:\n  meta: ^1.0.0\n  xml: ^7.0.0\n',
         _importerPath: "import 'package:meta/meta.dart';\n",
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', contains('$_appPubspec:4: [BOUND-21]'));
       expect('${result.stderr}', isNot(contains('$_appPubspec:3:')));
       expect('${result.stderr}', contains('remove it from the pubspec.yaml'));
@@ -367,7 +350,7 @@ flutter:
         'app/analysis_options.yaml':
             'include: package:lints/recommended.yaml\n',
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect(result.exitCode, 0);
     });
 
@@ -377,7 +360,7 @@ flutter:
         'app/analysis_options.yaml': 'include: ../analysis_options.yaml\n',
         'analysis_options.yaml': 'include: package:lints/recommended.yaml\n',
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect(result.exitCode, 0);
     });
 
@@ -386,7 +369,7 @@ flutter:
         _appPubspec: '${_appHeader}dependencies:\n  xml: ^7.0.0\n',
         _importerPath: "const text = 'package:xml/xml.dart';\n",
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', contains('$_appPubspec:3: [BOUND-21]'));
     });
 
@@ -396,7 +379,7 @@ flutter:
         _importerPath:
             "import 'dart:async'\n    if (dart.library.io) 'package:xml/xml.dart';\n",
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', isNot(contains('[BOUND-21]')));
     });
 
@@ -418,13 +401,17 @@ flutter:
           _domainPubspec: '${_cleanPubspec}dependencies:\n  meta: ^1.0.0\n',
           'packages/domain/lib/a.dart': "import 'package:meta/meta.dart';\n",
         });
-        await _git(repo, ['switch', '-q', '-c', 'feature']);
-        await _git(repo, ['mv', 'packages/domain/lib/a.dart', 'app/a.dart']);
+        await git(repo, ['switch', '-q', '-c', 'feature']);
+        await git(repo, ['mv', 'packages/domain/lib/a.dart', 'app/a.dart']);
         if (mode.first == '--base') {
-          await _git(repo, ['commit', '-q', '-m', 'move']);
+          await git(repo, ['commit', '-q', '-m', 'move']);
         }
 
-        final result = await _run(repo, [...mode, '--group', 'boundaries']);
+        final result = await runCli(_cli, repo, [
+          ...mode,
+          '--group',
+          'boundaries',
+        ]);
 
         expect(
           result.stderr,
@@ -439,7 +426,7 @@ flutter:
         _appPubspec:
             '${_appHeader}dev_dependencies:\n  build_runner: ^2.0.0\n  coverage: ^1.0.0\n  drift_dev: ^2.0.0\ndependency_overrides:\n  unused: ^1.0.0\n',
       });
-      final result = await _run(repo, _boundaries);
+      final result = await runCli(_cli, repo, _boundaries);
       expect('${result.stderr}', isNot(contains('[BOUND-21]')));
     });
 

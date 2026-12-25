@@ -2,7 +2,6 @@ import 'package:spendwise_lints/src/rules/banned_unscaled_decimal_rounding.dart'
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
-import 'support/package_root.dart';
 
 @reflectiveTest
 class BannedUnscaledDecimalRoundingTest extends MoneyRuleTest {

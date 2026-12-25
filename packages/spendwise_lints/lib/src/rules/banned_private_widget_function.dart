@@ -5,37 +5,25 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _privatePrefix = '_';
 
-class BannedPrivateWidgetFunction extends AnalysisRule {
+class BannedPrivateWidgetFunction extends BannedRule {
   BannedPrivateWidgetFunction()
     : super(
-        name: 'widg_1',
+        'WIDG-1',
+        banned: 'private function, method or getter returning Widget',
+        alternative: 'use a local or its own StatelessWidget',
         description:
             'A private function or method that returns a Widget hides a '
             'widget from the element tree: it cannot be const, keyed or '
             'rebuilt on its own.',
       );
 
-  static const LintCode code = LintCode(
-    'widg_1',
-    'WIDG-1: a private function or method returning Widget is banned',
-    correctionMessage: 'Use a local or its own StatelessWidget.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addFunctionDeclaration(this, visitor)

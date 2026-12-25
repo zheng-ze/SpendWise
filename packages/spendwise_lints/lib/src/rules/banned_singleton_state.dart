@@ -5,36 +5,25 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 
 const _instanceName = 'instance';
 const _projectPackage = 'package:spendwise/';
 
-class BannedSingletonState extends AnalysisRule {
+class BannedSingletonState extends BannedRule {
   BannedSingletonState()
     : super(
-        name: 'river_10',
+        'RIVER-10',
+        banned: 'singletons and top-level or static mutable state',
+        alternative: 'use constructor injection',
+        plural: true,
         description:
             'A singleton or mutable global is hidden shared state that tests '
             'and providers cannot replace or reset.',
       );
 
-  static const LintCode code = LintCode(
-    'river_10',
-    'RIVER-10: singletons and top-level or static mutable state are banned',
-    correctionMessage: 'Use constructor injection.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this, context.libraryElement);
     registry
       ..addTopLevelVariableDeclaration(this, visitor)

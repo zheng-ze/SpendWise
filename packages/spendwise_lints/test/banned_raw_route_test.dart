@@ -2,7 +2,6 @@ import 'package:spendwise_lints/src/rules/banned_raw_route.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/lifecycle_rule_base.dart';
-import 'support/package_root.dart';
 
 const _seamFile =
     '$checkedPackageRoot/app/lib/ui/common/navigation/app_page_route.dart';

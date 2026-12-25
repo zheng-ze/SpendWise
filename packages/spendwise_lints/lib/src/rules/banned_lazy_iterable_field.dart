@@ -3,33 +3,26 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
-class BannedLazyIterableField extends AnalysisRule {
+class BannedLazyIterableField extends BannedRule {
   BannedLazyIterableField()
     : super(
-        name: 'type_11',
+        'TYPE-11',
+        banned: 'a lazy Iterable stored in a field',
+        alternative: 'store toList() or toSet()',
         description:
             'A field typed Iterable can hold a lazy map or where chain that '
             'recomputes on every read and sees later changes to its source.',
       );
 
-  static const LintCode code = LintCode(
-    'type_11',
-    'TYPE-11: a lazy Iterable stored in a field is banned',
-    correctionMessage: 'Store toList() or toSet().',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addFieldDeclaration(this, _Visitor(this));
   }
 }

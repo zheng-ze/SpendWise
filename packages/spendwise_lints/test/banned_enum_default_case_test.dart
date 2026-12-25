@@ -1,7 +1,7 @@
 import 'package:spendwise_lints/src/rules/banned_enum_default_case.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 const _sealedShapes = '''
 sealed class Shape {}
@@ -10,7 +10,7 @@ class Square extends Shape {}
 ''';
 
 @reflectiveTest
-class BannedEnumDefaultCaseTest extends EnumRuleTest {
+class BannedEnumDefaultCaseTest extends PathRuleTest {
   @override
   BannedEnumDefaultCase createRule() => BannedEnumDefaultCase();
 

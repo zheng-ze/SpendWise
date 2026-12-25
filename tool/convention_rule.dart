@@ -1,12 +1,15 @@
+import 'findings.dart';
+
 const dartExtension = '.dart';
 const generatedSuffix = '.g.dart';
+const typeArguments = '(?:<[^;]*?>)?';
 
-class ConventionRule {
+class ConventionRule extends RepoRule {
   const ConventionRule({
-    required this.id,
-    required this.group,
-    required this.banned,
-    required this.alternative,
+    required super.id,
+    required super.group,
+    required super.banned,
+    required super.alternative,
     required this.include,
     this.pattern,
     this.lineFinder,
@@ -18,10 +21,6 @@ class ConventionRule {
          'a rule sets exactly one of pattern and lineFinder',
        );
 
-  final String id;
-  final String group;
-  final String banned;
-  final String alternative;
   final RegExp? pattern;
   final List<int> Function(List<String> lines)? lineFinder;
 
@@ -55,19 +54,7 @@ class ConventionRule {
   }
 }
 
-class Violation {
-  const Violation(this.rule, this.path, this.lineNumber);
-
-  final ConventionRule rule;
-  final String path;
-  final int lineNumber;
-
-  @override
-  String toString() =>
-      '$path:$lineNumber: [${rule.id}] ${rule.banned}; ${rule.alternative}';
-}
-
-List<Violation> violationsIn(
+List<Finding> violationsIn(
   ConventionRule rule,
   String path,
   List<String> lines,
@@ -75,28 +62,13 @@ List<Violation> violationsIn(
   if (!rule.appliesTo(path)) return const [];
   final finder = rule.lineFinder;
   if (finder != null) {
-    return [for (final number in finder(lines)) Violation(rule, path, number)];
+    return [for (final number in finder(lines)) rule.at(path, number)];
   }
   return [
     for (var i = 0; i < lines.length; i++)
-      if (rule.isViolation(lines[i], path: path)) Violation(rule, path, i + 1),
+      if (rule.isViolation(lines[i], path: path)) rule.at(path, i + 1),
   ];
 }
 
 bool isSource(String path) =>
     path.endsWith(dartExtension) && !path.endsWith(generatedSuffix);
-
-const _integrationTestRoot = 'app/integration_test/';
-const unitTestRoots = [
-  'app/test/',
-  'packages/domain/test/',
-  'packages/analysis/test/',
-  'packages/ocr/test/',
-  'packages/test_support/test/',
-];
-const List<String> allTestRoots = [
-  ...unitTestRoots,
-  'packages/spendwise_lints/test/',
-  _integrationTestRoot,
-];
-const List<String> testRoots = [...allTestRoots, 'tool/test/'];

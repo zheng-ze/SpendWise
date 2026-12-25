@@ -4,38 +4,30 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/enum_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _codeField = 'code';
 const _decoder = 'fromCode';
 
-class EnumRequiresCode extends AnalysisRule {
+class EnumRequiresCode extends BannedRule {
   EnumRequiresCode()
     : super(
-        name: 'enum_5',
+        'ENUM-5',
+        banned:
+            'enum in persistence mappers, settings and domain without an int '
+            'or String code and a static fromCode returning it',
+        alternative: 'add code and fromCode',
         description:
             'A persisted, settings or domain enum needs an explicit code and '
             'a fromCode decoder.',
       );
 
-  static const LintCode code = LintCode(
-    'enum_5',
-    'ENUM-5: an enum without an explicit int or String code and a static '
-        'fromCode is banned in persistence, settings and domain',
-    correctionMessage: 'Add code and fromCode.',
-  );
+  @override
+  bool appliesTo(String path) => isCodedEnumFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    final path = context.definingUnit.file.path;
-    if (!isCodedEnumFile(path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addEnumDeclaration(this, _Visitor(this));
   }
 }

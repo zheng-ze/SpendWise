@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'convention_rules.dart';
 import 'dependency_registry.dart';
+import 'findings.dart';
 import 'git_changed.dart';
 import 'git_rules.dart';
 import 'hygiene_rules.dart';
@@ -11,6 +12,7 @@ import 'lint_config_rules.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
+import 'repo_rules.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
@@ -73,11 +75,11 @@ Map<String, List<String>> _sources(List<String> paths, RepoFiles files) => {
       path: const LineSplitter().convert(text),
 };
 
-List<Violation> _check(
+List<Finding> _check(
   Map<String, List<String>> sources,
   List<ConventionRule> rules,
 ) {
-  final found = <Violation>[];
+  final found = <Finding>[];
   for (final MapEntry(key: path, value: lines) in sources.entries) {
     for (final rule in rules) {
       found.addAll(violationsIn(rule, path, lines));
@@ -112,9 +114,9 @@ int _run(List<String> arguments) {
     stderr.writeln('conventions: no rule in group "$group"');
     return _usageExitCode;
   }
-  final violations = <String>[
-    for (final violation in _check(sources, rules)) '$violation',
-    for (final finding in _repoFindings(options, selected, files)) '$finding',
+  final violations = <Finding>[
+    ..._check(sources, rules),
+    ..._repoFindings(options, selected, files),
   ];
   if (violations.isEmpty) {
     stdout.writeln('conventions: ${sources.length} files follow the rules');
@@ -126,12 +128,7 @@ int _run(List<String> arguments) {
 }
 
 bool _hasRepoRule(String? group) =>
-    group == null ||
-    hygieneRules.any((rule) => rule.group == group) ||
-    graphRules.any((rule) => rule.group == group) ||
-    gitRules.any((rule) => rule.group == group) ||
-    pubspecRules.any((rule) => rule.group == group) ||
-    lintConfigRules.any((rule) => rule.group == group);
+    group == null || repoRules.any((rule) => rule.group == group);
 
 List<String> _changedPaths(_Options options, List<String> selected) =>
     switch (options.mode) {
@@ -140,7 +137,7 @@ List<String> _changedPaths(_Options options, List<String> selected) =>
       _ => selected,
     };
 
-List<Object> _repoFindings(
+List<Finding> _repoFindings(
   _Options options,
   List<String> selected,
   RepoFiles files,

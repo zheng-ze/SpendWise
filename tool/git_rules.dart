@@ -1,30 +1,16 @@
+import 'findings.dart';
 import 'git_changed.dart';
 
-class GitRule {
+class GitRule extends RepoRule {
   const GitRule({
-    required this.id,
-    required this.group,
-    required this.banned,
-    required this.alternative,
+    required super.id,
+    required super.group,
+    required super.banned,
+    required super.alternative,
     required this.paths,
   });
 
-  final String id;
-  final String group;
-  final String banned;
-  final String alternative;
   final List<String> paths;
-}
-
-class GitViolation {
-  const GitViolation(this.rule, this.path);
-
-  final GitRule rule;
-  final String path;
-
-  @override
-  String toString() =>
-      '$path: [${rule.id}] ${rule.banned}; ${rule.alternative}';
 }
 
 const releasedSnapshots = 'app/drift_schemas/';
@@ -39,7 +25,7 @@ const gitRules = <GitRule>[
   ),
 ];
 
-List<GitViolation> gitViolations({
+List<Finding> gitViolations({
   required String? mode,
   required String? value,
   required String? group,
@@ -48,12 +34,12 @@ List<GitViolation> gitViolations({
   return [for (final rule in rules) ..._violationsOf(rule, mode, value)];
 }
 
-List<GitViolation> _violationsOf(GitRule rule, String? mode, String? value) {
+List<Finding> _violationsOf(GitRule rule, String? mode, String? value) {
   final altered = switch (mode) {
     '--base' when value != null => alteredPaths(['$value...HEAD'], rule.paths),
     '--staged' => alteredInIndex(rule.paths),
     '--all' => alteredSinceDefaultBranch(rule.paths),
     _ => const <String>[],
   };
-  return [for (final path in altered) GitViolation(rule, path)];
+  return [for (final path in altered) rule.at(path, 1)];
 }

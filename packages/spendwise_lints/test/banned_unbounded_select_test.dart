@@ -2,7 +2,6 @@ import 'package:spendwise_lints/src/rules/banned_unbounded_select.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/drift_rule_base.dart';
-import 'support/package_root.dart';
 
 @reflectiveTest
 class BannedUnboundedSelectTest extends DriftRuleTest {

@@ -1,7 +1,4 @@
-export 'enum_rule_base.dart' show generatedFile, outsideFile, testFile, uiFile;
-
-const formatFile = '/home/pkg/app/lib/ui/format/sample.dart';
-const nonUiAppFile = '/home/pkg/app/lib/boot/sample.dart';
+export 'sample_paths.dart';
 
 const a11yClasses = '''
 class Widget {}

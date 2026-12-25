@@ -91,7 +91,7 @@ Expression? _initializerOf(SimpleIdentifier node) {
 
 bool hasLimit(Expression expression, [int hops = 0]) {
   if (hops > _maxHops) return false;
-  final current = unwrapParentheses(expression);
+  final current = expression.unParenthesized;
   final next = hops + 1;
   return switch (current) {
     CascadeExpression() =>

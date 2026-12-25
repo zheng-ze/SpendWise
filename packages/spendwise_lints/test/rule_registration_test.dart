@@ -4,24 +4,29 @@ import 'package:spendwise_lints/main.dart';
 import 'package:test/test.dart';
 
 const _rulesDirectory = 'lib/src/rules';
-final _declaredId = RegExp(r"LintCode\(\s*'([a-z0-9_]+)'");
+const _helperSuffix = '_support.dart';
+final _declaredId = RegExp(r"super\(\s*'([A-Z0-9]+-\d+)'");
 
-List<String> _declaredIds() => [
+String _declaredName(File file) {
+  final id = _declaredId.firstMatch(file.readAsStringSync())?.group(1);
+  return id?.toLowerCase().replaceAll('-', '_') ?? file.path;
+}
+
+List<String> _declaredNames() => [
   for (final file in Directory(_rulesDirectory).listSync().whereType<File>())
-    for (final match in _declaredId.allMatches(file.readAsStringSync()))
-      ?match.group(1),
+    if (!file.path.endsWith(_helperSuffix)) _declaredName(file),
 ];
 
-List<String> _registeredIds() => [
+List<String> _registeredNames() => [
   for (final rule in spendwiseRules)
     for (final code in rule.diagnosticCodes) code.lowerCaseName,
 ];
 
 void main() {
   test('every declared rule is registered and no other', () {
-    final declared = _declaredIds();
+    final declared = _declaredNames();
 
     expect(declared, isNotEmpty);
-    expect(_registeredIds(), unorderedEquals(declared));
+    expect(_registeredNames(), unorderedEquals(declared));
   });
 }

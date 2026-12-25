@@ -38,7 +38,6 @@ import 'package:spendwise_lints/src/rules/banned_non_final_late.dart';
 import 'package:spendwise_lints/src/rules/banned_non_top_level_provider.dart';
 import 'package:spendwise_lints/src/rules/banned_null_assertion.dart';
 import 'package:spendwise_lints/src/rules/banned_nullable_text.dart';
-import 'package:spendwise_lints/src/rules/banned_periodic_timer.dart';
 import 'package:spendwise_lints/src/rules/banned_plain_container.dart';
 import 'package:spendwise_lints/src/rules/banned_private_widget_function.dart';
 import 'package:spendwise_lints/src/rules/banned_raw_route.dart';
@@ -91,7 +90,6 @@ final List<AnalysisRule> spendwiseRules = [
   BannedNestedScrollable(),
   BannedNonAutoDisposeProvider(),
   BannedNonTopLevelProvider(),
-  BannedPeriodicTimer(),
   BannedPlainContainer(),
   BannedPrivateWidgetFunction(),
   BannedRouteArguments(),

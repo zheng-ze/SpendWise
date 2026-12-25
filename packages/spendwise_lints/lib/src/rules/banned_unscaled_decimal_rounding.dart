@@ -3,10 +3,11 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _scaledMethods = {'round', 'floor', 'ceil', 'truncate'};
 const _scaleArgument = 'scale';
@@ -14,32 +15,26 @@ const _bigIntMethod = 'toBigInt';
 const _intMethod = 'toInt';
 const _wholeUnitSeam = 'packages/domain/lib/src/accounting/decimal_math.dart';
 
-class BannedUnscaledDecimalRounding extends AnalysisRule {
+class BannedUnscaledDecimalRounding extends BannedRule {
   BannedUnscaledDecimalRounding()
     : super(
-        name: 'money_5',
+        'MONEY-5',
+        banned: 'unscaled Decimal rounding and toInt truncation',
+        alternative:
+            'use roundWhole, floorWhole, ceilWhole or Decimal.round(scale: '
+            '...)',
+        plural: true,
         description:
             'Decimal rounding without a scale and toBigInt().toInt() '
             'truncate money silently.',
       );
 
-  static const LintCode code = LintCode(
-    'money_5',
-    'MONEY-5: unscaled Decimal rounding and toInt truncation are banned',
-    correctionMessage:
-        'Use roundWhole, floorWhole, ceilWhole or a non-zero scale.',
-  );
+  @override
+  bool appliesTo(String path) =>
+      isCheckedFile(path) && !path.endsWith(_wholeUnitSeam);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    final path = context.definingUnit.file.path;
-    if (!isCheckedFile(path) || path.endsWith(_wholeUnitSeam)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
@@ -66,7 +61,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   bool _isDecimalToBigInt(Expression? target) {
     if (target == null) return false;
-    final source = unwrapParentheses(target);
+    final source = target.unParenthesized;
     return source is MethodInvocation &&
         source.methodName.name == _bigIntMethod &&
         _isOnMoney(source);

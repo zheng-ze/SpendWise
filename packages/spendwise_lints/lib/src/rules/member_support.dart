@@ -52,9 +52,9 @@ VariableDeclaration? stableDeclarationOf(Expression expression) {
 }
 
 Expression resolveLocal(Expression expression) {
-  final inner = unwrapParentheses(expression);
+  final inner = expression.unParenthesized;
   final initializer = stableDeclarationOf(inner)?.initializer;
-  return initializer == null ? inner : unwrapParentheses(initializer);
+  return initializer == null ? inner : initializer.unParenthesized;
 }
 
 bool _isReassigned(AstNode? scope, Element element) {

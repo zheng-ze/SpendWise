@@ -3,33 +3,28 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/error_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
-class BannedErrorThrow extends AnalysisRule {
+class BannedErrorThrow extends BannedRule {
   BannedErrorThrow()
     : super(
-        name: 'err_6',
+        'ERR-6',
+        banned:
+            'throwing an Error subtype for a recoverable failure in domain, '
+            'analysis, ocr and app code outside ui',
+        alternative: 'use a typed exception such as LedgerError',
         description:
             'An Error signals a programmer bug and callers must not catch it, '
             'so a recoverable failure is a typed Exception.',
       );
 
-  static const LintCode code = LintCode(
-    'err_6',
-    'ERR-6: throwing an Error for a recoverable failure is banned',
-    correctionMessage: 'Use a typed exception such as LedgerError.',
-  );
+  @override
+  bool appliesTo(String path) => isRecoverableFailureFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isRecoverableFailureFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addThrowExpression(this, _Visitor(this));
   }
 }

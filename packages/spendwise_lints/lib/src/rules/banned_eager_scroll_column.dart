@@ -2,9 +2,9 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _scrollView = 'SingleChildScrollView';
@@ -12,31 +12,19 @@ const _column = 'Column';
 const _childArgument = 'child';
 const _childrenArgument = 'children';
 
-class BannedEagerScrollColumn extends AnalysisRule {
+class BannedEagerScrollColumn extends BannedRule {
   BannedEagerScrollColumn()
     : super(
-        name: 'widg_10',
+        'WIDG-10',
+        banned: 'a dynamic Column inside SingleChildScrollView',
+        alternative: 'use ListView.builder or a CustomScrollView with slivers',
         description:
             'A Column of dynamic children inside a vertical '
             'SingleChildScrollView builds every child at once.',
       );
 
-  static const LintCode code = LintCode(
-    'widg_10',
-    'WIDG-10: a dynamic Column inside SingleChildScrollView is banned',
-    correctionMessage:
-        'Use ListView.builder or a CustomScrollView with slivers.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     _Visitor(this).register(registry, this);
   }
 }

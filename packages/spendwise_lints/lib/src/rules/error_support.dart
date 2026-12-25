@@ -1,22 +1,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
-
-const recoverableFailureRoots = [
-  'packages/domain/lib/',
-  'packages/analysis/lib/',
-  'packages/ocr/lib/',
-  'app/lib/',
-];
 
 const _coreLibrary = 'dart:core';
 const _errorName = 'Error';
 const _debugAssertPrefix = 'debugAssert';
-
-bool isRecoverableFailureFile(String path) =>
-    isProductionFile(path) &&
-    pathInAny(path, recoverableFailureRoots) &&
-    !isUiProductionFile(path);
 
 bool isCoreError(InterfaceType type) =>
     type.element.name == _errorName &&

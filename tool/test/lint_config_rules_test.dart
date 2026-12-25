@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../lint_config_rules.dart';
 
 import 'support/compiled_cli.dart';
+import 'support/temp_repo.dart';
 
 final String _cli = compileConventions();
 
@@ -18,9 +19,16 @@ const _analysisOptions = 'packages/analysis/analysis_options.yaml';
 const _plugins =
     'plugins:\n  spendwise_lints:\n    path: ../../packages/spendwise_lints\n';
 const _script = 'dart analyze --fatal-infos --fatal-warnings\n';
-const _strict =
-    'analyzer:\n  language:\n    strict-casts: true\n'
-    '    strict-inference: true\n    strict-raw-types: true\n';
+const _severities = 'analyzer:\n  errors:\n    close_sinks: error\n';
+const _packageConfigPath = 'tool/.dart_tool/package_config.json';
+const _basePath = 'vga/lib/analysis_options.1.0.0.yaml';
+const _baseEntryPath = 'vga/lib/analysis_options.yaml';
+const _baseInclude =
+    'include: package:very_good_analysis/analysis_options.1.0.0.yaml\n';
+const _packageConfig =
+    '{"packages": [{"name": "very_good_analysis", "rootUri": "../../vga", '
+    '"packageUri": "lib/"}]}\n';
+const _strictModes = ['strict-casts', 'strict-inference', 'strict-raw-types'];
 const _pinned =
     'name: domain\ndev_dependencies:\n  very_good_analysis: 1.0.0\n';
 const _pluginPubspec = 'packages/spendwise_lints/pubspec.yaml';
@@ -39,14 +47,24 @@ const _sdkLints = [
 ];
 
 String _root({Map<String, bool> overrides = const {}, String? include}) {
-  final rules = {
-    for (final name in requiredLints) name: true,
-    'public_member_api_docs': false,
-    ...overrides,
-  };
+  final rules = {'public_member_api_docs': false, ...overrides};
   final base = include ?? 'package:very_good_analysis/analysis_options.yaml';
   final lines = rules.entries.map((e) => '    ${e.key}: ${e.value}\n');
-  return 'include: $base\nlinter:\n  rules:\n${lines.join()}$_strict';
+  return 'include: $base\nlinter:\n  rules:\n${lines.join()}$_severities';
+}
+
+String _base({String? droppedLint, String? droppedMode}) {
+  final modes = [
+    for (final mode in _strictModes)
+      if (mode != droppedMode) '    $mode: true\n',
+  ];
+  final rules = [
+    for (final name in requiredLints)
+      if (name != droppedLint) '    - $name\n',
+  ];
+  return 'analyzer:\n  language:\n${modes.join()}'
+      '  errors:\n    close_sinks: ignore\n'
+      'linter:\n  rules:\n${rules.join()}';
 }
 
 Map<String, String> _cleanRepo() => {
@@ -54,6 +72,9 @@ Map<String, String> _cleanRepo() => {
       'packages/domain dart\npackages/spendwise_lints dart\n'
       'packages/analysis dart\n',
   _rootPath: _root(),
+  _packageConfigPath: _packageConfig,
+  _baseEntryPath: _baseInclude,
+  _basePath: _base(),
   _scriptPath: '# dart analyze\n$_script',
   _domainOptions: '$_include$_plugins',
   _analysisOptions: '$_include$_plugins',
@@ -66,45 +87,20 @@ Map<String, String> _cleanRepo() => {
   _thirdPubspec: _pinned.replaceFirst('domain', 'analysis'),
 };
 
-Directory _write(Map<String, String> changes) {
-  final repo = Directory.systemTemp.createTempSync('lint_config');
-  addTearDown(() => repo.deleteSync(recursive: true));
-  for (final entry in {..._cleanRepo(), ...changes}.entries) {
-    final file = File('${repo.path}/${entry.key}');
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(entry.value);
-  }
+Directory _repo(Map<String, String> changes) {
+  final repo = temporaryDirectory('lint_config');
+  writeFiles(repo, {..._cleanRepo(), ...changes});
   return repo;
 }
 
-Future<void> _git(Directory repo, List<String> arguments) async {
-  final result = await Process.run('git', [
-    '-c',
-    'user.name=t',
-    '-c',
-    'user.email=t@example.invalid',
-    '-c',
-    'commit.gpgsign=false',
-    '-c',
-    'core.hooksPath=/dev/null',
-    ...arguments,
-  ], workingDirectory: repo.path);
-  if (result.exitCode != 0) throw StateError('${result.stderr}');
-}
-
 Future<String> _run(Directory repo, String mode) async {
-  final result = await Process.run('dart', [
-    _cli,
-    mode,
-    '--group',
-    lintsGroup,
-  ], workingDirectory: repo.path);
+  final result = await runCli(_cli, repo, [mode, '--group', lintsGroup]);
   return '${result.stderr}';
 }
 
 Future<String> _findings(Map<String, String> changes) async {
-  final repo = _write(changes);
-  await _git(repo, ['init', '-q']);
+  final repo = _repo(changes);
+  await git(repo, ['init', '-q']);
   final found = await _run(repo, '--all');
   return found;
 }
@@ -149,7 +145,7 @@ void main() {
 
   test('LINT-2 and LINT-3 report severity overrides that hide lints', () async {
     final found = await _findings({
-      _rootPath: '${_root()}  errors:\n    dead_code: ignore\n',
+      _rootPath: '${_root()}    dead_code: ignore\n',
       _domainOptions: '${_include}analyzer:\n  errors:\n    todo: ignore\n',
     });
 
@@ -178,23 +174,58 @@ void main() {
   });
 
   test('LINT-2 reports a package without analysis options', () async {
-    final repo = _write({});
+    final repo = _repo({});
     File('${repo.path}/$_domainOptions').deleteSync();
-    await _git(repo, ['init', '-q']);
+    await git(repo, ['init', '-q']);
 
     final found = await _run(repo, '--all');
 
     expect(found, contains('$_domainOptions:1: [LINT-2]'));
   });
 
-  test('LINT-3 reports a removed vetted or root lint', () async {
-    for (final name in [vettedLints.first, requiredLints.last]) {
-      final found = await _findings({
-        _rootPath: _root().replaceFirst('    $name: true\n', ''),
-      });
+  test('LINT-3 reports a lint the base set no longer enables', () async {
+    for (final name in [requiredLints.first, requiredLints.last]) {
+      final found = await _findings({_basePath: _base(droppedLint: name)});
 
-      expect(found, contains('[LINT-3]'), reason: name);
+      expect(found, contains('$_rootPath:1: [LINT-3]'), reason: name);
     }
+  });
+
+  test('LINT-3 accepts a dropped lint that the root enables', () async {
+    final name = requiredLints.first;
+    final found = await _findings({
+      _basePath: _base(droppedLint: name),
+      _rootPath: _root(overrides: {name: true}),
+    });
+
+    expect(found, isEmpty);
+  });
+
+  test('LINT-3 reports a required lint the root turns off', () async {
+    final found = await _findings({
+      _rootPath: _root(overrides: {requiredLints.first: false}),
+    });
+
+    expect(found, contains('[LINT-3]'));
+  });
+
+  test('LINT-3 reports a lint the base set silences', () async {
+    final found = await _findings({
+      _rootPath: _root().replaceFirst(_severities, ''),
+    });
+
+    expect(found, contains('[LINT-3]'));
+  });
+
+  test('LINT-3 checks only the root file without the base set', () async {
+    final clean = await _findings({_packageConfigPath: '{"packages": []}\n'});
+    final weakened = await _findings({
+      _packageConfigPath: '{"packages": []}\n',
+      _rootPath: _root(overrides: {'one_member_abstracts': false}),
+    });
+
+    expect(clean, isEmpty);
+    expect(weakened, contains('[LINT-3]'));
   });
 
   test('LINT-3 reports an opt-out that is not recorded', () async {
@@ -264,24 +295,22 @@ void main() {
     expect(found, contains('$_domainOptions:3: [LINT-2]'));
   });
 
-  test('LINT-3 reports a root without a strict mode', () async {
-    for (final mode in [
-      'strict-casts',
-      'strict-inference',
-      'strict-raw-types',
-    ]) {
-      final found = await _findings({
-        _rootPath: _root().replaceFirst('$mode: true', '$mode: false'),
+  test('LINT-3 reports a strict mode that is not in effect', () async {
+    for (final mode in _strictModes) {
+      final dropped = await _findings({_basePath: _base(droppedMode: mode)});
+      final overridden = await _findings({
+        _rootPath: '${_root()}  language:\n    $mode: false\n',
       });
 
-      expect(found, contains('[LINT-3]'), reason: mode);
+      expect(dropped, contains('[LINT-3]'), reason: mode);
+      expect(overridden, contains('[LINT-3]'), reason: mode);
     }
   });
 
   test('LINT-3 reports every spelling that silences a diagnostic', () async {
     for (final severity in ['false', '"false"', 'Ignore']) {
       final found = await _findings({
-        _rootPath: '${_root()}  errors:\n    dead_code: $severity\n',
+        _rootPath: '${_root()}    dead_code: $severity\n',
       });
 
       expect(found, contains('[LINT-3]'), reason: severity);
@@ -289,25 +318,35 @@ void main() {
   });
 
   test('LINT-3 checks every pin when one pubspec is edited', () async {
-    final repo = _write({});
-    await _git(repo, ['init', '-q']);
-    await _git(repo, ['add', '-A']);
-    await _git(repo, ['commit', '-qm', 'test: base']);
+    final repo = _repo({});
+    await git(repo, ['init', '-q']);
+    await git(repo, ['add', '-A']);
+    await git(repo, ['commit', '-qm', 'test: base']);
     final bumped = _pinned.replaceFirst('1.0.0', '2.0.0');
     File('${repo.path}/$_domainPubspec').writeAsStringSync(bumped);
     File('${repo.path}/$_thirdPubspec').writeAsStringSync(bumped);
-    await _git(repo, ['add', '-A']);
+    await git(repo, ['add', '-A']);
 
     final found = await _run(repo, '--staged');
 
     expect(found, contains('$_pluginPubspec:3: [LINT-3]'));
   });
 
+  test('LINT-3 checks the lint set when a pin is edited', () async {
+    final repo = _repo({_basePath: _base(droppedLint: requiredLints.first)});
+    await git(repo, ['init', '-q']);
+    await git(repo, ['add', _domainPubspec]);
+
+    final found = await _run(repo, '--staged');
+
+    expect(found, isEmpty);
+    await git(repo, ['add', '-A']);
+    expect(await _run(repo, '--staged'), contains('[LINT-3]'));
+  });
+
   test('LINT-3 requires the added SDK lints', () async {
     for (final name in _sdkLints) {
-      final found = await _findings({
-        _rootPath: _root().replaceFirst('    $name: true\n', ''),
-      });
+      final found = await _findings({_basePath: _base(droppedLint: name)});
 
       expect(found, contains('[LINT-3]'), reason: name);
     }

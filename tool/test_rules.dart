@@ -1,4 +1,5 @@
 import 'convention_rule.dart';
+import 'source_roots.dart';
 import 'test_assertion_lines.dart';
 import 'test_hygiene_lines.dart';
 import 'test_state_lines.dart';
@@ -62,12 +63,7 @@ final testConventionRules = <ConventionRule>[
     'use a seeded Random and an injected clock',
     unseededRandomLines,
   ),
-  _testRule(
-    'TEST-6',
-    'print and ignore comments in tests',
-    'remove them',
-    noisyTestLines,
-  ),
+  _testRule('TEST-6', 'print in tests', 'remove them', printedTestLines),
   _testRule(
     'TEST-7',
     'testWidgets without a named-constant timeout',

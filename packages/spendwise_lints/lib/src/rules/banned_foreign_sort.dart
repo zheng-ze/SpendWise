@@ -3,44 +3,37 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _sortName = 'sort';
 const _copyingMethods = {'toList', 'sublist'};
 
-class BannedForeignSort extends AnalysisRule {
+class BannedForeignSort extends BannedRule {
   BannedForeignSort()
     : super(
-        name: 'type_8',
+        'TYPE-8',
+        banned: '.sort on a list the function does not own',
+        alternative: 'sort a copy',
         description:
             'List.sort reorders the list in place, so sorting a list the '
             'function received or stores changes it for every other holder.',
       );
 
-  static const LintCode code = LintCode(
-    'type_8',
-    'TYPE-8: .sort on a list the function does not own is banned',
-    correctionMessage: 'Sort a copy.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
 
 bool _isFreshList(Expression expression) {
-  final inner = unwrapParentheses(expression);
+  final inner = expression.unParenthesized;
   return switch (inner) {
     ListLiteral() => true,
     CascadeExpression(:final target) => _isFreshList(target),
@@ -55,7 +48,7 @@ bool _isFreshList(Expression expression) {
 
 bool _isOwned(Expression target) {
   if (_isFreshList(target)) return true;
-  final local = unwrapParentheses(target);
+  final local = target.unParenthesized;
   final initializer = stableDeclarationOf(local)?.initializer;
   return initializer != null && _isFreshList(initializer);
 }

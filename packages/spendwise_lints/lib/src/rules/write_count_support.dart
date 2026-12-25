@@ -65,7 +65,7 @@ Iterable<Expression> repeatedArguments(AstNode node) {
   };
   if (list == null) return const [];
   return list.arguments.map(
-    (argument) => unwrapParentheses(argument.argumentExpression),
+    (argument) => argument.argumentExpression.unParenthesized,
   );
 }
 

@@ -103,6 +103,15 @@ const List<CiRule> ciRules = [
     alternative: 'rotate the secret, then remove it',
     workflow: '.github/workflows/security.yml',
   ),
+  CiRule(
+    id: 'HYG-15',
+    group: hygieneGroup,
+    banned:
+        'a workflow or shell script that fails actionlint, shellcheck or '
+        'zizmor',
+    alternative: 'fix the finding the tool prints',
+    workflow: '.github/workflows/quality.yml',
+  ),
 ];
 
 const int _maxBytes = 500 * 1024;

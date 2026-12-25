@@ -5,36 +5,31 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _transactionName = 'transaction';
 const _collectName = 'add';
 
-class BannedAwaitInLoop extends AnalysisRule {
+class BannedAwaitInLoop extends BannedRule {
   BannedAwaitInLoop()
     : super(
-        name: 'async_2',
+        'ASYNC-2',
+        banned:
+            'await in a for-in loop over independent work outside a '
+            'transaction',
+        alternative: 'use Future.wait',
         description:
             'An await inside a loop over independent work runs the calls one '
             'after another instead of together.',
       );
 
-  static const LintCode code = LintCode(
-    'async_2',
-    'ASYNC-2: await inside a loop over independent work is banned',
-    correctionMessage: 'Use Future.wait.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addForStatement(this, visitor)

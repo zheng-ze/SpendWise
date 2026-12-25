@@ -1,8 +1,9 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const semanticsClass = 'Semantics';
@@ -13,11 +14,6 @@ const tooltipArgument = 'tooltip';
 const semanticLabelArgument = 'semanticLabel';
 
 const _tapArguments = ['onTap', 'onDoubleTap', 'onLongPress', 'onPressed'];
-
-bool isSetArgument(ArgumentList arguments, String name) {
-  final value = namedArgumentOf(arguments, name);
-  return value != null && value is! NullLiteral;
-}
 
 bool isCreationOf(AstNode node, Set<String> classNames) =>
     classNames.contains(creationOf(node)?.className);
@@ -70,20 +66,10 @@ Iterable<AstNode> _referenceAncestors(
   }
 }
 
-FunctionBody? _outermostBody(AstNode node) {
-  FunctionBody? outermost;
-  var current = node.thisOrAncestorOfType<FunctionBody>();
-  while (current != null) {
-    outermost = current;
-    current = current.parent?.thisOrAncestorOfType<FunctionBody>();
-  }
-  return outermost;
-}
-
 final _initializerCache = Expando<Map<Element, Expression>>();
 
 Map<Element, Expression> _initializersOf(AstNode node) {
-  final body = _outermostBody(node);
+  final body = outermostBodyOf(node);
   if (body == null) return const {};
   return _initializerCache[body] ??= _collectInitializers(body);
 }

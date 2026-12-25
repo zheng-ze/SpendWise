@@ -4,38 +4,31 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _mapName = 'Map';
 const _mapArgumentCount = 2;
 
-class BannedUntypedMap extends AnalysisRule {
+class BannedUntypedMap extends BannedRule {
   BannedUntypedMap()
     : super(
-        name: 'data_8',
+        'DATA-8',
+        banned:
+            'Map<String, dynamic> and Map<String, Object?> outside the JSON '
+            'mappers',
+        alternative: 'use a typed model',
+        plural: true,
         description:
             'A string-keyed map of untyped values used as a model hides its '
             'fields from the analyzer and from every reader.',
       );
 
-  static const LintCode code = LintCode(
-    'data_8',
-    'DATA-8: a Map<String, dynamic> or Map<String, Object?> model is banned '
-        'outside the JSON mappers',
-    correctionMessage: 'Use a typed model.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path) && !isMapperFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    final path = context.definingUnit.file.path;
-    if (!isTypeCheckedFile(path) || isMapperFile(path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addNamedType(this, visitor)

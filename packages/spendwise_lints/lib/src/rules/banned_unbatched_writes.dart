@@ -4,37 +4,30 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/drift_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/write_count_support.dart';
 
 const _maxWrites = 1;
 
-class BannedUnbatchedWrites extends AnalysisRule {
+class BannedUnbatchedWrites extends BannedRule {
   BannedUnbatchedWrites()
     : super(
-        name: 'data_4',
+        'DATA-4',
+        banned:
+            'more than one drift write in one function outside a transaction',
+        alternative: 'wrap in transaction',
         description:
             'Two writes outside a transaction can leave the ledger half '
             'written when the second one fails.',
       );
 
-  static const LintCode code = LintCode(
-    'data_4',
-    'DATA-4: more than one write outside a transaction is banned',
-    correctionMessage: 'Wrap in transaction.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addCompilationUnit(this, _Visitor(this));
   }
 }

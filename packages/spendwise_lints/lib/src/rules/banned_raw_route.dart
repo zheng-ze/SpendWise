@@ -2,10 +2,10 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _routeSeam = 'app/lib/ui/common/navigation/app_page_route.dart';
 
@@ -34,34 +34,27 @@ const _pushMethods = {
   'restorableReplaceRouteBelow',
 };
 
-class BannedRawRoute extends AnalysisRule {
+class BannedRawRoute extends BannedRule {
   BannedRawRoute()
     : super(
-        name: 'nav_1',
+        'NAV-1',
+        banned:
+            'raw page routes and Navigator push calls outside the route seam',
+        alternative:
+            'use a typed route class that extends AppPageRoute, pushed with '
+            'pushAppRoute from app/lib/ui/common/navigation/',
+        plural: true,
         description:
             'A raw page route or a direct Navigator push bypasses the typed '
             'route classes, so a renamed screen or argument fails at run time.',
       );
 
-  static const LintCode code = LintCode(
-    'nav_1',
-    'NAV-1: raw page routes and Navigator push calls outside the route seam '
-        'are banned',
-    correctionMessage:
-        'Use a typed route class that extends AppPageRoute, pushed with '
-        'pushAppRoute from app/lib/ui/common/navigation/.',
-  );
+  @override
+  bool appliesTo(String path) =>
+      isProductionFile(path) && !pathInAny(path, [_routeSeam]);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    final path = context.definingUnit.file.path;
-    if (!isProductionFile(path) || pathInAny(path, [_routeSeam])) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this)..register(registry, this);
     registry
       ..addClassDeclaration(this, visitor)

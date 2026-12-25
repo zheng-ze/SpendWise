@@ -4,17 +4,13 @@ import 'package:test/test.dart';
 
 import '../repo_packages.dart';
 
-Directory _temporary(String name) {
-  final directory = Directory.systemTemp.createTempSync(name);
-  addTearDown(() => directory.deleteSync(recursive: true));
-  return directory;
-}
+import 'support/temp_repo.dart';
 
 void main() {
   test('walkFiles does not follow links out of the tree', () {
-    final outside = _temporary('walk_outside');
+    final outside = temporaryDirectory('walk_outside');
     File('${outside.path}/plugin.dart').createSync();
-    final inside = _temporary('walk_inside');
+    final inside = temporaryDirectory('walk_inside');
     File('${inside.path}/own.dart').createSync();
     Link('${inside.path}/.symlinks').createSync(outside.path);
     Link(

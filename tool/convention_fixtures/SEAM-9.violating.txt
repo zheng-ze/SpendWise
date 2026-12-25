@@ -6,3 +6,6 @@ final result = await (compute(parse, data));
 final result = await compute<int, int>(parse, data);
 final result = await compute<Map<String, int>, int>(parse, data);
 final result = await compute<Map<String, List<Set<int>>>, int>(parse, data);
+final result = await foundation.compute(parse, data);
+return f.compute(analysisItems, state);
+return foundation.compute<Map<String, int>, int>(parse, data);

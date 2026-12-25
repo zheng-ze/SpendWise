@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:yaml/yaml.dart';
 
+import 'effective_lints.dart';
 import 'findings.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
@@ -18,7 +19,6 @@ const _pluginName = 'spendwise_lints';
 const _pluginPackage = 'packages/$_pluginName';
 const _pluginsKey = 'plugins';
 const _pathKey = 'path';
-const _silencingSeverities = {'ignore', 'false'};
 const _strictModes = ['strict-casts', 'strict-inference', 'strict-raw-types'];
 const _allowedExcludes = {
   'build/**',
@@ -37,7 +37,7 @@ const _packageAnalyzerKeys = ['errors', 'language'];
 const _allowedPackageRules = {
   'packages/spendwise_lints': {'non_constant_identifier_names'},
 };
-const vettedLints = [
+const List<String> requiredLints = [
   'avoid_catching_errors',
   'avoid_slow_async_io',
   'avoid_void_async',
@@ -62,9 +62,6 @@ const vettedLints = [
   'unnecessary_unawaited',
   'use_null_aware_elements',
   'use_truncating_division',
-];
-const List<String> requiredLints = [
-  ...vettedLints,
   'always_declare_return_types',
   'avoid_bool_literals_in_conditional_expressions',
   'avoid_catches_without_on_clauses',
@@ -162,7 +159,7 @@ class _Source {
 
   late final List<String> lines = const LineSplitter().convert(text);
 
-  late final YamlMap yaml = _yamlMap(text);
+  late final YamlMap yaml = yamlMapOf(text);
 
   int lineOf(String needle) {
     final index = lines.indexWhere((line) => line.contains(needle));
@@ -170,9 +167,9 @@ class _Source {
   }
 }
 
-YamlMap _yamlMap(String text) {
-  final node = loadYaml(text);
-  return node is YamlMap ? node : YamlMap();
+_Source? _source(String path, RepoFiles files) {
+  final text = files.read(path);
+  return text == null ? null : _Source(path, text);
 }
 
 List<Finding> lintConfigFindings({
@@ -184,18 +181,20 @@ List<Finding> lintConfigFindings({
   if (group != null && group != lintsGroup) return const [];
   _Source? inScope(String path) {
     if (selected != null && !selected.contains(path)) return null;
-    final text = files.read(path);
-    return text == null ? null : _Source(path, text);
+    return _source(path, files);
   }
 
   final checksPins =
       selected == null ||
       packages.any((package) => selected.contains(package.pubspecPath));
   final shared = checksPins ? _sharedVersion(packages, files) : null;
+  final root = checksPins
+      ? _source(_rootOptionsPath, files)
+      : inScope(_rootOptionsPath);
   return [
     if (inScope(_analyzeScriptPath) case final script?)
       ..._scriptFindings(script),
-    if (inScope(_rootOptionsPath) case final root?) ..._rootFindings(root),
+    if (root != null) ..._rootFindings(root),
     for (final package in packages) ...[
       if (inScope('${package.path}/$_rootOptionsPath') case final options?)
         ..._packageFindings(package.path, options),
@@ -243,47 +242,30 @@ List<Finding> _flagFindings(String line, int number) => [
 
 List<Finding> _rootFindings(_Source source) {
   final root = source.yaml;
-  final linter = root['linter'];
-  final rules = linter is YamlMap ? linter['rules'] : null;
-  final enabled = rules is YamlMap ? rules : YamlMap();
+  final own = applyOptions(emptyLintSet, root);
+  final effective = effectiveLintSet(root);
   final weakened = <String>{
-    for (final name in requiredLints)
-      if (enabled[name] != true) name,
-    for (final entry in enabled.entries)
-      if (entry.value == false && !_allowedOptOuts.contains(entry.key))
-        '${entry.key}',
+    if (effective != null)
+      for (final name in requiredLints)
+        if (!effective.enforces(name)) name,
+    for (final name in own.disabled)
+      if (!_allowedOptOuts.contains(name)) name,
+    ...own.silenced,
   };
   return [
     if (root[_includeKey] != _baseInclude) _vettedRule.at(source.path, 1),
     for (final name in weakened)
       _vettedRule.at(source.path, source.lineOf(name)),
-    for (final name in _ignoredDiagnostics(root))
-      _vettedRule.at(source.path, source.lineOf(name)),
     ..._excludeFindings(_vettedRule, source),
-    ..._strictModeFindings(source),
+    for (final mode in _weakenedModes(own, effective))
+      _vettedRule.at(source.path, source.lineOf(mode)),
   ];
 }
 
-List<Finding> _strictModeFindings(_Source source) {
-  final analyzer = source.yaml['analyzer'];
-  final language = analyzer is YamlMap ? analyzer['language'] : null;
-  final modes = language is YamlMap ? language : YamlMap();
-  return [
-    for (final mode in _strictModes)
-      if (modes[mode] != true) _vettedRule.at(source.path, source.lineOf(mode)),
-  ];
-}
-
-Iterable<String> _ignoredDiagnostics(YamlMap root) {
-  final analyzer = root['analyzer'];
-  final errors = analyzer is YamlMap ? analyzer['errors'] : null;
-  if (errors is! YamlMap) return const [];
-  return [
-    for (final entry in errors.entries)
-      if (_silencingSeverities.contains('${entry.value}'.toLowerCase()))
-        '${entry.key}',
-  ];
-}
+Iterable<String> _weakenedModes(LintSet own, LintSet? effective) =>
+    effective == null
+    ? _strictModes.where(own.looseModes.contains)
+    : _strictModes.where((mode) => !effective.strictModes.contains(mode));
 
 List<Finding> _excludeFindings(RepoRule rule, _Source source) {
   final analyzer = source.yaml['analyzer'];

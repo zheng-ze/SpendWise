@@ -5,9 +5,11 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _scaledConversion = 'toDecimal';
 const _scaleArgument = 'scaleOnInfinitePrecision';
@@ -18,30 +20,22 @@ const Set<TokenType> _arithmeticOperators = {
   TokenType.SLASH,
 };
 
-class BannedUnscaledDecimalDivision extends AnalysisRule {
+class BannedUnscaledDecimalDivision extends BannedRule {
   BannedUnscaledDecimalDivision()
     : super(
-        name: 'money_6',
+        'MONEY-6',
+        banned: 'Decimal division without an explicit scale',
+        alternative: 'use toDecimal(scaleOnInfinitePrecision: ...)',
         description:
             'Decimal division returns an exact Rational, which cannot be '
             'shown or stored until it is given a scale.',
       );
 
-  static const LintCode code = LintCode(
-    'money_6',
-    'MONEY-6: Decimal division without an explicit scale is banned',
-    correctionMessage: 'Use toDecimal(scaleOnInfinitePrecision: ...).',
-  );
+  @override
+  bool appliesTo(String path) => isCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addBinaryExpression(this, _Visitor(this));
   }
 }

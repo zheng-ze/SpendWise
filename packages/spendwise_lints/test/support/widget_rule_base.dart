@@ -1,9 +1,9 @@
 import 'package:analyzer/error/error.dart';
 import 'package:test/test.dart' show expect;
 
-import 'enum_rule_base.dart';
+import 'path_rule_base.dart';
 
-export 'enum_rule_base.dart' show generatedFile, outsideFile, testFile, uiFile;
+export 'path_rule_base.dart';
 
 const widgetClasses = '''
 class Widget {}
@@ -78,7 +78,7 @@ class CustomScrollView extends Widget {
 }
 ''';
 
-abstract class WidgetRuleTest extends EnumRuleTest {
+abstract class WidgetRuleTest extends PathRuleTest {
   Future<void> expectLintAmongErrorsIn(
     String path,
     String source,
