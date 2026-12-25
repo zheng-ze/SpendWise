@@ -3,6 +3,7 @@ part of '../ledger_state.dart';
 const _clauseEntriesActive = 9;
 const _clauseNoStoredTombstone = 10;
 const _clauseEntryInOneTable = 18;
+const _clauseSystemEntrySingleSided = 20;
 
 extension LedgerStateEntryInvariants on LedgerState {
   void _assertEntriesActive() {
@@ -11,6 +12,12 @@ extension LedgerStateEntryInvariants on LedgerState {
         throw _violation(
           _clauseEntriesActive,
           'entry ${entry.id} is ${entry.lifecycle.label}',
+        );
+      }
+      if (entry.systemKind != null && entry.destinationID != null) {
+        throw _violation(
+          _clauseSystemEntrySingleSided,
+          'system entry ${entry.id} has a destination',
         );
       }
     }

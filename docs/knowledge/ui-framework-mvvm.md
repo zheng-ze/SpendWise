@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-21
+Last reconciled: 2026-12-26
 
 ## Feature overview
 
@@ -99,7 +99,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   leaves the same route open with an explicit Retry action. Retry invalidates only the form provider,
   and the optional scoped source prefill applies once on the first successful attempt. Eligibility
   checks include the owner context, session identity and exact route's `isActive` after awaiting.
-  The Add presenter supplies `EntryForm.onDismiss`, which calls the captured session's idempotent `close`. `close` retires the
+  On `EntryDismissRequested` the Add session calls its idempotent `close`. `close` retires the
   session, then pops through the captured Navigator when the Add route is current, or removes only
   that exact route with `removeRoute` when a picker or unrelated route covers it. Covering routes
   stay intact, except the tracked receipt chooser removed during cleanup; their later results are
@@ -108,7 +108,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   which fires after the reverse transition and disposal. Shared shell occupancy also lasts until
   that route completes, keeping the sheet composition through its exit animation.
   Every exit converges on the session's idempotent `retire`: successful save
-  (`onDismiss`), Back, barrier dismissal, external route removal, owner teardown and container
+  (`EntryDismissRequested`), Back, barrier dismissal, external route removal, owner teardown and container
   disposal. `retire` closes the Step listener, drops the held Step, marks the plain lifetime token retired so presenter,
   picker and crop continuations stop, and schedules invalidation of
   `receiptEntryCoordinatorProvider(null)` in a microtask outside any lifecycle or tree-finalization
@@ -129,7 +129,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   created but never installed is disposed, and an installed one is removed and released at `completed`. No process-global state exists.
   The session installs exactly one form Step listener before pushing the route, but dispatch waits
   for the Add route's first mounted frame, because the channel stores nothing. Until that frame the
-  session holds only the latest received Step; on the first mounted frame it dispatches that Step
+  session holds only the latest received route Step (a dismiss Step is never held); on the first mounted frame it dispatches that Step
   once and forgets it, and every later Step dispatches at once. Dispatch rechecks eligibility, then
   goes through `dispatchEntryFormStep`; a Step emitted during dispatch is delivered to the same
   listener as a new occurrence. Retirement drops the held Step. Add passes `isCurrent` to every source, destination, category, recurrence,

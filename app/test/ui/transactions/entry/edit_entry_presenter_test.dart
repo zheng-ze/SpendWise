@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppSheet), findsOneWidget);
-    expect(_state(host, entry).categoryId, editCoffee.id);
+    expect(_state(host, entry).draft.categoryId, editCoffee.id);
   }, timeout: uiTestTimeout);
 
   testWidgets('a failed open releases the presentation so a later open works', (

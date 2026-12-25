@@ -35,6 +35,15 @@ Entry editableEntry() => Entry(
   categoryID: editGroceries.id,
 );
 
+Entry openingBalanceEntry(String sourceId) => Entry(
+  date: DateTime.utc(2026),
+  amount: Decimal.fromInt(250),
+  name: 'Opening balance',
+  sourceID: sourceId,
+  includeInAnalysis: false,
+  systemKind: SystemEntryKind.openingBalance,
+);
+
 Ledger editLedger(List<Entry> entries) => Ledger(
   state: LedgerState(
     moneySources: {editChecking.id: MoneySource.account(editChecking)},

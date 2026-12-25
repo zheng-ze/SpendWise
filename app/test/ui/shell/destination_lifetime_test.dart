@@ -355,7 +355,7 @@ void main() {
       final form = container.read(entryFormViewModelProvider(null)).value!;
       expect(find.text(addEntryTitle), findsOneWidget);
       expect(find.byType(AppPickerSheet), findsOneWidget);
-      expect(form.recurrence, isNull);
+      expect(form.draft.recurrence, isNull);
       expect(container.read(newPlanEntryRequestProvider), isNull);
       expect(
         container.read(selectedDestinationProvider),

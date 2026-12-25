@@ -2,23 +2,27 @@ import 'dart:typed_data';
 
 sealed class EntryFormStep;
 
-class PickSourceRequested extends EntryFormStep;
+class EntryDismissRequested extends EntryFormStep;
 
-class PickDestinationRequested extends EntryFormStep;
+sealed class EntryRouteStep extends EntryFormStep;
 
-class PickCategoryRequested extends EntryFormStep;
+class PickSourceRequested extends EntryRouteStep;
 
-class PickRecurrenceRequested extends EntryFormStep;
+class PickDestinationRequested extends EntryRouteStep;
 
-class PickDateRequested extends EntryFormStep;
+class PickCategoryRequested extends EntryRouteStep;
 
-class PickEndDateRequested extends EntryFormStep;
+class PickRecurrenceRequested extends EntryRouteStep;
 
-class PickEndsRequested extends EntryFormStep;
+class PickDateRequested extends EntryRouteStep;
 
-class PickReceiptRequested extends EntryFormStep;
+class PickEndDateRequested extends EntryRouteStep;
 
-class DocumentCropRequested extends EntryFormStep {
+class PickEndsRequested extends EntryRouteStep;
+
+class PickReceiptRequested extends EntryRouteStep;
+
+class DocumentCropRequested extends EntryRouteStep {
   new(this.imageBytes);
 
   final Uint8List imageBytes;

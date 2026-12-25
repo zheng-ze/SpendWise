@@ -128,7 +128,7 @@ void main() {
     final state = harness.container
         .read(entryFormViewModelProvider(null))
         .requireValue;
-    expect(state.hasEndDate, isFalse);
+    expect(state.draft.hasEndDate, isFalse);
   }, timeout: uiTestTimeout);
 
   testWidgets('Ends is ignored without a recurrence', (tester) async {

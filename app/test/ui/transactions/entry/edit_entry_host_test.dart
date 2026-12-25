@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,6 +128,90 @@ void main() {
     await tester.tap(find.text('Coffee'));
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsNothing);
-    expect(container.read(provider).value!.categoryId, editCoffee.id);
+    expect(container.read(provider).value!.draft.categoryId, editCoffee.id);
+  }, timeout: uiTestTimeout);
+
+  Future<ProviderContainer> pumpHost(
+    WidgetTester tester, {
+    required Entry entry,
+    required Ledger ledger,
+    required VoidCallback onDismiss,
+  }) async {
+    final host = EditEntryHost(
+      entryId: entry.id,
+      frame: EntryFormFrame.pane,
+      onDismiss: onDismiss,
+    );
+    await pumpApp(tester, Material(child: host), ledger: ledger);
+    return ProviderScope.containerOf(
+      tester.element(find.byType(EditEntryHost)),
+    );
+  }
+
+  final exits = <String, Future<void> Function(EntryFormNotifier, Ledger)>{
+    'a save': (form, _) => form.save(),
+    'a delete': (form, _) => form.delete(),
+  };
+  for (final MapEntry(key: name, value: leave) in exits.entries) {
+    testWidgets('$name dismisses the host exactly once', (tester) async {
+      final entry = editableEntry();
+      final ledger = editLedger([entry]);
+      var dismissals = 0;
+      final container = await pumpHost(
+        tester,
+        entry: entry,
+        ledger: ledger,
+        onDismiss: () => dismissals++,
+      );
+      final provider = entryFormViewModelProvider(entry.id);
+
+      await leave(container.read(provider.notifier), ledger);
+      await tester.pumpAndSettle();
+
+      expect(dismissals, 1);
+    }, timeout: uiTestTimeout);
+  }
+
+  testWidgets('an entry removed elsewhere dismisses the host once', (
+    tester,
+  ) async {
+    final entry = editableEntry();
+    final ledger = editLedger([entry]);
+    var dismissals = 0;
+    final container = await pumpHost(
+      tester,
+      entry: entry,
+      ledger: ledger,
+      onDismiss: () => dismissals++,
+    );
+
+    ledger.commands.archiveEntry(entry.id);
+    container.invalidate(entryFormViewModelProvider(entry.id));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(dismissals, 1);
+  }, timeout: uiTestTimeout);
+
+  testWidgets('a system entry offers no transfer', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final opening = openingBalanceEntry(editChecking.id);
+    await pumpHost(
+      tester,
+      entry: opening,
+      ledger: editLedger([opening]),
+      onDismiss: () {},
+    );
+
+    expect(
+      tester.getSemantics(find.text('Transfer')),
+      isSemantics(isEnabled: false),
+    );
+    expect(
+      tester.getSemantics(find.text('Income')),
+      isSemantics(isEnabled: true),
+    );
+    semantics.dispose();
   }, timeout: uiTestTimeout);
 }

@@ -705,7 +705,11 @@ Future<void> _verifyShellAdd(WidgetTester tester, ShellLayoutMode mode) async {
   await closeShellSheet(tester, picker);
   expect(tester.state(formFinder), same(formState));
   expect(
-    container.read(entryFormViewModelProvider(null)).requireValue.nameText,
+    container
+        .read(entryFormViewModelProvider(null))
+        .requireValue
+        .draft
+        .nameText,
     'kept draft',
   );
   await closeShellSheet(tester, addRoute);

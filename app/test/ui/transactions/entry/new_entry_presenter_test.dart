@@ -218,9 +218,9 @@ void main() {
         .read(entryFormViewModelProvider(null))
         .value!;
     expect(state.dismissed, isFalse);
-    expect(state.amountText, isEmpty);
-    expect(state.nameText, isEmpty);
-    expect(state.sourceId, isNull);
+    expect(state.draft.amountText, isEmpty);
+    expect(state.draft.nameText, isEmpty);
+    expect(state.draft.sourceId, isNull);
 
     await closeAdd(tester);
   }, timeout: uiTestTimeout);
@@ -238,7 +238,7 @@ void main() {
     final state = containerOf(tester)
         .read(entryFormViewModelProvider(null))
         .value!;
-    expect(state.nameText, isEmpty);
+    expect(state.draft.nameText, isEmpty);
 
     await closeAdd(tester);
   }, timeout: uiTestTimeout);
@@ -262,7 +262,7 @@ void main() {
         .value!;
     expect(find.byType(NumberPad), findsOneWidget);
     expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
-    expect(state.nameText, 'Draft entry');
+    expect(state.draft.nameText, 'Draft entry');
 
     await closeAdd(tester);
   }, timeout: uiTestTimeout);
@@ -286,7 +286,7 @@ void main() {
         .value!;
     expect(find.byType(NumberPad), findsOneWidget);
     expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
-    expect(state.nameText, 'Draft entry');
+    expect(state.draft.nameText, 'Draft entry');
 
     await closeAdd(tester);
   }, timeout: uiTestTimeout);
@@ -366,7 +366,7 @@ void main() {
         .read(entryFormViewModelProvider(null))
         .value!;
     expect(form.recurrenceRequests, 1);
-    expect(state.recurrence, isNull);
+    expect(state.draft.recurrence, isNull);
     expect(find.byType(AppSheet, skipOffstage: false), findsNWidgets(2));
   }, timeout: uiTestTimeout);
 

@@ -248,6 +248,10 @@ within one member, and both count descendants in the widget tree only: builder c
 `note`, `memo`, `description` or `payee` declared in `package:domain`, or `name`, `note`, `memo` or `payee` declared in
 `package:spendwise`, when it lacks `maxLines` or `overflow`.
 
+LIFE-7 also reports a registration in a method, top-level function or local function of the same
+file that `build` calls, directly or through another helper, including a builder passed as a
+tear-off. A helper reached only from an event callback is allowed.
+
 LIFE-2 matches subtypes of the listed types. It accepts a release in `dispose`, in a same-class
 method that `dispose` calls, in a `for` loop over a list literal of fields, or in a `ref.onDispose`
 callback. A class that is not a `State` and has no `dispose` may release in its own `cancel`. A

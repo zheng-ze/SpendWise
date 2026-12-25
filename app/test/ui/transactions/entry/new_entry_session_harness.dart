@@ -173,14 +173,14 @@ class EntryHarness {
   Map<String, Object?> get draft {
     final state = container.read(entryFormViewModelProvider(null)).value!;
     return {
-      'amount': state.amountText,
-      'name': state.nameText,
-      'date': state.date,
-      'source': state.sourceId,
-      'destination': state.destinationId,
-      'category': state.categoryId,
-      'recurrence': state.recurrence,
-      'endDate': state.endDate,
+      'amount': state.draft.amountText,
+      'name': state.draft.nameText,
+      'date': state.draft.date,
+      'source': state.draft.sourceId,
+      'destination': state.draft.destinationId,
+      'category': state.draft.categoryId,
+      'recurrence': state.draft.recurrence,
+      'endDate': state.draft.endDate,
     };
   }
 }
@@ -299,8 +299,10 @@ Future<void> openAdd(WidgetTester tester, EntryHarness harness) async {
   await tester.pumpAndSettle();
 }
 
-VoidCallback addDismiss(WidgetTester tester) =>
-    tester.widget<EntryForm>(find.byType(EntryForm)).onDismiss!;
+VoidCallback addDismiss(WidgetTester tester) {
+  final route = ModalRoute.of(tester.element(find.byType(EntryForm)))!;
+  return () => route.navigator!.removeRoute(route);
+}
 
 Future<void> resize(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetPhysicalSize);
@@ -308,11 +310,16 @@ Future<void> resize(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
 }
 
+void fillEntry(EntryHarness harness) {
+  harness.form
+    ..setAmount('12.50')
+    ..setName('Lunch')
+    ..applyPickedSource(checkingId)
+    ..applyPickedCategory(coffeeId);
+}
+
 Future<void> saveEntry(WidgetTester tester, EntryHarness harness) async {
-  harness.form.setAmount('12.50');
-  harness.form.setName('Lunch');
-  harness.form.applyPickedSource(checkingId);
-  harness.form.applyPickedCategory(coffeeId);
+  fillEntry(harness);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Save entry'));
   await tester.pumpAndSettle();

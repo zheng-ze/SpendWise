@@ -44,7 +44,7 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   late final EditEntryPresentationController _controller;
   late final Object _token;
   final _pickerRoutes = <ModalRoute<dynamic>>[];
-  bool _dismissScheduled = false;
+  bool _dismissed = false;
 
   String get _entryId => widget.entryId;
 
@@ -56,6 +56,11 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
     ref.listenManual(editEntryPresentationControllerProvider, (_, _) {});
     _controller = ref.read(editEntryPresentationControllerProvider);
     _token = _controller.claim(_entryId);
+    ref.listenManual(
+      entryFormViewModelProvider(_entryId),
+      (_, next) => _dismissWhenGone(next),
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -80,6 +85,15 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
 
   @override
   void handleStep(EntryFormStep step) {
+    switch (step) {
+      case EntryDismissRequested():
+        _dismiss();
+      case EntryRouteStep():
+        _dispatch(step);
+    }
+  }
+
+  void _dispatch(EntryRouteStep step) {
     if (!_active) return;
     dispatchEntryFormStep(
       context,
@@ -93,12 +107,19 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
     );
   }
 
-  void _scheduleDismiss() {
-    if (_dismissScheduled) return;
-    _dismissScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onDismiss();
-    });
+  void _dismissWhenGone(AsyncValue<EntryFormViewState> next) {
+    if (next.isLoading || next.hasError) return;
+    final loaded = next.value;
+    if (loaded == null || loaded.draft.isEditing) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _dismiss())
+      ..ensureVisualUpdate();
+  }
+
+  void _dismiss() {
+    if (_dismissed || !mounted) return;
+    _dismissed = true;
+    widget.onDismiss();
   }
 
   void _retry() => ref.invalidate(entryFormViewModelProvider(_entryId));
@@ -116,8 +137,7 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
         onAlertAction: failed ? _retry : null,
       );
     }
-    if (loaded.dismissed || !loaded.isEditing) _scheduleDismiss();
-    if (!loaded.isEditing) {
+    if (!loaded.draft.isEditing) {
       return NewEntryLoadingForm(frame: widget.frame, title: editEntryTitle);
     }
     final saveError = loaded.error;

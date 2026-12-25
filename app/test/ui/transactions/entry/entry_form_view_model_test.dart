@@ -12,6 +12,7 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
+import '../../../support/edit_entry_harness.dart';
 import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
@@ -126,7 +127,7 @@ void main() {
 
   Future<EntryFormNotifier> openedEditor(
     ProviderContainer container,
-    String key,
+    String? key,
   ) async {
     await stateOf(container, key);
     final viewModel = container.read(entryFormViewModelProvider(key).notifier);
@@ -140,10 +141,10 @@ void main() {
         final container = containerFor(buildLedger());
         final state = await stateOf(container, null);
 
-        expect(state.mode, EntryFormMode.newEntry);
-        expect(state.amountText, '');
-        expect(state.nameText, '');
-        expect(state.sourceId, isNull);
+        expect(state.draft.isEditing, isFalse);
+        expect(state.draft.amountText, '');
+        expect(state.draft.nameText, '');
+        expect(state.draft.sourceId, isNull);
       },
     );
   });
@@ -167,9 +168,9 @@ void main() {
       container.invalidate(todayProvider);
       final after = await stateOf(container, null);
 
-      expect(after.nameText, 'Lunch');
-      expect(after.amountText, '12');
-      expect(after.date, opened.date);
+      expect(after.draft.nameText, 'Lunch');
+      expect(after.draft.amountText, '12');
+      expect(after.draft.date, opened.draft.date);
     });
   });
 
@@ -181,11 +182,11 @@ void main() {
 
       final state = await stateOf(container, entry.id);
 
-      expect(state.mode, EntryFormMode.editing);
-      expect(state.nameText, 'Coffee run');
-      expect(state.noteText, 'memo');
-      expect(state.amountText, '5.00');
-      expect(state.kind, EntryFormKind.expense);
+      expect(state.draft.isEditing, isTrue);
+      expect(state.draft.nameText, 'Coffee run');
+      expect(state.draft.noteText, 'memo');
+      expect(state.draft.amountText, '5.00');
+      expect(state.draft.kind, EntryFormKind.expense);
     });
   });
 
@@ -193,7 +194,7 @@ void main() {
     test('canSave is false with no amount, name or source', () async {
       final container = containerFor(buildLedger());
       final state = await stateOf(container, null);
-      expect(state.canSave, isFalse);
+      expect(state.draft.canSave, isFalse);
     });
 
     test('canSave becomes true once amount, name and source are set', () async {
@@ -206,7 +207,7 @@ void main() {
         ..applyPickedCategory(coffee.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.canSave, isTrue);
+      expect(state.draft.canSave, isTrue);
     });
 
     test('save() is a no-op while canSave is false', () async {
@@ -256,7 +257,7 @@ void main() {
         entryFormViewModelProvider(null).notifier,
       );
 
-      final anchor = (await stateOf(container, null)).date;
+      final anchor = (await stateOf(container, null)).draft.date;
 
       viewModel
         ..setAmount('20')
@@ -348,7 +349,7 @@ void main() {
             .value!;
         expect(state.error, isA<UnknownEntry>());
         expect(state.dismissed, isFalse);
-        expect(state.nameText, 'Renamed coffee run');
+        expect(state.draft.nameText, 'Renamed coffee run');
       },
     );
 
@@ -418,7 +419,7 @@ void main() {
       expect(ledger.state.entries.containsKey(entry.id), isFalse);
       expect(ledger.state.binnedEntries.containsKey(entry.id), isTrue);
       expect(stateFor(container, entry).dismissed, isTrue);
-      expect(steps.steps, isEmpty);
+      expect(steps.steps, [isA<EntryDismissRequested>()]);
       ledger.commands.restoreEntry(entry.id);
       expect(ledger.state.entries.containsKey(entry.id), isTrue);
     });
@@ -497,31 +498,22 @@ void main() {
       final container = containerFor(buildLedger(entries: {entry.id: entry}));
       await openedFor(container, entry);
 
-      expect(stateFor(container, entry).isEditing, isTrue);
-      expect(stateFor(container, entry).canDelete, isTrue);
+      expect(stateFor(container, entry).draft.isEditing, isTrue);
+      expect(stateFor(container, entry).draft.canDelete, isTrue);
     });
 
     test('canDelete is false for a new entry', () async {
       final container = containerFor(buildLedger());
       final state = await stateOf(container, null);
 
-      expect(state.isEditing, isFalse);
-      expect(state.canDelete, isFalse);
+      expect(state.draft.isEditing, isFalse);
+      expect(state.draft.canDelete, isFalse);
     });
   });
 
   group('edit-system', () {
     final openingDate = DateTime.utc(2026);
     final editedDate = DateTime.utc(2026, 1, 5);
-
-    Entry openingBalance() => Entry(
-      date: DateTime.utc(2026),
-      amount: dec('250'),
-      name: 'Opening balance',
-      sourceID: checking.id,
-      includeInAnalysis: false,
-      systemKind: SystemEntryKind.openingBalance,
-    );
 
     Future<({EntryFormNotifier viewModel, ProviderContainer container})>
     openedSystem(Ledger ledger, Entry entry) async {
@@ -553,8 +545,8 @@ void main() {
       final edited = container
           .read(entryFormViewModelProvider(entry.id))
           .value!;
-      expect(edited.categoryId, isNull);
-      expect(edited.canSave, isTrue);
+      expect(edited.draft.categoryId, isNull);
+      expect(edited.draft.canSave, isTrue);
 
       await viewModel.save();
 
@@ -590,7 +582,7 @@ void main() {
     });
 
     test('delete does nothing and keeps the form open', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
@@ -605,7 +597,7 @@ void main() {
     });
 
     test('name, category and analysis changes are ignored', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
@@ -619,21 +611,21 @@ void main() {
       final state = opened.container
           .read(entryFormViewModelProvider(entry.id))
           .value!;
-      expect(state.nameText, 'Opening balance');
-      expect(state.includeInAnalysis, isFalse);
+      expect(state.draft.nameText, 'Opening balance');
+      expect(state.draft.includeInAnalysis, isFalse);
       expect(steps.steps, isEmpty);
     });
 
     test('canDelete is false', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
       final state = opened.container
           .read(entryFormViewModelProvider(entry.id))
           .value!;
-      expect(state.isEditing, isTrue);
-      expect(state.canDelete, isFalse);
+      expect(state.draft.isEditing, isTrue);
+      expect(state.draft.canDelete, isFalse);
     });
   });
 
@@ -646,7 +638,7 @@ void main() {
           .applyPickedSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.sourceId, checking.id);
+      expect(state.draft.sourceId, checking.id);
     });
 
     test('applyPickedCategory sets the category', () async {
@@ -657,7 +649,7 @@ void main() {
           .applyPickedCategory(coffee.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.categoryId, coffee.id);
+      expect(state.draft.categoryId, coffee.id);
     });
 
     test('setKind clears the category selection', () async {
@@ -668,7 +660,7 @@ void main() {
         ..setKind(EntryFormKind.income);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.categoryId, isNull);
+      expect(state.draft.categoryId, isNull);
     });
 
     test(
@@ -683,8 +675,8 @@ void main() {
           ..applyPickedDate(DateTime.utc(2026, 6));
 
         final state = container.read(entryFormViewModelProvider(null)).value!;
-        expect(state.date, DateTime.utc(2026, 6));
-        expect(state.endDate, DateTime.utc(2026, 6));
+        expect(state.draft.date, DateTime.utc(2026, 6));
+        expect(state.draft.endDate, DateTime.utc(2026, 6));
       },
     );
 
@@ -696,8 +688,8 @@ void main() {
         ..applyPickedEndDate(DateTime.utc(2026, 12));
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.hasEndDate, isTrue);
-      expect(state.endDate, DateTime.utc(2026, 12));
+      expect(state.draft.hasEndDate, isTrue);
+      expect(state.draft.endDate, DateTime.utc(2026, 12));
     });
 
     test('a null picked end date and Never keep the cached end date', () async {
@@ -708,15 +700,15 @@ void main() {
             ..applyPickedRecurrence(RecurrenceFrequency.monthly)
             ..applyPickedEndDate(null);
       var state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.hasEndDate, isFalse);
-      expect(state.endDate, isNull);
+      expect(state.draft.hasEndDate, isFalse);
+      expect(state.draft.endDate, isNull);
 
       viewModel
         ..applyPickedEndDate(DateTime.utc(2026, 12))
         ..setEndDateEnabled(value: false);
       state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.hasEndDate, isFalse);
-      expect(state.endDate, DateTime.utc(2026, 12));
+      expect(state.draft.hasEndDate, isFalse);
+      expect(state.draft.endDate, DateTime.utc(2026, 12));
     });
 
     test('Does not repeat clears the end date and Never state', () async {
@@ -728,8 +720,8 @@ void main() {
         ..applyPickedRecurrence(null);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.hasEndDate, isFalse);
-      expect(state.endDate, isNull);
+      expect(state.draft.hasEndDate, isFalse);
+      expect(state.draft.endDate, isNull);
     });
 
     test('requestPickEnds emits PickEndsRequested', () async {
@@ -794,7 +786,7 @@ void main() {
           .prefillSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.sourceId, checking.id);
+      expect(state.draft.sourceId, checking.id);
     });
 
     test('never overwrites a source the user already chose', () async {
@@ -805,7 +797,7 @@ void main() {
         ..prefillSource(checking.id);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.sourceId, savings.id);
+      expect(state.draft.sourceId, savings.id);
     });
   });
 
@@ -858,7 +850,7 @@ void main() {
       final ledger = buildLedger(entries: {existing.id: existing});
       final container = containerFor(ledger);
       final initial = await stateOf(container, missingID);
-      expect(initial.mode, EntryFormMode.newEntry);
+      expect(initial.draft.isEditing, isFalse);
       final viewModel =
           container.read(entryFormViewModelProvider(missingID).notifier)
             ..setAmount('12.50')
@@ -916,7 +908,7 @@ void main() {
       final container = containerFor(buildLedger());
       final state = await stateOf(container, null);
 
-      expect(state.noteText, isEmpty);
+      expect(state.draft.noteText, isEmpty);
     });
 
     test('setNote updates the draft without touching other fields', () async {
@@ -928,9 +920,9 @@ void main() {
         ..setNote('lunch receipt');
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.noteText, 'lunch receipt');
-      expect(state.amountText, '12.50');
-      expect(state.nameText, 'New expense');
+      expect(state.draft.noteText, 'lunch receipt');
+      expect(state.draft.amountText, '12.50');
+      expect(state.draft.nameText, 'New expense');
     });
 
     test('a new-entry save carries the note, trimmed', () async {
@@ -1007,8 +999,8 @@ void main() {
         ..setKind(EntryFormKind.income);
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.noteText, 'keep me');
-      expect(state.categoryId, isNull);
+      expect(state.draft.noteText, 'keep me');
+      expect(state.draft.categoryId, isNull);
     });
 
     test('receipt prefill preserves a typed note', () async {
@@ -1027,8 +1019,50 @@ void main() {
       await pumpEventQueue();
 
       final state = container.read(entryFormViewModelProvider(null)).value!;
-      expect(state.noteText, 'typed note');
-      expect(state.nameText, 'Scanned shop');
+      expect(state.draft.noteText, 'typed note');
+      expect(state.draft.nameText, 'Scanned shop');
+    });
+  });
+
+  group('draft transitions', () {
+    Future<(EntryFormNotifier, EntryFormViewState Function())> opened() async {
+      final container = containerFor(buildLedger());
+      final provider = entryFormViewModelProvider(null);
+      return (
+        await openedEditor(container, null),
+        () => container.read(provider).value!,
+      );
+    }
+
+    test('only a transfer keeps the destination across kinds', () async {
+      final (form, state) = await opened();
+      form
+        ..setKind(EntryFormKind.transfer)
+        ..applyPickedDestination(savings.id)
+        ..setKind(EntryFormKind.transfer);
+      expect(state().draft.destinationId, savings.id);
+
+      form.setKind(EntryFormKind.expense);
+      expect(state().draft.destinationId, isNull);
+    });
+
+    test('selecting the current kind keeps the category', () async {
+      final (form, state) = await opened();
+      form
+        ..applyPickedCategory(coffee.id)
+        ..setKind(EntryFormKind.expense);
+
+      expect(state().draft.categoryId, coffee.id);
+    });
+
+    test('enabling the end date starts it on the entry date', () async {
+      final (form, state) = await opened();
+      form
+        ..applyPickedDate(DateTime.utc(2026, 2))
+        ..setEndDateEnabled(value: true);
+
+      expect(state().draft.hasEndDate, isTrue);
+      expect(state().draft.endDate, DateTime.utc(2026, 2));
     });
   });
 
@@ -1100,8 +1134,7 @@ void main() {
 
       final display = projectEntryFormDisplay(
         state.copyWith(
-          sourceId: () => checking.id,
-          categoryId: () => coffee.id,
+          draft: state.draft.withSource(checking.id).withCategory(coffee.id),
         ),
         container.read(ledgerProvider)!.state,
       );
@@ -1118,9 +1151,10 @@ void main() {
 
       final display = projectEntryFormDisplay(
         state.copyWith(
-          sourceId: () => checking.id,
-          destinationId: () => 'missing-destination',
-          categoryId: () => 'missing-category',
+          draft: state.draft
+              .withSource(checking.id)
+              .withDestination('missing-destination')
+              .withCategory('missing-category'),
         ),
         container.read(ledgerProvider)!.state,
       );
@@ -1157,7 +1191,7 @@ void main() {
       final state = await stateOf(container, null);
 
       final display = projectEntryFormDisplay(
-        state.copyWith(categoryId: () => coffee.id),
+        state.copyWith(draft: state.draft.withCategory(coffee.id)),
         ledger.state,
       );
 
@@ -1198,8 +1232,8 @@ void main() {
         expect(seen, hasLength(1));
         expect(seen.single.categoryLabel, 'Espresso');
         final form = container.read(entryFormViewModelProvider(null)).value!;
-        expect(form.nameText, 'Draft');
-        expect(form.categoryId, coffee.id);
+        expect(form.draft.nameText, 'Draft');
+        expect(form.draft.categoryId, coffee.id);
       },
     );
   });

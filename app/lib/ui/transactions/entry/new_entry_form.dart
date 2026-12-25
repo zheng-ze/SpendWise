@@ -53,13 +53,13 @@ class NewEntryForm extends StatefulWidget {
 
 class _NewEntryFormState extends State<NewEntryForm> {
   late final _amountController = TextEditingController(
-    text: widget.state.amountText,
+    text: widget.state.draft.amountText,
   );
   late final _nameController = TextEditingController(
-    text: widget.state.nameText,
+    text: widget.state.draft.nameText,
   );
   late final _noteController = TextEditingController(
-    text: widget.state.noteText,
+    text: widget.state.draft.noteText,
   );
   final _amountFocus = FocusNode();
   final _nameFocus = FocusNode();
@@ -101,14 +101,14 @@ class _NewEntryFormState extends State<NewEntryForm> {
   @override
   void didUpdateWidget(NewEntryForm oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_amountController.text != widget.state.amountText) {
-      _amountController.text = widget.state.amountText;
+    if (_amountController.text != widget.state.draft.amountText) {
+      _amountController.text = widget.state.draft.amountText;
     }
-    if (_nameController.text != widget.state.nameText) {
-      _nameController.text = widget.state.nameText;
+    if (_nameController.text != widget.state.draft.nameText) {
+      _nameController.text = widget.state.draft.nameText;
     }
-    if (_noteController.text != widget.state.noteText) {
-      _noteController.text = widget.state.noteText;
+    if (_noteController.text != widget.state.draft.noteText) {
+      _noteController.text = widget.state.draft.noteText;
     }
   }
 
@@ -156,8 +156,8 @@ class _NewEntryFormState extends State<NewEntryForm> {
     final leaving = exiting || state.dismissed;
     final padVisible = leaving ? _padShown : focusedPad;
     _padShown = padVisible;
-    final save = state.canSave ? viewModel.save : null;
-    final editing = state.isEditing;
+    final save = state.draft.canSave ? viewModel.save : null;
+    final editing = state.draft.isEditing;
     final header = NewEntryHeader(
       presentation: presentation,
       title: editing ? editEntryTitle : addEntryTitle,
@@ -259,18 +259,26 @@ class _NewEntryBody extends ConsumerWidget {
   final ValueChanged<PointerDownEvent> onOutsideDown;
   final void Function(FocusNode, PointerUpEvent) onOutsideUp;
 
-  static const List<SegmentedOption<EntryFormKind>> _kindOptions = [
-    SegmentedOption(value: EntryFormKind.expense, label: 'Expense'),
-    SegmentedOption(value: EntryFormKind.income, label: 'Income'),
-    SegmentedOption(value: EntryFormKind.transfer, label: 'Transfer'),
-  ];
+  static const Map<EntryFormKind, String> _kindLabels = {
+    EntryFormKind.expense: 'Expense',
+    EntryFormKind.income: 'Income',
+    EntryFormKind.transfer: 'Transfer',
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiptEnabled = ref.watch(receiptRowAvailableProvider).value ?? true;
+    final kindOptions = [
+      for (final MapEntry(key: value, value: label) in _kindLabels.entries)
+        SegmentedOption(
+          value: value,
+          label: label,
+          enabled: state.draft.canSelect(value),
+        ),
+    ];
     final kind = SegmentedControl<EntryFormKind>(
-      options: _kindOptions,
-      value: state.kind,
+      options: kindOptions,
+      value: state.draft.kind,
       onChanged: viewModel.setKind,
       segmentGap: _segmentGap,
       labelHorizontalPadding: _segmentLabelPadding,
@@ -279,7 +287,7 @@ class _NewEntryBody extends ConsumerWidget {
     final amount = AddAmountBlock(
       controller: amountController,
       focusNode: amountFocus,
-      kind: state.kind,
+      kind: state.draft.kind,
       systemKeyboard: systemKeyboard,
       onChanged: viewModel.setAmount,
       onTapOutside: onOutsideDown,
@@ -309,7 +317,7 @@ class _NewEntryBody extends ConsumerWidget {
         amount,
         const SizedBox(height: _sectionGap),
         group,
-        if (!state.isEditing) ReceiptScanStopHost(formKey: formKey),
+        if (!state.draft.isEditing) ReceiptScanStopHost(formKey: formKey),
       ],
     );
   }

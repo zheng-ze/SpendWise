@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-21
+Last reconciled: 2026-12-26
 
 ## Feature overview
 
@@ -60,6 +60,10 @@ History also has a List / Calendar segment and a search field; scoped lists have
 - `app/lib/ui/transactions/monthly/month_summaries.dart` - shared month/week projection helper;
   it remains available to other consumers although Transactions no longer presents that view.
 - `app/lib/ui/transactions/entry/` - the entry form, shared by Add and Edit entry.
+- `app/lib/ui/transactions/entry/entry_draft.dart` - `EntryDraft`, the immutable form data and
+  rules: field transitions, system-entry locks, `problems` (the set of missing or invalid fields),
+  `canSave` and `toEntry`. `EntryFormViewState` wraps one beside `error`, `scanning`, `scanStop` and
+  `dismissed`; the notifier forwards picker results to it and runs save and delete.
 - `app/lib/ui/transactions/entry/edit_entry_presenter.dart` - `openEditEntry`, which supplies the
   `EditEntryHost` builder. `edit_entry_presentation_controller.dart` - the
   container-scoped `EditEntryPresentationController`: duplicate-open guard, invalidation of
@@ -83,8 +87,10 @@ History also has a List / Calendar segment and a search field; scoped lists have
   Repeat picker opens with no frequency preset. `open` returns early while a session exists, so a
   request made while Add entry is open is dropped. Its private Add session owns the duplicate guard, the exact
   `AppSheetRoute`, the only null-form Step listener, one held Step dispatched on the first mounted frame and one
-  completion that settles at `route.completed`. `EntryForm.onDismiss` is supplied only by Add and
-  closes exactly that route even under a picker; Edit dismisses through `EditEntryHost.onDismiss`.
+  completion that settles at `route.completed`. A successful save or delete emits one
+  `EntryDismissRequested` Step: Add closes exactly its route, even under a picker or before the first
+  mounted frame, and Edit calls `EditEntryHost.onDismiss` once. Edit also dismisses when its entry no
+  longer exists, from a listener set up in `initState`.
   Save, Back, drag or barrier dismissal, route removal, `AppShell` disposal and container
   disposal all retire the session once: the Step subscription closes and the receipt coordinator
   is invalidated in a deferred microtask. Route pop retires the session at `route.popped`;
@@ -321,11 +327,11 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   Edit entry opens directly as an editable `AppSheet` with no read-only step. `openEditEntry` shows
   `EditEntryHost` on the root navigator with the shell sheet presentation resolver (`shellSheetPresentation`). Update entry
   saves and dismisses. Delete entry is the last body action, archives through `Ledger.archiveEntry`
-  with no confirmation and dismisses. System entries lock Name, Category and Include in analysis and
-  show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
-  pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category),
+  with no confirmation and dismisses. System entries lock Name, Category, Include in analysis and
+  Transfer (the segment is disabled; Expense and Income still switch) and show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
+  pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category, and selecting the current kind changes nothing),
   amount, name, date, source pickers (plus a To row for transfers, else a Category row), Note and
-  an "Include in analysis" toggle; recurrence with Ends exists only in Add. `canSave` is a pure function that requires a category for expense and income (transfers and system entries such as an opening balance have none), so Save stays disabled until one is chosen for a user entry; deeper rules are the
+  an "Include in analysis" toggle; recurrence with Ends exists only in Add. `EntryDraft.canSave` requires a category for expense and income (transfers and system entries such as an opening balance have none), so Save stays disabled until one is chosen for a user entry; deeper rules are the
   domain validator's job and surface via the `ErrorSection` ("Could not save entry: <error>"). Save
   semantics: sign is applied from kind; edit saves and dismisses; new without
   recurrence calls `addEntry`; new with recurrence builds an `EntryTemplate` and calls `addPlan`
@@ -406,7 +412,7 @@ captured initiating-Ref guards continue to reject late results after Add retirem
 `noteText` is the draft behind the inline Note row; the host retains the Note controller
 and focus node beside Name's; Note focus alone does not change the phone sheet height.
 (`app/lib/ui/transactions/entry/new_entry_form.dart`, `new_entry_rows.dart`,
-`entry_form_state.dart` - `EntryFormViewState.noteText`,
+`entry_draft.dart` - `EntryDraft.noteText`,
 `app/lib/ui/common/pickers/receipt_choice_sheet.dart`,
 `app/lib/ui/transactions/receipt_scan/receipt_scan_stop_host.dart`,
 `app/lib/ui/transactions/receipt_scan/receipt_entry_coordinator.dart`)

@@ -140,7 +140,8 @@ class _HistoryPaneHost extends ConsumerWidget {
     final showsPane = !phone && entryId != null;
     final draftDate = showsPane
         ? ref.watch(
-            entryFormViewModelProvider(entryId).select((s) => s.value?.date),
+            entryFormViewModelProvider(entryId)
+                .select((s) => s.value?.draft.date),
           )
         : null;
     final clear = ref.read(historyEntrySelectionProvider.notifier).clear;

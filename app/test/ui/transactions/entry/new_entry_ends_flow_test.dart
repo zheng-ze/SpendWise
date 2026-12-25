@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 
 import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -34,6 +35,23 @@ void main() {
 
     expect(find.byType(DatePickerSheet), findsNothing);
     expect(find.byType(AppSheet), findsNothing);
+    await harness.opened;
+  }, timeout: uiTestTimeout);
+
+  testWidgets('a save before the Add sheet is mounted closes it once', (
+    tester,
+  ) async {
+    final harness = await pumpShell(tester);
+    harness.opened = harness.open();
+    await harness.container.read(entryFormViewModelProvider(null).future);
+    fillEntry(harness);
+
+    await harness.form.save();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppSheet), findsNothing);
+    expect(harness.ledger.state.entries, hasLength(1));
+    expect(harness.recorder.removals, 1);
     await harness.opened;
   }, timeout: uiTestTimeout);
 }
