@@ -9,6 +9,8 @@ environment:
 dependencies:
   domain:
     path: ../domain
+  kiri_check: ^1.4.0
+  test: ^1.25.2
 
 dev_dependencies:
   very_good_analysis: 11.1.0

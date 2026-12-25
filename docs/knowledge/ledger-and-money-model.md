@@ -1,6 +1,6 @@
 # Ledger & Money Model
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-25
 
 ## Feature overview
 
@@ -127,11 +127,21 @@ payloads are always the stored (post-normalization) values, so a subscriber can 
 changes alone. Delete/restore/purge mutators do not throw: a missing id or wrong-lifecycle target
 is a no-op returning `[]`.
 
+- **Stored lifecycles.** `addAccount`, `addPocket` and `addCategory` accept `active` and `archived`
+  rows and throw `InactiveReference(row.id)` for `referenceOnly` or `tombstoned`. `addEntry` and
+  `updateEntry` accept only `active` entries.
+- **Purging a referenced category** removes its plans as it becomes `referenceOnly`.
+- **Plans need an amount.** `addPlan` and `updatePlan` throw `ZeroAmount`. A saved zero-amount plan
+  still loads and reports `ZeroAmount` when resolved.
+- **Pocket transfer flag.** A pocket carries `incomingTransfersAsExpenses` only when its account type
+  allows it: `addPocket`, `updatePocket` and `updateAccount` clear it otherwise. `analysisItems`
+  also ignores the flag on a saved row whose account type does not allow it.
 - **Entry validation** runs `validated(entry)` in order: zero amount, source holder, prior-reference
   exemption, category kind/lifecycle, destination holder, self-transfer accepted, destination
   lifecycle, then transfer normalization (a negative transfer is stored positive with endpoints
   swapped). The check order is observable.
-- **`updateEntry` locks system entries.** When the previous entry is a system kind, changing its
+- **`updateEntry` locks system entries.** An update can never change `systemKind`, in either
+  direction. When the previous entry is a system kind, changing its
   `name`, `categoryID`, or `includeInAnalysis` throws `SystemEntryLocked(entry.id)`; amount, date,
   holders, and note stay editable (`setOpeningBalance` builds a `systemKind: openingBalance` entry with
   `includeInAnalysis: false`). A note-only edit on a system entry passes the existing validation path.
@@ -151,7 +161,7 @@ is a no-op returning `[]`.
   set, so a caller can never create or rewrite pocket links through the account edit surface. Both
   normalize `statementDay` via `withNormalizedStatementDay()` (clamp to 1–28, non-card → `null`).
 - **`updateAccount` pocket-demotion cascade.** Moving an account to a less-alive lifecycle demotes
-  any pocket that would otherwise outlive it (`_demotePocketsBelow`), appended after the account
+  any pocket that would otherwise outlive it (`_alignPocketsWith`), appended after the account
   upsert, so a pocket is never more alive than its account.
 - **`statementDay`** is normalized on both `addAccount` and `updateAccount`: cards retain `null`
   or a value clamped to 1-28; other account types store `null`
