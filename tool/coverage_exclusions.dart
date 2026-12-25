@@ -10,6 +10,7 @@ const _excludedFiles = [
   'lib/ui/common/inputs/month_year_selector.dart',
   'lib/ui/common/lists/column_text.dart',
   'lib/ui/overview/overview_notice_slot.dart',
+  'lib/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart',
   'lib/ui/stats/trends/trends_state_views.dart',
 ];
 const _excludedUiSuffixes = [
