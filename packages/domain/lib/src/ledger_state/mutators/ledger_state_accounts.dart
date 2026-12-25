@@ -61,17 +61,17 @@ extension LedgerStateAccounts on LedgerState {
 
   List<LedgerChange> _alignPocketsWith(Account account) {
     final changes = <LedgerChange>[];
-    for (final pocketID in account.subPocketIDs) {
-      final pocket = _moneySources[pocketID]?.asPocket;
-      if (pocket == null) continue;
-
+    final pockets = account.subPocketIDs
+        .map((id) => _moneySources[id]?.asPocket)
+        .nonNulls;
+    for (final pocket in pockets) {
       final eligible = pocket.withEligibleTransferFlag(account.type);
       final aligned = account.lifecycle.isAtLeastAsAliveAs(eligible.lifecycle)
           ? eligible
           : eligible.settingLifecycle(account.lifecycle);
       if (aligned == pocket) continue;
 
-      _moneySources[pocketID] = PocketSource(aligned);
+      _moneySources[aligned.id] = PocketSource(aligned);
       changes.add(UpsertPocket(aligned));
     }
     return changes;
