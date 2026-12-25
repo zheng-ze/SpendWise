@@ -135,7 +135,8 @@ is a no-op returning `[]`.
   still loads and reports `ZeroAmount` when resolved.
 - **Pocket transfer flag.** A pocket carries `incomingTransfersAsExpenses` only when its account type
   allows it: `addPocket`, `updatePocket` and `updateAccount` clear it otherwise. `analysisItems`
-  also ignores the flag on a saved row whose account type does not allow it.
+  and `Accounting.totals` also ignore the flag on a saved row whose account type does not allow it,
+  both through `Accounting.expensingType`.
 - **Entry validation** runs `validated(entry)` in order: zero amount, source holder, prior-reference
   exemption, category kind/lifecycle, destination holder, self-transfer accepted, destination
   lifecycle, then transfer normalization (a negative transfer is stored positive with endpoints

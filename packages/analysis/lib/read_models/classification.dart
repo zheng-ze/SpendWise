@@ -32,8 +32,8 @@ List<AnalysisItem> classify(
 }
 
 List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
-  final destinationType = _expensingType(entry.destinationID, ledger);
-  final sourceType = _expensingType(entry.sourceID, ledger);
+  final destinationType = Accounting.expensingType(entry.destinationID, ledger);
+  final sourceType = Accounting.expensingType(entry.sourceID, ledger);
   return [
     if (destinationType != null)
       AnalysisItem(
@@ -75,15 +75,6 @@ List<AnalysisItem> _categorizedItems(
       kind: kind,
     ),
   ];
-}
-
-AccountType? _expensingType(String? holderID, LedgerView ledger) {
-  final holder = ledger.moneySources[holderID];
-  if (holder == null || !holder.incomingTransfersAsExpenses) return null;
-
-  final account = holder.asAccount ?? ledger.owningAccount(holder.id);
-  final type = account?.type;
-  return type != null && type.allowsTransfersAsExpense ? type : null;
 }
 
 String? mainBucketID(String? rawLeafID, LedgerView state) {

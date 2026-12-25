@@ -8,6 +8,30 @@ void main() {
   final b = uuid(2);
 
   group('Accounting.totals', () {
+    test('a saved flag on a pocket of an ineligible account is ignored', () {
+      final ledger = LedgerState.replaying([
+        UpsertAccount(
+          account(a, type: AccountType.checking, subPocketIDs: {uuid(3)}),
+        ),
+        UpsertPocket(pocket(uuid(3), incomingTransfersAsExpenses: true)),
+        UpsertAccount(account(b)),
+      ]);
+      final sourceIDs = ledger.moneySources.keys.toSet();
+
+      for (final transfer in [
+        entry(amount: money(40), sourceID: b, destinationID: uuid(3)),
+        entry(amount: money(40), sourceID: uuid(3), destinationID: b),
+      ]) {
+        final result = Accounting.totals(
+          transfer,
+          ledger,
+          sourceIDs: sourceIDs,
+        );
+
+        expect(result, (income: Decimal.zero, expense: Decimal.zero));
+      }
+    });
+
     test('a plain expense counts as expense', () {
       final ledger = LedgerState()..addAccount(account(a));
       final e = entry(amount: money(-50), sourceID: a);
