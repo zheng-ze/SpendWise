@@ -206,6 +206,38 @@ class Screen extends State<StatefulWidget> {
     await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
   }
 
+  Future<void> test_reports_a_this_qualified_builder_tear_off() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) => Builder(builder: this.helper);
+
+  Widget helper(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    return Widget();
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
+  Future<void> test_reports_a_class_qualified_builder_tear_off() async {
+    const source =
+        '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> {
+  Widget build(BuildContext context) => Builder(builder: Screen.helper);
+
+  static Widget helper(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    return Widget();
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'addPostFrameCallback', last: true);
+  }
+
   Future<void> test_allows_a_helper_called_only_from_a_callback() async {
     const source =
         '''

@@ -94,11 +94,16 @@ class _BuildWalker extends RecursiveAstVisitor<void> {
   @override
   void visitNamedArgument(NamedArgument node) {
     final argument = node.argumentExpression;
-    if (isBuilderName(node.name.lexeme) && argument is SimpleIdentifier) {
-      _follow(argument.element);
-    }
+    if (isBuilderName(node.name.lexeme)) _follow(_tornOff(argument));
     super.visitNamedArgument(node);
   }
+
+  Element? _tornOff(Expression argument) => switch (argument) {
+    SimpleIdentifier() => argument.element,
+    PrefixedIdentifier() => argument.identifier.element,
+    PropertyAccess() => argument.propertyName.element,
+    _ => null,
+  };
 
   void _follow(Element? called) {
     final element = called?.baseElement;
