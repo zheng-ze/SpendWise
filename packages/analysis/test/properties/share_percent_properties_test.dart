@@ -26,22 +26,16 @@ void main() {
 
   property('breakdown shares sum to 100, seed $propertySeed', () {
     var rows = 0;
-    var hasFailed = false;
+    final failures = FailureTracker();
     forAll(
       ledgerOps(),
-      (ops) {
-        var passed = false;
-        try {
-          rows += _expectWholeBreakdowns(ledgerAfter(ops));
-          passed = true;
-        } finally {
-          hasFailed = hasFailed || !passed;
-        }
-      },
+      (ops) => failures.track(() {
+        rows += _expectWholeBreakdowns(ledgerAfter(ops));
+      }),
       seed: propertySeed,
       maxExamples: propertyRuns(_runs),
       tearDownAll: () {
-        if (hasFailed) return;
+        if (failures.hasFailed) return;
         expect(rows, isPositive);
       },
     );

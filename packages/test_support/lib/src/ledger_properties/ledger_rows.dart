@@ -64,6 +64,24 @@ String? _pickedCategoryID(
   return picks.optionalId(ids);
 }
 
+({String sourceID, String? destinationID, String? categoryID}) _pickedRoute(
+  LedgerPicks picks,
+  LedgerView ledger,
+  Decimal amount,
+) {
+  final sources = ledger.moneySources.keys;
+  final destinationID = picks.chance(30) ? picks.existingId(sources) : null;
+  final sourceID = picks.existingId(sources);
+  final categoryID = destinationID != null && picks.chance(90)
+      ? null
+      : _pickedCategoryID(picks, ledger, amount);
+  return (
+    sourceID: sourceID,
+    destinationID: destinationID,
+    categoryID: categoryID,
+  );
+}
+
 Entry pickedEntry(
   LedgerPicks picks,
   String id,
@@ -71,18 +89,15 @@ Entry pickedEntry(
   SystemEntryKind? systemKind,
 }) {
   final amount = picks.amount();
-  final sources = ledger.moneySources.keys;
-  final destinationID = picks.chance(30) ? picks.existingId(sources) : null;
+  final route = _pickedRoute(picks, ledger, amount);
   return Entry(
     id: id,
     date: picks.date(),
     amount: amount,
     name: 'entry ${picks.number(3)}',
-    sourceID: picks.existingId(sources),
-    destinationID: destinationID,
-    categoryID: destinationID != null && picks.chance(90)
-        ? null
-        : _pickedCategoryID(picks, ledger, amount),
+    sourceID: route.sourceID,
+    destinationID: route.destinationID,
+    categoryID: route.categoryID,
     includeInAnalysis: picks.chance(80),
     systemKind: systemKind,
     lifecycle: picks.lifecycle(),
@@ -91,19 +106,16 @@ Entry pickedEntry(
 
 RecurringPlan pickedPlan(LedgerPicks picks, String id, LedgerView ledger) {
   final amount = picks.amount();
-  final sources = ledger.moneySources.keys;
-  final destinationID = picks.chance(30) ? picks.existingId(sources) : null;
+  final route = _pickedRoute(picks, ledger, amount);
   final anchor = picks.date();
   return RecurringPlan(
     id: id,
     template: EntryTemplate(
       amount: amount,
       name: 'plan',
-      sourceID: picks.existingId(sources),
-      destinationID: destinationID,
-      categoryID: destinationID != null && picks.chance(90)
-          ? null
-          : _pickedCategoryID(picks, ledger, amount),
+      sourceID: route.sourceID,
+      destinationID: route.destinationID,
+      categoryID: route.categoryID,
     ),
     frequency: picks.of(RecurrenceFrequency.values),
     anchor: anchor,

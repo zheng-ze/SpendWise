@@ -26,7 +26,7 @@ void main() {
       maxCommandTries: _steps * 3,
       maxShrinkingCycles: 2000,
       tearDown: () {
-        if (behavior.hasFailed) return;
+        if (behavior.failures.hasFailed) return;
         _expectEveryKindExercised(tally);
       },
     );

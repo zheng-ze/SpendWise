@@ -6,7 +6,7 @@ const pocketIdBase = 200;
 const categoryIdBase = 300;
 const entryIdBase = 400;
 const planIdBase = 500;
-const unknownId = 999;
+const _unknownId = 999;
 
 final DateTime ledgerPropertyEpoch = DateTime.utc(2026);
 
@@ -36,7 +36,7 @@ class LedgerPicks {
 
   String existingId(Iterable<String> ids) {
     final known = ids.toList();
-    if (known.isEmpty || chance(_unknownRate)) return testId(unknownId);
+    if (known.isEmpty || chance(_unknownRate)) return testId(_unknownId);
     return of(known);
   }
 

@@ -27,8 +27,7 @@ extension LedgerStateSweep on LedgerState {
     _categories.remove(categoryID);
     final changes = <LedgerChange>[
       DeleteCategory(categoryID),
-      ..._removePlansCategorized(categoryID),
-      ..._removeBudgetCategorized(categoryID),
+      ..._removeCategoryDependents(categoryID),
     ];
     if (parentID == null) return changes;
 

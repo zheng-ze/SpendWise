@@ -15,22 +15,16 @@ const _timeout = Timeout(Duration(minutes: 5));
 void main() {
   property('budget spend equals its counted total, seed $propertySeed', () {
     var counted = 0;
-    var hasFailed = false;
+    final failures = FailureTracker();
     forAll(
       ledgerOps(),
-      (ops) {
-        var passed = false;
-        try {
-          counted += _expectSameSpend(_budgeted(ledgerAfter(ops)));
-          passed = true;
-        } finally {
-          hasFailed = hasFailed || !passed;
-        }
-      },
+      (ops) => failures.track(() {
+        counted += _expectSameSpend(_budgeted(ledgerAfter(ops)));
+      }),
       seed: propertySeed,
       maxExamples: propertyRuns(_runs),
       tearDownAll: () {
-        if (hasFailed) return;
+        if (failures.hasFailed) return;
         expect(counted, isPositive);
       },
     );

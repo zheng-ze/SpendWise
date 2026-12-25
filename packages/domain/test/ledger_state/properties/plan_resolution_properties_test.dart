@@ -13,22 +13,16 @@ const _timeout = Timeout(Duration(minutes: 5));
 void main() {
   property('daily and one-off resolution agree, seed $propertySeed', () {
     var generated = 0;
-    var hasFailed = false;
+    final failures = FailureTracker();
     forAll(
       ledgerOps(maxLength: 30),
-      (ops) {
-        var passed = false;
-        try {
-          generated += _expectSameResolution(ledgerAfter(ops));
-          passed = true;
-        } finally {
-          hasFailed = hasFailed || !passed;
-        }
-      },
+      (ops) => failures.track(() {
+        generated += _expectSameResolution(ledgerAfter(ops));
+      }),
       seed: propertySeed,
       maxExamples: propertyRuns(_runs),
       tearDownAll: () {
-        if (hasFailed) return;
+        if (failures.hasFailed) return;
         expect(generated, isPositive);
       },
     );
@@ -62,12 +56,5 @@ List<Object> _rowsWithoutCursors(LedgerView ledger) {
     for (final MapEntry(:key, :value) in ledger.plans.entries)
       key: (value.template, value.frequency, value.anchor, value.endDate),
   };
-  return [
-    ledger.moneySources,
-    ledger.entries,
-    ledger.binnedEntries,
-    ledger.categories,
-    plans,
-    ledger.budgets,
-  ];
+  return ledgerRows(ledger, plans: plans);
 }

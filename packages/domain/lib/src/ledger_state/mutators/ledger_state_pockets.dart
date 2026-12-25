@@ -23,10 +23,10 @@ extension LedgerStatePockets on LedgerState {
     final requested = pocket.settingLifecycle(
       _editableLifecycle(existing.lifecycle),
     );
-    final alive = _willOutliveParentAccount(requested)
+    final parent = _owningAccount(pocket.id);
+    final alive = _willOutliveAccount(requested, parent)
         ? requested.settingLifecycle(existing.lifecycle)
         : requested;
-    final parent = _owningAccount(pocket.id);
     final stored = parent == null
         ? alive
         : alive.withEligibleTransferFlag(parent.type);
@@ -51,14 +51,13 @@ extension LedgerStatePockets on LedgerState {
       return _checked([]);
     }
     final restored = pocket.settingLifecycle(LifecycleState.active);
-    if (_willOutliveParentAccount(restored)) return _checked([]);
+    if (_willOutliveAccount(restored, _owningAccount(id))) return _checked([]);
 
     _moneySources[id] = PocketSource(restored);
     return _checked([UpsertPocket(restored)]);
   }
 
-  bool _willOutliveParentAccount(SubPocket pocket) {
-    final parent = _owningAccount(pocket.id);
+  bool _willOutliveAccount(SubPocket pocket, Account? parent) {
     return !(parent?.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle) ?? false);
   }
 }

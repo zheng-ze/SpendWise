@@ -7,12 +7,12 @@ enum LedgerOutcome { changed, noChange, rejected }
 
 typedef ReplayedChanges = List<LedgerChange> Function(List<LedgerChange>);
 
-List<Object> ledgerRows(LedgerView ledger) => [
+List<Object> ledgerRows(LedgerView ledger, {Object? plans}) => [
   Map.of(ledger.moneySources),
   Map.of(ledger.entries),
   Map.of(ledger.binnedEntries),
   Map.of(ledger.categories),
-  Map.of(ledger.plans),
+  plans ?? Map.of(ledger.plans),
   Map.of(ledger.budgets),
 ];
 
@@ -37,9 +37,10 @@ LedgerOutcome checkLedgerStep(
   expect(ledgerRows(before), rowsBefore, reason: 'snapshot changed by $op');
   final copy = before.snapshot()..apply(replayed?.call(changes) ?? changes);
   expect(ledgerRows(copy), ledgerRows(ledger), reason: 'replay of $op');
-  _expectBalancesMatchEntries(ledger, op);
+  final held = _heldTotal(ledger);
+  _expectBalancesMatchEntries(ledger, held, op);
   if (changes.every((change) => _onlyMovesMoney(change, before))) {
-    expect(_heldTotal(ledger), _heldTotal(before), reason: 'transfer $op');
+    expect(held, _heldTotal(before), reason: 'transfer $op');
   }
   return changes.isEmpty ? LedgerOutcome.noChange : LedgerOutcome.changed;
 }
@@ -66,9 +67,9 @@ Decimal _heldTotal(LedgerView ledger) {
   );
 }
 
-void _expectBalancesMatchEntries(LedgerView ledger, LedgerOp op) {
+void _expectBalancesMatchEntries(LedgerView ledger, Decimal held, LedgerOp op) {
   final external = ledger.entries.values
       .where((entry) => !entry.isTransfer)
       .fold(Decimal.zero, (sum, entry) => sum + entry.amount);
-  expect(_heldTotal(ledger), external, reason: 'balances after $op');
+  expect(held, external, reason: 'balances after $op');
 }

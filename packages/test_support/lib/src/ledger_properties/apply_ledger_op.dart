@@ -106,18 +106,19 @@ LedgerOp _nestedOp(LedgerPicks picks) => LedgerOp(picks.of(_nestableKinds), [
   for (var i = 0; i < ledgerOpPickCount; i++) picks.number(ledgerOpPickLimit),
 ]);
 
-bool _isAccepted(LedgerState ledger, LedgerOp op) {
+void applyIfAccepted(LedgerState ledger, LedgerOp op) {
   try {
     applyLedgerOp(ledger, op);
-    return true;
   } on LedgerError {
-    return false;
+    return;
+  } on AbortedTransaction {
+    return;
   }
 }
 
 List<LedgerChange> _replaceContents(LedgerState ledger, LedgerPicks picks) {
   final replacement = ledger.snapshot();
-  _isAccepted(replacement, _nestedOp(picks));
+  applyIfAccepted(replacement, _nestedOp(picks));
   return ledger.replaceContents(replacement);
 }
 
