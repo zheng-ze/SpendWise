@@ -125,7 +125,7 @@ All amounts are `Decimal`; both mutators reject a limit `<= 0` with `ZeroAmount`
 **Invariant.** Clause 16 requires every budget's category to resolve. Clause 17
 (`_assertBudgetLimitPositive`, `ledger_state_invariants_budgets.dart`) requires every stored budget to
 have `limit > 0` and fails with "budget <id> has a nonpositive limit". `LedgerState.replaying` runs
-the invariants, so load rejects a nonpositive limit. Clause 18 (`_assertBudgetScopeUnique`) requires at
+the invariants, so load rejects a nonpositive limit. Clause 19 (`_assertBudgetScopeUnique`) requires at
 most one budget per scope, including one overall budget; replay rejects a second budget for a scope.
 
 ## Spend math (packages/analysis)
