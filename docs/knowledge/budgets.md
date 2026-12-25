@@ -560,7 +560,7 @@ The shared controller adds no timer or pane ownership to hide an asynchronous ga
   `updateBudgetLimit` throws `UnknownBudget` or `ZeroAmount`. (`ledger_state_budgets.dart`)
 - Invariant clause 17: every stored budget has `limit > 0`.
   (`ledger_state_invariants_budgets.dart`)
-- Invariant clause 18: at most one budget per scope. (`ledger_state_invariants_budgets.dart`)
+- Invariant clause 19: at most one budget per scope. (`ledger_state_invariants_budgets.dart`)
 - `BudgetEditRequested` is payload-free. `BudgetsFlow` runs one `_EditSession` at a time, rechecks
   `_editStillValid` after the action sheet and after the delete dialog return, and retires the
   session on budget change (through the controller's shown-budget hook), ledger replacement and disposal. (`budgets_flow.dart:_handleDetailStep`)
