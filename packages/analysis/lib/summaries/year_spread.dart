@@ -76,7 +76,7 @@ YearSpread yearSpread({
   final ofKind = items.where((item) => item.kind == kind).toList();
   final slots = <YearSlot>[];
   for (var year = endYear - 2; year <= endYear; year++) {
-    final window = DateRange(DateTime.utc(year), DateTime.utc(year + 1));
+    final window = yearWindow(DateTime.utc(year));
     var total = Decimal.zero;
     var count = 0;
     for (final item in ofKind) {

@@ -442,6 +442,24 @@ void main() {
     expect(nextYear.limit, dec('150'));
   });
 
+  test('the chart months follow the displayed year', () async {
+    final container = detailContainer(
+      ledger: detailLedger(budgets: [detailBudget()]),
+      clock: DetailClock(october),
+    );
+    keepDetailAlive(container);
+    await settledDetail(container);
+    container
+        .read(budgetDetailViewModelProvider(detailBudgetID).notifier)
+        .changeYear(DateTime.utc(2027));
+
+    final state = await settledDetail(container);
+
+    expect(state.projection?.months, [
+      for (var month = 1; month <= 12; month++) DateTime.utc(2027, month),
+    ]);
+  });
+
   test('the chart scale includes the limit', () async {
     final container = detailContainer(
       ledger: detailLedger(budgets: [detailBudget()]),

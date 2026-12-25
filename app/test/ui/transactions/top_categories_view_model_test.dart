@@ -17,7 +17,6 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
-import 'package:spendwise/ui/stats/helpers/stats_window.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_state.dart';

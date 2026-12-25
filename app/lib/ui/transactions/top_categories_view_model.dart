@@ -14,7 +14,6 @@ import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
-import 'package:spendwise/ui/stats/helpers/stats_window.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_state.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';

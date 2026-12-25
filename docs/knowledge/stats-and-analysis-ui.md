@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-19
+Last reconciled: 2026-12-25
 
 ## Feature overview
 
@@ -44,10 +44,8 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   tap-to-view and swipe-delete.
 - `app/lib/ui/common/sheets/sliver_tray.dart` - the shared sliver tray used by the Category Detail
   trend card.
-- `app/lib/ui/stats/helpers/slices.dart` - category slice and roll-up helpers referenced only by tests,
-  retained for the Transactions versus analysis accounting contract.
 - `app/lib/ui/format/analysis_bucket_name.dart` - `analysisBucketName` and `uncategorizedName`: the
-  shared display name for a null (Uncategorized) or synthetic transfer bucket ID, used by slices.
+  shared display name for a null (Uncategorized) or synthetic transfer bucket ID.
 - `packages/analysis/lib/read_models/classification.dart` - `rollUp`, with the filtering helpers in
   `analysis_item_list.dart` (see `recurring-plans-and-accounting.md`).
 - `app/lib/ledger/analysis_cache.dart` - source-revision-stamped cache; ownership and acceptance
@@ -75,25 +73,23 @@ the future and include committed scoped totals and selected entries; the trend g
 year-mode end after the current year, and `categoryDetailSpread` rejects one. The spread remains a
 rolling endpoint read; the page requests December to obtain January through December
 (`packages/analysis/lib/category_detail/category_detail.dart:categoryDetailSpread`,
-`app/test/ledger/analysis_category_detail_query_test.dart`:
-`future month endpoints are ready while future year endpoints fail`).
+`packages/analysis/test/category_detail_test.dart`:
+`future month spreads include saved scoped selections`,
+`future year spread ends fail while missing main gives empty metadata`).
 
 The auto-dispose `categoryDetailViewModelProvider` and
 `categoryDetailIntentProvider` are keyed by unchanged `CategoryDetailArgs`. The ViewModel projects
-shared query values and has no direct cache listeners or `AnalysisScan` use. Provider dependencies
+shared query values and has no direct cache listeners. Provider dependencies
 own route lifetime; the shared session and `AnalysisQueries` retain refresh, replacement and cache
 ownership (`app/lib/ui/stats/category_detail/category_detail_view_model.dart`,
 `app/test/ui/stats/category_detail/category_detail_lifecycle_test.dart`,
 `app/test/boot/category_detail_cache_retry_test.dart`).
 
-Slices filter cache items by kind and window, roll up to main-category buckets with
-`rollUp`, and sort by amount descending. Slice color comes from the category's
-`colorHex`; Uncategorized and synthetic transfer buckets use the gray fallback, and take their names from
-`analysisBucketName`. Treat-as-expense
-transfers use synthetic buckets by destination account type (`app/lib/ui/stats/helpers/slices.dart`,
-`packages/domain/lib/src/accounting.dart:classify`). Trends continues to own those slice
-projections; Category Detail uses the pure evaluators behind `AnalysisQueries` instead of the former
-`AnalysisScan` path.
+The category breakdown filters items by kind and window, rolls up to main-category or subcategory
+buckets, and sorts by amount descending (`packages/analysis/lib/breakdowns/category_breakdown.dart`).
+Uncategorized and synthetic transfer buckets take their names from `analysisBucketName`.
+Treat-as-expense transfers use synthetic buckets by destination account type
+(`packages/analysis/lib/read_models/classification.dart`).
 
 ## Trends period state
 
@@ -383,10 +379,9 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   applies category inclusion gates. Both totals respect entry-level `includeInAnalysis` and count
   treat-as-expense transfers (`classify`, `Accounting.totals`,
   `app/test/ui/transactions_stats_totals_parity_test.dart`).
-- The domain classifies treat-as-expense transfers into synthetic account-type buckets; retained
-  slice helpers label those buckets and keep them non-navigable (`classify`,
-  `app/lib/ui/stats/helpers/slices.dart:Slice.isNavigable`).
-- Slice fractions guard zero totals.
+- Treat-as-expense transfers are classified into synthetic account-type buckets; the Trends
+  breakdown labels those buckets and keeps them non-navigable
+  (`app/lib/ui/stats/trends/trends_breakdown.dart:projectBreakdownRow`).
 - A trend period with zero total draws no bar, while its axis label remains selectable. An empty
   effective selected period still shows its signed zero headline and the empty-entry message.
 - Category Detail scope and trend intent are route-local and independent of `trendsIntentProvider`.
@@ -395,8 +390,8 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
   auto-dispose families keyed by the incoming args (`app/lib/ui/stats/trends_flow.dart:_openCategoryDetail`,
   `category_detail_view_model.dart:categoryDetailIntentProvider`,
   `app/test/ui/stats/category_detail/category_detail_lifecycle_test.dart`).
-- The former `SubcategoryTable`, category `TrendCard`, and `TrendLineChart` are removed. Keep
-  `app/lib/ui/stats/helpers/trend.dart`: `budget_detail_view_model.dart` still calls `trendMonths`.
+- The budget detail chart takes its months from `BudgetDetail.slots`
+  (`app/lib/ui/budgets/budget_detail/budget_detail_view_model.dart`).
 - `packages/analysis/lib/trends/trends_calendar.dart`: the supported years are the complete calendar years inside `DateTime`'s range of -271821 through 275760.
 - `packages/analysis/lib/summaries/trends_page.dart` and `category_detail_page.dart` carry domain values only. The trend's bounds come from the first record in the effective scope, and the incoming period never moves with the trend.
 
@@ -405,8 +400,8 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 - Category Detail reads only through the shared `AnalysisQueries`; its one composite result must match the
   current Ledger revision, and the spread evaluation day must match `todayProvider` before financial
   content appears (`CategoryDetailNotifier.build`, `projectCategoryDetailPage`).
-- Slices roll categories up to main buckets, preserve synthetic transfer buckets, and sort by
-  amount descending (`rollUp`, `app/lib/ui/stats/helpers/slices.dart:slices`).
+- The category breakdown rolls categories up to main buckets, preserves synthetic transfer buckets,
+  and sorts by amount descending (`categoryBreakdown`).
 - The Trends tiles are covered by logic tests of the mappers and the projection:
   `app/test/ui/stats/trends_movers_mapping_test.dart`, `trends_fixed_mapping_test.dart`,
   `trends_savings_mapping_test.dart`, `trends_day_of_week_mapping_test.dart` and

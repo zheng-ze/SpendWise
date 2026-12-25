@@ -127,9 +127,6 @@ PeriodBreakdown _breakdown(
   );
 }
 
-DateRange _yearWindow(int year) =>
-    DateRange(DateTime.utc(year), DateTime.utc(year + 1));
-
 void main() {
   test('mayBreakdownMatchesPeriodAndMonthSlotAtBothLevels', () {
     final state = _populated();
@@ -216,7 +213,10 @@ void main() {
     );
 
     for (final year in [2026, 2027]) {
-      final period = evaluate(PeriodQuery(window: _yearWindow(year)), state);
+      final period = evaluate(
+        PeriodQuery(window: yearWindow(DateTime.utc(year))),
+        state,
+      );
       final slot = spread.slots.singleWhere(
         (candidate) => candidate.year == year,
       );
@@ -228,7 +228,7 @@ void main() {
           mode: AnalysisPeriodMode.year,
           level: level,
         );
-        expect(breakdown.window, _yearWindow(year));
+        expect(breakdown.window, yearWindow(DateTime.utc(year)));
         expect(_rowsTotal(breakdown), period.spent);
         expect(_rowsTotal(breakdown), slot.total);
       }
@@ -256,7 +256,7 @@ void main() {
       mode: AnalysisPeriodMode.year,
     );
     expect(futureYear.total, Decimal.parse(_futureDecemberTotal));
-    expect(futureYear.window, _yearWindow(2028));
+    expect(futureYear.window, yearWindow(DateTime.utc(2028)));
     expect(futureYear.rows.map((row) => row.bucketID), [_mainID]);
 
     expect(
