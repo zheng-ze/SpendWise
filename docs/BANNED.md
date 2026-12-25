@@ -5,7 +5,9 @@ rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rule
 `tool/git_rules.dart` compare files with the base branch, the `pubspec` rules in
 `tool/pubspec_rules.dart` read every dependency entry of a `pubspec.yaml`, and the `graph` rules in
 `tool/import_graph.dart` read the import graph of all packages. The `config` rules in
-`tool/lint_config_rules.dart` check the lint setup itself. Analyzer lints fail in every file. Regex and pubspec rules
+`tool/lint_config_rules.dart` check the lint setup itself. The `hygiene` rules in
+`tool/hygiene_rules.dart` and `tool/dependency_registry.dart` check files of every kind, and `ci` rules
+run only in a workflow. Analyzer lints fail in every file. Regex and pubspec rules
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative.
 
@@ -161,6 +163,18 @@ the same PR.
 | STR-2 | RegExp( outside a top-level final | use a top-level final | regex | none | #725 | enforced |
 | STR-3 | string + concatenation in a loop | use StringBuffer (use_string_buffers) | lint | none | #725 | enforced |
 | STR-4 | interpolating a nullable value and toString() on one | handle the null case | plugin | none | #725 | enforced |
+| HYG-1 | a tracked file that .gitignore matches | untrack it and keep it ignored in .gitignore | hygiene | none | #729 | enforced |
+| HYG-2 | a hosted dependency without a caret constraint | use a caret constraint such as ^1.2.3 | pubspec | none | #729 | enforced |
+| HYG-3 | a path dependency outside the monorepo or a custom registry | use a package in tool/packages.txt or a pub.dev version | pubspec | none | #729 | enforced |
+| HYG-5 | a hand-edited or stale generated file | regenerate it with dart run build_runner build | ci | none | #729 | enforced |
+| HYG-6 | an unrecorded, stale or non-permissive dependency | keep one complete row per hosted dependency in docs/DEPENDENCIES.md with a permissive licence | hygiene | none | #729 | enforced |
+| HYG-7 | a committed signing key, keystore or .env file | keep it outside git; commit a .env.example for the key names | hygiene | none | #729 | enforced |
+| HYG-8 | a secret anywhere in the git history | rotate the secret, then remove it | ci | none | #729 | enforced |
+| HYG-9 | a tracked file over 500 KB | shrink it or keep it outside git | hygiene | none | #729 | enforced |
+| HYG-10 | a merge conflict marker | resolve the conflict | hygiene | none | #729 | enforced |
+| HYG-11 | CR line endings, trailing whitespace or a missing final newline | use LF, trim line ends and end the file with a newline | hygiene | none | #729 | enforced |
+| HYG-12 | a GitHub action or container image referenced by tag | pin a commit SHA with a version comment, or an image digest | hygiene | none | #729 | enforced |
+| HYG-13 | a Gradle wrapper without a distribution checksum | set distributionSha256Sum | hygiene | none | #729 | enforced |
 
 SEC-4 replaces the earlier `plain-http` rule and also checks tests. The XML namespace URIs of the xlsx
 test fixtures are identifiers, not network addresses; they live in `app/test/support/xlsx_namespaces.dart`,
@@ -333,3 +347,16 @@ declaring scope reassigns or clears, directly or through a helper. TEST-9 skips 
 files. TEST-10 replaces the earlier `golden-test` rule; `mocktail` is allowed and BOUND-9 covers
 `mockito` in a pubspec. TEST-13 and TEST-14 are syntactic guards: TEST-14 cannot see that a plain
 closure returns a future.
+
+The HYG rules guard repository hygiene. The `hygiene` mechanism in `tool/hygiene_rules.dart` and
+`tool/dependency_registry.dart` checks every kind of tracked file, not only Dart sources: the edited
+ones in the PR gate and all of them with `--all`. There is no HYG-4
+row: an unused dependency is BOUND-21, and no second check reports it. An `any` version and a git
+source stay under BOUND-20. HYG-1 reads the repository's `.gitignore` files only, and a committed
+`.env` file is also reported by HYG-7. With `--staged`, the file rules read the staged content.
+HYG-6 reports a stale row when any pubspec is edited. HYG-8 scans the history of the checked-out
+commit on a pull request or push, and of every branch on the weekly run. `.gitleaksignore` lists confirmed false positives in history
+by exact fingerprint; a real secret is rotated and never listed. HYG-11 skips trailing whitespace in Markdown, and skips
+`app/drift_schemas/` because DATA-6 forbids editing a released snapshot. HYG-12 reads the YAML under
+`.github/`; it recognizes `uses:`, `image:`, `container:` and references to a named registry, so a
+bare Docker Hub name inside a shell command is not seen. HYG-5 and HYG-8 run only in CI.

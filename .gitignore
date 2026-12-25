@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 **/build/
 **/coverage/
+**/coverage_tmp/
 packages/*/pubspec.lock
 tool/pubspec.lock
 
@@ -65,3 +66,8 @@ prototypes
 
 # Local macOS signing team (see README)
 app/macos/Runner/Configs/Signing.local.xcconfig
+
+# Local environment files
+.env
+.env.*
+!.env.example

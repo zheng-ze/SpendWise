@@ -10,7 +10,6 @@ const lintsGroup = 'lints';
 const _rootOptionsPath = 'analysis_options.yaml';
 const _analyzeScriptPath = 'tool/analyze_changed.sh';
 const _baseInclude = 'package:very_good_analysis/analysis_options.yaml';
-const _basePackage = 'very_good_analysis';
 const _includeKey = 'include';
 const _analyzeCommand = 'dart analyze';
 const _commentMarker = '#';
@@ -282,7 +281,7 @@ bool _isAllowedOverride(String package, String key, YamlMap options) {
 
 PubspecEntry? _basePin(String path) => parsePubspec(
   File(path).readAsStringSync(),
-).where((entry) => entry.name == _basePackage).firstOrNull;
+).where((entry) => entry.name == sharedLintPackage).firstOrNull;
 
 String? _sharedVersion(List<RepoPackage> packages) {
   final counts = <String, int>{};

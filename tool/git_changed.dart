@@ -9,7 +9,11 @@ final class GitFailure implements Exception {
 }
 
 String _git(List<String> arguments) {
-  final result = Process.runSync('git', arguments);
+  final result = Process.runSync('git', [
+    '-c',
+    'core.quotePath=false',
+    ...arguments,
+  ]);
   if (result.exitCode != 0) {
     throw GitFailure('git ${arguments.join(' ')} failed: ${result.stderr}');
   }
@@ -46,6 +50,29 @@ List<String> stagedFiles({bool includeDeleted = false}) => _lines(
     if (_isMerging()) 'MERGE_HEAD',
   ]),
 );
+
+List<String> trackedFiles() => _lines(_git(['ls-files']));
+
+List<String> trackedIgnoredFiles() => _lines(
+  _git(['ls-files', '-c', '-i', '--exclude-per-directory=.gitignore']),
+);
+
+Set<String> stagedRegularFiles() => {
+  for (final line in _lines(_git(['ls-files', '-s'])))
+    if (line.startsWith('100')) line.substring(line.indexOf('\t') + 1),
+};
+
+List<int> stagedBytes(String path) {
+  final result = Process.runSync('git', [
+    'show',
+    ':$path',
+  ], stdoutEncoding: null);
+  final output = result.stdout;
+  if (result.exitCode != 0 || output is! List<int>) {
+    throw GitFailure('git show :$path failed: ${result.stderr}');
+  }
+  return output;
+}
 
 const _defaultBranchRef = 'origin/main';
 

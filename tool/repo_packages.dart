@@ -15,6 +15,18 @@ class RepoPackage {
   String get libPath => '$path/lib';
 }
 
+String normalizePath(String path) {
+  final parts = <String>[];
+  for (final part in path.split('/')) {
+    if (part == '..' && parts.isNotEmpty && parts.last != '..') {
+      parts.removeLast();
+    } else if (part != '.' && part.isNotEmpty) {
+      parts.add(part);
+    }
+  }
+  return parts.join('/');
+}
+
 List<RepoPackage> repoPackages() {
   final listing = File(_packagesFile);
   if (!listing.existsSync()) return const [];

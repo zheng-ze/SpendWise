@@ -27,13 +27,15 @@ class GitViolation {
       '$path: [${rule.id}] ${rule.banned}; ${rule.alternative}';
 }
 
+const releasedSnapshots = 'app/drift_schemas/';
+
 const gitRules = <GitRule>[
   GitRule(
     id: 'DATA-6',
     group: 'persistence',
     banned: 'editing or deleting a released drift schema snapshot',
     alternative: 'add a new migration step',
-    paths: ['app/drift_schemas/'],
+    paths: [releasedSnapshots],
   ),
 ];
 
