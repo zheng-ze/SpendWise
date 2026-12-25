@@ -49,7 +49,7 @@ jobs:
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$'
+          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$|^\.github/actions/'
           files=""
           if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
           if [ -z "$base" ] || grep -qE "$pubspec_paths" <<< "$files"; then
@@ -72,12 +72,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Verify app lockfile
         working-directory: app

@@ -1,0 +1,4 @@
+rules:
+  # actionlint 1.7.12 rejects the newer `uses: $/path` form that this audit asks for.
+  self-repository:
+    disable: true

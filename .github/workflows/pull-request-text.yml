@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           types='feat|fix|refactor|perf|test|docs|build|ci|chore|style|revert'
-          if ! printf '%s\n' "$PR_TITLE" | grep -Eq "^($types)(\([A-Za-z0-9._/-]+\))?!?: .+"; then
+          if ! grep -Eq "^($types)(\([A-Za-z0-9._/-]+\))?!?: .+" <<< "$PR_TITLE"; then
             echo "::error::PR title must be '<type>(<scope>): <summary>' with type one of: $types"
             exit 1
           fi
