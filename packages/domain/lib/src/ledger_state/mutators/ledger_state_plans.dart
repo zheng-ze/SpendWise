@@ -35,6 +35,8 @@ extension LedgerStatePlans on LedgerState {
 
   void _validatePlan(RecurringPlan plan) {
     final template = plan.template;
+    if (template.amount == Decimal.zero) throw const ZeroAmount();
+
     final source = _moneySources[template.sourceID];
     if (source == null) throw UnknownHolder(template.sourceID);
     if (!source.lifecycle.isActive) throw InactiveReference(template.sourceID);
