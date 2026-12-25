@@ -6,6 +6,7 @@ extension LedgerStateCategories on LedgerState {
     _requireStorable(category.id, category.lifecycle);
 
     _validateParent(category);
+    _requireParentAsAlive(category);
     _categories[category.id] = category;
     return _checked([UpsertCategory(category)]);
   }
@@ -22,12 +23,10 @@ extension LedgerStateCategories on LedgerState {
 
     _validateParent(category);
 
-    final requested = category.settingLifecycle(
+    final stored = category.settingLifecycle(
       _editableLifecycle(existing.lifecycle),
     );
-    final stored = _willOutliveParentCategory(requested)
-        ? requested.settingLifecycle(existing.lifecycle)
-        : requested;
+    if (existing.parentID != stored.parentID) _requireParentAsAlive(stored);
     _categories[stored.id] = stored;
 
     final droppedParent = existing.parentID == stored.parentID
@@ -39,10 +38,14 @@ extension LedgerStateCategories on LedgerState {
     ]);
   }
 
-  bool _willOutliveParentCategory(TransactionCategory category) {
+  void _requireParentAsAlive(TransactionCategory category) {
     final parent = _categories[category.parentID];
-    return parent != null &&
-        !parent.lifecycle.isAtLeastAsAliveAs(category.lifecycle);
+    if (parent == null ||
+        parent.lifecycle.isAtLeastAsAliveAs(category.lifecycle)) {
+      return;
+    }
+
+    throw InactiveReference(parent.id);
   }
 
   List<LedgerChange> deleteCategory(String rawID) {

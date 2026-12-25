@@ -14,7 +14,7 @@ void main() {
     test('editing a child prevents it from outliving its archived parent', () {
       ledger
         ..addCategory(category(uuid(2), lifecycle: LifecycleState.archived))
-        ..addCategory(category(uuid(3), parent: uuid(2)));
+        ..apply([UpsertCategory(category(uuid(3), parent: uuid(2)))]);
 
       final changes = ledger.updateCategory(
         category(
@@ -59,11 +59,39 @@ void main() {
       );
     });
 
-    test('a child under an archived parent is allowed', () {
+    test('an active child is not added under an archived parent', () {
       ledger.addCategory(category(uuid(2), lifecycle: LifecycleState.archived));
-      final changes = ledger.addCategory(category(uuid(3), parent: uuid(2)));
 
-      expect(changes, [UpsertCategory(category(uuid(3), parent: uuid(2)))]);
+      expect(
+        () => ledger.addCategory(category(uuid(3), parent: uuid(2))),
+        throwsA(InactiveReference(uuid(2))),
+      );
+      expect(ledger.categories.keys, [uuid(2)]);
+    });
+
+    test('an active category does not move under an archived parent', () {
+      ledger
+        ..addCategory(category(uuid(2), lifecycle: LifecycleState.archived))
+        ..addCategory(category(uuid(3)));
+
+      expect(
+        () => ledger.updateCategory(category(uuid(3), parent: uuid(2))),
+        throwsA(InactiveReference(uuid(2))),
+      );
+      expect(ledger.categories[uuid(3)], category(uuid(3)));
+    });
+
+    test('an archived child is added under an archived parent', () {
+      ledger.addCategory(category(uuid(2), lifecycle: LifecycleState.archived));
+      final child = category(
+        uuid(3),
+        parent: uuid(2),
+        lifecycle: LifecycleState.archived,
+      );
+
+      final changes = ledger.addCategory(child);
+
+      expect(changes, [UpsertCategory(child)]);
     });
 
     test('the parent checks run in order, unknown before too deep', () {

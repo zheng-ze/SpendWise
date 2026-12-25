@@ -41,12 +41,11 @@ void main() {
       );
     });
 
-    test('an active child of the purged parent is swept too', () {
+    test('a saved active child of the purged parent is swept too', () {
       ledger
         ..addCategory(category(uuid(2)))
         ..deleteCategory(uuid(2))
-        ..addCategory(category(uuid(3), parent: uuid(2)));
-      expect(ledger.categories[uuid(3)]?.lifecycle, LifecycleState.active);
+        ..apply([UpsertCategory(category(uuid(3), parent: uuid(2)))]);
 
       final changes = ledger.purgeCategory(uuid(2));
 
