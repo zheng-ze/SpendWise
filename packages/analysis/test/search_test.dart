@@ -85,4 +85,45 @@ void main() {
     ]);
     expect(days.first.expense, Decimal.parse('10'));
   });
+
+  test('registerDaysAndSearchMonthsCompareByValue', () {
+    final source = Account(
+      id: testId(4),
+      name: 'Checking',
+      type: AccountType.checking,
+    );
+    final lunch = Entry(
+      amount: Decimal.parse('-5'),
+      name: 'Lunch',
+      sourceID: source.id,
+      date: DateTime.utc(2026, 10, 2),
+    );
+    final ledger = LedgerState()
+      ..addAccount(source)
+      ..addEntry(lunch);
+    final window = DateRange(DateTime.utc(2026, 10), DateTime.utc(2026, 11));
+
+    List<RegisterDay> days() => registerDays(ledger: ledger, window: window);
+    List<SearchMonth> months() => searchEntries(ledger: ledger, query: '');
+
+    final day = days().single;
+    final month = months().single;
+    expect(days().single, day);
+    expect(days().single.hashCode, day.hashCode);
+    expect(months().single, month);
+    expect(months().single.hashCode, month.hashCode);
+
+    ledger.updateEntry(
+      Entry(
+        id: lunch.id,
+        amount: Decimal.parse('-6'),
+        name: lunch.name,
+        sourceID: source.id,
+        date: lunch.date,
+      ),
+    );
+
+    expect(days().single, isNot(day));
+    expect(months().single, isNot(month));
+  });
 }

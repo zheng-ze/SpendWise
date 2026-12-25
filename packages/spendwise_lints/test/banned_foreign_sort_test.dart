@@ -103,18 +103,6 @@ List<int> f(List<int> a) {
 ''');
   }
 
-  Future<void> test_reports_sort_on_a_local_declared_outside_a_closure() async {
-    await expectReportIn(uiFile, '''
-void f() {
-  final copy = <int>[];
-  void g() {
-    copy.sort();
-  }
-  g();
-}
-''', 'sort');
-  }
-
   Future<void> test_ignores_sort_on_a_non_list() async {
     await expectCleanIn(uiFile, '''
 class Bag {
@@ -147,6 +135,69 @@ void f(List<int> a) {
 void f(List<int> a) {
   a.sort();
 }
+''');
+  }
+
+  Future<void> test_allows_a_local_from_sublist() async {
+    await expectCleanIn(uiFile, '''
+extension on List<int> {
+  List<int> sublist(int start) => [];
+}
+void f(List<int> a) { final b = a.sublist(0); b.sort(); }
+''');
+  }
+
+  Future<void> test_allows_sort_on_an_owned_local_inside_a_closure() async {
+    await expectCleanIn(uiFile, '''
+void f() { final copy = <int>[]; void g() { copy.sort(); } g(); }
+''');
+  }
+
+  Future<void> test_reports_sort_on_a_parameter_inside_a_closure() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a) { void g() { a.sort(); } g(); }
+''', 'sort');
+  }
+
+  Future<void> test_allows_a_local_initialised_by_a_cascade() async {
+    await expectCleanIn(uiFile, '''
+void f(List<int> a) { final b = [...a]..add(1); b.sort(); }
+''');
+  }
+
+  Future<void> test_allows_a_conditional_of_two_fresh_lists() async {
+    await expectCleanIn(uiFile, '''
+void f(List<int> a, bool x) { final b = x ? [...a] : a.toList(); b.sort(); }
+''');
+  }
+
+  Future<void> test_reports_a_conditional_with_one_foreign_list() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a, bool x) { final b = x ? a : [1]; b.sort(); }
+''', 'sort');
+  }
+
+  Future<void> test_reports_a_reassigned_local() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a) { var b = [1]; b = a; b.sort(); }
+''', 'sort');
+  }
+
+  Future<void> test_reports_a_pattern_reassigned_local() async {
+    await expectReportIn(uiFile, '''
+void f(List<int> a) { var b = [1]; (b,) = (a,); b.sort(); }
+''', 'sort');
+  }
+
+  Future<void> test_allows_a_var_that_is_never_reassigned() async {
+    await expectCleanIn(uiFile, '''
+void f() { var b = [1]; b.sort(); }
+''');
+  }
+
+  Future<void> test_allows_a_local_from_a_dot_shorthand_constructor() async {
+    await expectCleanIn(uiFile, '''
+void f(List<int> a) { final List<int> b = .of(a); b.sort(); }
 ''');
   }
 }

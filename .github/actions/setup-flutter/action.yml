@@ -1,0 +1,13 @@
+name: Set up Flutter
+description: Install the Flutter version that app/pubspec.yaml pins. Check out the repository first.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter
+      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: stable
+        flutter-version-file: app/pubspec.yaml
+        cache: true
+        pub-cache: true

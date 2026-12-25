@@ -4,36 +4,38 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _scaledConversion = 'toDecimal';
 const _scaleArgument = 'scaleOnInfinitePrecision';
+const Set<TokenType> _arithmeticOperators = {
+  TokenType.PLUS,
+  TokenType.MINUS,
+  TokenType.STAR,
+  TokenType.SLASH,
+};
 
-class BannedUnscaledDecimalDivision extends AnalysisRule {
+class BannedUnscaledDecimalDivision extends BannedRule {
   BannedUnscaledDecimalDivision()
     : super(
-        name: 'money_6',
+        'MONEY-6',
+        banned: 'Decimal division without an explicit scale',
+        alternative: 'use toDecimal(scaleOnInfinitePrecision: ...)',
         description:
             'Decimal division returns an exact Rational, which cannot be '
             'shown or stored until it is given a scale.',
       );
 
-  static const LintCode code = LintCode(
-    'money_6',
-    'MONEY-6: Decimal division without an explicit scale is banned',
-    correctionMessage: 'Use toDecimal(scaleOnInfinitePrecision: ...).',
-  );
+  @override
+  bool appliesTo(String path) => isCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addBinaryExpression(this, _Visitor(this));
   }
 }
@@ -47,16 +49,46 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitBinaryExpression(BinaryExpression node) {
     if (node.operator.type != TokenType.SLASH) return;
     if (!isMoneyType(node.leftOperand.staticType)) return;
-    if (!_isScaled(node)) rule.reportAtNode(node);
+    if (!_isScaled(node) && !_isScaledLocal(node)) rule.reportAtNode(node);
   }
 
-  bool _isScaled(Expression division) {
-    var current = division.parent;
-    while (current is ParenthesizedExpression) {
-      current = current.parent;
+  bool _isScaled(Expression quotient) {
+    var current = quotient.parent;
+    while (_carriesQuotient(current)) {
+      current = current?.parent;
     }
     return current is MethodInvocation &&
         current.methodName.name == _scaledConversion &&
         hasNamedArgument(current, _scaleArgument);
+  }
+
+  bool _carriesQuotient(AstNode? node) =>
+      node is ParenthesizedExpression ||
+      node is BinaryExpression &&
+          _arithmeticOperators.contains(node.operator.type);
+
+  bool _isScaledLocal(BinaryExpression division) {
+    var initializer = division.parent;
+    while (_carriesQuotient(initializer)) {
+      initializer = initializer?.parent;
+    }
+    if (initializer is! VariableDeclaration) return false;
+    final element = initializer.declaredFragment?.element;
+    if (element is! LocalVariableElement) return false;
+    final uses = _UseFinder(element);
+    outermostBodyOf(division)?.accept(uses);
+    return uses.found.isNotEmpty && uses.found.every(_isScaled);
+  }
+}
+
+class _UseFinder extends RecursiveAstVisitor<void> {
+  _UseFinder(this.element);
+
+  final Element element;
+  final found = <SimpleIdentifier>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.element == element) found.add(node);
   }
 }

@@ -32,6 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # Dart errors are caught by analyze and the tests, so a build only adds value when native
@@ -49,8 +50,9 @@ jobs:
             echo "native=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          native_paths='^app/(android|ios|macos|windows|linux)/|^app/pubspec\.(yaml|lock)$|^packages/[^/]+/pubspec\.yaml$|^packages/ocr/|^\.github/workflows/platform\.yml$'
-          if git diff --name-only "$base...HEAD" | grep -qE "$native_paths"; then native=true; else native=false; fi
+          native_paths='^app/(android|ios|macos|windows|linux)/|^app/pubspec\.(yaml|lock)$|^packages/[^/]+/pubspec\.yaml$|^packages/ocr/|^\.github/workflows/platform\.yml$|^\.github/actions/'
+          files="$(git diff --name-only "$base...HEAD")"
+          if grep -qE "$native_paths" <<< "$files"; then native=true; else native=false; fi
           echo "native=$native" >> "$GITHUB_OUTPUT"
 
   android:
@@ -63,14 +65,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: app
@@ -90,14 +89,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: app
@@ -117,14 +113,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: app
@@ -144,14 +137,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: app

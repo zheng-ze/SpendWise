@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by the hook and CI scripts. Reads tool/packages.txt into `packages` (paths) and offers
 # `package_kind <path>` (dart or flutter) and `pub_get <path>`.
 _packages_file="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/packages.txt"

@@ -19,7 +19,44 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^' }}
+
 jobs:
+  workflow-lint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check workflow syntax and embedded scripts with actionlint
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT_IMAGE" -color
+
+      - name: Check shell scripts with shellcheck
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo --entrypoint shellcheck "$ACTIONLINT_IMAGE" \
+            -x tool/*.sh .githooks/pre-commit
+
+      - name: Check workflow security with zizmor
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo \
+            ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 \
+            --offline --config .github/zizmor.yml .github
+
+      - name: Name the broken rule
+        if: failure()
+        run: |
+          echo "[HYG-15] a workflow or shell script that fails actionlint, shellcheck or zizmor; fix the finding the tool prints" >&2
+
+    env:
+      ACTIONLINT_IMAGE: docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
   format:
     name: Format
     needs: changes
@@ -30,14 +67,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         shell: bash
@@ -67,6 +101,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Dart
@@ -74,13 +109,9 @@ jobs:
 
       - name: Check hygiene on edited files
         shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           (cd tool && dart pub get)
-          dart tool/conventions.dart --base "$base" --group hygiene
+          dart tool/conventions.dart --base "$DIFF_BASE" --group hygiene
 
   analyze:
     name: Analyze (strict rules)
@@ -93,15 +124,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         shell: bash
@@ -121,12 +148,8 @@ jobs:
 
       - name: Analyze
         shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
-          tool/analyze_changed.sh --base "$base"
+          tool/analyze_changed.sh --base "$DIFF_BASE"
 
   changes:
     name: Changed paths
@@ -144,6 +167,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # A skipped job counts as passing for required checks, unlike a workflow-level paths filter.
@@ -159,25 +183,27 @@ jobs:
           files=""
           if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
 
-          changed() { [ -z "$base" ] || echo "$files" | grep -qE "$1"; }
+          changed() { [ -z "$base" ] || grep -qE "$1" <<< "$files"; }
           # docs/BANNED.md is checked against the rules by tool tests, so it counts as code.
           not_docs() {
-            [ -z "$base" ] || echo "$files" | grep -qE '^docs/BANNED\.md$' ||
-              echo "$files" | grep -qvE '^docs/|\.md$'
+            [ -z "$base" ] || grep -qE '^docs/BANNED\.md$' <<< "$files" ||
+              grep -qvE '^docs/|\.md$' <<< "$files"
           }
           flag() { if "$@"; then echo true; else echo false; fi; }
 
-          shared='^tool/|^\.github/workflows/quality\.yml$'
-
-          echo "code=$(flag not_docs)" >> "$GITHUB_OUTPUT"
-          echo "domain=$(flag changed "^packages/(domain|test_support)/|$shared")" >> "$GITHUB_OUTPUT"
-          echo "analysis=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")" >> "$GITHUB_OUTPUT"
-          echo "ocr=$(flag changed "^packages/ocr/|$shared")" >> "$GITHUB_OUTPUT"
+          shared='^tool/|^\.github/workflows/quality\.yml$|^\.github/actions/'
 
           # Coverage is only gated on edited app files, so skip the instrumentation cost when no
           # app source changed and on pushes, which have no base to diff against.
-          app_source_edited() { [ -n "$base" ] && echo "$files" | grep -qE '^app/lib/.*\.dart$'; }
-          echo "app_coverage=$(flag app_source_edited)" >> "$GITHUB_OUTPUT"
+          app_source_edited() { [ -n "$base" ] && grep -qE '^app/lib/.*\.dart$' <<< "$files"; }
+
+          {
+            echo "code=$(flag not_docs)"
+            echo "domain=$(flag changed "^packages/(domain|test_support)/|$shared")"
+            echo "analysis=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")"
+            echo "ocr=$(flag changed "^packages/ocr/|$shared")"
+            echo "app_coverage=$(flag app_source_edited)"
+          } >> "$GITHUB_OUTPUT"
 
   domain-tests:
     name: Tests (domain)
@@ -190,15 +216,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: packages/domain
@@ -206,20 +228,17 @@ jobs:
 
       - name: Run tests
         working-directory: packages/domain
-        run: dart run coverage:test_with_coverage -- --test-randomize-ordering-seed=random
+        run: dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random
 
       - name: Require coverage on edited files
         shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           dart run tool/coverage_changed.dart \
             --package packages/domain \
             --lcov packages/domain/coverage/lcov.info \
             --min 100 \
-            --base "$base"
+            --min-branch 100 \
+            --base "$DIFF_BASE"
 
   analysis-tests:
     name: Tests (analysis)
@@ -232,15 +251,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: packages/analysis
@@ -248,20 +263,17 @@ jobs:
 
       - name: Run tests
         working-directory: packages/analysis
-        run: dart run coverage:test_with_coverage -- --test-randomize-ordering-seed=random
+        run: dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random
 
       - name: Require coverage on edited files
         shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           dart run tool/coverage_changed.dart \
             --package packages/analysis \
             --lcov packages/analysis/coverage/lcov.info \
             --min 100 \
-            --base "$base"
+            --min-branch 100 \
+            --base "$DIFF_BASE"
 
   ocr-tests:
     name: Tests (ocr)
@@ -274,15 +286,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: packages/ocr
@@ -307,14 +315,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
         working-directory: app
@@ -327,9 +332,11 @@ jobs:
         shell: bash
         env:
           COVERAGE: ${{ needs.changes.outputs.app_coverage }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
         run: |
           mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort |
-            awk -v total=${{ strategy.job-total }} -v index_=${{ matrix.shard }} '(NR - 1) % total == index_')
+            awk -v total="$SHARDS" -v index_="$SHARD" '(NR - 1) % total == index_')
           flags=(--no-pub --test-randomize-ordering-seed=random)
           if [ "$COVERAGE" = true ]; then flags+=(--coverage); fi
           flutter test "${flags[@]}" "${files[@]}"
@@ -348,15 +355,32 @@ jobs:
   app-coverage:
     name: Tests (app)
     needs: [changes, app-tests]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
+      - name: Require the jobs this check reports
+        shell: bash
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          APP_TESTS_RESULT: ${{ needs.app-tests.result }}
+        run: |
+          if [ "$CHANGES_RESULT" != success ]; then
+            echo "::error::Changed paths ended with: $CHANGES_RESULT"
+            exit 1
+          fi
+          if [ "$APP_TESTS_RESULT" != success ] && [ "$APP_TESTS_RESULT" != skipped ]; then
+            echo "::error::App tests ended with: $APP_TESTS_RESULT"
+            exit 1
+          fi
+
       # Without edited app source there is no coverage gate; the job still passes so the required
       # check "Tests (app)" reports.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Dart
@@ -380,16 +404,12 @@ jobs:
       - name: Require coverage on edited files
         if: needs.changes.outputs.app_coverage == 'true'
         shell: bash
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-${MERGE_GROUP_BASE:-HEAD^}}"
           dart tool/coverage_changed.dart \
             --package app \
             --lcov app/coverage/lcov.info \
             --min 80 \
-            --base "$base"
+            --base "$DIFF_BASE"
 
       - name: Write filtered coverage summary
         if: needs.changes.outputs.app_coverage == 'true'
@@ -415,49 +435,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Prepare code generation
         shell: bash
         run: |
           set -euo pipefail
 
+          source tool/packages.sh
           : > /tmp/codegen-dirs
 
-          prepare_codegen() {
-            directory="$1"
-            package_type="$2"
-
+          for directory in "${packages[@]}"; do
             if grep -Eq '^[[:space:]]*build_runner:' "$directory/pubspec.yaml"; then
               echo "Found build_runner in $directory"
-              echo "$directory|$package_type" >> /tmp/codegen-dirs
-
-              if [ "$package_type" = "flutter" ]; then
-                (
-                  cd "$directory"
-                  flutter pub get
-                )
-              else
-                (
-                  cd "$directory"
-                  dart pub get
-                )
-              fi
+              echo "$directory" >> /tmp/codegen-dirs
+              pub_get "$directory"
             else
               echo "No build_runner in $directory; skipping."
             fi
-          }
-
-          prepare_codegen packages/domain dart
-          prepare_codegen packages/ocr flutter
-          prepare_codegen app flutter
+          done
 
           # Record the repository state after dependency resolution so that
           # package lockfiles created by `pub get` do not cause false positives.
@@ -468,9 +468,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          while IFS='|' read -r directory package_type; do
-            [ -z "$directory" ] && continue
-
+          while read -r directory; do
             echo "Running build_runner in $directory"
 
             (

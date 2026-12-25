@@ -1,1 +1,3 @@
 final now = DateTime.now();
+final now = DateTime.timestamp();
+final DateTime Function() clock = DateTime.timestamp;

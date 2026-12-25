@@ -1,2 +1,4 @@
 load().then((value) => use(value));
 future.then((value) => use(value));
+load().then<void>((value) => use(value));
+future.then<Map<String, int>>((value) => use(value));

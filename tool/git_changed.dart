@@ -28,15 +28,16 @@ bool _isMerging() => _refExists('MERGE_HEAD');
 List<String> _lines(String output) =>
     output.split('\n').where((line) => line.isNotEmpty).toList();
 
-String _filter({required bool includeDeleted}) =>
-    includeDeleted ? '--diff-filter=ACDMR' : '--diff-filter=ACMR';
+List<String> _filter({required bool includeDeleted}) => includeDeleted
+    ? const ['--no-renames', '--diff-filter=ACDMR']
+    : const ['--diff-filter=ACMR'];
 
 List<String> filesChangedSince(String base, {bool includeDeleted = false}) =>
     _lines(
       _git([
         'diff',
         '--name-only',
-        _filter(includeDeleted: includeDeleted),
+        ..._filter(includeDeleted: includeDeleted),
         '$base...HEAD',
       ]),
     );
@@ -46,10 +47,13 @@ List<String> stagedFiles({bool includeDeleted = false}) => _lines(
     'diff',
     '--cached',
     '--name-only',
-    _filter(includeDeleted: includeDeleted),
+    ..._filter(includeDeleted: includeDeleted),
     if (_isMerging()) 'MERGE_HEAD',
   ]),
 );
+
+List<String> unstagedFiles() =>
+    _lines(_git(['diff', '--name-only', '--no-renames']));
 
 List<String> trackedFiles() => _lines(_git(['ls-files']));
 
@@ -80,8 +84,20 @@ List<String> alteredPaths(List<String> range, List<String> paths) => _lines(
   _git(['diff', '--name-only', '--diff-filter=MDR', ...range, '--', ...paths]),
 );
 
+String? _releaseBase() {
+  if (!_refExists(_defaultBranchRef)) return null;
+  return _git([
+    'merge-base',
+    _defaultBranchRef,
+    'HEAD',
+    if (_isMerging()) 'MERGE_HEAD',
+  ]).trim();
+}
+
+List<String> alteredInIndex(List<String> paths) =>
+    alteredPaths(['--cached', ?_releaseBase()], paths);
+
 List<String> alteredSinceDefaultBranch(List<String> paths) {
-  if (!_refExists(_defaultBranchRef)) return const [];
-  final mergeBase = _git(['merge-base', _defaultBranchRef, 'HEAD']).trim();
-  return alteredPaths([mergeBase], paths);
+  final base = _releaseBase();
+  return base == null ? const [] : alteredPaths([base], paths);
 }

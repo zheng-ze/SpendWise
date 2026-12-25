@@ -195,6 +195,31 @@ class Screen extends State<StatefulWidget> {
 }
 ''');
   }
+
+  String building(String body) =>
+      '''
+$lifecycleClasses
+class Screen {
+  Widget build(BuildContext context) {
+    $body
+    return Widget();
+  }
+}
+''';
+
+  Future<void> test_reports_a_dot_shorthand_controller() => expectReportIn(
+    uiFile,
+    building('TextEditingController value = .new();'),
+    'new',
+    last: true,
+  );
+
+  Future<void> test_reports_a_controller_created_in_map() => expectReportIn(
+    uiFile,
+    building('[1].map((value) => TextEditingController()).toList();'),
+    'TextEditingController',
+    last: true,
+  );
 }
 
 void main() {

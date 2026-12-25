@@ -79,6 +79,16 @@ $lifecycleClasses
 Object? f(RouteSettings settings) => settings.arguments;
 ''');
   }
+
+  Future<void> test_reports_dot_shorthand_arguments() => expectReportIn(
+    uiFile,
+    '''
+$lifecycleClasses
+RouteSettings f() => .new(arguments: 1);
+''',
+    'arguments: 1',
+    last: true,
+  );
 }
 
 void main() {

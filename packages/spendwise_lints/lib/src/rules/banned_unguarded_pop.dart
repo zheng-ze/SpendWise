@@ -4,38 +4,26 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/mounted_guard_support.dart';
 
 const _routeSeamPush = 'pushAppRoute';
 const _navigatorMethods = {'pop', 'maybePop', 'popUntil'};
 
-class BannedUnguardedPop extends AnalysisRule {
+class BannedUnguardedPop extends BannedRule {
   BannedUnguardedPop()
     : super(
-        name: 'nav_4',
+        'NAV-4',
+        banned: 'pop after await without a mounted check',
+        alternative: 'check mounted first',
         description:
             'Popping or pushing a route after an await throws when the '
             'screen was disposed while the future was pending.',
       );
 
-  static const LintCode code = LintCode(
-    'nav_4',
-    'NAV-4: pop after await without a mounted check is banned',
-    correctionMessage: 'Check mounted first.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:yaml/yaml.dart';
 
 import 'findings.dart';
+import 'repo_files.dart';
 import 'repo_packages.dart';
 
 const _devDependenciesSection = 'dev_dependencies';
@@ -224,13 +223,14 @@ bool _isTestSupportOutsideDev(PubspecEntry entry) =>
 List<Finding> pubspecFindings(
   List<RepoPackage> packages,
   Set<String>? selected, {
+  required RepoFiles files,
   String? group,
 }) {
   final findings = <Finding>[];
   final packagePaths = {for (final package in packages) package.path};
   for (final path in pubspecPathsIn(packages, selected)) {
     final entries = parsePubspec(
-      File(path).readAsStringSync(),
+      files.read(path) ?? '',
       directory: path.substring(0, path.lastIndexOf('/') + 1),
       packagePaths: packagePaths,
     );

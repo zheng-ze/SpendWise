@@ -10,3 +10,7 @@ const apiToken =
     String.fromEnvironment('API_TOKEN');
 final tokenType =
     'bearer';
+final body = {'tokenType': 'bearer'};
+final body = {'apiKey': apiKey};
+final passwordLabel = 'Password';
+const tokenFieldName = 'auth_token';

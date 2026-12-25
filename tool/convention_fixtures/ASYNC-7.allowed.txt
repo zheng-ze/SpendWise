@@ -2,3 +2,5 @@ final value = await load();
 final x = fn.thenFoo(1);
 final x = then(1);
 final f = value.then;
+final x = fn.thenFoo<int>(1);
+final x = then<int>(1);

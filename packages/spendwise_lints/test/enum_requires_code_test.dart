@@ -1,7 +1,7 @@
 import 'package:spendwise_lints/src/rules/enum_requires_code.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 const _coded = '''
 enum Kind {
@@ -21,7 +21,7 @@ enum Kind {
 ''';
 
 @reflectiveTest
-class EnumRequiresCodeTest extends EnumRuleTest {
+class EnumRequiresCodeTest extends PathRuleTest {
   @override
   EnumRequiresCode createRule() => EnumRequiresCode();
 
@@ -172,6 +172,49 @@ enum Kind {
 
   Future<void> test_ignores_generated_files() async {
     await expectCleanIn(generatedMappersFile, '$kindEnum\n');
+  }
+
+  Future<void> test_allows_a_code_getter() async {
+    await expectCleanIn(domainFile, '''
+enum Kind {
+  a;
+
+  int get code => 1;
+  static Kind fromCode(int code) => a;
+}
+''');
+  }
+
+  Future<void> test_allows_a_code_from_a_mixin() async {
+    await expectCleanIn(domainFile, '''
+mixin Coded { int get code => 1; }
+enum Kind with Coded {
+  a;
+
+  static Kind fromCode(int code) => a;
+}
+''');
+  }
+
+  Future<void> test_reports_a_code_getter_of_another_type() async {
+    await expectReportIn(domainFile, '''
+enum Kind {
+  a;
+
+  double get code => 1;
+  static Kind fromCode(int code) => a;
+}
+''', 'Kind');
+  }
+
+  Future<void> test_allows_a_primary_constructor_code() async {
+    await expectCleanIn(domainFile, '''
+enum Kind(final int code) {
+  a(1);
+
+  static Kind fromCode(int code) => a;
+}
+''');
   }
 }
 

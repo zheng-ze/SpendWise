@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_unvalidated_launch_url.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/package_root.dart';
 import 'support/type_rule_base.dart';
 
 const _seamFile = '$checkedPackageRoot/app/lib/ui/common/external_link.dart';

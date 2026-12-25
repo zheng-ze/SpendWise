@@ -153,8 +153,6 @@ int _compareSized(_SizedBucket a, _SizedBucket b) {
 }
 
 int _compareBucketIdentity(String? aID, String? bID) {
-  if (aID == bID) return 0;
-  if (aID == null) return 1;
-  if (bID == null) return -1;
-  return aID.compareTo(bID);
+  if (aID != null && bID != null) return aID.compareTo(bID);
+  return (aID == null ? 1 : 0) - (bID == null ? 1 : 0);
 }

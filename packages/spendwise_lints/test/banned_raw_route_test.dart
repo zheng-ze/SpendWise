@@ -2,7 +2,6 @@ import 'package:spendwise_lints/src/rules/banned_raw_route.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/lifecycle_rule_base.dart';
-import 'support/package_root.dart';
 
 const _seamFile =
     '$checkedPackageRoot/app/lib/ui/common/navigation/app_page_route.dart';
@@ -215,6 +214,16 @@ $lifecycleClasses
 Object f() => MaterialPageRoute(builder: 1);
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_route() => expectReportIn(
+    uiFile,
+    '''
+$lifecycleClasses
+MaterialPageRoute f() => .new();
+''',
+    'new',
+    last: true,
+  );
 }
 
 void main() {

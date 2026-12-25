@@ -3,36 +3,24 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _callbackName = 'addPostFrameCallback';
 
-class BannedBuildPostFrameCallback extends AnalysisRule {
+class BannedBuildPostFrameCallback extends BannedRule {
   BannedBuildPostFrameCallback()
     : super(
-        name: 'life_7',
+        'LIFE-7',
+        banned: 'addPostFrameCallback inside build',
+        alternative: 'register it in initState',
         description:
             'A post-frame callback registered in build queues another '
             'callback on every rebuild.',
       );
 
-  static const LintCode code = LintCode(
-    'life_7',
-    'LIFE-7: addPostFrameCallback inside build is banned',
-    correctionMessage: 'Register it in initState.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

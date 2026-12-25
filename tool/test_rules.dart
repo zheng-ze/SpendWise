@@ -1,10 +1,10 @@
-import 'convention_rules.dart';
+import 'convention_rule.dart';
+import 'source_roots.dart';
 import 'test_assertion_lines.dart';
 import 'test_hygiene_lines.dart';
 import 'test_state_lines.dart';
 
 const testsGroup = 'tests';
-const List<String> testRoots = [...allTestRoots, 'tool/test/'];
 const ioSeams = [
   'app/test/conventions/repo_conventions_test.dart',
   'app/test/platform/orientation_config_test.dart',
@@ -63,12 +63,7 @@ final testConventionRules = <ConventionRule>[
     'use a seeded Random and an injected clock',
     unseededRandomLines,
   ),
-  _testRule(
-    'TEST-6',
-    'print and ignore comments in tests',
-    'remove them',
-    noisyTestLines,
-  ),
+  _testRule('TEST-6', 'print in tests', 'remove them', printedTestLines),
   _testRule(
     'TEST-7',
     'testWidgets without a named-constant timeout',

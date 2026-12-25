@@ -53,6 +53,17 @@ $widgetClasses
 Widget f() => Container(foregroundDecoration: 1, child: Text());
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_container() async {
+    const source =
+        '''
+$widgetClasses
+void f() {
+  final Container box = .new(color: 1);
+}
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
+  }
 }
 
 void main() {

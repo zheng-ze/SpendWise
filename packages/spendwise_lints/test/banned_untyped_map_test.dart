@@ -1,10 +1,10 @@
 import 'package:spendwise_lints/src/rules/banned_untyped_map.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
+import 'support/path_rule_base.dart';
 
 @reflectiveTest
-class BannedUntypedMapTest extends EnumRuleTest {
+class BannedUntypedMapTest extends PathRuleTest {
   @override
   BannedUntypedMap createRule() => BannedUntypedMap();
 
@@ -32,6 +32,27 @@ Map<String, Object> load() => {};
     await expectReportIn(domainFile, '''
 List<Map<String, Object?>> rows() => [];
 ''', 'Map<String, Object?>');
+  }
+
+  Future<void> test_reports_an_untyped_literal() async {
+    await expectReportIn(domainFile, '''
+Object row() => <String, Object?>{};
+''', '<String, Object?>{}');
+  }
+
+  Future<void> test_reports_a_const_untyped_literal() async {
+    await expectReportIn(domainFile, '''
+const Object row = <String, Object>{'a': 1};
+''', "<String, Object>{'a': 1}");
+  }
+
+  Future<void> test_allows_typed_and_inferred_literals() async {
+    await expectCleanIn(domainFile, '''
+Object a() => <String, int>{};
+Object b() => <int, Object?>{};
+Object c() => <String>{};
+Object d() => {'a': 1, 'b': 'c'};
+''');
   }
 
   Future<void> test_allows_a_typed_value() async {

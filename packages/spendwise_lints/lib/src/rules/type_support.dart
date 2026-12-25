@@ -2,26 +2,10 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
-
-const typeCheckedRoots = [
-  'app/lib/',
-  'packages/domain/lib/',
-  'packages/analysis/lib/',
-  'packages/ocr/lib/',
-  'packages/test_support/lib/',
-];
-
-const mapperSeams = ['app/lib/persistence/mappers/'];
 
 const _flutterLibraryPrefix = 'package:flutter/';
 const _routeName = 'Route';
 const _dartCoreLibrary = 'dart:core';
-
-bool isTypeCheckedFile(String path) =>
-    isProductionFile(path) && pathInAny(path, typeCheckedRoots);
-
-bool isMapperFile(String path) => pathInAny(path, mapperSeams);
 
 bool isIterableType(DartType? type) {
   if (type is! InterfaceType) return false;
@@ -55,14 +39,6 @@ bool _isFlutterRoute(InterfaceType type) =>
     type.element.name == _routeName &&
     type.element.library.uri.toString().startsWith(_flutterLibraryPrefix);
 
-Expression unwrapParentheses(Expression expression) {
-  var current = expression;
-  while (current is ParenthesizedExpression) {
-    current = current.expression;
-  }
-  return current;
-}
-
 class VariableDeclarationFinder extends RecursiveAstVisitor<void> {
   VariableDeclarationFinder(this.element);
 
@@ -80,4 +56,10 @@ VariableDeclaration? declarationIn(AstNode? scope, Element element) {
   final finder = VariableDeclarationFinder(element);
   scope?.accept(finder);
   return finder.found;
+}
+
+bool hasSupertypeNamed(DartType? type, String name) {
+  if (type is! InterfaceType) return false;
+  if (type.element.name == name) return true;
+  return type.allSupertypes.any((supertype) => supertype.element.name == name);
 }

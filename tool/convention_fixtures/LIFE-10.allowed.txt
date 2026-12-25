@@ -2,3 +2,4 @@ final size = MediaQuery.sizeOf(context);
 final inset = MediaQuery.viewInsetsOf(context).bottom;
 final padding = MediaQuery.paddingOf(context);
 final of = MediaQuery.ofContext;
+final size = MediaQuery.maybeSizeOf(context);

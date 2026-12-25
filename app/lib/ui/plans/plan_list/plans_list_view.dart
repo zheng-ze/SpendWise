@@ -112,26 +112,28 @@ class PlansListView extends StatelessWidget {
       title: _emptyTitle,
       body: _emptyBody,
     );
-    return ListView(
-      padding: _contentPadding,
-      children: [
-        if (rows.isEmpty)
-          emptyState
-        else ...[
-          for (final notice in notices) ...[
-            notice,
-            const SizedBox(height: _noticeGap),
-          ],
-          if (notices.isNotEmpty) const SizedBox(height: _noticesToTrayGap),
-          tray,
-          const SizedBox(height: _helperTopGap),
-          helper,
-          if (cashFlowView != null) ...[
-            const SizedBox(height: _trayToCashFlowGap),
-            PlansCashFlowTile(view: cashFlowView),
-          ],
+    final sections = [
+      if (rows.isEmpty)
+        emptyState
+      else ...[
+        for (final notice in notices) ...[
+          notice,
+          const SizedBox(height: _noticeGap),
+        ],
+        if (notices.isNotEmpty) const SizedBox(height: _noticesToTrayGap),
+        tray,
+        const SizedBox(height: _helperTopGap),
+        helper,
+        if (cashFlowView != null) ...[
+          const SizedBox(height: _trayToCashFlowGap),
+          PlansCashFlowTile(view: cashFlowView),
         ],
       ],
+    ];
+    return ListView.builder(
+      padding: _contentPadding,
+      itemCount: sections.length,
+      itemBuilder: (_, index) => sections[index],
     );
   }
 }

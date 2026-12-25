@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_intl_format.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/a11y_rule_base.dart';
 import 'support/widget_rule_base.dart';
 
 const _intlSource = '''
@@ -131,6 +130,32 @@ final f = DateFormat('yMd');
     await expectCleanIn(outsideFile, '''
 $_imports
 final f = DateFormat('yMd');
+''');
+  }
+
+  Future<void> test_reports_a_dot_shorthand_date_format() async {
+    const source =
+        '''
+$_imports
+final DateFormat f = .yMd();
+''';
+    await expectReportIn(formatFile, source, 'yMd');
+  }
+
+  Future<void> test_reports_a_dot_shorthand_outside_the_seam() async {
+    const source =
+        '''
+$_imports
+final NumberFormat f = .new('#', 'en_US');
+''';
+    await expectReportIn(uiFile, source, 'new');
+  }
+
+  Future<void> test_allows_dot_shorthands_with_a_locale_in_the_seam() async {
+    await expectCleanIn(formatFile, '''
+$_imports
+final DateFormat f = .new('yMd', 'en_US');
+final DateFormat g = .yMd('en_US');
 ''');
   }
 }

@@ -4,36 +4,26 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 
 const _instanceName = 'instance';
 const _projectPackage = 'package:spendwise/';
 
-class BannedSingletonState extends AnalysisRule {
+class BannedSingletonState extends BannedRule {
   BannedSingletonState()
     : super(
-        name: 'river_10',
+        'RIVER-10',
+        banned: 'singletons and top-level or static mutable state',
+        alternative: 'use constructor injection',
+        plural: true,
         description:
             'A singleton or mutable global is hidden shared state that tests '
             'and providers cannot replace or reset.',
       );
 
-  static const LintCode code = LintCode(
-    'river_10',
-    'RIVER-10: singletons and top-level or static mutable state are banned',
-    correctionMessage: 'Use constructor injection.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this, context.libraryElement);
     registry
       ..addTopLevelVariableDeclaration(this, visitor)
@@ -45,6 +35,57 @@ class BannedSingletonState extends AnalysisRule {
 }
 
 bool _isImmutable(VariableDeclarationList list) => list.isFinal || list.isConst;
+
+bool _isHandedOut(FieldDeclaration node, VariableDeclaration variable) {
+  final field = variable.declaredFragment?.element;
+  final owner = node.thisOrAncestorOfType<ClassDeclaration>();
+  if (field is! FieldElement || owner == null) return false;
+  final type = field.type;
+  if (type is! InterfaceType) return false;
+  if (type.element != field.enclosingElement) return false;
+  return owner.body.childEntities
+      .map(_accessorBody)
+      .nonNulls
+      .any((body) => _returns(body, field));
+}
+
+FunctionBody? _accessorBody(Object member) => switch (member) {
+  ConstructorDeclaration(factoryKeyword: != null) => member.body,
+  MethodDeclaration(isStatic: true, isGetter: true) => member.body,
+  _ => null,
+};
+
+bool _returns(FunctionBody body, FieldElement field) {
+  final returns = _Returns(field);
+  if (body is ExpressionFunctionBody) returns.check(body.expression);
+  body.accept(returns);
+  return returns.found;
+}
+
+class _Returns extends RecursiveAstVisitor<void> {
+  _Returns(this.field);
+
+  final FieldElement field;
+  bool found = false;
+
+  void check(Expression? expression) {
+    final element = switch (expression?.unParenthesized) {
+      final SimpleIdentifier name => name.element,
+      PrefixedIdentifier(:final identifier) => identifier.element,
+      PropertyAccess(:final propertyName) => propertyName.element,
+      _ => null,
+    };
+    if (element is PropertyAccessorElement && element.variable == field) {
+      found = true;
+    }
+  }
+
+  @override
+  void visitFunctionExpression(FunctionExpression node) {}
+
+  @override
+  void visitReturnStatement(ReturnStatement node) => check(node.expression);
+}
 
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule, this.ownLibrary);
@@ -65,7 +106,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!node.isStatic) return;
     final mutable = !_isImmutable(node.fields);
     for (final variable in node.fields.variables) {
-      final singleton = variable.name.lexeme == _instanceName;
+      final singleton =
+          variable.name.lexeme == _instanceName || _isHandedOut(node, variable);
       if (mutable || singleton) rule.reportAtToken(variable.name);
     }
   }

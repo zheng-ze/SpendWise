@@ -4,3 +4,5 @@ showCupertinoDialog<void>(context: context, builder: builder);
 showCupertinoModalPopup<void>(context: context, builder: builder);
 showBottomSheet(context: context, builder: builder);
 showGeneralDialog(context: context, pageBuilder: builder);
+showCupertinoSheet<void>(context: context, builder: builder);
+showAdaptiveDialog<void>(context: context, builder: builder);

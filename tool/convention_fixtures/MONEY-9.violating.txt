@@ -1,3 +1,2 @@
-final amount = double.parse(controller.text);
 final filter = FilteringTextInputFormatter.allow(RegExp(r'[0-9\.]'));
 final amount = double.tryParse(controller.text);

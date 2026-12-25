@@ -1,6 +1,9 @@
-import 'enum_rule_base.dart';
+import 'package:analyzer/error/error.dart';
+import 'package:test/test.dart' show expect;
 
-export 'enum_rule_base.dart' show generatedFile, outsideFile, testFile, uiFile;
+import 'path_rule_base.dart';
+
+export 'path_rule_base.dart';
 
 const widgetClasses = '''
 class Widget {}
@@ -20,6 +23,16 @@ class ReorderableListView extends Widget {
 class Holder extends Widget {
   Holder({Object? builder});
 }
+class Tappable extends Widget {
+  Tappable({void Function()? onTap, Widget? child});
+}
+class Padded extends Widget {
+  Padded({Widget? child});
+}
+class SliverChildBuilderDelegate {
+  SliverChildBuilderDelegate(Widget Function(Object, int) builder, {int? childCount});
+}
+enum Kind { a, b }
 class Other extends Widget {
   Other({Widget? child, List<Widget> children = const []});
 }
@@ -65,4 +78,40 @@ class CustomScrollView extends Widget {
 }
 ''';
 
-abstract class WidgetRuleTest extends EnumRuleTest {}
+abstract class WidgetRuleTest extends PathRuleTest {
+  Future<void> expectLintAmongErrorsIn(
+    String path,
+    String source,
+    String snippet,
+  ) async {
+    newFile(path, source);
+    final resolved = await resolveFile(convertPath(path));
+    final lints = [
+      for (final found in resolved.diagnostics)
+        if (found.diagnosticCode is LintCode) (found.offset, found.length),
+    ];
+    expect(lints, [(source.lastIndexOf(snippet), snippet.length)]);
+  }
+
+  Future<void> expectReportsIn(
+    String path,
+    String preamble,
+    String body,
+    List<String> snippets,
+  ) async {
+    final source = '$preamble\n$body';
+    newFile(path, source);
+    var from = preamble.length;
+    int next(String snippet) {
+      final word = RegExp('\\b${RegExp.escape(snippet)}\\b');
+      final offset = source.indexOf(word, from);
+      from = offset + snippet.length;
+      return offset;
+    }
+
+    final expected = [
+      for (final snippet in snippets) lint(next(snippet), snippet.length),
+    ];
+    await assertDiagnosticsInFile(path, expected);
+  }
+}

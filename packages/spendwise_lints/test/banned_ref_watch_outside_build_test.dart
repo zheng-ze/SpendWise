@@ -1,8 +1,17 @@
 import 'package:spendwise_lints/src/rules/banned_ref_watch_outside_build.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
+
+const _iterableAny = '''
+extension Predicates<T> on Iterable<T> {
+  bool any(bool Function(T) test) => true;
+  bool every(bool Function(T) test) => true;
+}
+extension Mapping<K, V> on Map<K, V> {
+  Map<K, V> map(MapEntry<K, V> Function(K, V) convert) => this;
+}
+''';
 
 @reflectiveTest
 class BannedRefWatchOutsideBuildTest extends RiverpodRuleTest {
@@ -319,6 +328,66 @@ void helper(Cache cache) {
       withMember('void helper(WidgetRef ref) {\n  ref.watch(source);\n}'),
     );
   }
+
+  static const _synchronousWatches = [
+    '[1].map((x) => ref.watch(source)).toList();',
+    '[1].where((x) => ref.watch(source) > x).length;',
+    '[1].expand((x) => [ref.watch(source)]).toList();',
+    '([1].map((x) => ref.watch(source))).where((x) => x > 0).toList();',
+    'final values = [1].map((x) => ref.watch(source));\n    values.toList();',
+    'final values = [1].map((x) => ref.watch(source));\n    values.length;',
+    'final all = [...[1].map((x) => ref.watch(source))];',
+    'for (final _ in [1].map((x) => ref.watch(source))) {}',
+    'List.of([1].map((x) => ref.watch(source)));',
+    '<int>[].addAll([1].map((x) => ref.watch(source)));',
+    '<int, int>{1: 2}.map((k, v) => MapEntry(k, ref.watch(source)));',
+    '[1].any((x) => ref.watch(source) > x);',
+    '[1].every((x) => ref.watch(source) > x);',
+    '[1].fold(0, (a, b) => a + ref.watch(source));',
+    '[1].forEach((x) {\n      ref.watch(source);\n    });',
+    'int total() => ref.watch(source);\n    total();',
+    'int row(int x) => ref.watch(source);\n    [1].map(row).toList();',
+  ];
+
+  Future<void> test_allows_watch_in_code_that_runs_during_build() async {
+    for (final (index, body) in _synchronousWatches.indexed) {
+      final path = uiFile.replaceFirst('.dart', '_$index.dart');
+      await expectCleanIn(path, '$_iterableAny\n${inWidgetBuild(body)}');
+    }
+  }
+
+  Future<void> test_reports_watch_in_a_local_function_run_later() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild(
+          'void later() {\n      ref.watch(source);\n    }\n'
+          '    Button(onPressed: later);',
+        ),
+        'ref.watch(source);',
+        'watch',
+      );
+
+  Future<void> test_reports_watch_in_a_map_inside_a_callback() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild(
+          'Button(onPressed: () {\n'
+          '      [1].map((x) => ref.watch(source));\n    });',
+        ),
+        'ref.watch(source));',
+        'watch',
+      );
+
+  Future<void> test_reports_watch_in_a_lazy_map_kept_in_a_local() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild(
+          'final values = [1].map((x) => ref.watch(source));\n'
+          '    Button(onPressed: () { values.toList(); });',
+        ),
+        'ref.watch(source));',
+        'watch',
+      );
 }
 
 void main() {

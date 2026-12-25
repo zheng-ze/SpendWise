@@ -37,6 +37,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       # A skipped job counts as passing for required checks. Pushes and manual runs always verify.
@@ -48,8 +49,10 @@ jobs:
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$'
-          if [ -z "$base" ] || git diff --name-only "$base...HEAD" | grep -qE "$pubspec_paths"; then
+          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$|^\.github/actions/'
+          files=""
+          if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
+          if [ -z "$base" ] || grep -qE "$pubspec_paths" <<< "$files"; then
             echo "pubspec=true" >> "$GITHUB_OUTPUT"
           else
             echo "pubspec=false" >> "$GITHUB_OUTPUT"
@@ -65,14 +68,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          flutter-version-file: app/pubspec.yaml
-          cache: true
-          pub-cache: true
+        uses: ./.github/actions/setup-flutter
 
       - name: Verify app lockfile
         working-directory: app
@@ -86,6 +86,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Scan dependencies with OSV
         run: |
@@ -105,6 +107,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Scan the history with gitleaks

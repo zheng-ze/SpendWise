@@ -3,40 +3,32 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _linkSeam = 'app/lib/ui/common/external_link.dart';
 const _launchFunctions = {'launchUrl', 'launchUrlString'};
 const _validatorName = 'validatedExternalUri';
 
-class BannedUnvalidatedLaunchUrl extends AnalysisRule {
+class BannedUnvalidatedLaunchUrl extends BannedRule {
   BannedUnvalidatedLaunchUrl()
     : super(
-        name: 'sec_9',
+        'SEC-9',
+        banned: 'launchUrl on unvalidated input',
+        alternative:
+            'validate the scheme and host first, with validatedExternalUri '
+            'from app/lib/ui/common/external_link.dart',
         description:
             'Launching a URL that was not validated lets a crafted link open '
             'a hostile scheme or host from a finance app.',
       );
 
-  static const LintCode code = LintCode(
-    'sec_9',
-    'SEC-9: launchUrl on unvalidated input is banned',
-    correctionMessage:
-        'Validate the scheme and host first: pass the result of '
-        'validatedExternalUri from app/lib/ui/common/external_link.dart.',
-  );
+  @override
+  bool appliesTo(String path) =>
+      isProductionFile(path) && !pathInAny(path, [_linkSeam]);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    final path = context.definingUnit.file.path;
-    if (!isProductionFile(path) || pathInAny(path, [_linkSeam])) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

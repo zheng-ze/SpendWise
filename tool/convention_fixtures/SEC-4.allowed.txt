@@ -1,3 +1,5 @@
 const url = 'https://example.com';
 final host = 'localhost';
 const scheme = http://example;
+final uri = Uri.https('example.com', '/path');
+final uri = MyUri.http(host);

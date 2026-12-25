@@ -208,6 +208,30 @@ Future<void> run(BuildContext context) async {
 }
 ''');
   }
+
+  String runner(String body) =>
+      '''
+$lifecycleClasses
+Future<Object> query() async => 1;
+Future<bool> check() async => true;
+Future<void> run(BuildContext context) async {
+  $body
+}
+''';
+
+  Future<void> test_reports_a_push_whose_argument_awaits() => expectReportIn(
+    uiFile,
+    runner('await pushAppRoute(context, await query());'),
+    'pushAppRoute',
+    last: true,
+  );
+
+  Future<void> test_allows_an_awaiting_disjunction_guard() => expectCleanIn(
+    uiFile,
+    runner('''
+if (!await check() || !context.mounted) return;
+  Navigator.of(context).pop();'''),
+  );
 }
 
 void main() {

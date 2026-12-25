@@ -39,13 +39,9 @@ extension LedgerStateCategories on LedgerState {
   }
 
   bool _willOutliveParentCategory(TransactionCategory category) {
-    final parentID = category.parentID;
-    if (parentID == null) return false;
-
-    final parent = _categories[parentID];
-    if (parent == null) return false;
-
-    return !parent.lifecycle.isAtLeastAsAliveAs(category.lifecycle);
+    final parent = _categories[category.parentID];
+    return parent != null &&
+        !parent.lifecycle.isAtLeastAsAliveAs(category.lifecycle);
   }
 
   List<LedgerChange> deleteCategory(String rawID) {

@@ -71,15 +71,15 @@ extension LedgerStateHolderInvariants on LedgerState {
 
   void _assertPocketNotMoreAliveThanAccount() {
     for (final account in _accounts) {
-      for (final pocketID in account.subPocketIDs) {
-        final pocket = _moneySources[pocketID]?.asPocket;
-        if (pocket == null) continue;
-
+      final pockets = account.subPocketIDs
+          .map((id) => _moneySources[id]?.asPocket)
+          .nonNulls;
+      for (final pocket in pockets) {
         if (!account.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle)) {
           throw _violation(
             _clausePocketLiveness,
             '${account.lifecycle.label} account ${account.id} holds '
-            '${pocket.lifecycle.label} pocket $pocketID',
+            '${pocket.lifecycle.label} pocket ${pocket.id}',
           );
         }
       }

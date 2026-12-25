@@ -4,13 +4,19 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const Set<TokenType> _shiftOperators = {
   TokenType.LT_LT,
   TokenType.GT_GT,
   TokenType.GT_GT_GT,
+};
+const Set<TokenType> _compoundShiftOperators = {
+  TokenType.LT_LT_EQ,
+  TokenType.GT_GT_EQ,
+  TokenType.GT_GT_GT_EQ,
 };
 const Set<TokenType> _equalityOperators = {TokenType.EQ_EQ, TokenType.BANG_EQ};
 const Set<TokenType> _moneyArithmeticOperators = {
@@ -18,31 +24,27 @@ const Set<TokenType> _moneyArithmeticOperators = {
   TokenType.TILDE_SLASH,
 };
 
-class BannedMoneyOperators extends AnalysisRule {
+class BannedMoneyOperators extends BannedRule {
   BannedMoneyOperators()
     : super(
-        name: 'money_10',
+        'MONEY-10',
+        banned: '== on double, bit shifts, and ~/ or % on amounts',
+        alternative: 'use Decimal comparison and arithmetic',
+        plural: true,
         description:
             'Comparing doubles with ==, bit shifts and integer division or '
             'modulo on amounts give wrong or surprising results.',
       );
 
-  static const LintCode code = LintCode(
-    'money_10',
-    'MONEY-10: == on double, bit shifts, and ~/ or % on amounts are banned',
-    correctionMessage: 'Use Decimal comparison and arithmetic.',
-  );
+  @override
+  bool appliesTo(String path) => isCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCheckedFile(context.definingUnit.file.path)) return;
-    registry.addBinaryExpression(this, _Visitor(this));
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _Visitor(this);
+    registry
+      ..addBinaryExpression(this, visitor)
+      ..addAssignmentExpression(this, visitor);
   }
 }
 
@@ -64,10 +66,20 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    final type = node.operator.type;
+    final shifts = _compoundShiftOperators.contains(type);
+    final truncates =
+        type == TokenType.PERCENT_EQ && isMoneyType(node.readType);
+    if (shifts || truncates) rule.reportAtNode(node);
+  }
+
   bool _comparesDoubles(BinaryExpression node) {
     if (node.leftOperand is NullLiteral || node.rightOperand is NullLiteral) {
       return false;
     }
-    return isDoubleType(node.leftOperand.staticType);
+    return isDoubleType(node.leftOperand.staticType) ||
+        isDoubleType(node.rightOperand.staticType);
   }
 }

@@ -1,10 +1,6 @@
 import 'lifecycle_rule_base.dart';
-import 'package_root.dart';
 
 export 'lifecycle_rule_base.dart';
-
-const projectFile = '$checkedPackageRoot/app/lib/ui/sample.dart';
-const bootFile = '$checkedPackageRoot/app/lib/boot/providers.dart';
 
 const providerNames = [
   'Provider',
@@ -41,7 +37,7 @@ String _providerFake(String name) {
   };
   return '''
 class $name<$params> extends ProviderBase<$value> {
-  $name($create create);
+  $name($create create, {bool isAutoDispose = false});
   ProviderBase<$notifier> get notifier => throw 0;
   static const autoDispose = ${name}AutoDispose();
   static const family = ${name}Family();
@@ -53,7 +49,7 @@ class ${name}AutoDispose {
 }
 class ${name}Family {
   const ${name}Family();
-  $name<$params> call<$familyParams>(Object? create) => throw 0;
+  $name<$params> call<$familyParams>(Object? create, {bool isAutoDispose = false}) => throw 0;
   ${name}Both get autoDispose => throw 0;
 }
 class ${name}Both {

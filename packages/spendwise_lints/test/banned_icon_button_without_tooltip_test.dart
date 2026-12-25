@@ -71,6 +71,17 @@ $a11yClasses
 Widget f() => IconButton(icon: Icon(1));
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_icon_button() async {
+    const source =
+        '''
+$a11yClasses
+void f() {
+  final IconButton button = .new(icon: Icon(1));
+}
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
+  }
 }
 
 void main() {

@@ -2,51 +2,37 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
 
-class BannedNonTopLevelProvider extends AnalysisRule {
+class BannedNonTopLevelProvider extends BannedRule {
   BannedNonTopLevelProvider()
     : super(
-        name: 'river_4',
+        'RIVER-4',
+        banned: 'a provider created inside build or a function',
+        alternative: 'use a top-level provider',
         description:
             'A provider created inside build or a function is a new provider '
             'on every call, so it never shares or keeps state.',
       );
 
-  static const LintCode code = LintCode(
-    'river_4',
-    'RIVER-4: a provider created inside build or a function is banned',
-    correctionMessage: 'Use a top-level provider.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
-    final visitor = _Visitor(this);
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
+    final visitor = _Visitor(this)..register(registry, this);
     registry
-      ..addInstanceCreationExpression(this, visitor)
       ..addMethodInvocation(this, visitor)
       ..addFunctionExpressionInvocation(this, visitor);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) =>
-      _check(node);
+  void visitCreation(Creation creation) => _check(creation.node);
 
   @override
   void visitMethodInvocation(MethodInvocation node) => _check(node);

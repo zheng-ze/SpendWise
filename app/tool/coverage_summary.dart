@@ -1,37 +1,14 @@
 import 'dart:io';
 
 import '../../tool/coverage_exclusions.dart';
+import '../../tool/lcov.dart';
 
-const _sourcePrefix = 'SF:';
-const _lineRecordPrefix = 'DA:';
-const _recordSeparator = ',';
 const _percentScale = 100;
 const _percentDigits = 2;
 
 String _percent(int hit, int found) {
   if (found == 0) return '0';
   return (hit * _percentScale / found).toStringAsFixed(_percentDigits);
-}
-
-Map<String, Map<int, int>> _readHits(File report) {
-  final hitsBySource = <String, Map<int, int>>{};
-  late Map<int, int> current;
-  for (final line in report.readAsLinesSync()) {
-    if (line.startsWith(_sourcePrefix)) {
-      final path = line.substring(_sourcePrefix.length);
-      current = hitsBySource.putIfAbsent(path, () => {});
-      continue;
-    }
-    if (!line.startsWith(_lineRecordPrefix)) continue;
-    final parts = line
-        .substring(_lineRecordPrefix.length)
-        .split(_recordSeparator);
-    final number = int.parse(parts[0]);
-    final hits = int.parse(parts[1]);
-    final previous = current[number] ?? 0;
-    current[number] = hits > previous ? hits : previous;
-  }
-  return hitsBySource;
 }
 
 void main(List<String> arguments) {
@@ -48,9 +25,9 @@ void main(List<String> arguments) {
   var allHit = 0;
   var keptFound = 0;
   var keptHit = 0;
-  for (final entry in _readHits(report).entries) {
-    final found = entry.value.length;
-    final hit = entry.value.values.where((hits) => hits > 0).length;
+  for (final entry in parseLcov(report.readAsLinesSync()).entries) {
+    final found = entry.value.lines.length;
+    final hit = entry.value.lines.where((record) => record.hits > 0).length;
     allFound += found;
     allHit += hit;
     if (isCoverageExcluded(entry.key)) continue;

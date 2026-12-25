@@ -3,36 +3,28 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/drift_support.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _watchNames = {'watch', 'watchSingle', 'watchSingleOrNull'};
 
-class BannedDroppedWatch extends AnalysisRule {
+class BannedDroppedWatch extends BannedRule {
   BannedDroppedWatch()
     : super(
-        name: 'data_5',
+        'DATA-5',
+        banned: 'a drift .watch() stream whose result is dropped',
+        alternative: 'cancel it',
         description:
             'A drift watch() stream whose result is dropped keeps its query '
             'running with nothing left to cancel it.',
       );
 
-  static const LintCode code = LintCode(
-    'data_5',
-    'DATA-5: a drift .watch() stream that is never cancelled is banned',
-    correctionMessage: 'Cancel it.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }

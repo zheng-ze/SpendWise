@@ -4,33 +4,25 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/type_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
-class BannedNullAssertion extends AnalysisRule {
+class BannedNullAssertion extends BannedRule {
   BannedNullAssertion()
     : super(
-        name: 'type_1',
+        'TYPE-1',
+        banned: 'the null assertion operator !',
+        alternative: 'use firstOrNull, a guard clause, or pattern matching',
         description:
             'The null assertion operator throws when the value is null, '
             'and a guard in the same function does not stay in step with it.',
       );
 
-  static const LintCode code = LintCode(
-    'type_1',
-    'TYPE-1: the null assertion operator ! is banned',
-    correctionMessage: 'Use firstOrNull, a guard clause, or pattern matching.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addPostfixExpression(this, visitor)

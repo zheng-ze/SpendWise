@@ -1,7 +1,10 @@
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
+import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _providerConstructors = {
   'Provider',
@@ -38,13 +41,6 @@ bool isAsyncValueType(DartType? type) =>
 bool isRefCall(MethodInvocation node, String name) =>
     node.methodName.name == name && isRefType(node.target?.staticType);
 
-(Expression, SimpleIdentifier)? memberAccess(Expression? expression) =>
-    switch (expression) {
-      PrefixedIdentifier() => (expression.prefix, expression.identifier),
-      PropertyAccess() => (expression.realTarget, expression.propertyName),
-      _ => null,
-    };
-
 List<String>? _targetChain(Expression? expression) => switch (expression) {
   SimpleIdentifier() => [expression.name],
   PrefixedIdentifier() => [expression.prefix.name, expression.identifier.name],
@@ -58,11 +54,10 @@ List<String>? _propertyChain(PropertyAccess node) {
   return [...head, node.propertyName.name];
 }
 
-List<String>? _constructorChain(InstanceCreationExpression node) {
-  final className = createdClassName(node);
+List<String>? _constructorChain(Creation creation) {
+  final className = creation.className;
   if (className == null) return null;
-  final constructorName = node.constructorName.name?.name;
-  return [className, ?constructorName];
+  return [className, ?creation.name];
 }
 
 List<String>? _invocationChain(MethodInvocation node) {
@@ -79,7 +74,8 @@ bool _isProviderChain(List<String>? chain) {
 
 List<String>? providerChain(AstNode node) {
   final chain = switch (node) {
-    InstanceCreationExpression() => _constructorChain(node),
+    InstanceCreationExpression() ||
+    DotShorthandConstructorInvocation() => _constructorChain(creationOf(node)!),
     MethodInvocation() => _invocationChain(node),
     FunctionExpressionInvocation() => _targetChain(node.function),
     _ => null,
@@ -102,16 +98,54 @@ bool _isProviderCreateCallback(FunctionExpression function) {
   return call != null && providerChain(call) != null;
 }
 
-bool isReactiveBody(AstNode node) {
+bool isReactiveBody(AstNode node) => _runsReactively(node, {});
+
+bool _runsReactively(AstNode node, Set<Element> visited) {
   for (var parent = node.parent; parent != null; parent = parent.parent) {
     if (parent is MethodDeclaration) return parent.name.lexeme == buildName;
     if (parent is FunctionDeclaration) return false;
     if (parent is! FunctionExpression) continue;
+    final declaration = parent.parent;
+    if (declaration is FunctionDeclaration &&
+        declaration.parent is FunctionDeclarationStatement) {
+      return _isCalledReactively(declaration, visited);
+    }
     if (_isProviderCreateCallback(parent)) return true;
+    if (runsSynchronously(parent)) continue;
     if (!isBuilderArgument(parent)) return false;
     if (_declaresRef(parent)) return true;
   }
   return false;
+}
+
+bool _isCalledReactively(
+  FunctionDeclaration declaration,
+  Set<Element> visited,
+) {
+  final element = declaration.declaredFragment?.element;
+  if (element == null || !visited.add(element)) return false;
+  final uses = _Uses(element);
+  declaration.parent?.parent?.accept(uses);
+  return uses.found.any((use) => _runsReactively(use, visited));
+}
+
+class _Uses extends RecursiveAstVisitor<void> {
+  _Uses(this.function);
+
+  final Element function;
+  final found = <AstNode>[];
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.element != function) return;
+    if (_isCall(node) || runsSynchronously(node)) found.add(node);
+  }
+
+  bool _isCall(SimpleIdentifier node) {
+    final parent = node.parent;
+    return (parent is MethodInvocation && parent.methodName == node) ||
+        (parent is FunctionExpressionInvocation && parent.function == node);
+  }
 }
 
 bool _declaresRef(FunctionExpression function) {

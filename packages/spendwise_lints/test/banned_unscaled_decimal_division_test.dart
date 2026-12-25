@@ -3,6 +3,13 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
 
+const _rationalOperators = '''
+extension on Rational {
+  Rational operator +(Rational other) => this;
+  Rational operator -(Rational other) => this;
+  Rational operator *(Rational other) => this;
+}''';
+
 @reflectiveTest
 class BannedUnscaledDecimalDivisionTest extends MoneyRuleTest {
   @override
@@ -81,6 +88,61 @@ Decimal f(Decimal a, Decimal b) =>
     await expectCleanOutsideCheckedPaths('''
 $moneyImport
 Object f(Decimal a, Decimal b) => a / b;
+''');
+  }
+
+  Future<void> test_allows_a_quotient_scaled_through_a_local() async {
+    await assertNoDiagnostics('''
+$moneyImport
+Decimal f(Decimal a, Decimal b) { final q = a / b; return q.toDecimal(scaleOnInfinitePrecision: (_) => 2); }
+''');
+  }
+
+  Future<void> test_reports_a_local_quotient_used_unscaled() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a, Decimal b) { final q = a / b; q.toDecimal(scaleOnInfinitePrecision: (_) => 2); return q; }
+''';
+    await expectReportOn(source, 'a / b');
+  }
+
+  Future<void> test_reports_an_unused_local_quotient() async {
+    const source =
+        '''
+$moneyImport
+void f(Decimal a, Decimal b) { final q = a / b; }
+''';
+    await expectReportOn(source, 'a / b');
+  }
+
+  Future<void> test_allows_a_quotient_scaled_inside_a_sum() async {
+    await assertNoDiagnostics('''
+$moneyImport
+$rationalImport
+$_rationalOperators
+Decimal f(Decimal a, Decimal b, Rational c) =>
+    (a / b + c).toDecimal(scaleOnInfinitePrecision: (_) => 2);
+''');
+  }
+
+  Future<void> test_allows_a_quotient_scaled_inside_a_difference() async {
+    await assertNoDiagnostics('''
+$moneyImport
+$rationalImport
+$_rationalOperators
+Decimal f(Decimal a, Decimal b, Rational c) =>
+    (a / b - c).toDecimal(scaleOnInfinitePrecision: (_) => 2);
+''');
+  }
+
+  Future<void> test_allows_a_quotient_scaled_inside_a_product() async {
+    await assertNoDiagnostics('''
+$moneyImport
+$rationalImport
+$_rationalOperators
+Decimal f(Decimal a, Decimal b, Rational c) =>
+    (a / b * c).toDecimal(scaleOnInfinitePrecision: (_) => 2);
 ''');
   }
 }

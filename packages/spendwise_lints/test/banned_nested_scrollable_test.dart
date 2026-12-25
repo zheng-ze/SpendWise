@@ -186,6 +186,93 @@ $widgetClasses
 Widget f() => SingleChildScrollView(child: ListView());
 ''');
   }
+
+  Future<void>
+  test_allows_a_dot_shorthand_horizontal_list_in_a_vertical_one() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => ListView(children: [ListView(scrollDirection: .horizontal)]);
+''');
+  }
+
+  Future<void> test_allows_a_scrollable_opened_from_a_callback() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+Widget f() => ListView.builder(
+  itemBuilder: (_, _) => Tappable(
+    onTap: () {
+      final sheet = ListView();
+    },
+  ),
+);
+''');
+  }
+
+  Future<void>
+  test_allows_a_scrollable_built_by_a_builder_inside_a_callback() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+void open(Widget Function() build) {}
+Widget f() => ListView(
+  children: [Tappable(onTap: () => open(() => ListView()))],
+);
+''');
+  }
+
+  Future<void> test_reports_a_scrollable_in_a_mapped_child() async {
+    const source =
+        '''
+$widgetClasses
+Widget f(List<int> xs) =>
+    SingleChildScrollView(child: Column(children: xs.map((x) => ListView()).toList()));
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
+
+  Future<void> test_reports_two_dot_shorthand_horizontal_scrollables() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => SingleChildScrollView(
+  scrollDirection: .horizontal,
+  child: ListView(scrollDirection: .horizontal),
+);
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
+
+  Future<void> test_reports_a_dot_shorthand_scrollable() async {
+    const source =
+        '''
+$widgetClasses
+void f() {
+  final ListView inner = .new();
+  final SingleChildScrollView outer = .new(child: inner);
+  SingleChildScrollView(child: Padded(child: ListView()));
+}
+''';
+    await expectReportIn(uiFile, source, 'ListView', last: true);
+  }
+
+  Future<void> test_reports_every_scrollable() async {
+    const names = [
+      'ListView',
+      'GridView',
+      'SingleChildScrollView',
+      'CustomScrollView',
+      'ReorderableListView',
+    ];
+    final body = [
+      for (final (i, name) in names.indexed)
+        'Widget f$i() => SingleChildScrollView(child: $name());',
+    ].join('\n');
+    final source = '$widgetClasses\n$body';
+    newFile(uiFile, source);
+    await assertDiagnosticsInFile(uiFile, [
+      for (final name in names)
+        lint(source.lastIndexOf('(child: $name()') + 8, name.length),
+    ]);
+  }
 }
 
 void main() {

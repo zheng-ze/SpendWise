@@ -1,11 +1,10 @@
 import 'package:spendwise_lints/src/rules/banned_enum_name.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/enum_rule_base.dart';
-import 'support/package_root.dart';
+import 'support/path_rule_base.dart';
 
 @reflectiveTest
-class BannedEnumNameTest extends EnumRuleTest {
+class BannedEnumNameTest extends PathRuleTest {
   @override
   BannedEnumName createRule() => BannedEnumName();
 
@@ -180,6 +179,57 @@ String f(Kind kind) => kind.name;
 $kindEnum
 class Box { Kind kind = Kind.a; }
 int f(Box box) => box.kind.index;
+''');
+  }
+
+  Future<void> test_reports_an_implicit_name_in_an_extension() async {
+    const source =
+        '''
+$kindEnum
+extension X on Kind { String get c => name; }
+''';
+    await expectReportIn(domainFile, source, 'name');
+  }
+
+  Future<void> test_reports_name_in_a_pattern() async {
+    const source =
+        '''
+$kindEnum
+String f(Kind k) { final Kind(:name) = k; return name; }
+''';
+    await expectReportIn(domainFile, source, ':name');
+  }
+
+  Future<void> test_reports_a_dot_shorthand_values_lookup() async {
+    const source =
+        '''
+$kindEnum
+Kind f(int s) { Kind k = .values[s]; return k; }
+''';
+    await expectReportIn(domainFile, source, '.values[s]');
+  }
+
+  Future<void> test_reports_element_at_on_values() async {
+    const source =
+        '''
+$kindEnum
+Kind f(int s) => Kind.values.elementAt(s);
+''';
+    await expectReportIn(domainFile, source, 'Kind.values.elementAt(s)');
+  }
+
+  Future<void> test_allows_an_enum_with_its_own_name_field() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+enum Own { a('x'); const Own(this.name); final String name; String get c => name; }
+String f(Own o) => o.name;
+''');
+  }
+
+  Future<void> test_allows_element_at_on_another_list() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+Kind? f(List<Kind> values) => values.elementAt(0);
 ''');
   }
 }

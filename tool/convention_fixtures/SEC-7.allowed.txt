@@ -14,3 +14,5 @@ logger.error(
 final token = read();
 logger.error('failed', error: StateError(message));
 logger.error('failed', error: wrap(inner(StateError(message))));
+ref.read(appLoggerProvider).error('x', error: error);
+final token = ref.read(loggerProvider);

@@ -1,2 +1,3 @@
 const url = 'http://example.com';
 const url = "http://example.com";
+final uri = Uri.http('example.com', '/path');

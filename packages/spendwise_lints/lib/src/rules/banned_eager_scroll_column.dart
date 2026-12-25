@@ -2,62 +2,57 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _scrollView = 'SingleChildScrollView';
 const _column = 'Column';
-const _horizontal = 'horizontal';
+const _childArgument = 'child';
+const _childrenArgument = 'children';
 
-class BannedEagerScrollColumn extends AnalysisRule {
+class BannedEagerScrollColumn extends BannedRule {
   BannedEagerScrollColumn()
     : super(
-        name: 'widg_10',
+        'WIDG-10',
+        banned: 'a dynamic Column inside SingleChildScrollView',
+        alternative: 'use ListView.builder or a CustomScrollView with slivers',
         description:
             'A Column of dynamic children inside a vertical '
             'SingleChildScrollView builds every child at once.',
       );
 
-  static const LintCode code = LintCode(
-    'widg_10',
-    'WIDG-10: a dynamic Column inside SingleChildScrollView is banned',
-    correctionMessage:
-        'Use ListView.builder or a CustomScrollView with slivers.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
+    _Visitor(this).register(registry, this);
   }
 }
 
-bool _isHorizontal(InstanceCreationExpression scrollView) {
-  final axis = namedArgumentOf(scrollView.argumentList, 'scrollDirection');
-  return axis != null && axis.toSource().endsWith(_horizontal);
+Creation? _scrolledColumn(Expression? child, Set<Expression> visited) {
+  if (child == null || !visited.add(child)) return null;
+  final creation = creationOf(child);
+  if (creation == null) {
+    return _scrolledColumn(finalLocalInitializer(child), visited);
+  }
+  if (creation.className == _column) return creation;
+  final inner = namedArgumentOf(creation.arguments, _childArgument);
+  return _scrolledColumn(inner, visited);
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (createdClassName(node) != _scrollView || _isHorizontal(node)) return;
-    final child = namedArgumentOf(node.argumentList, 'child');
-    if (child is! InstanceCreationExpression) return;
-    if (createdClassName(child) != _column) return;
-    final children = namedArgumentOf(child.argumentList, 'children');
+  void visitCreation(Creation creation) {
+    if (creation.className != _scrollView || isHorizontal(creation)) return;
+    final child = namedArgumentOf(creation.arguments, _childArgument);
+    final column = _scrolledColumn(child, {});
+    if (column == null) return;
+    final children = namedArgumentOf(column.arguments, _childrenArgument);
     if (children == null || !isDynamicChildren(children)) return;
-    rule.reportAtNode(child.constructorName);
+    rule.reportAtNode(column.head);
   }
 }

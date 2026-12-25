@@ -1,2 +1,5 @@
 final day = DateTime(2026, 3, 14);
 final days = [DateTime(2026, 3, 14)];
+final day = DateTime.fromMillisecondsSinceEpoch(value);
+final day = DateTime.fromMicrosecondsSinceEpoch(value);
+final day = DateTime.fromMillisecondsSinceEpoch(value, isUtc: false);

@@ -25,17 +25,15 @@ List<AnalysisItem> classify(
     case EntryKind.transfer:
       return _transferItems(entry, ledger);
     case EntryKind.income:
+      return _categorizedItems(entry, ledger, CategoryKind.income);
     case EntryKind.expense:
-      return _categorizedItems(entry, ledger);
+      return _categorizedItems(entry, ledger, CategoryKind.expense);
   }
 }
 
 List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
-  final destination = entry.destinationID;
-  if (destination == null) return const [];
-
   final sources = ledger.moneySources;
-  final destinationSource = sources[destination];
+  final destinationSource = sources[entry.destinationID];
   final destinationType =
       destinationSource != null && destinationSource.incomingTransfersAsExpenses
       ? _destinationAccountType(destinationSource, ledger)
@@ -59,7 +57,11 @@ List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
   ];
 }
 
-List<AnalysisItem> _categorizedItems(Entry entry, LedgerView ledger) {
+List<AnalysisItem> _categorizedItems(
+  Entry entry,
+  LedgerView ledger,
+  CategoryKind kind,
+) {
   final String? bucketID;
   switch (Accounting.resolveCategory(entry, ledger)) {
     case Excluded():
@@ -69,9 +71,6 @@ List<AnalysisItem> _categorizedItems(Entry entry, LedgerView ledger) {
     case InCategory(:final id):
       bucketID = id;
   }
-
-  final kind = entry.expectedCategoryKind;
-  if (kind == null) return const [];
 
   return [
     AnalysisItem(

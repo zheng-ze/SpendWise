@@ -31,6 +31,10 @@ void main() {
     expect(january > december, isTrue);
   });
 
+  test('theDescriptionNamesTheYearAndMonth', () {
+    expect(const YearMonth(2026, 3).toString(), 'YearMonth(2026-3)');
+  });
+
   test('fromUtcTakesTheYearAndMonthOfTheDate', () {
     expect(
       YearMonth.fromUtc(DateTime.utc(2026, 7, 19)),

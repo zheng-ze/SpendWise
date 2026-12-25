@@ -226,7 +226,7 @@ presentation-free and safe to run in an isolate. The app keeps the engine around
 `AnalysisCache`, `AnalysisQueries` and `QueryMemo`. Budget spend math moved there from the app layer;
 ADR-0042 still holds in substance (the domain exposes only `effectiveLimit` and owns no spend
 aggregation) and only its "app layer" location changed. `packages/analysis` carries the same 100
-percent line coverage gate as `packages/domain`.
+percent line and branch coverage gate as `packages/domain`.
 
 ### 4.3 Persistence (`app/lib/persistence/`)
 

@@ -2,3 +2,5 @@ final timer = ref.read(appTimerProvider);
 await Future.value();
 final delayed = Future<void>.value();
 final isTimerRunning = false;
+final ready = Future<void>.value();
+final later = stream.delayed<int>(d);

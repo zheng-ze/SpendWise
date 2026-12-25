@@ -2,40 +2,37 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
 import 'package:spendwise_lints/src/rules/enum_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 
 const _bannedName = 'name';
-const _bannedLookup = 'byName';
+const _nameLookup = 'byName';
+const _positionLookup = 'elementAt';
 
-class BannedEnumName extends AnalysisRule {
+class BannedEnumName extends BannedRule {
   BannedEnumName()
     : super(
-        name: 'enum_2',
+        'ENUM-2',
+        banned:
+            '.name, values.byName, values[...] and values.elementAt on an '
+            'enum in persistence mappers, settings and domain',
+        alternative: 'use the explicit code and fromCode',
+        plural: true,
         description:
             'Enum.name, values.byName and values[...] change when a value is '
             'renamed or reordered.',
       );
 
-  static const LintCode code = LintCode(
-    'enum_2',
-    'ENUM-2: .name, values.byName and values[...] in persistence mappers, settings and domain are banned',
-    correctionMessage: 'Use the explicit code and fromCode.',
-  );
+  @override
+  bool appliesTo(String path) => isCodedEnumFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isCodedEnumFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
-      ..addPrefixedIdentifier(this, visitor)
-      ..addPropertyAccess(this, visitor)
+      ..addSimpleIdentifier(this, visitor)
+      ..addPatternField(this, visitor)
       ..addMethodInvocation(this, visitor)
       ..addIndexExpression(this, visitor);
   }
@@ -46,8 +43,11 @@ class _Visitor extends EnumMemberVisitor {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _bannedLookup) return;
-    if (isEnumIterable(node.realTarget?.staticType)) rule.reportAtNode(node);
+    final name = node.methodName.name;
+    final target = node.realTarget;
+    final byName = name == _nameLookup && isEnumIterable(target?.staticType);
+    final byPosition = name == _positionLookup && isValuesList(target);
+    if (byName || byPosition) rule.reportAtNode(node);
   }
 
   @override

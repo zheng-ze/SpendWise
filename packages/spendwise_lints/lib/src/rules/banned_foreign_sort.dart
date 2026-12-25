@@ -3,64 +3,55 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _sortName = 'sort';
 const _copyingMethods = {'toList', 'sublist'};
 
-class BannedForeignSort extends AnalysisRule {
+class BannedForeignSort extends BannedRule {
   BannedForeignSort()
     : super(
-        name: 'type_8',
+        'TYPE-8',
+        banned: '.sort on a list the function does not own',
+        alternative: 'sort a copy',
         description:
             'List.sort reorders the list in place, so sorting a list the '
             'function received or stores changes it for every other holder.',
       );
 
-  static const LintCode code = LintCode(
-    'type_8',
-    'TYPE-8: .sort on a list the function does not own is banned',
-    correctionMessage: 'Sort a copy.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
 
 bool _isFreshList(Expression expression) {
-  final inner = unwrapParentheses(expression);
-  if (inner is ListLiteral) return true;
-  if (inner is InstanceCreationExpression) {
-    return isListType(inner.staticType);
-  }
-  if (inner is MethodInvocation) {
-    return _copyingMethods.contains(inner.methodName.name);
-  }
-  return false;
+  final inner = expression.unParenthesized;
+  return switch (inner) {
+    ListLiteral() => true,
+    CascadeExpression(:final target) => _isFreshList(target),
+    ConditionalExpression(:final thenExpression, :final elseExpression) =>
+      _isFreshList(thenExpression) && _isFreshList(elseExpression),
+    MethodInvocation(:final methodName) => _copyingMethods.contains(
+      methodName.name,
+    ),
+    _ => creationOf(inner) != null && isListType(inner.staticType),
+  };
 }
 
-bool _isOwnedLocal(Expression target, AstNode context) {
-  if (target is! SimpleIdentifier) return false;
-  final element = target.element;
-  if (element is! LocalVariableElement) return false;
-  final body = context.thisOrAncestorOfType<FunctionBody>();
-  final initializer = declarationIn(body, element)?.initializer;
+bool _isOwned(Expression target) {
+  if (_isFreshList(target)) return true;
+  final local = target.unParenthesized;
+  final initializer = stableDeclarationOf(local)?.initializer;
   return initializer != null && _isFreshList(initializer);
 }
-
-bool _isOwned(Expression target, AstNode context) =>
-    _isFreshList(target) || _isOwnedLocal(unwrapParentheses(target), context);
 
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
@@ -72,6 +63,6 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (node.methodName.name != _sortName) return;
     final target = node.realTarget;
     if (target == null || !isListType(target.staticType)) return;
-    if (!_isOwned(target, node)) rule.reportAtNode(node.methodName);
+    if (!_isOwned(target)) rule.reportAtNode(node.methodName);
   }
 }

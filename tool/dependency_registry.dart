@@ -1,10 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'findings.dart';
-import 'git_changed.dart';
 import 'hygiene_rules.dart';
 import 'pubspec_rules.dart';
+import 'repo_files.dart';
 import 'repo_packages.dart';
 
 const dependencyRegistryPath = 'docs/DEPENDENCIES.md';
@@ -28,7 +27,7 @@ typedef _Use = ({String name, String path, int line});
 List<Finding> dependencyRegistryFindings({
   required List<RepoPackage> packages,
   required Set<String>? selected,
-  required bool staged,
+  required RepoFiles files,
   String? group,
 }) {
   if (group != null && group != hygieneGroup) return const [];
@@ -37,11 +36,8 @@ List<Finding> dependencyRegistryFindings({
   final pubspecEdited =
       registryEdited ||
       packages.any((package) => selected.contains(package.pubspecPath));
-  final indexed = staged ? stagedRegularFiles() : null;
-  String? read(String path) =>
-      indexed == null ? _diskText(path) : _stagedText(path, indexed);
-  final uses = _hostedUses(packages, read);
-  final rows = _rows(read(dependencyRegistryPath) ?? '');
+  final uses = _hostedUses(packages, files);
+  final rows = _rows(files.read(dependencyRegistryPath) ?? '');
   final recorded = {for (final row in rows) row.cells.first};
   final declared = {for (final use in uses) use.name};
   final seen = <String>{};
@@ -74,20 +70,9 @@ bool _isReported(
   return registryEdited && (repeated || !_isComplete(row));
 }
 
-String? _diskText(String path) {
-  final file = File(path);
-  return file.existsSync() ? file.readAsStringSync() : null;
-}
-
-String? _stagedText(String path, Set<String> indexed) =>
-    indexed.contains(path) ? utf8.decode(stagedBytes(path)) : null;
-
-List<_Use> _hostedUses(
-  List<RepoPackage> packages,
-  String? Function(String path) read,
-) => [
+List<_Use> _hostedUses(List<RepoPackage> packages, RepoFiles files) => [
   for (final package in packages)
-    for (final entry in parsePubspec(read(package.pubspecPath) ?? ''))
+    for (final entry in parsePubspec(files.read(package.pubspecPath) ?? ''))
       if (entry.isHosted)
         (name: entry.name, path: package.pubspecPath, line: entry.line),
 ];

@@ -2,7 +2,6 @@ import 'package:spendwise_lints/src/rules/banned_unscaled_decimal_rounding.dart'
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/money_rule_base.dart';
-import 'support/package_root.dart';
 
 @reflectiveTest
 class BannedUnscaledDecimalRoundingTest extends MoneyRuleTest {
@@ -118,6 +117,94 @@ $moneyImport
 Decimal f(Decimal d) => d.round();
 ''');
     await assertNoDiagnosticsInFile(path);
+  }
+
+  Future<void> test_allows_to_int_of_a_range_checked_big_int_local() async {
+    await assertNoDiagnostics('''
+$moneyImport
+int? f(Decimal a, bool Function(BigInt) inRange) {
+  final b = a.toBigInt();
+  if (!inRange(b)) return null;
+  return b.toInt();
+}
+''');
+  }
+
+  Future<void> test_reports_to_int_of_a_parenthesised_big_int() async {
+    const source =
+        '''
+$moneyImport
+int f(Decimal a) => (a.toBigInt()).toInt();
+''';
+    await expectReportOn(source, '(a.toBigInt()).toInt()');
+  }
+
+  Future<void> test_reports_an_implicit_round() async {
+    const source =
+        '''
+$moneyImport
+extension on Decimal { Decimal get r => round(); }
+''';
+    await expectReportOn(source, 'round()');
+  }
+
+  Future<void> test_reports_an_implicit_to_big_int_truncation() async {
+    const source =
+        '''
+$moneyImport
+extension on Decimal { int get r => toBigInt().toInt(); }
+''';
+    await expectReportOn(source, 'toBigInt().toInt()');
+  }
+
+  Future<void> test_reports_unscaled_round_by_name() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a) => a.round();
+''';
+    await expectReportOn(source, 'a.round()');
+  }
+
+  Future<void> test_reports_unscaled_floor_by_name() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a) => a.floor();
+''';
+    await expectReportOn(source, 'a.floor()');
+  }
+
+  Future<void> test_reports_unscaled_ceil_by_name() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a) => a.ceil();
+''';
+    await expectReportOn(source, 'a.ceil()');
+  }
+
+  Future<void> test_reports_unscaled_truncate_by_name() async {
+    const source =
+        '''
+$moneyImport
+Object f(Decimal a) => a.truncate();
+''';
+    await expectReportOn(source, 'a.truncate()');
+  }
+
+  Future<void> test_allows_to_int_of_a_local_from_an_int() async {
+    await assertNoDiagnostics('''
+$moneyImport
+int f(BigInt a) { final b = a; return b.toInt(); }
+''');
+  }
+
+  Future<void> test_allows_an_implicit_scaled_round() async {
+    await assertNoDiagnostics('''
+$moneyImport
+extension on Decimal { Decimal get r => round(scale: 2); }
+''');
   }
 }
 

@@ -4,36 +4,25 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/error/error.dart';
-import 'package:spendwise_lints/src/rules/money_support.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/ast_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
 
 const _stateName = 'state';
 
-class BannedExternalStateAssignment extends AnalysisRule {
+class BannedExternalStateAssignment extends BannedRule {
   BannedExternalStateAssignment()
     : super(
-        name: 'river_1',
+        'RIVER-1',
+        banned: 'assigning .state from outside the notifier',
+        alternative: 'use a notifier method',
         description:
             'A notifier owns its state, so an outside write skips its '
             'invariants and cannot be traced to one method.',
       );
 
-  static const LintCode code = LintCode(
-    'river_1',
-    'RIVER-1: assigning .state from outside the notifier is banned',
-    correctionMessage: 'Use a notifier method.',
-  );
-
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isProductionFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addAssignmentExpression(this, visitor)

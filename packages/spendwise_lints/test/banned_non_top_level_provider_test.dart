@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_non_top_level_provider.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 @reflectiveTest
@@ -225,6 +224,16 @@ void make() {
       withMember('void make() {\n  Provider<int>((Ref ref) => 0);\n}'),
     );
   }
+
+  Future<void> test_reports_a_dot_shorthand_provider_in_a_function() =>
+      expectReportIn(
+        uiFile,
+        withMember('''
+void make() {
+  Provider<int> local = .new((Ref ref) => 0);
+}'''),
+        '.new((Ref ref) => 0)',
+      );
 }
 
 void main() {

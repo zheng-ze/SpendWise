@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'findings.dart';
 import 'git_changed.dart';
 import 'git_rules.dart';
+import 'repo_files.dart';
 
 const _ignoredRule = RepoRule(
   id: 'HYG-1',
@@ -56,6 +56,13 @@ const _wrapperRule = RepoRule(
   banned: 'a Gradle wrapper without a distribution checksum',
   alternative: 'set distributionSha256Sum',
 );
+const _goldenRule = RepoRule(
+  id: 'HYG-14',
+  group: hygieneGroup,
+  banned: 'a golden image or test screenshot',
+  alternative:
+      'keep test images only in packages/ocr/test/fixtures/ or docs/screenshots/',
+);
 
 const List<RepoRule> hygieneRules = [
   _ignoredRule,
@@ -66,6 +73,7 @@ const List<RepoRule> hygieneRules = [
   _whitespaceRule,
   _pinRule,
   _wrapperRule,
+  _goldenRule,
 ];
 
 class CiRule extends RepoRule {
@@ -95,6 +103,15 @@ const List<CiRule> ciRules = [
     alternative: 'rotate the secret, then remove it',
     workflow: '.github/workflows/security.yml',
   ),
+  CiRule(
+    id: 'HYG-15',
+    group: hygieneGroup,
+    banned:
+        'a workflow or shell script that fails actionlint, shellcheck or '
+        'zizmor',
+    alternative: 'fix the finding the tool prints',
+    workflow: '.github/workflows/quality.yml',
+  ),
 ];
 
 const int _maxBytes = 500 * 1024;
@@ -103,11 +120,20 @@ const _wrapperName = 'gradle-wrapper.properties';
 const _markdownExtension = '.md';
 const _envExample = '.env.example';
 const _localImage = 'Dockerfile';
+const _ignoreFileName = '.gitignore';
 const _expressionStart = r'$';
 
 final _secretName = RegExp(
   r'(^|/)(key\.properties|\.env(\..*)?|[^/]*\.'
   r'(jks|keystore|p12|pfx|pem|key|p8|mobileprovision))$',
+  caseSensitive: false,
+);
+final _goldenImage = RegExp(
+  r'(^|/)goldens/|(^|/)test/.*\.(png|jpe?g)$',
+  caseSensitive: false,
+);
+final _allowedImage = RegExp(
+  '(^|/)(packages/ocr/test/fixtures|docs/screenshots)/',
   caseSensitive: false,
 );
 final _conflictMarker = RegExp(r'^(<{7}|>{7}|\|{7})( |\r?$)');
@@ -130,34 +156,33 @@ const _digest = '@sha256:';
 
 List<Finding> hygieneFindings({
   required Set<String>? selected,
-  required bool staged,
+  required RepoFiles files,
   String? group,
 }) {
   if (group != null && group != hygieneGroup) return const [];
   final paths = (selected?.toList() ?? trackedFiles())..sort();
-  final regular = staged ? stagedRegularFiles() : null;
-  final present = paths.where(regular?.contains ?? _isRegularFile).toList();
   final ignored = trackedIgnoredFiles().toSet();
-  final read = staged ? stagedBytes : _diskBytes;
+  final flagged = paths.any(_isIgnoreFile)
+      ? ignored
+      : ignored.intersection(paths.toSet());
   return [
-    for (final path in present) ...[
-      if (ignored.contains(path)) _ignoredRule.at(path, 1),
-      ..._fileFindings(path, read(path)),
-    ],
+    for (final path in flagged) _ignoredRule.at(path, 1),
+    for (final path in paths)
+      if (files.bytes(path) case final bytes?) ..._fileFindings(path, bytes),
   ];
 }
 
-bool _isRegularFile(String path) =>
-    FileSystemEntity.typeSync(path, followLinks: false) ==
-    FileSystemEntityType.file;
+bool _isIgnoreFile(String path) => path.split('/').last == _ignoreFileName;
 
-List<int> _diskBytes(String path) => File(path).readAsBytesSync();
+bool _isForbiddenImage(String path) =>
+    _goldenImage.hasMatch(path) && !_allowedImage.hasMatch(path);
 
 List<Finding> _fileFindings(String path, List<int> bytes) {
   final findings = [
     if (_secretName.hasMatch(path) && !path.endsWith(_envExample))
       _secretRule.at(path, 1),
     if (bytes.length > _maxBytes) _sizeRule.at(path, 1),
+    if (_isForbiddenImage(path)) _goldenRule.at(path, 1),
   ];
   if (bytes.isEmpty || bytes.contains(0)) return findings;
   final text = utf8.decode(bytes, allowMalformed: true);

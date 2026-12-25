@@ -19,6 +19,10 @@ void main() {
     });
   });
 
+  test('the description names both bounds', () {
+    expect(may.toString(), 'DateRange(${may.start}, ${may.end})');
+  });
+
   group('DateRange value equality', () {
     test('ranges with the same bounds are equal', () {
       final other = DateRange(DateTime.utc(2026, 5), DateTime.utc(2026, 6));

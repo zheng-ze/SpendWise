@@ -22,8 +22,8 @@ String f(int? n) => 'count ${n}';
 
   Future<void> test_reports_to_string_on_a_nullable() async {
     await expectReportIn(domainFile, '''
-String? f(int? n) => n?.toString();
-''', 'n?.toString()');
+String f(int? n) => n.toString();
+''', 'n.toString()');
   }
 
   Future<void> test_allows_interpolating_a_non_nullable() async {
@@ -65,6 +65,18 @@ String f(String? s) => 'name $s';
   Future<void> test_ignores_generated_files() async {
     await expectCleanIn(generatedFile, r'''
 String f(String? s) => 'name $s';
+''');
+  }
+
+  Future<void> test_allows_a_null_aware_to_string_with_a_fallback() async {
+    await expectCleanIn(domainFile, '''
+String f(int? v) => v?.toString() ?? '';
+''');
+  }
+
+  Future<void> test_allows_a_null_aware_to_string() async {
+    await expectCleanIn(domainFile, '''
+String? f(int? v) => v?.toString();
 ''');
   }
 }

@@ -1,11 +1,9 @@
-import 'package:analyzer/analysis_rule/analysis_rule.dart';
-import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
+import 'path_rule_base.dart';
 
-import 'package_root.dart';
+export 'path_rule_base.dart';
 
 const moneyImport = "import 'package:decimal/decimal.dart';";
 const rationalImport = "import 'package:rational/rational.dart';";
-const uncheckedPathFile = '$checkedPackageRoot/bin/unchecked.dart';
 
 const _rationalSource = '''
 class Rational {
@@ -43,15 +41,9 @@ extension RationalExt on Rational {
 }
 ''';
 
-abstract class MoneyRuleTest extends AnalysisRuleTest {
-  @override
-  String get testPackageRootPath => checkedPackageRoot;
-
-  AnalysisRule createRule();
-
+abstract class MoneyRuleTest extends PathRuleTest {
   @override
   void setUp() {
-    rule = createRule();
     newPackage('rational').addFile('lib/rational.dart', _rationalSource);
     newPackage('decimal').addFile('lib/decimal.dart', _decimalSource);
     super.setUp();

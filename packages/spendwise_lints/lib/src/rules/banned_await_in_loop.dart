@@ -5,35 +5,31 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/banned_rule.dart';
+import 'package:spendwise_lints/src/rules/path_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _transactionName = 'transaction';
+const _collectName = 'add';
 
-class BannedAwaitInLoop extends AnalysisRule {
+class BannedAwaitInLoop extends BannedRule {
   BannedAwaitInLoop()
     : super(
-        name: 'async_2',
+        'ASYNC-2',
+        banned:
+            'await in a for-in loop over independent work outside a '
+            'transaction',
+        alternative: 'use Future.wait',
         description:
             'An await inside a loop over independent work runs the calls one '
             'after another instead of together.',
       );
 
-  static const LintCode code = LintCode(
-    'async_2',
-    'ASYNC-2: await inside a loop over independent work is banned',
-    correctionMessage: 'Use Future.wait.',
-  );
+  @override
+  bool appliesTo(String path) => isTypeCheckedFile(path);
 
   @override
-  LintCode get diagnosticCode => code;
-
-  @override
-  void registerNodeProcessors(
-    RuleVisitorRegistry registry,
-    RuleContext context,
-  ) {
-    if (!isTypeCheckedFile(context.definingUnit.file.path)) return;
+  void registerVisitors(RuleVisitorRegistry registry, RuleContext context) {
     final visitor = _Visitor(this);
     registry
       ..addForStatement(this, visitor)
@@ -123,6 +119,26 @@ Iterable<Element> _declaredIn(VariableDeclarationStatement statement) sync* {
   }
 }
 
+AwaitExpression? _discardedOrCollected(
+  Statement statement,
+  Set<Element> scope,
+) {
+  if (statement is! ExpressionStatement) return null;
+  final expression = statement.expression;
+  if (expression is AwaitExpression) return expression;
+  if (expression is! MethodInvocation) return null;
+  if (expression.methodName.name != _collectName) return null;
+  final collection = expression.realTarget;
+  final arguments = expression.argumentList.arguments;
+  if (!isCollectionType(collection?.staticType)) return null;
+  if (collection is! SimpleIdentifier || arguments.length != 1) return null;
+  final added = arguments.single.argumentExpression;
+  final element = collection.element;
+  if (added is! AwaitExpression || element == null) return null;
+  if (scope.contains(element) || _references(added, {element})) return null;
+  return added;
+}
+
 AwaitExpression? _independentAwait(
   ForLoopParts parts,
   List<Statement> statements,
@@ -138,10 +154,8 @@ AwaitExpression? _independentAwait(
       scope.addAll(_declaredIn(statement));
       continue;
     }
-    final expression = statement is ExpressionStatement
-        ? statement.expression
-        : null;
-    if (expression is! AwaitExpression || target != null) return null;
+    final expression = _discardedOrCollected(statement, scope);
+    if (expression == null || target != null) return null;
     final scan = _scan(expression);
     if (scan.awaits != 1 || scan.unsafe) return null;
     target = expression;

@@ -269,6 +269,142 @@ class Screen extends State<StatefulWidget> {
 }
 ''');
   }
+
+  String screen(String members) =>
+      '''
+$lifecycleClasses
+TextEditingController? shared;
+bool flag = true;
+class Ref {
+  void onDispose(void Function() callback) {}
+}
+class Search extends TextEditingController {}
+class Screen extends State<StatefulWidget> {
+  $members
+  Widget build(BuildContext context) => Widget();
+}
+''';
+
+  Future<void> expectLeak(String members) =>
+      expectReportIn(uiFile, screen(members), 'leaked');
+
+  Future<void> test_reports_a_cascaded_creation() => expectLeak(
+    'late final leaked = AnimationController(vsync: this)..addListener(() {});',
+  );
+
+  Future<void> test_reports_an_if_null_creation() =>
+      expectLeak('late final leaked = shared ?? TextEditingController();');
+
+  Future<void> test_reports_a_parenthesised_creation() =>
+      expectLeak('final leaked = (TextEditingController());');
+
+  Future<void> test_reports_a_conditional_creation() =>
+      expectLeak('final leaked = flag ? shared : TextEditingController();');
+
+  Future<void> test_reports_a_dot_shorthand_creation() =>
+      expectLeak('final TextEditingController leaked = .new();');
+
+  Future<void> test_reports_a_constructor_initializer_creation() => expectLeak(
+    'final TextEditingController leaked;\n'
+    '  Screen() : leaked = TextEditingController();',
+  );
+
+  Future<void> test_reports_a_subclass_of_a_disposable_type() =>
+      expectLeak('final leaked = Search();');
+
+  Future<void> test_reports_a_field_left_out_of_a_release_loop() => expectLeak(
+    'final first = FocusNode();\n'
+    '  final leaked = FocusNode();\n'
+    '  void dispose() {\n'
+    '    for (final node in [first]) node.dispose();\n'
+    '  }',
+  );
+
+  Future<void> test_allows_a_cascade_release() => expectCleanIn(
+    uiFile,
+    screen('''
+final leaked = FocusNode();
+  void dispose() {
+    leaked..dispose();
+  }'''),
+  );
+
+  Future<void> test_allows_a_release_in_a_helper_called_by_dispose() =>
+      expectCleanIn(
+        uiFile,
+        screen('''
+final first = FocusNode();
+  final second = FocusNode();
+  void dispose() {
+    releaseFirst();
+  }
+  void releaseFirst() {
+    first.dispose();
+    this.releaseSecond();
+  }
+  void releaseSecond() {
+    second.dispose();
+  }'''),
+      );
+
+  Future<void> test_allows_a_release_in_a_loop_over_fields() => expectCleanIn(
+    uiFile,
+    screen('''
+final first = FocusNode();
+  final second = FocusNode();
+  void dispose() {
+    for (final node in [first, second]) {
+      node.dispose();
+    }
+  }'''),
+  );
+
+  Future<void> test_allows_a_release_registered_with_on_dispose() =>
+      expectCleanIn(
+        uiFile,
+        screen('''
+final ref = Ref();
+  Timer? timer;
+  final controller = TextEditingController();
+  final node = FocusNode();
+  void start() {
+    timer = Timer(Duration.zero, () {});
+    ref.onDispose(() => timer?.cancel());
+    ref.onDispose(controller.dispose);
+    ref.onDispose(release);
+  }
+  void release() {
+    node.dispose();
+  }'''),
+      );
+
+  Future<void> test_allows_a_wrapper_that_releases_in_cancel() =>
+      expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Wrapper {
+  Wrapper() : timer = Timer(Duration.zero, () {});
+  final Timer timer;
+  void cancel() => timer.cancel();
+}
+''');
+
+  Future<void> test_reports_a_state_that_releases_only_in_cancel() =>
+      expectLeak(
+        'final leaked = FocusNode();\n'
+        '  void cancel() {\n'
+        '    leaked.dispose();\n'
+        '  }',
+      );
+
+  Future<void> test_reports_a_field_released_only_by_a_shadowed_method() =>
+      expectLeak(
+        'final leaked = FocusNode();\n'
+        '  void release() => leaked.dispose();\n'
+        '  void dispose() {\n'
+        '    void release() {}\n'
+        '    release();\n'
+        '  }',
+      );
 }
 
 void main() {

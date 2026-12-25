@@ -1,5 +1,14 @@
 bool f(String s) => s.contains(RegExp('[1-9]'));
-final parts = s.split(RegExp(r'\s+'));
+List<String> words(String s) => s.split(RegExp(r'\s+'));
+void f() {
   final pattern = RegExp('x');
+}
+class Parser {
   static final pattern = RegExp('x');
-final value = other(RegExp('x'));
+}
+class Reader {
+  final pattern = RegExp('x');
+}
+var mutable = RegExp('x');
+final value = (String s) => RegExp(s);
+final values = items.map((item) => RegExp(item));

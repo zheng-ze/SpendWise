@@ -6,8 +6,6 @@ file.writeAsBytesSync(bytes);
 final found = directory.existsSync();
 directory.createSync(recursive: true);
 final children = directory.listSync();
-final result = Process.runSync('ls', []);
-final started = Process.startSync('ls', []);
 final modified = file.lastModifiedSync();
 final accessed = file.lastAccessedSync();
 file.setLastModifiedSync(stamp);

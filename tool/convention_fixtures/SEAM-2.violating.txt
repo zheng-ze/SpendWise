@@ -2,3 +2,5 @@ final timer = Timer(delay, flush);
 _timer = Timer.periodic(interval, tick);
 await Future.delayed(delay);
 import 'dart:async' show Timer;
+await Future<void>.delayed(delay);
+await Future<Map<String, int>>.delayed(delay);

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 const _packagesFile = 'tool/packages.txt';
@@ -27,16 +28,15 @@ String normalizePath(String path) {
   return parts.join('/');
 }
 
-List<RepoPackage> repoPackages() {
-  final listing = File(_packagesFile);
-  if (!listing.existsSync()) return const [];
+List<RepoPackage> repoPackages(String? Function(String path) read) {
+  final listing = read(_packagesFile) ?? '';
   final packages = <RepoPackage>[];
-  for (final line in listing.readAsLinesSync()) {
+  for (final line in const LineSplitter().convert(listing)) {
     if (line.isEmpty || line.startsWith(_commentMarker)) continue;
     final path = line.split(' ').first;
-    final pubspec = File('$path/$pubspecFileName');
-    if (!pubspec.existsSync()) continue;
-    final name = _packageName.firstMatch(pubspec.readAsStringSync());
+    final pubspec = read('$path/$pubspecFileName');
+    if (pubspec == null) continue;
+    final name = _packageName.firstMatch(pubspec);
     if (name != null) {
       packages.add(RepoPackage(path: path, name: name.group(1)!));
     }
@@ -48,7 +48,7 @@ const _skippedDirectories = {'build', '.dart_tool', 'coverage', '.git'};
 
 Iterable<String> walkFiles(Directory directory) sync* {
   if (!directory.existsSync()) return;
-  for (final entity in directory.listSync()) {
+  for (final entity in directory.listSync(followLinks: false)) {
     final name = entity.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
     if (entity is Directory && !_skippedDirectories.contains(name)) {
       yield* walkFiles(entity);

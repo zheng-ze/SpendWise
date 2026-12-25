@@ -14,6 +14,10 @@ const _asyncMatchers = {
   'emitsError',
   'emitsDone',
   'emitsThrough',
+  'emitsInAnyOrder',
+  'emitsAnyOf',
+  'neverEmits',
+  'mayEmit',
 };
 const _throwsPrefix = 'throws';
 const _literalMatchers = {
@@ -126,5 +130,9 @@ bool _dropsAsyncResult(Call call) {
   final name = callOf(matcher)?.callee ?? matcher.toSource();
   if (_asyncMatchers.contains(name)) return true;
   if (!name.startsWith(_throwsPrefix)) return false;
-  return actual is FunctionExpression && actual.body.isAsynchronous;
+  if (actual is FunctionExpression) return actual.body.isAsynchronous;
+  return _isInvocation(actual);
 }
+
+bool _isInvocation(Expression expression) =>
+    expression is FunctionExpressionInvocation || callOf(expression) != null;

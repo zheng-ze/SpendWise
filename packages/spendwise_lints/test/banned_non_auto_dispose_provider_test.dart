@@ -1,7 +1,6 @@
 import 'package:spendwise_lints/src/rules/banned_non_auto_dispose_provider.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
-import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
 const _keepAliveForms = [0, 1, 3];
@@ -123,6 +122,21 @@ final plain = <int>[];'''),
       withMember(declare('kept', 'Provider<int>((Ref ref) => 0)')),
     );
   }
+
+  Future<void> test_allows_the_is_auto_dispose_argument() => expectCleanIn(
+    projectFile,
+    withMember('''
+final plain = Provider<int>((Ref ref) => 0, isAutoDispose: true);
+final keyed = Provider.family<int, int>(0, isAutoDispose: true);'''),
+  );
+
+  Future<void> test_reports_is_auto_dispose_false() => expectReportIn(
+    projectFile,
+    withMember(
+      'final kept = Provider<int>((Ref ref) => 0, isAutoDispose: false);',
+    ),
+    'kept',
+  );
 }
 
 void main() {

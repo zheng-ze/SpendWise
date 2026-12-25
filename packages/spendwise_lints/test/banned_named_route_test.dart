@@ -193,6 +193,16 @@ $lifecycleClasses
 Object f() => RouteSettings(name: 'plan');
 ''');
   }
+
+  Future<void> test_reports_dot_shorthand_route_settings() => expectReportIn(
+    uiFile,
+    '''
+$lifecycleClasses
+RouteSettings f() => .new(name: 'plan');
+''',
+    'new',
+    last: true,
+  );
 }
 
 void main() {

@@ -3,6 +3,11 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/type_rule_base.dart';
 
+const _appFile = '/home/pkg/app/lib/sample.dart';
+const _analysisFile = '/home/pkg/packages/analysis/lib/sample.dart';
+const _ocrFile = '/home/pkg/packages/ocr/lib/sample.dart';
+const _testSupportFile = '/home/pkg/packages/test_support/lib/sample.dart';
+
 @reflectiveTest
 class BannedUnsafeElementAccessTest extends TypeRuleTest {
   @override
@@ -112,6 +117,60 @@ int f(List<int> a) => a.first;
     await expectCleanIn(generatedFile, '''
 int f(List<int> a) => a.first;
 ''');
+  }
+
+  Future<void> test_reports_an_implicit_first_on_a_list() async {
+    await expectReportIn(uiFile, '''
+extension on List<int> { int get h => first; }
+''', 'first');
+  }
+
+  Future<void> test_reports_an_implicit_element_at() async {
+    await expectReportIn(uiFile, '''
+extension on Iterable<int> { int h() => elementAt(0); }
+''', 'elementAt');
+  }
+
+  Future<void> test_allows_a_local_named_first() async {
+    await expectCleanIn(uiFile, '''
+extension on List<int> { int f() { const first = 1; return first; } }
+''');
+  }
+
+  Future<void> test_allows_an_implicit_first_on_another_type() async {
+    await expectCleanIn(uiFile, '''
+class Box { int first = 1; int get h => first; }
+''');
+  }
+
+  Future<void> test_reports_in_the_app_lib() async {
+    await expectReportIn(_appFile, '''
+int f(List<int> a) => a.first;
+''', 'first');
+  }
+
+  Future<void> test_reports_in_domain_lib() async {
+    await expectReportIn(domainFile, '''
+int f(List<int> a) => a.first;
+''', 'first');
+  }
+
+  Future<void> test_reports_in_analysis_lib() async {
+    await expectReportIn(_analysisFile, '''
+int f(List<int> a) => a.first;
+''', 'first');
+  }
+
+  Future<void> test_reports_in_ocr_lib() async {
+    await expectReportIn(_ocrFile, '''
+int f(List<int> a) => a.first;
+''', 'first');
+  }
+
+  Future<void> test_reports_in_test_support_lib() async {
+    await expectReportIn(_testSupportFile, '''
+int f(List<int> a) => a.first;
+''', 'first');
   }
 }
 

@@ -127,6 +127,81 @@ int f(String s) => s.length;
 int f(String s) => s.length;
 ''');
   }
+
+  Future<void> test_reports_an_index() async {
+    await expectReportIn(uiFile, '''
+String f(String s) => s[0];
+''', 's[0]');
+  }
+
+  Future<void> test_reports_an_implicit_substring() async {
+    await expectReportIn(uiFile, '''
+extension on String { String get h => substring(0, 1); }
+''', 'substring(0, 1)');
+  }
+
+  Future<void> test_reports_an_implicit_length() async {
+    await expectReportIn(uiFile, '''
+extension on String { int get n => length; }
+''', 'length');
+  }
+
+  Future<void> test_reports_length_in_a_pattern() async {
+    await expectReportIn(uiFile, '''
+int f(String s) { final String(:length) = s; return length; }
+''', ':length');
+  }
+
+  Future<void> test_reports_length_by_name() async {
+    await expectReportIn(uiFile, '''
+Object f(String s) => s.length;
+''', 's.length');
+  }
+
+  Future<void> test_reports_codeUnits_by_name() async {
+    await expectReportIn(uiFile, '''
+Object f(String s) => s.codeUnits;
+''', 's.codeUnits');
+  }
+
+  Future<void> test_reports_runes_by_name() async {
+    await expectReportIn(uiFile, '''
+extension on String {
+  List<int> get runes => [];
+}
+Object f(String s) => s.runes;
+''', 's.runes');
+  }
+
+  Future<void> test_reports_substring_by_name() async {
+    await expectReportIn(uiFile, '''
+Object f(String s) => s.substring;
+''', 's.substring');
+  }
+
+  Future<void> test_reports_codeUnitAt_by_name() async {
+    await expectReportIn(uiFile, '''
+Object f(String s) => s.codeUnitAt;
+''', 's.codeUnitAt');
+  }
+
+  Future<void> test_allows_an_index_on_a_list() async {
+    await expectCleanIn(uiFile, '''
+int f(List<int> a) => a[0];
+''');
+  }
+
+  Future<void> test_allows_a_length_pattern_on_a_list() async {
+    await expectCleanIn(uiFile, '''
+int f(List<int> a) { final List(:length) = a; return length; }
+''');
+  }
+
+  Future<void> test_allows_a_local_named_length() async {
+    await expectCleanIn(uiFile, '''
+extension on String { int f() { const length = 1; return length; } }
+''');
+  }
 }
 
 void main() {
