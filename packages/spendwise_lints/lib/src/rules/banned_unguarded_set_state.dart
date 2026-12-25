@@ -7,6 +7,10 @@ import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/mounted_guard_support.dart';
+import 'package:spendwise_lints/src/rules/receiver_support.dart';
+import 'package:spendwise_lints/src/rules/widget_support.dart';
+
+const _stateClassName = 'State';
 
 class BannedUnguardedSetState extends AnalysisRule {
   BannedUnguardedSetState()
@@ -46,8 +50,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!isImplicitSetState(node)) return;
     final body = node.thisOrAncestorOfType<FunctionBody>();
     if (body == null) return;
-    final cls = node.thisOrAncestorOfType<ClassDeclaration>();
-    if (cls == null || !isStateClass(cls)) return;
+    if (!hasSupertypeNamed(implicitThisType(node), _stateClassName)) return;
     if (!isUnguardedAfterAwait(node, body)) return;
     rule.reportAtNode(node.methodName);
   }

@@ -12,6 +12,11 @@ const Set<TokenType> _shiftOperators = {
   TokenType.GT_GT,
   TokenType.GT_GT_GT,
 };
+const Set<TokenType> _compoundShiftOperators = {
+  TokenType.LT_LT_EQ,
+  TokenType.GT_GT_EQ,
+  TokenType.GT_GT_GT_EQ,
+};
 const Set<TokenType> _equalityOperators = {TokenType.EQ_EQ, TokenType.BANG_EQ};
 const Set<TokenType> _moneyArithmeticOperators = {
   TokenType.PERCENT,
@@ -42,7 +47,10 @@ class BannedMoneyOperators extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isCheckedFile(context.definingUnit.file.path)) return;
-    registry.addBinaryExpression(this, _Visitor(this));
+    final visitor = _Visitor(this);
+    registry
+      ..addBinaryExpression(this, visitor)
+      ..addAssignmentExpression(this, visitor);
   }
 }
 
@@ -64,10 +72,20 @@ class _Visitor extends SimpleAstVisitor<void> {
     }
   }
 
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    final type = node.operator.type;
+    final shifts = _compoundShiftOperators.contains(type);
+    final truncates =
+        type == TokenType.PERCENT_EQ && isMoneyType(node.readType);
+    if (shifts || truncates) rule.reportAtNode(node);
+  }
+
   bool _comparesDoubles(BinaryExpression node) {
     if (node.leftOperand is NullLiteral || node.rightOperand is NullLiteral) {
       return false;
     }
-    return isDoubleType(node.leftOperand.staticType);
+    return isDoubleType(node.leftOperand.staticType) ||
+        isDoubleType(node.rightOperand.staticType);
   }
 }

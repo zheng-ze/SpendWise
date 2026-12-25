@@ -1,4 +1,5 @@
 import 'package:spendwise_lints/src/rules/banned_unlabelled_tappable_icon.dart';
+import 'package:test/test.dart' show Timeout;
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'support/a11y_rule_base.dart';
@@ -162,6 +163,72 @@ Widget f() => GestureDetector(onTap: () {}, child: Padding());
 $a11yClasses
 Widget f() => GestureDetector(onTap: () {}, child: Icon(1));
 ''');
+  }
+
+  @TestTimeout(Timeout(Duration(seconds: 30)))
+  Future<void> test_terminates_on_a_self_referencing_widget_local() async {
+    const source =
+        '''
+$a11yClasses
+void f() {
+  late final OverlayEntry e = OverlayEntry(
+    builder: (_) => GestureDetector(onTap: () => e.remove(), child: Icon(1)),
+  );
+}
+''';
+    await expectLintAmongErrorsIn(uiFile, source, 'Icon');
+  }
+
+  Future<void> test_reports_every_tap_target() async {
+    const names = [
+      'GestureDetector(onTap',
+      'InkWell(onTap',
+      'InkResponse(onTap',
+      'IconButton(onPressed',
+      'TextButton(onPressed',
+      'ElevatedButton(onPressed',
+      'OutlinedButton(onPressed',
+      'FilledButton(onPressed',
+      'GestureDetector(onDoubleTap',
+      'GestureDetector(onLongPress',
+    ];
+    final body = [
+      for (final (i, name) in names.indexed)
+        'Widget f$i() => $name: () {}, ${name.startsWith('IconButton') ? 'icon' : 'child'}: Icon(1));',
+    ].join('\n');
+    final snippets = List.filled(names.length, 'Icon');
+    await expectReportsIn(uiFile, a11yClasses, body, snippets);
+  }
+
+  Future<void> test_reports_an_icon_beside_text_in_a_callback() async {
+    const source =
+        '''
+$a11yClasses
+Widget f() => InkWell(onTap: () => show(Text('Open')), child: Icon(1));
+''';
+    await expectReportIn(uiFile, source, 'Icon', last: true);
+  }
+
+  Future<void> test_allows_text_from_a_builder_in_the_tap_target() async {
+    await expectCleanIn(uiFile, '''
+$a11yClasses
+Widget f() => InkWell(
+  onTap: () {},
+  child: Row(children: [Icon(1), Builder(builder: (_) => Text('Open'))]),
+);
+''');
+  }
+
+  Future<void> test_reports_a_dot_shorthand_icon() async {
+    const source =
+        '''
+$a11yClasses
+Widget f() {
+  final Icon icon = .new(1);
+  return GestureDetector(onTap: () {}, child: icon);
+}
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
   }
 }
 

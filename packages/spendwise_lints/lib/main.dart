@@ -1,5 +1,6 @@
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:spendwise_lints/src/rules/banned_async_for_each.dart';
 import 'package:spendwise_lints/src/rules/banned_async_value_unwrap.dart';
 import 'package:spendwise_lints/src/rules/banned_await_in_loop.dart';
@@ -67,76 +68,79 @@ import 'package:spendwise_lints/src/rules/enum_requires_code.dart';
 
 final plugin = SpendwiseLintsPlugin();
 
+final List<AnalysisRule> spendwiseRules = [
+  BannedAsyncValueUnwrap(),
+  BannedAwaitInLoop(),
+  BannedBuildCreatedDisposable(),
+  BannedBuildPostFrameCallback(),
+  BannedBuildSideEffect(),
+  BannedDateArithmetic(),
+  BannedDecimalText(),
+  BannedDecimalToDouble(),
+  BannedDynamicListViewChildren(),
+  BannedEagerScrollColumn(),
+  BannedEnumDefaultCase(),
+  BannedEnumIndex(),
+  BannedEnumName(),
+  BannedEnumToString(),
+  BannedErrorThrow(),
+  BannedExternalStateAssignment(),
+  BannedInitialInheritedLookup(),
+  BannedMoneyOperators(),
+  BannedNamedRoute(),
+  BannedNestedScrollable(),
+  BannedNonAutoDisposeProvider(),
+  BannedNonTopLevelProvider(),
+  BannedPeriodicTimer(),
+  BannedPlainContainer(),
+  BannedPrivateWidgetFunction(),
+  BannedRouteArguments(),
+  BannedRawRoute(),
+  BannedRefReadInBuild(),
+  BannedRefWatchOutsideBuild(),
+  BannedSingletonState(),
+  BannedStoredBuildContext(),
+  BannedUndisposedField(),
+  BannedUnguardedPop(),
+  BannedUnguardedSetState(),
+  BannedUnremovedObserver(),
+  BannedUnscaledDecimalDivision(),
+  BannedUnscaledDecimalRounding(),
+  BannedUnsizedImage(),
+  BannedUnstableKey(),
+  BannedUtf16StringAccess(),
+  BannedValidationAssert(),
+  BannedGestureWithoutSemantics(),
+  BannedIconButtonWithoutTooltip(),
+  BannedIntlFormat(),
+  BannedUnboundedUserText(),
+  BannedUnlabelledTappableIcon(),
+  BannedIdLowercase(),
+  EnumRequiresCode(),
+  BannedAsyncForEach(),
+  BannedCast(),
+  BannedDynamic(),
+  BannedForeignSort(),
+  BannedLazyIterableField(),
+  BannedMutationWhileIterating(),
+  BannedNonFinalLate(),
+  BannedIsolateCapture(),
+  BannedNullAssertion(),
+  BannedNullableText(),
+  BannedUnsafeElementAccess(),
+  BannedUnboundedSelect(),
+  BannedUnbatchedWrites(),
+  BannedDroppedWatch(),
+  BannedUntypedMap(),
+  BannedUnvalidatedLaunchUrl(),
+];
+
 class SpendwiseLintsPlugin extends Plugin {
   @override
   String get name => 'spendwise_lints';
 
   @override
   void register(PluginRegistry registry) {
-    registry
-      ..registerWarningRule(BannedAsyncValueUnwrap())
-      ..registerWarningRule(BannedAwaitInLoop())
-      ..registerWarningRule(BannedBuildCreatedDisposable())
-      ..registerWarningRule(BannedBuildPostFrameCallback())
-      ..registerWarningRule(BannedBuildSideEffect())
-      ..registerWarningRule(BannedDateArithmetic())
-      ..registerWarningRule(BannedDecimalText())
-      ..registerWarningRule(BannedDecimalToDouble())
-      ..registerWarningRule(BannedDynamicListViewChildren())
-      ..registerWarningRule(BannedEagerScrollColumn())
-      ..registerWarningRule(BannedEnumDefaultCase())
-      ..registerWarningRule(BannedEnumIndex())
-      ..registerWarningRule(BannedEnumName())
-      ..registerWarningRule(BannedEnumToString())
-      ..registerWarningRule(BannedErrorThrow())
-      ..registerWarningRule(BannedExternalStateAssignment())
-      ..registerWarningRule(BannedInitialInheritedLookup())
-      ..registerWarningRule(BannedMoneyOperators())
-      ..registerWarningRule(BannedNamedRoute())
-      ..registerWarningRule(BannedNestedScrollable())
-      ..registerWarningRule(BannedNonAutoDisposeProvider())
-      ..registerWarningRule(BannedNonTopLevelProvider())
-      ..registerWarningRule(BannedPeriodicTimer())
-      ..registerWarningRule(BannedPlainContainer())
-      ..registerWarningRule(BannedPrivateWidgetFunction())
-      ..registerWarningRule(BannedRouteArguments())
-      ..registerWarningRule(BannedRawRoute())
-      ..registerWarningRule(BannedRefReadInBuild())
-      ..registerWarningRule(BannedRefWatchOutsideBuild())
-      ..registerWarningRule(BannedSingletonState())
-      ..registerWarningRule(BannedStoredBuildContext())
-      ..registerWarningRule(BannedUndisposedField())
-      ..registerWarningRule(BannedUnguardedPop())
-      ..registerWarningRule(BannedUnguardedSetState())
-      ..registerWarningRule(BannedUnremovedObserver())
-      ..registerWarningRule(BannedUnscaledDecimalDivision())
-      ..registerWarningRule(BannedUnscaledDecimalRounding())
-      ..registerWarningRule(BannedUnsizedImage())
-      ..registerWarningRule(BannedUnstableKey())
-      ..registerWarningRule(BannedUtf16StringAccess())
-      ..registerWarningRule(BannedValidationAssert())
-      ..registerWarningRule(BannedGestureWithoutSemantics())
-      ..registerWarningRule(BannedIconButtonWithoutTooltip())
-      ..registerWarningRule(BannedIntlFormat())
-      ..registerWarningRule(BannedUnboundedUserText())
-      ..registerWarningRule(BannedUnlabelledTappableIcon())
-      ..registerWarningRule(BannedIdLowercase())
-      ..registerWarningRule(EnumRequiresCode())
-      ..registerWarningRule(BannedAsyncForEach())
-      ..registerWarningRule(BannedCast())
-      ..registerWarningRule(BannedDynamic())
-      ..registerWarningRule(BannedForeignSort())
-      ..registerWarningRule(BannedLazyIterableField())
-      ..registerWarningRule(BannedMutationWhileIterating())
-      ..registerWarningRule(BannedNonFinalLate())
-      ..registerWarningRule(BannedIsolateCapture())
-      ..registerWarningRule(BannedNullAssertion())
-      ..registerWarningRule(BannedNullableText())
-      ..registerWarningRule(BannedUnsafeElementAccess())
-      ..registerWarningRule(BannedUnboundedSelect())
-      ..registerWarningRule(BannedUnbatchedWrites())
-      ..registerWarningRule(BannedDroppedWatch())
-      ..registerWarningRule(BannedUntypedMap())
-      ..registerWarningRule(BannedUnvalidatedLaunchUrl());
+    spendwiseRules.forEach(registry.registerWarningRule);
   }
 }

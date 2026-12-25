@@ -168,6 +168,75 @@ Timer(Duration.zero, () {});'''),
   Future<void> test_ignores_test_files() async {
     await expectCleanIn(testFile, buildWith('load();'));
   }
+
+  String builder(String returnType, String body) =>
+      '''
+$lifecycleClasses
+class Loader {
+  $returnType build() $body
+}
+''';
+
+  Future<void> test_allows_await_in_an_async_notifier_build() => expectCleanIn(
+    uiFile,
+    builder('Future<void>', 'async {\n    await load();\n  }'),
+  );
+
+  Future<void> test_allows_a_future_from_a_future_or_build() => expectCleanIn(
+    uiFile,
+    builder('real_async.FutureOr<void>', '{\n    return load();\n  }'),
+  );
+
+  Future<void> test_reports_random_in_an_async_build() => expectReportIn(
+    uiFile,
+    builder('Future<void>', 'async {\n    Random();\n  }'),
+    'Random',
+    last: true,
+  );
+
+  Future<void> test_reports_this_set_state_in_build() => expectReportIn(
+    uiFile,
+    buildWith('this.setState(() {});'),
+    'setState',
+    last: true,
+  );
+
+  Future<void> test_reports_an_effect_in_a_map_callback() => expectReportIn(
+    uiFile,
+    buildWith('[1].map((value) => load());'),
+    'load',
+    last: true,
+  );
+
+  Future<void> test_reports_a_dot_shorthand_future() => expectReportIn(
+    uiFile,
+    buildWith('Future<void> pending = .delayed(Duration.zero);'),
+    'delayed',
+    last: true,
+  );
+
+  Future<void> test_reports_every_navigation_prefix() async {
+    const names = [
+      'pushQuietly',
+      'popQuietly',
+      'maybePopQuietly',
+      'replaceQuietly',
+      'removeQuietly',
+    ];
+    final methods = names.map((name) => 'void $name() {}').join('\n  ');
+    for (final name in names) {
+      final path = uiFile.replaceFirst('.dart', '_$name.dart');
+      final call = 'Navigator.of(context).$name();';
+      final source =
+          '''
+${buildWith(call)}
+extension Quiet on NavigatorState {
+  $methods
+}
+''';
+      await expectReportIn(path, source, name);
+    }
+  }
 }
 
 void main() {

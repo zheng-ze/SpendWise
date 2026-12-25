@@ -47,7 +47,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (node.methodName.name != _addName) return;
-    if (typeName(node.target?.staticType) != _bindingName) return;
+    if (typeName(node.realTarget?.staticType) != _bindingName) return;
     final cls = node.thisOrAncestorOfType<ClassDeclaration>();
     if (cls == null) return;
     final removals = callsInMethod(cls, disposeName, {_removeName});

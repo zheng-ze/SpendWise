@@ -62,6 +62,31 @@ $kindEnum
 String f(Kind kind) => kind.toString();
 ''');
   }
+
+  Future<void> test_reports_an_implicit_to_string_in_an_extension() async {
+    const source =
+        '''
+$kindEnum
+extension X on Kind { String get c => toString(); }
+''';
+    await expectReportIn(domainFile, source, 'toString()');
+  }
+
+  Future<void> test_reports_to_string_on_a_type_parameter() async {
+    const source =
+        '''
+$kindEnum
+String f<T extends Enum>(T k) => k.toString();
+''';
+    await expectReportIn(domainFile, source, 'k.toString()');
+  }
+
+  Future<void> test_allows_a_local_function_named_to_string() async {
+    await expectCleanIn(domainFile, '''
+$kindEnum
+extension X on Kind { String get c { String toString() => ''; return toString(); } }
+''');
+  }
 }
 
 void main() {

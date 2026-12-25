@@ -195,6 +195,21 @@ class Screen {
   Future<void> test_ignores_generated_files() async {
     await expectCleanIn(generatedFile, inWidgetBuild('ref.read(source);'));
   }
+
+  Future<void> test_reports_read_in_a_map_callback() => expectReportOnName(
+    uiFile,
+    inWidgetBuild('[1].map((x) => ref.read(source));'),
+    'ref.read(source));',
+    'read',
+  );
+
+  Future<void> test_reports_read_in_a_local_function_called_in_build() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild('int total() => ref.read(source);\n    total();'),
+        'ref.read(source);',
+        'read',
+      );
 }
 
 void main() {

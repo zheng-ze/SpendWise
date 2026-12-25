@@ -76,13 +76,13 @@ class _OverviewTabEntry extends ConsumerWidget {
 }
 
 class _BootPage extends StatelessWidget {
-  const new({required this.children});
+  const new({required this.child});
 
-  final List<Widget> children;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final content = _BootContent(children: children);
+    final content = _BootContent(child: child);
 
     return Scaffold(
       backgroundColor: context.colors.base,
@@ -92,14 +92,13 @@ class _BootPage extends StatelessWidget {
 }
 
 class _BootContent extends StatelessWidget {
-  const new({required this.children});
+  const new({required this.child});
 
-  final List<Widget> children;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final column = Column(mainAxisSize: MainAxisSize.min, children: children);
-    final padded = Padding(padding: _bootPagePadding, child: column);
+    final padded = Padding(padding: _bootPagePadding, child: child);
 
     return Center(child: SingleChildScrollView(child: padded));
   }
@@ -125,13 +124,16 @@ class _BootLoading extends StatelessWidget {
     );
     final wordmark = SpendWiseWordmark(style: context.text.headline);
 
-    return _BootPage(
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         wordmark,
         const SizedBox(height: _bootContentGap),
         sizedProgress,
       ],
     );
+
+    return _BootPage(child: column);
   }
 }
 
@@ -167,7 +169,8 @@ class _LoadFailure extends ConsumerWidget {
     final retry = SizedBox(width: _retryWidth, child: retryButton);
     final wordmark = SpendWiseWordmark(style: context.text.headline);
 
-    return _BootPage(
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         wordmark,
         const SizedBox(height: _bootContentGap),
@@ -178,5 +181,7 @@ class _LoadFailure extends ConsumerWidget {
         retry,
       ],
     );
+
+    return _BootPage(child: column);
   }
 }

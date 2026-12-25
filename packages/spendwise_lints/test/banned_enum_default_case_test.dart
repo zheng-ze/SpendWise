@@ -130,6 +130,78 @@ $kindEnum
 int f(Kind kind) => switch (kind) { Kind.a => 1, _ => 0 };
 ''');
   }
+
+  Future<void> test_reports_a_variable_catch_all() async {
+    await expectReportIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) => switch (r) { A() => 1, final other => other.hashCode };
+''', 'final other => other.hashCode');
+  }
+
+  Future<void> test_reports_a_typed_variable_catch_all_case() async {
+    await expectReportIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) { switch (r) { case A(): return 1; case final R other: return other.hashCode; } }
+''', 'case final R other: return other.hashCode;');
+  }
+
+  Future<void> test_reports_an_object_catch_all() async {
+    await expectReportIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) => switch (r) { A() => 1, Object() => 2 };
+''', 'Object() => 2');
+  }
+
+  Future<void> test_reports_a_scrutinee_type_catch_all() async {
+    await expectReportIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) => switch (r) { A() => 1, R() => 2 };
+''', 'R() => 2');
+  }
+
+  Future<void> test_reports_a_catch_all_on_a_nullable_scrutinee() async {
+    await expectReportIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R? r) => switch (r) { A() => 1, final R other => 2, null => 3 };
+''', 'final R other => 2');
+  }
+
+  Future<void> test_allows_typed_wildcards_covering_each_subtype() async {
+    await expectCleanIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) => switch (r) { A _ => 1, B _ => 2 };
+''');
+  }
+
+  Future<void> test_allows_typed_variables_covering_each_subtype() async {
+    await expectCleanIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r) => switch (r) { final A a => 1, final B b => 2 };
+''');
+  }
+
+  Future<void> test_allows_a_guarded_variable() async {
+    await expectCleanIn(uiFile, '''
+sealed class R {}
+class A extends R {}
+class B extends R {}
+int f(R r, bool x) => switch (r) { final other when x => 1, A() => 2, B() => 3 };
+''');
+  }
 }
 
 void main() {

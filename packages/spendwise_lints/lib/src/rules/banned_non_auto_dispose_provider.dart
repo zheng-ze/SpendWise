@@ -4,8 +4,11 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
+
+const _isAutoDisposeName = 'isAutoDispose';
 
 class BannedNonAutoDisposeProvider extends AnalysisRule {
   BannedNonAutoDisposeProvider()
@@ -41,7 +44,19 @@ bool _keepsAlive(VariableDeclaration variable) {
   if (initializer == null) return false;
   final chain = providerChain(initializer);
   if (chain == null) return false;
-  return !chain.contains(autoDisposeName);
+  if (chain.contains(autoDisposeName)) return false;
+  return !_setsAutoDispose(initializer);
+}
+
+bool _setsAutoDispose(Expression initializer) {
+  final arguments = switch (initializer) {
+    MethodInvocation() => initializer.argumentList,
+    FunctionExpressionInvocation() => initializer.argumentList,
+    _ => creationOf(initializer)?.arguments,
+  };
+  if (arguments == null) return false;
+  final flag = namedArgumentOf(arguments, _isAutoDisposeName);
+  return flag is BooleanLiteral && flag.value;
 }
 
 class _Visitor extends SimpleAstVisitor<void> {

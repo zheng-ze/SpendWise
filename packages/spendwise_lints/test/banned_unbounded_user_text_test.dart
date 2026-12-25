@@ -8,6 +8,11 @@ const _domainSource = '''
 class Account {
   String name = '';
   String? note;
+  String title = '';
+  String label = '';
+  String memo = '';
+  String description = '';
+  String payee = '';
   int count = 0;
 }
 ''';
@@ -20,6 +25,14 @@ class NameRow {
   Detail note = Detail();
   String name = '';
   String title = '';
+}
+class EntryRow {
+  String name = '';
+  String note = '';
+  String memo = '';
+  String payee = '';
+  String label = '';
+  String description = '';
 }
 ''';
 
@@ -171,6 +184,63 @@ $_domainImport
 $a11yClasses
 Widget f(Account a) => Text(a.name);
 ''');
+  }
+
+  Future<void> test_reports_every_domain_text_field() async {
+    const fields = [
+      'name',
+      'title',
+      'label',
+      'note',
+      'memo',
+      'description',
+      'payee',
+    ];
+    final body = [
+      for (final field in fields)
+        'Widget $field(Account a) => Text(a.$field.toString());',
+    ].join('\n');
+    await expectReportsIn(
+      uiFile,
+      '$_domainImport\n$a11yClasses',
+      body,
+      List.filled(fields.length, 'Text'),
+    );
+  }
+
+  Future<void> test_reports_every_app_text_field() async {
+    const fields = ['name', 'note', 'memo', 'payee'];
+    final body = [
+      for (final field in fields)
+        'Widget $field(EntryRow r) => Text(r.$field);',
+    ].join('\n');
+    await expectReportsIn(
+      uiFile,
+      '$_appImport\n$a11yClasses',
+      body,
+      List.filled(fields.length, 'Text'),
+    );
+  }
+
+  Future<void> test_allows_app_fields_that_are_not_user_text() async {
+    await expectCleanIn(uiFile, '''
+$_appImport
+$a11yClasses
+Widget f(EntryRow r) => Text(r.label);
+Widget g(EntryRow r) => Text(r.description);
+''');
+  }
+
+  Future<void> test_reports_a_dot_shorthand_text() async {
+    const source =
+        '''
+$_domainImport
+$a11yClasses
+void f(Account a) {
+  final Text text = .new(a.name);
+}
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
   }
 }
 

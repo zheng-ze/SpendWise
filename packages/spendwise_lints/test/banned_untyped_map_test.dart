@@ -34,6 +34,27 @@ List<Map<String, Object?>> rows() => [];
 ''', 'Map<String, Object?>');
   }
 
+  Future<void> test_reports_an_untyped_literal() async {
+    await expectReportIn(domainFile, '''
+Object row() => <String, Object?>{};
+''', '<String, Object?>{}');
+  }
+
+  Future<void> test_reports_a_const_untyped_literal() async {
+    await expectReportIn(domainFile, '''
+const Object row = <String, Object>{'a': 1};
+''', "<String, Object>{'a': 1}");
+  }
+
+  Future<void> test_allows_typed_and_inferred_literals() async {
+    await expectCleanIn(domainFile, '''
+Object a() => <String, int>{};
+Object b() => <int, Object?>{};
+Object c() => <String>{};
+Object d() => {'a': 1, 'b': 'c'};
+''');
+  }
+
   Future<void> test_allows_a_typed_value() async {
     await expectCleanIn(domainFile, '''
 Map<String, int> counts() => {};

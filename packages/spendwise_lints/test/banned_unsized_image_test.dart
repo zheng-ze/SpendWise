@@ -106,6 +106,31 @@ $widgetClasses
 Widget f() => Image.memory('m', cacheWidth: 100);
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_network_image() async {
+    const source =
+        '''
+$widgetClasses
+void f() {
+  final Image image = .network('u');
+}
+''';
+    await expectReportIn(uiFile, source, 'network', last: true);
+  }
+
+  Future<void> test_ignores_an_unsized_file_image_in_test_files() async {
+    await expectCleanIn(testFile, '''
+$widgetClasses
+Widget f() => Image.file('f');
+''');
+  }
+
+  Future<void> test_ignores_an_unsized_image_in_generated_files() async {
+    await expectCleanIn(generatedFile, '''
+$widgetClasses
+Widget f() => Image.file('f');
+''');
+  }
 }
 
 void main() {

@@ -4,6 +4,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _chartSeam = 'app/lib/ui/format/chart_value.dart';
@@ -36,7 +37,7 @@ class BannedDecimalToDouble extends AnalysisRule {
   ) {
     final path = context.definingUnit.file.path;
     if (!isCheckedFile(path) || path.endsWith(_chartSeam)) return;
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addSimpleIdentifier(this, _Visitor(this));
   }
 }
 
@@ -46,8 +47,10 @@ class _Visitor extends SimpleAstVisitor<void> {
   final AnalysisRule rule;
 
   @override
-  void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _bannedMethod) return;
-    if (isMoneyType(node.realTarget?.staticType)) rule.reportAtNode(node);
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (node.name != _bannedMethod) return;
+    if (isMoneyType(memberReceiverType(node))) {
+      rule.reportAtNode(accessOf(node));
+    }
   }
 }

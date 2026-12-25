@@ -3,8 +3,9 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _sortName = 'sort';
@@ -40,27 +41,24 @@ class BannedForeignSort extends AnalysisRule {
 
 bool _isFreshList(Expression expression) {
   final inner = unwrapParentheses(expression);
-  if (inner is ListLiteral) return true;
-  if (inner is InstanceCreationExpression) {
-    return isListType(inner.staticType);
-  }
-  if (inner is MethodInvocation) {
-    return _copyingMethods.contains(inner.methodName.name);
-  }
-  return false;
+  return switch (inner) {
+    ListLiteral() => true,
+    CascadeExpression(:final target) => _isFreshList(target),
+    ConditionalExpression(:final thenExpression, :final elseExpression) =>
+      _isFreshList(thenExpression) && _isFreshList(elseExpression),
+    MethodInvocation(:final methodName) => _copyingMethods.contains(
+      methodName.name,
+    ),
+    _ => creationOf(inner) != null && isListType(inner.staticType),
+  };
 }
 
-bool _isOwnedLocal(Expression target, AstNode context) {
-  if (target is! SimpleIdentifier) return false;
-  final element = target.element;
-  if (element is! LocalVariableElement) return false;
-  final body = context.thisOrAncestorOfType<FunctionBody>();
-  final initializer = declarationIn(body, element)?.initializer;
+bool _isOwned(Expression target) {
+  if (_isFreshList(target)) return true;
+  final local = unwrapParentheses(target);
+  final initializer = stableDeclarationOf(local)?.initializer;
   return initializer != null && _isFreshList(initializer);
 }
-
-bool _isOwned(Expression target, AstNode context) =>
-    _isFreshList(target) || _isOwnedLocal(unwrapParentheses(target), context);
 
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
@@ -72,6 +70,6 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (node.methodName.name != _sortName) return;
     final target = node.realTarget;
     if (target == null || !isListType(target.staticType)) return;
-    if (!_isOwned(target, node)) rule.reportAtNode(node.methodName);
+    if (!_isOwned(target)) rule.reportAtNode(node.methodName);
   }
 }

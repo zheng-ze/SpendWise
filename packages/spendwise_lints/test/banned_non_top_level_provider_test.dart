@@ -225,6 +225,16 @@ void make() {
       withMember('void make() {\n  Provider<int>((Ref ref) => 0);\n}'),
     );
   }
+
+  Future<void> test_reports_a_dot_shorthand_provider_in_a_function() =>
+      expectReportIn(
+        uiFile,
+        withMember('''
+void make() {
+  Provider<int> local = .new((Ref ref) => 0);
+}'''),
+        '.new((Ref ref) => 0)',
+      );
 }
 
 void main() {

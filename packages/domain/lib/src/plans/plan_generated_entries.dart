@@ -57,7 +57,7 @@ Set<String> _resolveBySchedule(
 }
 
 bool _isOccurrenceID(String id) =>
-    id[_occurrenceIDVersionIndex] == _occurrenceIDVersionDigit;
+    id.startsWith(_occurrenceIDVersionDigit, _occurrenceIDVersionIndex);
 
 bool _matchesPlanDate(Entry entry, List<RecurringPlan> plans) {
   if (!_isOccurrenceID(entry.id)) return false;

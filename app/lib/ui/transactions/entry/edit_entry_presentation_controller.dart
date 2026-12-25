@@ -15,11 +15,13 @@ editEntryPresentationControllerProvider =
       return controller;
     });
 
+final class _ClaimToken;
+
 class EditEntryPresentationController {
   new(this._providerRef);
 
   final Ref _providerRef;
-  final _owners = <String, Object>{};
+  final _owners = <String, _ClaimToken>{};
   AppSheetRoute<void>? _route;
   final _keepAlive = KeepAliveHold();
   bool _disposed = false;
@@ -62,7 +64,7 @@ class EditEntryPresentationController {
   }
 
   Object claim(String entryId) {
-    final token = Object();
+    final token = _ClaimToken();
     _owners[entryId] = token;
     return token;
   }

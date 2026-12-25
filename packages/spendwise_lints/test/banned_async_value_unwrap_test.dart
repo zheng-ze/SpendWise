@@ -166,6 +166,12 @@ void use(Holder holder) {
       inFunction('AsyncValue<int> data', 'data.value!;\n  data.requireValue;'),
     );
   }
+
+  Future<void> test_reports_a_parenthesised_value_assertion() => expectReportIn(
+    uiFile,
+    inFunction('AsyncValue<int> a', '(a.value)!;'),
+    '(a.value)!',
+  );
 }
 
 void main() {

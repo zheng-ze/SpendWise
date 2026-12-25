@@ -59,6 +59,28 @@ Future<void> f(DatabaseConnectionUser db, Table table) async {
 ''');
   }
 
+  Future<void> test_allows_a_limit_declared_outside_a_callback() async {
+    await expectCleanIn(driftStoreFile, '''
+Future<void> f(DatabaseConnectionUser db, Table table) async {
+  final query = db.select(table)..limit(5);
+  await db.transaction(() async {
+    await query.get();
+  });
+}
+''');
+  }
+
+  Future<void> test_reports_no_limit_declared_outside_a_callback() async {
+    await expectReportIn(driftStoreFile, '''
+Future<void> f(DatabaseConnectionUser db, Table table) async {
+  final query = db.select(table);
+  await db.transaction(() async {
+    await query.get();
+  });
+}
+''', 'query.get()');
+  }
+
   Future<void> test_allows_a_single_row_read() async {
     await expectCleanIn(driftStoreFile, '''
 Future<void> f(DatabaseConnectionUser db, Table table) async {

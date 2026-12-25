@@ -10,6 +10,8 @@ extension StreamStubs<T> on Stream<T> {
 }
 ''';
 
+const _watchNames = ['watch', 'watchSingle', 'watchSingleOrNull'];
+
 @reflectiveTest
 class BannedDroppedWatchTest extends DriftRuleTest {
   @override
@@ -33,13 +35,15 @@ void f(Db db, Table table) {
 ''', 'db.select(table).watch()');
   }
 
-  Future<void> test_reports_a_dropped_single_watch() async {
-    await expectReportIn(driftStoreFile, '''
+  Future<void> test_reports_every_dropped_watch() async {
+    for (final name in _watchNames) {
+      await expectReportIn(storeFileFor(name), '''
 $_head
 void f(Db db, Table table) {
-  db.select(table).watchSingle().listen((row) {});
+  db.select(table).$name().listen((row) {});
 }
-''', 'db.select(table).watchSingle()');
+''', 'db.select(table).$name()');
+    }
   }
 
   Future<void> test_reports_a_dropped_stream() async {

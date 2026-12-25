@@ -9,6 +9,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 
 const _transactionName = 'transaction';
+const _collectName = 'add';
 
 class BannedAwaitInLoop extends AnalysisRule {
   BannedAwaitInLoop()
@@ -123,6 +124,26 @@ Iterable<Element> _declaredIn(VariableDeclarationStatement statement) sync* {
   }
 }
 
+AwaitExpression? _discardedOrCollected(
+  Statement statement,
+  Set<Element> scope,
+) {
+  if (statement is! ExpressionStatement) return null;
+  final expression = statement.expression;
+  if (expression is AwaitExpression) return expression;
+  if (expression is! MethodInvocation) return null;
+  if (expression.methodName.name != _collectName) return null;
+  final collection = expression.realTarget;
+  final arguments = expression.argumentList.arguments;
+  if (!isCollectionType(collection?.staticType)) return null;
+  if (collection is! SimpleIdentifier || arguments.length != 1) return null;
+  final added = arguments.single.argumentExpression;
+  final element = collection.element;
+  if (added is! AwaitExpression || element == null) return null;
+  if (scope.contains(element) || _references(added, {element})) return null;
+  return added;
+}
+
 AwaitExpression? _independentAwait(
   ForLoopParts parts,
   List<Statement> statements,
@@ -138,10 +159,8 @@ AwaitExpression? _independentAwait(
       scope.addAll(_declaredIn(statement));
       continue;
     }
-    final expression = statement is ExpressionStatement
-        ? statement.expression
-        : null;
-    if (expression is! AwaitExpression || target != null) return null;
+    final expression = _discardedOrCollected(statement, scope);
+    if (expression == null || target != null) return null;
     final scan = _scan(expression);
     if (scan.awaits != 1 || scan.unsafe) return null;
     target = expression;

@@ -7,6 +7,75 @@ const _head = '''
 class Db extends DatabaseConnectionUser {}
 ''';
 
+const _statementCalls = {
+  'insert': 'db.into(table).insert(row)',
+  'insertReturning': 'db.into(table).insertReturning(row)',
+  'insertReturningOrNull': 'db.into(table).insertReturningOrNull(row)',
+  'insertOnConflictUpdate': 'db.into(table).insertOnConflictUpdate(row)',
+  'insertFromSelect': 'db.into(table).insertFromSelect(row)',
+  'write': 'db.update(table).write(row)',
+  'writeReturning': 'db.update(table).writeReturning(row)',
+  'replace': 'db.update(table).replace(row)',
+  'go': 'db.delete(table).go()',
+  'goAndReturn': 'db.delete(table).goAndReturn()',
+  'delete': 'db.delete(table).delete(row)',
+  'deleteReturning': 'db.delete(table).deleteReturning(row)',
+  'batch': 'db.batch((batch) {})',
+};
+
+const _shortcutCalls = {
+  'insertOne': 'info.insertOne(row)',
+  'insertAll': 'info.insertAll([row])',
+  'insertOnConflictUpdate': 'info.insertOnConflictUpdate(row)',
+  'insertReturning': 'info.insertReturning(row)',
+  'insertReturningOrNull': 'info.insertReturningOrNull(row)',
+  'replaceOne': 'info.replaceOne(row)',
+  'deleteOne': 'info.deleteOne(row)',
+  'deleteWhere': 'info.deleteWhere((t) => true)',
+  'deleteAll': 'info.deleteAll()',
+};
+
+const _repeatingCalls = {
+  'map': 'rows.map((row) => db.into(table).insert(row))',
+  'forEach': 'rows.forEach((row) { db.into(table).insert(row); })',
+  'expand': 'rows.expand((row) => [db.into(table).insert(row)])',
+  'fold': 'rows.fold(0, (sum, row) { db.into(table).insert(row); return 0; })',
+  'reduce': 'rows.reduce((a, row) { db.into(table).insert(row); return a; })',
+  'where': 'rows.where((row) { db.into(table).insert(row); return true; })',
+  'any': 'rows.any((row) { db.into(table).insert(row); return true; })',
+  'every': 'rows.every((row) { db.into(table).insert(row); return true; })',
+  'asyncMap': 'events.asyncMap((row) => db.into(table).insert(row))',
+  'asyncExpand':
+      'events.asyncExpand((row) { db.into(table).insert(row); return null; })',
+  'mapForEach': 'keyed.forEach((key, row) { db.into(table).insert(row); })',
+  'listGenerate': 'List.generate(3, (i) => db.delete(table).go())',
+};
+
+String _repeating(String call) =>
+    '''
+$_head
+extension IterableStubs<T> on Iterable<T> {
+  T reduce(T Function(T, T) combine) => throw 0;
+  bool any(bool Function(T) test) => throw 0;
+  bool every(bool Function(T) test) => throw 0;
+  S fold<S>(S initial, S Function(S, T) combine) => throw 0;
+  Iterable<S> expand<S>(Iterable<S> Function(T) convert) => throw 0;
+}
+extension StreamStubs<T> on Stream<T> {
+  Stream<S> asyncMap<S>(S Function(T) convert) => throw 0;
+  Stream<S> asyncExpand<S>(Stream<S>? Function(T) convert) => throw 0;
+}
+void f(Db db, Table table, List<Row> rows, Stream<Row> events,
+    Map<int, Row> keyed) {
+  $call;
+}
+''';
+
+const _futureLoops = {
+  'forEach': 'Future.forEach(rows, (row) => db.into(table).insert(row))',
+  'doWhile': 'Future.doWhile(() => db.into(table).insert(row))',
+};
+
 @reflectiveTest
 class BannedUnbatchedWritesTest extends DriftRuleTest {
   @override
@@ -141,6 +210,208 @@ class Store {
   }
 }
 ''', 'db.into(table).insert(row)');
+  }
+
+  Future<void> test_reports_every_statement_write() async {
+    for (final MapEntry(:key, :value) in _statementCalls.entries) {
+      await expectReportIn(storeFileFor('statement_$key'), '''
+$_head
+Future<void> f(Db db, Table table, Row row) async {
+  await $value;
+  await db.into(table).insert(row);
+}
+''', value);
+    }
+  }
+
+  Future<void> test_reports_every_table_shortcut_write() async {
+    for (final MapEntry(:key, :value) in _shortcutCalls.entries) {
+      await expectReportIn(storeFileFor('shortcut_$key'), '''
+$_head
+Future<void> f(Db db, TableInfo<Table, Row> info, Row row) async {
+  await $value;
+  await db.batch((batch) {});
+}
+''', value);
+    }
+  }
+
+  Future<void> test_allows_one_insert_all() async {
+    await expectCleanIn(driftStoreFile, '''
+$_head
+Future<void> f(TableInfo<Table, Row> info, List<Row> rows) async {
+  await info.insertAll(rows);
+}
+''');
+  }
+
+  Future<void> test_allows_a_shortcut_name_on_another_type() async {
+    await expectCleanIn(driftStoreFile, '''
+class Cache {
+  Future<void> deleteAll() async {}
+}
+Future<void> f(Cache cache, Table table) async {
+  await cache.deleteAll();
+  await cache.deleteAll();
+}
+''');
+  }
+
+  Future<void> test_reports_a_write_in_every_repeating_callback() async {
+    for (final MapEntry(:key, :value) in _repeatingCalls.entries) {
+      final write = value.contains('delete(table)')
+          ? 'db.delete(table).go()'
+          : 'db.into(table).insert(row)';
+      await expectReportIn(
+        storeFileFor('repeating_$key'),
+        _repeating(value),
+        write,
+      );
+    }
+  }
+
+  Future<void> test_reports_a_write_in_every_future_loop() async {
+    for (final MapEntry(:key, :value) in _futureLoops.entries) {
+      await expectReportIn(storeFileFor('future_$key'), '''
+$_head
+class Future {
+  static void forEach(Object rows, Object? Function(Row row) action) {}
+  static void doWhile(Object? Function() action) {}
+}
+void f(Db db, Table table, List<Row> rows, Row row) {
+  $value;
+}
+''', 'db.into(table).insert(row)');
+    }
+  }
+
+  Future<void> test_reports_a_write_in_an_iterable_generator() async {
+    await expectReportIn(driftStoreFile, '''
+$_head
+class Iterable {
+  Iterable.generate(int count, Object? Function(int index) action);
+}
+void f(Db db, Table table) {
+  Iterable.generate(3, (i) => db.delete(table).go());
+}
+''', 'db.delete(table).go()');
+  }
+
+  Future<void> test_reports_a_mapped_helper_tear_off() async {
+    await expectReportIn(
+      driftStoreFile,
+      '''
+$_head
+class Store {
+  Store(this.db, this.table);
+  final Db db;
+  final Table table;
+  Future<void> save(Row row) async {
+    await db.into(table).insert(row);
+  }
+  Future<void> saveEach(List<Row> rows) => Future.wait(rows.map(save));
+}
+''',
+      'save',
+      last: true,
+    );
+  }
+
+  Future<void> test_reports_a_qualified_helper_tear_off() async {
+    await expectReportIn(driftStoreFile, '''
+$_head
+class Store {
+  Store(this.db, this.table);
+  final Db db;
+  final Table table;
+  Future<void> save(Row row) async {
+    await db.into(table).insert(row);
+  }
+  Future<void> saveEach(List<Row> rows) => Future.wait(rows.map(this.save));
+}
+''', 'this.save');
+  }
+
+  Future<void> test_reports_a_drift_write_tear_off() async {
+    await expectReportIn(driftStoreFile, '''
+$_head
+Future<void> f(Db db, Table table, List<Row> rows) =>
+    Future.wait(rows.map(db.into(table).insert));
+''', 'db.into(table).insert');
+  }
+
+  Future<void> test_reports_two_writes_in_a_repeated_callback_once() async {
+    await expectReportIn(driftStoreFile, '''
+$_head
+void f(Db db, Table table, List<Row> rows) {
+  rows.forEach((row) {
+    db.into(table).insert(row);
+    db.update(table).write(row);
+  });
+}
+''', 'db.into(table).insert(row)');
+  }
+
+  Future<void> test_reports_two_writes_in_a_constructor() async {
+    await expectReportIn(driftStoreFile, '''
+$_head
+class Store {
+  Store(Db db, Table table, Row row) {
+    db.into(table).insert(row);
+    db.update(table).write(row);
+  }
+}
+''', 'db.into(table).insert(row)');
+  }
+
+  Future<void> test_allows_repeated_writes_in_a_transaction() async {
+    await expectCleanIn(driftStoreFile, '''
+$_head
+Future<void> f(Db db, Table table, List<Row> rows) async {
+  await db.transaction(() async {
+    await Future.wait(rows.map((row) => db.into(table).insert(row)));
+    rows.forEach((row) {
+      db.into(table).insert(row);
+      db.update(table).write(row);
+    });
+  });
+}
+''');
+  }
+
+  Future<void> test_allows_repeated_batch_calls() async {
+    await expectCleanIn(driftStoreFile, '''
+$_head
+extension BatchStubs on Batch {
+  void insert(Table table, Row row) {}
+}
+Future<void> f(Db db, Table table, List<Row> rows) async {
+  await db.batch((batch) {
+    rows.forEach((row) => batch.insert(table, row));
+  });
+}
+''');
+  }
+
+  Future<void> test_allows_a_single_write_beside_a_mapping() async {
+    await expectCleanIn(driftStoreFile, '''
+$_head
+Future<void> f(Db db, TableInfo<Table, Row> info, List<int> ids) async {
+  await info.insertAll(ids.map((id) => Row()));
+}
+''');
+  }
+
+  Future<void> test_allows_a_write_in_a_non_iterable_callback() async {
+    await expectCleanIn(driftStoreFile, '''
+$_head
+class Option {
+  void map(void Function() action) {}
+}
+void f(Db db, Table table, Row row, Option option) {
+  option.map(() => db.into(table).insert(row));
+}
+''');
   }
 
   Future<void> test_allows_one_write() async {

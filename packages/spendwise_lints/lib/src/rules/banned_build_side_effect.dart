@@ -2,14 +2,13 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _futureName = 'Future';
-const _createdTypes = {'Random', 'Future'};
+const _randomName = 'Random';
 const _navigationPrefixes = ['push', 'pop', 'maybePop', 'replace', 'remove'];
 
 class BannedBuildSideEffect extends AnalysisRule {
@@ -37,10 +36,8 @@ class BannedBuildSideEffect extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
-    final visitor = _Visitor(this);
-    registry
-      ..addInstanceCreationExpression(this, visitor)
-      ..addMethodInvocation(this, visitor);
+    final visitor = _Visitor(this)..register(registry, this);
+    registry.addMethodInvocation(this, visitor);
   }
 }
 
@@ -53,18 +50,32 @@ bool _navigates(MethodInvocation node) {
 bool _isSideEffect(MethodInvocation node) {
   if (isImplicitSetState(node)) return true;
   if (_navigates(node)) return true;
-  return typeName(node.staticType) == _futureName;
+  return typeName(node.staticType) == _futureName && !_buildsAsync(node);
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+bool _buildsAsync(AstNode node) {
+  final method = node.thisOrAncestorOfType<MethodDeclaration>();
+  final returned = method?.declaredFragment?.element.returnType;
+  if (returned == null) return false;
+  return returned.isDartAsyncFuture ||
+      returned.isDartAsyncFutureOr ||
+      returned.isDartAsyncStream;
+}
+
+bool _isEffectCreation(Creation creation) {
+  if (creation.className == _randomName) return true;
+  return creation.className == _futureName && !_buildsAsync(creation.node);
+}
+
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!_createdTypes.contains(createdClassName(node))) return;
-    if (isBuildPhase(node)) rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    if (!isBuildPhase(creation.node) || !_isEffectCreation(creation)) return;
+    rule.reportAtNode(creation.head);
   }
 
   @override

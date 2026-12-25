@@ -22,6 +22,15 @@ void start() {
     await expectReportIn(uiFile, source, 'Timer.periodic', last: true);
   }
 
+  Future<void> test_reports_a_periodic_timer_dot_shorthand() async {
+    const source =
+        '''
+$lifecycleClasses
+Timer start() => .periodic(const Duration(seconds: 1), (_) {});
+''';
+    await expectReportIn(uiFile, source, 'periodic', last: true);
+  }
+
   Future<void> test_allows_a_plain_timer_in_ui() async {
     await expectCleanIn(uiFile, '''
 $lifecycleClasses

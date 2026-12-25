@@ -4,6 +4,7 @@ export 'widget_rule_base.dart';
 
 const lifecycleClasses = '''
 import 'dart:async';
+import 'dart:async' as real_async;
 import 'dart:math';
 
 class Widget {}
@@ -32,6 +33,7 @@ class FocusNode {
 }
 class AnimationController {
   AnimationController({Object? vsync});
+  void addListener(void Function() listener) {}
   void dispose() {}
 }
 class Theme {
@@ -155,6 +157,7 @@ class Stream<T> {
 }
 Timer? lifecycleTimer;
 Random? lifecycleRandom;
+real_async.Future<void>? lifecyclePending;
 ''';
 
 abstract class LifecycleRuleTest extends WidgetRuleTest {

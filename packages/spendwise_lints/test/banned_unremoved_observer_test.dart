@@ -109,6 +109,51 @@ class Watcher implements WidgetsBindingObserver {
 }
 ''');
   }
+
+  String observer(String members) =>
+      '''
+$lifecycleClasses
+class Screen extends State<StatefulWidget> implements WidgetsBindingObserver {
+  $members
+  Widget build(BuildContext context) => Widget();
+}
+''';
+
+  Future<void> test_reports_a_cascaded_add_with_no_removal() => expectReportIn(
+    uiFile,
+    observer('''
+void initState() {
+    WidgetsBinding.instance..addObserver(this);
+  }'''),
+    'addObserver',
+    last: true,
+  );
+
+  Future<void> test_allows_a_cascaded_removal() => expectCleanIn(
+    uiFile,
+    observer('''
+void initState() {
+    WidgetsBinding.instance..addObserver(this);
+  }
+  void dispose() {
+    WidgetsBinding.instance..removeObserver(this);
+  }'''),
+  );
+
+  Future<void> test_allows_a_removal_in_a_helper_called_by_dispose() =>
+      expectCleanIn(
+        uiFile,
+        observer('''
+void initState() {
+    WidgetsBinding.instance.addObserver(this);
+  }
+  void dispose() {
+    detach();
+  }
+  void detach() {
+    WidgetsBinding.instance.removeObserver(this);
+  }'''),
+      );
 }
 
 void main() {

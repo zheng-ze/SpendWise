@@ -55,7 +55,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _toStringMethod) return;
+    if (node.methodName.name != _toStringMethod || node.isNullAware) return;
     final type = node.realTarget?.staticType;
     if (isNullableType(typeSystem, type)) rule.reportAtNode(node);
   }

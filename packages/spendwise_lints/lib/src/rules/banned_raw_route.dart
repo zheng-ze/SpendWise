@@ -2,11 +2,10 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _routeSeam = 'app/lib/ui/common/navigation/app_page_route.dart';
 
@@ -63,23 +62,22 @@ class BannedRawRoute extends AnalysisRule {
   ) {
     final path = context.definingUnit.file.path;
     if (!isProductionFile(path) || pathInAny(path, [_routeSeam])) return;
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(this)..register(registry, this);
     registry
-      ..addInstanceCreationExpression(this, visitor)
       ..addClassDeclaration(this, visitor)
       ..addMethodInvocation(this, visitor);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (_rawRouteTypes.contains(createdClassName(node))) {
-      rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    if (_rawRouteTypes.contains(creation.className)) {
+      rule.reportAtNode(creation.head);
     }
   }
 

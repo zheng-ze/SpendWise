@@ -4,6 +4,13 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import 'support/package_root.dart';
 import 'support/riverpod_rule_base.dart';
 
+const _iterableAny = '''
+extension Predicates<T> on Iterable<T> {
+  bool any(bool Function(T) test) => true;
+  bool every(bool Function(T) test) => true;
+}
+''';
+
 @reflectiveTest
 class BannedRefWatchOutsideBuildTest extends RiverpodRuleTest {
   @override
@@ -319,6 +326,47 @@ void helper(Cache cache) {
       withMember('void helper(WidgetRef ref) {\n  ref.watch(source);\n}'),
     );
   }
+
+  static const _synchronousWatches = [
+    '[1].map((x) => ref.watch(source));',
+    '[1].where((x) => ref.watch(source) > x);',
+    '[1].expand((x) => [ref.watch(source)]);',
+    '[1].any((x) => ref.watch(source) > x);',
+    '[1].every((x) => ref.watch(source) > x);',
+    '[1].fold(0, (a, b) => a + ref.watch(source));',
+    '[1].forEach((x) {\n      ref.watch(source);\n    });',
+    'int total() => ref.watch(source);\n    total();',
+    'int row(int x) => ref.watch(source);\n    [1].map(row);',
+  ];
+
+  Future<void> test_allows_watch_in_code_that_runs_during_build() async {
+    for (final (index, body) in _synchronousWatches.indexed) {
+      final path = uiFile.replaceFirst('.dart', '_$index.dart');
+      await expectCleanIn(path, '$_iterableAny\n${inWidgetBuild(body)}');
+    }
+  }
+
+  Future<void> test_reports_watch_in_a_local_function_run_later() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild(
+          'void later() {\n      ref.watch(source);\n    }\n'
+          '    Button(onPressed: later);',
+        ),
+        'ref.watch(source);',
+        'watch',
+      );
+
+  Future<void> test_reports_watch_in_a_map_inside_a_callback() =>
+      expectReportOnName(
+        uiFile,
+        inWidgetBuild(
+          'Button(onPressed: () {\n'
+          '      [1].map((x) => ref.watch(source));\n    });',
+        ),
+        'ref.watch(source));',
+        'watch',
+      );
 }
 
 void main() {

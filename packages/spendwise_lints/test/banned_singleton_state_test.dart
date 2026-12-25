@@ -253,6 +253,44 @@ Wall? read(Wall wall) => wall.instance;
       'var counter = 0;\nclass A {\n  static int n = 0;\n  static final instance = A();\n}',
     );
   }
+
+  Future<void> test_reports_a_private_singleton_behind_a_factory() =>
+      expectReportIn(
+        uiFile,
+        '''
+class Service {
+  Service._();
+  factory Service() => _shared;
+  static final Service _shared = Service._();
+}''',
+        '_shared',
+        last: true,
+      );
+
+  Future<void> test_reports_a_private_singleton_behind_a_getter() =>
+      expectReportOnName(
+        uiFile,
+        '''
+class Service {
+  Service._();
+  static final _shared = Service._();
+  static Service get shared {
+    return Service._shared;
+  }
+}''',
+        '_shared =',
+        '_shared',
+      );
+
+  Future<void> test_allows_a_preset_that_no_accessor_hands_out() =>
+      expectCleanIn(uiFile, '''
+class Style {
+  Style._();
+  factory Style() => Style._();
+  static final standard = Style._();
+  static final _sizes = <int>[];
+  static List<int> get sizes => _sizes;
+}''');
 }
 
 void main() {

@@ -100,6 +100,22 @@ void use(BuildContext parameter) {
       holderWith('BuildContext heldContext = BuildContext();'),
     );
   }
+
+  Future<void> test_reports_a_primary_constructor_field() => expectReportIn(
+    uiFile,
+    '''
+$lifecycleClasses
+class Holder(final BuildContext stored);
+''',
+    'stored',
+    last: true,
+  );
+
+  Future<void> test_allows_a_primary_constructor_parameter() =>
+      expectCleanIn(uiFile, '''
+$lifecycleClasses
+class Holder(BuildContext passed);
+''');
 }
 
 void main() {

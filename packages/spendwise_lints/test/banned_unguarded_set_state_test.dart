@@ -203,6 +203,133 @@ class Screen extends State<StatefulWidget> {
 }
 ''');
   }
+
+  String screen(String body) =>
+      '''
+$lifecycleClasses
+Future<bool> check() async => true;
+class Screen extends State<StatefulWidget> {
+  Future<void> run(bool flag, real_async.Stream<int> stream) async {
+    $body
+  }
+  Widget build(BuildContext context) => Widget();
+}
+''';
+
+  Future<void> expectUnguarded(String body) =>
+      expectReportIn(uiFile, screen(body), 'setState', last: true);
+
+  Future<void> expectGuarded(String body) =>
+      expectCleanIn(uiFile, screen(body));
+
+  Future<void> test_reports_this_set_state() =>
+      expectUnguarded('await load();\n    this.setState(() {});');
+
+  Future<void> test_reports_set_state_inside_await_for() => expectUnguarded('''
+await for (final value in stream) {
+      setState(() {});
+    }''');
+
+  Future<void> test_reports_set_state_earlier_in_an_awaiting_loop() =>
+      expectUnguarded('''
+while (true) {
+      setState(() {});
+      await load();
+    }''');
+
+  Future<void> test_reports_set_state_in_a_for_each_closure() =>
+      expectUnguarded('''
+await load();
+    [1].forEach((value) {
+      setState(() {});
+    });''');
+
+  Future<void> test_reports_set_state_in_a_mixin_on_state() async {
+    const source =
+        '''
+$lifecycleClasses
+mixin Loader on State<StatefulWidget> {
+  Future<void> run() async {
+    await load();
+    setState(() {});
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'setState', last: true);
+  }
+
+  Future<void> test_reports_a_guard_that_also_needs_another_condition() =>
+      expectUnguarded('''
+await load();
+    if (!mounted && flag) return;
+    setState(() {});''');
+
+  Future<void> test_reports_a_disjunction_with_mounted() => expectUnguarded('''
+await load();
+    if (mounted || flag) {
+      setState(() {});
+    }''');
+
+  Future<void> test_reports_set_state_in_a_catch_after_an_await() =>
+      expectUnguarded('''
+try {
+      await load();
+      if (!mounted) return;
+    } on Exception {
+      setState(() {});
+    }''');
+
+  Future<void> test_allows_an_awaiting_disjunction_guard() => expectGuarded('''
+if (!await check() || !mounted) return;
+    setState(() {});''');
+
+  Future<void> test_allows_break_as_the_loop_exit() => expectGuarded('''
+while (flag) {
+      await load();
+      if (!mounted) break;
+      setState(() {});
+    }''');
+
+  Future<void> test_allows_continue_as_the_loop_exit() => expectGuarded('''
+for (final value in [1, 2]) {
+      await load();
+      if (!mounted) continue;
+      setState(() {});
+    }''');
+
+  Future<void> test_allows_throw_as_the_exit() => expectGuarded('''
+await load();
+    if (!mounted) throw Exception();
+    setState(() {});''');
+
+  Future<void> test_allows_an_await_only_in_the_other_branch() =>
+      expectGuarded('''
+if (flag) {
+      await load();
+    } else {
+      setState(() {});
+    }''');
+
+  Future<void> test_allows_an_await_in_a_branch_that_returns() =>
+      expectGuarded('''
+if (flag) {
+      await load();
+      return;
+    }
+    setState(() {});''');
+
+  Future<void> test_allows_an_else_that_returns() => expectGuarded('''
+await load();
+    if (mounted) {} else {
+      return;
+    }
+    setState(() {});''');
+
+  Future<void> test_allows_another_call_after_an_await() =>
+      expectGuarded('await load();\n    print(flag);');
+
+  Future<void> test_ignores_test_files() =>
+      expectCleanIn(testFile, screen('await load();\n    setState(() {});'));
 }
 
 void main() {

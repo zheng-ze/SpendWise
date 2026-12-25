@@ -238,6 +238,86 @@ class A {
 }
 ''');
   }
+
+  Future<void> test_allows_a_factory_constructor() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class Foo {
+  Foo();
+  factory Foo.fromJson(int s) => Foo();
+}
+class A {
+  Future<Foo> f(int s) => Isolate.run(() => Foo.fromJson(s));
+}
+''');
+  }
+
+  Future<void> test_allows_a_cascade_on_a_new_list() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class A {
+  Future<List<int>> f(int s) => Isolate.run(() => <int>[]..add(s));
+}
+''');
+  }
+
+  Future<void> test_reports_a_tear_off_of_an_instance_method() async {
+    await expectReportIn(
+      domainFile,
+      '''
+$_stubs
+class A {
+  int load() => 1;
+  Future<int> f() => Isolate.run(load);
+}
+''',
+      'load',
+      last: true,
+    );
+  }
+
+  Future<void> test_reports_a_tear_off_through_this() async {
+    await expectReportIn(
+      domainFile,
+      '''
+$_stubs
+class A {
+  int load() => 1;
+  Future<int> f() => Isolate.run(this.load);
+}
+''',
+      'this.load',
+      last: true,
+    );
+  }
+
+  Future<void> test_allows_a_tear_off_of_a_static_method() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class A {
+  static int load() => 1;
+  Future<int> f() => Isolate.run(load);
+}
+''');
+  }
+
+  Future<void> test_allows_a_function_held_in_a_field() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class A {
+  final int Function() load = () => 1;
+  Future<int> f() => Isolate.run(load);
+}
+''');
+  }
+
+  Future<void> test_allows_a_tear_off_of_another_object() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class Box { int load() => 1; }
+Future<int> f(Box box) => Isolate.run(box.load);
+''');
+  }
 }
 
 void main() {

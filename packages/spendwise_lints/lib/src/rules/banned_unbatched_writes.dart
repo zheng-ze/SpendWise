@@ -83,6 +83,12 @@ bool _isTransactionCallback(FunctionExpression node) {
   return call is MethodInvocation && isDriftTransaction(call);
 }
 
+bool _isCountedByCaller(FunctionExpression node) {
+  final call = node.thisOrAncestorOfType<ArgumentList>()?.parent;
+  if (call == null || !repeatedArguments(call).contains(node)) return false;
+  return node.thisOrAncestorOfType<FunctionBody>() != null;
+}
+
 class _Visitor extends SimpleAstVisitor<void> {
   _Visitor(this.rule);
 
@@ -120,6 +126,12 @@ class _Checker extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitConstructorDeclaration(ConstructorDeclaration node) {
+    _check(node.body);
+    super.visitConstructorDeclaration(node);
+  }
+
+  @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
     _check(node.functionExpression.body);
     super.visitFunctionDeclaration(node);
@@ -128,7 +140,8 @@ class _Checker extends RecursiveAstVisitor<void> {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     final named = node.parent is FunctionDeclaration;
-    if (!named && !_isTransactionCallback(node)) _check(node.body);
+    final covered = _isTransactionCallback(node) || _isCountedByCaller(node);
+    if (!named && !covered) _check(node.body);
     super.visitFunctionExpression(node);
   }
 }

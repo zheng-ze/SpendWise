@@ -342,6 +342,144 @@ List<Widget> f() => [
 ];
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_unique_key() async {
+    const source =
+        '''
+$widgetClasses
+class Screen {
+  Widget build() {
+    final UniqueKey key = .new();
+    return Keyed(key: key);
+  }
+}
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
+  }
+
+  Future<void> test_reports_a_dot_shorthand_index_key() async {
+    const source =
+        '''
+$widgetClasses
+Widget f() => ListView.builder(
+  itemBuilder: (context, index) {
+    final ValueKey key = .new(index);
+    return Keyed(key: key);
+  },
+);
+''';
+    await expectReportIn(uiFile, source, 'new', last: true);
+  }
+
+  Future<void> test_reports_the_sliver_delegate_index() async {
+    const source =
+        '''
+$widgetClasses
+Object f() => SliverChildBuilderDelegate(
+  (context, index) => Keyed(key: ValueKey(index)),
+);
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_position_of_an_indexed_record() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f(List<String> ids) => [
+  for (final e in ids.indexed) Keyed(key: ValueKey(e.\$1)),
+];
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_position_of_a_mapped_indexed_record() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f(List<String> ids) =>
+    ids.indexed.map((e) => Keyed(key: ValueKey(e.\$1))).toList();
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_key_of_a_map_view_entry() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f(List<String> ids) => [
+  for (final e in ids.asMap().entries) Keyed(key: ValueKey(e.key)),
+];
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_reports_the_key_of_a_mapped_map_view_entry() async {
+    const source =
+        '''
+$widgetClasses
+List<Widget> f(List<String> ids) => ids
+    .asMap()
+    .entries
+    .map((e) => Keyed(key: ValueKey('row-\${e.key}')))
+    .toList();
+''';
+    await expectReportIn(uiFile, source, 'ValueKey', last: true);
+  }
+
+  Future<void> test_allows_the_item_of_an_indexed_record() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(List<String> ids) => [
+  for (final e in ids.indexed) Keyed(key: ValueKey(e.\$2)),
+  for (final e in ids.asMap().entries) Keyed(key: ValueKey(e.value)),
+];
+''');
+  }
+
+  Future<void> test_allows_the_key_of_a_data_map_entry() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(Map<int, String> byId) => [
+  for (final e in byId.entries) Keyed(key: ValueKey(e.key)),
+];
+''');
+  }
+
+  Future<void> test_allows_the_first_field_of_a_data_record() async {
+    await expectCleanIn(uiFile, '''
+$widgetClasses
+List<Widget> f(List<(int, String)> pairs) =>
+    pairs.map((e) => Keyed(key: ValueKey(e.\$1))).toList();
+''');
+  }
+
+  Future<void> test_reports_every_key_class() async {
+    const body = '''
+class Screen {
+  Widget build() => Keyed(key: UniqueKey());
+}
+class Other2 {
+  Widget build() => Keyed(key: GlobalKey());
+}
+List<Object> f() => [
+  for (var i = 0; i < 3; i++) ...[
+    ValueKey(i),
+    Key(i),
+    ObjectKey(i),
+    PageStorageKey(i),
+  ],
+];
+''';
+    await expectReportsIn(uiFile, widgetClasses, body, [
+      'UniqueKey',
+      'GlobalKey',
+      'ValueKey',
+      'Key',
+      'ObjectKey',
+      'PageStorageKey',
+    ]);
+  }
 }
 
 void main() {

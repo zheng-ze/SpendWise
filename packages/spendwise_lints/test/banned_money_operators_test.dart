@@ -74,16 +74,57 @@ bool f(double? a) => null != a;
 ''');
   }
 
-  Future<void> test_allows_equality_when_only_right_operand_is_double() async {
-    await assertNoDiagnostics('''
-bool f(int a, double b) => a == b;
-''');
-  }
-
   Future<void> test_ignores_files_outside_lib_and_test() async {
     await expectCleanOutsideCheckedPaths(
       'bool f(double a, double b) => a == b;',
     );
+  }
+
+  Future<void> test_reports_int_compared_with_double() async {
+    const source = '''
+
+bool f(int a, double b) => a == b;
+''';
+    await expectReportOn(source, 'a == b');
+  }
+
+  Future<void> test_reports_compound_decimal_modulo() async {
+    const source =
+        '''
+$moneyImport
+void f(Decimal x, Decimal b) { x %= b; }
+''';
+    await expectReportOn(source, 'x %= b');
+  }
+
+  Future<void> test_reports_compound_shift_left() async {
+    const source = '''
+
+void f(int x) { x <<= 2; }
+''';
+    await expectReportOn(source, 'x <<= 2');
+  }
+
+  Future<void> test_reports_compound_shift_right() async {
+    const source = '''
+
+void f(int x) { x >>= 2; }
+''';
+    await expectReportOn(source, 'x >>= 2');
+  }
+
+  Future<void> test_reports_compound_shift_unsigned_right() async {
+    const source = '''
+
+void f(int x) { x >>>= 2; }
+''';
+    await expectReportOn(source, 'x >>>= 2');
+  }
+
+  Future<void> test_allows_compound_modulo_on_an_int() async {
+    await assertNoDiagnostics('''
+void f(int x) { x %= 2; x ~/= 2; x += 1; }
+''');
   }
 }
 

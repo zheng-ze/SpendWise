@@ -2,9 +2,9 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _glyphClasses = {'Icon', 'Image'};
@@ -44,24 +44,24 @@ class BannedUnlabelledTappableIcon extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isUiProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    _Visitor(this).register(registry, this);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!isCreationOf(node, _glyphClasses)) return;
-    if (isSetArgument(node.argumentList, semanticLabelArgument)) return;
-    if (_isLabelledByAncestor(node)) return;
-    rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    if (!_glyphClasses.contains(creation.className)) return;
+    if (isSetArgument(creation.arguments, semanticLabelArgument)) return;
+    if (_isLabelledByAncestor(creation.node)) return;
+    rule.reportAtNode(creation.head);
   }
 
-  bool _isLabelledByAncestor(InstanceCreationExpression node) {
+  bool _isLabelledByAncestor(Expression node) {
     AstNode? tappable;
     for (final ancestor in widgetAncestors(node)) {
       if (isCreationOf(ancestor, _labellingClasses)) return true;
@@ -76,10 +76,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   bool _isLabelledIconButton(AstNode ancestor) =>
       isCreationOf(ancestor, {iconButtonClass}) &&
-      isSetArgument(
-        (ancestor as InstanceCreationExpression).argumentList,
-        tooltipArgument,
-      );
+      isSetArgument(creationOf(ancestor)!.arguments, tooltipArgument);
 
   bool _isText(AstNode node) => isCreationOf(node, {textClass});
 }

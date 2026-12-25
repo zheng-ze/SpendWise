@@ -58,7 +58,8 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitPostfixExpression(PostfixExpression node) {
     if (node.operator.type != TokenType.BANG) return;
-    if (_readsAsyncValue(node.operand, _valueName)) rule.reportAtNode(node);
+    final operand = node.operand.unParenthesized;
+    if (_readsAsyncValue(operand, _valueName)) rule.reportAtNode(node);
   }
 
   @override

@@ -2,11 +2,10 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _routeSettings = 'RouteSettings';
 
@@ -59,14 +58,12 @@ class BannedNamedRoute extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
-    final visitor = _Visitor(this);
-    registry
-      ..addInstanceCreationExpression(this, visitor)
-      ..addMethodInvocation(this, visitor);
+    final visitor = _Visitor(this)..register(registry, this);
+    registry.addMethodInvocation(this, visitor);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
@@ -78,14 +75,14 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final name = createdClassName(node);
+  void visitCreation(Creation creation) {
+    final name = creation.className;
     if (name == _routeSettings) {
-      rule.reportAtNode(node.constructorName);
+      rule.reportAtNode(creation.head);
       return;
     }
     if (!_routingHosts.contains(name)) return;
-    for (final argument in node.argumentList.arguments) {
+    for (final argument in creation.arguments.arguments) {
       if (argument is! NamedArgument) continue;
       if (_namedRoutingArguments.contains(argument.name.lexeme)) {
         rule.reportAtNode(argument);

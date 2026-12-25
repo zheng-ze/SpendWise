@@ -123,6 +123,21 @@ final plain = <int>[];'''),
       withMember(declare('kept', 'Provider<int>((Ref ref) => 0)')),
     );
   }
+
+  Future<void> test_allows_the_is_auto_dispose_argument() => expectCleanIn(
+    projectFile,
+    withMember('''
+final plain = Provider<int>((Ref ref) => 0, isAutoDispose: true);
+final keyed = Provider.family<int, int>(0, isAutoDispose: true);'''),
+  );
+
+  Future<void> test_reports_is_auto_dispose_false() => expectReportIn(
+    projectFile,
+    withMember(
+      'final kept = Provider<int>((Ref ref) => 0, isAutoDispose: false);',
+    ),
+    'kept',
+  );
 }
 
 void main() {

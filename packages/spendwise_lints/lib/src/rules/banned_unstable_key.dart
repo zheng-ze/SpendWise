@@ -4,8 +4,8 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _freshKeys = {'UniqueKey', 'GlobalKey'};
 const _valueKeys = {'ValueKey', 'Key', 'ObjectKey', 'PageStorageKey'};
@@ -14,6 +14,11 @@ const _indexed = 'indexed';
 const _builderArguments = {'itemBuilder', 'separatorBuilder'};
 const _firstIndexCallbacks = {'generate', 'mapIndexed'};
 const _builderIndexPosition = 1;
+const _sliverDelegate = 'SliverChildBuilderDelegate';
+const _recordIndex = r'$1';
+const _entryIndex = 'key';
+const _mapView = 'asMap';
+const _entries = 'entries';
 
 class BannedUnstableKey extends AnalysisRule {
   BannedUnstableKey()
@@ -40,7 +45,7 @@ class BannedUnstableKey extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    _Visitor(this).register(registry, this);
   }
 }
 
@@ -56,8 +61,7 @@ String? _callbackIndexName(FunctionExpression function) {
   final parent = function.parent;
   final parameters = function.parameters?.parameters;
   if (parameters == null) return null;
-  if (parent is NamedArgument &&
-      _builderArguments.contains(parent.name.lexeme)) {
+  if (_isIndexBuilder(parent)) {
     return parameters.elementAtOrNull(_builderIndexPosition)?.name?.lexeme;
   }
   final call = parent is ArgumentList ? parent.parent : null;
@@ -65,16 +69,29 @@ String? _callbackIndexName(FunctionExpression function) {
   return parameters.firstOrNull?.name?.lexeme;
 }
 
-String? _calledName(AstNode? call) => switch (call) {
-  MethodInvocation() => call.methodName.name,
-  InstanceCreationExpression() => call.constructorName.name?.name,
-  _ => null,
+bool _isIndexBuilder(AstNode? parent) => switch (parent) {
+  NamedArgument() => _builderArguments.contains(parent.name.lexeme),
+  ArgumentList(parent: final call) =>
+    creationOf(call)?.className == _sliverDelegate,
+  _ => false,
 };
 
-bool _isIndexedIterable(Expression iterable) => switch (iterable) {
-  PrefixedIdentifier() => iterable.identifier.name == _indexed,
-  PropertyAccess() => iterable.propertyName.name == _indexed,
-  _ => false,
+String? _calledName(AstNode? call) => switch (call) {
+  MethodInvocation() => call.methodName.name,
+  _ => creationOf(call)?.name,
+};
+
+String? _indexMember(Expression iterable) => switch (iterable) {
+  PrefixedIdentifier(identifier: SimpleIdentifier(name: _indexed)) ||
+  PropertyAccess(
+    propertyName: SimpleIdentifier(name: _indexed),
+  ) => _recordIndex,
+  PropertyAccess(
+    propertyName: SimpleIdentifier(name: _entries),
+    target: MethodInvocation(methodName: SimpleIdentifier(name: _mapView)),
+  ) =>
+    _entryIndex,
+  _ => null,
 };
 
 ForLoopParts? _loopParts(AstNode node) => switch (node) {
@@ -92,11 +109,31 @@ Iterable<String> _counterNames(ForPartsWithDeclarations loop) sync* {
 }
 
 Iterable<String> _indexedNames(ForEachPartsWithPattern loop) sync* {
-  if (!_isIndexedIterable(loop.iterable)) return;
+  if (_indexMember(loop.iterable) != _recordIndex) return;
   final pattern = loop.pattern;
   if (pattern is! RecordPattern || pattern.fields.isEmpty) return;
   final first = pattern.fields.first.pattern;
   if (first is DeclaredVariablePattern) yield first.name.lexeme;
+}
+
+(String, String)? _loopEntry(AstNode node) {
+  final loop = _loopParts(node);
+  if (loop is! ForEachPartsWithDeclaration) return null;
+  final member = _indexMember(loop.iterable);
+  if (member == null) return null;
+  return (loop.loopVariable.name.lexeme, member);
+}
+
+(String, String)? _callbackEntry(FunctionExpression function) {
+  final arguments = function.parent;
+  final call = arguments?.parent;
+  if (arguments is! ArgumentList || call is! MethodInvocation) return null;
+  final target = call.realTarget;
+  if (target == null) return null;
+  final member = _indexMember(target);
+  final parameter = function.parameters?.parameters.firstOrNull?.name?.lexeme;
+  if (member == null || parameter == null) return null;
+  return (parameter, member);
 }
 
 Iterable<String> _loopNames(AstNode node) => switch (_loopParts(node)) {
@@ -105,58 +142,90 @@ Iterable<String> _loopNames(AstNode node) => switch (_loopParts(node)) {
   _ => const [],
 };
 
-Set<String> _indexNames(AstNode node) {
-  final names = <String>{};
+final class _Positions {
+  final Set<String> names = {};
+  final Set<(String, String)> members = {};
+
+  bool get isEmpty => names.isEmpty && members.isEmpty;
+
+  void addFrom(AstNode node) {
+    names.addAll(_loopNames(node));
+    final entry = _loopEntry(node);
+    if (entry != null) members.add(entry);
+    if (node is! FunctionExpression) return;
+    final name = _callbackIndexName(node);
+    if (name != null) names.add(name);
+    final member = _callbackEntry(node);
+    if (member != null) members.add(member);
+  }
+}
+
+_Positions _positionsAround(AstNode node) {
+  final positions = _Positions();
   for (var parent = node.parent; parent != null; parent = parent.parent) {
     if (parent is FunctionDeclaration || parent is MethodDeclaration) break;
-    names.addAll(_loopNames(parent));
-    if (parent is FunctionExpression) {
-      final name = _callbackIndexName(parent);
-      if (name != null) names.add(name);
-    }
+    positions.addFrom(parent);
   }
-  return names;
+  return positions;
 }
 
 class _IndexUse extends RecursiveAstVisitor<void> {
-  _IndexUse(this.names);
+  _IndexUse(this.positions);
 
-  final Set<String> names;
+  final _Positions positions;
   bool found = false;
 
   @override
   void visitIndexExpression(IndexExpression node) => node.target?.accept(this);
 
   @override
+  void visitPrefixedIdentifier(PrefixedIdentifier node) {
+    _checkMember(node.prefix, node.identifier);
+    super.visitPrefixedIdentifier(node);
+  }
+
+  @override
+  void visitPropertyAccess(PropertyAccess node) {
+    _checkMember(node.target, node.propertyName);
+    super.visitPropertyAccess(node);
+  }
+
+  void _checkMember(Expression? target, SimpleIdentifier property) {
+    if (target is! SimpleIdentifier) return;
+    final member = (target.name, property.name);
+    if (positions.members.contains(member)) found = true;
+  }
+
+  @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (names.contains(node.name) &&
+    if (positions.names.contains(node.name) &&
         (node.staticType?.isDartCoreInt ?? false)) {
       found = true;
     }
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final name = createdClassName(node);
-    if (_freshKeys.contains(name) && _insideBuild(node)) {
-      rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    final name = creation.className;
+    if (_freshKeys.contains(name) && _insideBuild(creation.node)) {
+      rule.reportAtNode(creation.head);
     }
-    if (_valueKeys.contains(name) && _usesIndex(node)) {
-      rule.reportAtNode(node.constructorName);
+    if (_valueKeys.contains(name) && _usesIndex(creation)) {
+      rule.reportAtNode(creation.head);
     }
   }
 
-  bool _usesIndex(InstanceCreationExpression node) {
-    final names = _indexNames(node);
-    if (names.isEmpty) return false;
-    final use = _IndexUse(names);
-    node.argumentList.accept(use);
+  bool _usesIndex(Creation creation) {
+    final positions = _positionsAround(creation.node);
+    if (positions.isEmpty) return false;
+    final use = _IndexUse(positions);
+    creation.arguments.accept(use);
     return use.found;
   }
 }

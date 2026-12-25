@@ -2,9 +2,9 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
 
 const _gestureClasses = {'GestureDetector', 'InkWell'};
@@ -33,23 +33,23 @@ class BannedGestureWithoutSemantics extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isUiProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    _Visitor(this).register(registry, this);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!isCreationOf(node, _gestureClasses)) return;
-    if (_isDescribed(node)) return;
-    rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    if (!_gestureClasses.contains(creation.className)) return;
+    if (_isDescribed(creation.node)) return;
+    rule.reportAtNode(creation.head);
   }
 
-  bool _isDescribed(InstanceCreationExpression node) {
+  bool _isDescribed(Expression node) {
     final inSemantics = widgetAncestors(
       node,
     ).any((ancestor) => isCreationOf(ancestor, {semanticsClass}));

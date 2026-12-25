@@ -5,16 +5,16 @@ export 'enum_rule_base.dart'
 
 const collectionStubs = '''
 extension IterableStubs<T> on Iterable<T> {
-  T get last => first;
-  T get single => first;
-  T reduce(T Function(T, T) combine) => first;
+  T get last => throw Object();
+  T get single => throw Object();
+  T reduce(T Function(T, T) combine) => throw Object();
   T? get firstOrNull => null;
   T? get lastOrNull => null;
   T? get singleOrNull => null;
 }
 extension ListStubs<T> on List<T> {
   void sort([int Function(T, T)? compare]) {}
-  T removeAt(int index) => first;
+  T removeAt(int index) => throw Object();
 }
 ''';
 

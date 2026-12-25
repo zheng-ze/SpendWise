@@ -321,6 +321,40 @@ Future<void> f(List<int> ids) async {
 }
 ''');
   }
+
+  Future<void> test_reports_an_await_collected_into_a_list() async {
+    await expectReportIn(domainFile, '''
+$_stubs
+Future<void> f(List<int> ids, List<int> r) async {
+  for (final id in ids) {
+    r.add(await load(id));
+  }
+}
+''', 'await load(id)');
+  }
+
+  Future<void> test_allows_a_collected_await_that_reads_the_results() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+Future<void> f(List<int> ids, List<int> r) async {
+  for (final id in ids) {
+    r.add(await load(id + r.length));
+  }
+}
+''');
+  }
+
+  Future<void> test_allows_an_add_to_a_non_collection() async {
+    await expectCleanIn(domainFile, '''
+$_stubs
+class Sink { void add(int v) {} }
+Future<void> f(List<int> ids, Sink r) async {
+  for (final id in ids) {
+    r.add(await load(id));
+  }
+}
+''');
+  }
 }
 
 void main() {

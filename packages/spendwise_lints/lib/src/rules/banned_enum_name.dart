@@ -6,7 +6,8 @@ import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/enum_support.dart';
 
 const _bannedName = 'name';
-const _bannedLookup = 'byName';
+const _nameLookup = 'byName';
+const _positionLookup = 'elementAt';
 
 class BannedEnumName extends AnalysisRule {
   BannedEnumName()
@@ -19,7 +20,7 @@ class BannedEnumName extends AnalysisRule {
 
   static const LintCode code = LintCode(
     'enum_2',
-    'ENUM-2: .name, values.byName and values[...] in persistence mappers, settings and domain are banned',
+    'ENUM-2: .name, values.byName, values[...] and values.elementAt in persistence mappers, settings and domain are banned',
     correctionMessage: 'Use the explicit code and fromCode.',
   );
 
@@ -34,8 +35,8 @@ class BannedEnumName extends AnalysisRule {
     if (!isCodedEnumFile(context.definingUnit.file.path)) return;
     final visitor = _Visitor(this);
     registry
-      ..addPrefixedIdentifier(this, visitor)
-      ..addPropertyAccess(this, visitor)
+      ..addSimpleIdentifier(this, visitor)
+      ..addPatternField(this, visitor)
       ..addMethodInvocation(this, visitor)
       ..addIndexExpression(this, visitor);
   }
@@ -46,8 +47,11 @@ class _Visitor extends EnumMemberVisitor {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (node.methodName.name != _bannedLookup) return;
-    if (isEnumIterable(node.realTarget?.staticType)) rule.reportAtNode(node);
+    final name = node.methodName.name;
+    final target = node.realTarget;
+    final byName = name == _nameLookup && isEnumIterable(target?.staticType);
+    final byPosition = name == _positionLookup && isValuesList(target);
+    if (byName || byPosition) rule.reportAtNode(node);
   }
 
   @override

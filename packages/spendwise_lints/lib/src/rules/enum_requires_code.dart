@@ -51,14 +51,12 @@ class _Visitor extends SimpleAstVisitor<void> {
     rule.reportAtToken(node.namePart.typeName);
   }
 
-  bool _hasCode(EnumDeclaration node) => node.body.members
-      .whereType<FieldDeclaration>()
-      .where((field) => !field.isStatic)
-      .expand((field) => field.fields.variables)
-      .map((variable) => variable.declaredFragment?.element)
-      .any(
-        (element) => element?.name == _codeField && _isCodeType(element?.type),
-      );
+  bool _hasCode(EnumDeclaration node) {
+    final element = node.declaredFragment?.element;
+    final getter = element?.thisType.lookUpGetter(_codeField, element.library);
+    if (getter == null || getter.isStatic) return false;
+    return _isCodeType(getter.returnType);
+  }
 
   bool _hasDecoder(EnumDeclaration node) {
     final enumName = node.namePart.typeName.lexeme;

@@ -9,6 +9,7 @@ const _databaseName = 'DatabaseConnectionUser';
 const _transactionName = 'transaction';
 const _batchName = 'batch';
 const _limitName = 'limit';
+const _shortcutsName = 'TableStatements';
 const _maxHops = 8;
 
 const _writeMethods = {
@@ -17,9 +18,22 @@ const _writeMethods = {
     'insertReturning',
     'insertReturningOrNull',
     'insertOnConflictUpdate',
+    'insertFromSelect',
   },
   'UpdateStatement': {'write', 'writeReturning', 'replace'},
-  'DeleteStatement': {'go', 'goAndReturn'},
+  'DeleteStatement': {'go', 'goAndReturn', 'delete', 'deleteReturning'},
+};
+
+const _shortcutWrites = {
+  'insertOne',
+  'insertAll',
+  'insertOnConflictUpdate',
+  'insertReturning',
+  'insertReturningOrNull',
+  'replaceOne',
+  'deleteOne',
+  'deleteWhere',
+  'deleteAll',
 };
 
 bool _isDriftLibrary(Element element) =>
@@ -33,26 +47,38 @@ bool _isDriftNamed(DartType? type, String name) {
 
 bool isDriftSelectable(DartType? type) => _isDriftNamed(type, _selectableName);
 
-bool _isDatabaseMember(MethodInvocation node, String name) {
-  if (node.methodName.name != name) return false;
-  final owner = node.methodName.element?.enclosingElement;
-  return owner is InterfaceElement &&
+bool _isDatabaseMember(Element? element, String name) {
+  final owner = element?.enclosingElement;
+  return element?.name == name &&
+      owner is InterfaceElement &&
       owner.name == _databaseName &&
       _isDriftLibrary(owner);
 }
 
-bool isDriftTransaction(MethodInvocation node) =>
-    _isDatabaseMember(node, _transactionName);
+bool _isShortcutWrite(Element? element) {
+  final owner = element?.enclosingElement;
+  return _shortcutWrites.contains(element?.name) &&
+      owner is ExtensionElement &&
+      owner.name == _shortcutsName &&
+      _isDriftLibrary(owner);
+}
 
-bool isDriftWrite(MethodInvocation node) {
-  final targetType = node.realTarget?.staticType;
-  final name = node.methodName.name;
+bool isDriftTransaction(MethodInvocation node) =>
+    _isDatabaseMember(node.methodName.element, _transactionName);
+
+bool isDriftWriteMember(DartType? targetType, SimpleIdentifier member) {
   final statementWrite = _writeMethods.entries.any(
     (entry) =>
-        entry.value.contains(name) && _isDriftNamed(targetType, entry.key),
+        entry.value.contains(member.name) &&
+        _isDriftNamed(targetType, entry.key),
   );
-  return statementWrite || _isDatabaseMember(node, _batchName);
+  return statementWrite ||
+      _isShortcutWrite(member.element?.baseElement) ||
+      _isDatabaseMember(member.element, _batchName);
 }
+
+bool isDriftWrite(MethodInvocation node) =>
+    isDriftWriteMember(node.realTarget?.staticType, node.methodName);
 
 bool _isLimitCall(Expression section) =>
     section is MethodInvocation && section.methodName.name == _limitName;
@@ -60,8 +86,7 @@ bool _isLimitCall(Expression section) =>
 Expression? _initializerOf(SimpleIdentifier node) {
   final element = node.element;
   if (element == null) return null;
-  final scope = node.thisOrAncestorOfType<FunctionBody>();
-  return declarationIn(scope, element)?.initializer;
+  return declarationIn(node.root, element)?.initializer;
 }
 
 bool hasLimit(Expression expression, [int hops = 0]) {

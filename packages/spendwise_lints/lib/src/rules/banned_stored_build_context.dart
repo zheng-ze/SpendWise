@@ -35,7 +35,8 @@ class BannedStoredBuildContext extends AnalysisRule {
     final visitor = _Visitor(this);
     registry
       ..addFieldDeclaration(this, visitor)
-      ..addTopLevelVariableDeclaration(this, visitor);
+      ..addTopLevelVariableDeclaration(this, visitor)
+      ..addPrimaryConstructorDeclaration(this, visitor);
   }
 }
 
@@ -50,6 +51,18 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitTopLevelVariableDeclaration(TopLevelVariableDeclaration node) =>
       _check(node.variables);
+
+  @override
+  void visitPrimaryConstructorDeclaration(PrimaryConstructorDeclaration node) {
+    for (final parameter in node.formalParameters.parameters) {
+      final declares =
+          parameter.finalKeyword != null || parameter.varKeyword != null;
+      final type = parameter.declaredFragment?.element.type;
+      final name = parameter.name;
+      if (!declares || name == null) continue;
+      if (isBuildContextType(type)) rule.reportAtToken(name);
+    }
+  }
 
   void _check(VariableDeclarationList list) {
     for (final variable in list.variables) {

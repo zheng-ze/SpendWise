@@ -1,11 +1,9 @@
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
-import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _container = 'Container';
 const _paintingArguments = ['decoration', 'foregroundDecoration', 'transform'];
@@ -35,23 +33,23 @@ class BannedPlainContainer extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    _Visitor(this).register(registry, this);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (createdClassName(node) != _container) return;
-    final arguments = node.argumentList;
+  void visitCreation(Creation creation) {
+    if (creation.className != _container) return;
+    final arguments = creation.arguments;
     final paints = _paintingArguments.any(
       (name) => namedArgumentOf(arguments, name) != null,
     );
     if (paints) return;
-    rule.reportAtNode(node.constructorName);
+    rule.reportAtNode(creation.head);
   }
 }

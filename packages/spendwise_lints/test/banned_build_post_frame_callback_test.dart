@@ -115,6 +115,18 @@ class Screen extends State<StatefulWidget> {
 }
 ''');
   }
+
+  Future<void> test_ignores_a_registration_outside_production_code() =>
+      expectCleanIn(testFile, '''
+$lifecycleClasses
+Widget build(BuildContext context) => Widget();
+class Screen {
+  Widget build(BuildContext context) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {});
+    return Widget();
+  }
+}
+''');
 }
 
 void main() {

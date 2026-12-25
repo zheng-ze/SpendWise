@@ -215,6 +215,16 @@ $lifecycleClasses
 Object f() => MaterialPageRoute(builder: 1);
 ''');
   }
+
+  Future<void> test_reports_a_dot_shorthand_route() => expectReportIn(
+    uiFile,
+    '''
+$lifecycleClasses
+MaterialPageRoute f() => .new();
+''',
+    'new',
+    last: true,
+  );
 }
 
 void main() {

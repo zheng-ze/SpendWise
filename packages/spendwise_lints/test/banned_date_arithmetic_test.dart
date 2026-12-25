@@ -116,6 +116,119 @@ class Moment {
 int f(Moment a, Moment b) => a.difference(b).inDays;
 ''');
   }
+
+  Future<void> test_reports_in_days_of_a_local_difference() async {
+    const source =
+        '''
+$_dateTimeMembers
+int f(DateTime a, DateTime b) { final d = a.difference(b); return d.inDays; }
+''';
+    await assertDiagnostics(source, [
+      lint(source.indexOf('d.inDays'), 'd.inDays'.length),
+    ]);
+  }
+
+  Future<void> test_reports_in_days_of_a_parenthesised_difference() async {
+    const source =
+        '''
+$_dateTimeMembers
+int f(DateTime a, DateTime b) => (a.difference(b)).inDays;
+''';
+    await assertDiagnostics(source, [
+      lint(
+        source.indexOf('(a.difference(b)).inDays'),
+        '(a.difference(b)).inDays'.length,
+      ),
+    ]);
+  }
+
+  Future<void> test_reports_an_implicit_add() async {
+    const source =
+        '''
+$_dateTimeMembers
+extension X on DateTime { DateTime get next => add(const Duration(days: 1)); }
+''';
+    await assertDiagnostics(source, [
+      lint(
+        source.indexOf('add(const Duration(days: 1))'),
+        'add(const Duration(days: 1))'.length,
+      ),
+    ]);
+  }
+
+  Future<void> test_reports_an_implicit_subtract() async {
+    const source =
+        '''
+$_dateTimeMembers
+extension X on DateTime { DateTime get last => subtract(const Duration(days: 1)); }
+''';
+    await assertDiagnostics(source, [
+      lint(
+        source.indexOf('subtract(const Duration(days: 1))'),
+        'subtract(const Duration(days: 1))'.length,
+      ),
+    ]);
+  }
+
+  Future<void> test_reports_an_implicit_difference_in_days() async {
+    const source =
+        '''
+$_dateTimeMembers
+extension X on DateTime { int since(DateTime o) => difference(o).inDays; }
+''';
+    await assertDiagnostics(source, [
+      lint(
+        source.indexOf('difference(o).inDays'),
+        'difference(o).inDays'.length,
+      ),
+    ]);
+  }
+
+  Future<void> test_reports_hours_divided_into_days() async {
+    const source =
+        '''
+$_dateTimeMembers
+int f(DateTime a, DateTime b) => a.difference(b).inHours ~/ 24;
+''';
+    await assertDiagnostics(source, [
+      lint(
+        source.indexOf('a.difference(b).inHours ~/ 24'),
+        'a.difference(b).inHours ~/ 24'.length,
+      ),
+    ]);
+  }
+
+  Future<void> test_allows_hours_divided_by_another_number() async {
+    await assertNoDiagnostics('''
+$_dateTimeMembers
+int f(DateTime a, DateTime b) => a.difference(b).inHours ~/ 12;
+''');
+  }
+
+  Future<void> test_allows_in_days_of_a_plain_duration() async {
+    await assertNoDiagnostics('''
+extension on Duration {
+  int get inDays => 0;
+  int get inHours => 0;
+}
+$_dateTimeMembers
+int f(Duration d) { final e = d; return e.inDays + d.inHours ~/ 24; }
+''');
+  }
+
+  Future<void> test_allows_in_days_of_a_reassigned_local() async {
+    await assertNoDiagnostics('''
+$_dateTimeMembers
+int f(DateTime a, DateTime b, _Elapsed other) { var d = a.difference(b); d = other; return d.inDays; }
+''');
+  }
+
+  Future<void> test_allows_a_local_function_named_add() async {
+    await assertNoDiagnostics('''
+$_dateTimeMembers
+extension X on DateTime { int get c { int add(int v) => v; return add(1); } }
+''');
+  }
 }
 
 void main() {

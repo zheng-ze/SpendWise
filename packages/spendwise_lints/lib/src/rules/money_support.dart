@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:spendwise_lints/src/rules/receiver_support.dart';
 
 const _moneyTypeNames = {'Decimal', 'Rational'};
 const _moneyLibraries = ['package:decimal/', 'package:rational/'];
@@ -8,9 +9,10 @@ const _testSegment = '/test/';
 const _generatedSuffix = '.g.dart';
 
 bool isMoneyType(DartType? type) {
-  if (type is! InterfaceType) return false;
-  if (!_moneyTypeNames.contains(type.element.name)) return false;
-  final uri = type.element.library.uri.toString();
+  final bounded = boundedType(type);
+  if (bounded is! InterfaceType) return false;
+  if (!_moneyTypeNames.contains(bounded.element.name)) return false;
+  final uri = bounded.element.library.uri.toString();
   return _moneyLibraries.any(uri.startsWith);
 }
 

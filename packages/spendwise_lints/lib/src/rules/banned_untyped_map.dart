@@ -36,7 +36,10 @@ class BannedUntypedMap extends AnalysisRule {
   ) {
     final path = context.definingUnit.file.path;
     if (!isTypeCheckedFile(path) || isMapperFile(path)) return;
-    registry.addNamedType(this, _Visitor(this));
+    final visitor = _Visitor(this);
+    registry
+      ..addNamedType(this, visitor)
+      ..addSetOrMapLiteral(this, visitor);
   }
 }
 
@@ -58,5 +61,11 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitNamedType(NamedType node) {
     if (node.name.lexeme != _mapName) return;
     if (_isStringKeyedUntypedMap(node.type)) rule.reportAtNode(node);
+  }
+
+  @override
+  void visitSetOrMapLiteral(SetOrMapLiteral node) {
+    if (node.typeArguments == null) return;
+    if (_isStringKeyedUntypedMap(node.staticType)) rule.reportAtNode(node);
   }
 }

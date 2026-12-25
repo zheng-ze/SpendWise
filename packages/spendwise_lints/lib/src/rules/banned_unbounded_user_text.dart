@@ -6,8 +6,8 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/a11y_support.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 const _domainLibrary = 'package:domain/';
 const _appLibrary = 'package:spendwise/';
@@ -49,24 +49,24 @@ class BannedUnboundedUserText extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isUiProductionFile(context.definingUnit.file.path)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    _Visitor(this).register(registry, this);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (createdClassName(node) != textClass) return;
-    final arguments = node.argumentList;
+  void visitCreation(Creation creation) {
+    if (creation.className != textClass) return;
+    final arguments = creation.arguments;
     final bounded =
         namedArgumentOf(arguments, _maxLines) != null &&
         namedArgumentOf(arguments, _overflow) != null;
     if (bounded || !_showsUserText(arguments)) return;
-    rule.reportAtNode(node.constructorName);
+    rule.reportAtNode(creation.head);
   }
 
   bool _showsUserText(ArgumentList arguments) {

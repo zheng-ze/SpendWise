@@ -2,11 +2,10 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
-import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:spendwise_lints/src/rules/creation_support.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
-import 'package:spendwise_lints/src/rules/widget_support.dart';
 
 class BannedBuildCreatedDisposable extends AnalysisRule {
   BannedBuildCreatedDisposable()
@@ -33,22 +32,20 @@ class BannedBuildCreatedDisposable extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isProductionFile(context.definingUnit.file.path)) return;
-    final visitor = _Visitor(this);
-    registry
-      ..addInstanceCreationExpression(this, visitor)
-      ..addMethodInvocation(this, visitor);
+    final visitor = _Visitor(this)..register(registry, this);
+    registry.addMethodInvocation(this, visitor);
   }
 }
 
-class _Visitor extends SimpleAstVisitor<void> {
+class _Visitor extends CreationVisitor {
   _Visitor(this.rule);
 
   final AnalysisRule rule;
 
   @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (!disposableTypes.contains(createdClassName(node))) return;
-    if (isBuildPhase(node)) rule.reportAtNode(node.constructorName);
+  void visitCreation(Creation creation) {
+    if (!isDisposableType(creation.type)) return;
+    if (isBuildPhase(creation.node)) rule.reportAtNode(creation.head);
   }
 
   @override

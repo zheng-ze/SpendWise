@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/lifecycle_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 import 'package:spendwise_lints/src/rules/riverpod_support.dart';
 import 'package:spendwise_lints/src/rules/type_support.dart';
 import 'package:spendwise_lints/src/rules/widget_support.dart';
@@ -52,7 +53,7 @@ bool _isIsolateCall(MethodInvocation node) {
       target.name == _isolateName;
 }
 
-bool _isCapturedType(SimpleIdentifier node) {
+bool _isCapturedType(Expression node) {
   final type = node.staticType;
   return isRefType(type) ||
       isBuildContextType(type) ||
@@ -63,17 +64,27 @@ bool _isUnqualified(SimpleIdentifier node) {
   final parent = node.parent;
   return switch (parent) {
     PrefixedIdentifier() => parent.prefix == node,
-    PropertyAccess() => parent.target == node,
-    MethodInvocation() => parent.target == null || parent.target == node,
+    PropertyAccess() => parent.propertyName != node,
+    MethodInvocation() =>
+      parent.methodName != node || parent.realTarget == null,
     _ => true,
   };
 }
 
-bool _isInstanceMember(SimpleIdentifier node) {
+bool _isImplicitMember(SimpleIdentifier node) {
   final element = node.element;
-  if (element is! ExecutableElement || element.isStatic) return false;
-  return element.enclosingElement is InterfaceElement && _isUnqualified(node);
+  if (!isInstanceMember(element)) return false;
+  return element?.enclosingElement is InterfaceElement && _isUnqualified(node);
 }
+
+bool _isCapturingTearOff(Expression task) => switch (task) {
+  SimpleIdentifier(:final element) =>
+    element is MethodElement && isInstanceMember(element),
+  PropertyAccess(:final realTarget) =>
+    realTarget is ThisExpression || _isCapturedType(realTarget),
+  PrefixedIdentifier(:final prefix) => _isCapturedType(prefix),
+  _ => false,
+};
 
 class _CaptureFinder extends RecursiveAstVisitor<void> {
   AstNode? found;
@@ -85,7 +96,7 @@ class _CaptureFinder extends RecursiveAstVisitor<void> {
 
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (_isInstanceMember(node) || _isCapturedType(node)) found ??= node;
+    if (_isImplicitMember(node) || _isCapturedType(node)) found ??= node;
   }
 }
 
@@ -99,7 +110,11 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!_isIsolateCall(node)) return;
     final arguments = node.argumentList.arguments;
     final task = arguments.isEmpty ? null : arguments.first.argumentExpression;
-    if (task is! FunctionExpression) return;
+    if (task is! FunctionExpression) {
+      final captures = task != null && _isCapturingTearOff(task);
+      if (captures) rule.reportAtNode(task);
+      return;
+    }
     final finder = _CaptureFinder();
     task.body.accept(finder);
     final captured = finder.found;

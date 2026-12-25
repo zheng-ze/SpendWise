@@ -3,6 +3,8 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/enum_support.dart';
 import 'package:spendwise_lints/src/rules/money_support.dart';
@@ -34,7 +36,7 @@ class BannedEnumDefaultCase extends AnalysisRule {
     RuleContext context,
   ) {
     if (!isCheckedFile(context.definingUnit.file.path)) return;
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(this, context.typeSystem);
     registry
       ..addSwitchStatement(this, visitor)
       ..addSwitchExpression(this, visitor);
@@ -44,20 +46,20 @@ class BannedEnumDefaultCase extends AnalysisRule {
 bool _isClosedType(Expression expression) =>
     isEnumType(expression.staticType) || isSealedType(expression.staticType);
 
-bool _isCatchAll(GuardedPattern guarded) =>
-    guarded.pattern is WildcardPattern && guarded.whenClause == null;
-
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.typeSystem);
 
   final AnalysisRule rule;
+  final TypeSystem typeSystem;
 
   @override
   void visitSwitchStatement(SwitchStatement node) {
-    if (!_isClosedType(node.expression)) return;
+    final scrutinee = node.expression.staticType;
+    if (scrutinee == null || !_isClosedType(node.expression)) return;
     for (final member in node.members) {
       if (member is SwitchDefault) rule.reportAtNode(member);
-      if (member is SwitchPatternCase && _isCatchAll(member.guardedPattern)) {
+      if (member is SwitchPatternCase &&
+          _isCatchAll(member.guardedPattern, scrutinee)) {
         rule.reportAtNode(member);
       }
     }
@@ -65,9 +67,30 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitSwitchExpression(SwitchExpression node) {
-    if (!_isClosedType(node.expression)) return;
+    final scrutinee = node.expression.staticType;
+    if (scrutinee == null || !_isClosedType(node.expression)) return;
     for (final switchCase in node.cases) {
-      if (_isCatchAll(switchCase.guardedPattern)) rule.reportAtNode(switchCase);
+      if (_isCatchAll(switchCase.guardedPattern, scrutinee)) {
+        rule.reportAtNode(switchCase);
+      }
     }
   }
+
+  bool _isCatchAll(GuardedPattern guarded, DartType scrutinee) {
+    if (guarded.whenClause != null) return false;
+    return switch (guarded.pattern) {
+      WildcardPattern(:final type) => _covers(type?.type, scrutinee),
+      DeclaredVariablePattern(:final type) => _covers(type?.type, scrutinee),
+      ObjectPattern(:final type, :final fields) =>
+        fields.isEmpty && _covers(type.type, scrutinee),
+      _ => false,
+    };
+  }
+
+  bool _covers(DartType? patternType, DartType scrutinee) =>
+      patternType == null ||
+      typeSystem.isSubtypeOf(
+        typeSystem.promoteToNonNull(scrutinee),
+        patternType,
+      );
 }

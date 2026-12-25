@@ -173,6 +173,49 @@ enum Kind {
   Future<void> test_ignores_generated_files() async {
     await expectCleanIn(generatedMappersFile, '$kindEnum\n');
   }
+
+  Future<void> test_allows_a_code_getter() async {
+    await expectCleanIn(domainFile, '''
+enum Kind {
+  a;
+
+  int get code => 1;
+  static Kind fromCode(int code) => a;
+}
+''');
+  }
+
+  Future<void> test_allows_a_code_from_a_mixin() async {
+    await expectCleanIn(domainFile, '''
+mixin Coded { int get code => 1; }
+enum Kind with Coded {
+  a;
+
+  static Kind fromCode(int code) => a;
+}
+''');
+  }
+
+  Future<void> test_reports_a_code_getter_of_another_type() async {
+    await expectReportIn(domainFile, '''
+enum Kind {
+  a;
+
+  double get code => 1;
+  static Kind fromCode(int code) => a;
+}
+''', 'Kind');
+  }
+
+  Future<void> test_allows_a_primary_constructor_code() async {
+    await expectCleanIn(domainFile, '''
+enum Kind(final int code) {
+  a(1);
+
+  static Kind fromCode(int code) => a;
+}
+''');
+  }
 }
 
 void main() {

@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:spendwise_lints/src/rules/enum_support.dart';
+import 'package:spendwise_lints/src/rules/member_support.dart';
 
 const _bannedMethod = 'toString';
 
@@ -47,7 +48,8 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (node.methodName.name != _bannedMethod) return;
-    if (isEnumType(node.realTarget?.staticType)) rule.reportAtNode(node);
+    final type = memberReceiverType(node.methodName);
+    if (isEnumType(type)) rule.reportAtNode(node);
   }
 
   @override
