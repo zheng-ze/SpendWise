@@ -259,17 +259,25 @@ class _NewEntryBody extends ConsumerWidget {
   final ValueChanged<PointerDownEvent> onOutsideDown;
   final void Function(FocusNode, PointerUpEvent) onOutsideUp;
 
-  static const List<SegmentedOption<EntryFormKind>> _kindOptions = [
-    SegmentedOption(value: EntryFormKind.expense, label: 'Expense'),
-    SegmentedOption(value: EntryFormKind.income, label: 'Income'),
-    SegmentedOption(value: EntryFormKind.transfer, label: 'Transfer'),
-  ];
+  static const Map<EntryFormKind, String> _kindLabels = {
+    EntryFormKind.expense: 'Expense',
+    EntryFormKind.income: 'Income',
+    EntryFormKind.transfer: 'Transfer',
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiptEnabled = ref.watch(receiptRowAvailableProvider).value ?? true;
+    final kindOptions = [
+      for (final MapEntry(key: value, value: label) in _kindLabels.entries)
+        SegmentedOption(
+          value: value,
+          label: label,
+          enabled: state.draft.canSelect(value),
+        ),
+    ];
     final kind = SegmentedControl<EntryFormKind>(
-      options: _kindOptions,
+      options: kindOptions,
       value: state.draft.kind,
       onChanged: viewModel.setKind,
       segmentGap: _segmentGap,

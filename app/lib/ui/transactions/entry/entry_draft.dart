@@ -103,11 +103,17 @@ class EntryDraft extends Equatable {
     );
   }
 
-  EntryDraft withKind(EntryFormKind kind) => _copyWith(
-    kind: kind,
-    categoryId: () => null,
-    destinationId: kind == EntryFormKind.transfer ? null : () => null,
-  );
+  bool canSelect(EntryFormKind kind) =>
+      !isSystemEntry || kind != EntryFormKind.transfer;
+
+  EntryDraft withKind(EntryFormKind kind) {
+    if (kind == this.kind || !canSelect(kind)) return this;
+    return _copyWith(
+      kind: kind,
+      categoryId: () => null,
+      destinationId: kind == EntryFormKind.transfer ? null : () => null,
+    );
+  }
 
   EntryDraft withAmount(String raw) => _copyWith(amountText: raw);
 
@@ -142,9 +148,11 @@ class EntryDraft extends Equatable {
 
   EntryDraft withSource(String? id) => _copyWith(sourceId: () => id);
 
-  EntryDraft withDestination(String? id) => _copyWith(destinationId: () => id);
+  EntryDraft withDestination(String? id) =>
+      isSystemEntry ? this : _copyWith(destinationId: () => id);
 
-  EntryDraft withCategory(String? id) => _copyWith(categoryId: () => id);
+  EntryDraft withCategory(String? id) =>
+      isSystemEntry ? this : _copyWith(categoryId: () => id);
 
   EntryDraft withSourcePrefill(String? id) {
     if (id == null || isEditing || sourceId != null) return this;

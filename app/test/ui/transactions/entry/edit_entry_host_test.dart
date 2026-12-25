@@ -193,4 +193,32 @@ void main() {
 
     expect(dismissals, 1);
   }, timeout: uiTestTimeout);
+
+  testWidgets('a system entry offers no transfer', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final opening = Entry(
+      date: DateTime.utc(2026),
+      amount: Decimal.fromInt(250),
+      name: 'Opening balance',
+      sourceID: editChecking.id,
+      includeInAnalysis: false,
+      systemKind: SystemEntryKind.openingBalance,
+    );
+    await pumpHost(
+      tester,
+      entry: opening,
+      ledger: editLedger([opening]),
+      onDismiss: () {},
+    );
+
+    expect(
+      tester.getSemantics(find.text('Transfer')),
+      isSemantics(isEnabled: false),
+    );
+    expect(
+      tester.getSemantics(find.text('Income')),
+      isSemantics(isEnabled: true),
+    );
+    semantics.dispose();
+  }, timeout: uiTestTimeout);
 }

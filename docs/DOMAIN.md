@@ -13,6 +13,11 @@ fixed at creation. A check that must hold in release needs a real throw, not an 
 **Keep file scope small and single-purpose.** `LedgerState` is split by concern into `part` files.
 Split by concern, not by symbol count.
 
+## System entries
+
+- A system entry (`systemKind` set) has no destination. `addEntry` and `updateEntry` throw
+  `SystemEntryLocked`, and invariant clause 20 catches a stored one.
+
 ## Budgets
 
 Distilled from past sessions. Reconcile against `docs/knowledge/budgets.md`: a budget design was

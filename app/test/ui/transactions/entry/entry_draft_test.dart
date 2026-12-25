@@ -153,6 +153,30 @@ void main() {
     });
   });
 
+  group('locks', () {
+    test('selecting the current kind changes nothing', () {
+      for (final kind in EntryFormKind.values) {
+        final draft = _filled(kind);
+        expect(draft.withKind(kind), draft);
+      }
+    });
+
+    test('a system entry cannot become a transfer', () {
+      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      expect(draft.withKind(EntryFormKind.transfer), draft);
+      expect(draft.withKind(EntryFormKind.expense).kind, EntryFormKind.expense);
+      expect(draft.canSelect(EntryFormKind.transfer), isFalse);
+      expect(draft.canSelect(EntryFormKind.expense), isTrue);
+      expect(_blank().canSelect(EntryFormKind.transfer), isTrue);
+    });
+
+    test('a system entry takes no category or destination', () {
+      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      expect(draft.withCategory(_coffee), draft);
+      expect(draft.withDestination(_savings), draft);
+    });
+  });
+
   group('toEntry', () {
     test('signs the amount and trims the name', () {
       final entry = _filled(EntryFormKind.expense)

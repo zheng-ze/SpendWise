@@ -4,11 +4,13 @@ import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 @immutable
 class SegmentedOption<T> {
-  const new({required this.value, required this.label});
+  const new({required this.value, required this.label, this.enabled = true});
 
   final T value;
 
   final String label;
+
+  final bool enabled;
 }
 
 class SegmentedControl<T> extends StatelessWidget {
@@ -59,7 +61,7 @@ class SegmentedControl<T> extends StatelessWidget {
             small: small,
             horizontalPadding: labelHorizontalPadding,
             verticalPadding: labelVerticalPadding,
-            onTap: () => onChanged(option.value),
+            onTap: option.enabled ? () => onChanged(option.value) : null,
           ),
         ),
     ];
@@ -91,7 +93,9 @@ class _Segment extends StatelessWidget {
 
   final double? verticalPadding;
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  static const _disabledAlpha = 0.4;
 
   static const _segmentRadius = 8.0;
 
@@ -122,9 +126,12 @@ class _Segment extends StatelessWidget {
             child: ColoredBox(color: colors.action),
           )
         : null;
+    final labelColor = selected ? selectedColor : colors.subtext;
     final labelStyle = (small ? context.text.caption : context.text.body)
         .copyWith(
-          color: selected ? selectedColor : colors.subtext,
+          color: onTap == null
+              ? labelColor.withValues(alpha: _disabledAlpha)
+              : labelColor,
           fontWeight: selected ? SpendWiseText.semibold : null,
         );
     final labelText = Text(
@@ -145,13 +152,21 @@ class _Segment extends StatelessWidget {
       child: labelText,
     );
     final layers = Stack(children: [content, ?underline]);
-    return InkWell(
+    final clipped = ClipRRect(
+      borderRadius: BorderRadius.circular(_segmentRadius),
+      child: layers,
+    );
+    final tappable = InkWell(
       borderRadius: BorderRadius.circular(_segmentRadius),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_segmentRadius),
-        child: layers,
-      ),
+      child: clipped,
     );
+    final semantic = Semantics(
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      child: tappable,
+    );
+    return MergeSemantics(child: semantic);
   }
 }

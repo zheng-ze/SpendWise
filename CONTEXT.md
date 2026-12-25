@@ -28,7 +28,8 @@ analysis-inclusion flag.
 **Entry lifecycle** - an entry is `active` (in `LedgerState.entries`, counted in money and analysis)
 or binned (`archived`, in `LedgerState.binnedEntries`, excluded from money and analysis). `archiveEntry`
 bins, `restoreEntry` returns it, `purgeEntry` removes it. An entry is never `referenceOnly` or
-`tombstoned`. System entries cannot be binned.
+`tombstoned`. System entries cannot be binned and
+have no destination, so none is a transfer.
 
 **Reference-count semantics** - `entriesReferencing`, `entryCount` and `entryCountReferencing` count
 active plus binned entries, so an account or category referenced only by binned entries stays

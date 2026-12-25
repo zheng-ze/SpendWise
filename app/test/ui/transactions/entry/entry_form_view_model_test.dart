@@ -1055,6 +1055,15 @@ void main() {
       expect(state().draft.destinationId, isNull);
     });
 
+    test('selecting the current kind keeps the category', () async {
+      final (form, state) = await opened();
+      form
+        ..applyPickedCategory(coffee.id)
+        ..setKind(EntryFormKind.expense);
+
+      expect(state().draft.categoryId, coffee.id);
+    });
+
     test('enabling the end date starts it on the entry date', () async {
       final (form, state) = await opened();
       form

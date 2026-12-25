@@ -327,9 +327,9 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   Edit entry opens directly as an editable `AppSheet` with no read-only step. `openEditEntry` shows
   `EditEntryHost` on the root navigator with the shell sheet presentation resolver (`shellSheetPresentation`). Update entry
   saves and dismisses. Delete entry is the last body action, archives through `Ledger.archiveEntry`
-  with no confirmation and dismisses. System entries lock Name, Category and Include in analysis and
-  show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
-  pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category),
+  with no confirmation and dismisses. System entries lock Name, Category, Include in analysis and
+  Transfer (the segment is disabled; Expense and Income still switch) and show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
+  pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category, and selecting the current kind changes nothing),
   amount, name, date, source pickers (plus a To row for transfers, else a Category row), Note and
   an "Include in analysis" toggle; recurrence with Ends exists only in Add. `EntryDraft.canSave` requires a category for expense and income (transfers and system entries such as an opening balance have none), so Save stays disabled until one is chosen for a user entry; deeper rules are the
   domain validator's job and surface via the `ErrorSection` ("Could not save entry: <error>"). Save
