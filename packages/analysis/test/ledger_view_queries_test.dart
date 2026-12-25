@@ -1188,20 +1188,19 @@ void main() {
         sourceID: sourceID,
       );
     }
+    final savedZeroPlan = RecurringPlan(
+      id: _planTwoID,
+      template: EntryTemplate(
+        amount: Decimal.zero,
+        name: 'zero',
+        sourceID: checkingID,
+      ),
+      frequency: RecurrenceFrequency.weekly,
+      anchor: occurrence,
+      lastResolvedDate: DateTime.utc(2027, 4, 2),
+    );
     state
-      ..addPlan(
-        RecurringPlan(
-          id: _planTwoID,
-          template: EntryTemplate(
-            amount: Decimal.zero,
-            name: 'zero',
-            sourceID: checkingID,
-          ),
-          frequency: RecurrenceFrequency.weekly,
-          anchor: occurrence,
-          lastResolvedDate: DateTime.utc(2027, 4, 2),
-        ),
-      )
+      ..apply([UpsertPlan(savedZeroPlan)])
       ..deletePocket(pocketID);
 
     final window = DateRange(
