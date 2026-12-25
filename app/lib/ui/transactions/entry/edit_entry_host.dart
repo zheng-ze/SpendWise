@@ -110,7 +110,7 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
   void _dismissWhenGone(AsyncValue<EntryFormViewState> next) {
     if (next.isLoading || next.hasError) return;
     final loaded = next.value;
-    if (loaded == null || (loaded.draft.isEditing && !loaded.dismissed)) return;
+    if (loaded == null || loaded.draft.isEditing) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) => _dismiss())
       ..ensureVisualUpdate();

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/transactions/entry/entry_draft.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
+import '../../../support/edit_entry_harness.dart';
+
 const _checking = 'a0000000-0000-0000-0000-000000000001';
 const _savings = 'a0000000-0000-0000-0000-000000000002';
 const _coffee = 'c0000000-0000-0000-0000-000000000001';
@@ -18,15 +20,6 @@ EntryDraft _filled(EntryFormKind kind) => _blank()
     .withSource(_checking)
     .withDestination(kind == EntryFormKind.transfer ? _savings : null)
     .withCategory(kind == EntryFormKind.transfer ? null : _coffee);
-
-Entry _opening() => Entry(
-  date: DateTime.utc(2026),
-  amount: Decimal.fromInt(250),
-  name: 'Opening balance',
-  sourceID: _checking,
-  includeInAnalysis: false,
-  systemKind: SystemEntryKind.openingBalance,
-);
 
 void main() {
   group('problems', () {
@@ -67,7 +60,10 @@ void main() {
     });
 
     test('a system entry needs no category', () {
-      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      final draft = EntryDraft.forEntry(
+        openingBalanceEntry(_checking),
+        today: _today,
+      );
       expect(draft.canSave, isTrue);
     });
   });
@@ -86,7 +82,10 @@ void main() {
     });
 
     test('a system entry keeps its name and analysis flag', () {
-      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      final draft = EntryDraft.forEntry(
+        openingBalanceEntry(_checking),
+        today: _today,
+      );
       expect(draft.withName('Other'), draft);
       expect(draft.withIncludeInAnalysis(value: true), draft);
       expect(draft.canDelete, isFalse);
@@ -133,7 +132,10 @@ void main() {
       expect(_blank().withSourcePrefill(null), _blank());
       final chosen = _blank().withSource(_savings);
       expect(chosen.withSourcePrefill(_checking), chosen);
-      final editing = EntryDraft.forEntry(_opening(), today: _today);
+      final editing = EntryDraft.forEntry(
+        openingBalanceEntry(_checking),
+        today: _today,
+      );
       expect(editing.withSourcePrefill(_savings), editing);
     });
 
@@ -162,7 +164,10 @@ void main() {
     });
 
     test('a system entry cannot become a transfer', () {
-      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      final draft = EntryDraft.forEntry(
+        openingBalanceEntry(_checking),
+        today: _today,
+      );
       expect(draft.withKind(EntryFormKind.transfer), draft);
       expect(draft.withKind(EntryFormKind.expense).kind, EntryFormKind.expense);
       expect(draft.canSelect(EntryFormKind.transfer), isFalse);
@@ -171,7 +176,10 @@ void main() {
     });
 
     test('a system entry takes no category or destination', () {
-      final draft = EntryDraft.forEntry(_opening(), today: _today);
+      final draft = EntryDraft.forEntry(
+        openingBalanceEntry(_checking),
+        today: _today,
+      );
       expect(draft.withCategory(_coffee), draft);
       expect(draft.withDestination(_savings), draft);
     });
@@ -188,11 +196,8 @@ void main() {
     });
 
     test('keeps the id and system kind of an edited entry', () {
-      final opening = _opening();
-      final entry = EntryDraft.forEntry(
-        opening,
-        today: _today,
-      ).toEntry(systemKind: opening.systemKind)!;
+      final opening = openingBalanceEntry(_checking);
+      final entry = EntryDraft.forEntry(opening, today: _today).toEntry()!;
       expect(entry.id, opening.id);
       expect(entry.systemKind, SystemEntryKind.openingBalance);
     });

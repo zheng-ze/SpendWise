@@ -44,11 +44,7 @@ void main() {
     final harness = await pumpShell(tester);
     harness.opened = harness.open();
     await harness.container.read(entryFormViewModelProvider(null).future);
-    harness.form
-      ..setAmount('12.50')
-      ..setName('Lunch')
-      ..applyPickedSource(checkingId)
-      ..applyPickedCategory(coffeeId);
+    fillEntry(harness);
 
     await harness.form.save();
     await tester.pumpAndSettle();

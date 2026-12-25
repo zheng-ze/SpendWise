@@ -310,11 +310,16 @@ Future<void> resize(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
 }
 
+void fillEntry(EntryHarness harness) {
+  harness.form
+    ..setAmount('12.50')
+    ..setName('Lunch')
+    ..applyPickedSource(checkingId)
+    ..applyPickedCategory(coffeeId);
+}
+
 Future<void> saveEntry(WidgetTester tester, EntryHarness harness) async {
-  harness.form.setAmount('12.50');
-  harness.form.setName('Lunch');
-  harness.form.applyPickedSource(checkingId);
-  harness.form.applyPickedCategory(coffeeId);
+  fillEntry(harness);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Save entry'));
   await tester.pumpAndSettle();

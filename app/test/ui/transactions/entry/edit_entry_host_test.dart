@@ -196,14 +196,7 @@ void main() {
 
   testWidgets('a system entry offers no transfer', (tester) async {
     final semantics = tester.ensureSemantics();
-    final opening = Entry(
-      date: DateTime.utc(2026),
-      amount: Decimal.fromInt(250),
-      name: 'Opening balance',
-      sourceID: editChecking.id,
-      includeInAnalysis: false,
-      systemKind: SystemEntryKind.openingBalance,
-    );
+    final opening = openingBalanceEntry(editChecking.id);
     await pumpHost(
       tester,
       entry: opening,

@@ -4,19 +4,16 @@ import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 
-enum EntryFormMode { newEntry, editing }
-
 enum EntryProblem { amount, name, account, category, destination, sameAccount }
 
 class EntryDraft extends Equatable {
   const new({
-    required this.mode,
     required this.kind,
     required this.amountText,
     required this.nameText,
     required this.date,
     this.entryId,
-    this.isSystemEntry = false,
+    this.systemKind,
     this.noteText = '',
     this.sourceId,
     this.destinationId,
@@ -29,7 +26,6 @@ class EntryDraft extends Equatable {
 
   factory forEntry(Entry? entry, {required DateTime today}) {
     return EntryDraft(
-      mode: entry == null ? EntryFormMode.newEntry : EntryFormMode.editing,
       kind: entryFormKindOf(entry),
       amountText: entry == null ? '' : formatPlainAmount(entry.amount.abs()),
       nameText: entry?.name ?? '',
@@ -39,14 +35,13 @@ class EntryDraft extends Equatable {
       destinationId: entry?.destinationID,
       categoryId: entry?.categoryID,
       includeInAnalysis: entry?.includeInAnalysis ?? true,
-      isSystemEntry: entry?.systemKind != null,
+      systemKind: entry?.systemKind,
       entryId: entry?.id,
     );
   }
 
-  final EntryFormMode mode;
   final String? entryId;
-  final bool isSystemEntry;
+  final SystemEntryKind? systemKind;
   final EntryFormKind kind;
   final String amountText;
   final String nameText;
@@ -60,9 +55,11 @@ class EntryDraft extends Equatable {
   final bool hasEndDate;
   final DateTime? endDate;
 
-  bool get isEditing => mode == EntryFormMode.editing;
+  bool get isEditing => entryId != null;
 
-  bool get canDelete => isEditing && entryId != null && !isSystemEntry;
+  bool get isSystemEntry => systemKind != null;
+
+  bool get canDelete => isEditing && !isSystemEntry;
 
   Decimal? get parsedAmount => parseAmountInput(amountText);
 
@@ -84,7 +81,7 @@ class EntryDraft extends Equatable {
     };
   }
 
-  Entry? toEntry({SystemEntryKind? systemKind}) {
+  Entry? toEntry() {
     final amount = parsedAmount;
     final source = sourceId;
     if (amount == null || source == null) return null;
@@ -184,9 +181,8 @@ class EntryDraft extends Equatable {
     DateTime? Function()? endDate,
   }) {
     return EntryDraft(
-      mode: mode,
       entryId: entryId,
-      isSystemEntry: isSystemEntry,
+      systemKind: systemKind,
       kind: kind ?? this.kind,
       amountText: amountText ?? this.amountText,
       nameText: nameText ?? this.nameText,
@@ -206,9 +202,8 @@ class EntryDraft extends Equatable {
 
   @override
   List<Object?> get props => [
-    mode,
     entryId,
-    isSystemEntry,
+    systemKind,
     kind,
     amountText,
     nameText,

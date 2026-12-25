@@ -12,6 +12,7 @@ import 'package:spendwise/ui/transactions/entry/steps/entry_form_logic.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
+import '../../../support/edit_entry_harness.dart';
 import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
@@ -126,7 +127,7 @@ void main() {
 
   Future<EntryFormNotifier> openedEditor(
     ProviderContainer container,
-    String key,
+    String? key,
   ) async {
     await stateOf(container, key);
     final viewModel = container.read(entryFormViewModelProvider(key).notifier);
@@ -140,7 +141,7 @@ void main() {
         final container = containerFor(buildLedger());
         final state = await stateOf(container, null);
 
-        expect(state.draft.mode, EntryFormMode.newEntry);
+        expect(state.draft.isEditing, isFalse);
         expect(state.draft.amountText, '');
         expect(state.draft.nameText, '');
         expect(state.draft.sourceId, isNull);
@@ -181,7 +182,7 @@ void main() {
 
       final state = await stateOf(container, entry.id);
 
-      expect(state.draft.mode, EntryFormMode.editing);
+      expect(state.draft.isEditing, isTrue);
       expect(state.draft.nameText, 'Coffee run');
       expect(state.draft.noteText, 'memo');
       expect(state.draft.amountText, '5.00');
@@ -514,15 +515,6 @@ void main() {
     final openingDate = DateTime.utc(2026);
     final editedDate = DateTime.utc(2026, 1, 5);
 
-    Entry openingBalance() => Entry(
-      date: DateTime.utc(2026),
-      amount: dec('250'),
-      name: 'Opening balance',
-      sourceID: checking.id,
-      includeInAnalysis: false,
-      systemKind: SystemEntryKind.openingBalance,
-    );
-
     Future<({EntryFormNotifier viewModel, ProviderContainer container})>
     openedSystem(Ledger ledger, Entry entry) async {
       final container = containerFor(ledger);
@@ -590,7 +582,7 @@ void main() {
     });
 
     test('delete does nothing and keeps the form open', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
@@ -605,7 +597,7 @@ void main() {
     });
 
     test('name, category and analysis changes are ignored', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
@@ -625,7 +617,7 @@ void main() {
     });
 
     test('canDelete is false', () async {
-      final entry = openingBalance();
+      final entry = openingBalanceEntry(checking.id);
       final ledger = buildLedger(entries: {entry.id: entry});
       final opened = await openedSystem(ledger, entry);
 
@@ -858,7 +850,7 @@ void main() {
       final ledger = buildLedger(entries: {existing.id: existing});
       final container = containerFor(ledger);
       final initial = await stateOf(container, missingID);
-      expect(initial.draft.mode, EntryFormMode.newEntry);
+      expect(initial.draft.isEditing, isFalse);
       final viewModel =
           container.read(entryFormViewModelProvider(missingID).notifier)
             ..setAmount('12.50')
@@ -1035,10 +1027,9 @@ void main() {
   group('draft transitions', () {
     Future<(EntryFormNotifier, EntryFormViewState Function())> opened() async {
       final container = containerFor(buildLedger());
-      await stateOf(container, null);
       final provider = entryFormViewModelProvider(null);
       return (
-        container.read(provider.notifier),
+        await openedEditor(container, null),
         () => container.read(provider).value!,
       );
     }

@@ -92,7 +92,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
   }
 
   void _edit(EntryDraft Function(EntryDraft draft) change) =>
-      updateState((current) => current.copyWith(draft: change(current.draft)));
+      updateState((current) {
+        final draft = change(current.draft);
+        if (identical(draft, current.draft)) return current;
+        return current.copyWith(draft: draft);
+      });
 
   @override
   void setKind(EntryFormKind kind) => _edit((draft) => draft.withKind(kind));
@@ -191,9 +195,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
 
   Future<void> _persist(EntryFormViewState current) async {
     final draft = current.draft;
-    final entry = draft.toEntry(
-      systemKind: draft.isEditing ? _persisted?.systemKind : null,
-    );
+    final entry = draft.toEntry();
     if (entry == null) return;
 
     final useCase = EntrySaveUseCase(
@@ -226,7 +228,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
     final id = current?.draft.entryId;
     if (current == null ||
         id == null ||
-        current.draft.isSystemEntry ||
+        !current.draft.canDelete ||
         current.dismissed ||
         _saving) {
       return;

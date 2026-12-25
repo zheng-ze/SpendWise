@@ -294,7 +294,7 @@ Future<void> _pickDate(
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
   if (picked == null) return;
-  form.applyPickedDate(startOfDayUtc(picked));
+  form.applyPickedDate(picked);
 }
 
 Future<void> _pickEndDate(
@@ -318,7 +318,7 @@ Future<void> _pickEndDate(
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;
   if (picked == null) return;
-  form.applyPickedEndDate(startOfDayUtc(picked));
+  form.applyPickedEndDate(picked);
 }
 
 Future<void> _pickEnds(
@@ -333,7 +333,7 @@ Future<void> _pickEnds(
   final provider = entryFormViewModelProvider(formKey);
   final formState = ref.read(provider).value;
   if (formState == null ||
-      formState.draft.mode != EntryFormMode.newEntry ||
+      formState.draft.isEditing ||
       formState.draft.recurrence == null ||
       !_isCurrent(isCurrent)) {
     return;
@@ -376,8 +376,7 @@ Future<void> _pickReceipt(
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final addable =
-      formState?.draft.mode == EntryFormMode.newEntry &&
-      formState?.scanning == false;
+      formState?.draft.isEditing == false && formState?.scanning == false;
   if (!addable || !_isCurrent(isCurrent)) return;
   if (!context.mounted) return;
   final choice = await showReceiptChoiceSheet(
