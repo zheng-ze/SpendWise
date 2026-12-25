@@ -27,6 +27,10 @@ const _anyVersion = 'any';
 const _sdkKey = 'sdk';
 const _versionKey = 'version';
 const _gitKey = 'git';
+const _pathKey = 'path';
+const _hostedKey = 'hosted';
+const sharedLintPackage = 'very_good_analysis';
+final _caretVersion = RegExp(r'^\^\d+\.\d+\.\d+([-+][0-9A-Za-z.+-]+)?$');
 
 class PubspecEntry {
   PubspecEntry({
@@ -35,6 +39,7 @@ class PubspecEntry {
     required this.line,
     required this.value,
     required this.source,
+    required this.isForeignSource,
   });
 
   final String section;
@@ -42,6 +47,14 @@ class PubspecEntry {
   final int line;
   final String value;
   final Map<String, Object?> source;
+
+  final bool isForeignSource;
+
+  bool get isHosted =>
+      section != overridesSection &&
+      !source.containsKey(_sdkKey) &&
+      !source.containsKey(_pathKey) &&
+      !source.containsKey(_gitKey);
 
   bool get isFlutterSdk =>
       name == _flutterPackage || source[_sdkKey] == _flutterPackage;
@@ -64,7 +77,11 @@ class PubspecRule extends RepoRule {
       include.isEmpty || include.any(path.startsWith);
 }
 
-List<PubspecEntry> parsePubspec(String text) {
+List<PubspecEntry> parsePubspec(
+  String text, {
+  String directory = '',
+  Set<String> packagePaths = const {},
+}) {
   final root = loadYamlNode(text);
   if (root is! YamlMap) return const [];
   final entries = <PubspecEntry>[];
@@ -73,13 +90,26 @@ List<PubspecEntry> parsePubspec(String text) {
     if (declared is! YamlMap) continue;
     for (final node in declared.nodes.entries) {
       final key = node.key as YamlScalar;
-      entries.add(_entryFor(section, key, node.value));
+      final entry = _entryFor(
+        section,
+        key,
+        node.value,
+        directory: directory,
+        packagePaths: packagePaths,
+      );
+      entries.add(entry);
     }
   }
   return entries;
 }
 
-PubspecEntry _entryFor(String section, YamlScalar key, YamlNode value) {
+PubspecEntry _entryFor(
+  String section,
+  YamlScalar key,
+  YamlNode value, {
+  required String directory,
+  required Set<String> packagePaths,
+}) {
   final source = value is YamlMap
       ? {for (final item in value.entries) '${item.key}': item.value}
       : const <String, Object?>{};
@@ -89,7 +119,19 @@ PubspecEntry _entryFor(String section, YamlScalar key, YamlNode value) {
     line: key.span.start.line + 1,
     value: value is YamlScalar ? '${value.value}' : '',
     source: source,
+    isForeignSource: _isForeign(source, directory, packagePaths),
   );
+}
+
+bool _isForeign(
+  Map<String, Object?> source,
+  String directory,
+  Set<String> packagePaths,
+) {
+  if (source.containsKey(_hostedKey)) return true;
+  final path = source[_pathKey];
+  if (path == null) return false;
+  return !packagePaths.contains(normalizePath('$directory$path'));
 }
 
 const _designPackages = ['material_ui', 'cupertino_ui'];
@@ -138,7 +180,30 @@ const pubspecRules = <PubspecRule>[
         'pin a version range from pub.dev and fix the conflict instead of overriding it',
     isViolation: _isLoosePin,
   ),
+  PubspecRule(
+    id: 'HYG-2',
+    group: hygieneGroup,
+    banned: 'a hosted dependency without a caret constraint',
+    alternative: 'use a caret constraint such as ^1.2.3',
+    isViolation: _isUncaretted,
+  ),
+  PubspecRule(
+    id: 'HYG-3',
+    group: hygieneGroup,
+    banned: 'a path dependency outside the monorepo or a custom registry',
+    alternative: 'use a package in tool/packages.txt or a pub.dev version',
+    isViolation: _isForeignSource,
+  ),
 ];
+
+bool _isUncaretted(PubspecEntry entry) {
+  if (!entry.isHosted || entry.name == sharedLintPackage) return false;
+  final version = entry.source[_versionKey]?.toString() ?? entry.value;
+  return version != _anyVersion && !_caretVersion.hasMatch(version);
+}
+
+bool _isForeignSource(PubspecEntry entry) =>
+    entry.section != overridesSection && entry.isForeignSource;
 
 bool _isBannedDependency(PubspecEntry entry) =>
     _bannedDependencies.contains(entry.name);
@@ -147,10 +212,19 @@ bool _isTestSupportOutsideDev(PubspecEntry entry) =>
     entry.name == _testSupportPackage &&
     entry.section != _devDependenciesSection;
 
-List<Finding> pubspecFindings(List<String> pubspecPaths, {String? group}) {
+List<Finding> pubspecFindings(
+  List<RepoPackage> packages,
+  Set<String>? selected, {
+  String? group,
+}) {
   final findings = <Finding>[];
-  for (final path in pubspecPaths) {
-    final entries = parsePubspec(File(path).readAsStringSync());
+  final packagePaths = {for (final package in packages) package.path};
+  for (final path in pubspecPathsIn(packages, selected)) {
+    final entries = parsePubspec(
+      File(path).readAsStringSync(),
+      directory: path.substring(0, path.lastIndexOf('/') + 1),
+      packagePaths: packagePaths,
+    );
     for (final rule in pubspecRules) {
       if (group != null && rule.group != group) continue;
       if (!rule.appliesTo(path)) continue;

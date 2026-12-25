@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -64,10 +64,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2.24.0
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version-file: app/pubspec.yaml
@@ -85,13 +85,42 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Scan dependencies with OSV
         run: |
           docker run --rm \
             -v "$PWD:/src" \
-            ghcr.io/google/osv-scanner:v2.5.1 \
+            ghcr.io/google/osv-scanner:v2.5.1@sha256:8108ae94eadea5a02c9bec6e646909d5b790b44bd62d7f5b7f0b1d6d0ffc7734 \
             scan source \
             --recursive \
             /src
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Scan the history with gitleaks
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          log_opts=()
+          if [ "$EVENT" != "schedule" ]; then log_opts=(--log-opts="--full-history --diff-filter=tuxdb HEAD"); fi
+
+          status=0
+          docker run --rm \
+            -v "$PWD:/src" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --no-banner --exit-code 3 "${log_opts[@]}" /src || status=$?
+
+          if [ "$status" -eq 3 ]; then
+            echo "::error::[HYG-8] a secret anywhere in the git history; rotate the secret, then remove it"
+          fi
+          exit "$status"

@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 
 import '../convention_rules.dart';
 import '../git_rules.dart';
+import '../hygiene_rules.dart';
 import '../import_graph.dart';
 import '../lint_config_rules.dart';
 import '../pubspec_rules.dart';
@@ -24,6 +25,8 @@ const _gitMechanism = 'git';
 const _pubspecMechanism = 'pubspec';
 const _graphMechanism = 'graph';
 const _configMechanism = 'config';
+const _hygieneMechanism = 'hygiene';
+const _ciMechanism = 'ci';
 const _rootOptionsFile = '../analysis_options.yaml';
 const _enforcedStatus = 'enforced';
 const _columnCount = 7;
@@ -202,6 +205,20 @@ void main() {
       expect(_rowIds(_configMechanism), registered);
     });
 
+    test('every hygiene rule has an enforced row and every row has a rule', () {
+      final registered = {for (final rule in hygieneRules) rule.id};
+      expect(_rowIds(_hygieneMechanism), registered);
+    });
+
+    test('every CI rule has a row and its workflow reports it', () {
+      expect(_rowIds(_ciMechanism), ciRules.map((rule) => rule.id).toSet());
+      for (final rule in ciRules) {
+        final workflow = File('$_repoRoot/${rule.workflow}').readAsStringSync();
+        final message = '[${rule.id}] ${rule.banned}; ${rule.alternative}';
+        expect(workflow, contains(message), reason: rule.id);
+      }
+    });
+
     test('every row names a known mechanism', () {
       final known = {
         _regexMechanism,
@@ -211,6 +228,8 @@ void main() {
         _pubspecMechanism,
         _graphMechanism,
         _configMechanism,
+        _hygieneMechanism,
+        _ciMechanism,
       };
       final unknown = _rows.where((row) => !known.contains(row.mechanism));
       expect(unknown.map((row) => row.id), isEmpty);
@@ -250,13 +269,17 @@ void main() {
             rule.id: (rule.banned, rule.alternative),
           for (final rule in lintConfigRules)
             rule.id: (rule.banned, rule.alternative),
+          for (final rule in [...hygieneRules, ...ciRules])
+            rule.id: (rule.banned, rule.alternative),
         };
         final mismatched = _rows
             .where(
               (row) =>
                   row.mechanism == _pubspecMechanism ||
                   row.mechanism == _graphMechanism ||
-                  row.mechanism == _configMechanism,
+                  row.mechanism == _configMechanism ||
+                  row.mechanism == _hygieneMechanism ||
+                  row.mechanism == _ciMechanism,
             )
             .where((row) => texts[row.id] != (row.banned, row.alternative));
         expect(mismatched.map((row) => row.id), isEmpty);

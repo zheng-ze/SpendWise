@@ -20,6 +20,9 @@ updates:
 
     open-pull-requests-limit: 5
 
+    cooldown:
+      default-days: 7
+
     groups:
       pub-minor-and-patch:
         applies-to: version-updates
@@ -40,3 +43,6 @@ updates:
       timezone: "Asia/Singapore"
 
     open-pull-requests-limit: 5
+
+    cooldown:
+      default-days: 7

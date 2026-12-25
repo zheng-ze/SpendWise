@@ -1,4 +1,5 @@
 const boundariesGroup = 'boundaries';
+const hygieneGroup = 'hygiene';
 
 class Finding {
   const Finding({

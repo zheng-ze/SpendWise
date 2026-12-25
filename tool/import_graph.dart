@@ -54,28 +54,16 @@ class _Edge {
 Iterable<String> _dartFilesUnder(String root) =>
     walkFiles(Directory(root)).where((path) => path.endsWith(_dartExtension));
 
-String _normalize(String path) {
-  final parts = <String>[];
-  for (final part in path.split('/')) {
-    if (part == '..' && parts.isNotEmpty) {
-      parts.removeLast();
-    } else if (part != '.' && part.isNotEmpty) {
-      parts.add(part);
-    }
-  }
-  return parts.join('/');
-}
-
 String? _resolve(String uri, String from, Map<String, RepoPackage> byName) {
   if (uri.startsWith(_dartPrefix)) return null;
   if (!uri.startsWith(_packagePrefix)) {
-    return _normalize('${from.substring(0, from.lastIndexOf('/'))}/$uri');
+    return normalizePath('${from.substring(0, from.lastIndexOf('/'))}/$uri');
   }
   final rest = uri.substring(_packagePrefix.length);
   final package = byName[rest.substring(0, rest.indexOf('/'))];
   if (package == null) return null;
   final inside = rest.substring(rest.indexOf('/') + 1);
-  return _normalize('${package.libPath}/$inside');
+  return normalizePath('${package.libPath}/$inside');
 }
 
 List<({int line, String uri})> _directiveUris(String text) {
@@ -113,7 +101,7 @@ Map<String, List<_Edge>> _importGraph(List<RepoPackage> packages) {
   final graph = <String, List<_Edge>>{};
   for (final package in packages) {
     for (final file in _dartFilesUnder(package.libPath)) {
-      final path = _normalize(file);
+      final path = normalizePath(file);
       graph[path] = _edgesOf(path, File(file).readAsStringSync(), byName);
     }
   }
@@ -221,7 +209,7 @@ Set<String> _optionsPackages(String path, Set<String> visited) {
   return {
     for (final match in _packageReference.allMatches(text)) match.group(1)!,
     for (final include in _relativeIncludes(text))
-      ..._optionsPackages(_normalize('$folder$include'), visited),
+      ..._optionsPackages(normalizePath('$folder$include'), visited),
   };
 }
 
