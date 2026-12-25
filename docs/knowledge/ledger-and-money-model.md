@@ -178,7 +178,8 @@ entry reference (active and binned); category depth ≤ 2 with matching kinds an
 coherence (active and binned); no dangling plan reference; no stored exhausted plan; live entries are active and binned entries are archived (9); no stored
 tombstone; `referenceOnly` implies referenced (recursively for categories); lifecycle monotonicity
 (`archived → active` is the only back-edge); statement-day range; plans reference no leaving row;
-a pocket may not outlive its account; no entry id sits in both `entries` and `binnedEntries` (18). The reference-count clause for accounts is checked by calling
+a pocket may not outlive its account; no entry id sits in both `entries` and `binnedEntries` (18); at most one
+budget per scope (19). The reference-count clause for accounts is checked by calling
 the same helper the purge and sweep paths use, so the three can never drift.
 
 ## Gotchas and invariants
@@ -219,6 +220,16 @@ the same helper the purge and sweep paths use, so the three can never drift.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart`: a replacement row can reuse an old row's id with a lifecycle that moves back (such as `referenceOnly` to `active`), which the one-way lifecycle check would reject.
 - `packages/domain/lib/src/ledger_error.dart` codes are persisted, so renaming one breaks stored rows. `lifecycle_state.dart` is change-stream only and never stored.
 - `packages/domain/lib/src/accounting/decimal_math.dart` rounds exact quotients half away from zero, toward negative infinity or toward positive infinity, by function name.
+
+## Property tests
+
+`packages/domain/test/ledger_state/properties/` and `packages/analysis/test/properties/` run random
+operation sequences from `packages/test_support/lib/ledger_properties.dart`. CI uses seed 703;
+`PROPERTY_SEED` (1 or higher) and `PROPERTY_RUNS` override it. A failure prints the shrunk sequence.
+Each step reads as `LedgerOp(kind, picks)`, which `applyLedgerOp(propertyFixture(), op)` replays.
+A new public mutator needs a `LedgerOpKind`; the mutation property fails if a kind is never
+accepted or never declined. Daily and one-off plan resolution agree on everything except
+`lastResolvedDate`, which records the last due date in one and the resolve date in the other.
 
 ## Requirements
 
