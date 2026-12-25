@@ -12,7 +12,6 @@ import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/chart_value.dart';
-import 'package:spendwise/ui/stats/helpers/trend.dart';
 
 export 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 
@@ -90,7 +89,10 @@ class BudgetDetailProjection {
   final BudgetDetail projection;
   final Decimal limit;
 
-  List<DateTime> get months => trendMonths(displayedYear, isYearRange: true);
+  List<DateTime> get months => [
+    for (final slot in projection.slots)
+      DateTime.utc(slot.month.year, slot.month.month),
+  ];
 
   List<BudgetMonthSlot> get slots => projection.slots;
 

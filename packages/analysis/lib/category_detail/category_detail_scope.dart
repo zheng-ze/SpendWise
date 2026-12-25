@@ -8,10 +8,7 @@ import 'package:meta/meta.dart' show immutable;
 DateRange categoryDetailWindow(DateTime period, AnalysisPeriodMode mode) {
   return switch (mode) {
     AnalysisPeriodMode.month => monthWindow(period),
-    AnalysisPeriodMode.year => DateRange(
-      DateTime.utc(period.year),
-      DateTime.utc(period.year + 1),
-    ),
+    AnalysisPeriodMode.year => yearWindow(period),
   };
 }
 

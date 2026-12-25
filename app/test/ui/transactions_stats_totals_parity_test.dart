@@ -1,7 +1,7 @@
+import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/stats/helpers/slices.dart';
 import 'package:spendwise/ui/transactions/monthly/month_summaries.dart';
 
 void main() {
@@ -21,19 +21,14 @@ void main() {
     incomingTransfersAsExpenses: true,
   );
 
-  Decimal statsExpenseTotal(LedgerView state, DateTime month) {
-    final items = analysisItems(state);
-    final categorySlices = slices(
-      items,
-      CategoryKind.expense,
-      monthWindow(month),
-      state,
-    );
-    return categorySlices.fold(
-      Decimal.zero,
-      (sum, slice) => sum + slice.amount,
-    );
-  }
+  Decimal statsExpenseTotal(LedgerView state, DateTime month) =>
+      categoryBreakdown(
+        items: analysisItems(state),
+        state: state,
+        window: monthWindow(month),
+        kind: CategoryKind.expense,
+        level: BreakdownLevel.categories,
+      ).total;
 
   test('a treat-as-expense transfer produces the same month expense total on '
       'the Transactions screen and the Stats screen', () {

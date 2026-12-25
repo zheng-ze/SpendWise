@@ -25,6 +25,21 @@ void main() {
     });
   });
 
+  group('yearWindow', () {
+    test('spansTheHalfOpenCalendarYearOfAMidYearInstant', () {
+      final window = yearWindow(DateTime.utc(2026, 7, 14, 12));
+
+      expect(window.start, DateTime.utc(2026));
+      expect(window.end, DateTime.utc(2027));
+    });
+
+    test('keepsTheFieldYearOfALocalDateTime', () {
+      final window = yearWindow(localDateTime(2026, 12, 31, 23, 30));
+
+      expect(window, DateRange(DateTime.utc(2026), DateTime.utc(2027)));
+    });
+  });
+
   group('daysInMonth', () {
     test('returns31ForALongMonth', () {
       expect(daysInMonth(DateTime.utc(2026, 1, 10)), 31);

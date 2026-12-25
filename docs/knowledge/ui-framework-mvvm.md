@@ -598,8 +598,7 @@ once (ADR-0059); URL-addressed routing does not model that.
   fallback. `themeShades`: an sRGB `Color.lerp` ramp from `action` to `surface` at eight weights
   (0 to 1/2), indexed by rank modulo eight. `contrasting`: a fixed list of eight theme marks
   (groceries, supermarket, freshMarket, dining, transport, salary, fitness, housing) indexed by
-  rank modulo eight. `selectedMark` is never a category colour. Nothing in production calls it
-  yet; slices still colour from `colorHex`.
+  rank modulo eight. `selectedMark` is never a category colour.
   `WeekStrip` leaves future days blank and draws dashed stubs for past empty days.
   (`app/lib/ui/common/charts/week_strip.dart`)
 - **Sheet checks** - `app/test/support/sheet_contract.dart` provides route pumping
