@@ -174,6 +174,7 @@ List<Object> _repoFindings(_Options options, List<String> selected) {
     ...dependencyRegistryFindings(
       packages: packages,
       selected: scope,
+      staged: mode == '--staged',
       group: group,
     ),
     if (graphInGroup) ...cycleFindings(packages: packages, selected: scope),

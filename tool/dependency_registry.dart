@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'findings.dart';
+import 'git_changed.dart';
 import 'hygiene_rules.dart';
 import 'pubspec_rules.dart';
 import 'repo_packages.dart';
@@ -26,6 +28,7 @@ typedef _Use = ({String name, String path, int line});
 List<Finding> dependencyRegistryFindings({
   required List<RepoPackage> packages,
   required Set<String>? selected,
+  required bool staged,
   String? group,
 }) {
   if (group != null && group != hygieneGroup) return const [];
@@ -34,8 +37,11 @@ List<Finding> dependencyRegistryFindings({
   final pubspecEdited =
       registryEdited ||
       packages.any((package) => selected.contains(package.pubspecPath));
-  final uses = _hostedUses(packages);
-  final rows = _rows();
+  final indexed = staged ? stagedRegularFiles() : null;
+  String? read(String path) =>
+      indexed == null ? _diskText(path) : _stagedText(path, indexed);
+  final uses = _hostedUses(packages, read);
+  final rows = _rows(read(dependencyRegistryPath) ?? '');
   final recorded = {for (final row in rows) row.cells.first};
   final declared = {for (final use in uses) use.name};
   final seen = <String>{};
@@ -68,19 +74,26 @@ bool _isReported(
   return registryEdited && (repeated || !_isComplete(row));
 }
 
-List<_Use> _hostedUses(List<RepoPackage> packages) => [
+String? _diskText(String path) {
+  final file = File(path);
+  return file.existsSync() ? file.readAsStringSync() : null;
+}
+
+String? _stagedText(String path, Set<String> indexed) =>
+    indexed.contains(path) ? utf8.decode(stagedBytes(path)) : null;
+
+List<_Use> _hostedUses(
+  List<RepoPackage> packages,
+  String? Function(String path) read,
+) => [
   for (final package in packages)
-    for (final entry in parsePubspec(
-      File(package.pubspecPath).readAsStringSync(),
-    ))
+    for (final entry in parsePubspec(read(package.pubspecPath) ?? ''))
       if (entry.isHosted)
         (name: entry.name, path: package.pubspecPath, line: entry.line),
 ];
 
-List<_Row> _rows() {
-  final file = File(dependencyRegistryPath);
-  if (!file.existsSync()) return const [];
-  final lines = file.readAsLinesSync();
+List<_Row> _rows(String text) {
+  final lines = const LineSplitter().convert(text);
   return [
     for (var i = 0; i < lines.length; i++)
       if (lines[i].startsWith('|')) (cells: _cells(lines[i]), line: i + 1),

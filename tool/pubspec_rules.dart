@@ -29,6 +29,8 @@ const _versionKey = 'version';
 const _gitKey = 'git';
 const _pathKey = 'path';
 const _hostedKey = 'hosted';
+const _urlKey = 'url';
+const _publicRegistry = 'https://pub.dev';
 const sharedLintPackage = 'very_good_analysis';
 final _caretVersion = RegExp(r'^\^\d+\.\d+\.\d+([-+][0-9A-Za-z.+-]+)?$');
 
@@ -128,10 +130,17 @@ bool _isForeign(
   String directory,
   Set<String> packagePaths,
 ) {
-  if (source.containsKey(_hostedKey)) return true;
+  if (source.containsKey(_hostedKey)) {
+    return !_isPublicRegistry(source[_hostedKey]);
+  }
   final path = source[_pathKey];
   if (path == null) return false;
   return !packagePaths.contains(normalizePath('$directory$path'));
+}
+
+bool _isPublicRegistry(Object? hosted) {
+  final url = hosted is YamlMap ? hosted[_urlKey] : hosted;
+  return '$url'.replaceFirst(RegExp(r'/$'), '') == _publicRegistry;
 }
 
 const _designPackages = ['material_ui', 'cupertino_ui'];

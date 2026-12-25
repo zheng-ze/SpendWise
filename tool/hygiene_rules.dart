@@ -118,7 +118,7 @@ final _yamlQuote = RegExp('["\']');
 final _actionUse = RegExp(r'(?:^\s*(?:-\s+)?|[{,]\s*)uses:\s*([^\s,}]+)');
 final _pinnedAction = RegExp(r'@[0-9a-f]{40}$');
 final _imageKey = RegExp(
-  r'(?:^\s*(?:-\s+)?|[{,]\s*)(?:image|container):\s*([^\s,}]+)',
+  r'(?:^\s*(?:-\s+)?|[{,]\s*)(?:image|container):\s*([^\s,{}]+)',
 );
 final _registryImage = RegExp(
   r'(?:docker://|(?:ghcr|docker|gcr|quay)\.io/|public\.ecr\.aws/'

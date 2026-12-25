@@ -455,4 +455,47 @@ void main() {
     expect(found, contains('$_pubspecPath:4: [HYG-6]'));
     expect(found, isNot(contains('$_registryPath:')));
   });
+
+  test('--staged HYG-6 reads the staged registry and pubspecs', () async {
+    final repo = await _repo({});
+    await _git(repo, ['commit', '-qm', 'test: base']);
+    final added = _pubspec('domain', '  decimal: ^3.2.7\n  uuid: ^4.0.0\n');
+    _write(repo, {_pubspecPath: added});
+    await _git(repo, ['add', '-A']);
+    _write(repo, {
+      _registryPath: '$_header$_decimalRow| uuid | ids | a | MIT |\n',
+      _pubspecPath: _pubspec('domain', '  decimal: ^3.2.7\n'),
+    });
+
+    final found = await _run(repo, ['--staged']);
+
+    expect(found, contains('$_pubspecPath:4: [HYG-6]'));
+  });
+
+  test('HYG-3 allows an explicit pub.dev source', () async {
+    final found = await _findings({
+      _pubspecPath: _pubspec(
+        'domain',
+        '  decimal:\n    hosted: https://pub.dev\n    version: ^3.2.7\n'
+            '  uuid:\n    hosted:\n      url: https://pub.dev/\n'
+            '    version: ^4.0.0\n',
+      ),
+      _registryPath: '$_header$_decimalRow| uuid | ids | a | MIT |\n',
+    });
+
+    expect(found, isEmpty);
+  });
+
+  test('HYG-12 reads the image inside a container object', () async {
+    final references = [
+      "  container: { image: 'node@sha256:abc' }",
+      '  container: { image: node:20 }',
+    ];
+    final found = await _findings({
+      _workflowPath: '${references.join('\n')}\n',
+    });
+
+    expect(found, isNot(contains('$_workflowPath:1:')));
+    expect(found, contains('$_workflowPath:2: [HYG-12]'));
+  });
 }
