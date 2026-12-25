@@ -21,6 +21,23 @@ void main() {
   final child = uuid(5);
   final inc = uuid(6);
 
+  test('a saved flag on a pocket of an ineligible account is ignored', () {
+    final checking = account(
+      a,
+      type: AccountType.checking,
+      subPocketIDs: {child},
+    );
+    final ledger = LedgerState.replaying([
+      UpsertAccount(checking),
+      UpsertPocket(pocket(child, incomingTransfersAsExpenses: true)),
+      UpsertAccount(account(b)),
+      UpsertEntry(entry(amount: money(40), sourceID: b, destinationID: child)),
+      UpsertEntry(entry(amount: money(15), sourceID: child, destinationID: b)),
+    ]);
+
+    expect(analysisItems(ledger), isEmpty);
+  });
+
   group('analysisItems gates', () {
     test('a normal expense produces an item with an absolute amount', () {
       final ledger = LedgerState()

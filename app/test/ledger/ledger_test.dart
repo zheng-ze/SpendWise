@@ -232,14 +232,16 @@ void main() {
   });
 
   test('categoriesOfKindDropsAChildWhoseParentIsFilteredOut', () {
-    final ledger = Ledger();
     final visible = testCategory(name: 'Visible');
     final parent = testCategory(name: 'Parent');
-    ledger.commands.addCategory(visible);
-    ledger.commands.addCategory(parent);
-    ledger.commands.deleteCategory(parent.id);
     final child = testCategory(name: 'Child', parentID: parent.id);
-    ledger.commands.addCategory(child);
+    final saved = LedgerState()
+      ..apply([
+        UpsertCategory(visible),
+        UpsertCategory(parent.settingLifecycle(LifecycleState.archived)),
+        UpsertCategory(child),
+      ]);
+    final ledger = Ledger(state: saved);
 
     expect(ledger.state.categories[child.id]!.lifecycle, LifecycleState.active);
     expect(ledger.categories(CategoryKind.expense).map((c) => c.name), [

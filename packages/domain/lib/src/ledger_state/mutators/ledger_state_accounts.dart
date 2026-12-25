@@ -5,6 +5,7 @@ extension LedgerStateAccounts on LedgerState {
     if (_moneySources.containsKey(account.id)) {
       throw IdCollision(account.id);
     }
+    _requireStorable(account.id, account.lifecycle);
     final stored = account
         .withNormalizedStatementDay()
         .withEligibleTransferFlag()
@@ -23,7 +24,7 @@ extension LedgerStateAccounts on LedgerState {
         .withSubPockets(existing.subPocketIDs)
         .settingLifecycle(_editableLifecycle(existing.lifecycle));
     _moneySources[stored.id] = AccountSource(stored);
-    return _checked([UpsertAccount(stored), ..._demotePocketsBelow(stored)]);
+    return _checked([UpsertAccount(stored), ..._alignPocketsWith(stored)]);
   }
 
   List<LedgerChange> _deleteAccount(String rawID) {
@@ -58,18 +59,20 @@ extension LedgerStateAccounts on LedgerState {
     );
   }
 
-  List<LedgerChange> _demotePocketsBelow(Account account) {
+  List<LedgerChange> _alignPocketsWith(Account account) {
     final changes = <LedgerChange>[];
-    for (final pocketID in account.subPocketIDs) {
-      final pocket = _moneySources[pocketID]?.asPocket;
-      if (pocket == null ||
-          account.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle)) {
-        continue;
-      }
+    final pockets = account.subPocketIDs
+        .map((id) => _moneySources[id]?.asPocket)
+        .nonNulls;
+    for (final pocket in pockets) {
+      final eligible = pocket.withEligibleTransferFlag(account.type);
+      final aligned = account.lifecycle.isAtLeastAsAliveAs(eligible.lifecycle)
+          ? eligible
+          : eligible.settingLifecycle(account.lifecycle);
+      if (aligned == pocket) continue;
 
-      final demoted = pocket.settingLifecycle(account.lifecycle);
-      _moneySources[pocketID] = PocketSource(demoted);
-      changes.add(UpsertPocket(demoted));
+      _moneySources[aligned.id] = PocketSource(aligned);
+      changes.add(UpsertPocket(aligned));
     }
     return changes;
   }

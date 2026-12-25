@@ -72,7 +72,7 @@ void main() {
       },
     );
 
-    expect(state.assertInvariants, violationOf(18));
+    expect(state.assertInvariants, violationOf(19));
   });
 
   test('two budgets for one category violate invariant 18', () {
@@ -93,7 +93,7 @@ void main() {
       },
     );
 
-    expect(state.assertInvariants, violationOf(18));
+    expect(state.assertInvariants, violationOf(19));
   });
 
   test('one overall budget and one category budget pass', () {

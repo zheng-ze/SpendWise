@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:domain/src/accounting/net_worth.dart';
 import 'package:domain/src/accounts/account.dart';
+import 'package:domain/src/accounts/account_type.dart';
 import 'package:domain/src/entries/category_resolution.dart';
 import 'package:domain/src/entries/category_resolver.dart';
 import 'package:domain/src/entries/entry.dart';
@@ -101,14 +102,12 @@ abstract final class Accounting {
 
     switch (entry.kind) {
       case EntryKind.transfer:
-        final sources = ledger.moneySources;
         var income = Decimal.zero;
         var expense = Decimal.zero;
-        if (sources[entry.destinationID]?.incomingTransfersAsExpenses ??
-            false) {
+        if (expensingType(entry.destinationID, ledger) != null) {
           expense = entry.amount;
         }
-        if (sources[entry.sourceID]?.incomingTransfersAsExpenses ?? false) {
+        if (expensingType(entry.sourceID, ledger) != null) {
           income = entry.amount;
         }
         return (income: income, expense: expense);
@@ -119,6 +118,15 @@ abstract final class Accounting {
       case EntryKind.expense:
         return (income: Decimal.zero, expense: -entry.amount);
     }
+  }
+
+  static AccountType? expensingType(String? holderID, LedgerView ledger) {
+    final holder = ledger.moneySources[holderID];
+    if (holder == null || !holder.incomingTransfersAsExpenses) return null;
+
+    final account = holder.asAccount ?? ledger.owningAccount(holder.id);
+    final type = account?.type;
+    return type != null && type.allowsTransfersAsExpense ? type : null;
   }
 
   static CategoryResolution resolveCategory(Entry entry, LedgerView ledger) =>

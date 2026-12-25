@@ -1,3 +1,4 @@
+import 'package:domain/src/accounts/account_type.dart';
 import 'package:domain/src/ids.dart';
 import 'package:domain/src/lifecycle_state.dart';
 import 'package:meta/meta.dart';
@@ -15,6 +16,14 @@ class SubPocket {
   final String name;
   final bool incomingTransfersAsExpenses;
   final LifecycleState lifecycle;
+
+  SubPocket withEligibleTransferFlag(AccountType parentType) {
+    if (parentType.allowsTransfersAsExpense || !incomingTransfersAsExpenses) {
+      return this;
+    }
+
+    return SubPocket(id: id, name: name, lifecycle: lifecycle);
+  }
 
   SubPocket settingLifecycle(LifecycleState lifecycle) {
     return SubPocket(

@@ -6,6 +6,7 @@ extension LedgerStateEntries on LedgerState {
         _binnedEntries.containsKey(entry.id)) {
       throw IdCollision(entry.id);
     }
+    _requireLive(entry);
 
     final stored = _validated(entry);
     _entries[stored.id] = stored;
@@ -16,12 +17,15 @@ extension LedgerStateEntries on LedgerState {
     final previous = _entries[entry.id];
     if (previous == null) throw UnknownEntry(entry.id);
 
-    if (previous.systemKind != null &&
+    final editsLockedField =
+        previous.systemKind != null &&
         (entry.name != previous.name ||
             entry.categoryID != previous.categoryID ||
-            entry.includeInAnalysis != previous.includeInAnalysis)) {
+            entry.includeInAnalysis != previous.includeInAnalysis);
+    if (entry.systemKind != previous.systemKind || editsLockedField) {
       throw SystemEntryLocked(entry.id);
     }
+    _requireLive(entry);
 
     final stored = _validated(entry, previous: previous);
     _entries[stored.id] = stored;

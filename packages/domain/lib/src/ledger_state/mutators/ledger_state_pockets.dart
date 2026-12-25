@@ -7,11 +7,13 @@ extension LedgerStatePockets on LedgerState {
     if (parent == null) throw UnknownAccount(accountID);
     if (_moneySources.containsKey(pocket.id)) throw IdCollision(pocket.id);
     if (!parent.lifecycle.isActive) throw InactiveReference(accountID);
+    _requireStorable(pocket.id, pocket.lifecycle);
 
     final linked = parent.addSubPocket(pocket.id);
-    _moneySources[pocket.id] = PocketSource(pocket);
+    final eligible = pocket.withEligibleTransferFlag(parent.type);
+    _moneySources[eligible.id] = PocketSource(eligible);
     _moneySources[linked.id] = AccountSource(linked);
-    return _checked([UpsertPocket(pocket), UpsertAccount(linked)]);
+    return _checked([UpsertPocket(eligible), UpsertAccount(linked)]);
   }
 
   List<LedgerChange> _updatePocket(SubPocket pocket) {
@@ -21,9 +23,13 @@ extension LedgerStatePockets on LedgerState {
     final requested = pocket.settingLifecycle(
       _editableLifecycle(existing.lifecycle),
     );
-    final stored = _willOutliveParentAccount(requested)
+    final parent = _owningAccount(pocket.id);
+    final alive = _willOutliveAccount(requested, parent)
         ? requested.settingLifecycle(existing.lifecycle)
         : requested;
+    final stored = parent == null
+        ? alive
+        : alive.withEligibleTransferFlag(parent.type);
     _moneySources[stored.id] = PocketSource(stored);
     return _checked([UpsertPocket(stored)]);
   }
@@ -45,14 +51,13 @@ extension LedgerStatePockets on LedgerState {
       return _checked([]);
     }
     final restored = pocket.settingLifecycle(LifecycleState.active);
-    if (_willOutliveParentAccount(restored)) return _checked([]);
+    if (_willOutliveAccount(restored, _owningAccount(id))) return _checked([]);
 
     _moneySources[id] = PocketSource(restored);
     return _checked([UpsertPocket(restored)]);
   }
 
-  bool _willOutliveParentAccount(SubPocket pocket) {
-    final parent = _owningAccount(pocket.id);
+  bool _willOutliveAccount(SubPocket pocket, Account? parent) {
     return !(parent?.lifecycle.isAtLeastAsAliveAs(pocket.lifecycle) ?? false);
   }
 }

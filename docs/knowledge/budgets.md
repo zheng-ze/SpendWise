@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-25
 
 ## Feature overview
 
@@ -119,13 +119,13 @@ All amounts are `Decimal`; both mutators reject a limit `<= 0` with `ZeroAmount`
   `[UpsertBudget(updated)]`. It always upserts.
 - **`deleteBudget(String rawID)`** - hard delete, no tombstone: plans are regenerable config and so
   are budgets. Normalizes the id; a missing id returns `[]`, else `[DeleteBudget(id)]`.
-- **`_removeBudgetCategorized(categoryID)`** - removes every budget for a category; wired only for a
-  future category-delete cascade, not yet called.
+- **`_removeBudgetCategorized(categoryID)`** - removes every budget for a category. Category purge and the
+  dereference sweep call it, whether the purged row is removed or kept as `referenceOnly`.
 
 **Invariant.** Clause 16 requires every budget's category to resolve. Clause 17
 (`_assertBudgetLimitPositive`, `ledger_state_invariants_budgets.dart`) requires every stored budget to
 have `limit > 0` and fails with "budget <id> has a nonpositive limit". `LedgerState.replaying` runs
-the invariants, so load rejects a nonpositive limit. Clause 18 (`_assertBudgetScopeUnique`) requires at
+the invariants, so load rejects a nonpositive limit. Clause 19 (`_assertBudgetScopeUnique`) requires at
 most one budget per scope, including one overall budget; replay rejects a second budget for a scope.
 
 ## Spend math (packages/analysis)
@@ -560,7 +560,7 @@ The shared controller adds no timer or pane ownership to hide an asynchronous ga
   `updateBudgetLimit` throws `UnknownBudget` or `ZeroAmount`. (`ledger_state_budgets.dart`)
 - Invariant clause 17: every stored budget has `limit > 0`.
   (`ledger_state_invariants_budgets.dart`)
-- Invariant clause 18: at most one budget per scope. (`ledger_state_invariants_budgets.dart`)
+- Invariant clause 19: at most one budget per scope. (`ledger_state_invariants_budgets.dart`)
 - `BudgetEditRequested` is payload-free. `BudgetsFlow` runs one `_EditSession` at a time, rechecks
   `_editStillValid` after the action sheet and after the delete dialog return, and retires the
   session on budget change (through the controller's shown-budget hook), ledger replacement and disposal. (`budgets_flow.dart:_handleDetailStep`)

@@ -2,7 +2,7 @@ part of '../ledger_state.dart';
 
 const _clauseBudgetCategory = 16;
 const _clauseBudgetLimit = 17;
-const _clauseBudgetScopeUnique = 18;
+const _clauseBudgetScopeUnique = 19;
 
 extension LedgerStateBudgetInvariants on LedgerState {
   void _assertBudgetCategoryResolves() {

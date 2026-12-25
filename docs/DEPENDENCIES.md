@@ -28,6 +28,7 @@ meant: a near-miss name is how a malicious package gets in.
 | image_picker_platform_interface | Fake the image picker in tests | flutter.dev | BSD-3-Clause |
 | intl | Locale-aware date and number formatting | dart.dev | BSD-3-Clause |
 | material_ui | Material design widgets | flutter.dev | BSD-3-Clause |
+| kiri_check | Property-based tests for the ledger | szktty.jp | Apache-2.0 |
 | meta | Static analysis annotations | dart.dev | BSD-3-Clause |
 | path | File path manipulation | dart.dev | BSD-3-Clause |
 | path_provider | Locate app storage directories | flutter.dev | BSD-3-Clause |

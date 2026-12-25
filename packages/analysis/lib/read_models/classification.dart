@@ -32,13 +32,8 @@ List<AnalysisItem> classify(
 }
 
 List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
-  final sources = ledger.moneySources;
-  final destinationSource = sources[entry.destinationID];
-  final destinationType =
-      destinationSource != null && destinationSource.incomingTransfersAsExpenses
-      ? _destinationAccountType(destinationSource, ledger)
-      : null;
-  final sourceFlagged = sources[entry.sourceID]?.incomingTransfersAsExpenses;
+  final destinationType = Accounting.expensingType(entry.destinationID, ledger);
+  final sourceType = Accounting.expensingType(entry.sourceID, ledger);
   return [
     if (destinationType != null)
       AnalysisItem(
@@ -47,7 +42,7 @@ List<AnalysisItem> _transferItems(Entry entry, LedgerView ledger) {
         date: entry.date,
         kind: CategoryKind.expense,
       ),
-    if (sourceFlagged ?? false)
+    if (sourceType != null)
       AnalysisItem(
         bucketID: null,
         amount: entry.amount,
@@ -80,14 +75,6 @@ List<AnalysisItem> _categorizedItems(
       kind: kind,
     ),
   ];
-}
-
-AccountType? _destinationAccountType(
-  MoneySource destination,
-  LedgerView ledger,
-) {
-  final account = destination.asAccount ?? ledger.owningAccount(destination.id);
-  return account?.type;
 }
 
 String? mainBucketID(String? rawLeafID, LedgerView state) {

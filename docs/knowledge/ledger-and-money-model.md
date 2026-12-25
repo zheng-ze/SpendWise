@@ -1,6 +1,6 @@
 # Ledger & Money Model
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-25
 
 ## Feature overview
 
@@ -127,11 +127,22 @@ payloads are always the stored (post-normalization) values, so a subscriber can 
 changes alone. Delete/restore/purge mutators do not throw: a missing id or wrong-lifecycle target
 is a no-op returning `[]`.
 
+- **Stored lifecycles.** `addAccount`, `addPocket` and `addCategory` accept `active` and `archived`
+  rows and throw `InactiveReference(row.id)` for `referenceOnly` or `tombstoned`. `addEntry` and
+  `updateEntry` accept only `active` entries.
+- **Purging a referenced category** removes its plans and budget as it becomes `referenceOnly`.
+- **Plans need an amount.** `addPlan` and `updatePlan` throw `ZeroAmount`. A saved zero-amount plan
+  still loads and reports `ZeroAmount` when resolved.
+- **Pocket transfer flag.** A pocket carries `incomingTransfersAsExpenses` only when its account type
+  allows it: `addPocket`, `updatePocket` and `updateAccount` clear it otherwise. `analysisItems`
+  and `Accounting.totals` also ignore the flag on a saved row whose account type does not allow it,
+  both through `Accounting.expensingType`.
 - **Entry validation** runs `validated(entry)` in order: zero amount, source holder, prior-reference
   exemption, category kind/lifecycle, destination holder, self-transfer accepted, destination
   lifecycle, then transfer normalization (a negative transfer is stored positive with endpoints
   swapped). The check order is observable.
-- **`updateEntry` locks system entries.** When the previous entry is a system kind, changing its
+- **`updateEntry` locks system entries.** An update can never change `systemKind`, in either
+  direction. When the previous entry is a system kind, changing its
   `name`, `categoryID`, or `includeInAnalysis` throws `SystemEntryLocked(entry.id)`; amount, date,
   holders, and note stay editable (`setOpeningBalance` builds a `systemKind: openingBalance` entry with
   `includeInAnalysis: false`). A note-only edit on a system entry passes the existing validation path.
@@ -142,16 +153,17 @@ is a no-op returning `[]`.
   and resets `_lifecycleAtLastCheck` to null so an id shared with an old row does not trip the one-way
   lifecycle check. Replacing an empty ledger with an empty one returns `[]`.
   (`ledger_state_replace.dart`; `Ledger.replaceContents` wraps it in one batch and one revision bump)
-- **`addPocket`** rejects a non-active parent (`inactiveReference`); **`addCategory`** permits a
-  non-active parent — a pocket is reached through its owning account, a category is only a naming
-  ancestor.
+- **`addPocket`** rejects a non-active parent (`inactiveReference`). **`addCategory`** and a
+  reparenting `updateCategory` reject a category more alive than its parent the same way: an active
+  subcategory cannot sit under a binned one, while an archived one can. Editing a saved row that
+  already does is still allowed.
 - **Plans have no prior-reference exemption** — every plan add/update requires fully active holders
   and category.
 - **`subPocketIDs` ownership**: `addAccount` empties the set, `updateAccount` restores the existing
   set, so a caller can never create or rewrite pocket links through the account edit surface. Both
   normalize `statementDay` via `withNormalizedStatementDay()` (clamp to 1–28, non-card → `null`).
 - **`updateAccount` pocket-demotion cascade.** Moving an account to a less-alive lifecycle demotes
-  any pocket that would otherwise outlive it (`_demotePocketsBelow`), appended after the account
+  any pocket that would otherwise outlive it (`_alignPocketsWith`), appended after the account
   upsert, so a pocket is never more alive than its account.
 - **`statementDay`** is normalized on both `addAccount` and `updateAccount`: cards retain `null`
   or a value clamped to 1-28; other account types store `null`
@@ -168,7 +180,8 @@ entry reference (active and binned); category depth ≤ 2 with matching kinds an
 coherence (active and binned); no dangling plan reference; no stored exhausted plan; live entries are active and binned entries are archived (9); no stored
 tombstone; `referenceOnly` implies referenced (recursively for categories); lifecycle monotonicity
 (`archived → active` is the only back-edge); statement-day range; plans reference no leaving row;
-a pocket may not outlive its account; no entry id sits in both `entries` and `binnedEntries` (18). The reference-count clause for accounts is checked by calling
+a pocket may not outlive its account; no entry id sits in both `entries` and `binnedEntries` (18); at most one
+budget per scope (19). The reference-count clause for accounts is checked by calling
 the same helper the purge and sweep paths use, so the three can never drift.
 
 ## Gotchas and invariants
@@ -209,6 +222,16 @@ the same helper the purge and sweep paths use, so the three can never drift.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart`: a replacement row can reuse an old row's id with a lifecycle that moves back (such as `referenceOnly` to `active`), which the one-way lifecycle check would reject.
 - `packages/domain/lib/src/ledger_error.dart` codes are persisted, so renaming one breaks stored rows. `lifecycle_state.dart` is change-stream only and never stored.
 - `packages/domain/lib/src/accounting/decimal_math.dart` rounds exact quotients half away from zero, toward negative infinity or toward positive infinity, by function name.
+
+## Property tests
+
+`packages/domain/test/ledger_state/properties/` and `packages/analysis/test/properties/` run random
+operation sequences from `packages/test_support/lib/ledger_properties.dart`. CI uses seed 703;
+`PROPERTY_SEED` (1 or higher) and `PROPERTY_RUNS` override it. A failure prints the shrunk sequence.
+Each step reads as `LedgerOp(kind, picks)`, which `applyLedgerOp(propertyFixture(), op)` replays.
+A new public mutator needs a `LedgerOpKind`; the mutation property fails if a kind is never
+accepted or never declined. Daily and one-off plan resolution agree on everything except
+`lastResolvedDate`, which records the last due date in one and the resolve date in the other.
 
 ## Requirements
 
