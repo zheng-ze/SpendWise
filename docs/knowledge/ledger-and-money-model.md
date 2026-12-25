@@ -130,7 +130,7 @@ is a no-op returning `[]`.
 - **Stored lifecycles.** `addAccount`, `addPocket` and `addCategory` accept `active` and `archived`
   rows and throw `InactiveReference(row.id)` for `referenceOnly` or `tombstoned`. `addEntry` and
   `updateEntry` accept only `active` entries.
-- **Purging a referenced category** removes its plans as it becomes `referenceOnly`.
+- **Purging a referenced category** removes its plans and budget as it becomes `referenceOnly`.
 - **Plans need an amount.** `addPlan` and `updatePlan` throw `ZeroAmount`. A saved zero-amount plan
   still loads and reports `ZeroAmount` when resolved.
 - **Pocket transfer flag.** A pocket carries `incomingTransfersAsExpenses` only when its account type
@@ -152,9 +152,10 @@ is a no-op returning `[]`.
   and resets `_lifecycleAtLastCheck` to null so an id shared with an old row does not trip the one-way
   lifecycle check. Replacing an empty ledger with an empty one returns `[]`.
   (`ledger_state_replace.dart`; `Ledger.replaceContents` wraps it in one batch and one revision bump)
-- **`addPocket`** rejects a non-active parent (`inactiveReference`); **`addCategory`** permits a
-  non-active parent — a pocket is reached through its owning account, a category is only a naming
-  ancestor.
+- **`addPocket`** rejects a non-active parent (`inactiveReference`). **`addCategory`** and a
+  reparenting `updateCategory` reject a category more alive than its parent the same way: an active
+  subcategory cannot sit under a binned one, while an archived one can. Editing a saved row that
+  already does is still allowed.
 - **Plans have no prior-reference exemption** — every plan add/update requires fully active holders
   and category.
 - **`subPocketIDs` ownership**: `addAccount` empties the set, `updateAccount` restores the existing

@@ -27,16 +27,15 @@ so color survives icon-set changes), `includeInAnalysis`, a final `parentID` (on
 enforced by validator + invariant 5), an SF Symbol `symbol` (opaque to the domain, mapped to a
 Material icon by the UI), and `lifecycle`. Validation, in order when a parent is present: parent
 exists, parent has no parent (`categoryTooDeep`), and parent kind equals child kind
-(`categoryKindMismatch`). A non-active parent is permitted here — opposite to `addPocket` — because
-a category's parent is only a naming ancestor and the purge cascade sweeps children regardless of
-lifecycle. See `ledger-and-money-model.md` for the lifecycle machine.
+(`categoryKindMismatch`). A category may not be more alive than its parent: `addCategory` and a reparenting
+`updateCategory` throw `InactiveReference` for an active subcategory under a binned parent, because
+purging the parent deletes its unreferenced children. See `ledger-and-money-model.md` for the lifecycle machine.
 
 Analysis inclusion is parent-gated: a category is `Excluded` from analysis when its own
 `includeInAnalysis` is false, or when its present parent's is false.
 
 The app layer is stricter than the domain when it edits categories. The category form locks the kind on
-every edit and lists only active roots of the same kind as parents, so the form never offers an
-archived parent although the domain permits one. Its ledger listener clears a draft parent that has
+every edit and lists only active roots of the same kind as parents, so the form never offers an archived parent. Its ledger listener clears a draft parent that has
 been binned, or that the edited root's new child makes invalid. A category with no saved colour is
 drawn with `colorHexFallback` (#8E8E93). `CategoryPalette.savedColor` keeps that neutral grey, clamped
 for the theme, for a null or malformed saved colour, and maps only an explicitly saved #8E8E93 to the
@@ -55,7 +54,7 @@ blue, so it never shows the housing grey for it. Form, list and picker behavior 
 - **Reparenting re-judges the abandoned parent.** When `updateCategory` moves the category's
   `parentID`, the parent it drops is re-judged via `_sweepCategory(droppedParent)` (tombstoning it
   if now unreferenced). A same-parent edit drops nothing.
-- **`_validateParent`** permits an archived parent, rejects a `referenceOnly` parent
+- **`_validateParent`** permits an archived parent for an archived category, rejects a `referenceOnly` parent
   (`InactiveReference`), rejects a parent that itself has a parent and a self-parent
   (`CategoryTooDeep`), and requires matching kind (`CategoryKindMismatch`).
 - **`deleteCategory` / `restoreCategory`** move the tree with `_moveCategoryTree` and do **not**

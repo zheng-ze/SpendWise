@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-25
 
 ## Feature overview
 
@@ -119,8 +119,8 @@ All amounts are `Decimal`; both mutators reject a limit `<= 0` with `ZeroAmount`
   `[UpsertBudget(updated)]`. It always upserts.
 - **`deleteBudget(String rawID)`** - hard delete, no tombstone: plans are regenerable config and so
   are budgets. Normalizes the id; a missing id returns `[]`, else `[DeleteBudget(id)]`.
-- **`_removeBudgetCategorized(categoryID)`** - removes every budget for a category; wired only for a
-  future category-delete cascade, not yet called.
+- **`_removeBudgetCategorized(categoryID)`** - removes every budget for a category. Category purge and the
+  dereference sweep call it, whether the purged row is removed or kept as `referenceOnly`.
 
 **Invariant.** Clause 16 requires every budget's category to resolve. Clause 17
 (`_assertBudgetLimitPositive`, `ledger_state_invariants_budgets.dart`) requires every stored budget to

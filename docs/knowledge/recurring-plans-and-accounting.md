@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-25
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -99,7 +99,7 @@ derived and never stored, and a valid but unswept plan is not blocked. `PlanBloc
 occurrence. Only the `archived` lifecycle counts as "in the bin". `restoreID` is the archived parent
 category or owning account when one is archived, else the row itself, so one restore unblocks the
 plan. Purged or unknown references, a kind mismatch and a zero amount are reachable only through old
-data or the known purge gap.
+data.
 
 **Template note** - `EntryTemplate.note` is an optional trimmed string carried on the
 recurring plan (`packages/domain/lib/src/entries/entry_template.dart`). `makeEntry` forwards it
