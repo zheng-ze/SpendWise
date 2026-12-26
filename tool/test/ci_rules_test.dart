@@ -1,7 +1,6 @@
 import 'package:test/test.dart';
 
 import '../ci_rules.dart';
-import '../integration_plan.dart';
 
 const _roots = ['packages/domain', 'packages/spendwise_lints', 'app', 'tool'];
 
@@ -70,35 +69,17 @@ void main() {
     }
   });
 
-  group('Dart under a source directory of a listed package', () {
-    test('follows imports', () {
-      expect(_rule('packages/domain/lib/money.dart').followsImports, isTrue);
-    });
-
-    for (final path in ['packages/unlisted/lib/a.dart', 'app/stray.dart']) {
-      test('$path is unrecognised', () {
+  group('unrecognised paths', () {
+    for (final path in [
+      'packages/unlisted/lib/a.dart',
+      'app/stray.dart',
+      'dart_test.yaml',
+      '.gitignore',
+    ]) {
+      test(path, () {
         expect(_rule(path), same(unrecognisedRule));
       });
     }
-  });
-
-  group('test configuration', () {
-    test('selects the whole owning package', () {
-      final rule = _rule('app/test/flutter_test_config.dart');
-
-      expect(rule.testsWholePackage, isTrue);
-    });
-
-    test('is unrecognised outside a package', () {
-      expect(_rule('dart_test.yaml'), same(unrecognisedRule));
-    });
-  });
-
-  test('an unrecognised path runs everything on all platforms', () {
-    final rule = _rule('.gitignore');
-
-    expect(rule.selectsEverything, isTrue);
-    expect(rule.flows, FlowPlatform.values.toSet());
   });
 
   group('arm64', () {

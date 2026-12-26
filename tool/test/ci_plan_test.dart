@@ -65,12 +65,10 @@ Map<String, String> _repository() => {
   'app/lib/unreached.dart': '',
   'app/lib/persistence/database/database.dart': '',
   'app/test/screen_test.dart': "import '../lib/screen.dart';",
-  'app/test/$_orientationFile': '',
-  'app/test/persistence/schema_snapshot_test.dart': '',
+  'app/$_orientationTest': '',
+  'app/$_schemaTest': '',
   'app/integration_test/app_test.dart': "import 'package:spendwise/main.dart';",
 };
-
-const _orientationFile = 'platform/orientation_config_test.dart';
 
 CiPlan _plan(Set<String>? changed, {Map<String, String>? repository}) =>
     planFor(
@@ -138,9 +136,8 @@ Map<String, String> _parsedOutputs(ProcessResult result) => {
     line.substring(0, line.indexOf('=')): line.substring(line.indexOf('=') + 1),
 };
 
-Future<Directory> _commitedRepository() async {
-  final repo = temporaryDirectory('ci_plan');
-  writeFiles(repo, {
+Future<Directory> _committedRepository() async {
+  final repo = await indexedRepo('ci_plan', {
     'tool/packages.txt': 'app flutter\n',
     'app/pubspec.yaml': 'name: spendwise\n',
     'app/lib/screen.dart': '',
@@ -148,8 +145,6 @@ Future<Directory> _commitedRepository() async {
     'app/test/screen_test.dart': "import '../lib/screen.dart';",
     'app/test/gone_test.dart': "import '../lib/gone.dart';",
   });
-  await git(repo, ['init', '-q']);
-  await git(repo, ['add', '-A']);
   await git(repo, ['commit', '-qm', 'base']);
   return repo;
 }
@@ -472,7 +467,7 @@ void main() {
 
   group('command line', () {
     test('selects from the changes since the base', () async {
-      final repo = await _commitedRepository();
+      final repo = await _committedRepository();
       File('${repo.path}/app/lib/gone.dart').deleteSync();
       writeFile(repo, 'app/lib/screen.dart', 'const a = 1;');
       await git(repo, ['commit', '-qam', 'change']);
@@ -498,7 +493,7 @@ void main() {
     });
 
     test('selects everything without a base', () async {
-      final repo = await _commitedRepository();
+      final repo = await _committedRepository();
 
       final result = await runCli(cli, repo, ['--workflow', 'security']);
 
@@ -506,7 +501,7 @@ void main() {
     });
 
     test('appends to an existing summary', () async {
-      final repo = await _commitedRepository();
+      final repo = await _committedRepository();
       writeFile(repo, 'summary.md', 'earlier\n');
 
       await runCli(cli, repo, [
@@ -521,7 +516,7 @@ void main() {
     });
 
     test('fails when git fails', () async {
-      final repo = await _commitedRepository();
+      final repo = await _committedRepository();
 
       final result = await runCli(cli, repo, [
         '--workflow',

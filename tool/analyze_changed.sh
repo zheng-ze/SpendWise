@@ -26,14 +26,6 @@ usage() {
   exit 2
 }
 
-known_package() {
-  local package
-  for package in "${packages[@]}"; do
-    [[ "$package" != "$1" ]] || return 0
-  done
-  return 1
-}
-
 mode=()
 selected=("${packages[@]}")
 while [[ $# -gt 0 ]]; do
@@ -47,7 +39,7 @@ done
 [[ ${#mode[@]} -gt 0 && ${#selected[@]} -gt 0 ]] || usage
 
 for package in "${selected[@]}"; do
-  known_package "$package" && continue
+  [[ " ${packages[*]} " != *" $package "* ]] || continue
   echo "analyze_changed: unknown package '$package'; tool/packages.txt lists them" >&2
   exit 2
 done

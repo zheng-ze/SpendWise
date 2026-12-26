@@ -34,9 +34,6 @@ class _Edge {
   final int line;
 }
 
-Iterable<String> _dartFilesUnder(RepoFiles files, String root) =>
-    files.under(root).where((path) => path.endsWith(dartExtension));
-
 List<_Edge> _edgesOf(
   String path,
   String text,
@@ -57,7 +54,7 @@ Map<String, List<_Edge>> _importGraph(
   final byName = {for (final package in packages) package.name: package};
   final graph = <String, List<_Edge>>{};
   for (final package in packages) {
-    for (final file in _dartFilesUnder(files, package.libPath)) {
+    for (final file in dartFilesUnder(files, package.libPath)) {
       final path = normalizePath(file);
       graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }
@@ -144,7 +141,7 @@ Set<String> _importedPackages(String text) => {
 
 Set<String> _referencedPackages(RepoPackage package, RepoFiles files) {
   return {
-    for (final file in _dartFilesUnder(files, package.path))
+    for (final file in dartFilesUnder(files, package.path))
       ..._importedPackages(files.read(file) ?? ''),
     ..._optionsPackages('${package.path}/$_optionsFile', files, {}),
   };

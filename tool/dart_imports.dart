@@ -1,3 +1,4 @@
+import 'line_matches.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
 
@@ -12,7 +13,6 @@ const sourceDirectories = [
   'bin',
 ];
 const _dartPrefix = 'dart:';
-const _newline = '\n';
 final _directive = RegExp(
   r"^[ \t]*(?:import|export)\s+'([^']+)'((?:\s+if\s*\([^)]*\)\s*'[^']+')*)",
   multiLine: true,
@@ -22,22 +22,16 @@ final _configuredUri = RegExp(r"if\s*\([^)]*\)\s*'([^']+)'");
 
 typedef DirectiveUri = ({int line, String uri});
 
-List<DirectiveUri> importUris(String text) {
-  final found = <DirectiveUri>[];
-  var line = 1;
-  var scanned = 0;
-  for (final match in _directive.allMatches(text)) {
-    line += _newline.allMatches(text.substring(scanned, match.start)).length;
-    scanned = match.start;
-    final uris = [
-      match.group(1)!,
-      for (final configured in _configuredUri.allMatches(match.group(2)!))
-        configured.group(1)!,
-    ];
-    found.addAll([for (final uri in uris) (line: line, uri: uri)]);
-  }
-  return found;
-}
+List<DirectiveUri> importUris(String text) => [
+  for (final (:line, :match) in matchesWithLines(text, _directive))
+    for (final uri in _urisOf(match)) (line: line, uri: uri),
+];
+
+List<String> _urisOf(RegExpMatch directive) => [
+  directive.group(1)!,
+  for (final configured in _configuredUri.allMatches(directive.group(2)!))
+    configured.group(1)!,
+];
 
 List<String> partUris(String text) => [
   for (final match in _partDirective.allMatches(text)) match.group(1)!,
@@ -68,11 +62,12 @@ Set<String> _targetsOf(
   return {for (final uri in uris) ?resolveUri(uri, path, byName)};
 }
 
+Iterable<String> dartFilesUnder(RepoFiles files, String root) =>
+    files.under(root).where((path) => path.endsWith(dartExtension));
+
 Iterable<String> _sourceFiles(RepoPackage package, RepoFiles files) => [
   for (final directory in sourceDirectories)
-    ...files
-        .under('${package.path}/$directory')
-        .where((path) => path.endsWith(dartExtension)),
+    ...dartFilesUnder(files, '${package.path}/$directory'),
 ];
 
 Map<String, Set<String>> dependencyGraph(

@@ -51,13 +51,13 @@ Future<void> main(List<String> arguments) async {
 }
 
 void _writeFlowTarget(Set<String> flows) {
-  final functionByFile = {
+  final groups = [
     for (final MapEntry(:key, :value) in flowGroups.entries)
-      if (flows.contains(key)) value.file: value.function,
-  };
+      if (flows.contains(key)) value,
+  ];
   File.fromUri(_app.resolve(flowTargetPath))
     ..createSync(recursive: true)
-    ..writeAsStringSync(flowTargetSource(functionByFile));
+    ..writeAsStringSync(flowTargetSource(groups));
 }
 
 Future<void> _keepDisplayAwake() async {
@@ -111,9 +111,7 @@ Future<bool> _buildThenDrive(
   Directory results,
   _Flutter flutter,
 ) async {
-  final build = platform.isPhone
-      ? appBuild(platform, target: target, hostAbi: await hostAbi())
-      : null;
+  final build = appBuild(platform, target: target, hostAbi: await hostAbi());
   if (build != null) {
     final built = await flutter.run(
       build.arguments,

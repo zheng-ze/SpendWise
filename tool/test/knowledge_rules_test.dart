@@ -32,13 +32,8 @@ Map<String, String> _cleanRepo() => {
   _listPath: _list([_indexPath, _entryPath, 'docs/DOMAIN.md']),
 };
 
-Future<Directory> _repo(Map<String, String> changes) async {
-  final repo = temporaryDirectory('knowledge');
-  writeFiles(repo, {..._cleanRepo(), ...changes});
-  await git(repo, ['init', '-q']);
-  await git(repo, ['add', '-A']);
-  return repo;
-}
+Future<Directory> _repo(Map<String, String> changes) =>
+    indexedRepo('knowledge', {..._cleanRepo(), ...changes});
 
 Future<Directory> _committed(Map<String, String> changes) async {
   final repo = await _repo(changes);

@@ -119,7 +119,6 @@ class CiPlan {
 }
 
 List<Map<String, Object>> _shards(List<String> files) {
-  if (files.isEmpty) return const [];
   final count = min((files.length / _filesPerShard).ceil(), _maximumShards);
   return [
     for (var index = 0; index < count; index++)
@@ -127,11 +126,9 @@ List<Map<String, Object>> _shards(List<String> files) {
   ];
 }
 
-Iterable<String> _dealt(List<String> files, int index, int count) sync* {
-  for (var i = index; i < files.length; i += count) {
-    yield files[i];
-  }
-}
+List<String> _dealt(List<String> files, int index, int count) => [
+  for (var i = index; i < files.length; i += count) files[i],
+];
 
 List<Map<String, Object>> _flowJobs(FlowPlatform platform) {
   final (name, runner, wrapper) = switch (platform) {
@@ -166,17 +163,14 @@ class _Change {
   final String? package;
 }
 
-List<_Change> _classify(Set<String> changed, List<RepoPackage> packages) {
-  final roots = [for (final package in packages) package.path];
-  return [
-    for (final path in changed.toList()..sort())
-      _Change(
-        path: path,
-        rule: ruleFor(path, roots),
-        package: owningPackage(path, roots),
-      ),
-  ];
-}
+List<_Change> _classify(Set<String> changed, List<String> packagePaths) => [
+  for (final path in changed.toList()..sort())
+    _Change(
+      path: path,
+      rule: ruleFor(path, packagePaths),
+      package: owningPackage(path, packagePaths),
+    ),
+];
 
 Map<String, List<String>> _testFiles(RepoFiles files) => {
   for (final package in _testedPackages)
@@ -196,19 +190,36 @@ Set<String> _pathDependencies(RepoPackage package, RepoFiles files) {
 }
 
 List<String> _affectedPackages(
-  Set<String> changed,
+  List<_Change> changes,
   List<RepoPackage> packages,
   RepoFiles files,
 ) {
+  final marked = {
+    for (final change in changes)
+      if (change.rule.marksPackage) ?change.package,
+  };
   final graph = {
     for (final package in packages)
       package.path: _pathDependencies(package, files),
   };
-  final affected = dependentsOf(changed, graph);
+  final affected = dependentsOf(marked, graph);
   return [
     for (final package in packages)
       if (affected.contains(package.path)) package.path,
   ];
+}
+
+Set<String> _reachedFiles(
+  List<_Change> changes,
+  List<RepoPackage> packages,
+  RepoFiles files,
+) {
+  final followed = {
+    for (final change in changes)
+      if (change.rule.followsImports) change.path,
+  };
+  if (followed.isEmpty) return const {};
+  return dependentsOf(followed, dependencyGraph(packages, files));
 }
 
 Set<String> _selectedTests(
@@ -222,18 +233,8 @@ Set<String> _selectedTests(
     if (change.rule.testsWholePackage) ...?testFiles[change.package],
 };
 
-Set<FlowPlatform> _platforms(
-  List<_Change> changes,
-  Map<String, Set<String>> graph,
-) {
-  final candidates = {
-    for (final change in changes)
-      if (change.rule.flowsWhenReached.isNotEmpty) change.path,
-  };
-  final reachesFlows = dependentsOf(
-    candidates,
-    graph,
-  ).any(flowEntryPoints.contains);
+Set<FlowPlatform> _platforms(List<_Change> changes, Set<String> reached) {
+  final reachesFlows = reached.any(flowEntryPoints.contains);
   return {
     for (final change in changes) ...change.rule.flows,
     if (reachesFlows)
@@ -247,41 +248,14 @@ bool _editsLibrary(List<_Change> changes, String package) => changes.any(
       change.path.endsWith(dartExtension),
 );
 
-CiPlan _completePlan({
-  required List<String> reasons,
-  required List<RepoPackage> packages,
-  required RepoFiles files,
-  required Set<FlowPlatform> platforms,
-  required bool appCoverage,
-  required bool arm64,
-  required bool lockfileIntegrity,
-}) {
-  final paths = [for (final package in packages) package.path];
-  return CiPlan(
-    reasons: reasons,
-    packages: paths,
-    tests: _relativeTests(_testFiles(files), null),
-    generatedCode: _generatesCode(paths, files),
-    toolTests: true,
-    lintPluginTests: true,
-    domainTests: true,
-    analysisTests: true,
-    appCoverage: appCoverage,
-    platforms: platforms,
-    arm64: arm64,
-    lockfileIntegrity: lockfileIntegrity,
-  );
-}
-
 Map<String, List<String>> _relativeTests(
   Map<String, List<String>> testFiles,
-  Set<String>? selected,
+  Set<String> selected,
 ) => {
   for (final MapEntry(key: package, value: paths) in testFiles.entries)
     package: [
       for (final path in paths)
-        if (selected == null || selected.contains(path))
-          path.substring(package.length + 1),
+        if (selected.contains(path)) path.substring(package.length + 1),
     ],
 };
 
@@ -295,77 +269,44 @@ CiPlan planFor({
   required List<RepoPackage> packages,
   required RepoFiles files,
 }) {
-  if (changed == null) {
-    return _completePlan(
-      reasons: const ['no base to compare with, so everything runs'],
-      packages: packages,
-      files: files,
-      platforms: allPlatforms,
-      appCoverage: false,
-      arm64: true,
-      lockfileIntegrity: true,
-    );
-  }
-  final changes = _classify(changed, packages);
-  final graph = changes.any((change) => change.rule.followsImports)
-      ? dependencyGraph(packages, files)
-      : const <String, Set<String>>{};
-  final reasons = [
-    for (final change in changes) '`${change.path}`: ${change.rule.reason}',
-  ];
-  final platforms = _platforms(changes, graph);
-  final appCoverage = _editsLibrary(changes, _appPath);
-  final arm64 = changed.any(arm64Paths.hasMatch);
-  final lockfileIntegrity = changed.any(lockfilePaths.hasMatch);
-  if (changes.any((change) => change.rule.selectsEverything)) {
-    return _completePlan(
-      reasons: reasons,
-      packages: packages,
-      files: files,
-      platforms: platforms,
-      appCoverage: appCoverage,
-      arm64: arm64,
-      lockfileIntegrity: lockfileIntegrity,
-    );
-  }
-
-  final followed = {
-    for (final change in changes)
-      if (change.rule.followsImports) change.path,
-  };
+  final packagePaths = [for (final package in packages) package.path];
+  final changes = _classify(changed ?? const {}, packagePaths);
+  final withoutBase = changed == null;
+  final everything =
+      withoutBase || changes.any((change) => change.rule.selectsEverything);
+  final reached = _reachedFiles(changes, packages, files);
   final testFiles = _testFiles(files);
-  final selected = _selectedTests(
-    changes,
-    testFiles,
-    dependentsOf(followed, graph),
-  );
+  final selected = everything
+      ? {for (final paths in testFiles.values) ...paths}
+      : _selectedTests(changes, testFiles, reached);
   final tests = _relativeTests(testFiles, selected);
-  final analyzesEveryPackage = changes.any(
-    (change) => change.rule.analyzesEveryPackage,
-  );
-  final marked = {
-    for (final change in changes)
-      if (change.rule.marksPackage) ?change.package,
-  };
+  final analyzesEveryPackage =
+      everything || changes.any((change) => change.rule.analyzesEveryPackage);
   final affected = analyzesEveryPackage
-      ? [for (final package in packages) package.path]
-      : _affectedPackages(marked, packages, files);
+      ? packagePaths
+      : _affectedPackages(changes, packages, files);
+  bool runsPackageTests(String package) =>
+      everything ||
+      tests[package]!.isNotEmpty ||
+      _editsLibrary(changes, package);
+
   return CiPlan(
-    reasons: reasons,
+    reasons: [
+      if (withoutBase) 'no base to compare with, so everything runs',
+      for (final change in changes) '`${change.path}`: ${change.rule.reason}',
+    ],
     packages: affected,
     tests: tests,
     generatedCode: _generatesCode(affected, files),
-    toolTests: changes.any((change) => change.rule.isCode),
-    lintPluginTests: changes.any((change) => change.rule.testsLintPlugin),
-    domainTests:
-        tests[_domainPath]!.isNotEmpty || _editsLibrary(changes, _domainPath),
-    analysisTests:
-        tests[_analysisPath]!.isNotEmpty ||
-        _editsLibrary(changes, _analysisPath),
-    appCoverage: appCoverage,
-    platforms: platforms,
-    arm64: arm64,
-    lockfileIntegrity: lockfileIntegrity,
+    toolTests: everything || changes.any((change) => change.rule.isCode),
+    lintPluginTests:
+        everything || changes.any((change) => change.rule.testsLintPlugin),
+    domainTests: runsPackageTests(_domainPath),
+    analysisTests: runsPackageTests(_analysisPath),
+    appCoverage: _editsLibrary(changes, _appPath),
+    platforms: withoutBase ? allPlatforms : _platforms(changes, reached),
+    arm64: withoutBase || changed.any(arm64Paths.hasMatch),
+    lockfileIntegrity: withoutBase || changed.any(lockfilePaths.hasMatch),
   );
 }
 
@@ -384,11 +325,9 @@ Map<String, String> _parseArguments(List<String> arguments) {
   return values;
 }
 
-Workflow _workflowNamed(String? name) {
-  final match = Workflow.values.where((value) => value.name == name);
-  if (match.isEmpty) throw const FormatException('Name a known workflow');
-  return match.first;
-}
+Workflow _workflowNamed(String? name) =>
+    Workflow.values.asNameMap()[name] ??
+    (throw const FormatException('Name a known workflow'));
 
 int _run(List<String> arguments) {
   final options = _parseArguments(arguments);

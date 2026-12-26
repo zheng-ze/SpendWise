@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'findings.dart';
 import 'repo_files.dart';
 
@@ -31,8 +29,8 @@ const _knowledgePrefix = '$_knowledgeDirectory/';
 const _indexPath = '${_knowledgePrefix}INDEX.md';
 const _greptileFiles = '.greptile/files.md';
 const _markdownExtension = '.md';
-const _markerStart = 'Last reconciled:';
 
+final _markerStart = RegExp('^Last reconciled:', multiLine: true);
 final _marker = RegExp(
   r'^Last reconciled: (\d{4}-\d{2}-\d{2}|[0-9a-f]{7,40})$',
   multiLine: true,
@@ -68,11 +66,8 @@ List<Finding> _markerFindings(List<String> entries, RepoFiles files) => [
       _markerRule.at(path, _markerLine(text)),
 ];
 
-int _markerLine(String text) {
-  final lines = const LineSplitter().convert(text);
-  final malformed = lines.indexWhere((line) => line.startsWith(_markerStart));
-  return malformed < 0 ? 1 : malformed + 1;
-}
+int _markerLine(String text) =>
+    _lineAt(text, _markerStart.firstMatch(text)?.start ?? 0);
 
 List<Finding> _greptileFindings(List<String> entries, RepoFiles files) {
   final text = files.read(_greptileFiles) ?? '';

@@ -4,25 +4,19 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:test/test.dart';
 
 import '../ci_plan.dart';
+import '../dart_imports.dart';
 import '../integration_plan.dart';
 import '../repo_files.dart';
 import '../repo_packages.dart';
 import '../test_ast.dart';
 
 const _repositoryRoot = '..';
-const _scannedPackages = [
-  'app',
-  'packages/domain',
-  'packages/analysis',
-  'packages/ocr',
-];
 const _outputKeys = {
   'app': 'app-shards',
   'packages/domain': 'domain-files',
   'packages/analysis': 'analysis-files',
   'packages/ocr': 'ocr-files',
 };
-const _dartSuffix = '.dart';
 final Set<String> _platformNames = {
   for (final platform in FlowPlatform.values) platform.name,
 };
@@ -82,17 +76,16 @@ List<String> _diskFilesNamedBy(String literal, String package) {
   if (!_namesSomethingSpecific(path, package)) return const [];
   return [
     for (final file in _filesAt(path))
-      if (!file.endsWith(_dartSuffix)) file,
+      if (!file.endsWith(dartExtension)) file,
   ];
 }
 
 List<_DiskInput> _diskInputs() => [
-  for (final package in _scannedPackages)
-    for (final testFile in _files.under('$package/test'))
-      if (testFile.endsWith(_dartSuffix))
-        for (final literal in _literalsIn(testFile))
-          for (final path in _diskFilesNamedBy(literal, package))
-            (package: package, testFile: testFile, path: path),
+  for (final package in _outputKeys.keys)
+    for (final testFile in dartFilesUnder(_files, '$package/test'))
+      for (final literal in _literalsIn(testFile))
+        for (final path in _diskFilesNamedBy(literal, package))
+          (package: package, testFile: testFile, path: path),
 ];
 
 bool _selects(List<RepoPackage> packages, _DiskInput input) {

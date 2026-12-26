@@ -36,13 +36,8 @@ Map<String, String> _cleanRepo() => {
   _wrapperPath: 'distributionSha256Sum=${'a' * 64}\n',
 };
 
-Future<Directory> _repo(Map<String, String> changes) async {
-  final repo = temporaryDirectory('hygiene');
-  writeFiles(repo, {..._cleanRepo(), ...changes});
-  await git(repo, ['init', '-q']);
-  await git(repo, ['add', '-A', '-f']);
-  return repo;
-}
+Future<Directory> _repo(Map<String, String> changes) =>
+    indexedRepo('hygiene', {..._cleanRepo(), ...changes});
 
 Future<String> _run(Directory repo, List<String> mode) async {
   final result = await runCli(_cli, repo, [...mode, '--group', hygieneGroup]);

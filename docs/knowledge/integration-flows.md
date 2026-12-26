@@ -55,7 +55,7 @@ data.
 ## Gotchas
 
 - With `--flow`, the runner writes a `--target` to `app/build/integration/flow_target.dart` that
-  calls only those groups (`flowTargetSource` in `tool/integration_plan.dart`). A `--dart-define`
+  calls only those groups (`flowTargetSource` in `tool/flow_shards.dart`). A `--dart-define`
   filter is unavailable because `do_not_use_environment` (SEAM-12) bans reading one.
 - Preferences are an in-memory mock (`SharedPreferences.setMockInitialValues` in
   `support/flow_app.dart`), so the preference flows prove that a setting survives an app relaunch,

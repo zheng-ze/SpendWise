@@ -45,11 +45,9 @@ jobs:
         id: plan
         shell: bash
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          dart tool/ci_plan.dart --workflow integration ${base:+--base "$base"} \
+          dart tool/ci_plan.dart --workflow integration ${BASE:+--base "$BASE"} \
             --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
 
   flows:

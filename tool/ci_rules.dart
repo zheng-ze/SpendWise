@@ -47,10 +47,7 @@ class PathRule {
 String? owningPackage(String path, Iterable<String> packagePaths) =>
     packagePaths.where((root) => path.startsWith('$root/')).firstOrNull;
 
-const flowEntryPoints = {
-  'app/integration_test/app_test.dart',
-  'app/test_driver/integration_test.dart',
-};
+const flowEntryPoints = {'app/$fullSuitePath', 'app/$flowDriverPath'};
 const Set<FlowPlatform> _reachedPlatforms = {
   FlowPlatform.android,
   FlowPlatform.windows,
@@ -77,7 +74,6 @@ final PathRule unrecognisedRule = PathRule(
   reason: 'unrecognised path, so everything runs',
   pattern: RegExp(''),
   selectsEverything: true,
-  testsLintPlugin: true,
   flows: allPlatforms,
 );
 
@@ -99,7 +95,6 @@ final List<PathRule> pathRules = [
       r'|^tool/(integration|flow_|ci_)|^tool/dart_imports\.dart$',
     ),
     selectsEverything: true,
-    testsLintPlugin: true,
     flows: allPlatforms,
   ),
   PathRule(
@@ -108,7 +103,6 @@ final List<PathRule> pathRules = [
       r'^tool/|^\.github/|^\.githooks/|(^|/)analysis_options\.yaml$',
     ),
     selectsEverything: true,
-    testsLintPlugin: true,
   ),
   PathRule(
     reason: 'the lint plugin, which every package loads',

@@ -13,12 +13,12 @@ enum FlowPlatform {
 }
 
 const _platformFlag = '--platform';
-const _driverPath = 'test_driver/integration_test.dart';
+const fullSuitePath = 'integration_test/app_test.dart';
+const flowDriverPath = 'test_driver/integration_test.dart';
 const _apkPath = 'build/app/outputs/flutter-apk/app-debug.apk';
 const _simulatorAppPath = 'build/ios/iphonesimulator/Runner.app';
 const _flowFlag = '--flow';
 const flowTargetPath = 'build/integration/flow_target.dart';
-const _flowsFromTarget = '../../integration_test/flows';
 final _standardPhone = RegExp(r'\.iPhone-(\d+)(-Pro)?$');
 final _androidImage = RegExp(r'^android-(\d+(?:\.\d+)?)/([^/]+)/([^/]+)$');
 
@@ -28,8 +28,7 @@ class RunRequest {
   final Set<FlowPlatform> platforms;
   final Set<String> flows;
 
-  String get target =>
-      flows.isEmpty ? 'integration_test/app_test.dart' : flowTargetPath;
+  String get target => flows.isEmpty ? fullSuitePath : flowTargetPath;
 }
 
 RunRequest parseArguments(
@@ -117,28 +116,12 @@ List<String> driveArguments({
   String? binary,
 }) => [
   'drive',
-  '--driver=$_driverPath',
+  '--driver=$flowDriverPath',
   '--target=$target',
   if (binary != null) '--use-application-binary=$binary',
   '-d',
   deviceID,
 ];
-
-String flowTargetSource(Map<String, String> functionByFile) {
-  final files = functionByFile.keys.toList()..sort();
-  final lines = [
-    "import 'package:integration_test/integration_test.dart';",
-    '',
-    for (final file in files) "import '$_flowsFromTarget/$file';",
-    '',
-    'void main() {',
-    '  IntegrationTestWidgetsFlutterBinding.ensureInitialized();',
-    for (final function in functionByFile.values) '  $function();',
-    '}',
-    '',
-  ];
-  return lines.join('\n');
-}
 
 Set<FlowPlatform> unavailableRequests(
   RunRequest request,

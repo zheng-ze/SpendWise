@@ -98,26 +98,6 @@ void main() {
     }
   });
 
-  test('the flow target imports and calls only the given groups', () {
-    final source = flowTargetSource({
-      'plan_flows.dart': 'planFlows',
-      'entry_flows.dart': 'entryFlows',
-    });
-
-    expect(source, '''
-import 'package:integration_test/integration_test.dart';
-
-import '../../integration_test/flows/entry_flows.dart';
-import '../../integration_test/flows/plan_flows.dart';
-
-void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  planFlows();
-  entryFlows();
-}
-''');
-  });
-
   group('appBuild', () {
     AppBuild? build(FlowPlatform platform, {String abi = 'x86_64'}) =>
         appBuild(platform, target: flowTargetPath, hostAbi: abi);

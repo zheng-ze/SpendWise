@@ -25,6 +25,8 @@ const flowGroups = <String, FlowGroup>{
   ),
 };
 
+const _flowsFromTarget = '../../integration_test/flows';
+
 const _threeShards = [
   ['entries', 'imports', 'preferences'],
   ['plans', 'categories'],
@@ -48,3 +50,19 @@ List<List<String>> flowShards(FlowPlatform platform) => switch (platform) {
   FlowPlatform.windows || FlowPlatform.linux => _twoShards,
   FlowPlatform.ios || FlowPlatform.macos => [flowGroups.keys.toList()],
 };
+
+String flowTargetSource(Iterable<FlowGroup> groups) {
+  final files = [for (final group in groups) group.file]..sort();
+  final lines = [
+    "import 'package:integration_test/integration_test.dart';",
+    '',
+    for (final file in files) "import '$_flowsFromTarget/$file';",
+    '',
+    'void main() {',
+    '  IntegrationTestWidgetsFlutterBinding.ensureInitialized();',
+    for (final group in groups) '  ${group.function}();',
+    '}',
+    '',
+  ];
+  return lines.join('\n');
+}

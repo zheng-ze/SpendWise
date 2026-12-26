@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../dart_imports.dart';
 import '../effective_lints.dart';
 import '../findings.dart';
 import '../git_rules.dart';
