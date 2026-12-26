@@ -1,6 +1,6 @@
 # Integration flows
 
-Last reconciled: 2026-12-26
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -81,8 +81,8 @@ data.
 - macOS stops drawing frames while the display is asleep or locked, so a flow waits until it times
   out. The runner holds the display awake with `caffeinate` (`tool/integration.dart`); leave the
   screen unlocked.
-- `FlowApp.launch` overrides the database connection, clock, import file picker and initial display
-  preferences (`support/flow_app.dart`). The last one mirrors what `main()` does.
+- `FlowApp.launch` overrides the database connection, clock and initial display preferences and passes
+  a fake picker to `appBindings`, the binding list `main()` uses (`support/flow_app.dart`).
 - `relaunch` copies the database file to a new directory before closing the app, so the second
   assertion reads what had reached the file while the app was still open.
 - A `settle` that times out reports the transient callback count and the widget chain of every active,
