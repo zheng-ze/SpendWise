@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/boot_controls.dart';
 
 class AppLifecycleObserver extends ConsumerStatefulWidget {
   const new({required this.child, super.key});
@@ -22,7 +22,7 @@ class _AppLifecycleObserverState extends ConsumerState<AppLifecycleObserver>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    ref.read(appBootProvider.notifier).handleLifecycle(state);
+    ref.read(bootControlsProvider).handleLifecycle(state);
   }
 
   @override

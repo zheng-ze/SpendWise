@@ -1,56 +1,16 @@
-import 'dart:async';
-import 'dart:ui' show AppLifecycleState;
-
 import 'package:domain/domain.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show protected, visibleForOverriding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/app_boot.dart';
+import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_logger.dart';
-import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_not_ready.dart';
-import 'package:spendwise/boot/save_state.dart';
-import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
-import 'package:spendwise/persistence/database/database_connection.dart';
-import 'package:spendwise/persistence/database/ledger_database.dart';
-import 'package:spendwise/persistence/store/drift_ledger_store.dart';
-import 'package:spendwise/persistence/store/ledger_store.dart';
-import 'package:spendwise/persistence/store/persistence_processor.dart';
-
-final databaseConnectionProvider = Provider<Future<QueryExecutor>>((ref) {
-  return openLedgerConnection();
-});
-
-final ledgerDatabaseProvider = Provider<LedgerDatabase>((ref) {
-  final database = LedgerDatabase(
-    LazyDatabase(() => ref.read(databaseConnectionProvider)),
-  );
-  final logger = ref.watch(appLoggerProvider);
-  ref.onDispose(() => unawaited(_closeDatabase(database, logger)));
-  return database;
-});
-
-Future<void> _closeDatabase(LedgerDatabase database, AppLogger logger) async {
-  try {
-    await database.close();
-  } on Exception catch (error, stackTrace) {
-    logger.error(
-      'Ledger database close failed',
-      error: error,
-      stackTrace: stackTrace,
-    );
-  }
-}
-
-final storeProvider = Provider<LedgerStore>((ref) {
-  return DriftLedgerStore(ref.watch(ledgerDatabaseProvider));
-});
 
 final analysisComputeRunnerProvider = Provider<AnalysisRunner>(
   (ref) => isolateComputeRunner,
@@ -114,59 +74,9 @@ final analysisQueriesProvider =
       AnalysisQueriesNotifier.new,
     );
 
-class AppBootNotifier extends Notifier<AppPhase> {
-  AppBoot? _boot;
-
-  @override
-  AppPhase build() {
-    final saveState = ref.read(saveStateProvider.notifier);
-    final boot = _boot = AppBoot(
-      createStore: () async => await ref.read(storeProvider),
-      seedChanges: () => seedChanges(today: ref.read(todayProvider)),
-      now: () => startOfDayUtc(ref.read(clockProvider)()),
-      onSaveState: (banner) => saveState.value = banner,
-      onRetry: () {
-        ref
-          ..invalidate(storeProvider)
-          ..invalidate(ledgerDatabaseProvider)
-          ..invalidate(databaseConnectionProvider);
-      },
-    );
-    void publish() => state = boot.phase;
-    boot.addListener(publish);
-    ref.onDispose(() {
-      boot
-        ..removeListener(publish)
-        ..dispose();
-    });
-    boot.launch();
-    return boot.phase;
-  }
-
-  Future<void> retry() async {
-    await _boot?.retry();
-  }
-
-  void handleLifecycle(AppLifecycleState state) =>
-      _boot?.handleLifecycle(state);
-}
-
-final appBootProvider = NotifierProvider<AppBootNotifier, AppPhase>(
-  AppBootNotifier.new,
-);
-
-final appPhaseProvider = Provider<AppPhase>((ref) {
-  return ref.watch(appBootProvider);
-});
-
 final ledgerProvider = Provider<Ledger?>((ref) {
-  final phase = ref.watch(appPhaseProvider);
-  return phase is Ready ? phase.ledger : null;
-});
-
-final persistenceProcessorProvider = Provider<PersistenceProcessor?>((ref) {
-  final phase = ref.watch(appPhaseProvider);
-  return phase is Ready ? phase.persistence : null;
+  final phase = ref.watch(appBootProvider);
+  return phase is LedgerReady ? phase.ledger : null;
 });
 
 final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {

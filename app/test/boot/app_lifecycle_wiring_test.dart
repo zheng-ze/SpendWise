@@ -2,8 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/ui/shell/app_lifecycle_observer.dart';
 
 import '../support/boot_ready.dart';
@@ -21,6 +22,7 @@ void main() {
           databaseConnectionProvider.overrideWith(
             (ref) async => NativeDatabase.memory(),
           ),
+          ...appBindings(),
         ],
       );
       addTearDown(container.dispose);

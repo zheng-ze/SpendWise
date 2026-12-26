@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/boot_controls.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
@@ -164,7 +164,7 @@ class _LoadFailure extends ConsumerWidget {
     );
     final retryButton = PrimaryButton(
       label: loadErrorRetryLabel,
-      onPressed: () => ref.read(appBootProvider.notifier).retry(),
+      onPressed: () => ref.read(bootControlsProvider).retry(),
     );
     final retry = SizedBox(width: _retryWidth, child: retryButton);
     final wordmark = SpendWiseWordmark(style: context.text.headline);

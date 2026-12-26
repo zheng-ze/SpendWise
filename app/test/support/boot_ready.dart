@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_boot.dart';
+import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
 
 Future<T> awaitPhase<T extends AppPhase>(
   ProviderContainer container, {
@@ -18,5 +19,7 @@ Future<T> awaitPhase<T extends AppPhase>(
   return wait().timeout(timeout);
 }
 
-Future<Ready> readyPhase(ProviderContainer container, {Duration? timeout}) =>
-    awaitPhase<Ready>(container, timeout: timeout);
+Future<LedgerReady> readyPhase(
+  ProviderContainer container, {
+  Duration? timeout,
+}) => awaitPhase<LedgerReady>(container, timeout: timeout);

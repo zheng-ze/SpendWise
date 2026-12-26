@@ -10,6 +10,7 @@ import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/import_file_picker.dart';
+import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/main.dart';

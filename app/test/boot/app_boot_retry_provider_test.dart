@@ -2,8 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/persistence_providers.dart';
 
 import '../support/boot_ready.dart';
 

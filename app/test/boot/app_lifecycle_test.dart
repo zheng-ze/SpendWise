@@ -48,7 +48,7 @@ void main() {
     await app.start();
 
     expect(clock.reads, 1);
-    expect((app.phase as Ready).ledger.state.entries, isNotEmpty);
+    expect((app.phase as LedgerReady).ledger.state.entries, isNotEmpty);
   });
 
   test('everyResolveReceivesAUtcInstant', () async {

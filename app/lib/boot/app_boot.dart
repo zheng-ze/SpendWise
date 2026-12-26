@@ -15,6 +15,14 @@ typedef StoreFactory = Future<LedgerStore> Function();
 
 typedef SeedBuilder = List<LedgerChange> Function();
 
+class LedgerReady extends Ready {
+  new({required this.ledger, required this.persistence});
+
+  final Ledger ledger;
+
+  final PersistenceProcessor persistence;
+}
+
 class AppBoot extends ChangeNotifier {
   new({
     required this.createStore,
@@ -69,7 +77,7 @@ class AppBoot extends ChangeNotifier {
 
       final ledger = _ledger = Ledger(state: state, bus: bus);
 
-      _setPhase(Ready(ledger: ledger, persistence: persistence));
+      _setPhase(LedgerReady(ledger: ledger, persistence: persistence));
 
       ledger.commands.resolvePlans(now());
     } on Object catch (error, stackTrace) {
@@ -89,7 +97,7 @@ class AppBoot extends ChangeNotifier {
 
   void handleLifecycle(AppLifecycleState state) {
     final phase = _phase;
-    if (phase is! Ready) return;
+    if (phase is! LedgerReady) return;
 
     switch (state) {
       case AppLifecycleState.resumed:

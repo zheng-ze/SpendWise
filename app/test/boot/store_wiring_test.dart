@@ -1,8 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_boot.dart';
+import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 
 import '../support/boot_ready.dart';
@@ -65,7 +67,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final ready = await awaitPhase<Ready>(container);
+    final ready = await awaitPhase<LedgerReady>(container);
     expect(ready.ledger.state.entries, isNotEmpty);
     expect(ready.ledger.state.moneySources, isNotEmpty);
   });
