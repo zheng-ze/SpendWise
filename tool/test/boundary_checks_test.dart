@@ -29,7 +29,7 @@ ConventionRule _rule(String id) =>
 Future<Directory> _repo(Map<String, String> files) async {
   final repo = temporaryDirectory('boundary_checks');
   await git(repo, ['init', '-q', '-b', _mainBranch]);
-  writeFile(repo, _packagesListing, 'packages/domain dart\napp flutter\n');
+  writeFile(repo, _packagesListing, 'packages/domain\napp\n');
   writeFile(repo, _domainPubspec, _cleanPubspec);
   writeFile(repo, _appPubspec, _appHeader);
   writeFiles(repo, files);

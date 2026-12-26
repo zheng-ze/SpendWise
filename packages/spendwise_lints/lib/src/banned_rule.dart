@@ -6,14 +6,14 @@ import 'package:spendwise_lints/src/rules/path_support.dart';
 
 abstract class BannedRule extends AnalysisRule {
   BannedRule(
-    this.id, {
+    this.ruleCode, {
     required this.banned,
     required this.alternative,
     required super.description,
     this.plural = false,
-  }) : super(name: id.toLowerCase().replaceAll('-', '_'));
+  }) : super(name: ruleCode.toLowerCase().replaceAll('-', '_'));
 
-  final String id;
+  final String ruleCode;
   final String banned;
   final String alternative;
   final bool plural;
@@ -21,7 +21,7 @@ abstract class BannedRule extends AnalysisRule {
   @override
   late final LintCode diagnosticCode = LintCode(
     name,
-    '$id: $banned ${plural ? 'are' : 'is'} banned',
+    '$ruleCode: $banned ${plural ? 'are' : 'is'} banned',
     correctionMessage:
         '${alternative[0].toUpperCase()}${alternative.substring(1)}.',
   );

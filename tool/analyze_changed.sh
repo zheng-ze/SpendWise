@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Enforces the lint rules and the banned-pattern conventions. Every analyzer finding, info level
-# included, fails in every package. A canary package with a known violation proves that the analyzer
-# plugin runs, because the analyzer reports no issues when the plugin fails to load. The regex rules
-# in tool/conventions.dart fail only in the files edited; --all checks every file.
+# included, fails in every package. One analyze run covers the packages, so the analyzer plugin is
+# compiled once. lint_canary holds a known violation that the same run must report, because the
+# analyzer reports no issues when the plugin fails to load. The regex rules in tool/conventions.dart
+# fail only in the files edited; --all checks every file.
 #
 # Usage: tool/analyze_changed.sh --staged      files staged for commit
 #        tool/analyze_changed.sh --base <ref>  files changed since <ref> (merge base)
@@ -46,44 +47,15 @@ done
 
 failed=0
 
-plugin_path="$repo_root/packages/spendwise_lints"
-canary_rule=seam_7
-# The analysis server compiles one copy of the plugin per analyzed directory and keeps it, so the
-# canary keeps one path per checkout: a new mktemp directory each run would compile and keep another.
-checkout_id="$(printf '%s' "$repo_root" | cksum | cut -d ' ' -f 1)"
-canary_dir="${TMPDIR:-/tmp}/spendwise_canary_$checkout_id"
-
-write_canary() {
-  mkdir -p "$canary_dir/lib"
-  printf 'name: canary\nenvironment:\n  sdk: ^3.12.0\n' >"$canary_dir/pubspec.yaml"
-  printf "plugins:\n  spendwise_lints:\n    path: '%s'\n" "$plugin_path" \
-    >"$canary_dir/analysis_options.yaml"
-  printf 'String canary(String id) => id.toLowerCase();\n' >"$canary_dir/lib/canary.dart"
+analyze_packages() {
+  local output status=0
+  echo "analyze: plugin canary and ${selected[*]}"
+  output="$(dart analyze --format=json --fatal-infos --fatal-warnings lint_canary "${selected[@]}")" ||
+    status=$?
+  printf '%s\n' "$output" | dart tool/analyze_report.dart "$status" || failed=1
 }
 
-check_plugin_runs() {
-  local output
-  echo "analyze: plugin canary"
-  write_canary
-  output="$(cd "$canary_dir" && dart analyze --fatal-infos --fatal-warnings 2>&1)" || true
-  [[ "$output" != *"$canary_rule"* ]] || return 0
-  printf '%s\n' "$output" >&2
-  echo "analyze_changed: the spendwise_lints analyzer plugin did not run: the canary did not report" >&2
-  echo "$canary_rule, so every plugin rule is off. Check that $plugin_path resolves and compiles." >&2
-  failed=1
-}
-
-analyze_package() {
-  local package="$1"
-  echo "analyze: $package"
-  (cd "$package" && dart analyze --fatal-infos --fatal-warnings) || failed=1
-}
-
-check_plugin_runs
-
-for package in "${selected[@]}"; do
-  analyze_package "$package"
-done
+analyze_packages
 
 env ${index_file:+"GIT_INDEX_FILE=$index_file"} dart tool/conventions.dart "${mode[@]}" || failed=1
 

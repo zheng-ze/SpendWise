@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
-const _packageConfigPath = 'tool/.dart_tool/package_config.json';
+const _packageConfigPath = '.dart_tool/package_config.json';
 const _packageScheme = 'package';
 const _silencingSeverities = {'ignore', 'false'};
 
@@ -11,7 +11,6 @@ typedef LintSet = ({
   Set<String> disabled,
   Set<String> silenced,
   Set<String> strictModes,
-  Set<String> looseModes,
 });
 
 const LintSet emptyLintSet = (
@@ -19,7 +18,6 @@ const LintSet emptyLintSet = (
   disabled: {},
   silenced: {},
   strictModes: {},
-  looseModes: {},
 );
 
 extension Enforced on LintSet {
@@ -74,7 +72,6 @@ LintSet applyOptions(LintSet base, YamlMap options) {
     disabled: _merged(base.disabled, rules, member: false),
     silenced: _merged(base.silenced, severities, member: true),
     strictModes: _merged(base.strictModes, modes, member: true),
-    looseModes: _merged(base.looseModes, modes, member: false),
   );
 }
 

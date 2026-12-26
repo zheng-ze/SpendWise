@@ -75,7 +75,18 @@ class _Visitor extends SimpleAstVisitor<void> {
       DeclaredVariablePattern(:final type) => _covers(type?.type, scrutinee),
       ObjectPattern(:final type, :final fields) =>
         fields.isEmpty && _covers(type.type, scrutinee),
-      _ => false,
+      AssignedVariablePattern() ||
+      CastPattern() ||
+      ConstantPattern() ||
+      ListPattern() ||
+      LogicalAndPattern() ||
+      LogicalOrPattern() ||
+      MapPattern() ||
+      NullAssertPattern() ||
+      NullCheckPattern() ||
+      ParenthesizedPattern() ||
+      RecordPattern() ||
+      RelationalPattern() => false,
     };
   }
 

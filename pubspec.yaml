@@ -1,0 +1,16 @@
+name: spendwise_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: 3.50.4
+
+workspace:
+  - packages/domain
+  - packages/analysis
+  - packages/test_support
+  - packages/spendwise_lints
+  - packages/ocr
+  - app
+  - tool
+  - lint_canary

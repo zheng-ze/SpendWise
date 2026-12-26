@@ -192,7 +192,7 @@ bool _exitsAfter(Expression mutation, ForStatement loop) {
 String? _loopName(ForEachParts parts) => switch (parts) {
   ForEachPartsWithDeclaration() => parts.loopVariable.name.lexeme,
   ForEachPartsWithIdentifier() => parts.identifier.name,
-  _ => null,
+  ForEachPartsWithPattern() => null,
 };
 
 String? _firstParameterName(ArgumentList arguments) {

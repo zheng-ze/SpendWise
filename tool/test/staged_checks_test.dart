@@ -39,7 +39,7 @@ Future<Directory> _repo() async {
   final repo = temporaryDirectory('staged_checks');
   await git(repo, ['init', '-q', '-b', _mainBranch]);
   await _commit(repo, {
-    'tool/packages.txt': 'app flutter\n',
+    'tool/packages.txt': 'app\n',
     _pubspecPath: _cleanPubspec,
     _snapshotPath: '{}\n',
   });

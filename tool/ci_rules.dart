@@ -105,8 +105,8 @@ final List<PathRule> pathRules = [
     selectsEverything: true,
   ),
   PathRule(
-    reason: 'the lint plugin, which every package loads',
-    pattern: RegExp('^packages/spendwise_lints/'),
+    reason: 'the lint plugin or its canary, which every analysis loads',
+    pattern: RegExp('^(packages/spendwise_lints|lint_canary)/'),
     testsLintPlugin: true,
     analyzesEveryPackage: true,
   ),

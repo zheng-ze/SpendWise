@@ -72,15 +72,7 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
-        shell: bash
-        env:
-          PACKAGES: ${{ needs.changes.outputs.packages }}
-        run: |
-          source tool/packages.sh
-          read -r -a selected <<< "$PACKAGES"
-          for package in "${selected[@]}"; do
-            pub_get "$package"
-          done
+        run: flutter pub get
 
       - name: Check formatting
         shell: bash
@@ -107,13 +99,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Set up Dart
-        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Get dependencies
+        run: flutter pub get
 
       - name: Check hygiene on edited files
         shell: bash
         run: |
-          (cd tool && dart pub get)
           dart tool/conventions.dart --base "$DIFF_BASE" --group hygiene
 
   analyze:
@@ -133,17 +127,8 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
-      # The conventions run imports the tool package, whichever packages are analyzed.
       - name: Get dependencies
-        shell: bash
-        env:
-          PACKAGES: ${{ needs.changes.outputs.packages }}
-        run: |
-          source tool/packages.sh
-          read -r -a selected <<< "$PACKAGES"
-          for package in tool "${selected[@]}"; do
-            pub_get "$package"
-          done
+        run: flutter pub get
 
       - name: Analyze
         shell: bash
@@ -169,8 +154,7 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
-        working-directory: packages/spendwise_lints
-        run: dart pub get
+        run: flutter pub get
 
       - name: Run tests
         working-directory: packages/spendwise_lints
@@ -193,8 +177,7 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
-        working-directory: tool
-        run: dart pub get
+        run: flutter pub get
 
       - name: Run tests
         working-directory: tool
@@ -261,8 +244,7 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
-        working-directory: packages/domain
-        run: dart pub get
+        run: flutter pub get
 
       - name: Run tests
         working-directory: packages/domain
@@ -301,8 +283,7 @@ jobs:
         uses: ./.github/actions/setup-flutter
 
       - name: Get dependencies
-        working-directory: packages/analysis
-        run: dart pub get
+        run: flutter pub get
 
       - name: Run tests
         working-directory: packages/analysis
@@ -498,44 +479,34 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Prepare code generation
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Record the repository state
+        shell: bash
+        run: |
+          git status --porcelain=v1 > /tmp/status-before-codegen
+
+      - name: Regenerate code
         shell: bash
         env:
           PACKAGES: ${{ needs.changes.outputs.packages }}
         run: |
           set -euo pipefail
 
-          source tool/packages.sh
-          : > /tmp/codegen-dirs
-
           read -r -a selected <<< "$PACKAGES"
           for directory in "${selected[@]}"; do
-            if grep -Eq '^[[:space:]]*build_runner:' "$directory/pubspec.yaml"; then
-              echo "Found build_runner in $directory"
-              echo "$directory" >> /tmp/codegen-dirs
-              pub_get "$directory"
-            else
+            if ! grep -Eq '^[[:space:]]*build_runner:' "$directory/pubspec.yaml"; then
               echo "No build_runner in $directory; skipping."
+              continue
             fi
-          done
 
-          # Record the repository state after dependency resolution so that
-          # package lockfiles created by `pub get` do not cause false positives.
-          git status --porcelain=v1 > /tmp/status-before-codegen
-
-      - name: Regenerate code
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          while read -r directory; do
             echo "Running build_runner in $directory"
-
             (
               cd "$directory"
               dart run build_runner build --delete-conflicting-outputs
             )
-          done < /tmp/codegen-dirs
+          done
 
       - name: Verify generated code is committed
         shell: bash

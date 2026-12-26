@@ -19,8 +19,8 @@ const _repoRoot = '..';
 const _packageList = 'packages.txt';
 const _packagesDirectory = '../packages';
 const _pubspecFile = 'pubspec.yaml';
-const _pluginPackage = 'spendwise_lints';
-const _optionsFile = 'analysis_options.yaml';
+const _rootPubspecFile = '../pubspec.yaml';
+const _canaryPackage = 'lint_canary';
 const _libDirectory = 'lib';
 const _regexMechanism = 'regex';
 const _pluginMechanism = 'plugin';
@@ -105,14 +105,7 @@ Set<String> _pluginRuleIds() {
 List<String> _listedPackages() => File(_packageList)
     .readAsLinesSync()
     .where((line) => line.isNotEmpty && !line.startsWith('#'))
-    .map((line) => line.split(' ').first)
     .toList();
-
-List<File> _packageOptions() => [
-  for (final package in _listedPackages())
-    if (!package.endsWith(_pluginPackage))
-      File('$_repoRoot/$package/$_optionsFile'),
-];
 
 String _sourceText() {
   final buffer = StringBuffer();
@@ -232,15 +225,17 @@ void main() {
       expect(_listedPackages(), containsAll(onDisk));
     });
 
-    test('every package declares the plugin', () {
-      final declaring = RegExp(
-        '^plugins:\\n\\s+$_pluginPackage:\\n\\s+path: \\S+$_pluginPackage\$',
-        multiLine: true,
-      );
-      final missing = _packageOptions().where(
-        (file) => !declaring.hasMatch(file.readAsStringSync()),
-      );
-      expect(missing.map((file) => file.path), isEmpty);
+    test('every package belongs to the workspace', () {
+      final root = yamlMapOf(File(_rootPubspecFile).readAsStringSync());
+      final members = [..._listedPackages(), _canaryPackage];
+      final unresolved = members.where((package) {
+        final pubspec = File('$_repoRoot/$package/$_pubspecFile');
+        return yamlMapOf(pubspec.readAsStringSync())['resolution'] !=
+            'workspace';
+      });
+
+      expect(root['workspace'], unorderedEquals(members));
+      expect(unresolved, isEmpty);
     });
 
     test('every allowed line still exists in the sources', () {

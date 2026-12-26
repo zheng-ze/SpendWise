@@ -40,7 +40,7 @@ void main() {
   group('tooling that runs everything and all flows', () {
     for (final path in [
       'app/pubspec.yaml',
-      'app/pubspec.lock',
+      'pubspec.lock',
       '.github/actions/setup-flutter/action.yml',
       '.github/workflows/integration.yml',
       'tool/integration_devices.dart',
@@ -87,7 +87,7 @@ void main() {
       'app/android/build.gradle.kts',
       'packages/ocr/lib/ocr.dart',
       'packages/domain/pubspec.yaml',
-      'app/pubspec.lock',
+      'pubspec.lock',
       '.github/actions/setup-flutter/action.yml',
       '.github/workflows/integration.yml',
     ]) {
@@ -104,7 +104,7 @@ void main() {
   group('lockfile integrity', () {
     for (final path in [
       'app/pubspec.yaml',
-      'app/pubspec.lock',
+      'pubspec.lock',
       '.github/workflows/security.yml',
       '.github/actions/setup-flutter/action.yml',
     ]) {

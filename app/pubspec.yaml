@@ -6,6 +6,7 @@ version: 0.1.0+1
 environment:
   sdk: ">=3.14.0 <4.0.0"
   flutter: 3.50.4
+resolution: workspace
 
 dependencies:
   analysis:

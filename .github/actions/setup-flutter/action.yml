@@ -6,7 +6,7 @@ runs:
   steps:
     # Only main saves caches. A copy per pull request would push main's own out of the 10 GB limit, so
     # other runs restore without saving. The first job to save a key decides its content, so on Linux
-    # only the format job saves: on main it resolves every package, and most other jobs only one.
+    # only the format job saves.
     - name: Decide whether to save the caches
       id: caches
       shell: bash

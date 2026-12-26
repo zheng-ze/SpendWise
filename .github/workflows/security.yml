@@ -68,8 +68,7 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
-      - name: Verify app lockfile
-        working-directory: app
+      - name: Verify workspace lockfile
         run: flutter pub get --enforce-lockfile
 
   vulnerabilities:

@@ -1,9 +1,9 @@
-# Every package that the format, analyze and plugin checks cover, one per line: <path> <dart|flutter>.
+# Every package that the format, analyze and plugin checks cover, one path per line.
 # tool/packages.sh reads this file for the pre-commit hook, tool/analyze_changed.sh and CI.
-packages/domain dart
-packages/analysis dart
-packages/test_support dart
-packages/spendwise_lints dart
-packages/ocr flutter
-app flutter
-tool dart
+packages/domain
+packages/analysis
+packages/test_support
+packages/spendwise_lints
+packages/ocr
+app
+tool
