@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -60,7 +60,7 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.format == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -93,7 +93,7 @@ jobs:
   hygiene:
     name: Repository hygiene
     needs: changes
-    if: needs.changes.outputs.code != 'true'
+    if: needs.changes.outputs.hygiene == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -116,7 +116,7 @@ jobs:
   analyze:
     name: Analyze (strict rules)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.analyze == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -157,10 +157,14 @@ jobs:
     timeout-minutes: 5
 
     outputs:
-      code: ${{ steps.paths.outputs.code }}
-      domain: ${{ steps.paths.outputs.domain }}
-      analysis: ${{ steps.paths.outputs.analysis }}
-      ocr: ${{ steps.paths.outputs.ocr }}
+      format: ${{ steps.paths.outputs.format }}
+      hygiene: ${{ steps.paths.outputs.hygiene }}
+      analyze: ${{ steps.paths.outputs.analyze }}
+      domain-tests: ${{ steps.paths.outputs.domain-tests }}
+      analysis-tests: ${{ steps.paths.outputs.analysis-tests }}
+      ocr-tests: ${{ steps.paths.outputs.ocr-tests }}
+      app-tests: ${{ steps.paths.outputs.app-tests }}
+      generated-code: ${{ steps.paths.outputs.generated-code }}
       app_coverage: ${{ steps.paths.outputs.app_coverage }}
 
     steps:
@@ -189,6 +193,7 @@ jobs:
             [ -z "$base" ] || grep -qE '^docs/BANNED\.md$' <<< "$files" ||
               grep -qvE '^docs/|\.md$' <<< "$files"
           }
+          docs_only() { ! not_docs; }
           flag() { if "$@"; then echo true; else echo false; fi; }
 
           shared='^tool/|^\.github/workflows/quality\.yml$|^\.github/actions/'
@@ -197,18 +202,24 @@ jobs:
           # app source changed and on pushes, which have no base to diff against.
           app_source_edited() { [ -n "$base" ] && grep -qE '^app/lib/.*\.dart$' <<< "$files"; }
 
+          code="$(flag not_docs)"
+
           {
-            echo "code=$(flag not_docs)"
-            echo "domain=$(flag changed "^packages/(domain|test_support)/|$shared")"
-            echo "analysis=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")"
-            echo "ocr=$(flag changed "^packages/ocr/|$shared")"
+            echo "format=$code"
+            echo "hygiene=$(flag docs_only)"
+            echo "analyze=$code"
+            echo "domain-tests=$(flag changed "^packages/(domain|test_support)/|$shared")"
+            echo "analysis-tests=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")"
+            echo "ocr-tests=$(flag changed "^packages/ocr/|$shared")"
+            echo "app-tests=$code"
+            echo "generated-code=$code"
             echo "app_coverage=$(flag app_source_edited)"
           } >> "$GITHUB_OUTPUT"
 
   domain-tests:
     name: Tests (domain)
     needs: changes
-    if: needs.changes.outputs.domain == 'true'
+    if: needs.changes.outputs.domain-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -243,7 +254,7 @@ jobs:
   analysis-tests:
     name: Tests (analysis)
     needs: changes
-    if: needs.changes.outputs.analysis == 'true'
+    if: needs.changes.outputs.analysis-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -278,7 +289,7 @@ jobs:
   ocr-tests:
     name: Tests (ocr)
     needs: changes
-    if: needs.changes.outputs.ocr == 'true'
+    if: needs.changes.outputs.ocr-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -303,7 +314,7 @@ jobs:
   app-tests:
     name: App tests (shard ${{ matrix.shard }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.app-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -355,7 +366,7 @@ jobs:
   app-coverage:
     name: Tests (app)
     needs: [changes, app-tests]
-    if: ${{ !cancelled() }}
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -428,7 +439,7 @@ jobs:
   generated-code:
     name: Generated code drift
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.generated-code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -504,3 +515,32 @@ jobs:
           fi
 
           echo "Generated code is up to date."
+
+  gate:
+    name: Quality
+    needs:
+      - changes
+      - workflow-lint
+      - format
+      - hygiene
+      - analyze
+      - domain-tests
+      - analysis-tests
+      - ocr-tests
+      - app-tests
+      - app-coverage
+      - generated-code
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require every job to pass or be skipped on purpose
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: tool/ci_gate.sh
