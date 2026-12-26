@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 5
 
     outputs:
-      lockfile-integrity: ${{ steps.paths.outputs.lockfile-integrity }}
+      lockfile-integrity: ${{ steps.plan.outputs.lockfile-integrity }}
 
     steps:
       - name: Checkout
@@ -39,24 +39,20 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # A skipped job counts as passing for required checks. Pushes, scheduled and manual runs
-      # always verify.
-      - name: Classify changed files
-        id: paths
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+
+      # Without a base (pushes, scheduled and manual runs) the plan selects everything.
+      - name: Select what to run
+        id: plan
         shell: bash
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          pubspec_paths='pubspec\.(yaml|lock)$|^\.github/workflows/security\.yml$|^\.github/actions/'
-          files=""
-          if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
-          if [ -z "$base" ] || grep -qE "$pubspec_paths" <<< "$files"; then
-            echo "lockfile-integrity=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "lockfile-integrity=false" >> "$GITHUB_OUTPUT"
-          fi
+          dart tool/ci_plan.dart --workflow security ${base:+--base "$base"} \
+            --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
 
   lockfile-integrity:
     name: Lockfile integrity

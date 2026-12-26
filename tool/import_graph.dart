@@ -2,6 +2,7 @@ import 'dart:math' show min;
 
 import 'package:yaml/yaml.dart';
 
+import 'dart_imports.dart';
 import 'findings.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
@@ -21,18 +22,9 @@ const unusedDependencyRule = RepoRule(
 );
 const List<RepoRule> graphRules = [cycleRule, unusedDependencyRule];
 
-const _dartExtension = '.dart';
-const _packagePrefix = 'package:';
-const _dartPrefix = 'dart:';
 const _optionsFile = 'analysis_options.yaml';
-const _newline = '\n';
 const _includeKey = 'include';
 const _commandLineOnlyDependencies = {'build_runner', 'drift_dev', 'coverage'};
-final _directive = RegExp(
-  r"^[ \t]*(?:import|export)\s+'([^']+)'((?:\s+if\s*\([^)]*\)\s*'[^']+')*)",
-  multiLine: true,
-);
-final _configuredUri = RegExp(r"if\s*\([^)]*\)\s*'([^']+)'");
 final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
 class _Edge {
@@ -43,36 +35,7 @@ class _Edge {
 }
 
 Iterable<String> _dartFilesUnder(RepoFiles files, String root) =>
-    files.under(root).where((path) => path.endsWith(_dartExtension));
-
-String? _resolve(String uri, String from, Map<String, RepoPackage> byName) {
-  if (uri.startsWith(_dartPrefix)) return null;
-  if (!uri.startsWith(_packagePrefix)) {
-    return normalizePath('${from.substring(0, from.lastIndexOf('/'))}/$uri');
-  }
-  final rest = uri.substring(_packagePrefix.length);
-  final package = byName[rest.substring(0, rest.indexOf('/'))];
-  if (package == null) return null;
-  final inside = rest.substring(rest.indexOf('/') + 1);
-  return normalizePath('${package.libPath}/$inside');
-}
-
-List<({int line, String uri})> _directiveUris(String text) {
-  final found = <({int line, String uri})>[];
-  var line = 1;
-  var scanned = 0;
-  for (final match in _directive.allMatches(text)) {
-    line += _newline.allMatches(text.substring(scanned, match.start)).length;
-    scanned = match.start;
-    final uris = [
-      match.group(1)!,
-      for (final configured in _configuredUri.allMatches(match.group(2)!))
-        configured.group(1)!,
-    ];
-    found.addAll([for (final uri in uris) (line: line, uri: uri)]);
-  }
-  return found;
-}
+    files.under(root).where((path) => path.endsWith(dartExtension));
 
 List<_Edge> _edgesOf(
   String path,
@@ -80,8 +43,8 @@ List<_Edge> _edgesOf(
   Map<String, RepoPackage> byName,
 ) {
   final edges = <_Edge>[];
-  for (final directive in _directiveUris(text)) {
-    final target = _resolve(directive.uri, path, byName);
+  for (final directive in importUris(text)) {
+    final target = resolveUri(directive.uri, path, byName);
     if (target != null) edges.add(_Edge(target, directive.line));
   }
   return edges;
@@ -174,8 +137,8 @@ List<Finding> cycleFindings({
 }
 
 Set<String> _importedPackages(String text) => {
-  for (final directive in _directiveUris(text))
-    if (directive.uri.startsWith(_packagePrefix))
+  for (final directive in importUris(text))
+    if (directive.uri.startsWith(packagePrefix))
       _packageReference.firstMatch(directive.uri)!.group(1)!,
 };
 
@@ -192,7 +155,7 @@ Iterable<String> _relativeIncludes(String options) {
   final include = root is YamlMap ? root[_includeKey] : null;
   final includes = include is YamlList ? include : [include];
   return includes.whereType<String>().where(
-    (uri) => !uri.startsWith(_packagePrefix),
+    (uri) => !uri.startsWith(packagePrefix),
   );
 }
 

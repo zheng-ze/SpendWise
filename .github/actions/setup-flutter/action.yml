@@ -4,10 +4,36 @@ description: Install the Flutter version that app/pubspec.yaml pins. Check out t
 runs:
   using: composite
   steps:
+    # Only main saves caches. A copy per pull request would push main's own out of the 10 GB limit, so
+    # other runs restore without saving.
+    - name: Find the cache keys
+      if: github.ref != 'refs/heads/main'
+      id: flutter
+      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: stable
+        flutter-version-file: app/pubspec.yaml
+        dry-run: true
+
+    - name: Restore Flutter
+      if: github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.CACHE-KEY }}
+
+    - name: Restore pub dependencies
+      if: github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.PUB-CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
+        restore-keys: ${{ steps.flutter.outputs.PUB-CACHE-KEY }}-
+
     - name: Install Flutter
       uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
       with:
         channel: stable
         flutter-version-file: app/pubspec.yaml
-        cache: true
-        pub-cache: true
+        cache: ${{ github.ref == 'refs/heads/main' }}
+        pub-cache: ${{ github.ref == 'refs/heads/main' }}

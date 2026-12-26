@@ -6,7 +6,6 @@ import 'test_state_lines.dart';
 
 const testsGroup = 'tests';
 const ioSeams = [
-  'app/test/conventions/repo_conventions_test.dart',
   'app/test/platform/orientation_config_test.dart',
   'app/test/persistence/schema_snapshot_test.dart',
   'app/test/persistence/database_connection_native_test.dart',

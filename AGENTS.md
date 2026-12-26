@@ -83,7 +83,8 @@ change, and record a reason that code cannot express in the feature's entry unde
 
 Run `cd packages/domain && dart format . && dart test`, then `cd packages/analysis && dart format . && dart test`,
 then `cd app && flutter test`, then
-`tool/analyze_changed.sh --staged` (or `--base origin/main`). Analyzer errors, warnings and info-level
+`tool/analyze_changed.sh --staged` (or `--base origin/main`). CI runs only the tests and packages that
+`tool/ci_plan.dart` selects from the changed files. Analyzer errors, warnings and info-level
 lints must be zero in every package. The shared lint set is `very_good_analysis` in the root
 `analysis_options.yaml`; do not add per-package lint lists or `// ignore` comments. Source conventions
 apply to every file you edit, including violations that were already there; fix them in the same

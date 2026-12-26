@@ -30,17 +30,22 @@ Map<String, String> _deviceType(String name, String family) => {
   'productFamily': family,
 };
 
+const _flowNames = ['entries', 'plans'];
+
+RunRequest _parse(List<String> arguments) =>
+    parseArguments(arguments, flowNames: _flowNames);
+
 void main() {
   group('parseArguments', () {
     test('runs everything when given nothing', () {
-      final request = parseArguments([]);
+      final request = _parse([]);
 
       expect(request.platforms, isEmpty);
       expect(request.target, 'integration_test/app_test.dart');
     });
 
     test('narrows by platform and flow', () {
-      final request = parseArguments([
+      final request = _parse([
         '--platform',
         'ios',
         '--platform',
@@ -50,19 +55,140 @@ void main() {
       ]);
 
       expect(request.platforms, {FlowPlatform.ios, FlowPlatform.macos});
-      expect(request.target, 'integration_test/targets/entries.dart');
+      expect(request.flows, {'entries'});
+      expect(request.target, flowTargetPath);
+    });
+
+    test('takes several flows and counts a repeated one once', () {
+      final request = _parse([
+        '--flow',
+        'plans',
+        '--flow',
+        'entries',
+        '--flow',
+        'plans',
+      ]);
+
+      expect(request.flows, {'plans', 'entries'});
+    });
+
+    test('lists the valid names for an unknown flow', () {
+      expect(
+        () => _parse(['--flow', 'entry']),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'message',
+            'Unknown flow: entry. Use one of: entries, plans',
+          ),
+        ),
+      );
     });
 
     for (final arguments in [
       ['--unknown', 'x'],
       ['--platform'],
       ['--platform', 'web'],
+      ['--flow'],
       ['--flow', '../escape'],
     ]) {
       test('rejects $arguments', () {
-        expect(() => parseArguments(arguments), throwsFormatException);
+        expect(() => _parse(arguments), throwsFormatException);
       });
     }
+  });
+
+  test('the flow target imports and calls only the given groups', () {
+    final source = flowTargetSource({
+      'plan_flows.dart': 'planFlows',
+      'entry_flows.dart': 'entryFlows',
+    });
+
+    expect(source, '''
+import 'package:integration_test/integration_test.dart';
+
+import '../../integration_test/flows/entry_flows.dart';
+import '../../integration_test/flows/plan_flows.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  planFlows();
+  entryFlows();
+}
+''');
+  });
+
+  group('appBuild', () {
+    AppBuild? build(FlowPlatform platform, {String abi = 'x86_64'}) =>
+        appBuild(platform, target: flowTargetPath, hostAbi: abi);
+
+    for (final (abi, targetPlatform) in [
+      ('x86_64', 'android-x64'),
+      ('arm64-v8a', 'android-arm64'),
+    ]) {
+      test('builds a debug APK for an $abi emulator only', () {
+        final android = build(FlowPlatform.android, abi: abi)!;
+
+        expect(android.arguments, [
+          'build',
+          'apk',
+          '--debug',
+          '--target=$flowTargetPath',
+          '--target-platform=$targetPlatform',
+        ]);
+        expect(android.binary, 'build/app/outputs/flutter-apk/app-debug.apk');
+        expect(android.environment, isEmpty);
+      });
+    }
+
+    for (final (abi, arch) in [('x86_64', 'x86_64'), ('arm64-v8a', 'arm64')]) {
+      test('builds a debug simulator app for an $abi host only', () {
+        final ios = build(FlowPlatform.ios, abi: abi)!;
+
+        expect(ios.arguments, [
+          'build',
+          'ios',
+          '--simulator',
+          '--debug',
+          '--target=$flowTargetPath',
+        ]);
+        expect(ios.binary, 'build/ios/iphonesimulator/Runner.app');
+        expect(ios.environment, {'FLUTTER_XCODE_ARCHS': arch});
+      });
+    }
+
+    for (final platform in FlowPlatform.values.where((it) => !it.isPhone)) {
+      test('leaves the ${platform.name} build to flutter drive', () {
+        expect(build(platform), isNull);
+      });
+    }
+  });
+
+  group('driveArguments', () {
+    const plain = [
+      'drive',
+      '--driver=test_driver/integration_test.dart',
+      '--target=integration_test/app_test.dart',
+    ];
+
+    List<String> drive({String? binary}) => driveArguments(
+      target: 'integration_test/app_test.dart',
+      deviceID: 'device-1',
+      binary: binary,
+    );
+
+    test('lets flutter drive build the app', () {
+      expect(drive(), [...plain, '-d', 'device-1']);
+    });
+
+    test('drives a prebuilt app', () {
+      expect(drive(binary: 'app.apk'), [
+        ...plain,
+        '--use-application-binary=app.apk',
+        '-d',
+        'device-1',
+      ]);
+    });
   });
 
   group('platform selection', () {

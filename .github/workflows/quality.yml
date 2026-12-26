@@ -75,17 +75,22 @@ jobs:
 
       - name: Get dependencies
         shell: bash
+        env:
+          PACKAGES: ${{ needs.changes.outputs.packages }}
         run: |
           source tool/packages.sh
-          for package in "${packages[@]}"; do
+          read -r -a selected <<< "$PACKAGES"
+          for package in "${selected[@]}"; do
             pub_get "$package"
           done
 
       - name: Check formatting
         shell: bash
+        env:
+          PACKAGES: ${{ needs.changes.outputs.packages }}
         run: |
-          source tool/packages.sh
-          for package in "${packages[@]}"; do
+          read -r -a selected <<< "$PACKAGES"
+          for package in "${selected[@]}"; do
             echo "format: $package"
             (cd "$package" && dart format --output=none --set-exit-if-changed .)
           done
@@ -130,26 +135,72 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/setup-flutter
 
+      # The conventions run imports the tool package, whichever packages are analyzed.
       - name: Get dependencies
         shell: bash
+        env:
+          PACKAGES: ${{ needs.changes.outputs.packages }}
         run: |
           source tool/packages.sh
-          for package in "${packages[@]}"; do
+          read -r -a selected <<< "$PACKAGES"
+          for package in tool "${selected[@]}"; do
             pub_get "$package"
           done
 
-      - name: Test lint plugin
+      - name: Analyze
+        shell: bash
+        env:
+          PACKAGES: ${{ needs.changes.outputs.packages }}
+        run: |
+          tool/analyze_changed.sh --base "$DIFF_BASE" --packages "$PACKAGES"
+
+  lint-plugin-tests:
+    name: Tests (lint plugin)
+    needs: changes
+    if: needs.changes.outputs.lint-plugin-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Get dependencies
+        working-directory: packages/spendwise_lints
+        run: dart pub get
+
+      - name: Run tests
         working-directory: packages/spendwise_lints
         run: dart test --test-randomize-ordering-seed=random
 
-      - name: Test repository tools
+  tool-tests:
+    name: Tests (tool)
+    needs: changes
+    if: needs.changes.outputs.tool-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Get dependencies
+        working-directory: tool
+        run: dart pub get
+
+      - name: Run tests
         working-directory: tool
         run: dart test --test-randomize-ordering-seed=random
-
-      - name: Analyze
-        shell: bash
-        run: |
-          tool/analyze_changed.sh --base "$DIFF_BASE"
 
   changes:
     name: Changed paths
@@ -157,15 +208,22 @@ jobs:
     timeout-minutes: 5
 
     outputs:
-      format: ${{ steps.paths.outputs.format }}
-      hygiene: ${{ steps.paths.outputs.hygiene }}
-      analyze: ${{ steps.paths.outputs.analyze }}
-      domain-tests: ${{ steps.paths.outputs.domain-tests }}
-      analysis-tests: ${{ steps.paths.outputs.analysis-tests }}
-      ocr-tests: ${{ steps.paths.outputs.ocr-tests }}
-      app-tests: ${{ steps.paths.outputs.app-tests }}
-      generated-code: ${{ steps.paths.outputs.generated-code }}
-      app_coverage: ${{ steps.paths.outputs.app_coverage }}
+      format: ${{ steps.plan.outputs.format }}
+      analyze: ${{ steps.plan.outputs.analyze }}
+      generated-code: ${{ steps.plan.outputs.generated-code }}
+      hygiene: ${{ steps.plan.outputs.hygiene }}
+      tool-tests: ${{ steps.plan.outputs.tool-tests }}
+      lint-plugin-tests: ${{ steps.plan.outputs.lint-plugin-tests }}
+      domain-tests: ${{ steps.plan.outputs.domain-tests }}
+      analysis-tests: ${{ steps.plan.outputs.analysis-tests }}
+      ocr-tests: ${{ steps.plan.outputs.ocr-tests }}
+      app-tests: ${{ steps.plan.outputs.app-tests }}
+      app-coverage: ${{ steps.plan.outputs.app-coverage }}
+      packages: ${{ steps.plan.outputs.packages }}
+      domain-files: ${{ steps.plan.outputs.domain-files }}
+      analysis-files: ${{ steps.plan.outputs.analysis-files }}
+      ocr-files: ${{ steps.plan.outputs.ocr-files }}
+      app-shards: ${{ steps.plan.outputs.app-shards }}
 
     steps:
       - name: Checkout
@@ -174,47 +232,20 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # A skipped job counts as passing for required checks, unlike a workflow-level paths filter.
-      # Pushes and manual runs always run everything.
-      - name: Classify changed files
-        id: paths
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+
+      # Without a base (pushes and manual runs) the plan selects everything.
+      - name: Select what to run
+        id: plan
         shell: bash
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          files=""
-          if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
-
-          changed() { [ -z "$base" ] || grep -qE "$1" <<< "$files"; }
-          # docs/BANNED.md is checked against the rules by tool tests, so it counts as code.
-          not_docs() {
-            [ -z "$base" ] || grep -qE '^docs/BANNED\.md$' <<< "$files" ||
-              grep -qvE '^docs/|\.md$' <<< "$files"
-          }
-          docs_only() { ! not_docs; }
-          flag() { if "$@"; then echo true; else echo false; fi; }
-
-          shared='^tool/|^\.github/workflows/quality\.yml$|^\.github/actions/'
-
-          # Coverage is only gated on edited app files, so skip the instrumentation cost when no
-          # app source changed and on pushes, which have no base to diff against.
-          app_source_edited() { [ -n "$base" ] && grep -qE '^app/lib/.*\.dart$' <<< "$files"; }
-
-          code="$(flag not_docs)"
-
-          {
-            echo "format=$code"
-            echo "hygiene=$(flag docs_only)"
-            echo "analyze=$code"
-            echo "domain-tests=$(flag changed "^packages/(domain|test_support)/|$shared")"
-            echo "analysis-tests=$(flag changed "^packages/(analysis|domain|test_support)/|$shared")"
-            echo "ocr-tests=$(flag changed "^packages/ocr/|$shared")"
-            echo "app-tests=$code"
-            echo "generated-code=$code"
-            echo "app_coverage=$(flag app_source_edited)"
-          } >> "$GITHUB_OUTPUT"
+          dart tool/ci_plan.dart --workflow quality ${base:+--base "$base"} \
+            --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
 
   domain-tests:
     name: Tests (domain)
@@ -239,7 +270,12 @@ jobs:
 
       - name: Run tests
         working-directory: packages/domain
-        run: dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random
+        shell: bash
+        env:
+          FILES: ${{ needs.changes.outputs.domain-files }}
+        run: |
+          read -r -a files <<< "$FILES"
+          dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random "${files[@]}"
 
       - name: Require coverage on edited files
         shell: bash
@@ -274,7 +310,12 @@ jobs:
 
       - name: Run tests
         working-directory: packages/analysis
-        run: dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random
+        shell: bash
+        env:
+          FILES: ${{ needs.changes.outputs.analysis-files }}
+        run: |
+          read -r -a files <<< "$FILES"
+          dart run coverage:test_with_coverage --branch-coverage -- --test-randomize-ordering-seed=random "${files[@]}"
 
       - name: Require coverage on edited files
         shell: bash
@@ -309,10 +350,15 @@ jobs:
 
       - name: Run tests
         working-directory: packages/ocr
-        run: flutter test --test-randomize-ordering-seed=random
+        shell: bash
+        env:
+          FILES: ${{ needs.changes.outputs.ocr-files }}
+        run: |
+          read -r -a files <<< "$FILES"
+          flutter test --test-randomize-ordering-seed=random "${files[@]}"
 
   app-tests:
-    name: App tests (shard ${{ matrix.shard }})
+    name: App tests (shard ${{ matrix.index }})
     needs: changes
     if: needs.changes.outputs.app-tests == 'true'
     runs-on: ubuntu-latest
@@ -321,7 +367,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        include: ${{ fromJSON(needs.changes.outputs.app-shards) }}
 
     steps:
       - name: Checkout
@@ -342,27 +388,25 @@ jobs:
         working-directory: app
         shell: bash
         env:
-          COVERAGE: ${{ needs.changes.outputs.app_coverage }}
-          SHARD: ${{ matrix.shard }}
-          SHARDS: ${{ strategy.job-total }}
+          COVERAGE: ${{ needs.changes.outputs.app-coverage }}
+          FILES: ${{ matrix.files }}
         run: |
-          mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort |
-            awk -v total="$SHARDS" -v index_="$SHARD" '(NR - 1) % total == index_')
+          read -r -a files <<< "$FILES"
           flags=(--no-pub --test-randomize-ordering-seed=random)
           if [ "$COVERAGE" = true ]; then flags+=(--coverage); fi
           flutter test "${flags[@]}" "${files[@]}"
 
       - name: Upload shard coverage
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: app-lcov-${{ matrix.shard }}
+          name: app-lcov-${{ matrix.index }}
           path: app/coverage/lcov.info
           if-no-files-found: error
           retention-days: 1
 
-  # Keeps the required check name "Tests (app)" while the tests run in shards. Both coverage tools
-  # take the maximum hit count per line, so concatenated shard reports merge correctly.
+  # Gates coverage across the shards. Both coverage tools take the maximum hit count per line, so
+  # concatenated shard reports merge correctly.
   app-coverage:
     name: Tests (app)
     needs: [changes, app-tests]
@@ -386,8 +430,6 @@ jobs:
             exit 1
           fi
 
-      # Without edited app source there is no coverage gate; the job still passes so the required
-      # check "Tests (app)" reports.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -395,25 +437,33 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Dart
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
 
       - name: Download shard coverage
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true' && needs.app-tests.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: app-lcov-*
           path: shard-coverage
 
+      # An edited app file can select no test at all. The empty report then fails that file below.
       - name: Merge shard coverage
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         shell: bash
+        env:
+          APP_TESTS_RESULT: ${{ needs.app-tests.result }}
         run: |
           mkdir -p app/coverage
-          cat shard-coverage/*/lcov.info > app/coverage/lcov.info
+          : > app/coverage/lcov.info
+          if [ "$APP_TESTS_RESULT" = success ]; then
+            reports="$(find shard-coverage -name lcov.info)"
+            test -n "$reports"
+            find shard-coverage -name lcov.info -exec cat {} + > app/coverage/lcov.info
+          fi
 
       - name: Require coverage on edited files
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         shell: bash
         run: |
           dart tool/coverage_changed.dart \
@@ -423,12 +473,12 @@ jobs:
             --base "$DIFF_BASE"
 
       - name: Write filtered coverage summary
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         working-directory: app
         run: dart tool/coverage_summary.dart coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
-        if: needs.changes.outputs.app_coverage == 'true'
+        if: needs.changes.outputs.app-coverage == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spendwise-coverage
@@ -454,13 +504,16 @@ jobs:
 
       - name: Prepare code generation
         shell: bash
+        env:
+          PACKAGES: ${{ needs.changes.outputs.packages }}
         run: |
           set -euo pipefail
 
           source tool/packages.sh
           : > /tmp/codegen-dirs
 
-          for directory in "${packages[@]}"; do
+          read -r -a selected <<< "$PACKAGES"
+          for directory in "${selected[@]}"; do
             if grep -Eq '^[[:space:]]*build_runner:' "$directory/pubspec.yaml"; then
               echo "Found build_runner in $directory"
               echo "$directory" >> /tmp/codegen-dirs
@@ -524,6 +577,8 @@ jobs:
       - format
       - hygiene
       - analyze
+      - lint-plugin-tests
+      - tool-tests
       - domain-tests
       - analysis-tests
       - ocr-tests

@@ -1,0 +1,564 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+import '../ci_plan.dart';
+import '../git_changed.dart';
+import '../repo_packages.dart';
+
+import 'support/memory_files.dart';
+import 'support/temp_repo.dart';
+
+const _packages = [
+  RepoPackage(path: 'packages/domain', name: 'domain'),
+  RepoPackage(path: 'packages/analysis', name: 'analysis'),
+  RepoPackage(path: 'packages/test_support', name: 'test_support'),
+  RepoPackage(path: 'packages/spendwise_lints', name: 'spendwise_lints'),
+  RepoPackage(path: 'packages/ocr', name: 'ocr'),
+  RepoPackage(path: 'app', name: 'spendwise'),
+  RepoPackage(path: 'tool', name: 'spendwise_tool'),
+];
+const _everyPackage =
+    'packages/domain packages/analysis packages/test_support '
+    'packages/spendwise_lints packages/ocr app tool';
+const _orientationTest = 'test/platform/orientation_config_test.dart';
+const _schemaTest = 'test/persistence/schema_snapshot_test.dart';
+const _screenTest = 'test/screen_test.dart';
+const List<String> _everyAppTest = [_schemaTest, _orientationTest, _screenTest];
+const _reachedPlatforms = ['android', 'linux', 'windows'];
+const _allPlatforms = ['ios', 'android', 'macos', 'linux', 'windows'];
+
+String _dependsOn(List<String> paths) => [
+  'dependencies:',
+  for (final path in paths) ...['  $path:', '    path: ../$path'],
+  '',
+].join('\n');
+
+const _appPubspec = '''
+dependencies:
+  analysis:
+    path: ../packages/analysis
+  ocr:
+    path: ../packages/ocr
+  path: ^1.9.1
+dev_dependencies:
+  build_runner: ^2.0.0
+''';
+
+Map<String, String> _repository() => {
+  'packages/domain/pubspec.yaml': _dependsOn(['test_support']),
+  'packages/analysis/pubspec.yaml': _dependsOn(['domain']),
+  'packages/test_support/pubspec.yaml': _dependsOn(['domain']),
+  'app/pubspec.yaml': _appPubspec,
+  'packages/domain/lib/money.dart': '',
+  'packages/domain/lib/unused.dart': '',
+  'packages/domain/test/money_test.dart': "import 'package:domain/money.dart';",
+  'packages/analysis/lib/summary.dart': "import 'package:domain/money.dart';",
+  'packages/analysis/test/summary_test.dart':
+      "import 'package:analysis/summary.dart';",
+  'packages/ocr/lib/ocr.dart': '',
+  'packages/ocr/test/ocr_test.dart': "import 'package:ocr/ocr.dart';",
+  'packages/ocr/test/fixtures_corpus_test.dart': '',
+  'app/lib/main.dart': "import 'screen.dart';",
+  'app/lib/screen.dart': '',
+  'app/lib/unreached.dart': '',
+  'app/lib/persistence/database/database.dart': '',
+  'app/test/screen_test.dart': "import '../lib/screen.dart';",
+  'app/test/$_orientationFile': '',
+  'app/test/persistence/schema_snapshot_test.dart': '',
+  'app/integration_test/app_test.dart': "import 'package:spendwise/main.dart';",
+};
+
+const _orientationFile = 'platform/orientation_config_test.dart';
+
+CiPlan _plan(Set<String>? changed, {Map<String, String>? repository}) =>
+    planFor(
+      changed: changed,
+      packages: _packages,
+      files: MemoryFiles(repository ?? _repository()),
+    );
+
+Map<String, String> _quality(
+  Set<String>? changed, {
+  Map<String, String>? repository,
+}) => _plan(changed, repository: repository).outputs(Workflow.quality);
+
+List<Map<String, dynamic>> _decoded(String json) =>
+    (jsonDecode(json) as List<dynamic>).cast<Map<String, dynamic>>();
+
+List<String> _platformsOf(Set<String>? changed) {
+  final outputs = _plan(changed).outputs(Workflow.integration);
+  final jobs = _decoded(outputs['flow-matrix']!);
+  return {for (final job in jobs) job['platform'] as String}.toList();
+}
+
+List<String> _appTests(Set<String>? changed) => [
+  for (final shard in _decoded(_quality(changed)['app-shards']!))
+    ...(shard['files'] as String).split(' '),
+];
+
+Map<String, String> _repositoryWithAppTests(int count) => {
+  for (var i = 0; i < count; i++)
+    'app/test/t${'$i'.padLeft(3, '0')}_test.dart': '',
+};
+
+List<Map<String, dynamic>> _shardsFor(int count) {
+  final repository = _repositoryWithAppTests(count);
+  final outputs = _quality(null, repository: repository);
+  return _decoded(outputs['app-shards']!);
+}
+
+void _expectEverything(Map<String, String> outputs) {
+  expect(outputs['packages'], _everyPackage);
+  expect(outputs['domain-files'], 'test/money_test.dart');
+  expect(outputs['analysis-files'], 'test/summary_test.dart');
+  expect(
+    outputs['ocr-files'],
+    'test/fixtures_corpus_test.dart test/ocr_test.dart',
+  );
+  for (final key in [
+    'format',
+    'analyze',
+    'generated-code',
+    'tool-tests',
+    'lint-plugin-tests',
+    'domain-tests',
+    'analysis-tests',
+    'ocr-tests',
+    'app-tests',
+  ]) {
+    expect(outputs[key], 'true', reason: key);
+  }
+  expect(outputs['hygiene'], 'false');
+}
+
+Map<String, String> _parsedOutputs(ProcessResult result) => {
+  for (final line in const LineSplitter().convert(result.stdout as String))
+    line.substring(0, line.indexOf('=')): line.substring(line.indexOf('=') + 1),
+};
+
+Future<Directory> _commitedRepository() async {
+  final repo = temporaryDirectory('ci_plan');
+  writeFiles(repo, {
+    'tool/packages.txt': 'app flutter\n',
+    'app/pubspec.yaml': 'name: spendwise\n',
+    'app/lib/screen.dart': '',
+    'app/lib/gone.dart': '',
+    'app/test/screen_test.dart': "import '../lib/screen.dart';",
+    'app/test/gone_test.dart': "import '../lib/gone.dart';",
+  });
+  await git(repo, ['init', '-q']);
+  await git(repo, ['add', '-A']);
+  await git(repo, ['commit', '-qm', 'base']);
+  return repo;
+}
+
+void main() {
+  final cli = File('ci_plan.dart').absolute.path;
+
+  group('without a base', () {
+    test('selects every test and job', () {
+      final outputs = _quality(null);
+
+      _expectEverything(outputs);
+      expect(outputs['app-coverage'], 'false');
+      expect(_appTests(null), _everyAppTest);
+    });
+
+    test('runs every flow, the arm64 build and the lockfile check', () {
+      final plan = _plan(null);
+
+      expect(_platformsOf(null), _allPlatforms);
+      expect(plan.outputs(Workflow.integration)['arm64'], 'true');
+      expect(plan.outputs(Workflow.security), {'lockfile-integrity': 'true'});
+    });
+  });
+
+  group('documentation', () {
+    test('runs hygiene only', () {
+      final outputs = _quality({'docs/SPEC.md', '.greptile/files.md'});
+
+      expect(outputs['hygiene'], 'true');
+      expect(outputs['packages'], isEmpty);
+      expect(outputs['app-shards'], '[]');
+      for (final key in [
+        'format',
+        'analyze',
+        'generated-code',
+        'tool-tests',
+        'app-tests',
+      ]) {
+        expect(outputs[key], 'false', reason: key);
+      }
+    });
+
+    test('runs no flow', () {
+      final plan = _plan({'README.md'});
+
+      expect(plan.outputs(Workflow.integration), {
+        'flows': 'false',
+        'flow-matrix': '[]',
+        'arm64': 'false',
+      });
+    });
+
+    test('runs tool and plugin tests for the banned-pattern tracker', () {
+      final outputs = _quality({'docs/BANNED.md'});
+
+      expect(outputs['tool-tests'], 'true');
+      expect(outputs['lint-plugin-tests'], 'true');
+      expect(outputs['hygiene'], 'true');
+      expect(outputs['analyze'], 'false');
+    });
+
+    test('runs hygiene for an empty change', () {
+      expect(_quality({})['hygiene'], 'true');
+    });
+  });
+
+  test('dependency changes run everything on every platform', () {
+    final changed = {'app/pubspec.lock'};
+
+    _expectEverything(_quality(changed));
+    expect(_platformsOf(changed), _allPlatforms);
+    expect(_plan(changed).outputs(Workflow.security), {
+      'lockfile-integrity': 'true',
+    });
+  });
+
+  test('repository tooling runs everything but the flows', () {
+    final changed = {'tool/conventions.dart'};
+
+    _expectEverything(_quality(changed));
+    expect(_platformsOf(changed), isEmpty);
+  });
+
+  test('an unrecognised path runs everything on every platform', () {
+    final changed = {'app/assets/fonts/font.ttf'};
+
+    _expectEverything(_quality(changed));
+    expect(_platformsOf(changed), _allPlatforms);
+  });
+
+  test('the lint plugin reanalyzes every package without package tests', () {
+    final outputs = _quality({'packages/spendwise_lints/lib/rule.dart'});
+
+    expect(outputs['packages'], _everyPackage);
+    expect(outputs['format'], 'true');
+    expect(outputs['lint-plugin-tests'], 'true');
+    expect(outputs['tool-tests'], 'true');
+    expect(outputs['app-tests'], 'false');
+    expect(outputs['domain-tests'], 'false');
+  });
+
+  group('Dart source', () {
+    test('selects the tests that reach it across packages', () {
+      final outputs = _quality({'packages/domain/lib/money.dart'});
+
+      expect(outputs['domain-files'], 'test/money_test.dart');
+      expect(outputs['analysis-files'], 'test/summary_test.dart');
+      expect(outputs['app-tests'], 'false');
+      expect(outputs['ocr-tests'], 'false');
+    });
+
+    test('selects dependent packages for analysis', () {
+      final outputs = _quality({'packages/domain/lib/money.dart'});
+
+      expect(
+        outputs['packages'],
+        'packages/domain packages/analysis packages/test_support app',
+      );
+      expect(outputs['generated-code'], 'true');
+      expect(outputs['tool-tests'], 'true');
+      expect(outputs['lint-plugin-tests'], 'false');
+    });
+
+    test('selects the packages that depend on a changed one', () {
+      final outputs = _quality({'packages/ocr/test/ocr_test.dart'});
+
+      expect(outputs['packages'], 'packages/ocr app');
+    });
+
+    test('runs the whole domain package for an edited lib file that no test '
+        'reaches', () {
+      final outputs = _quality({'packages/domain/lib/unused.dart'});
+
+      expect(outputs['domain-tests'], 'true');
+      expect(outputs['domain-files'], isEmpty);
+    });
+
+    test('runs the whole analysis package for an unreached lib file', () {
+      final outputs = _quality({'packages/analysis/lib/unused.dart'});
+
+      expect(outputs['analysis-tests'], 'true');
+      expect(outputs['analysis-files'], isEmpty);
+    });
+
+    test('gates app coverage for an edited lib file that no test reaches', () {
+      final outputs = _quality({'app/lib/unreached.dart'});
+
+      expect(outputs['app-coverage'], 'true');
+      expect(outputs['app-tests'], 'false');
+      expect(outputs['app-shards'], '[]');
+    });
+
+    test('does not gate app coverage for a test edit', () {
+      final outputs = _quality({'app/test/screen_test.dart'});
+
+      expect(outputs['app-coverage'], 'false');
+      expect(_appTests({'app/test/screen_test.dart'}), [_screenTest]);
+    });
+
+    test('runs three flow platforms when a flow reaches it', () {
+      expect(_platformsOf({'app/lib/screen.dart'}), _reachedPlatforms);
+    });
+
+    test('runs no flow when no flow reaches it', () {
+      expect(_platformsOf({'app/lib/unreached.dart'}), isEmpty);
+    });
+
+    test('runs every platform for platform-dependent Dart', () {
+      const path = 'app/lib/persistence/database/database.dart';
+
+      expect(_platformsOf({path}), _allPlatforms);
+    });
+
+    test('drops a deleted test from the lists', () {
+      final outputs = _quality({'packages/domain/test/removed_test.dart'});
+
+      expect(outputs['domain-files'], isEmpty);
+      expect(outputs['domain-tests'], 'false');
+    });
+
+    test('keeps only the new name of a renamed test', () {
+      final tests = _appTests({
+        'app/test/old_name_test.dart',
+        'app/test/screen_test.dart',
+      });
+
+      expect(tests, [_screenTest]);
+    });
+
+    test('selects the importers of a deleted file', () {
+      final repository = _repository()..remove('app/lib/screen.dart');
+
+      final outputs = _quality({'app/lib/screen.dart'}, repository: repository);
+
+      expect(outputs['app-shards'], contains(_screenTest));
+    });
+  });
+
+  group('platform folders', () {
+    for (final platform in _allPlatforms) {
+      test('$platform runs its own flows', () {
+        expect(_platformsOf({'app/$platform/Runner/file'}), [platform]);
+      });
+    }
+
+    test('ios runs the orientation test', () {
+      expect(_appTests({'app/ios/Runner/Info.plist'}), [_orientationTest]);
+    });
+
+    test('a folder without a mapped test still analyzes the app', () {
+      final outputs = _quality({'app/linux/CMakeLists.txt'});
+
+      expect(outputs['packages'], 'app');
+      expect(outputs['app-tests'], 'false');
+    });
+  });
+
+  test('schema snapshots run the snapshot test', () {
+    final changed = {'app/drift_schemas/drift_schema_v1.json'};
+
+    expect(_appTests(changed), [_schemaTest]);
+    expect(_platformsOf(changed), isEmpty);
+  });
+
+  test('OCR fixtures run the corpus test', () {
+    final outputs = _quality({'packages/ocr/test/fixtures/receipt.png'});
+
+    expect(outputs['ocr-files'], 'test/fixtures_corpus_test.dart');
+    expect(outputs['ocr-tests'], 'true');
+  });
+
+  test('test configuration runs every test of its package', () {
+    final tests = _appTests({'app/test/flutter_test_config.dart'});
+
+    expect(tests, _everyAppTest);
+  });
+
+  test('a change that matches several rows selects their union', () {
+    final changed = {
+      'docs/SPEC.md',
+      'app/ios/Runner/Info.plist',
+      'app/lib/screen.dart',
+    };
+
+    expect(_appTests(changed), [_orientationTest, _screenTest]);
+    expect(_platformsOf(changed), ['ios', ..._reachedPlatforms]);
+  });
+
+  group('app shards', () {
+    for (final (files, shards) in [
+      (0, 0),
+      (1, 1),
+      (34, 1),
+      (35, 2),
+      (272, 8),
+      (300, 8),
+    ]) {
+      test('splits $files files into $shards jobs', () {
+        expect(_shardsFor(files), hasLength(shards));
+      });
+    }
+
+    test('deals sorted files round-robin', () {
+      final shards = _shardsFor(35);
+
+      expect(shards[1]['index'], 1);
+      expect(shards[1]['files'], startsWith('test/t001_test.dart test/t003'));
+    });
+
+    test('gives every file to exactly one shard', () {
+      final dealt = [
+        for (final shard in _shardsFor(300))
+          ...(shard['files'] as String).split(' '),
+      ];
+
+      expect(dealt.toSet(), hasLength(300));
+      expect(dealt, hasLength(300));
+    });
+  });
+
+  test('the flow matrix describes each job', () {
+    final outputs = _plan({'app/linux/main.cc'}).outputs(Workflow.integration);
+    final jobs = _decoded(outputs['flow-matrix']!);
+
+    expect(outputs['flows'], 'true');
+    expect(jobs.map((job) => job['shard']), [1, 2]);
+    expect(jobs.first, {
+      'platform': 'linux',
+      'name': 'Linux',
+      'runner': 'ubuntu-24.04',
+      'wrapper': 'xvfb-run --auto-servernum',
+      'shard': 1,
+      'groups': 'entries,plans',
+    });
+  });
+
+  test('every platform has its runner', () {
+    final outputs = _plan(null).outputs(Workflow.integration);
+    final runners = {
+      for (final job in _decoded(outputs['flow-matrix']!))
+        job['name']: job['runner'],
+    };
+
+    expect(runners, {
+      'iOS': 'macos-26',
+      'Android': 'ubuntu-24.04',
+      'macOS': 'macos-26',
+      'Linux': 'ubuntu-24.04',
+      'Windows': 'windows-2022',
+    });
+  });
+
+  test('the summary states why and what was selected', () {
+    final summary = _plan({'app/lib/screen.dart'}).summary(Workflow.quality);
+
+    expect(summary, contains('- `app/lib/screen.dart`: Dart source'));
+    expect(summary, contains('- `app-tests`: `true`'));
+  });
+
+  group('command line', () {
+    test('selects from the changes since the base', () async {
+      final repo = await _commitedRepository();
+      File('${repo.path}/app/lib/gone.dart').deleteSync();
+      writeFile(repo, 'app/lib/screen.dart', 'const a = 1;');
+      await git(repo, ['commit', '-qam', 'change']);
+
+      final result = await runCli(cli, repo, [
+        '--workflow',
+        'quality',
+        '--base',
+        'HEAD~1',
+        '--summary',
+        'summary.md',
+      ]);
+
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect(
+        _parsedOutputs(result)['app-shards'],
+        contains('test/gone_test.dart test/screen_test.dart'),
+      );
+      expect(
+        File('${repo.path}/summary.md').readAsStringSync(),
+        contains('app/lib/gone.dart'),
+      );
+    });
+
+    test('selects everything without a base', () async {
+      final repo = await _commitedRepository();
+
+      final result = await runCli(cli, repo, ['--workflow', 'security']);
+
+      expect(result.stdout, 'lockfile-integrity=true\n');
+    });
+
+    test('appends to an existing summary', () async {
+      final repo = await _commitedRepository();
+      writeFile(repo, 'summary.md', 'earlier\n');
+
+      await runCli(cli, repo, [
+        '--workflow',
+        'security',
+        '--summary',
+        'summary.md',
+      ]);
+
+      final summary = File('${repo.path}/summary.md').readAsStringSync();
+      expect(summary, startsWith('earlier\n### CI plan: security'));
+    });
+
+    test('fails when git fails', () async {
+      final repo = await _commitedRepository();
+
+      final result = await runCli(cli, repo, [
+        '--workflow',
+        'quality',
+        '--base',
+        'no-such-ref',
+      ]);
+
+      expect(result.exitCode, gitFailureExitCode);
+      expect(result.stdout, isEmpty);
+      expect(result.stderr, contains('no-such-ref'));
+    });
+
+    test('fails outside the repository root', () async {
+      final empty = temporaryDirectory('ci_plan_empty');
+
+      final result = await runCli(cli, empty, ['--workflow', 'quality']);
+
+      expect(result.exitCode, 1);
+      expect(result.stderr, contains('no packages found'));
+    });
+
+    for (final arguments in [
+      <String>[],
+      ['--workflow'],
+      ['--workflow', 'release'],
+      ['--workflow', 'quality', '--base', ''],
+      ['--workflow', 'quality', '--verbose', 'x'],
+    ]) {
+      test('rejects $arguments', () async {
+        final repo = temporaryDirectory('ci_plan_usage');
+
+        final result = await runCli(cli, repo, arguments);
+
+        expect(result.exitCode, 2);
+        expect(result.stderr, contains('usage:'));
+      });
+    }
+  });
+}

@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'flow_shards.dart';
 import 'integration_devices.dart';
 import 'integration_plan.dart';
 
 const _usageExitCode = 64;
 const _interruptExitCode = 130;
-const _driveTimeout = Duration(minutes: 45);
+const _flutterTimeout = Duration(minutes: 45);
 const _drainTimeout = Duration(seconds: 30);
 const _screenshotsPath = 'build/integration_screenshots';
 const _resultsPath = 'build/integration';
@@ -17,16 +18,11 @@ final Uri _app = Platform.script.resolve('../app/');
 Future<void> main(List<String> arguments) async {
   final RunRequest request;
   try {
-    request = parseArguments(arguments);
+    request = parseArguments(arguments, flowNames: flowGroups.keys);
   } on FormatException catch (error) {
     _fail(error.message);
     return;
   }
-  if (!File.fromUri(_app.resolve(request.target)).existsSync()) {
-    _fail('No such flow: ${request.flow}');
-    return;
-  }
-
   final available = await availablePlatforms();
   final missing = unavailableRequests(request, available);
   if (missing.isNotEmpty) {
@@ -34,6 +30,7 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
+  if (request.flows.isNotEmpty) _writeFlowTarget(request.flows);
   final selected = platformsToRun(request, available);
   final skipped = FlowPlatform.values.toSet().difference(selected);
   if (Platform.isMacOS) await _keepDisplayAwake();
@@ -51,6 +48,16 @@ Future<void> main(List<String> arguments) async {
   _report(results, skipped);
   exitCode = runPassed(request, results) ? 0 : 1;
   if (interrupted.isCompleted) exitCode = _interruptExitCode;
+}
+
+void _writeFlowTarget(Set<String> flows) {
+  final functionByFile = {
+    for (final MapEntry(:key, :value) in flowGroups.entries)
+      if (flows.contains(key)) value.file: value.function,
+  };
+  File.fromUri(_app.resolve(flowTargetPath))
+    ..createSync(recursive: true)
+    ..writeAsStringSync(flowTargetSource(functionByFile));
 }
 
 Future<void> _keepDisplayAwake() async {
@@ -86,16 +93,43 @@ Future<bool> _runOn(
 ) async {
   stdout.writeln('== ${platform.name}');
   final results = _emptyResults(platform);
-  final DeviceLease lease;
+  final log = File.fromUri(results.uri.resolve('drive.log')).openWrite();
+  final flutter = _Flutter(log, interrupted);
   try {
-    lease = await leaseDevice(platform, results, interrupted);
+    return await _buildThenDrive(platform, request.target, results, flutter);
   } on Exception catch (error) {
     stderr.writeln('${platform.name}: $error');
     return false;
+  } finally {
+    await log.close();
+  }
+}
+
+Future<bool> _buildThenDrive(
+  FlowPlatform platform,
+  String target,
+  Directory results,
+  _Flutter flutter,
+) async {
+  final build = platform.isPhone
+      ? appBuild(platform, target: target, hostAbi: await hostAbi())
+      : null;
+  if (build != null) {
+    final built = await flutter.run(
+      build.arguments,
+      environment: build.environment,
+    );
+    if (!built) return false;
   }
 
+  final lease = await leaseDevice(platform, results, flutter.interrupted);
   try {
-    return await _drive(results, lease.id, request.target, interrupted);
+    final arguments = driveArguments(
+      target: target,
+      deviceID: lease.id,
+      binary: build?.binary,
+    );
+    return await _drive(flutter, arguments, results);
   } finally {
     await lease.release();
   }
@@ -110,55 +144,64 @@ Directory _emptyResults(FlowPlatform platform) {
 }
 
 Future<bool> _drive(
+  _Flutter flutter,
+  List<String> arguments,
   Directory results,
-  String deviceID,
-  String target,
-  Future<void> interrupted,
 ) async {
   final screenshots = Directory.fromUri(_app.resolve(_screenshotsPath));
   if (screenshots.existsSync()) screenshots.deleteSync(recursive: true);
 
-  final log = File.fromUri(results.uri.resolve('drive.log')).openWrite();
-  final process = await Process.start(
-    'flutter',
-    [
-      'drive',
-      '--driver=test_driver/integration_test.dart',
-      '--target=$target',
-      '-d',
-      deviceID,
-    ],
-    workingDirectory: _app.toFilePath(),
-    runInShell: Platform.isWindows,
-  );
-  Future<void> killWhenInterrupted() async {
-    await interrupted;
-    await _killTree(process);
-  }
-
-  unawaited(killWhenInterrupted());
-  final output = [
-    _copy(process.stdout, stdout, log),
-    _copy(process.stderr, stderr, log),
-  ];
-  final drained = [for (final copy in output) copy.asFuture<void>()];
-  final code = await process.exitCode.timeout(
-    _driveTimeout,
-    onTimeout: () async {
-      await _killTree(process);
-      return 1;
-    },
-  );
-  await Future.wait(drained).timeout(_drainTimeout, onTimeout: () => []);
-  for (final copy in output) {
-    await copy.cancel();
-  }
-  await log.close();
-
+  final passed = await flutter.run(arguments);
   if (screenshots.existsSync()) {
     screenshots.renameSync(results.uri.resolve('screenshots').toFilePath());
   }
-  return code == 0;
+  return passed;
+}
+
+class _Flutter {
+  _Flutter(this.log, this.interrupted);
+
+  final IOSink log;
+  final Future<void> interrupted;
+  final _spent = Stopwatch();
+
+  Future<bool> run(
+    List<String> arguments, {
+    Map<String, String> environment = const {},
+  }) async {
+    final process = await Process.start(
+      'flutter',
+      arguments,
+      workingDirectory: _app.toFilePath(),
+      environment: environment,
+      runInShell: Platform.isWindows,
+    );
+    Future<void> killWhenInterrupted() async {
+      await interrupted;
+      await _killTree(process);
+    }
+
+    unawaited(killWhenInterrupted());
+    final output = [
+      _copy(process.stdout, stdout, log),
+      _copy(process.stderr, stderr, log),
+    ];
+    final drained = [for (final copy in output) copy.asFuture<void>()];
+    _spent.start();
+    final code = await process.exitCode.timeout(
+      _flutterTimeout - _spent.elapsed,
+      onTimeout: () async {
+        await _killTree(process);
+        return 1;
+      },
+    );
+    _spent.stop();
+    await Future.wait(drained).timeout(_drainTimeout, onTimeout: () => []);
+    for (final copy in output) {
+      await copy.cancel();
+    }
+    return code == 0;
+  }
 }
 
 Future<void> _killTree(Process process) async {

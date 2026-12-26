@@ -68,7 +68,7 @@ class AndroidSdk {
 
     final images = Directory('${root.path}/system-images');
     if (!images.existsSync()) return null;
-    final abi = await _hostAbi();
+    final abi = await hostAbi();
     final image = newestSystemImage(_imageDirectories(images), abi);
     if (image == null) return null;
 
@@ -103,7 +103,7 @@ Directory? _sdkRoot() {
   return root.existsSync() ? root : null;
 }
 
-Future<String> _hostAbi() async {
+Future<String> hostAbi() async {
   if (Platform.isWindows) return 'x86_64';
   final machine = await _run('uname', ['-m']);
   return machine == 'arm64' || machine == 'aarch64' ? 'arm64-v8a' : 'x86_64';
