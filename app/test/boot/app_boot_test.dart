@@ -5,7 +5,6 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:test_support/test_support.dart';
 
-import '../support/enum_labels.dart';
 import '../support/recording_app_logger.dart';
 import '../support/recording_ledger_store.dart';
 

@@ -9,7 +9,7 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 
-import '../../../support/enum_labels.dart';
+import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
 

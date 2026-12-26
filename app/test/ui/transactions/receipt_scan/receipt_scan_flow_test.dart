@@ -10,7 +10,6 @@ import 'package:spendwise/ocr/date_extraction.dart';
 import 'package:spendwise/ocr/name_extraction.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
-import '../../../support/enum_labels.dart';
 import '../../../support/image_picker_channel.dart';
 
 const _deniedCodes = [
@@ -84,6 +83,11 @@ void _ignoreExtracted({
   String? name,
   Decimal? amount,
 }) {}
+
+String _receiptScanSourceLabel(ReceiptScanSource source) => switch (source) {
+  ReceiptScanSource.camera => 'camera',
+  ReceiptScanSource.gallery => 'gallery',
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -203,7 +207,7 @@ void main() {
     for (final code in _deniedCodes) {
       for (final source in ReceiptScanSource.values) {
         test(
-          '$code from ${receiptScanSourceLabel(source)} stops as permissionDenied',
+          '$code from ${_receiptScanSourceLabel(source)} stops as permissionDenied',
           () async {
             mockImagePickerResult(errorCode: code);
             ReceiptScanStop? stop;

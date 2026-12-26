@@ -15,11 +15,15 @@ import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
-import '../../../support/enum_labels.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/pump_until.dart';
 
 const _readyTimeout = Duration(seconds: 5);
+
+String _periodModeLabel(AnalysisPeriodMode mode) => switch (mode) {
+  AnalysisPeriodMode.month => 'month',
+  AnalysisPeriodMode.year => 'year',
+};
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);
@@ -366,7 +370,7 @@ Future<CategoryDetailViewState> waitForTrend(
     args,
     highlighted,
     reason:
-        'Trend did not highlight $highlightedPeriod in ${periodModeLabel(mode)} mode',
+        'Trend did not highlight $highlightedPeriod in ${_periodModeLabel(mode)} mode',
   );
 }
 

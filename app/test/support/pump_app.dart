@@ -24,6 +24,13 @@ enum ParitySize {
   final Size size;
 }
 
+String paritySizeLabel(ParitySize size) => switch (size) {
+  ParitySize.phone => 'phone',
+  ParitySize.compact => 'compact',
+  ParitySize.desktop => 'desktop',
+  ParitySize.desktopNarrow => 'desktopNarrow',
+};
+
 const _devicePixelRatio = 1.0;
 
 Future<void> pumpApp(

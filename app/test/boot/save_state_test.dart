@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/boot/save_state.dart';
 
-import '../support/enum_labels.dart';
+import '../support/save_banner_labels.dart';
 
 void main() {
   late ProviderContainer container;

@@ -8,7 +8,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
-import '../../../support/enum_labels.dart';
+import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
 
