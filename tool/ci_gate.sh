@@ -3,7 +3,7 @@
 # 'changes' job set the output named after that job to 'false'. Reads NEEDS, the toJSON(needs) value.
 set -euo pipefail
 
-program='
+report="$(printf '%s' "${NEEDS:-}" | jq -rs '
   if length != 1 or (.[0] | type) != "object" then
     error("NEEDS must be exactly one JSON object")
   else .[0] end
@@ -16,8 +16,6 @@ program='
       or ($job != "changes" and $result == "skipped" and $asked[$job] == "false")) as $passed
   | "\($job): \($result)",
     if $passed then empty else "::error::\($job) ended with \($result)" end
-'
-
-report="$(printf '%s' "${NEEDS:-}" | jq -rs "$program")"
+')"
 printf '%s\n' "$report"
 [[ $report != *::error::* ]]
