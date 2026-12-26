@@ -30,6 +30,12 @@ boots the device only after that build succeeded, and passes the artifact to `fl
 ID gets a generic simulator destination. Desktop platforms let `flutter drive` build. Build and drive
 output share `drive.log` and one 45 minute limit, which excludes the boot.
 
+To find where a phone run hangs, read `drive.log` first: `[integration <seconds>s]` lines mark each
+phase, and `flutter drive --verbose` names every step after that, from install to the VM service
+connection. On iOS, `simulator.log` holds the app's own log, including the progress of each flow, and
+`simulator.png` shows the screen at the moment a run failed or hit the limit. CI uploads all of them
+when a job fails.
+
 `flutter drive` and `flutter test integration_test` uninstall the app from the device when they
 finish, which deletes its data. Never point them at a device or simulator that holds real SpendWise
 data.

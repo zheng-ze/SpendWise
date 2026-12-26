@@ -6,17 +6,24 @@ import 'integration_plan.dart';
 
 const _bootTimeout = Duration(minutes: 5);
 const _exitTimeout = Duration(seconds: 30);
+const _captureTimeout = Duration(seconds: 30);
 const _bootPoll = Duration(seconds: 2);
+const _simulatorLogPredicate =
+    'process == "Runner" OR '
+    '(process == "SpringBoard" AND eventMessage CONTAINS "spendwise")';
 const _androidProfile = 'pixel_6';
 const _firstEmulatorPort = 5580;
 const _lastEmulatorPort = 5680;
 
 class DeviceLease {
-  const DeviceLease(this.id, this.release);
+  const DeviceLease(this.id, this.release, {this.captureFailure = _nothing});
 
   final String id;
   final Future<void> Function() release;
+  final Future<void> Function() captureFailure;
 }
+
+Future<void> _nothing() async {}
 
 String get _deviceName => 'spendwise-flows-$pid';
 
@@ -148,12 +155,15 @@ Future<DeviceLease> leaseDevice(
   Directory logs,
   Future<void> interrupted,
 ) => switch (platform) {
-  FlowPlatform.ios => _leaseSimulator(interrupted),
+  FlowPlatform.ios => _leaseSimulator(logs, interrupted),
   FlowPlatform.android => _leaseEmulator(logs, interrupted),
-  _ => Future.syncValue(DeviceLease(platform.name, () async {})),
+  _ => Future.syncValue(DeviceLease(platform.name, _nothing)),
 };
 
-Future<DeviceLease> _leaseSimulator(Future<void> interrupted) async {
+Future<DeviceLease> _leaseSimulator(
+  Directory logs,
+  Future<void> interrupted,
+) async {
   final target = (await _iosTarget())!;
   final id = await _run('xcrun', [
     'simctl',
@@ -162,18 +172,66 @@ Future<DeviceLease> _leaseSimulator(Future<void> interrupted) async {
     target.deviceType,
     target.runtime,
   ]);
+  var stopLog = _nothing;
   Future<void> release() async {
+    await stopLog();
     await _succeeds('xcrun', ['simctl', 'shutdown', id]);
     await _succeeds('xcrun', ['simctl', 'delete', id]);
   }
 
-  final lease = DeviceLease(id, release);
+  final lease = DeviceLease(
+    id,
+    release,
+    captureFailure: () => _captureSimulator(id, logs),
+  );
   Future<void> booted() async {
     await _run('xcrun', ['simctl', 'bootstatus', id, '-b']);
   }
 
   await _ready(lease, booted, interrupted);
+  stopLog = await _logSimulatorApp(id, logs);
   return lease;
+}
+
+Future<Future<void> Function()> _logSimulatorApp(
+  String id,
+  Directory logs,
+) async {
+  final process = await Process.start('xcrun', [
+    'simctl',
+    'spawn',
+    id,
+    'log',
+    'stream',
+    '--level',
+    'debug',
+    '--predicate',
+    _simulatorLogPredicate,
+  ]);
+  final log = File.fromUri(logs.uri.resolve('simulator.log')).openWrite();
+  final output = [
+    process.stdout.listen(log.add),
+    process.stderr.listen(log.add),
+  ];
+  return () async {
+    process.kill();
+    await process.exitCode.timeout(_exitTimeout, onTimeout: () => 1);
+    for (final subscription in output) {
+      await subscription.cancel();
+    }
+    await log.close();
+  };
+}
+
+Future<void> _captureSimulator(String id, Directory logs) async {
+  final path = logs.uri.resolve('simulator.png').toFilePath();
+  await _succeeds('xcrun', [
+    'simctl',
+    'io',
+    id,
+    'screenshot',
+    path,
+  ]).timeout(_captureTimeout, onTimeout: () => false);
 }
 
 Future<DeviceLease> _leaseEmulator(

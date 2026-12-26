@@ -161,10 +161,11 @@ void main() {
       expect(drive(), [...plain, '-d', 'device-1']);
     });
 
-    test('drives a prebuilt app', () {
+    test('drives a prebuilt app and logs each step', () {
       expect(drive(binary: 'app.apk'), [
         ...plain,
         '--use-application-binary=app.apk',
+        '--verbose',
         '-d',
         'device-1',
       ]);

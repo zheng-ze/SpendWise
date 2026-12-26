@@ -118,7 +118,7 @@ List<String> driveArguments({
   'drive',
   '--driver=$flowDriverPath',
   '--target=$target',
-  if (binary != null) '--use-application-binary=$binary',
+  if (binary != null) ...['--use-application-binary=$binary', '--verbose'],
   '-d',
   deviceID,
 ];

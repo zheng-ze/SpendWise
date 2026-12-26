@@ -113,6 +113,7 @@ Future<bool> _buildThenDrive(
 ) async {
   final build = appBuild(platform, target: target, hostAbi: await hostAbi());
   if (build != null) {
+    flutter.note('building the app');
     final built = await flutter.run(
       build.arguments,
       environment: build.environment,
@@ -120,15 +121,20 @@ Future<bool> _buildThenDrive(
     if (!built) return false;
   }
 
+  flutter.note('starting the device');
   final lease = await leaseDevice(platform, results, flutter.interrupted);
   try {
+    flutter.note('driving ${lease.id}');
     final arguments = driveArguments(
       target: target,
       deviceID: lease.id,
       binary: build?.binary,
     );
-    return await _drive(flutter, arguments, results);
+    final passed = await _drive(flutter, arguments, results);
+    if (!passed) await lease.captureFailure();
+    return passed;
   } finally {
+    flutter.note('releasing the device');
     await lease.release();
   }
 }
@@ -162,6 +168,13 @@ class _Flutter {
   final IOSink log;
   final Future<void> interrupted;
   final _spent = Stopwatch();
+  final _elapsed = Stopwatch()..start();
+
+  void note(String message) {
+    final line = '[integration ${_elapsed.elapsed.inSeconds}s] $message';
+    stdout.writeln(line);
+    log.writeln(line);
+  }
 
   Future<bool> run(
     List<String> arguments, {
@@ -189,6 +202,10 @@ class _Flutter {
     final code = await process.exitCode.timeout(
       _flutterTimeout - _spent.elapsed,
       onTimeout: () async {
+        note(
+          'flutter ${arguments.first} hit the '
+          '${_flutterTimeout.inMinutes} minute limit',
+        );
         await _killTree(process);
         return 1;
       },
