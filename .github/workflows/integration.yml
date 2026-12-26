@@ -90,7 +90,7 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
-          cache-read-only: ${{ matrix.shard != 1 }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.shard != 1 }}
 
       - name: Install the system image
         if: matrix.platform == 'android'
