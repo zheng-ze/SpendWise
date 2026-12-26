@@ -176,9 +176,12 @@ Future<DeviceLease> _leaseSimulator(
   ]);
   var stopLog = _nothing;
   Future<void> release() async {
-    await stopLog();
-    await _succeeds('xcrun', ['simctl', 'shutdown', id]);
-    await _succeeds('xcrun', ['simctl', 'delete', id]);
+    try {
+      await stopLog();
+    } finally {
+      await _succeeds('xcrun', ['simctl', 'shutdown', id]);
+      await _succeeds('xcrun', ['simctl', 'delete', id]);
+    }
   }
 
   final lease = DeviceLease(
