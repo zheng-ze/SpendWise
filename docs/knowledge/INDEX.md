@@ -25,6 +25,7 @@ themselves. Feature entries fold in still-current legacy material when a feature
 | Settings: categories, recycle bin, Money Manager import row, device-local display preferences | [settings-ui.md](settings-ui.md) |
 | Money Manager import: picker, .xlsx reader, parsing, ledger builder, atomic replacement and rollback | [money-manager-import.md](money-manager-import.md) |
 | Receipt OCR entry | [ocr-receipt-entry.md](ocr-receipt-entry.md) |
+| End-to-end integration flows and their runner | [integration-flows.md](integration-flows.md) |
 | UI framework (MVVM, Flow, Step, shell pane retention, route-owned sheets, theme and component kit) | [ui-framework-mvvm.md](ui-framework-mvvm.md) |
 
 ## Conventions

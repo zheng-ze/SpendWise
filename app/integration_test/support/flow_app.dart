@@ -1,0 +1,136 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/import/import_file_picker_service.dart';
+import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/main.dart';
+import 'package:spendwise/persistence/store/drift_ledger_store.dart';
+import 'package:test_support/test_support.dart';
+
+import 'settle.dart';
+
+const _databaseName = 'ledger.sqlite';
+const _journalSuffixes = ['-journal', '-wal', '-shm'];
+const _saveWindow = Duration(seconds: 1);
+const _savePoll = Duration(milliseconds: 100);
+const _saveChecks = 100;
+
+class _FakeImportFilePicker implements ImportFilePicker {
+  new(this.app);
+
+  final FlowApp app;
+
+  @override
+  Future<Uint8List?> pick() async => app.importBytes;
+}
+
+class FlowApp {
+  new(this.tester, this._root);
+
+  static Future<FlowApp> create(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final root = await Directory.systemTemp.createTemp('spendwise_flow');
+    addTearDown(() => root.delete(recursive: true));
+    final app = FlowApp(tester, root);
+    addTearDown(app.close);
+    return app;
+  }
+
+  final WidgetTester tester;
+  final Directory _root;
+  DateTime now = localDateTime(2026, 3, 15, 12);
+  Uint8List? importBytes;
+  int _generation = 0;
+  ProviderContainer? _container;
+
+  File get databaseFile {
+    final directory = Directory('${_root.path}/$_generation')..createSync();
+    return File('${directory.path}/$_databaseName');
+  }
+
+  ProviderContainer get container => _container!;
+
+  Ledger get ledger => container.read(ledgerProvider)!;
+
+  Future<void> launch() async {
+    final file = databaseFile;
+    final preferences = await loadInitialDisplayPreferences();
+    final created = _container = ProviderContainer(
+      overrides: [
+        initialDisplayPreferencesProvider.overrideWithValue(preferences),
+        databaseConnectionProvider.overrideWith(
+          (ref) async => NativeDatabase(file),
+        ),
+        clockProvider.overrideWithValue(() => now),
+        importFilePickerProvider.overrideWithValue(_FakeImportFilePicker(this)),
+      ],
+    );
+    final scope = UncontrolledProviderScope(
+      container: created,
+      child: const SpendWiseApp(),
+    );
+    await tester.pumpWidget(scope);
+    await tester.settle();
+  }
+
+  Future<void> background() async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump(_saveWindow);
+    await _awaitSaved();
+  }
+
+  Future<void> _awaitSaved() async {
+    final store = container.read(storeProvider);
+    if (store is! DriftLedgerStore) return;
+    for (var i = 0; i < _saveChecks && store.pendingCount > 0; i++) {
+      await tester.pump(_savePoll);
+    }
+    expect(store.pendingCount, 0, reason: 'changes left unsaved');
+  }
+
+  Future<void> resume() async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.settle();
+  }
+
+  Future<void> relaunch() async {
+    await background();
+    final saved = databaseFile;
+    _generation++;
+    _copy(saved, databaseFile);
+    await close();
+    await resume();
+    await launch();
+  }
+
+  Future<void> verifyAcrossRelaunch(Future<void> Function() verify) async {
+    await verify();
+    await relaunch();
+    await verify();
+  }
+
+  Future<void> close() async {
+    final current = _container;
+    if (current == null) return;
+    _container = null;
+    final database = current.read(ledgerDatabaseProvider);
+    await tester.pumpWidget(const SizedBox.shrink());
+    current.dispose();
+    await database.close();
+  }
+
+  void _copy(File from, File to) {
+    from.copySync(to.path);
+    for (final suffix in _journalSuffixes) {
+      final journal = File('${from.path}$suffix');
+      if (journal.existsSync()) journal.copySync('${to.path}$suffix');
+    }
+  }
+}
