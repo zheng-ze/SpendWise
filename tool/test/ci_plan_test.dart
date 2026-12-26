@@ -383,6 +383,19 @@ void main() {
     expect(tests, _everyAppTest);
   });
 
+  test('a helper of the test configuration runs every test of its package', () {
+    final repository = _repository()
+      ..['app/test/flutter_test_config.dart'] = "import 'support/setup.dart';"
+      ..['app/test/support/setup.dart'] = '';
+    final outputs = _quality({
+      'app/test/support/setup.dart',
+    }, repository: repository);
+    final shard = _decoded(outputs['app-shards']!).single;
+
+    expect(shard['files'], _everyAppTest.join(' '));
+    expect(outputs['domain-tests'], 'false');
+  });
+
   test('a change that matches several rows selects their union', () {
     final changed = {
       'docs/SPEC.md',

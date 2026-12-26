@@ -11,12 +11,12 @@ const _source = 'lib/x.dart';
 const _editedSource = 'int twice(int x) => x * 2;\n';
 const _fullLines = ['DA:1,1'];
 
-Future<Directory> _repoEditing(String source) async {
+Future<Directory> _repoEditing(String path, String source) async {
   final repo = temporaryDirectory('coverage_changed');
   await git(repo, ['init', '-q', '-b', 'main']);
   await git(repo, ['commit', '-qm', 'base', '--allow-empty']);
   await git(repo, ['switch', '-q', '-c', 'feature']);
-  writeFile(repo, '$_package/$_source', source);
+  writeFile(repo, '$_package/$path', source);
   await git(repo, ['add', '-A']);
   await git(repo, ['commit', '-qm', 'change']);
   return repo;
@@ -24,10 +24,11 @@ Future<Directory> _repoEditing(String source) async {
 
 Future<ProcessResult> _check(
   List<String> records, {
+  String path = _source,
   String source = _editedSource,
   bool branches = true,
 }) async {
-  final repo = await _repoEditing(source);
+  final repo = await _repoEditing(path, source);
   writeFile(repo, 'lcov.info', records.join('\n'));
   final result = await runCli(_cli, repo, [
     '--package',
@@ -118,6 +119,18 @@ void main() {
 
     expect(result.exitCode, 1);
     expect(result.stderr, contains('has no BRDA record'));
+  });
+
+  test('passes an empty report when no library file was edited', () async {
+    final result = await _check([], path: 'test/x_test.dart');
+
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+  });
+
+  test('fails an empty report when a library file was edited', () async {
+    final result = await _check([]);
+
+    expect(result.exitCode, 1);
   });
 
   test('fails an edited file that no test loads', () async {

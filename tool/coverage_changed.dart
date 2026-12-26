@@ -66,21 +66,23 @@ void main(List<String> arguments) {
       : double.parse(branchOption);
   final lcovPath = options['lcov']!;
   final report = parseLcov(File(lcovPath).readAsLinesSync());
-  if (minimumBranch != null &&
-      report.values.every((source) => source.branches.isEmpty)) {
-    stderr.writeln(
-      'coverage_changed: $lcovPath has no BRDA record, so branch coverage '
-      'cannot be checked. Collect it with --branch-coverage.',
-    );
-    exitCode = 1;
-    return;
-  }
   final List<String> changed;
   try {
     changed = _changedLibraryFiles(package, options['base']!);
   } on GitFailure catch (failure) {
     stderr.writeln(failure.message);
     exitCode = gitFailureExitCode;
+    return;
+  }
+
+  if (changed.isNotEmpty &&
+      minimumBranch != null &&
+      report.values.every((source) => source.branches.isEmpty)) {
+    stderr.writeln(
+      'coverage_changed: $lcovPath has no BRDA record, so branch coverage '
+      'cannot be checked. Collect it with --branch-coverage.',
+    );
+    exitCode = 1;
     return;
   }
 

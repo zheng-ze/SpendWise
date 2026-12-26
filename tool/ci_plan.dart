@@ -32,6 +32,7 @@ const List<String> _testedPackages = [
 ];
 const _testDirectory = 'test';
 const _testSuffix = '_test.dart';
+const _testConfiguration = '$_testDirectory/flutter_test_config.dart';
 const _filesPerShard = 34;
 const _maximumShards = 8;
 
@@ -231,6 +232,8 @@ Set<String> _selectedTests(
   for (final change in changes) ...change.rule.mappedTests,
   for (final change in changes)
     if (change.rule.testsWholePackage) ...?testFiles[change.package],
+  for (final MapEntry(key: package, value: tests) in testFiles.entries)
+    if (reached.contains('$package/$_testConfiguration')) ...tests,
 };
 
 Set<FlowPlatform> _platforms(List<_Change> changes, Set<String> reached) {
