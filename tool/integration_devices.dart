@@ -136,14 +136,24 @@ Future<Set<FlowPlatform>> availablePlatforms() async {
   };
 }
 
-Future<DeviceLease> leaseDevice(FlowPlatform platform, Directory logs) =>
-    switch (platform) {
-      FlowPlatform.ios => _leaseSimulator(),
-      FlowPlatform.android => _leaseEmulator(logs),
-      _ => Future.syncValue(DeviceLease(platform.name, () async {})),
-    };
+class LeaseInterrupted implements Exception {
+  const LeaseInterrupted();
 
-Future<DeviceLease> _leaseSimulator() async {
+  @override
+  String toString() => 'Interrupted while starting the device';
+}
+
+Future<DeviceLease> leaseDevice(
+  FlowPlatform platform,
+  Directory logs,
+  Future<void> interrupted,
+) => switch (platform) {
+  FlowPlatform.ios => _leaseSimulator(interrupted),
+  FlowPlatform.android => _leaseEmulator(logs, interrupted),
+  _ => Future.syncValue(DeviceLease(platform.name, () async {})),
+};
+
+Future<DeviceLease> _leaseSimulator(Future<void> interrupted) async {
   final target = (await _iosTarget())!;
   final id = await _run('xcrun', [
     'simctl',
@@ -158,17 +168,22 @@ Future<DeviceLease> _leaseSimulator() async {
   }
 
   final lease = DeviceLease(id, release);
-  await _ready(lease, () async {
+  Future<void> booted() async {
     await _run('xcrun', ['simctl', 'bootstatus', id, '-b']);
-  });
+  }
+
+  await _ready(lease, booted, interrupted);
   return lease;
 }
 
-Future<DeviceLease> _leaseEmulator(Directory logs) async {
+Future<DeviceLease> _leaseEmulator(
+  Directory logs,
+  Future<void> interrupted,
+) async {
   final sdk = (await AndroidSdk.find())!;
   final avdHome = await Directory.systemTemp.createTemp('spendwise-avd');
   try {
-    return await _bootEmulator(sdk, avdHome, logs);
+    return await _bootEmulator(sdk, avdHome, logs, interrupted);
   } on Exception {
     await _deleteIfPossible(avdHome);
     rethrow;
@@ -179,6 +194,7 @@ Future<DeviceLease> _bootEmulator(
   AndroidSdk sdk,
   Directory avdHome,
   Directory logs,
+  Future<void> interrupted,
 ) async {
   final name = _deviceName;
   final environment = {'ANDROID_AVD_HOME': avdHome.path};
@@ -203,6 +219,7 @@ Future<DeviceLease> _bootEmulator(
     process.stderr.listen(log.add),
   ];
   var exited = false;
+  var owned = false;
   Future<void> watchExit() async {
     await process.exitCode;
     exited = true;
@@ -211,7 +228,9 @@ Future<DeviceLease> _bootEmulator(
   unawaited(watchExit());
 
   Future<void> release() async {
-    if (!exited) await _succeeds(sdk.adb, ['-s', id, 'emu', 'kill']);
+    if (owned && !exited) {
+      await _succeeds(sdk.adb, ['-s', id, 'emu', 'kill']);
+    }
     process.kill();
     await process.exitCode.timeout(_exitTimeout, onTimeout: () => 1);
     for (final subscription in output) {
@@ -222,7 +241,12 @@ Future<DeviceLease> _bootEmulator(
   }
 
   final lease = DeviceLease(id, release);
-  await _ready(lease, () => _awaitBoot(sdk, id, name, () => exited));
+  await _ready(
+    lease,
+    () => _awaitBoot(sdk, id, name, () => exited),
+    interrupted,
+  );
+  owned = true;
   return lease;
 }
 
@@ -234,9 +258,18 @@ Future<void> _deleteIfPossible(Directory directory) async {
   }
 }
 
-Future<void> _ready(DeviceLease lease, Future<void> Function() ready) async {
+Future<void> _ready(
+  DeviceLease lease,
+  Future<void> Function() ready,
+  Future<void> interrupted,
+) async {
+  Future<void> abandon() async {
+    await interrupted;
+    throw const LeaseInterrupted();
+  }
+
   try {
-    await ready().timeout(_bootTimeout);
+    await Future.any([ready().timeout(_bootTimeout), abandon()]);
   } on Exception {
     await lease.release();
     rethrow;

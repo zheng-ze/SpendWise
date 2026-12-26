@@ -88,7 +88,7 @@ Future<bool> _runOn(
   final results = _emptyResults(platform);
   final DeviceLease lease;
   try {
-    lease = await leaseDevice(platform, results);
+    lease = await leaseDevice(platform, results, interrupted);
   } on Exception catch (error) {
     stderr.writeln('${platform.name}: $error');
     return false;
