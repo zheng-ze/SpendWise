@@ -1,0 +1,4 @@
+import 'package:spendwise/ui/strings/strings.dart';
+export 'package:spendwise/ui/strings/strings.dart';
+  import 'package:spendwise/ui/common/x.dart';
+    if (dart.library.io) 'package:spendwise/ui/common/x.dart';

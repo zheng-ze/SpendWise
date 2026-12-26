@@ -28,7 +28,7 @@ the same PR.
 | Rule id | Banned | Alternative | Mechanism | Seam files | Ticket | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
-| BOUND-1 | app/lib/ui import from ledger/ or settings/ | read through a view model in the owning feature; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #726 | enforced |
+| BOUND-1 | app/lib/ui import from ledger/, settings/ or import/ | read through a view model or a boot/ contract; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #726 | enforced |
 | BOUND-2 | Flutter, dart:ui or dart:io import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #726 | enforced |
 | BOUND-3 | a package importing a package above or beside it in the layer order | depend downward only: app, then analysis, then domain | regex | none | #726 | enforced |
 | BOUND-4 | a deep src/ import across packages | use the package entry point (implementation_imports) | lint | none | #726 | enforced |
@@ -49,6 +49,8 @@ the same PR.
 | BOUND-19 | test_support outside dev_dependencies | declare test_support under dev_dependencies | pubspec | none | #726 | enforced |
 | BOUND-20 | an any version, a git source or dependency_overrides in a pubspec.yaml | pin a version range from pub.dev and fix the conflict instead of overriding it | pubspec | none | #726 | enforced |
 | BOUND-21 | a declared dependency that no file imports | remove it from the pubspec.yaml | graph | none | #726 | enforced |
+| BOUND-22 | app/lib/boot import or export of app/lib/ui/ | move the shared type below ui/ | regex | none | #688 | enforced |
+| BOUND-23 | an app/lib/ui import chain that reaches Drift, persistence/, import/ or ledger/ | depend on an interface provider in app/lib/boot/ and bind it in app_bindings.dart | graph | none | #688 | enforced |
 | TEST-1 | skip, solo, retry, fail() and markTestSkipped in tests | delete or fix the test | regex | none | #727 | enforced |
 | TEST-2 | a test whose only assertions are isNotNull or anything | assert the value | regex | none | #727 | enforced |
 | TEST-3 | throwsException and throwsA on anything, Object, Exception or Error | use a specific exception type | regex | none | #727 | enforced |
@@ -383,7 +385,10 @@ including conditional ones, over the `lib/` files of every package) when any fil
 the checked set; BOUND-21 compares each `pubspec.yaml` dependency with the `package:` imports of that
 package's Dart files and its `analysis_options.yaml`, and checks a package when any of its files is
 in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line tools with no import,
-so BOUND-21 skips them. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
+so BOUND-21 skips them. BOUND-23 follows imports and exports from each `app/lib/ui/` file and reports
+the file at its own import that starts the shortest chain to Drift or a banned folder; it never
+follows a chain through a second UI file, and with a changed set it reports a chain only when one of
+its files is in the set. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
 `dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`, plus the root and
 `lint_canary` pubspecs.
 With `--staged`, the regex, `pubspec`, `graph`, `config` and `hygiene` rules read the staged

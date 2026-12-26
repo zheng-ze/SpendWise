@@ -174,6 +174,8 @@ List<Finding> _repoFindings(
     if (graphInGroup)
       ...cycleFindings(packages: packages, selected: scope, files: files),
     if (graphInGroup)
+      ...uiReachFindings(packages: packages, selected: scope, files: files),
+    if (graphInGroup)
       ...unusedDependencyFindings(
         packages: packages,
         selected: scope,

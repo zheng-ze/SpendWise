@@ -17,14 +17,24 @@ final boundaryConventionRules = <ConventionRule>[
   ConventionRule(
     id: 'BOUND-1',
     group: boundariesGroup,
-    banned: 'app/lib/ui import from ledger/ or settings/',
+    banned: 'app/lib/ui import from ledger/, settings/ or import/',
     alternative:
-        'read through a view model in the owning feature; only settings/display_preferences.dart is allowed',
-    pattern: RegExp("$directivePrefix'package:spendwise/(?:ledger|settings)/"),
+        'read through a view model or a boot/ contract; only settings/display_preferences.dart is allowed',
+    pattern: RegExp(
+      "$directivePrefix'package:spendwise/(?:ledger|settings|import)/",
+    ),
     include: uiRoots,
     allowedLines: const [
       "package:spendwise/settings/display_preferences.dart'",
     ],
+  ),
+  ConventionRule(
+    id: 'BOUND-22',
+    group: boundariesGroup,
+    banned: 'app/lib/boot import or export of app/lib/ui/',
+    alternative: 'move the shared type below ui/',
+    pattern: RegExp("$directivePrefix'package:spendwise/ui/"),
+    include: bootRoots,
   ),
   ConventionRule(
     id: 'BOUND-3',
