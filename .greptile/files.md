@@ -17,6 +17,10 @@
       "description": "Category and classification behavior and invariants"
     },
     {
+      "path": "docs/knowledge/integration-flows.md",
+      "description": "End-to-end integration flows and their runner"
+    },
+    {
       "path": "docs/knowledge/ledger-and-money-model.md",
       "description": "Authoritative ledger, accounting, and money model"
     },

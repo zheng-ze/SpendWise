@@ -40,6 +40,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   image_picker_platform_interface: ^2.11.2
+  integration_test:
+    sdk: flutter
   test_support:
     path: ../packages/test_support
   very_good_analysis: 11.1.0
