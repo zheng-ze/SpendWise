@@ -114,13 +114,36 @@ List<String> driveArguments({
   required String target,
   required String deviceID,
   String? binary,
+  Uri? runningApp,
 }) => [
   'drive',
   '--driver=$flowDriverPath',
   '--target=$target',
-  if (binary != null) ...['--use-application-binary=$binary', '--verbose'],
+  if (runningApp != null)
+    '--use-existing-app=$runningApp'
+  else if (binary != null)
+    '--use-application-binary=$binary',
+  if (binary != null) '--verbose',
   '-d',
   deviceID,
+];
+
+List<String> simulatorLaunchArguments({
+  required String deviceID,
+  required String bundleID,
+  required int port,
+}) => [
+  'simctl',
+  'launch',
+  deviceID,
+  bundleID,
+  '--enable-dart-profiling',
+  '--enable-checked-mode',
+  '--verify-entry-points',
+  '--start-paused',
+  '--disable-vm-service-publication',
+  '--disable-service-auth-codes',
+  '--vm-service-port=$port',
 ];
 
 Set<FlowPlatform> unavailableRequests(

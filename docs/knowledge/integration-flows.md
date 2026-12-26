@@ -30,6 +30,11 @@ boots the device only after that build succeeded, and passes the artifact to `fl
 ID gets a generic simulator destination. Desktop platforms let `flutter drive` build. Build and drive
 output share `drive.log` and one 45 minute limit, which excludes the boot.
 
+On iOS the runner also launches the app itself (`launchOnSimulator` in `tool/integration_devices.dart`)
+on a port it picked, waits until the app accepts connections, and passes the address to `flutter drive`
+with `--use-existing-app`. `flutter drive` alone starts the app and the log reader that must catch the
+app's address at the same time, and waits without a limit when the reader misses it.
+
 To find where a phone run hangs, read `drive.log` first: `[integration <seconds>s]` lines mark each
 phase, and `flutter drive --verbose` names every step after that, from install to the VM service
 connection. On iOS, `simulator.log` holds the app's own log, including the progress of each flow, and

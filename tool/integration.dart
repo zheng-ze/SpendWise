@@ -123,17 +123,27 @@ Future<bool> _buildThenDrive(
 
   flutter.note('starting the device');
   final lease = await leaseDevice(platform, results, flutter.interrupted);
+  var passed = false;
   try {
+    Uri? runningApp;
+    if (platform == FlowPlatform.ios) {
+      flutter.note('launching the app on ${lease.id}');
+      runningApp = await launchOnSimulator(
+        lease.id,
+        _app.resolve(build!.binary),
+        flutter.interrupted,
+      );
+    }
     flutter.note('driving ${lease.id}');
     final arguments = driveArguments(
       target: target,
       deviceID: lease.id,
       binary: build?.binary,
+      runningApp: runningApp,
     );
-    final passed = await _drive(flutter, arguments, results);
-    if (!passed) await lease.captureFailure();
-    return passed;
+    return passed = await _drive(flutter, arguments, results);
   } finally {
+    if (!passed) await lease.captureFailure();
     flutter.note('releasing the device');
     await lease.release();
   }

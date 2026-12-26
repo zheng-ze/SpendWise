@@ -151,10 +151,11 @@ void main() {
       '--target=integration_test/app_test.dart',
     ];
 
-    List<String> drive({String? binary}) => driveArguments(
+    List<String> drive({String? binary, Uri? runningApp}) => driveArguments(
       target: 'integration_test/app_test.dart',
       deviceID: 'device-1',
       binary: binary,
+      runningApp: runningApp,
     );
 
     test('lets flutter drive build the app', () {
@@ -170,6 +171,41 @@ void main() {
         'device-1',
       ]);
     });
+
+    test('connects to an app that is already running', () {
+      final address = Uri.parse('http://127.0.0.1:5123/');
+
+      expect(drive(binary: 'Runner.app', runningApp: address), [
+        ...plain,
+        '--use-existing-app=http://127.0.0.1:5123/',
+        '--verbose',
+        '-d',
+        'device-1',
+      ]);
+    });
+  });
+
+  test('simulatorLaunchArguments fixes the address the app listens on', () {
+    final arguments = simulatorLaunchArguments(
+      deviceID: 'device-1',
+      bundleID: 'com.example.app',
+      port: 5123,
+    );
+
+    expect(arguments.take(4), [
+      'simctl',
+      'launch',
+      'device-1',
+      'com.example.app',
+    ]);
+    expect(
+      arguments,
+      containsAll([
+        '--start-paused',
+        '--disable-service-auth-codes',
+        '--vm-service-port=5123',
+      ]),
+    );
   });
 
   group('platform selection', () {
