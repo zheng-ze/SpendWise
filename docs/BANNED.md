@@ -6,8 +6,8 @@ rules and the `packages/spendwise_lints/` analyzer plugin runs the `plugin` rule
 `tool/pubspec_rules.dart` read every dependency entry of a `pubspec.yaml`, and the `graph` rules in
 `tool/import_graph.dart` read the import graph of all packages. The `config` rules in
 `tool/lint_config_rules.dart` check the lint setup itself. The `hygiene` rules in
-`tool/hygiene_rules.dart` and `tool/dependency_registry.dart` check files of every kind, and `ci` rules
-run only in a workflow. Analyzer lints fail in every file. Regex and pubspec rules
+`tool/hygiene_rules.dart`, `tool/dependency_registry.dart` and `tool/knowledge_rules.dart` check files
+of every kind, and `ci` rules run only in a workflow. Analyzer lints fail in every file. Regex and pubspec rules
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative,
 and when a check fails, `tool/conventions.dart` and `tool/analyze_changed.sh` also point to this file.
@@ -56,7 +56,7 @@ the same PR.
 | TEST-6 | print in tests | remove them | regex | none | #727 | enforced |
 | TEST-7 | testWidgets without a named-constant timeout | set a timeout | regex | none | #727 | enforced |
 | TEST-8 | mutable state shared across tests | build state per test | regex | none | #727 | enforced |
-| TEST-9 | real network or disk access in unit tests | use an in-memory fake | regex | app/test/conventions/repo_conventions_test.dart, app/test/platform/orientation_config_test.dart, app/test/persistence/schema_snapshot_test.dart, app/test/persistence/database_connection_native_test.dart, app/test/import/import_file_picker_service_test.dart, app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart, packages/ocr/test/fixtures_corpus_test.dart | #727 | enforced |
+| TEST-9 | real network or disk access in unit tests | use an in-memory fake | regex | app/test/platform/orientation_config_test.dart, app/test/persistence/schema_snapshot_test.dart, app/test/persistence/database_connection_native_test.dart, app/test/import/import_file_picker_service_test.dart, app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart, packages/ocr/test/fixtures_corpus_test.dart | #727 | enforced |
 | TEST-10 | mockito and golden assertions | use hand-written fakes; no goldens during the UI revamp | regex | none | #727 | enforced |
 | TEST-11 | a test with no assertion | assert the observable result | regex | none | #727 | enforced |
 | TEST-12 | an assertion that cannot fail | assert a value the code under test produces | regex | none | #727 | enforced |
@@ -179,6 +179,9 @@ the same PR.
 | HYG-13 | a Gradle wrapper without a distribution checksum | set distributionSha256Sum | hygiene | none | #729 | enforced |
 | HYG-14 | a golden image or test screenshot | keep test images only in packages/ocr/test/fixtures/ or docs/screenshots/ | hygiene | none | #696 | enforced |
 | HYG-15 | a workflow or shell script that fails actionlint, shellcheck or zizmor | fix the finding the tool prints | ci | none | #696 | enforced |
+| HYG-16 | a knowledge entry without a Last reconciled marker | add "Last reconciled: <yyyy-mm-dd or commit SHA>" on its own line | hygiene | none | #775 | enforced |
+| HYG-17 | a Greptile file list that differs from the knowledge entries | list exactly the files of docs/knowledge/ in .greptile/files.md | hygiene | none | #775 | enforced |
+| HYG-18 | a knowledge entry that the index does not name | link it in docs/knowledge/INDEX.md | hygiene | none | #775 | enforced |
 
 SEC-4 replaces the earlier `plain-http` rule and also checks tests. The XML namespace URIs of the xlsx
 test fixtures are identifiers, not network addresses; they live in `app/test/support/xlsx_namespaces.dart`,
@@ -400,9 +403,9 @@ TYPE-6 and STR-2 also parse the source. TYPE-6 reports only the `orElse` of `fir
 `lastWhere` and `singleWhere`. STR-2 allows any `RegExp(` in the initializer of a top-level final,
 outside a closure.
 
-The HYG rules guard repository hygiene. The `hygiene` mechanism in `tool/hygiene_rules.dart` and
-`tool/dependency_registry.dart` checks every kind of tracked file, not only Dart sources: the edited
-ones in the PR gate and all of them with `--all`. There is no HYG-4
+The HYG rules guard repository hygiene. The `hygiene` mechanism in `tool/hygiene_rules.dart`,
+`tool/dependency_registry.dart` and `tool/knowledge_rules.dart` checks every kind of tracked file, not
+only Dart sources: the edited ones in the PR gate and all of them with `--all`. There is no HYG-4
 row: an unused dependency is BOUND-21, and no second check reports it. An `any` version and a git
 source stay under BOUND-20. HYG-1 reads the repository's `.gitignore` files only, and a committed
 `.env` file is also reported by HYG-7. With `--staged`, the file rules read the staged content.
@@ -413,4 +416,6 @@ commit on a pull request or push, and of every branch on the weekly run. `.gitle
 by exact fingerprint; a real secret is rotated and never listed. HYG-11 skips trailing whitespace in Markdown, and skips
 `app/drift_schemas/` because DATA-6 forbids editing a released snapshot. HYG-12 reads the YAML under
 `.github/`; it recognizes `uses:`, `image:`, `container:` and references to a named registry, so a
-bare Docker Hub name inside a shell command is not seen. HYG-5 and HYG-8 run only in CI.
+bare Docker Hub name inside a shell command is not seen. HYG-5 and HYG-8 run only in CI. HYG-16 to
+HYG-18 check the whole knowledge base when any file under `docs/knowledge/` or `.greptile/files.md`
+is added, edited or deleted. `INDEX.md` counts as an entry for HYG-16 and HYG-17.

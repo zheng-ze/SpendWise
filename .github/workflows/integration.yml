@@ -26,7 +26,9 @@ jobs:
     timeout-minutes: 5
 
     outputs:
-      flows: ${{ steps.paths.outputs.flows }}
+      flows: ${{ steps.plan.outputs.flows }}
+      flow-matrix: ${{ steps.plan.outputs.flow-matrix }}
+      arm64: ${{ steps.plan.outputs.arm64 }}
 
     steps:
       - name: Checkout
@@ -35,38 +37,30 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Classify changed files
-        id: paths
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+
+      # Without a base (pushes and manual runs) the plan selects everything.
+      - name: Select what to run
+        id: plan
         shell: bash
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
-          base="${PR_BASE:-$MERGE_GROUP_BASE}"
-          if [ -z "$base" ]; then
-            echo "flows=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          files="$(git diff --name-only "$base...HEAD")"
-          if grep -qvE '^docs/|\.md$' <<< "$files"; then flows=true; else flows=false; fi
-          echo "flows=$flows" >> "$GITHUB_OUTPUT"
+          dart tool/ci_plan.dart --workflow integration ${BASE:+--base "$BASE"} \
+            --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
 
   flows:
     needs: changes
     if: needs.changes.outputs.flows == 'true'
-    name: ${{ matrix.name }} flows
+    name: ${{ matrix.name }} flows (${{ matrix.shard }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
 
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { platform: ios, name: iOS, runner: macos-26 }
-          - { platform: android, name: Android, runner: ubuntu-24.04 }
-          - { platform: macos, name: macOS, runner: macos-26 }
-          - { platform: linux, name: Linux, runner: ubuntu-24.04, wrapper: xvfb-run --auto-servernum }
-          - { platform: windows, name: Windows, runner: windows-2022 }
+        include: ${{ fromJSON(needs.changes.outputs.flow-matrix) }}
 
     steps:
       - name: Checkout
@@ -106,21 +100,52 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
           WRAPPER: ${{ matrix.wrapper }}
-        run: $WRAPPER dart tool/integration.dart --platform "$PLATFORM"
+          FLOW_GROUPS: ${{ matrix.groups }}
+        run: |
+          IFS=, read -r -a groups <<< "$FLOW_GROUPS"
+          flags=()
+          for group in "${groups[@]}"; do flags+=(--flow "$group"); done
+          $WRAPPER dart tool/integration.dart --platform "$PLATFORM" "${flags[@]}"
 
       - name: Upload screenshots and logs
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: integration-${{ matrix.platform }}
+          name: integration-${{ matrix.platform }}-${{ matrix.shard }}
           path: app/build/integration/
           if-no-files-found: ignore
+
+  # The flows build x86_64 only, and phones are arm64.
+  arm64:
+    name: Android arm64 build
+    needs: changes
+    if: needs.changes.outputs.arm64 == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Android debug APK
+        working-directory: app
+        run: flutter build apk --debug --target-platform android-arm64
 
   gate:
     name: Integration
     needs:
       - changes
       - flows
+      - arm64
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

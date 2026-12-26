@@ -3,20 +3,20 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import '../ci_plan.dart';
+
+import 'support/memory_files.dart';
+
 const _directory = '../.github/workflows';
 const _gatedWorkflows = {
   'quality.yml': 'Quality',
   'integration.yml': 'Integration',
   'security.yml': 'Security',
 };
-const _concurrencyWorkflows = [
-  'quality.yml',
-  'integration.yml',
-  'security.yml',
-  'platform.yml',
-];
 const _uniquePerPush =
     r'-${{ github.event.pull_request.number || github.run_id }}';
+const _analyzeScript = 'analyze_changed.sh';
+const Set<String> _booleans = {'true', 'false'};
 final _changesOutput = RegExp(r'needs\.changes\.outputs\.([\w-]+)');
 
 YamlMap _workflow(String file) =>
@@ -31,9 +31,28 @@ Set<String> _needs(YamlMap job) => switch (job['needs']) {
   _ => {},
 };
 
-Iterable<String> _outputsInCondition(YamlMap job) => _changesOutput
-    .allMatches('${job['if'] ?? ''}')
-    .map((match) => match.group(1)!);
+Iterable<String> _outputsIn(Object? yaml) =>
+    _changesOutput.allMatches('$yaml').map((match) => match.group(1)!);
+
+Iterable<String> _outputsInCondition(YamlMap job) => _outputsIn(job['if']);
+
+Map<String, String> _planned(String file) {
+  final workflow = Workflow.values.byName(file.split('.').first);
+  final plan = planFor(
+    changed: null,
+    packages: const [],
+    files: const MemoryFiles({}),
+  );
+  return plan.outputs(workflow);
+}
+
+Iterable<String> _plannedConditions(String file) => [
+  for (final MapEntry(:key, :value) in _planned(file).entries)
+    if (_booleans.contains(value)) key,
+];
+
+Future<ProcessResult> _analyze(List<String> arguments) =>
+    Process.run('bash', [_analyzeScript, ...arguments]);
 
 void main() {
   for (final MapEntry(key: file, value: name) in _gatedWorkflows.entries) {
@@ -68,10 +87,40 @@ void main() {
           expect(outputs, contains(id), reason: id);
         }
       });
+
+      test('declares exactly the outputs the plan prints', () {
+        final declared = jobs['changes']!['outputs'] as YamlMap;
+        final planned = _planned(file).keys;
+
+        expect(declared.keys, unorderedEquals(planned));
+        for (final key in planned) {
+          expect(declared[key], '\${{ steps.plan.outputs.$key }}');
+        }
+        expect(planned, containsAll(_outputsIn(jobs.values.toList()).toSet()));
+      });
+
+      test('has a job reading every condition the plan prints', () {
+        for (final id in _plannedConditions(file)) {
+          final job = jobs[id];
+
+          expect(job, isNotNull, reason: id);
+          expect(_outputsIn(job), contains(id), reason: id);
+          final condition = "needs.changes.outputs.$id == 'true'";
+          expect(job!['if'], anyOf(condition, 'always()'), reason: id);
+        }
+      });
+
+      test('asks the plan for its own workflow', () {
+        final step = (jobs['changes']!['steps'] as YamlList).last as YamlMap;
+        final workflow = file.split('.').first;
+
+        expect(step['id'], 'plan');
+        expect(step['run'], contains('--workflow $workflow '));
+      });
     });
   }
 
-  for (final file in _concurrencyWorkflows) {
+  for (final file in _gatedWorkflows.keys) {
     test('$file never cancels or drops a push run', () {
       final concurrency = _workflow(file)['concurrency'] as YamlMap;
 
@@ -79,4 +128,25 @@ void main() {
       expect(concurrency['cancel-in-progress'], isTrue);
     });
   }
+
+  group('$_analyzeScript rejects', () {
+    for (final (arguments, message) in [
+      (<String>[], 'usage:'),
+      (['--packages', 'tool'], 'usage:'),
+      (['--all', '--staged'], 'usage:'),
+      (['--all', '--verbose'], 'usage:'),
+      (['--all', '--packages', ' '], 'usage:'),
+      (['--all', '--packages', ''], '--packages needs a list'),
+      (['--all', '--packages', 'tool nowhere'], "unknown package 'nowhere'"),
+      (['--all', '--packages', '#'], "unknown package '#'"),
+    ]) {
+      test('$arguments', () async {
+        final result = await _analyze(arguments);
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains(message));
+        expect(result.stdout, isNot(contains('analyze:')));
+      });
+    }
+  });
 }

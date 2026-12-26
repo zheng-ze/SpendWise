@@ -13,25 +13,30 @@ enum FlowPlatform {
 }
 
 const _platformFlag = '--platform';
+const fullSuitePath = 'integration_test/app_test.dart';
+const flowDriverPath = 'test_driver/integration_test.dart';
+const _apkPath = 'build/app/outputs/flutter-apk/app-debug.apk';
+const _simulatorAppPath = 'build/ios/iphonesimulator/Runner.app';
 const _flowFlag = '--flow';
-final _flowName = RegExp(r'^\w+$');
+const flowTargetPath = 'build/integration/flow_target.dart';
 final _standardPhone = RegExp(r'\.iPhone-(\d+)(-Pro)?$');
 final _androidImage = RegExp(r'^android-(\d+(?:\.\d+)?)/([^/]+)/([^/]+)$');
 
 class RunRequest {
-  const RunRequest({this.platforms = const {}, this.flow});
+  const RunRequest({this.platforms = const {}, this.flows = const {}});
 
   final Set<FlowPlatform> platforms;
-  final String? flow;
+  final Set<String> flows;
 
-  String get target => flow == null
-      ? 'integration_test/app_test.dart'
-      : 'integration_test/targets/$flow.dart';
+  String get target => flows.isEmpty ? fullSuitePath : flowTargetPath;
 }
 
-RunRequest parseArguments(List<String> arguments) {
+RunRequest parseArguments(
+  List<String> arguments, {
+  required Iterable<String> flowNames,
+}) {
   final platforms = <FlowPlatform>{};
-  String? flow;
+  final flows = <String>{};
   for (var i = 0; i < arguments.length; i += 2) {
     final flag = arguments[i];
     if (flag != _platformFlag && flag != _flowFlag) {
@@ -45,21 +50,101 @@ RunRequest parseArguments(List<String> arguments) {
       platforms.add(_platformNamed(value));
       continue;
     }
-    if (!_flowName.hasMatch(value)) {
-      throw FormatException('Not a flow name: $value');
+    if (!flowNames.contains(value)) {
+      throw _unknownName('flow', value, flowNames);
     }
-    flow = value;
+    flows.add(value);
   }
-  return RunRequest(platforms: platforms, flow: flow);
+  return RunRequest(platforms: platforms, flows: flows);
 }
 
 FlowPlatform _platformNamed(String name) {
   final match = FlowPlatform.values.where((value) => value.name == name);
   if (match.isNotEmpty) return match.first;
 
-  final names = FlowPlatform.values.map((value) => value.name).join(', ');
-  throw FormatException('Unknown platform: $name. Use one of: $names');
+  final names = FlowPlatform.values.map((value) => value.name);
+  throw _unknownName('platform', name, names);
 }
+
+FormatException _unknownName(
+  String kind,
+  String name,
+  Iterable<String> valid,
+) => FormatException('Unknown $kind: $name. Use one of: ${valid.join(', ')}');
+
+class AppBuild {
+  const AppBuild({
+    required this.arguments,
+    required this.binary,
+    this.environment = const {},
+  });
+
+  final List<String> arguments;
+  final String binary;
+  final Map<String, String> environment;
+}
+
+AppBuild? appBuild(
+  FlowPlatform platform, {
+  required String target,
+  required String hostAbi,
+}) {
+  final isIntel = hostAbi == 'x86_64';
+  return switch (platform) {
+    FlowPlatform.android => AppBuild(
+      arguments: [
+        'build',
+        'apk',
+        '--debug',
+        '--target=$target',
+        '--target-platform=${isIntel ? 'android-x64' : 'android-arm64'}',
+      ],
+      binary: _apkPath,
+    ),
+    FlowPlatform.ios => AppBuild(
+      arguments: ['build', 'ios', '--simulator', '--debug', '--target=$target'],
+      binary: _simulatorAppPath,
+      environment: {'FLUTTER_XCODE_ARCHS': isIntel ? 'x86_64' : 'arm64'},
+    ),
+    _ => null,
+  };
+}
+
+List<String> driveArguments({
+  required String target,
+  required String deviceID,
+  String? binary,
+  Uri? runningApp,
+}) => [
+  'drive',
+  '--driver=$flowDriverPath',
+  '--target=$target',
+  if (runningApp != null)
+    '--use-existing-app=$runningApp'
+  else if (binary != null)
+    '--use-application-binary=$binary',
+  if (binary != null) '--verbose',
+  '-d',
+  deviceID,
+];
+
+List<String> simulatorLaunchArguments({
+  required String deviceID,
+  required String bundleID,
+  required int port,
+}) => [
+  'simctl',
+  'launch',
+  deviceID,
+  bundleID,
+  '--enable-dart-profiling',
+  '--enable-checked-mode',
+  '--verify-entry-points',
+  '--start-paused',
+  '--disable-vm-service-publication',
+  '--disable-service-auth-codes',
+  '--vm-service-port=$port',
+];
 
 Set<FlowPlatform> unavailableRequests(
   RunRequest request,

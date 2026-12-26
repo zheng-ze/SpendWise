@@ -7,6 +7,8 @@
 # Usage: tool/analyze_changed.sh --staged      files staged for commit
 #        tool/analyze_changed.sh --base <ref>  files changed since <ref> (merge base)
 #        tool/analyze_changed.sh --all         every file in every package
+# Every package is analyzed unless --packages "<path> <path>" names some of them. The plugin canary
+# and the conventions run happen either way.
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
@@ -19,11 +21,28 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 source tool/packages.sh
 
-case "${1:-}" in
-  --staged|--all) mode=("$1") ;;
-  --base) mode=(--base "${2:?--base needs a ref}") ;;
-  *) echo "usage: $0 --staged | --base <ref> | --all" >&2; exit 2 ;;
-esac
+usage() {
+  echo "usage: $0 (--staged | --base <ref> | --all) [--packages \"<paths>\"]" >&2
+  exit 2
+}
+
+mode=()
+selected=("${packages[@]}")
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --staged|--all) [[ ${#mode[@]} -eq 0 ]] || usage; mode=("$1"); shift ;;
+    --base) [[ ${#mode[@]} -eq 0 ]] || usage; mode=(--base "${2:?--base needs a ref}"); shift 2 ;;
+    --packages) read -r -a selected <<< "${2:?--packages needs a list}"; shift 2 ;;
+    *) usage ;;
+  esac
+done
+[[ ${#mode[@]} -gt 0 && ${#selected[@]} -gt 0 ]] || usage
+
+for package in "${selected[@]}"; do
+  [[ " ${packages[*]} " != *" $package "* ]] || continue
+  echo "analyze_changed: unknown package '$package'; tool/packages.txt lists them" >&2
+  exit 2
+done
 
 failed=0
 
@@ -62,7 +81,7 @@ analyze_package() {
 
 check_plugin_runs
 
-for package in "${packages[@]}"; do
+for package in "${selected[@]}"; do
   analyze_package "$package"
 done
 

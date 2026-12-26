@@ -1,14 +1,20 @@
 const _newline = '\n';
 
-List<int> regexLineNumbers(List<String> lines, RegExp pattern) {
-  final text = lines.join(_newline);
-  final numbers = <int>[];
+typedef LineMatch = ({int line, RegExpMatch match});
+
+List<LineMatch> matchesWithLines(String text, RegExp pattern) {
+  final found = <LineMatch>[];
   var line = 1;
   var scanned = 0;
   for (final match in pattern.allMatches(text)) {
     line += _newline.allMatches(text.substring(scanned, match.start)).length;
     scanned = match.start;
-    numbers.add(line);
+    found.add((line: line, match: match));
   }
-  return numbers;
+  return found;
 }
+
+List<int> regexLineNumbers(List<String> lines, RegExp pattern) => [
+  for (final found in matchesWithLines(lines.join(_newline), pattern))
+    found.line,
+];

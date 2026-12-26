@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../convention_rules.dart';
+import '../dart_imports.dart';
 import '../effective_lints.dart';
 import '../findings.dart';
 import '../git_rules.dart';
 import '../hygiene_rules.dart';
 import '../import_graph.dart';
+import '../knowledge_rules.dart';
 import '../lint_config_rules.dart';
 import '../pubspec_rules.dart';
 
@@ -47,7 +49,7 @@ final Map<String, List<RepoRule>> _ruleSets = {
   _pubspecMechanism: pubspecRules,
   _graphMechanism: graphRules,
   _configMechanism: lintConfigRules,
-  _hygieneMechanism: hygieneRules,
+  _hygieneMechanism: [...hygieneRules, ...knowledgeRules],
   _ciMechanism: ciRules,
 };
 final _pluginRuleId = RegExp(r"super\(\s*'([A-Z0-9]+-\d+)'");

@@ -58,3 +58,11 @@ void writeFiles(Directory repo, Map<String, String> files) {
     writeFile(repo, entry.key, entry.value);
   }
 }
+
+Future<Directory> indexedRepo(String name, Map<String, String> files) async {
+  final repo = temporaryDirectory(name);
+  writeFiles(repo, files);
+  await git(repo, ['init', '-q']);
+  await git(repo, ['add', '-A', '-f']);
+  return repo;
+}

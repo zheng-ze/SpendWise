@@ -18,7 +18,7 @@ import 'settle.dart';
 
 const _databaseName = 'ledger.sqlite';
 const _journalSuffixes = ['-journal', '-wal', '-shm'];
-const _saveWindow = Duration(seconds: 1);
+const _saveWindow = Duration(milliseconds: 300);
 const _savePoll = Duration(milliseconds: 100);
 const _saveChecks = 100;
 

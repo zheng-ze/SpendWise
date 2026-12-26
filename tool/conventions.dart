@@ -8,6 +8,7 @@ import 'git_changed.dart';
 import 'git_rules.dart';
 import 'hygiene_rules.dart';
 import 'import_graph.dart';
+import 'knowledge_rules.dart';
 import 'lint_config_rules.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
@@ -163,6 +164,7 @@ List<Finding> _repoFindings(
       group: group,
     ),
     ...hygieneFindings(selected: scope, files: files, group: group),
+    ...knowledgeFindings(selected: scope, files: files, group: group),
     ...dependencyRegistryFindings(
       packages: packages,
       selected: scope,

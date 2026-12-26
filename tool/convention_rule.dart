@@ -1,6 +1,6 @@
+import 'dart_imports.dart';
 import 'findings.dart';
 
-const dartExtension = '.dart';
 const generatedSuffix = '.g.dart';
 const typeArguments = '(?:<[^;]*?>)?';
 
