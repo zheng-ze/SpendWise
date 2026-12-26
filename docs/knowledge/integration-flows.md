@@ -35,6 +35,9 @@ data.
 - `app/test_driver/integration_test.dart` - fails the run unless every declared flow passed, and
   writes failure screenshots.
 - `.github/workflows/integration.yml` - a platform matrix and the `Integration` summary check.
+- `tool/ci_gate.sh` - the `Quality`, `Integration` and `Security` summary checks. Each fails unless
+  every job in its workflow passed, or was skipped because `changes` set the output named after that
+  job to `false`.
 
 ## Gotchas
 

@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: security-${{ github.ref }}
+  group: security-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -26,12 +26,11 @@ permissions:
 jobs:
   changes:
     name: Changed paths
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     outputs:
-      pubspec: ${{ steps.paths.outputs.pubspec }}
+      lockfile-integrity: ${{ steps.paths.outputs.lockfile-integrity }}
 
     steps:
       - name: Checkout
@@ -40,7 +39,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # A skipped job counts as passing for required checks. Pushes and manual runs always verify.
+      # A skipped job counts as passing for required checks. Pushes, scheduled and manual runs
+      # always verify.
       - name: Classify changed files
         id: paths
         shell: bash
@@ -53,15 +53,15 @@ jobs:
           files=""
           if [ -n "$base" ]; then files="$(git diff --name-only "$base...HEAD")"; fi
           if [ -z "$base" ] || grep -qE "$pubspec_paths" <<< "$files"; then
-            echo "pubspec=true" >> "$GITHUB_OUTPUT"
+            echo "lockfile-integrity=true" >> "$GITHUB_OUTPUT"
           else
-            echo "pubspec=false" >> "$GITHUB_OUTPUT"
+            echo "lockfile-integrity=false" >> "$GITHUB_OUTPUT"
           fi
 
   lockfile-integrity:
     name: Lockfile integrity
     needs: changes
-    if: needs.changes.outputs.pubspec == 'true'
+    if: needs.changes.outputs.lockfile-integrity == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -127,3 +127,25 @@ jobs:
             echo "::error::[HYG-8] a secret anywhere in the git history; rotate the secret, then remove it"
           fi
           exit "$status"
+
+  gate:
+    name: Security
+    needs:
+      - changes
+      - lockfile-integrity
+      - vulnerabilities
+      - secrets
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require every job to pass or be skipped on purpose
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: tool/ci_gate.sh
