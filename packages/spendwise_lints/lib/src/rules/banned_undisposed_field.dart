@@ -130,11 +130,10 @@ Iterable<String>? _loopedNames(AstNode node, String variable) {
   return null;
 }
 
-String? _elementName(CollectionElement element) => switch (element) {
-  NullAwareElement() => _elementName(element.value),
-  Expression() => fieldName(element),
-  _ => null,
-};
+String? _elementName(CollectionElement element) {
+  if (element is NullAwareElement) return _elementName(element.value);
+  return element is Expression ? fieldName(element) : null;
+}
 
 List<VariableDeclaration> _disposableFields(ClassDeclaration node) => [
   for (final member in node.body.childEntities.whereType<FieldDeclaration>())

@@ -9,6 +9,8 @@ SpendWise is a personal finance app built in Flutter.
 - `packages/analysis/` is pure Dart analysis (queries, summaries, budget spend math) over the ledger.
   It depends on `domain` and `meta`, never on Flutter or `app/`.
 - `app/` is the Flutter app and depends on `domain` and `analysis` by path.
+- The root `pubspec.yaml` is a pub workspace over every package, with one `pubspec.lock`.
+  `lint_canary/` holds one deliberate violation that proves the analyzer plugin runs.
 - `docs/` contains behavior specs, architecture decisions, and working procedures.
 - `docs/knowledge/` is the feature knowledge base. One entry per feature; read the relevant entry
   before planning or changing a feature. Start at `docs/knowledge/INDEX.md`.

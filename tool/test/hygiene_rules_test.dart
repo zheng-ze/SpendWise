@@ -25,7 +25,7 @@ String _pubspec(String name, String dependencies) =>
     'name: $name\ndependencies:\n$dependencies';
 
 Map<String, String> _cleanRepo() => {
-  'tool/packages.txt': 'packages/domain dart\napp flutter\n',
+  'tool/packages.txt': 'packages/domain\napp\n',
   _pubspecPath: _pubspec('domain', '  decimal: ^3.2.7\n'),
   _appPubspecPath: _pubspec(
     'spendwise',

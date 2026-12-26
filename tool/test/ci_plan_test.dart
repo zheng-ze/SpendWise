@@ -138,7 +138,7 @@ Map<String, String> _parsedOutputs(ProcessResult result) => {
 
 Future<Directory> _committedRepository() async {
   final repo = await indexedRepo('ci_plan', {
-    'tool/packages.txt': 'app flutter\n',
+    'tool/packages.txt': 'app\n',
     'app/pubspec.yaml': 'name: spendwise\n',
     'app/lib/screen.dart': '',
     'app/lib/gone.dart': '',
@@ -213,7 +213,7 @@ void main() {
   });
 
   test('dependency changes run everything on every platform', () {
-    final changed = {'app/pubspec.lock'};
+    final changed = {'pubspec.lock'};
 
     _expectEverything(_quality(changed));
     expect(_platformsOf(changed), _allPlatforms);

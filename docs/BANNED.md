@@ -11,10 +11,11 @@ of every kind, and `ci` rules run only in a workflow. Analyzer lints fail in eve
 check edited files only in the PR gate (`tool/analyze_changed.sh --staged` or `--base <ref>`); `--all` checks the
 whole tree. Plugin and lint rules are analyzer diagnostics and fail in every file. The failure message names the rule id and the alternative,
 and when a check fails, `tool/conventions.dart` and `tool/analyze_changed.sh` also point to this file.
-The analyzer reports no issues when the plugin fails to load, so `tool/analyze_changed.sh` first analyzes a
-canary package with one known violation and fails unless that rule reports it. The canary keeps one
-directory per checkout under `$TMPDIR`, because the analyzer compiles and keeps a plugin copy per analyzed
-directory.
+The analyzer reports no issues when the plugin fails to load, so the same `dart analyze` run also
+covers `lint_canary`, a workspace member with one known violation, and `tool/analyze_report.dart` fails
+unless that rule reports it. The canary finding therefore always shows in the IDE and in a plain
+`dart analyze`. The packages form one pub workspace and only the root `analysis_options.yaml` loads the
+plugin, so the analyzer compiles it once per run.
 
 A test (`tool/test/banned_tracker_test.dart`) fails when an enforced rule has no row, a row has
 no check, or the alternative here differs from the one the check reports. For plugin rules
@@ -211,8 +212,8 @@ The root `analysis_options.yaml` lists only what differs from `very_good_analysi
 no severity override, because `dart analyze --fatal-infos --fatal-warnings` fails on every finding.
 `close_sinks` is the exception: the base set ignores it, so the root enables the lint and sets
 `close_sinks: error`. LINT-3 merges the root file over the pinned base set, resolved through
-`tool/.dart_tool/package_config.json`, and reports a lint of `requiredLints` or a strict mode that is
-not in effect. When the base set cannot be resolved, it checks the root file only.
+`.dart_tool/package_config.json`, and reports a lint of `requiredLints` or a strict mode that is
+not in effect. A base set that cannot be resolved is reported.
 `banned_tracker_test.dart` checks the same effective set and requires every lint that a row names.
 
 MONEY-5 reports `toBigInt().toInt()` only as one chain. A whole `BigInt` kept in a local is the form
@@ -322,7 +323,7 @@ applied to `packages/ocr`, which owns the platform channels.
 | DATA-6 | editing or deleting a released drift schema snapshot | add a new migration step | git | none | #723 | enforced |
 | DATA-8 | Map<String, dynamic> and Map<String, Object?> outside the JSON mappers | use a typed model | plugin | app/lib/persistence/mappers/ | #723 | enforced |
 | LINT-1 | an analyze run that lets info-level lints pass | run dart analyze with --fatal-infos | config | none | #728 | enforced |
-| LINT-2 | a package with its own lint list or without the analyzer plugin | include only the shared root analysis_options.yaml and load spendwise_lints by its relative path | config | packages/spendwise_lints/analysis_options.yaml | #728 | enforced |
+| LINT-2 | a package with its own lint list or plugin settings | include only the shared root analysis_options.yaml, which alone loads spendwise_lints by its path | config | packages/spendwise_lints/analysis_options.yaml | #728 | enforced |
 | LINT-3 | a weakened or unpinned shared lint set | keep very_good_analysis pinned with every vetted lint enabled | config | none | #728 | enforced |
 | LINT-4 | an analyze run that lets warnings pass | run dart analyze with --fatal-warnings | config | none | #728 | enforced |
 
@@ -383,7 +384,8 @@ the checked set; BOUND-21 compares each `pubspec.yaml` dependency with the `pack
 package's Dart files and its `analysis_options.yaml`, and checks a package when any of its files is
 in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line tools with no import,
 so BOUND-21 skips them. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
-`dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`.
+`dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`, plus the root and
+`lint_canary` pubspecs.
 With `--staged`, the regex, `pubspec`, `graph`, `config` and `hygiene` rules read the staged
 content.
 

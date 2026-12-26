@@ -17,16 +17,16 @@ const _domainPubspec = 'packages/domain/pubspec.yaml';
 const _include = 'include: ../../analysis_options.yaml\n';
 const _analysisOptions = 'packages/analysis/analysis_options.yaml';
 const _plugins =
-    'plugins:\n  spendwise_lints:\n    path: ../../packages/spendwise_lints\n';
+    'plugins:\n  spendwise_lints:\n    path: packages/spendwise_lints\n';
 const _script = 'dart analyze --fatal-infos --fatal-warnings\n';
 const _severities = 'analyzer:\n  errors:\n    close_sinks: error\n';
-const _packageConfigPath = 'tool/.dart_tool/package_config.json';
+const _packageConfigPath = '.dart_tool/package_config.json';
 const _basePath = 'vga/lib/analysis_options.1.0.0.yaml';
 const _baseEntryPath = 'vga/lib/analysis_options.yaml';
 const _baseInclude =
     'include: package:very_good_analysis/analysis_options.1.0.0.yaml\n';
 const _packageConfig =
-    '{"packages": [{"name": "very_good_analysis", "rootUri": "../../vga", '
+    '{"packages": [{"name": "very_good_analysis", "rootUri": "../vga", '
     '"packageUri": "lib/"}]}\n';
 const _strictModes = ['strict-casts', 'strict-inference', 'strict-raw-types'];
 const _pinned =
@@ -50,7 +50,8 @@ String _root({Map<String, bool> overrides = const {}, String? include}) {
   final rules = {'public_member_api_docs': false, ...overrides};
   final base = include ?? 'package:very_good_analysis/analysis_options.yaml';
   final lines = rules.entries.map((e) => '    ${e.key}: ${e.value}\n');
-  return 'include: $base\nlinter:\n  rules:\n${lines.join()}$_severities';
+  return '${_plugins}include: $base\nlinter:\n  rules:\n'
+      '${lines.join()}$_severities';
 }
 
 String _base({String? droppedLint, String? droppedMode}) {
@@ -69,15 +70,15 @@ String _base({String? droppedLint, String? droppedMode}) {
 
 Map<String, String> _cleanRepo() => {
   'tool/packages.txt':
-      'packages/domain dart\npackages/spendwise_lints dart\n'
-      'packages/analysis dart\n',
+      'packages/domain\npackages/spendwise_lints\n'
+      'packages/analysis\n',
   _rootPath: _root(),
   _packageConfigPath: _packageConfig,
   _baseEntryPath: _baseInclude,
   _basePath: _base(),
   _scriptPath: '# dart analyze\n$_script',
-  _domainOptions: '$_include$_plugins',
-  _analysisOptions: '$_include$_plugins',
+  _domainOptions: _include,
+  _analysisOptions: _include,
   _domainPubspec: _pinned,
   _pluginOptions:
       '${_include}linter:\n  rules:\n    non_constant_identifier_names: false\n',
@@ -153,24 +154,23 @@ void main() {
     expect(found, contains('$_domainOptions:3: [LINT-2]'));
   });
 
-  test('LINT-2 reports a package without the plugin block', () async {
-    final found = await _findings({_domainOptions: _include});
+  test('LINT-2 reports any plugin settings in a package', () async {
+    for (final options in [_domainOptions, _pluginOptions]) {
+      final found = await _findings({options: '$_include$_plugins'});
 
-    expect(found, contains('$_domainOptions:1: [LINT-2]'));
+      expect(found, contains('$options:2: [LINT-2]'), reason: options);
+    }
   });
 
-  test('LINT-2 reports a wrong plugin path', () async {
-    final wrong = _plugins.replaceFirst('../../', '../');
-    final found = await _findings({_domainOptions: '$_include$wrong'});
-
-    expect(found, contains('$_domainOptions:2: [LINT-2]'));
-  });
-
-  test('LINT-2 reports a plugin block that turns rules off', () async {
+  test('LINT-2 reports a root that does not load only the plugin', () async {
     const off = '    diagnostics:\n      data_4: false\n';
-    final found = await _findings({_domainOptions: '$_include$_plugins$off'});
+    for (final plugins in ['', '$_plugins$off', 'plugins:\n  other: any\n']) {
+      final found = await _findings({
+        _rootPath: _root().replaceFirst(_plugins, plugins),
+      });
 
-    expect(found, contains('$_domainOptions:2: [LINT-2]'));
+      expect(found, contains('[LINT-2]'), reason: plugins);
+    }
   });
 
   test('LINT-2 reports a package without analysis options', () async {
@@ -217,15 +217,10 @@ void main() {
     expect(found, contains('[LINT-3]'));
   });
 
-  test('LINT-3 checks only the root file without the base set', () async {
-    final clean = await _findings({_packageConfigPath: '{"packages": []}\n'});
-    final weakened = await _findings({
-      _packageConfigPath: '{"packages": []}\n',
-      _rootPath: _root(overrides: {'one_member_abstracts': false}),
-    });
+  test('LINT-3 reports a base set that cannot be resolved', () async {
+    final found = await _findings({_packageConfigPath: '{"packages": []}\n'});
 
-    expect(clean, isEmpty);
-    expect(weakened, contains('[LINT-3]'));
+    expect(found, contains('$_rootPath:1: [LINT-3]'));
   });
 
   test('LINT-3 reports an opt-out that is not recorded', () async {

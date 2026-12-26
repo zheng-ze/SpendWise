@@ -4,12 +4,8 @@ import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 const _configPath = '../.github/dependabot.yml';
-const _packageList = 'packages.txt';
-
-Set<String> _listedPackages() => {
-  for (final line in File(_packageList).readAsLinesSync())
-    if (line.isNotEmpty && !line.startsWith('#')) '/${line.split(' ').first}',
-};
+const _rootPubspec = '../pubspec.yaml';
+const _appPubspec = '../app/pubspec.yaml';
 
 Set<String> _pubDirectories() {
   final config = loadYaml(File(_configPath).readAsStringSync()) as YamlMap;
@@ -20,8 +16,18 @@ Set<String> _pubDirectories() {
   return {...(pub['directories'] as YamlList).cast<String>()};
 }
 
+Object? _flutterPin(String path) {
+  final pubspec = loadYaml(File(path).readAsStringSync()) as YamlMap;
+  return (pubspec['environment'] as YamlMap)['flutter'];
+}
+
 void main() {
-  test('dependabot watches every package in packages.txt', () {
-    expect(_pubDirectories(), _listedPackages());
+  test('dependabot watches the workspace root', () {
+    expect(_pubDirectories(), {'/'});
+  });
+
+  test('the root pins the Flutter that the app pins, for dependabot', () {
+    expect(_flutterPin(_rootPubspec), isNotNull);
+    expect(_flutterPin(_rootPubspec), _flutterPin(_appPubspec));
   });
 }

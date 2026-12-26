@@ -4,13 +4,7 @@ updates:
   # Dart / Flutter packages
   - package-ecosystem: "pub"
     directories:
-      - "/app"
-      - "/packages/analysis"
-      - "/packages/test_support"
-      - "/packages/domain"
-      - "/packages/ocr"
-      - "/packages/spendwise_lints"
-      - "/tool"
+      - "/"
 
     schedule:
       interval: "weekly"

@@ -27,7 +27,7 @@ Map<String, (String, String)> _pluginRows() {
 
 Map<String, (String, String)> _ruleTexts() => {
   for (final rule in spendwiseRules.whereType<BannedRule>())
-    rule.id: (rule.banned, rule.alternative),
+    rule.ruleCode: (rule.banned, rule.alternative),
 };
 
 void main() {

@@ -128,7 +128,11 @@ Iterable<String> _indexedNames(ForEachPartsWithPattern loop) sync* {
 Iterable<String> _loopNames(AstNode node) => switch (_loopParts(node)) {
   final ForPartsWithDeclarations loop => _counterNames(loop),
   final ForEachPartsWithPattern loop => _indexedNames(loop),
-  _ => const [],
+  ForPartsWithExpression() ||
+  ForPartsWithPattern() ||
+  ForEachPartsWithDeclaration() ||
+  ForEachPartsWithIdentifier() ||
+  null => const [],
 };
 
 final class _Positions {

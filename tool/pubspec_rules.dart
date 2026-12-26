@@ -1,5 +1,6 @@
 import 'package:yaml/yaml.dart';
 
+import 'effective_lints.dart';
 import 'findings.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
@@ -30,6 +31,7 @@ const _pathKey = 'path';
 const _hostedKey = 'hosted';
 const _urlKey = 'url';
 const _publicRegistry = 'https://pub.dev';
+const _workspaceKey = 'workspace';
 const sharedLintPackage = 'very_good_analysis';
 final _caretVersion = RegExp(r'^\^\d+\.\d+\.\d+([-+][0-9A-Za-z.+-]+)?$');
 
@@ -228,7 +230,8 @@ List<Finding> pubspecFindings(
 }) {
   final findings = <Finding>[];
   final packagePaths = {for (final package in packages) package.path};
-  for (final path in pubspecPathsIn(packages, selected)) {
+  final paths = _checkedPubspecs(packages, selected, files);
+  for (final path in paths) {
     final entries = parsePubspec(
       files.read(path) ?? '',
       directory: path.substring(0, path.lastIndexOf('/') + 1),
@@ -245,11 +248,23 @@ List<Finding> pubspecFindings(
   return findings;
 }
 
-List<String> pubspecPathsIn(
+List<String> _checkedPubspecs(
   List<RepoPackage> packages,
   Set<String>? selected,
-) => [
-  for (final package in packages)
-    if (selected == null || selected.contains(package.pubspecPath))
-      package.pubspecPath,
-]..sort();
+  RepoFiles files,
+) {
+  final paths = {
+    pubspecFileName,
+    for (final member in _workspaceMembers(files)) '$member/$pubspecFileName',
+    for (final package in packages) package.pubspecPath,
+  };
+  return [
+    for (final path in paths)
+      if (selected == null || selected.contains(path)) path,
+  ]..sort();
+}
+
+List<String> _workspaceMembers(RepoFiles files) {
+  final members = yamlMapOf(files.read(pubspecFileName) ?? '')[_workspaceKey];
+  return members is YamlList ? [for (final member in members) '$member'] : [];
+}

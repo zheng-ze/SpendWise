@@ -32,7 +32,7 @@ const _allowedOptOuts = {
   'lines_longer_than_80_chars',
   'public_member_api_docs',
 };
-const _packageOverrideKeys = ['linter', 'formatter'];
+const List<String> _packageOverrideKeys = ['linter', 'formatter', _pluginsKey];
 const _packageAnalyzerKeys = ['errors', 'language'];
 const _allowedPackageRules = {
   'packages/spendwise_lints': {'non_constant_identifier_names'},
@@ -126,10 +126,10 @@ const _infoRule = RepoRule(
 const _sharedRule = RepoRule(
   id: 'LINT-2',
   group: lintsGroup,
-  banned: 'a package with its own lint list or without the analyzer plugin',
+  banned: 'a package with its own lint list or plugin settings',
   alternative:
-      'include only the shared root analysis_options.yaml and load '
-      'spendwise_lints by its relative path',
+      'include only the shared root analysis_options.yaml, which alone loads '
+      'spendwise_lints by its path',
 );
 const _vettedRule = RepoRule(
   id: 'LINT-3',
@@ -253,19 +253,28 @@ List<Finding> _rootFindings(_Source source) {
     ...own.silenced,
   };
   return [
-    if (root[_includeKey] != _baseInclude) _vettedRule.at(source.path, 1),
+    if (!_loadsPlugin(root))
+      _sharedRule.at(source.path, source.lineOf(_pluginsKey)),
+    if (effective == null || root[_includeKey] != _baseInclude)
+      _vettedRule.at(source.path, 1),
     for (final name in weakened)
       _vettedRule.at(source.path, source.lineOf(name)),
     ..._excludeFindings(_vettedRule, source),
-    for (final mode in _weakenedModes(own, effective))
-      _vettedRule.at(source.path, source.lineOf(mode)),
+    if (effective != null)
+      for (final mode in _strictModes)
+        if (!effective.strictModes.contains(mode))
+          _vettedRule.at(source.path, source.lineOf(mode)),
   ];
 }
 
-Iterable<String> _weakenedModes(LintSet own, LintSet? effective) =>
-    effective == null
-    ? _strictModes.where(own.looseModes.contains)
-    : _strictModes.where((mode) => !effective.strictModes.contains(mode));
+bool _loadsPlugin(YamlMap root) {
+  final plugins = root[_pluginsKey];
+  if (plugins is! YamlMap || plugins.length != 1) return false;
+  final entry = plugins[_pluginName];
+  return entry is YamlMap &&
+      entry.length == 1 &&
+      entry[_pathKey] == _pluginPackage;
+}
 
 List<Finding> _excludeFindings(RepoRule rule, _Source source) {
   final analyzer = source.yaml['analyzer'];
@@ -301,18 +310,7 @@ List<Finding> _packageFindings(String package, _Source source) {
           !_isAllowedOverride(package, key, options))
         _sharedRule.at(path, source.lineOf(key)),
     ..._excludeFindings(_sharedRule, source),
-    if (package != _pluginPackage) ..._pluginFindings(expected, source),
   ];
-}
-
-List<Finding> _pluginFindings(String include, _Source source) {
-  final plugins = source.yaml[_pluginsKey];
-  final entry = plugins is YamlMap ? plugins[_pluginName] : null;
-  final expected = include.replaceFirst(_rootOptionsPath, _pluginPackage);
-  final loads =
-      entry is YamlMap && entry.length == 1 && entry[_pathKey] == expected;
-  if (loads) return const [];
-  return [_sharedRule.at(source.path, source.lineOf(_pluginsKey))];
 }
 
 bool _isAllowedOverride(String package, String key, YamlMap options) {

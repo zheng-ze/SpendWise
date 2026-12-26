@@ -9,13 +9,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "112.0.0"
-  analysis:
-    dependency: "direct main"
+  analysis_server_plugin:
+    dependency: transitive
     description:
-      path: "../packages/analysis"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: analysis_server_plugin
+      sha256: ebffc6cd865b3957ab1a149d956cd4ea5ce85d7f7b1976066c89aa9872173365
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.27"
   analyzer:
     dependency: transitive
     description:
@@ -24,8 +25,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "14.8.0"
+  analyzer_plugin:
+    dependency: transitive
+    description:
+      name: analyzer_plugin
+      sha256: "27c18c8f871d9deb1069d57c55e74884a4b48bf6b2226f73148da5da588d7e64"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.14.21"
+  analyzer_testing:
+    dependency: transitive
+    description:
+      name: analyzer_testing
+      sha256: "12ac1c17311fdb327441eb0571b3df73ee0c12d5ab6649b7a9b6ed689b49e372"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.6"
   archive:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: archive
       sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
@@ -81,7 +98,7 @@ packages:
     source: hosted
     version: "4.1.7"
   build_runner:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: build_runner
       sha256: "0a1f99cc630ab049f469369eec077635b28bab29e8d053bde61c8ad0c9b67d65"
@@ -105,7 +122,7 @@ packages:
     source: hosted
     version: "8.13.1"
   characters:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: characters
       sha256: faf38497bda5ead2a8c7615f4f7939df04333478bf32e4173fcb06d428b5716b
@@ -201,7 +218,7 @@ packages:
     source: hosted
     version: "3.0.8"
   cupertino_ui:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: cupertino_ui
       sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
@@ -225,22 +242,15 @@ packages:
     source: hosted
     version: "1.0.3"
   decimal:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: decimal
       sha256: "4137d4de00a42ff638a7ad60b1bcfa739d96695ede7fd8720a08576f668427a5"
       url: "https://pub.dev"
     source: hosted
     version: "3.2.7"
-  domain:
-    dependency: "direct main"
-    description:
-      path: "../packages/domain"
-      relative: true
-    source: path
-    version: "0.1.0"
   drift:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: drift
       sha256: "3b39fd2295fde089c0f7d7d5798ff53b75eea8155c808d9b37a345a1c0123f8d"
@@ -248,7 +258,7 @@ packages:
     source: hosted
     version: "2.36.0"
   drift_dev:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: drift_dev
       sha256: ebf92abb3b5eea78f9d39c7bcb69f824d70368173ec437f9b7dea69ac8a786ff
@@ -256,7 +266,7 @@ packages:
     source: hosted
     version: "2.36.0"
   equatable:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: equatable
       sha256: ea36e500cbf0ec18361deabca755434f73e42fe53c5130021c7e2d6b5ebe1702
@@ -264,7 +274,7 @@ packages:
     source: hosted
     version: "3.0.0"
   fake_async:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: fake_async
       sha256: "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
@@ -288,7 +298,7 @@ packages:
     source: hosted
     version: "7.0.1"
   file_selector:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: file_selector
       sha256: bd15e43e9268db636b53eeaca9f56324d1622af30e5c34d6e267649758c84d9a
@@ -360,7 +370,7 @@ packages:
     source: hosted
     version: "1.1.1"
   fl_chart:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: fl_chart
       sha256: "19e4b58179f77b0858ddb9f2db321394e466cba7b2b918b0af7abd79754a1de9"
@@ -368,7 +378,7 @@ packages:
     source: hosted
     version: "1.3.2"
   flutter:
-    dependency: "direct main"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -391,7 +401,7 @@ packages:
     source: hosted
     version: "2.0.35"
   flutter_riverpod:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_riverpod
       sha256: "2ae1a93a868ae5f2d5358f521a4bfae0da7a3bfe77a60515ab5c28953b50557f"
@@ -399,7 +409,7 @@ packages:
     source: hosted
     version: "3.5.0"
   flutter_test:
-    dependency: "direct dev"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -470,7 +480,7 @@ packages:
     source: hosted
     version: "4.1.3"
   image_picker:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: image_picker
       sha256: e71b1bd9e40124041128d60fc3034c7b1598e1bba4e570bba0c70301c817013a
@@ -518,7 +528,7 @@ packages:
     source: hosted
     version: "0.2.2+1"
   image_picker_platform_interface:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: image_picker_platform_interface
       sha256: "2dee4b4e3be429db71472c9c559c981498070a61af1ba82e0e4986fc5dadc042"
@@ -534,12 +544,12 @@ packages:
     source: hosted
     version: "0.2.2"
   integration_test:
-    dependency: "direct dev"
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
   intl:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -651,7 +661,7 @@ packages:
     source: hosted
     version: "0.13.0"
   material_ui:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: material_ui
       sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
@@ -698,13 +708,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.6.4"
-  ocr:
-    dependency: "direct main"
-    description:
-      path: "../packages/ocr"
-      relative: true
-    source: path
-    version: "0.1.0"
   package_config:
     dependency: transitive
     description:
@@ -714,7 +717,7 @@ packages:
     source: hosted
     version: "3.0.0"
   path:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: path
       sha256: "75cca69d1490965be98c73ceaea117e8a04dd21217b37b292c9ddbec0d955bc5"
@@ -722,7 +725,7 @@ packages:
     source: hosted
     version: "1.9.1"
   path_provider:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: path_provider
       sha256: "0c96a414722bb63f2aa059adef62ff675bb019630b02d45813aedd09669fd413"
@@ -866,7 +869,7 @@ packages:
     source: hosted
     version: "3.5.0"
   shared_preferences:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: shared_preferences
       sha256: "1e85e0dccf5b4a016077fea7dfbb4a7cb39c759ac1596fcf60c06deadb7da91f"
@@ -1086,13 +1089,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.20"
-  test_support:
-    dependency: "direct dev"
+  test_reflective_loader:
+    dependency: transitive
     description:
-      path: "../packages/test_support"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: test_reflective_loader
+      sha256: "9c4327839510a742171b9d37b37464d0d215ebee4d7701a272db337dbde3e17b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.0"
   timezone:
     dependency: transitive
     description:
@@ -1134,7 +1138,7 @@ packages:
     source: hosted
     version: "2.4.4"
   very_good_analysis:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: very_good_analysis
       sha256: "352e9305e051c8183b2abed1802a1759c9111d0df39d99de14991af3e89e4f0d"
@@ -1206,7 +1210,7 @@ packages:
     source: hosted
     version: "1.1.0"
   xml:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: xml
       sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59

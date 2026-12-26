@@ -105,15 +105,16 @@ bool _isFixedLocal(
   return fixed;
 }
 
-bool _isBounded(CollectionElement element, Set<Element> visited) =>
-    switch (element) {
-      SpreadElement() => _isFixedSize(element.expression, visited),
-      IfElement() =>
-        _isBounded(element.thenElement, visited) &&
-            _isBoundedElse(element.elseElement, visited),
-      ForElement() => _isBoundedFor(element, visited),
-      _ => true,
-    };
+bool _isBounded(CollectionElement element, Set<Element> visited) {
+  if (element is SpreadElement) {
+    return _isFixedSize(element.expression, visited);
+  }
+  if (element is IfElement) {
+    return _isBounded(element.thenElement, visited) &&
+        _isBoundedElse(element.elseElement, visited);
+  }
+  return element is! ForElement || _isBoundedFor(element, visited);
+}
 
 bool _isBoundedElse(CollectionElement? element, Set<Element> visited) =>
     element == null || _isBounded(element, visited);

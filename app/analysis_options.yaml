@@ -8,7 +8,3 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-
-plugins:
-  spendwise_lints:
-    path: ../packages/spendwise_lints

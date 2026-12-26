@@ -577,7 +577,7 @@ void main() {
     test('every listed package is covered by the lib and test roots', () {
       final packages = [
         for (final line in File('packages.txt').readAsLinesSync())
-          if (line.isNotEmpty && !line.startsWith('#')) line.split(' ').first,
+          if (line.isNotEmpty && !line.startsWith('#')) line,
       ];
       final covered = packages.where(
         (name) => !_packagesWithoutLibRoot.contains(name),

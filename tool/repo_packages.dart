@@ -33,12 +33,11 @@ List<RepoPackage> repoPackages(String? Function(String path) read) {
   final packages = <RepoPackage>[];
   for (final line in const LineSplitter().convert(listing)) {
     if (line.isEmpty || line.startsWith(_commentMarker)) continue;
-    final path = line.split(' ').first;
-    final pubspec = read('$path/$pubspecFileName');
+    final pubspec = read('$line/$pubspecFileName');
     if (pubspec == null) continue;
     final name = _packageName.firstMatch(pubspec);
     if (name != null) {
-      packages.add(RepoPackage(path: path, name: name.group(1)!));
+      packages.add(RepoPackage(path: line, name: name.group(1)!));
     }
   }
   return packages;

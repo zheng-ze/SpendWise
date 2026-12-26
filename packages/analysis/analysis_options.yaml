@@ -1,5 +1,1 @@
 include: ../../analysis_options.yaml
-
-plugins:
-  spendwise_lints:
-    path: ../../packages/spendwise_lints
