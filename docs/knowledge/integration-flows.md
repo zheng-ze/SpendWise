@@ -65,6 +65,11 @@ data.
 
 ## Gotchas
 
+- The Android jobs in CI restore Gradle's downloads and local build cache with
+  `gradle/actions/setup-gradle`. Its `basic` provider is used because the default one is proprietary.
+  Only Android flow shard 1 on `main` saves. The key covers the Gradle files only and has no
+  fallback, so after a Flutter or plugin upgrade that leaves them unchanged, the new downloads stay
+  uncached until a Gradle file changes or the entry is deleted.
 - With `--flow`, the runner writes a `--target` to `app/build/integration/flow_target.dart` that
   calls only those groups (`flowTargetSource` in `tool/flow_shards.dart`). A `--dart-define`
   filter is unavailable because `do_not_use_environment` (SEAM-12) bans reading one.
