@@ -8,8 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_not_ready.dart';
-import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
@@ -23,7 +23,6 @@ import 'package:spendwise/persistence/database/ledger_database.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 import 'package:spendwise/persistence/store/persistence_processor.dart';
-import 'package:spendwise/settings/app_settings.dart';
 
 final databaseConnectionProvider = Provider<Future<QueryExecutor>>((ref) {
   return openLedgerConnection();
@@ -53,10 +52,6 @@ Future<void> _closeDatabase(LedgerDatabase database, AppLogger logger) async {
 final storeProvider = Provider<LedgerStore>((ref) {
   return DriftLedgerStore(ref.watch(ledgerDatabaseProvider));
 });
-
-final saveStateProvider = NotifierProvider<SaveStateNotifier, SaveBannerState>(
-  SaveStateNotifier.new,
-);
 
 final analysisComputeRunnerProvider = Provider<AnalysisRunner>(
   (ref) => isolateComputeRunner,
@@ -209,15 +204,3 @@ final planCommandsProvider = Provider<PlanCommands>(
 final budgetCommandsProvider = Provider<BudgetCommands>(
   (ref) => ref.watch(_ledgerCommandsProvider),
 );
-
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-
-final todayProvider = Provider<DateTime>((ref) {
-  return startOfDayUtc(ref.watch(clockProvider)());
-});
-
-final appSettingsProvider = Provider<AppSettings>((ref) => const AppSettings());
-
-final scanStripEnabledProvider = FutureProvider<bool>((ref) {
-  return ref.watch(appSettingsProvider).scanStripEnabled();
-});

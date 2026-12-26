@@ -11,7 +11,7 @@ const uiFile = '$checkedPackageRoot/app/lib/ui/sample.dart';
 const String projectFile = uiFile;
 const formatFile = '$checkedPackageRoot/app/lib/ui/format/sample.dart';
 const nonUiAppFile = '$checkedPackageRoot/app/lib/boot/sample.dart';
-const bootFile = '$checkedPackageRoot/app/lib/boot/providers.dart';
+const bootFile = '$checkedPackageRoot/app/lib/boot/clock_providers.dart';
 const settingsFile = '$checkedPackageRoot/app/lib/settings/sample.dart';
 const mappersFile =
     '$checkedPackageRoot/app/lib/persistence/mappers/sample.dart';

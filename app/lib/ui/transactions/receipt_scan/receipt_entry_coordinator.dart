@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ocr/document_scanner_selection.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_native_scanner.dart';
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';

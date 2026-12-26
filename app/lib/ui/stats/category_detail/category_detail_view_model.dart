@@ -5,6 +5,7 @@ import 'package:analysis/queries/category_detail_page_query.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';

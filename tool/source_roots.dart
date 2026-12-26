@@ -91,4 +91,4 @@ const allDartRoots = [
   'packages/',
   'tool/',
 ];
-const clockSeam = 'app/lib/boot/providers.dart';
+const clockSeam = 'app/lib/boot/clock_providers.dart';

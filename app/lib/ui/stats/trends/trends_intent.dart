@@ -3,7 +3,7 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 
 class TrendsIntentNotifier extends Notifier<TrendsIntent> {
   @override

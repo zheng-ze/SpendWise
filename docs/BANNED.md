@@ -81,7 +81,7 @@ the same PR.
 | DATE-2 | .toLocal() | use startOfDayUtc and display-layer formatting in app/lib/ui/format/date_format.dart | regex | none | #710 | enforced |
 | DATE-3 | local DateTime(...) constructor, and fromMillisecondsSinceEpoch or fromMicrosecondsSinceEpoch without isUtc: true | use DateTime.utc(...) or startOfDayUtc, and the injected clock | regex | app/lib/ui/shell/day_ticker.dart, packages/test_support/lib/src/local_time.dart | #710 | enforced |
 | DATE-4 | DateTime.parse and DateTime.tryParse | use a parser in the mappers seam that returns startOfDayUtc dates | regex | none | #710 | enforced |
-| DATE-5 | DateTime.now() and DateTime.timestamp() outside the boot clock | use an injected clock | regex | app/lib/boot/providers.dart | #710 | enforced |
+| DATE-5 | DateTime.now() and DateTime.timestamp() outside the boot clock | use an injected clock | regex | app/lib/boot/clock_providers.dart | #710 | enforced |
 | DATE-6 | DateTime.add, DateTime.subtract, difference(...).inDays and difference(...).inHours ~/ 24 | use addDays, subtractDays or daysBetween from package:domain/domain.dart | plugin | packages/domain/lib/src/time/ | #710 | enforced |
 | ENUM-1 | .index and values.indexOf on an enum in persistence mappers, settings and domain | use the explicit code | plugin | none | #712 | enforced |
 | ENUM-2 | .name, values.byName, values[...] and values.elementAt on an enum in persistence mappers, settings and domain | use the explicit code and fromCode | plugin | none | #712 | enforced |
@@ -219,7 +219,7 @@ not in effect. A base set that cannot be resolved is reported.
 MONEY-5 reports `toBigInt().toInt()` only as one chain. A whole `BigInt` kept in a local is the form
 for a value whose range is checked before `toInt()`, so it is not reported.
 
-DATE-5 excludes nothing: in `app/lib/boot/providers.dart`, the boot clock, it reports only
+DATE-5 excludes nothing: in `app/lib/boot/clock_providers.dart`, the boot clock, it reports only
 `DateTime.now()` read as epoch milliseconds or microseconds, which is never a valid ID or time
 source.
 
