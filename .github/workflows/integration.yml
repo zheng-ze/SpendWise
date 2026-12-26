@@ -83,6 +83,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # The basic provider is the open source one. Every Android job computes the same key and the
+      # first to save it decides its content, so only one job on main saves.
+      - name: Cache Gradle
+        if: matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.shard != 1 }}
+
       - name: Install the system image
         if: matrix.platform == 'android'
         run: |
@@ -135,6 +144,12 @@ jobs:
       - name: Get dependencies
         working-directory: app
         run: flutter pub get
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: true
 
       - name: Build Android debug APK
         working-directory: app
