@@ -1,8 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -58,7 +59,7 @@ class BudgetLimitEditorNotifier extends AsyncNotifier<BudgetLimitEditorState>
 
   @override
   BudgetLimitEditorState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final _ = ledger;
     return BudgetLimitEditorState(
       amountText: formatPlainAmount(draftKey.initialLimit),

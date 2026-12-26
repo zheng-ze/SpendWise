@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/lists/day_sectioned_entry_list.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -10,6 +9,7 @@ import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/ui_test_timeout.dart';
 
 const MaterialColor _rowColor = Colors.green;
@@ -133,7 +133,7 @@ Future<void> _pumpDayList(
   final screen = Scaffold(body: body);
   final app = MaterialApp(home: screen);
   final scope = ProviderScope(
-    overrides: [ledgerProvider.overrideWithValue(ledger)],
+    overrides: [...ledgerOverrides(ledger)],
     child: app,
   );
   await tester.pumpWidget(scope);

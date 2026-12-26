@@ -50,7 +50,7 @@ Future<OverviewSnapshot> _settledWithForecastRead(
   final container = overviewContainer(
     ledger,
     clock: () => paceToday,
-    extraOverrides: [forecastReadOverride(transform)],
+    analysis: forecastReadNotifier(transform),
   )..listen(overviewViewModelProvider, (_, _) {});
   await settleAnalysis(container, ledger);
   return OverviewSnapshot(container);

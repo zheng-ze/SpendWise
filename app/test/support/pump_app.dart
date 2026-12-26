@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
+import 'ledger_overrides.dart';
 import 'phone_shell.dart';
 
 enum ParitySize {
@@ -27,20 +30,28 @@ Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
   Ledger? ledger,
+  Override? ledgerOverride,
+  AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
   DateTime? today,
   ParitySize size = ParitySize.phone,
   Brightness brightness = Brightness.light,
   List<Override> overrides = const [],
   bool settle = true,
 }) async {
+  assert(
+    ledger == null || ledgerOverride == null,
+    'Pass ledger or ledgerOverride, not both.',
+  );
   tester.view.devicePixelRatio = _devicePixelRatio;
   tester.view.physicalSize = size.size;
   addTearDown(tester.view.reset);
 
+  final source = ledgerOverride ?? ledgerProvider.overrideWithValue(ledger);
   final container = ProviderContainer(
     overrides: [
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-      if (ledger != null) ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverridesFrom(source),
+      ...analysisOverrides(notifier: analysis),
       if (today != null) clockProvider.overrideWithValue(() => today),
       ...overrides,
     ],

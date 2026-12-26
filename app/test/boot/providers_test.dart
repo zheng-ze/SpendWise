@@ -1,9 +1,11 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/persistence_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
@@ -20,6 +22,7 @@ ProviderContainer _containerFor(InMemoryLedgerStore store) {
       databaseConnectionProvider.overrideWith(
         (ref) async => NativeDatabase.memory(),
       ),
+      ...appBindings(),
     ],
   );
   addTearDown(container.dispose);

@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
@@ -10,6 +10,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart'
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_shell_test_support.dart';
@@ -22,7 +23,8 @@ final _budget = Budget(id: 'b1', categoryID: null, limit: Decimal.parse('100'));
 Future<ProviderContainer> _pumpFlow(WidgetTester tester, Ledger ledger) async {
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisOverrides(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     ],
   );

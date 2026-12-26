@@ -7,7 +7,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/ledger_not_ready.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -18,6 +17,7 @@ import 'package:spendwise/ui/stats/trends/trends_projection.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/ledger_overrides.dart';
 import 'trends_test_support.dart';
 
 final _today = DateTime.utc(2026, 10, 15);
@@ -315,7 +315,7 @@ void main() {
       'a missing session surfaces the ledger-backed LedgerNotReady',
       () async {
         final container = ProviderContainer(
-          overrides: [ledgerProvider.overrideWithValue(null)],
+          overrides: [...ledgerOverrides(null)],
         );
         addTearDown(container.dispose);
         container.listen(trendsViewModelProvider, (_, _) {});

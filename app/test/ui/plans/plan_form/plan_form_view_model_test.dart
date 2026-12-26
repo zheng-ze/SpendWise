@@ -2,10 +2,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/settle_quietly.dart';
 import '../../../support/step_recorder.dart';
 
@@ -64,7 +64,7 @@ void main() {
 
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [...ledgerOverrides(ledger)],
     );
     addTearDown(container.dispose);
     return container;
@@ -94,7 +94,7 @@ void main() {
   ProviderContainer buildDatedContainer(Ledger ledger, DateTime today) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
         todayProvider.overrideWithValue(today),
       ],
     );
@@ -529,9 +529,7 @@ void main() {
 
   test('an unavailable ledger is an error', () async {
     final plan = buildPlan(amount: dec('-10'));
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(null)],
-    );
+    final container = ProviderContainer(overrides: [...ledgerOverrides(null)]);
     addTearDown(container.dispose);
     final provider = planFormViewModelProvider(plan.id);
     container.listen(provider, (_, _) {});

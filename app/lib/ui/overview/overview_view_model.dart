@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/boot/overview_preferences.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
@@ -35,7 +36,7 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
     implements OverviewViewModel {
   @override
   DateTime build() {
-    requireLedgerSession(ref.watch(ledgerSessionProvider), runtimeType);
+    requireLedger(ref.watch(ledgerReadsProvider), runtimeType);
     requireReads(ref.watch(analysisQueriesProvider), runtimeType);
     ref.listen(planNoticeDismissalsProvider, (_, _) {});
     return ref.watch(todayProvider);
@@ -89,8 +90,7 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
   @override
   void openEntry(String id) {
     final isActive =
-        ref.read(ledgerSessionProvider)?.ledger.state.entries.containsKey(id) ??
-        false;
+        ref.read(ledgerReadsProvider)?.state.entries.containsKey(id) ?? false;
     if (!isActive) return;
     emitStep(OverviewEntryRequested(id));
   }
@@ -98,12 +98,7 @@ class OverviewNotifier extends AsyncNotifier<DateTime>
   @override
   void openBudget(String budgetID) {
     final exists =
-        ref
-            .read(ledgerSessionProvider)
-            ?.ledger
-            .state
-            .budgets
-            .containsKey(budgetID) ??
+        ref.read(ledgerReadsProvider)?.state.budgets.containsKey(budgetID) ??
         false;
     if (!exists) return;
     emitStep(OverviewBudgetRequested(budgetID));

@@ -1,15 +1,12 @@
-import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show protected, visibleForOverriding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/boot/app_boot.dart';
-import 'package:spendwise/boot/app_boot_provider.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/ledger_not_ready.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
-import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
 final analysisComputeRunnerProvider = Provider<AnalysisRunner>(
@@ -27,7 +24,7 @@ final ledgerSessionProvider = Provider<LedgerSession?>((ref) {
   return LedgerSession(ledger: ledger, analysisCache: cache);
 });
 
-class AnalysisQueriesNotifier extends Notifier<AnalysisQueries?> {
+class AnalysisQueriesNotifier extends AnalysisReadsNotifier {
   @override
   AnalysisQueries? build() {
     final session = ref.watch(ledgerSessionProvider);
@@ -62,47 +59,8 @@ class AnalysisQueriesNotifier extends Notifier<AnalysisQueries?> {
       today: today,
     );
   }
-
-  @override
-  bool updateShouldNotify(AnalysisQueries? previous, AnalysisQueries? next) {
-    return true;
-  }
 }
 
-final analysisQueriesProvider =
-    NotifierProvider<AnalysisQueriesNotifier, AnalysisQueries?>(
-      AnalysisQueriesNotifier.new,
-    );
-
-final ledgerProvider = Provider<Ledger?>((ref) {
-  final phase = ref.watch(appBootProvider);
-  return phase is LedgerReady ? phase.ledger : null;
-});
-
-final _ledgerCommandsProvider = Provider<LedgerCommands>((ref) {
-  final ledger = ref.watch(ledgerProvider);
-  if (ledger == null) {
-    throw const LedgerNotReady('Ledger commands require a ready ledger.');
-  }
-  return ledger.commands;
-});
-
-final entryCommandsProvider = Provider<EntryCommands>(
-  (ref) => ref.watch(_ledgerCommandsProvider),
-);
-
-final accountCommandsProvider = Provider<AccountCommands>(
-  (ref) => ref.watch(_ledgerCommandsProvider),
-);
-
-final categoryCommandsProvider = Provider<CategoryCommands>(
-  (ref) => ref.watch(_ledgerCommandsProvider),
-);
-
-final planCommandsProvider = Provider<PlanCommands>(
-  (ref) => ref.watch(_ledgerCommandsProvider),
-);
-
-final budgetCommandsProvider = Provider<BudgetCommands>(
-  (ref) => ref.watch(_ledgerCommandsProvider),
-);
+List<Override> get analysisBindings => [
+  analysisQueriesProvider.overrideWith(AnalysisQueriesNotifier.new),
+];

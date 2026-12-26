@@ -4,10 +4,11 @@ import 'package:analysis/queries/budget_forecasts_query.dart';
 import 'package:analysis/queries/budgets_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
@@ -100,7 +101,7 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
   @override
   BudgetsListViewState build() {
     ref
-      ..watch(ledgerSessionProvider)
+      ..watch(ledgerReadsProvider)
       ..watch(analysisQueriesProvider);
     final currentLedger = ledger;
     final queries = analysisQueries;

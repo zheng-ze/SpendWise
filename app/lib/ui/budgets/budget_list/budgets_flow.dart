@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_edit_actions_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart';
@@ -139,7 +139,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
 
     final detail = _detailViewModel(budgetID);
     if (_editSession != null) return;
-    final ledger = ref.read(ledgerProvider);
+    final ledger = ref.read(ledgerReadsProvider);
     if (ledger == null || detail.liveLimit == null) return;
 
     final session = _EditSession(budgetID, ledger);
@@ -165,7 +165,7 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
     if (!mounted || session.sheet.retired) return false;
     if (_detail.shownID != session.budgetID) return false;
     final sameLedger = identical(
-      ref.read(ledgerProvider),
+      ref.read(ledgerReadsProvider),
       session.ledgerIdentity,
     );
     if (!sameLedger) return false;

@@ -2,12 +2,13 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
 
@@ -23,7 +24,8 @@ ProviderContainer _container() {
   final ledger = Ledger(state: LedgerState(budgets: {_budgetID: _budget}));
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisOverrides(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     ],
   );

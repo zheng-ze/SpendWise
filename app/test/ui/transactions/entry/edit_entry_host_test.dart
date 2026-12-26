@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_host.dart';
@@ -79,9 +79,9 @@ void main() {
           onDismiss: () {},
         ),
       ),
-      overrides: [
-        ledgerProvider.overrideWith((ref) => ref.watch(_ledgerHolder)),
-      ],
+      ledgerOverride: ledgerProvider.overrideWith(
+        (ref) => ref.watch(_ledgerHolder),
+      ),
       settle: false,
     );
     await tester.pump();

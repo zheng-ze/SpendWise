@@ -5,8 +5,9 @@ import 'package:analysis/queries/category_detail_page_query.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_intent.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_projection.dart';
@@ -73,10 +74,10 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
   @override
   CategoryDetailViewState build() {
     final queries = ref.watch(analysisQueriesProvider);
-    final session = ref.watch(ledgerSessionProvider);
+    final ledger = ref.watch(ledgerReadsProvider);
     final intent = ref.watch(categoryDetailIntentProvider(_args));
     final today = ref.watch(todayProvider);
-    if (queries == null || session == null) {
+    if (queries == null || ledger == null) {
       return categoryDetailUnreadyState(_args, intent.scope);
     }
     final result = queries.read(
@@ -92,8 +93,8 @@ class CategoryDetailNotifier extends AsyncNotifier<CategoryDetailViewState>
     );
     return projectCategoryDetailPage(
       result: result,
-      ledgerRevision: session.ledger.revision,
-      ledgerState: session.ledger.state,
+      ledgerRevision: ledger.revision,
+      ledgerState: ledger.state,
       args: _args,
       intent: intent,
       today: today,

@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -19,6 +20,7 @@ import 'package:spendwise/ui/stats/trends_screen.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/step_recorder.dart';
 
 const checkingSourceID = '11111111-1111-1111-1111-111111111111';
@@ -80,13 +82,15 @@ class TrendsHarness {
     required this.today,
     AnalysisRunner? runner,
     DisplayPreferences? preferences,
+    AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
     List<Override> overrides = const [],
   }) {
     container = ProviderContainer(
       overrides: [
         if (preferences != null)
           initialDisplayPreferencesProvider.overrideWithValue(preferences),
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(notifier: analysis),
         clockProvider.overrideWithValue(() => today),
         analysisComputeRunnerProvider.overrideWithValue(
           runner ?? syncComputeRunner,
@@ -160,7 +164,8 @@ Future<void> pumpTrends(
     overrides: [
       if (preferences != null)
         initialDisplayPreferencesProvider.overrideWithValue(preferences),
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisOverrides(),
       clockProvider.overrideWithValue(() => today),
       analysisComputeRunnerProvider.overrideWithValue(
         runner ?? syncComputeRunner,

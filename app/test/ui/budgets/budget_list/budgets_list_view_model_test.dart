@@ -4,8 +4,8 @@ import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
@@ -18,6 +18,7 @@ import 'package:test_support/test_support.dart';
 import '../../../ledger/analysis_pace_fixture.dart';
 import '../../../support/fixed_budgets_month_choice.dart';
 import '../../../support/forecast_read_queries.dart';
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -70,7 +71,8 @@ void main() {
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(DateTime.utc(2026, 3, 3)),
         budgetsMonthChoiceProvider.overrideWith(
@@ -131,7 +133,8 @@ void main() {
     final ledger = buildLedger(budgets: {overall.id: overall});
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
     );
@@ -163,7 +166,8 @@ void main() {
     final ledger = buildLedger(budgets: {overall.id: overall});
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
           final result = await syncComputeRunner(state);
@@ -331,7 +335,8 @@ void main() {
     final ledger = buildLedger();
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
     );
@@ -357,7 +362,8 @@ void main() {
     final ledger = buildLedger(budgets: {overall.id: overall});
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
           final result = await syncComputeRunner(state);
@@ -438,13 +444,16 @@ void main() {
   }) async {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(paceToday),
         budgetsMonthChoiceProvider.overrideWith(
           () => FixedBudgetsMonthChoice(month),
         ),
-        if (forecastRead != null) forecastReadOverride(forecastRead),
+        if (forecastRead == null)
+          ...analysisOverrides()
+        else
+          ...analysisOverrides(notifier: forecastReadNotifier(forecastRead)),
       ],
     );
     addTearDown(container.dispose);

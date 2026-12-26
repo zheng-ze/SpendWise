@@ -1,11 +1,12 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/step_recorder.dart';
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
 
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [...ledgerOverrides(ledger)],
     );
     addTearDown(container.dispose);
     container.listen(accountsViewModelProvider, (previous, next) {});
@@ -210,7 +211,7 @@ void main() {
 
   test('an unmounted view model resets expansion and keeps the data', () async {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(buildLedger())],
+      overrides: [...ledgerOverrides(buildLedger())],
     );
     addTearDown(container.dispose);
     final mounted = container.listen(accountsViewModelProvider, (_, _) {});
@@ -239,6 +240,36 @@ void main() {
     expect(state.netWorth, Accounting.netWorth(buildLedger().state));
   });
 
+  test('builds with only the ledger reads bound', () {
+    final salary = Entry(
+      date: DateTime.utc(2026, 3),
+      amount: Decimal.parse('100'),
+      name: 'Salary',
+      sourceID: checking.id,
+    );
+    final ledger = Ledger(
+      state: LedgerState(
+        moneySources: {checking.id: MoneySource.account(checking)},
+        entries: {salary.id: salary},
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [ledgerReadsProvider.overrideWithValue(ledger)],
+    );
+    addTearDown(container.dispose);
+    container.listen(accountsViewModelProvider, (_, _) {});
+
+    final state = container.read(accountsViewModelProvider).requireValue;
+
+    expect(state.sections.map((section) => section.type), [
+      AccountType.checking,
+    ]);
+    final row = state.sections.single.rows.single;
+    expect(row.id, checking.id);
+    expect(row.name, 'Main Checking');
+    expect(row.ownBalance, Decimal.parse('100'));
+  });
+
   test('a ledger change updates the sections and net worth', () {
     final ledger = buildLedger();
     final container = buildContainer(ledger);
@@ -257,7 +288,7 @@ void main() {
   test('an unmounted view model stops listening to the ledger', () async {
     final ledger = ListenerTrackingLedger(buildState());
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [...ledgerOverrides(ledger)],
     );
     addTearDown(container.dispose);
     final mounted = container.listen(accountsViewModelProvider, (_, _) {});

@@ -8,8 +8,9 @@ import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
@@ -42,10 +43,9 @@ class HistoryMonthTilesNotifier
   @override
   HistoryMonthTilesViewState build() {
     final queries = ref.watch(analysisQueriesProvider);
-    final session = ref.watch(ledgerSessionProvider);
-    if (queries == null || session == null) return _pendingState;
+    final currentLedger = ref.watch(ledgerReadsProvider);
+    if (queries == null || currentLedger == null) return _pendingState;
 
-    final currentLedger = session.ledger;
     final revision = currentLedger.revision;
     final window = monthWindow(key.month);
     final biggest = queries.read(BiggestEntriesQuery(window: window));

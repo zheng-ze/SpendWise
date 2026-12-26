@@ -2,8 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/settings/category/category_form_state.dart';
@@ -61,7 +62,7 @@ class CategoryFormNotifier extends AsyncNotifier<CategoryFormViewState>
 
   @override
   Future<CategoryFormViewState> build() async {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     final category = _category;

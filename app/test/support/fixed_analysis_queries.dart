@@ -1,4 +1,4 @@
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 
 class FixedAnalysisQueries extends AnalysisQueriesNotifier {

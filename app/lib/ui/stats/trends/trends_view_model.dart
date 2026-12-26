@@ -3,10 +3,11 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
@@ -55,7 +56,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
     implements TrendsViewModel {
   @override
   TrendsViewState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final readyLedger = ledger;
     final revision = readyLedger.revision;
     final categories = Map<String, TrendsCategory>.unmodifiable({

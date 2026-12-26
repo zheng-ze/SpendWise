@@ -2,8 +2,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form.dart';
@@ -23,6 +23,7 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/phone_shell.dart';
 import '../../support/select_destination.dart';
@@ -80,7 +81,7 @@ void main() {
 
   Future<ProviderContainer> pumpFlow(WidgetTester tester, Ledger ledger) async {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
     );
     addTearDown(container.dispose);
 
@@ -244,7 +245,7 @@ void main() {
     (tester) async {
       final ledger = buildLedger();
       final container = ProviderContainer(
-        overrides: [ledgerProvider.overrideWithValue(ledger)],
+        overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
       );
       addTearDown(container.dispose);
 
@@ -297,7 +298,8 @@ void main() {
       late ProviderContainer container;
       container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
+          ...ledgerOverrides(buildLedger()),
+          ...analysisOverrides(),
           shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
         ],
       );
@@ -338,7 +340,8 @@ void main() {
     (tester) async {
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
+          ...ledgerOverrides(buildLedger()),
+          ...analysisOverrides(),
           shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
         ],
       );
@@ -406,7 +409,8 @@ Future<void> _verifyMoneySegmentLifetime(
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(_retentionLedger()),
+      ...ledgerOverrides(_retentionLedger()),
+      ...analysisOverrides(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       shellLayoutModeProvider.overrideWithValue(mode),
     ],

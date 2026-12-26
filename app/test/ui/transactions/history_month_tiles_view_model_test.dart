@@ -6,8 +6,8 @@ import 'package:analysis/summaries/by_account.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -16,6 +16,7 @@ import 'package:spendwise/ui/transactions/history_month_tiles_view_model.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 import '../../support/fixed_analysis_queries.dart';
+import '../../support/ledger_overrides.dart';
 import '../../support/query_stubs.dart';
 
 const _walletID = '11111111-1111-1111-1111-111111111111';
@@ -145,11 +146,14 @@ class _InjectedQueries extends AnalysisQueries with QueryStubs {
 
 ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
   final overrides = [
-    ledgerProvider.overrideWithValue(ledger),
+    ...ledgerOverrides(ledger),
     clockProvider.overrideWithValue(() => DateTime.utc(2027, 6)),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-    if (queries != null)
-      analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
+    ...analysisOverrides(
+      notifier: queries == null
+          ? AnalysisQueriesNotifier.new
+          : () => FixedAnalysisQueries(queries),
+    ),
   ];
   final container = ProviderContainer(overrides: overrides);
   addTearDown(container.dispose);
@@ -390,7 +394,7 @@ void main() {
 
     test('missingQueriesGivesBothTilesPending', () {
       final container = ProviderContainer(
-        overrides: [ledgerProvider.overrideWithValue(null)],
+        overrides: [...ledgerOverrides(null), ...analysisOverrides()],
       );
       addTearDown(container.dispose);
 

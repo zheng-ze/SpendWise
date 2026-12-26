@@ -6,10 +6,12 @@ import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/persistence_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -60,6 +62,7 @@ ProviderContainer _containerFor(
       databaseConnectionProvider.overrideWith(
         (ref) async => NativeDatabase.memory(),
       ),
+      ...appBindings(),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
     ],

@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/ui/overview/overview_notices.dart';
@@ -19,7 +19,7 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
     final saveState = ref.watch(saveStateProvider);
     final today = ref.watch(todayProvider);
     final dismissed = ref.watch(planNoticeDismissalsProvider);
-    final ledger = ref.watch(ledgerSessionProvider)?.ledger;
+    final ledger = ref.watch(ledgerReadsProvider);
     if (ledger != null) {
       ledger.addListener(_onLedgerChanged);
       ref.onDispose(() => ledger.removeListener(_onLedgerChanged));
@@ -34,8 +34,7 @@ class OverviewNoticesNotifier extends Notifier<List<OverviewNotice>> {
 
   void _onLedgerChanged() {
     state = _compose(
-      ledgerState:
-          ref.read(ledgerSessionProvider)?.ledger.state ?? LedgerState(),
+      ledgerState: ref.read(ledgerReadsProvider)?.state ?? LedgerState(),
       saveState: ref.read(saveStateProvider),
       today: ref.read(todayProvider),
       dismissed: ref.read(planNoticeDismissalsProvider),

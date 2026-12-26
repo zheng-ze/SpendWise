@@ -2,10 +2,11 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
+
+import '../../support/ledger_overrides.dart';
 
 void main() {
   final checking = Account(
@@ -46,7 +47,7 @@ void main() {
 
   ProviderContainer buildContainer(Ledger ledger) {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
+      overrides: [...ledgerOverrides(ledger)],
     );
     addTearDown(container.dispose);
     return container;
@@ -86,7 +87,7 @@ void main() {
     var now = DateTime.utc(2026, 5, 9);
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(buildLedger()),
+        ...ledgerOverrides(buildLedger()),
         clockProvider.overrideWithValue(() => now),
       ],
     );

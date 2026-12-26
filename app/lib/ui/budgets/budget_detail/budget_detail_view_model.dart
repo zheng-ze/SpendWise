@@ -6,9 +6,11 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budgets_steps.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -190,7 +192,7 @@ class BudgetDetailNotifier extends AsyncNotifier<BudgetDetailViewState>
 
   @override
   BudgetDetailViewState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final context = ref.watch(budgetDetailContextProvider(_budgetID));
     final queries = ref.watch(analysisQueriesProvider);
     final today = ref.watch(todayProvider);

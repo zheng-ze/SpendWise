@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
@@ -24,6 +23,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
+import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/pump_until.dart';
 import '../../../support/step_recorder.dart';
@@ -63,7 +63,8 @@ class _RecurrenceCountingForm extends EntryFormNotifier {
 }
 
 List<Override> _recurrenceOverrides(Ledger ledger) => [
-  ledgerProvider.overrideWithValue(ledger),
+  ...ledgerOverrides(ledger),
+  ...analysisOverrides(),
   scanStripEnabledProvider.overrideWith((ref) async => false),
   entryFormViewModelProvider(null).overrideWith(_RecurrenceCountingForm.new),
 ];
@@ -145,7 +146,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ledgerProvider.overrideWithValue(ledger),
+          ...ledgerOverrides(ledger),
+          ...analysisOverrides(),
           scanStripEnabledProvider.overrideWith(
             (ref) async => scanStripEnabled,
           ),
@@ -297,7 +299,8 @@ void main() {
     final host = await _pumpStashedHost(
       tester,
       overrides: [
-        ledgerProvider.overrideWithValue(buildLedger()),
+        ...ledgerOverrides(buildLedger()),
+        ...analysisOverrides(),
         scanStripEnabledProvider.overrideWith((ref) async => true),
       ],
       child: const TransactionsFlow(),

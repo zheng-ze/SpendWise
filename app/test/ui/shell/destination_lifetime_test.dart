@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
@@ -32,6 +31,7 @@ import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
@@ -374,7 +374,7 @@ Ledger _noCapLedgerWithEntryToday() {
 ProviderContainer _emptyLedgerContainer() {
   final ledger = Ledger(state: LedgerState());
   return ProviderContainer(
-    overrides: [ledgerProvider.overrideWithValue(ledger)],
+    overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
   );
 }
 

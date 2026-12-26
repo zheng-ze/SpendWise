@@ -9,8 +9,9 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
@@ -57,10 +58,9 @@ class TopCategoriesNotifier extends AsyncNotifier<TopCategoriesViewState>
   @override
   TopCategoriesViewState build() {
     final queries = ref.watch(analysisQueriesProvider);
-    final session = ref.watch(ledgerSessionProvider);
-    if (queries == null || session == null) return _loadingState;
+    final currentLedger = ref.watch(ledgerReadsProvider);
+    if (queries == null || currentLedger == null) return _loadingState;
 
-    final currentLedger = session.ledger;
     final revision = currentLedger.revision;
     final window = _windowFor(key);
     final breakdown = queries.read(

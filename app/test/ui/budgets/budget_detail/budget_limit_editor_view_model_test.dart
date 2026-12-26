@@ -2,10 +2,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/ledger_not_ready.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 const _budgetID = 'b1';
@@ -22,9 +22,7 @@ typedef _Fixture = ({
 });
 
 _Fixture _open(Ledger? ledger, {String budgetID = _budgetID}) {
-  final container = ProviderContainer(
-    overrides: [ledgerProvider.overrideWithValue(ledger)],
-  );
+  final container = ProviderContainer(overrides: [...ledgerOverrides(ledger)]);
   addTearDown(container.dispose);
   final key = BudgetLimitDraftKey(
     budgetID: budgetID,
@@ -122,7 +120,7 @@ void main() {
 
   test('keys with equal fields resolve to separate drafts', () {
     final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(_ledger())],
+      overrides: [...ledgerOverrides(_ledger())],
     );
     addTearDown(container.dispose);
     final first = BudgetLimitDraftKey(

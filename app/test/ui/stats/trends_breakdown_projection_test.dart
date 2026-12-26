@@ -11,8 +11,8 @@ import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -475,7 +475,8 @@ void main() {
     await settle(runner, ledger);
     expect(harness.ready.breakdown.total, Decimal.fromInt(10));
     final intent = harness.intent;
-    final queries = harness.container.read(analysisQueriesProvider)!;
+    final queries =
+        harness.container.read(analysisQueriesProvider)! as AnalysisQueries;
     final previous = _readPage(queries);
     addTrendsEntry(ledger, '-20', _today);
     await harness.settle();

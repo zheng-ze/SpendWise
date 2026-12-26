@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/platform_info.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -12,6 +12,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 import 'package:spendwise/ui/shell/shell_binding.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/ui_test_timeout.dart';
 
 const _phoneSize = Size(400, 800);
@@ -143,7 +144,9 @@ Future<_Harness> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWith((ref) => ref.watch(_ledgerSourceProvider)),
+      ...ledgerOverridesFrom(
+        ledgerProvider.overrideWith((ref) => ref.watch(_ledgerSourceProvider)),
+      ),
       platformInfoProvider.overrideWithValue(
         const PlatformInfo(isWeb: false, targetPlatform: TargetPlatform.iOS),
       ),

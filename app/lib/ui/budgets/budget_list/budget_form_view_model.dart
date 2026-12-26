@@ -1,8 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
@@ -78,7 +79,7 @@ class BudgetFormNotifier extends AsyncNotifier<BudgetFormViewState>
 
   @override
   Future<BudgetFormViewState> build() async {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final ledgerState = ledger.state;
     final unscopedTaken = ledgerState.budgets.values.any(
       (budget) => budget.categoryID == null,

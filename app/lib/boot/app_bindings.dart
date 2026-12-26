@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/boot_controls.dart';
 import 'package:spendwise/boot/import_file_picker.dart';
 import 'package:spendwise/boot/import_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 
@@ -16,6 +18,12 @@ List<Override> appBindings({
     bootControlsProvider.overrideWith(
       (ref) => ref.watch(appBootProvider.notifier),
     ),
+    ledgerProvider.overrideWith((ref) {
+      final phase = ref.watch(appBootProvider);
+      return phase is LedgerReady ? phase.ledger : null;
+    }),
+    ...ledgerBindings,
+    ...analysisBindings,
     importFilePickerProvider.overrideWithValue(picker),
     moneyManagerImporterProvider.overrideWith((ref) {
       final ledger = ref.watch(ledgerProvider);

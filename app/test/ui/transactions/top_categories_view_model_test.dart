@@ -12,8 +12,10 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -25,6 +27,7 @@ import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../support/fixed_analysis_queries.dart';
+import '../../support/ledger_overrides.dart';
 import '../../support/pump_until.dart';
 import '../../support/query_stubs.dart';
 
@@ -390,11 +393,14 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWith(
-            (ref) => ref.watch(replaceableLedgerProvider),
+          ...ledgerOverridesFrom(
+            ledgerProvider.overrideWith(
+              (ref) => ref.watch(replaceableLedgerProvider),
+            ),
           ),
           clockProvider.overrideWithValue(() => DateTime.utc(2026, 10)),
           analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
+          ...analysisOverrides(),
         ],
       );
       addTearDown(container.dispose);
@@ -633,19 +639,17 @@ ProviderContainer _container(
   AnalysisRunner? runner,
 }) {
   final overrides = [
-    ledgerProvider.overrideWithValue(ledger),
+    ...ledgerOverrides(ledger),
     clockProvider.overrideWithValue(() => DateTime.utc(2026, 10)),
     analysisComputeRunnerProvider.overrideWithValue(
       runner ?? syncComputeRunner,
     ),
+    ...analysisOverrides(
+      notifier: queryOverride == null
+          ? AnalysisQueriesNotifier.new
+          : () => FixedAnalysisQueries(queryOverride),
+    ),
   ];
-  if (queryOverride != null) {
-    overrides.add(
-      analysisQueriesProvider.overrideWith(
-        () => FixedAnalysisQueries(queryOverride),
-      ),
-    );
-  }
   return ProviderContainer(overrides: overrides);
 }
 

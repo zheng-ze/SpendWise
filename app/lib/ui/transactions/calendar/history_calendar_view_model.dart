@@ -6,7 +6,8 @@ import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
@@ -26,14 +27,13 @@ class HistoryCalendarNotifier
   @override
   SectionState<HistoryCalendarMonth> build() {
     final queries = ref.watch(analysisQueriesProvider);
-    final session = ref.watch(ledgerSessionProvider);
-    final isMissing = queries == null || session == null;
+    final ledger = ref.watch(ledgerReadsProvider);
+    final isMissing = queries == null || ledger == null;
     if (isMissing) return const SectionLoading();
 
     final result = queries.read(
       CalendarDaysQuery(window: monthWindow(key.month)),
     );
-    final ledger = session.ledger;
     return sectionStateOf(
       result,
       ledger.revision,

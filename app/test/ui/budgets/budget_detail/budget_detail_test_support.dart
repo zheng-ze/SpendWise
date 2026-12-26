@@ -6,12 +6,14 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
+
+import '../../../support/ledger_overrides.dart';
 
 const detailBudgetID = 'b1';
 
@@ -80,7 +82,8 @@ ProviderContainer detailContainer({
 }) {
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisOverrides(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(
         runner ?? syncComputeRunner,

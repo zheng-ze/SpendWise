@@ -1,8 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
+
+import '../support/ledger_overrides.dart';
 
 void main() {
   final account = Account(
@@ -12,9 +14,7 @@ void main() {
   );
 
   ProviderContainer containerFor(Ledger? ledger) {
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     return container;
   }

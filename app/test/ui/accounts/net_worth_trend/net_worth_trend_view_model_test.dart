@@ -1,12 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_mapping.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
+
+import '../../../support/ledger_overrides.dart';
 
 const _accountID = '11111111-1111-4111-8111-111111111111';
 const _excludedAccountID = '44444444-4444-4444-8444-444444444444';
@@ -52,7 +54,8 @@ void _deposit(Ledger ledger, DateTime date, {String sourceID = _accountID}) {
 ProviderContainer _setup(Ledger ledger) {
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisOverrides(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       clockProvider.overrideWithValue(() => _today),
     ],

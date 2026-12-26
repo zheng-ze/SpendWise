@@ -6,8 +6,9 @@ import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -15,6 +16,7 @@ import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.da
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 import '../../../support/enum_labels.dart';
+import '../../../support/ledger_overrides.dart';
 import '../../../support/pump_until.dart';
 
 const _readyTimeout = Duration(seconds: 5);
@@ -61,7 +63,8 @@ void main() {
   ProviderContainer buildContainer(Ledger ledger, {AnalysisRunner? runner}) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
+        ...analysisOverrides(),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 23)),
         analysisComputeRunnerProvider.overrideWithValue(
           runner ?? syncComputeRunner,
@@ -331,7 +334,7 @@ Future<CategoryDetailViewState> waitForDetail(
   CategoryDetailArgs args,
 ) {
   bool current(CategoryDetailViewState state) {
-    final revision = container.read(ledgerSessionProvider)?.ledger.revision;
+    final revision = container.read(ledgerReadsProvider)?.revision;
     final body = state.body.valueOrNull;
     return body != null && body.sourceRevision == revision;
   }
