@@ -79,7 +79,9 @@ final riverpodClasses =
     '''
 class Widget {}
 class BuildContext {}
-class ProviderBase<T> {
+class ProviderOrFamily {}
+class ProviderBase<T> extends ProviderOrFamily {
+  Object? overrideWith(Object? Function(Ref ref) create) => null;
   ProviderBase<Object?> get notifier => throw 0;
   ProviderBase<Object?> get future => throw 0;
 }

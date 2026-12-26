@@ -28,6 +28,8 @@ const _notifierTypeNames = [
   'StateController',
 ];
 const _asyncValueName = 'AsyncValue';
+const _overrideWithName = 'overrideWith';
+const _providerOrFamilyName = 'ProviderOrFamily';
 
 bool isRefType(DartType? type) =>
     _refTypeNames.any((name) => hasSupertypeNamed(type, name));
@@ -95,7 +97,14 @@ bool _isProviderCreateCallback(FunctionExpression function) {
   if (arguments is! ArgumentList) return false;
   if (arguments.arguments.firstOrNull != function) return false;
   final call = arguments.parent;
-  return call != null && providerChain(call) != null;
+  if (call == null) return false;
+  return providerChain(call) != null || _isProviderOverride(call);
+}
+
+bool _isProviderOverride(AstNode call) {
+  if (call is! MethodInvocation) return false;
+  if (call.methodName.name != _overrideWithName) return false;
+  return hasSupertypeNamed(call.realTarget?.staticType, _providerOrFamilyName);
 }
 
 bool isReactiveBody(AstNode node) => _runsReactively(node, {});

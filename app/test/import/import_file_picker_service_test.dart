@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/app_bindings.dart';
+import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/import/import_file_picker_service.dart';
 
 const _channel = MethodChannel('plugins.flutter.io/file_selector');
@@ -18,7 +20,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the provider supplies the file selector picker', () {
-    final container = ProviderContainer.test();
+    final container = ProviderContainer.test(overrides: appBindings());
     final picker = container.read(importFilePickerProvider);
     expect(picker, isA<FileSelectorImportFilePicker>());
   });

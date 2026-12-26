@@ -1,11 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-abstract interface class ImportFilePicker {
-  Future<Uint8List?> pick();
-}
+import 'package:spendwise/boot/import_file_picker.dart';
 
 const excelWorkbookTypeGroup = XTypeGroup(
   label: 'Excel workbook',
@@ -31,8 +27,3 @@ class FileSelectorImportFilePicker implements ImportFilePicker {
     return bytes;
   }
 }
-
-final Provider<ImportFilePicker> importFilePickerProvider =
-    Provider.autoDispose<ImportFilePicker>(
-      (ref) => const FileSelectorImportFilePicker(),
-    );

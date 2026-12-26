@@ -6,10 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/boot/import_file_picker.dart';
 import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/main.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
@@ -70,7 +71,7 @@ class FlowApp {
           (ref) async => NativeDatabase(file),
         ),
         clockProvider.overrideWithValue(() => now),
-        importFilePickerProvider.overrideWithValue(_FakeImportFilePicker(this)),
+        ...appBindings(picker: _FakeImportFilePicker(this)),
       ],
     );
     final scope = UncontrolledProviderScope(

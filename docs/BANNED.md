@@ -265,7 +265,7 @@ code reads the result, directly or through a local variable. LIFE-6 allows futur
 `FutureOr` or `Stream`, so notifier builds may await.
 
 RIVER-5 and RIVER-6 treat a widget or notifier `build`, its builder closures and the create callback
-of a provider as "build", together with the synchronous iterable callbacks and the local functions
+of a provider or of its `overrideWith` as "build", together with the synchronous iterable callbacks and the local functions
 called from them. `ref.read(x.notifier)` is allowed there for one-time command access. RIVER-9
 accepts `autoDispose` or `isAutoDispose: true`. RIVER-10 also reports a static final of the enclosing
 class type that a factory constructor or static getter of that class returns.

@@ -2,33 +2,12 @@ import 'dart:typed_data';
 
 import 'package:domain/domain.dart';
 import 'package:spendwise/boot/compute_runner.dart';
+import 'package:spendwise/boot/money_manager_import.dart';
 import 'package:spendwise/import/money_manager/money_manager_ledger_builder.dart';
 import 'package:spendwise/import/money_manager/money_manager_records.dart';
 import 'package:spendwise/import/xlsx/xlsx_reader.dart';
 import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 import 'package:spendwise/ledger/ledger.dart';
-
-sealed class ImportOutcome {
-  const new();
-}
-
-final class ImportSucceeded extends ImportOutcome {
-  const new();
-}
-
-final class ImportRejected extends ImportOutcome {
-  const new(this.errors);
-
-  final List<MoneyManagerImportError> errors;
-}
-
-final class ImportSaveFailed extends ImportOutcome {
-  const new();
-}
-
-final class ImportFailedUnexpectedly extends ImportOutcome {
-  const new();
-}
 
 sealed class ImportBuildResult {
   const new();
@@ -72,7 +51,7 @@ ImportBuildResult readAndBuildMoneyManagerLedger(Uint8List bytes) {
   };
 }
 
-final class MoneyManagerImporter {
+final class MoneyManagerImporter implements MoneyManagerImport {
   new({required this.ledger, required this.flush, ImportBuildRunner? runner})
     : _runner = runner ?? isolateImportBuildRunner;
 
@@ -80,6 +59,7 @@ final class MoneyManagerImporter {
   final Future<void> Function() flush;
   final ImportBuildRunner _runner;
 
+  @override
   Future<ImportOutcome> run(Uint8List bytes) async {
     final LedgerState imported;
     final LedgerState snapshot;
