@@ -4,9 +4,11 @@ import 'package:test/test.dart';
 
 import '../boundary_lines.dart';
 import '../convention_rules.dart';
+import '../dart_imports.dart';
 import '../import_graph.dart';
 import '../pubspec_rules.dart';
 import '../repo_packages.dart';
+import '../ui_layers.dart';
 
 import 'support/compiled_cli.dart';
 import 'support/memory_files.dart';
@@ -32,6 +34,18 @@ const _uiToBoot = "import 'package:spendwise/boot/b.dart';\n";
 const _bootToStore = "import 'package:spendwise/persistence/c.dart';\n";
 const _driftImport = "import 'package:drift/drift.dart';\n";
 const _appPackage = RepoPackage(path: 'app', name: 'spendwise');
+const _shellFile = 'app/lib/ui/shell/shell.dart';
+const _moneyFile = 'app/lib/ui/money/money.dart';
+const _budgetsFile = 'app/lib/ui/budgets/budgets.dart';
+const _plansFile = 'app/lib/ui/plans/plans.dart';
+const _newFeatureFile = 'app/lib/ui/invoices/invoices.dart';
+const _commonFile = 'app/lib/ui/common/common.dart';
+const _themeFile = 'app/lib/ui/theme/theme.dart';
+const _symbolMapFile = 'app/lib/ui/symbol_map.dart';
+const _mainFile = 'app/lib/main.dart';
+const _supportFile = 'app/test/support/host.dart';
+const _budgetsTest = 'app/test/ui/budgets/budgets_test.dart';
+const _budgetsHelper = 'app/test/ui/budgets/helper.dart';
 
 List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
   for (final finding in uiReachFindings(
@@ -43,6 +57,37 @@ List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
 
 String _found(String path, int line, List<String> chain) =>
     '${uiReachRule.at(path, line, detail: chain.join(' -> '))}';
+
+String _imports(String path) =>
+    "import 'package:spendwise/${path.substring('app/lib/'.length)}';\n";
+
+const _supportImport = "import '../../support/host.dart';\n";
+
+ImportGraph _testGraph(Map<String, String> files) => importGraph(
+  const [_appPackage],
+  MemoryFiles(files),
+  directories: sourceDirectories,
+);
+
+List<String> _layers(Map<String, String> files, {Set<String>? selected}) => [
+  for (final finding in uiLayerFindings(_testGraph(files), selected: selected))
+    '$finding',
+];
+
+List<String> _testLayers(Map<String, String> files, {Set<String>? selected}) =>
+    [
+      for (final finding in uiTestLayerFindings(
+        _testGraph(files),
+        selected: selected,
+      ))
+        '$finding',
+    ];
+
+String _upward(List<String> chain, {int line = 1}) =>
+    '${uiLayerRule.at(chain.first, line, detail: chain.join(' -> '))}';
+
+String _reached(List<String> chain, {int line = 1}) =>
+    '${uiTestLayerRule.at(chain.first, line, detail: chain.join(' -> '))}';
 
 ConventionRule _rule(String id) =>
     conventionRules.firstWhere((rule) => rule.id == id);
@@ -601,6 +646,277 @@ flutter:
       final result = await _runOnFeature(repo, {_bootPath: _bootToStore});
 
       expect('${result.stderr}', contains('$_uiPath:1: [BOUND-23]'));
+    });
+  });
+
+  group('BOUND-24 UI layers', () {
+    const allowed = {
+      'shell to money': (_shellFile, _moneyFile),
+      'shell to a feature': (_shellFile, _plansFile),
+      'money to a feature': (_moneyFile, _plansFile),
+      'money to common': (_moneyFile, _commonFile),
+      'a feature to common': (_plansFile, _commonFile),
+      'a feature to base': (_plansFile, _themeFile),
+      'common to base': (_commonFile, _symbolMapFile),
+      'base to base': (_symbolMapFile, _themeFile),
+    };
+    const banned = {
+      'money to shell': (_moneyFile, _shellFile),
+      'a feature to shell': (_plansFile, _shellFile),
+      'a feature to money': (_plansFile, _moneyFile),
+      'a feature to a feature': (_plansFile, _budgetsFile),
+      'a new folder to a feature': (_newFeatureFile, _budgetsFile),
+      'a feature to a new folder': (_budgetsFile, _newFeatureFile),
+      'common to a feature': (_commonFile, _plansFile),
+      'base to common': (_themeFile, _commonFile),
+    };
+
+    for (final MapEntry(key: name, value: (from, to)) in allowed.entries) {
+      test('allows $name', () {
+        expect(_layers({from: _imports(to), to: ''}), isEmpty);
+      });
+    }
+
+    for (final MapEntry(key: name, value: (from, to)) in banned.entries) {
+      test('reports $name', () {
+        final found = _layers({from: '\n${_imports(to)}', to: ''});
+
+        expect(found, [
+          _upward([from, to], line: 2),
+        ]);
+      });
+    }
+
+    test('allows a file to import its own folder', () {
+      const other = 'app/lib/ui/plans/other.dart';
+
+      expect(_layers({_plansFile: _imports(other), other: ''}), isEmpty);
+    });
+
+    test('follows exports', () {
+      final found = _layers({
+        _commonFile: "export 'package:spendwise/ui/plans/plans.dart';\n",
+        _plansFile: '',
+      });
+
+      expect(found, [
+        _upward([_commonFile, _plansFile]),
+      ]);
+    });
+
+    test('reports every offending import of one file', () {
+      final found = _layers({
+        _commonFile: '${_imports(_shellFile)}${_imports(_plansFile)}',
+        _shellFile: '',
+        _plansFile: '',
+      });
+
+      expect(found, [
+        _upward([_commonFile, _plansFile], line: 2),
+        _upward([_commonFile, _shellFile]),
+      ]);
+    });
+
+    test('reaches UI through a boot file and stops at that file', () {
+      final found = _layers({
+        _plansFile: _uiToBoot,
+        _bootPath: _imports(_commonFile),
+        _commonFile: _imports(_moneyFile),
+        _moneyFile: '',
+      });
+
+      expect(found, [
+        _upward([_commonFile, _moneyFile]),
+      ]);
+    });
+
+    test('reports a higher layer behind a boot file', () {
+      final found = _layers({
+        _plansFile: _uiToBoot,
+        _bootPath: _imports(_shellFile),
+        _shellFile: '',
+      });
+
+      expect(found, [
+        _upward([_plansFile, _bootPath, _shellFile]),
+      ]);
+    });
+
+    test('a changed set reports a chain through its middle file', () {
+      const longer = 'app/lib/boot/d.dart';
+      const middle = 'app/lib/boot/e.dart';
+      final files = {
+        _plansFile: "$_uiToBoot import 'package:spendwise/boot/d.dart';\n",
+        _bootPath: _imports(_shellFile),
+        longer: "import 'e.dart';\n",
+        middle: _imports(_shellFile),
+        _shellFile: '',
+      };
+
+      expect(_layers(files, selected: {middle}), [
+        _upward([_plansFile, longer, middle, _shellFile], line: 2),
+      ]);
+      expect(_layers(files, selected: {'app/lib/other.dart'}), isEmpty);
+    });
+
+    test('the CLI reports the import', () async {
+      final repo = await _repo({
+        _plansFile: _imports(_budgetsFile),
+        _budgetsFile: '',
+      });
+
+      final result = await runCli(_cli, repo, _boundaries);
+
+      expect(result.exitCode, 1);
+      expect('${result.stderr}', contains(_upward([_plansFile, _budgetsFile])));
+    });
+  });
+
+  group('BOUND-25 UI test reach', () {
+    const allowed = {
+      'a shell test to money': ('shell', _moneyFile),
+      'a money test to a feature': ('money', _plansFile),
+      'a feature test to its feature': ('plans', _plansFile),
+      'a feature test to common': ('plans', _commonFile),
+      'a common test to base': ('common', _themeFile),
+      'a base test to base': ('format', _themeFile),
+    };
+    const banned = {
+      'a money test to shell': ('money', _shellFile),
+      'a feature test to shell': ('plans', _shellFile),
+      'a feature test to money': ('plans', _moneyFile),
+      'a feature test to another feature': ('plans', _budgetsFile),
+      'a new folder test to a feature': ('invoices', _budgetsFile),
+      'a common test to a feature': ('common', _plansFile),
+      'a base test to common': ('theme', _commonFile),
+    };
+
+    for (final MapEntry(key: name, value: (unit, to)) in allowed.entries) {
+      test('allows $name', () {
+        final path = 'app/test/ui/$unit/a_test.dart';
+
+        expect(_testLayers({path: _imports(to), to: ''}), isEmpty);
+      });
+    }
+
+    for (final MapEntry(key: name, value: (unit, to)) in banned.entries) {
+      test('reports $name', () {
+        final path = 'app/test/ui/$unit/a_test.dart';
+
+        expect(_testLayers({path: _imports(to), to: ''}), [
+          _reached([path, to]),
+        ]);
+      });
+    }
+
+    test('reports the shell behind a support helper', () {
+      final found = _testLayers({
+        _budgetsTest: _supportImport,
+        _supportFile: _imports(_shellFile),
+        _shellFile: '',
+      });
+
+      expect(found, [
+        _reached([_budgetsTest, _supportFile, _shellFile]),
+      ]);
+    });
+
+    test('reports the shell behind main.dart', () {
+      final found = _testLayers({
+        _budgetsTest: _imports(_mainFile),
+        _mainFile: _imports(_shellFile),
+        _shellFile: '',
+      });
+
+      expect(found, [
+        _reached([_budgetsTest, _mainFile, _shellFile]),
+      ]);
+    });
+
+    test('checks only the first UI file of a chain', () {
+      final found = _testLayers({
+        _budgetsTest: _imports(_budgetsFile),
+        _budgetsFile: _imports(_shellFile),
+        _shellFile: '',
+      });
+
+      expect(found, isEmpty);
+    });
+
+    test('reports a helper that is not a test file', () {
+      final found = _testLayers({
+        _budgetsHelper: _imports(_plansFile),
+        _plansFile: '',
+      });
+
+      expect(found, [
+        _reached([_budgetsHelper, _plansFile]),
+      ]);
+    });
+
+    test('reports a file directly under test/ui', () {
+      const path = 'app/test/ui/loose_test.dart';
+
+      expect(_testLayers({path: ''}), [
+        _reached([path]),
+      ]);
+      expect(_testLayers({path: ''}, selected: {_shellFile}), isEmpty);
+    });
+
+    test('reports only the shortest chain of a file', () {
+      final found = _testLayers({
+        _budgetsTest: '$_supportImport${_imports(_plansFile)}',
+        _supportFile: _imports(_shellFile),
+        _shellFile: '',
+        _plansFile: '',
+      });
+
+      expect(found, [
+        _reached([_budgetsTest, _plansFile], line: 2),
+      ]);
+    });
+
+    test('a changed set reports a chain when only the middle changed', () {
+      final files = {
+        _budgetsTest: _supportImport,
+        _supportFile: _imports(_shellFile),
+        _shellFile: '',
+      };
+
+      expect(_testLayers(files, selected: {_supportFile}), [
+        _reached([_budgetsTest, _supportFile, _shellFile]),
+      ]);
+      expect(_testLayers(files, selected: {_plansFile}), isEmpty);
+    });
+
+    test('the CLI reports the chain', () async {
+      final repo = await _repo({
+        _budgetsTest: _supportImport,
+        _supportFile: _imports(_shellFile),
+        _shellFile: '',
+      });
+
+      final result = await runCli(_cli, repo, _boundaries);
+
+      expect(result.exitCode, 1);
+      expect(
+        '${result.stderr}',
+        contains(_reached([_budgetsTest, _supportFile, _shellFile])),
+      );
+    });
+
+    test('--base reports a chain when only the helper changed', () async {
+      final repo = await _repo({
+        _budgetsTest: _supportImport,
+        _supportFile: '',
+        _shellFile: '',
+      });
+
+      final result = await _runOnFeature(repo, {
+        _supportFile: _imports(_shellFile),
+      });
+
+      expect('${result.stderr}', contains('$_budgetsTest:1: [BOUND-25]'));
     });
   });
 

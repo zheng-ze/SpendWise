@@ -39,7 +39,9 @@ const List<String> domainAndAnalysisCodeRoots = [
   'packages/domain/test/',
   'packages/analysis/test/',
 ];
-const uiRoots = ['app/lib/ui/'];
+const uiRoot = 'app/lib/ui/';
+const uiTestRoot = 'app/test/ui/';
+const List<String> uiRoots = [uiRoot];
 const bootRoots = ['app/lib/boot/'];
 const uiUnreachableRoots = [
   'app/lib/persistence/',

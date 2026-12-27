@@ -51,6 +51,8 @@ the same PR.
 | BOUND-21 | a declared dependency that no file imports | remove it from the pubspec.yaml | graph | none | #726 | enforced |
 | BOUND-22 | app/lib/boot import or export of app/lib/ui/ | move the shared type below ui/ | regex | none | #688 | enforced |
 | BOUND-23 | an app/lib/ui import chain that reaches Drift, persistence/, import/ or ledger/ | depend on an interface provider in app/lib/boot/ and bind it in app_bindings.dart | graph | none | #688 | enforced |
+| BOUND-24 | an app/lib/ui import of a higher UI layer or of another feature | move the shared code down a layer or take a required callback | graph | none | #776 | enforced |
+| BOUND-25 | an app/test/ui file that reaches a UI layer its folder may not use | host the feature alone or move the test to the matching folder | graph | none | #776 | enforced |
 | TEST-1 | skip, solo, retry, fail() and markTestSkipped in tests | delete or fix the test | regex | none | #727 | enforced |
 | TEST-2 | a test whose only assertions are isNotNull or anything | assert the value | regex | none | #727 | enforced |
 | TEST-3 | throwsException and throwsA on anything, Object, Exception or Error | use a specific exception type | regex | none | #727 | enforced |
@@ -392,7 +394,19 @@ in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line 
 so BOUND-21 skips them. BOUND-23 follows imports and exports from each `app/lib/ui/` file and reports
 the file at its own import that starts the shortest chain to Drift or a banned folder; it never
 follows a chain through a second UI file, and with a changed set it reports a chain only when one of
-its files is in the set. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
+its files is in the set.
+
+BOUND-24 and BOUND-25 keep the layer order of `app/lib/ui/`, highest first: `shell/`, `money/`, the
+features, `common/`, then `format/`, `theme/`, `strings/` and `symbol_map.dart` as one base layer. A
+file imports its own folder and lower layers only, and a feature never imports another feature.
+Every folder that is not named here is a feature. Both rules follow imports and exports through files
+outside `app/lib/ui/` and stop at the first UI file, and neither has an exception list. BOUND-24
+reports every offending pair of a UI file and the UI file it reaches. BOUND-25 applies the same order
+to each Dart file under `app/test/ui/<folder>/`, reports its shortest offending chain, and reports a
+file that sits directly under `app/test/ui/`. Unlike BOUND-8, they also read the test folders.
+With a changed set, both report a chain only when one of its files is in the set.
+
+BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
 `dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`, plus the root and
 `lint_canary` pubspecs.
 With `--staged`, the regex, `pubspec`, `graph`, `config` and `hygiene` rules read the staged

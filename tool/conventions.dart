@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'convention_rules.dart';
+import 'dart_imports.dart';
 import 'dependency_registry.dart';
 import 'findings.dart';
 import 'git_changed.dart';
@@ -14,6 +15,7 @@ import 'pubspec_rules.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
 import 'repo_rules.dart';
+import 'ui_layers.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
@@ -148,9 +150,16 @@ List<Finding> _graphFindings({
   required RepoFiles files,
 }) {
   final graph = importGraph(packages, files);
+  final withTests = importGraph(
+    packages,
+    files,
+    directories: sourceDirectories,
+  );
   return [
     ...cycleFindings(graph, selected: selected),
     ...uiReachFindings(graph, selected: selected),
+    ...uiLayerFindings(withTests, selected: selected),
+    ...uiTestLayerFindings(withTests, selected: selected),
     ...unusedDependencyFindings(
       packages: packages,
       selected: selected,
