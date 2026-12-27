@@ -23,9 +23,7 @@ Future<void> _lifecycle(FlowApp app) async {
   await app.relaunch();
   expect(app.ledger.entryNamed(_entry).categoryID, category.id);
 
-  await settings.openRecycleBin();
-  await settings.restoreFromBin(_category);
-  await settings.leaveRecycleBin();
+  await settings.openBinAndRestore(_category);
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.categoryNamed(_category).id, category.id);
     await settings.expectCategory(_category);

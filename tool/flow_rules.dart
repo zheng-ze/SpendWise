@@ -1,4 +1,5 @@
 import 'findings.dart';
+import 'flow_selection.dart';
 import 'import_chains.dart';
 import 'ui_units.dart';
 
@@ -11,9 +12,7 @@ const flowRobotRule = RepoRule(
       'give each feature a <feature>_robot.dart that imports it and no other',
 );
 
-const _supportRoot = 'app/integration_test/support/';
-const _robotsRoot = '${_supportRoot}robots/';
-const _flowAppPath = '${_supportRoot}flow_app.dart';
+const _robotsRoot = 'app/integration_test/support/robots/';
 const _robotSuffix = '_robot.dart';
 const _fileStartLine = 1;
 
@@ -24,7 +23,7 @@ String _robotOf(String feature) {
 
 bool _isFeatureFile(String node) => featureRootOf(node) != null;
 
-bool _isFlowApp(String node) => node == _flowAppPath;
+bool _isFlowApp(String node) => node == flowAppPath;
 
 bool _isRobot(String path) => path.startsWith(_robotsRoot);
 

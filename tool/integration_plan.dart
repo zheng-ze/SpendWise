@@ -13,7 +13,7 @@ enum FlowPlatform {
 }
 
 const _platformFlag = '--platform';
-const fullSuitePath = 'integration_test/app_test.dart';
+const _fullSuitePath = 'integration_test/app_test.dart';
 const flowDriverPath = 'test_driver/integration_test.dart';
 const _apkPath = 'build/app/outputs/flutter-apk/app-debug.apk';
 const _simulatorAppPath = 'build/ios/iphonesimulator/Runner.app';
@@ -35,11 +35,27 @@ class RunRequest {
   final Set<String> flows;
   final String? base;
 
-  String get target => flows.isEmpty ? fullSuitePath : flowTargetPath;
+  String get target => flows.isEmpty ? _fullSuitePath : flowTargetPath;
 
   RunRequest? narrowedTo(Set<String> affected) => affected.isEmpty
       ? null
       : RunRequest(platforms: platforms, flows: affected);
+}
+
+Iterable<(String, String)> flagValues(
+  List<String> arguments,
+  Set<String> flags,
+) sync* {
+  for (var i = 0; i < arguments.length; i += 2) {
+    final flag = arguments[i];
+    if (!flags.contains(flag)) {
+      throw FormatException('Unknown argument: $flag');
+    }
+    if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
+      throw FormatException('$flag needs a value');
+    }
+    yield (flag, arguments[i + 1]);
+  }
 }
 
 RunRequest parseArguments(
@@ -49,15 +65,7 @@ RunRequest parseArguments(
   final platforms = <FlowPlatform>{};
   final flows = <String>{};
   String? base;
-  for (var i = 0; i < arguments.length; i += 2) {
-    final flag = arguments[i];
-    if (!_flags.contains(flag)) {
-      throw FormatException('Unknown argument: $flag');
-    }
-    if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
-      throw FormatException('$flag needs a value');
-    }
-    final value = arguments[i + 1];
+  for (final (flag, value) in flagValues(arguments, _flags)) {
     switch (flag) {
       case _platformFlag:
         platforms.add(_platformNamed(value));

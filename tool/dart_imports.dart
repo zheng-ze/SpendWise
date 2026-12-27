@@ -65,7 +65,7 @@ Set<String> _targetsOf(
 Iterable<String> dartFilesUnder(RepoFiles files, String root) =>
     files.under(root).where((path) => path.endsWith(dartExtension));
 
-Iterable<String> _sourceFiles(RepoPackage package, RepoFiles files) => [
+Iterable<String> sourceFiles(RepoPackage package, RepoFiles files) => [
   for (final directory in sourceDirectories)
     ...dartFilesUnder(files, '${package.path}/$directory'),
 ];
@@ -77,7 +77,7 @@ Map<String, Set<String>> dependencyGraph(
   final byName = {for (final package in packages) package.name: package};
   return {
     for (final package in packages)
-      for (final file in _sourceFiles(package, files))
+      for (final file in sourceFiles(package, files))
         file: _targetsOf(file, files.read(file) ?? '', byName),
   };
 }

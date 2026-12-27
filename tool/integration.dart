@@ -7,8 +7,6 @@ import 'flow_shards.dart';
 import 'git_changed.dart';
 import 'integration_devices.dart';
 import 'integration_plan.dart';
-import 'repo_files.dart';
-import 'repo_packages.dart';
 
 const _usage =
     'usage: dart tool/integration.dart [--platform <name>]... '
@@ -69,17 +67,14 @@ RunRequest? _requestFor(List<String> arguments) {
 }
 
 RunRequest? _affectedSince(RunRequest request, String base) {
-  const files = DiskFiles();
-  final packages = repoPackages(files.read);
-  if (packages.isEmpty) {
+  final plan = planSince(base);
+  if (plan == null) {
     _fail(
       'No packages found; run from the repository root',
       _noPackagesExitCode,
     );
     return null;
   }
-  final changed = {...filesChangedSince(base, includeDeleted: true)};
-  final plan = planFor(changed: changed, packages: packages, files: files);
   final narrowed = request.narrowedTo(plan.flows.selected);
   stdout.writeln(
     narrowed == null

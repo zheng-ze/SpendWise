@@ -90,6 +90,10 @@ A robot lives in `app/integration_test/support/robots/`, keeps a private `Screen
 `NavigationRobot`. Controls of shared overlays, such as delete confirmations and picker sheets, are
 found globally.
 
+A list builds only the rows near its viewport, and the viewport can stay short after a keyboard
+closes: Android has kept the keyboard inset after the keyboard was gone. A robot therefore calls
+`ScreenDriver.scrollTo` before it uses a row that can sit below the first screen.
+
 For a new feature folder, add `robots/<folder>_robot.dart` that imports a file of the feature and no
 other feature (BOUND-27), then use it from a flow. Until a flow reaches the feature, a change to it
 runs every group.

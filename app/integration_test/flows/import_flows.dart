@@ -25,9 +25,8 @@ Future<void> _import(FlowApp app) async {
     expect(state.entries.values.map((entry) => entry.name), [_importedName]);
     expect(state.plans, isEmpty);
     await transactions.expectInSearch(_importedName);
-    await accounts.open();
     final cash = app.ledger.accountNamed('Cash');
-    await accounts.expectBalance(cash, app.ledger.totalOf(cash));
+    await accounts.openAndExpectBalance(cash, app.ledger.totalOf(cash));
   });
 }
 

@@ -11,7 +11,6 @@ import 'support/repository_files.dart';
 const _files = RepositoryFiles();
 const _appLib = 'app/lib/';
 const _main = '${_appLib}main.dart';
-const _flowApp = 'app/integration_test/support/flow_app.dart';
 const _importer = '${_appLib}import/';
 const List<String> _importerGroups = ['imports'];
 
@@ -78,7 +77,7 @@ void main() {
   });
 
   test('every app/lib file the app uses selects a group', () {
-    final paths = _appLibFiles(reachableFrom([_flowApp], _targets));
+    final paths = _appLibFiles(reachableFrom([flowAppPath], _targets));
 
     expect(paths, isNotEmpty);
     expect(_offenders(paths, (groups) => groups.isNotEmpty), isEmpty);

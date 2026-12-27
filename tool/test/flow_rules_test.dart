@@ -1,14 +1,15 @@
 import 'package:test/test.dart';
 
 import '../flow_rules.dart';
+import '../flow_selection.dart';
 import '../import_graph.dart';
 import '../repo_packages.dart';
 
+import 'support/app_import.dart';
 import 'support/memory_files.dart';
 
 const _app = RepoPackage(path: 'app', name: 'spendwise');
 const _robots = 'app/integration_test/support/robots';
-const _flowApp = 'app/integration_test/support/flow_app.dart';
 const _budgets = 'app/lib/ui/budgets/budgets_screen.dart';
 const _plans = 'app/lib/ui/plans/plans_screen.dart';
 const _reader = 'app/lib/import/xlsx/reader.dart';
@@ -21,11 +22,7 @@ const _navigationRobot = '$_robots/navigation_robot.dart';
 const _bootRobot = '$_robots/boot_robot.dart';
 const _unrelated = 'app/lib/boot/save_state.dart';
 
-String _imports(List<String> paths) => [
-  for (final path in paths)
-    "import 'package:spendwise/${path.substring('app/lib/'.length)}';",
-  '',
-].join('\n');
+String _imports(List<String> paths) => paths.map(appImport).join();
 
 const _importsFlowApp = "import '../flow_app.dart';\n";
 const _importsNavigation = "import 'navigation_robot.dart';\n";
@@ -38,7 +35,7 @@ Map<String, String> _clean() => {
   _plans: '',
   _reader: '',
   _unrelated: '',
-  _flowApp: _imports([_main]),
+  flowAppPath: _imports([_main]),
   _budgetsRobot: '$_importsFlowApp$_importsNavigation${_imports([_budgets])}',
   _plansRobot: _imports([_plans]),
   _importRobot: _imports([_reader]),

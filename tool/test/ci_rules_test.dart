@@ -54,52 +54,6 @@ void main() {
     }
   });
 
-  group('tooling that runs everything and no flows', () {
-    for (final path in [
-      '.github/workflows/quality.yml',
-      'analysis_options.yaml',
-      'app/analysis_options.yaml',
-      'tool/analysis_options.yaml',
-    ]) {
-      test(path, () {
-        expect(_rule(path).selectsEverything, isTrue);
-        expect(_rule(path).flows, isEmpty);
-      });
-    }
-  });
-
-  group('general tooling analyzes every package only', () {
-    for (final path in [
-      'tool/conventions.dart',
-      'tool/analyze_changed.sh',
-      'tool/test/ci_plan_test.dart',
-    ]) {
-      test(path, () {
-        expect(_rule(path).selectsEverything, isFalse);
-        expect(_rule(path).analyzesEveryPackage, isTrue);
-        expect(_rule(path).flows, isEmpty);
-      });
-    }
-  });
-
-  group('repository automation selects no package', () {
-    for (final path in [
-      '.github/ISSUE_TEMPLATE/ticket.yml',
-      '.github/dependabot.yml',
-      '.github/zizmor.yml',
-      '.github/workflows/security.yml',
-      '.github/workflows/pull-request-text.yml',
-      '.githooks/pre-commit',
-    ]) {
-      test(path, () {
-        expect(_rule(path).selectsEverything, isFalse);
-        expect(_rule(path).analyzesEveryPackage, isFalse);
-        expect(_rule(path).isCode, isTrue);
-        expect(_rule(path).flows, isEmpty);
-      });
-    }
-  });
-
   group('unrecognised paths', () {
     for (final path in [
       'packages/unlisted/lib/a.dart',

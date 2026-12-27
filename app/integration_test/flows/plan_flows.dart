@@ -24,14 +24,13 @@ void planFlows() {
   flowTest('plan-delete', 'generates nothing afterwards', _remove);
 }
 
-Future<void> _addPlan(FlowApp app, String amount) => TransactionsRobot(app)
-    .addEntry(
-      name: _name,
-      amount: amount,
-      category: 'Dining',
-      account: _checking,
-      repeat: 'Every month',
-    );
+Future<void> _addPlan(FlowApp app) => TransactionsRobot(app).addEntry(
+  name: _name,
+  amount: '30',
+  category: 'Dining',
+  account: _checking,
+  repeat: 'Every month',
+);
 
 List<DateTime> _dates(FlowApp app) =>
     [for (final entry in app.ledger.entriesNamed(_name)) entry.date]..sort();
@@ -47,7 +46,7 @@ Future<void> _recurrence(FlowApp app) async {
   final april = DateTime.utc(2026, 4, 15);
   final may = DateTime.utc(2026, 5, 15);
 
-  await _addPlan(app, '30');
+  await _addPlan(app);
   expect(_dates(app), [march]);
 
   await _advanceTo(app, localDateTime(2026, 4, 15, 12));
@@ -64,7 +63,7 @@ Future<void> _recurrence(FlowApp app) async {
 }
 
 Future<void> _monthEnd(FlowApp app) async {
-  await _addPlan(app, '30');
+  await _addPlan(app);
 
   app.now = localDateTime(2026, 5, 31, 12);
   await app.relaunch();
@@ -77,7 +76,7 @@ Future<void> _monthEnd(FlowApp app) async {
 }
 
 Future<void> _deleted(FlowApp app) async {
-  await _addPlan(app, '30');
+  await _addPlan(app);
   final generated = app.ledger.entryNamed(_name);
 
   await TransactionsRobot(app).swipeAwayEntry(generated.id);
@@ -89,7 +88,7 @@ Future<void> _deleted(FlowApp app) async {
 
 Future<void> _edited(FlowApp app) async {
   final transactions = TransactionsRobot(app);
-  await _addPlan(app, '30');
+  await _addPlan(app);
 
   await transactions.openEntry(_name);
   await transactions.enterAmount('31');
@@ -110,7 +109,7 @@ Future<void> _openPlan(PlansRobot plans, FlowApp app) async {
 
 Future<void> _edit(FlowApp app) async {
   final plans = PlansRobot(app);
-  await _addPlan(app, '30');
+  await _addPlan(app);
   await _openPlan(plans, app);
   await plans.changeAmount('45');
 
@@ -129,7 +128,7 @@ Future<void> _edit(FlowApp app) async {
 
 Future<void> _remove(FlowApp app) async {
   final plans = PlansRobot(app);
-  await _addPlan(app, '30');
+  await _addPlan(app);
   await _openPlan(plans, app);
   await plans.deletePlan();
 

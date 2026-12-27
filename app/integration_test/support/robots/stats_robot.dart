@@ -14,6 +14,8 @@ class StatsRobot {
   Future<void> openCategory(String name) =>
       _driver.tapText(name, within: TrendsFlow);
 
-  Future<void> revealEntry(String name) =>
-      _driver.scrollTo(_driver.shownText(name, within: TrendsFlow));
+  Future<void> revealEntry(String name) => _driver.scrollTo(
+    _driver.shownText(name, within: TrendsFlow),
+    within: TrendsFlow,
+  );
 }

@@ -5,10 +5,8 @@ import 'package:spendwise/ui/overview/overview_screen.dart';
 
 import '../flow_app.dart';
 import '../screen_driver.dart';
-import '../settle.dart';
 import 'navigation_robot.dart';
 
-const _dragTime = Duration(milliseconds: 600);
 const _pastRow = Offset(0, 20);
 
 class OverviewRobot {
@@ -27,11 +25,7 @@ class OverviewRobot {
       find.byIcon(Icons.drag_indicator),
     );
     await _driver.waitFor(grips);
-    final tester = _driver.tester;
-    final from = tester.getCenter(grips.at(1));
-    final to = tester.getCenter(grips.at(3)) + _pastRow;
-    await tester.timedDragFrom(from, to - from, _dragTime);
-    await tester.settle();
+    await _driver.dragPast(grips.at(1), grips.at(3), _pastRow);
     await _driver.tapButton('Done', within: EditOverviewSheet);
   }
 }

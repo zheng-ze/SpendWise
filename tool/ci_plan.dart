@@ -373,19 +373,14 @@ CiPlan planFor({
   );
 }
 
-Map<String, String> _parseArguments(List<String> arguments) {
-  final values = <String, String>{};
-  for (var i = 0; i < arguments.length; i += 2) {
-    final flag = arguments[i];
-    if (!_flags.contains(flag)) {
-      throw FormatException('Unknown argument: $flag');
-    }
-    if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
-      throw FormatException('$flag needs a value');
-    }
-    values[flag] = arguments[i + 1];
-  }
-  return values;
+CiPlan? planSince(String? base) {
+  const files = DiskFiles();
+  final packages = repoPackages(files.read);
+  if (packages.isEmpty) return null;
+  final changed = base == null
+      ? null
+      : {...filesChangedSince(base, includeDeleted: true)};
+  return planFor(changed: changed, packages: packages, files: files);
 }
 
 Workflow _workflowNamed(String? name) =>
@@ -393,19 +388,15 @@ Workflow _workflowNamed(String? name) =>
     (throw const FormatException('Name a known workflow'));
 
 int _run(List<String> arguments) {
-  final options = _parseArguments(arguments);
+  final options = {
+    for (final (flag, value) in flagValues(arguments, _flags)) flag: value,
+  };
   final workflow = _workflowNamed(options[_workflowFlag]);
-  const files = DiskFiles();
-  final packages = repoPackages(files.read);
-  if (packages.isEmpty) {
+  final plan = planSince(options[_baseFlag]);
+  if (plan == null) {
     stderr.writeln('ci_plan: no packages found; run from the repository root');
     return _noPackagesExitCode;
   }
-  final base = options[_baseFlag];
-  final changed = base == null
-      ? null
-      : {...filesChangedSince(base, includeDeleted: true)};
-  final plan = planFor(changed: changed, packages: packages, files: files);
   for (final MapEntry(:key, :value) in plan.outputs(workflow).entries) {
     stdout.writeln('$key=$value');
   }

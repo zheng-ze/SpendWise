@@ -5,7 +5,7 @@ import 'repo_files.dart';
 import 'ui_units.dart';
 
 const _integrationRoot = 'app/integration_test';
-const _flowAppPath = '$_integrationRoot/support/flow_app.dart';
+const flowAppPath = '$_integrationRoot/support/flow_app.dart';
 const _driverPath = 'app/$flowDriverPath';
 const _appLibRoot = 'app/lib/';
 
@@ -15,6 +15,8 @@ const _reachedReason = "is reached by this group's flows";
 const _uncoveredReason = 'is used by the app and no flow group covers it';
 
 String _flowPath(FlowGroup group) => '$_integrationRoot/flows/${group.file}';
+
+String _unitOf(String path) => featureRootOf(path) ?? path;
 
 bool _isAppLib(String path) => path.startsWith(_appLibRoot);
 
@@ -31,39 +33,29 @@ class FlowSelection {
   late final Map<String, Set<String>> _graph = _checkedGraph();
   late final Map<String, List<String>> _featureFiles = _filesByFeature();
   late final Set<String> _shared = _sharedFiles();
-  late final Set<String> _appUsed = reachableFrom([_flowAppPath], _targets);
-  late final Set<String?> _appFeatures = _appUsed.map(featureRootOf).toSet();
-  late final Map<String, Set<String>> _reach = {
+  late final Set<String> _appUnits = _unitsFrom(flowAppPath, _targets);
+  late final Map<String, Set<String>> _groupUnits = {
     for (final MapEntry(:key, :value) in flowGroups.entries)
-      key: reachableFrom([_flowPath(value)], _groupTargets),
-  };
-  late final Map<String, Set<String?>> _reachedFeatures = {
-    for (final MapEntry(:key, :value) in _reach.entries)
-      key: value.map(featureRootOf).toSet(),
+      key: _unitsFrom(_flowPath(value), _groupTargets),
   };
 
   Map<String, String> groupsFor(String path) {
     if (_shared.contains(path)) return _everyGroup(path, _sharedReason);
-    final feature = featureRootOf(path);
-    if (feature != null) return _featureGroups(path, feature);
+    final unit = _unitOf(path);
     final reaching = [
-      for (final MapEntry(:key, :value) in _reach.entries)
-        if (value.contains(path)) key,
+      for (final MapEntry(:key, :value) in _groupUnits.entries)
+        if (value.contains(unit)) key,
     ];
-    if (reaching.isNotEmpty) return _because(reaching, path, _reachedReason);
-    if (!_appUsed.contains(path)) return const {};
+    final reason = unit == path ? _reachedReason : _featureReason;
+    if (reaching.isNotEmpty) return _because(reaching, path, reason);
+    if (!_appUnits.contains(unit)) return const {};
     return _everyGroup(path, _uncoveredReason);
   }
 
-  Map<String, String> _featureGroups(String path, String feature) {
-    final covering = [
-      for (final MapEntry(:key, :value) in _reachedFeatures.entries)
-        if (value.contains(feature)) key,
-    ];
-    if (covering.isNotEmpty) return _because(covering, path, _featureReason);
-    if (!_appFeatures.contains(feature)) return const {};
-    return _everyGroup(path, _uncoveredReason);
-  }
+  Set<String> _unitsFrom(
+    String entry,
+    Iterable<String> Function(String path) targets,
+  ) => reachableFrom([entry], targets).map(_unitOf).toSet();
 
   Map<String, String> _because(
     Iterable<String> groups,
@@ -76,7 +68,7 @@ class FlowSelection {
 
   Map<String, Set<String>> _checkedGraph() {
     final entries = [
-      _flowAppPath,
+      flowAppPath,
       _driverPath,
       ...flowGroups.values.map(_flowPath),
     ];
@@ -95,7 +87,7 @@ class FlowSelection {
   }
 
   Set<String> _sharedFiles() {
-    final appImports = _outsideFeatures(_flowAppPath).where(_isAppLib);
+    final appImports = _outsideFeatures(flowAppPath).where(_isAppLib);
     return reachableFrom([...appImports, _driverPath], _outsideFeatures);
   }
 
@@ -105,7 +97,7 @@ class FlowSelection {
       _targets(path).where((target) => featureRootOf(target) == null);
 
   Iterable<String> _groupTargets(String path) {
-    final targets = path == _flowAppPath
+    final targets = path == flowAppPath
         ? _targets(path).where((target) => !_isAppLib(target))
         : _targets(path);
     return targets.expand(_withItsFeature);

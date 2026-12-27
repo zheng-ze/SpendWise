@@ -59,12 +59,12 @@ class FlowApp {
     return File('${directory.path}/$_databaseName');
   }
 
-  ProviderContainer get container => _container!;
+  ProviderContainer get _running => _container!;
 
-  Ledger get ledger => container.read(ledgerProvider)!;
+  Ledger get ledger => _running.read(ledgerProvider)!;
 
   DisplayPreferences get displayPreferences =>
-      container.read(displayPreferencesProvider);
+      _running.read(displayPreferencesProvider);
 
   Future<void> launch() async {
     final file = databaseFile;
@@ -94,7 +94,7 @@ class FlowApp {
   }
 
   Future<void> _awaitSaved() async {
-    final store = container.read(storeProvider);
+    final store = _running.read(storeProvider);
     if (store is! DriftLedgerStore) return;
     for (var i = 0; i < _saveChecks && store.pendingCount > 0; i++) {
       await _tester.pump(_savePoll);

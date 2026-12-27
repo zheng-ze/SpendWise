@@ -330,6 +330,7 @@ void main() {
   group('CI and analysis options run everything but the flows', () {
     for (final path in [
       'analysis_options.yaml',
+      'app/analysis_options.yaml',
       'tool/analysis_options.yaml',
       '.github/workflows/quality.yml',
     ]) {

@@ -26,8 +26,7 @@ Future<void> _lifecycle(FlowApp app) async {
 
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.totalOf(account), opening);
-    await accounts.open();
-    await accounts.expectBalance(account, opening);
+    await accounts.openAndExpectBalance(account, opening);
   });
 
   await accounts.binPocket(account, pocket);
@@ -39,13 +38,10 @@ Future<void> _lifecycle(FlowApp app) async {
   await app.relaunch();
   expect(app.ledger.state.activeSources, isNot(contains(account.id)));
 
-  await settings.openRecycleBin();
-  await settings.restoreFromBin(_account);
-  await settings.leaveRecycleBin();
+  await settings.openBinAndRestore(_account);
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.state.activeSources, contains(account.id));
-    await accounts.open();
-    await accounts.expectBalance(account, opening);
+    await accounts.openAndExpectBalance(account, opening);
   });
 }
 
@@ -57,9 +53,7 @@ Future<void> _restoreThenPurge(
   final accounts = AccountsRobot(app);
   final settings = SettingsRobot(app);
   await app.relaunch();
-  await settings.openRecycleBin();
-  await settings.restoreFromBin(_binnedPocket);
-  await settings.leaveRecycleBin();
+  await settings.openBinAndRestore(_binnedPocket);
   await accounts.binPocket(account, pocket);
   await settings.openRecycleBin();
   await settings.purgeFromBin(_binnedPocket);
@@ -76,7 +70,6 @@ Future<void> _edit(FlowApp app) async {
 
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.totalOf(checking), balance);
-    await accounts.open();
-    await accounts.expectBalance(checking, balance);
+    await accounts.openAndExpectBalance(checking, balance);
   });
 }

@@ -20,22 +20,19 @@ class SettingsRobot {
 
   Future<void> toggleScanStrip() async {
     await _navigation.openSettings();
-    await _driver.tapText(
-      'Show scan/upload on new entry',
-      within: SettingsScreen,
-    );
+    await _tapRow('Show scan/upload on new entry');
   }
 
   Future<void> expectScanStripOff() async {
     await _navigation.openSettings();
     final toggle = _driver.inside(SettingsScreen, find.byType(Switch));
-    await _driver.waitFor(toggle);
-    expect(_driver.tester.widget<Switch>(toggle).value, isFalse);
+    await _driver.scrollTo(toggle, within: SettingsScreen);
+    expect(_driver.widgetOf<Switch>(toggle).value, isFalse);
   }
 
   Future<void> replaceFromMoneyManager() async {
     await _navigation.openSettings();
-    await _driver.tapText('Import from Money Manager', within: SettingsScreen);
+    await _tapRow('Import from Money Manager');
     await _driver.tapButton('Replace');
   }
 
@@ -57,6 +54,7 @@ class SettingsRobot {
       'category-$categoryID',
       within: CategoryListScreen,
     );
+    await _driver.scrollTo(row, within: CategoryListScreen);
     await _driver.swipeLeft(row);
     await _driver.confirmDelete();
     await _driver.back(within: CategoryListScreen);
@@ -64,13 +62,16 @@ class SettingsRobot {
 
   Future<void> expectCategory(String name) async {
     await _openCategories();
-    await _driver.scrollTo(_driver.shownText(name, within: CategoryListScreen));
+    await _driver.scrollTo(
+      _driver.shownText(name, within: CategoryListScreen),
+      within: CategoryListScreen,
+    );
     await _driver.back(within: CategoryListScreen);
   }
 
   Future<void> openRecycleBin() async {
     await _navigation.openSettings();
-    await _driver.tapText('Recycle Bin', within: SettingsScreen);
+    await _tapRow('Recycle Bin');
   }
 
   Future<void> restoreFromBin(String name) => _driver.swipeRight(_binned(name));
@@ -82,11 +83,20 @@ class SettingsRobot {
 
   Future<void> leaveRecycleBin() => _driver.back(within: RecycleBinScreen);
 
+  Future<void> openBinAndRestore(String name) async {
+    await openRecycleBin();
+    await restoreFromBin(name);
+    await leaveRecycleBin();
+  }
+
+  Future<void> _tapRow(String label) =>
+      _driver.scrollToAndTapText(label, within: SettingsScreen);
+
   Finder _binned(String name) =>
       _driver.shownText(name, within: RecycleBinScreen);
 
   Future<void> _openCategories() async {
     await _navigation.openSettings();
-    await _driver.tapText('Categories', within: SettingsScreen);
+    await _tapRow('Categories');
   }
 }

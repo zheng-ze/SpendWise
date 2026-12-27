@@ -20,8 +20,8 @@ class TransactionsRobot {
   Future<void> addEntry({
     required String name,
     required String amount,
-    String? category,
-    String? account,
+    required String category,
+    required String account,
     String? kind,
     String? repeat,
   }) async {
@@ -29,8 +29,8 @@ class TransactionsRobot {
     if (kind != null) await _driver.tapText(kind, within: NewEntryForm);
     await enterAmount(amount);
     await _enterName(name);
-    if (category != null) await _choose('category', category);
-    if (account != null) await _choose('account', account);
+    await _choose('category', category);
+    await _choose('account', account);
     if (repeat != null) await _choose('repeat', repeat);
     await _save();
   }
@@ -81,11 +81,8 @@ class TransactionsRobot {
 
   Future<void> swipeAwayEntry(String entryID) async {
     await _navigation.openHistory();
-    final row = _driver.inside(
-      TransactionsScreen,
-      find.byKey(ValueKey(entryID)),
-    );
-    await _driver.scrollTo(row);
+    final row = _driver.keyed(entryID, within: TransactionsScreen);
+    await _driver.scrollTo(row, within: TransactionsScreen);
     await _driver.swipeLeft(row);
     await _driver.confirmDelete();
   }
@@ -126,10 +123,7 @@ class TransactionsRobot {
 
   Future<void> _searchHistory(String text) async {
     await _navigation.openHistory();
-    final field = find.descendant(
-      of: find.byType(HistorySearchField),
-      matching: find.byType(TextField),
-    );
+    final field = _driver.inside(HistorySearchField, find.byType(TextField));
     await _driver.type(field, text);
   }
 
