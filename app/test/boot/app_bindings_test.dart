@@ -5,17 +5,22 @@ import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/boot_controls.dart';
+import 'package:spendwise/boot/breakdown_preferences_provider.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/boot/ledger_reads.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/provider_not_bound.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/boot_ready.dart';
@@ -40,6 +45,12 @@ final _bound = <String, (ProviderListenable<Object?>, Matcher)>{
   'planCommandsProvider': (planCommandsProvider, isA<LedgerCommands>()),
   'budgetCommandsProvider': (budgetCommandsProvider, isA<LedgerCommands>()),
   'analysisQueriesProvider': (analysisQueriesProvider, isA<AnalysisQueries>()),
+  'chartColoursProvider': (chartColoursProvider, isA<ChartColours>()),
+  'breakdownPreferencesProvider': (
+    breakdownPreferencesProvider,
+    isA<BreakdownPreferences>(),
+  ),
+  'scanStripEnabledProvider': (scanStripEnabledProvider, isA<bool>()),
 };
 
 Matcher _notBound(String name) {

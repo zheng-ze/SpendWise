@@ -25,7 +25,6 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _sheetTitle = 'Edit plan';
 const _saveLabel = 'Save plan';
@@ -57,8 +56,6 @@ Future<void> showPlanFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => PlanForm(planID: planID),
   );
@@ -139,7 +136,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
       context: context,
       selected: formState.frequency,
       includesNoRepeat: false,
-      sheetPresentation: shellSheetPresentation,
       onRouteCreated: _trackPicker,
     );
     if (!_formIsActive) return;
@@ -151,7 +147,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
     if (ledger == null) return;
     final outcome = await showCategoryPickerSheet(
       context: context,
-      sheetPresentation: shellSheetPresentation,
       state: ledger.state,
       kind: kind,
       selectedId: categoryID,
@@ -171,7 +166,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
   }) {
     return showDatePickerSheet(
       context: context,
-      presentation: shellSheetPresentation,
       title: title,
       initialDate: initialDate,
       firstDate: _pickerFirstDate,
@@ -207,7 +201,6 @@ class _PlanFormState extends ConsumerState<PlanForm>
     if (formState == null) return;
     final choice = await showEndsChoiceSheet(
       context: context,
-      presentation: shellSheetPresentation,
       hasEndDate: formState.hasEndDate,
       onRouteCreated: _trackPicker,
     );

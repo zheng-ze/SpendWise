@@ -5,13 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b2';
 const _otherBudgetID = 'b1';
@@ -27,8 +28,8 @@ final Finder _actionRows = find.descendant(
 );
 final Finder _limitEditor = find.byType(BudgetLimitEditSheet);
 
-Future<void> _openActions(WidgetTester tester, ShellLayoutMode mode) async {
-  final phone = mode == ShellLayoutMode.phone;
+Future<void> _openActions(WidgetTester tester, LayoutMode mode) async {
+  final phone = mode == LayoutMode.phone;
   final trigger = phone ? find.byTooltip(_editLabel) : find.text(_editLabel);
   await tester.tap(trigger);
   await tester.pumpAndSettle();
@@ -36,13 +37,13 @@ Future<void> _openActions(WidgetTester tester, ShellLayoutMode mode) async {
 
 Future<ProviderContainer> _pumpWithActions(
   WidgetTester tester,
-  ShellLayoutMode mode, {
+  LayoutMode mode, {
   Ledger? ledger,
 }) async {
-  final container = await pumpBudgetShell(
+  final container = await pumpBudgetHost(
     tester,
     mode: mode,
-    ledger: ledger ?? buildShellLedger(),
+    ledger: ledger ?? buildBudgetLedger(),
   );
   await tapBudget(tester, _budgetID);
   await _openActions(tester, mode);
@@ -60,11 +61,11 @@ Future<void> _dismissOutside(WidgetTester tester) async {
 }
 
 void main() {
-  for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
+  for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      '${shellModeLabel(mode)}: dismissing the actions changes nothing',
+      '${layoutModeLabel(mode)}: dismissing the actions changes nothing',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         final container = await _pumpWithActions(tester, mode, ledger: ledger);
 
         await _dismissOutside(tester);
@@ -78,14 +79,14 @@ void main() {
     );
 
     testWidgets(
-      '${shellModeLabel(mode)}: Change limit hands off to the editor with the '
+      '${layoutModeLabel(mode)}: Change limit hands off to the editor with the '
       'shell covered on every frame',
       (tester) async {
         final container = await _pumpWithActions(tester, mode);
         await tester.tap(find.text(_changeLimitLabel));
         for (var frame = 0; frame < _handOffFrames; frame++) {
           await tester.pump(_frameStep);
-          expect(container.read(shellSheetOccupancyProvider).hasSheets, isTrue);
+          expect(container.read(sheetOccupancyProvider).hasSheets, isTrue);
         }
         await tester.pumpAndSettle();
 
@@ -100,23 +101,23 @@ void main() {
   testWidgets('Edit after dismissing Change limit reopens the actions', (
     tester,
   ) async {
-    await _pumpWithActions(tester, ShellLayoutMode.open);
+    await _pumpWithActions(tester, LayoutMode.open);
     await tester.tap(find.text(_changeLimitLabel));
     await tester.pumpAndSettle();
     await _dismissOutside(tester);
     expect(_limitEditor, findsNothing);
 
-    await _openActions(tester, ShellLayoutMode.open);
+    await _openActions(tester, LayoutMode.open);
 
     expect(_actionRows, findsNWidgets(2));
   }, timeout: uiTestTimeout);
 
   testWidgets('a replaced selection leaves nothing to choose and writes '
       'nothing', (tester) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpWithActions(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: ledger,
     );
 
@@ -130,15 +131,15 @@ void main() {
 
   testWidgets('a replaced ledger leaves nothing to choose and writes '
       'nothing', (tester) async {
-    final oldLedger = buildShellLedger();
+    final oldLedger = buildBudgetLedger();
     final container = await _pumpWithActions(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: oldLedger,
     );
-    final replacement = buildShellLedger();
+    final replacement = buildBudgetLedger();
 
-    container.read(budgetShellLedgerFixture.notifier).state = replacement;
+    container.read(ledgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
 
     expect(_actionRows, findsNothing);
@@ -149,8 +150,8 @@ void main() {
 
   testWidgets('a budget deleted remotely while the actions are open closes '
       'them and opens no editor', (tester) async {
-    final ledger = buildShellLedger();
-    await _pumpWithActions(tester, ShellLayoutMode.open, ledger: ledger);
+    final ledger = buildBudgetLedger();
+    await _pumpWithActions(tester, LayoutMode.open, ledger: ledger);
 
     ledger.commands.deleteBudget(_budgetID);
     await tester.pumpAndSettle();

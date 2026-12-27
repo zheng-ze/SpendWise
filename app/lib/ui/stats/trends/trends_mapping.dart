@@ -2,6 +2,7 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/trends/trends_average_comparison.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -30,7 +31,7 @@ class TrendsMapping {
   final TrendsPage page;
   final TrendsIntent intent;
   final Map<String, TrendsCategory> categories;
-  final TrendsBreakdownPreferences preferences;
+  final BreakdownPreferences preferences;
   final int revision;
   final TrendsTiles Function() readTiles;
 

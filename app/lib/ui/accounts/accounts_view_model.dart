@@ -4,8 +4,8 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 
 export 'package:spendwise/ui/accounts/accounts_steps.dart';

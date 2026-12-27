@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 
 const _rootIconSize = 28.0;
@@ -16,7 +15,6 @@ Future<PickerOutcome?> showCategoryPickerSheet({
   required LedgerView state,
   required CategoryKind kind,
   String? selectedId,
-  AppSheetPresentation Function(BuildContext)? sheetPresentation,
   PickerRouteCallback? onRouteCreated,
 }) {
   final ofKind = state.categories.values.where(
@@ -65,7 +63,6 @@ Future<PickerOutcome?> showCategoryPickerSheet({
     title: 'Category',
     groups: groups,
     selectedId: selectedId,
-    sheetPresentation: sheetPresentation,
     onRouteCreated: onRouteCreated,
   );
 }

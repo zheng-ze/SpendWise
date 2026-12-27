@@ -28,7 +28,7 @@ the same PR.
 | Rule id | Banned | Alternative | Mechanism | Seam files | Ticket | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
-| BOUND-1 | app/lib/ui import from ledger/, settings/ or import/ | read through a view model or a boot/ contract; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #726 | enforced |
+| BOUND-1 | app/lib/ui import from ledger/, settings/ or import/ | read through a view model or a boot/ contract; only the pure preference value files in settings/ are allowed | regex | app/lib/settings/appearance.dart, app/lib/settings/breakdown_preferences.dart, app/lib/settings/chart_colours.dart, app/lib/settings/chosen_source_ids.dart, app/lib/settings/display_preferences.dart, app/lib/settings/overview_widget_kind.dart | #726 | enforced |
 | BOUND-2 | Flutter, dart:ui or dart:io import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #726 | enforced |
 | BOUND-3 | a package importing a package above or beside it in the layer order | depend downward only: app, then analysis, then domain | regex | none | #726 | enforced |
 | BOUND-4 | a deep src/ import across packages | use the package entry point (implementation_imports) | lint | none | #726 | enforced |
@@ -51,6 +51,8 @@ the same PR.
 | BOUND-21 | a declared dependency that no file imports | remove it from the pubspec.yaml | graph | none | #726 | enforced |
 | BOUND-22 | app/lib/boot import or export of app/lib/ui/ | move the shared type below ui/ | regex | none | #688 | enforced |
 | BOUND-23 | an app/lib/ui import chain that reaches Drift, persistence/, import/ or ledger/ | depend on an interface provider in app/lib/boot/ and bind it in app_bindings.dart | graph | none | #688 | enforced |
+| BOUND-24 | an app/lib/ui import of a higher UI layer or of another feature | move the shared code down a layer or take a required callback | graph | none | #776 | enforced |
+| BOUND-25 | an app/test/ui file that reaches a UI layer its folder may not use | host the feature alone or move the test to the matching folder | graph | none | #776 | enforced |
 | TEST-1 | skip, solo, retry, fail() and markTestSkipped in tests | delete or fix the test | regex | none | #727 | enforced |
 | TEST-2 | a test whose only assertions are isNotNull or anything | assert the value | regex | none | #727 | enforced |
 | TEST-3 | throwsException and throwsA on anything, Object, Exception or Error | use a specific exception type | regex | none | #727 | enforced |
@@ -130,7 +132,7 @@ the same PR.
 | I18N-2 | hardcoded TextDirection.ltr | use the ambient Directionality | regex | none | #718 | enforced |
 | I18N-9 | ExcludeSemantics | label the widget instead | regex | none | #718 | enforced |
 | I18N-10 | a fixed fontSize outside the theme, TextScaler.noScaling and textScaleFactor | use the text styles in app/lib/ui/theme and TextScaler | regex | app/lib/ui/theme/ | #718 | enforced |
-| I18N-3 | hardcoded user-visible Text string literal | use the constants in app/lib/ui/strings/ | regex | app/lib/ui/strings/ | #718 | enforced |
+| I18N-3 | hardcoded user-visible Text string literal | use a named constant beside the widget that uses it, in app/lib/ui/common/ only when shared code uses it | regex | none | #718 | enforced |
 | I18N-4 | toUpperCase and toLowerCase for display | use a locale-aware helper in app/lib/ui/format/ | regex | app/lib/ui/format/ | #718 | enforced |
 | I18N-12 | Color(0x...) literal outside app/lib/ui/theme/ | use a SpendwiseColors token | regex | app/lib/ui/theme/ | #718 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge; fix a lint instead of suppressing it, or surface the exception to the owner | regex | none | #700 | enforced |
@@ -385,14 +387,27 @@ order: `domain` imports none of `analysis`, `ocr` or `app`; `analysis` imports n
 `ocr`; `ocr` imports none of the others. BOUND-4, 5, 11 to 17 are analyzer lints, so they fail on every
 file; `duplicate_import` and `unnecessary_import` are compiler diagnostics that fail the same way. BOUND-8 and BOUND-21
 are `graph` rules: BOUND-8 reports every file of a file-level import cycle (imports and exports,
-including conditional ones, over the `lib/` files of every package) when any file of the cycle is in
+including conditional ones, over the `lib/`, `test/`, `integration_test/`, `test_driver/`, `tool/`
+and `bin/` files of every package) when any file of the cycle is in
 the checked set; BOUND-21 compares each `pubspec.yaml` dependency with the `package:` imports of that
 package's Dart files and its `analysis_options.yaml`, and checks a package when any of its files is
 in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line tools with no import,
 so BOUND-21 skips them. BOUND-23 follows imports and exports from each `app/lib/ui/` file and reports
 the file at its own import that starts the shortest chain to Drift or a banned folder; it never
 follows a chain through a second UI file, and with a changed set it reports a chain only when one of
-its files is in the set. BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
+its files is in the set.
+
+BOUND-24 and BOUND-25 keep the layer order of `app/lib/ui/`, highest first: `shell/`, `money/`, the
+features, `common/`, then `format/`, `theme/`, `strings/` and `symbol_map.dart` as one base layer. A
+file imports its own folder and lower layers only, and a feature never imports another feature.
+Every folder that is not named here is a feature. Both rules follow imports and exports through files
+outside `app/lib/ui/` and stop at the first UI file, and neither has an exception list. BOUND-24
+reports every offending pair of a UI file and the UI file it reaches. BOUND-25 applies the same order
+to each Dart file under `app/test/ui/<folder>/`, reports its shortest offending chain, and reports a
+file that sits directly under `app/test/ui/`.
+With a changed set, both report a chain only when one of its files is in the set.
+
+BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
 `dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`, plus the root and
 `lint_canary` pubspecs.
 With `--staged`, the regex, `pubspec`, `graph`, `config` and `hygiene` rules read the staged

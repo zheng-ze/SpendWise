@@ -1,29 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/history_entry_selection.dart';
 
 import '../../support/edit_entry_harness.dart';
+import '../../support/pane_fixture.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/ui_test_timeout.dart';
 
-final _layoutModeProvider = StateProvider<ShellLayoutMode>(
-  (ref) => ShellLayoutMode.open,
-);
-
-final Override _layoutOverride = shellLayoutModeProvider.overrideWith(
-  (ref) => ref.watch(_layoutModeProvider),
-);
-
 ProviderContainer _container() {
-  final container = ProviderContainer(overrides: [_layoutOverride]);
+  final container = ProviderContainer(
+    overrides: [layoutModeFixtureOverride, scanStripShownOverride],
+  );
   addTearDown(container.dispose);
+  container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   return container;
 }
 
@@ -38,7 +32,7 @@ void main() {
 
     container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
-    container.read(_layoutModeProvider.notifier).state = ShellLayoutMode.phone;
+    container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
 
     expect(container.read(historyEntrySelectionProvider), isNull);
   });

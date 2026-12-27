@@ -10,13 +10,12 @@ import 'package:analysis/trends/trends_calendar.dart';
 import 'package:analysis/trends/trends_intent.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/settings/breakdown_preferences.dart' as settings;
+import 'package:spendwise/settings/chart_colours.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -72,18 +71,15 @@ void main() {
   test(
     'subcategory preference resolves child and Direct parent metadata',
     () async {
-      final preferences = settings.DisplayPreferences(
-        breakdownLevel: settings.BreakdownLevel.subcategories,
-        breakdownChart: settings.BreakdownChart.categoryMap,
-        chartColours: settings.ChartColours.contrasting,
+      final preferences = trendsPreferences(
+        level: settings.BreakdownLevel.subcategories,
+        chart: settings.BreakdownChart.categoryMap,
+        colours: settings.ChartColours.contrasting,
       );
-      final overrides = [
-        initialDisplayPreferencesProvider.overrideWithValue(preferences),
-      ];
       final harness = TrendsHarness(
         ledger: seededTrendsLedger(_today),
         today: _today,
-        overrides: overrides,
+        preferences: preferences,
       );
       await harness.settle();
       final breakdown = harness.ready.breakdown;
@@ -164,10 +160,10 @@ void main() {
     test(
       'rows match the shared row projection and current preferences',
       () async {
-        final preferences = settings.DisplayPreferences(
-          breakdownLevel: settings.BreakdownLevel.subcategories,
-          breakdownChart: settings.BreakdownChart.categoryMap,
-          chartColours: settings.ChartColours.contrasting,
+        final preferences = trendsPreferences(
+          level: settings.BreakdownLevel.subcategories,
+          chart: settings.BreakdownChart.categoryMap,
+          colours: settings.ChartColours.contrasting,
         );
         final ledger = seededTrendsLedger(_today);
         final harness = TrendsHarness(
@@ -341,38 +337,27 @@ void main() {
     },
   );
 
-  test(
-    'preferences update reactively without changing intent or unrelated fields',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final harness = await readyHarness(
-        ledger: seededTrendsLedger(_today),
-        today: _today,
-      );
-      final before = harness.intent;
-      final notifier = harness.container.read(
-        displayPreferencesProvider.notifier,
-      );
-      final preferences = settings.DisplayPreferences(
-        breakdownLevel: settings.BreakdownLevel.subcategories,
-        breakdownChart: settings.BreakdownChart.categoryMap,
-        chartColours: settings.ChartColours.themeShades,
-      );
-      await notifier.replace(preferences);
-      await harness.settle();
-      final breakdown = harness.ready.breakdown;
-      expect(breakdown.level, settings.BreakdownLevel.subcategories);
-      expect(breakdown.chart, settings.BreakdownChart.categoryMap);
-      expect(breakdown.colours, settings.ChartColours.themeShades);
-      expect(breakdown.rows.length, 5);
-      expect(harness.intent, before);
-      await notifier.replace(
-        preferences.copyWith(appearance: settings.Appearance.dark),
-      );
-      await harness.settle();
-      expect(identical(harness.ready.breakdown, breakdown), isTrue);
-    },
-  );
+  test('preferences update reactively without changing intent', () async {
+    final harness = await readyHarness(
+      ledger: seededTrendsLedger(_today),
+      today: _today,
+    );
+    final before = harness.intent;
+    final notifier = harness.container.read(trendsPreferencesFixture.notifier);
+    final preferences = trendsPreferences(
+      level: settings.BreakdownLevel.subcategories,
+      chart: settings.BreakdownChart.categoryMap,
+      colours: settings.ChartColours.themeShades,
+    );
+    notifier.value = preferences;
+    await harness.settle();
+    final breakdown = harness.ready.breakdown;
+    expect(breakdown.level, settings.BreakdownLevel.subcategories);
+    expect(breakdown.chart, settings.BreakdownChart.categoryMap);
+    expect(breakdown.colours, settings.ChartColours.themeShades);
+    expect(breakdown.rows.length, 5);
+    expect(harness.intent, before);
+  });
 
   test(
     'metadata snapshot updates names and saved hex after coherent mutation',
@@ -585,7 +570,6 @@ void main() {
   test(
     'latest level kind and period win while computation is pending',
     () async {
-      SharedPreferences.setMockInitialValues({});
       final ledger = seededTrendsLedger(_today);
       final runner = ManualRunner();
       final harness = TrendsHarness(
@@ -597,12 +581,11 @@ void main() {
       harness.viewModel.setKind(CategoryKind.income);
       harness.viewModel.setMode(AnalysisPeriodMode.year);
       harness.viewModel.selectSlot(1);
-      final preferences = settings.DisplayPreferences(
-        breakdownLevel: settings.BreakdownLevel.subcategories,
+      final preferences = trendsPreferences(
+        level: settings.BreakdownLevel.subcategories,
       );
-      await harness.container
-          .read(displayPreferencesProvider.notifier)
-          .replace(preferences);
+      harness.container.read(trendsPreferencesFixture.notifier).value =
+          preferences;
       await harness.settle();
       expect(harness.body, const SectionLoading<TrendsBody>());
       await settle(runner, ledger);

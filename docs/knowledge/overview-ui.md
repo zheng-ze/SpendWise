@@ -1,6 +1,6 @@
 # Overview UI
 
-Last reconciled: 2026-12-14
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -11,7 +11,7 @@ column grid. Columns, and cards stacked within a column, are separated by the na
 (`overviewTrayGap`). The grid has one column on phone and three
 columns on open. On desktop it has three columns when the window is 1250 dp wide or more
 and two columns below that. Open and desktop drop to one column while the shell presents Overview as
-`ShellPagePresentation.singleColumn`, which happens whenever an AppSheet covers the shell: Add entry,
+`PagePresentation.singleColumn`, which happens whenever an AppSheet covers the shell: Add entry,
 Edit entry opened from a Recent row, or any other sheet over the shell. Every layout also drops to one
 column when a column would be narrower than 220 dp. The grid measures that width itself through a
 `LayoutBuilder`, after the sidebar, the open rail gutter, the page padding and any split. The window
@@ -21,7 +21,7 @@ the whole window, not the width of the content pane. `overviewColumnCount` in
 
 Every card spans one column. `overviewColumnSpan` returns `overviewCardSpan` (1) for every kind.
 Placement clamps a span to the column count. Cards keep
-their natural height and are taken in stored order. `placeOverviewCard` puts each card at the top of
+their natural height and are taken in stored order. `placeWaterfallCard` puts each card at the top of
 the shortest column, leftmost on a tie, so no empty space is left above a card. With one column every
 card stacks in stored order. Only kinds whose builder returns a widget take part in placement. The default list is Needs attention, Today, This month, Recent entries, Card statement, Coming up, Account balances, Budget watch,
 Insights, Spending over time, Savings pocket, Week so far, Safe to spend, Pace vs usual and
@@ -129,17 +129,17 @@ changes, the save state changes, the day changes or the plan dismissals change.
   and section-loading rows.
 - `app/lib/ui/overview/overview_slot_grid.dart` - `OverviewSlotGrid`, a `ConsumerWidget` that watches
   `overviewWidgets`, collects the present slots and reads the window width from `MediaQuery`. It
-  returns a `LayoutBuilder` whose private `_OverviewSlotWaterfall` renders one `OverviewWaterfall` on
-  every layout. Each slot is an `OverviewWaterfallSlot` keyed `ValueKey(kind)` with span
+  returns a `LayoutBuilder` whose private `_OverviewSlotWaterfall` renders one `Waterfall` on
+  every layout. Each slot is a `WaterfallSlot` keyed `ValueKey(kind)` with span
   `overviewColumnSpan(kind)`, which is 1 for every kind.
-- `app/lib/ui/overview/overview_waterfall_layout.dart` - `OverviewWaterfall`, `OverviewWaterfallSlot`
-  and `RenderOverviewWaterfall`. The render box lays each child out at the width of one column with an
-  unbounded height, asks `OverviewWaterfallColumns` for the column and top from the real heights, and
+- `app/lib/ui/common/layout/waterfall.dart` - `Waterfall`, `WaterfallSlot`,
+  `RenderWaterfall`, `placeWaterfallCard` and `WaterfallColumns`, which owns the column-bottom
+  bookkeeping. The render box lays each child out at the width of one column with an
+  unbounded height, asks `WaterfallColumns` for the column and top from the real heights, and
   relayouts when a card height changes. An optional `rowGap` (default `gap`) sets only the vertical
   spacing between stacked cards.
 - `app/lib/ui/overview/overview_grid_placement.dart` - the pure rules: `overviewColumnCount`,
-  `overviewColumnSpan`, `placeOverviewCard` and `OverviewWaterfallColumns`, which owns the column-bottom
-  bookkeeping. Their named constants
+  `overviewColumnSpan`. Their named constants
   (column counts, the card span, the 1250 dp desktop threshold and the 220 dp column floor) are in the Layout
   section of `overview_constants.dart`.
 - `app/lib/ui/overview/overview_slots.dart` - `OverviewCard`, `overviewCardFor` (the single
@@ -189,10 +189,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `overviewAttentionRowLimit` rows of `OverviewEntryRow`, oldest first, each captioned with its day and
   the fix label "Choose category"), null when nothing needs attention, and `AttentionTray`, whose rows
   open Edit entry through `OverviewViewModel.openEntry`.
-- `app/lib/boot/overview_preferences.dart` and `app/lib/ui/overview/overview_preference_types.dart` -
-  the seams that keep the Overview UI from importing `settings/`: `chosenAccountIDsProvider`,
-  `savingsPocketIDProvider` and `OverviewPreferences` (the two writes) for the view model, and a
-  re-export of `DisplayPreferences` and `OverviewWidgetKind` for the slot mapping.
+- `app/lib/boot/overview_preferences.dart` - `chosenAccountIDsProvider`, `savingsPocketIDProvider`
+  and `OverviewPreferences` (the two writes) for the view model.
 - `app/lib/ui/overview/overview_subscriptions_mapping.dart` and `overview_subscriptions_section.dart` -
   the pure mapping (`OverviewSubscriptionsEmpty`, `OverviewSubscriptionsAvailable`, whose rows reuse
   `OverviewUpcomingRow`) and `SubscriptionsTray`.
@@ -210,8 +208,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
 - `app/lib/ui/overview/overview_top_categories_mapping.dart` - the pure mapping `overviewTopCategories`
   from a `PeriodBreakdown`, the `LedgerState` and the month start to `OverviewTopCategories`
   (`caption` and `rows`). Each `OverviewTopCategoryRow` holds `name`, `symbolName`, `savedHex`,
-  `amount` and `barRatio`. Row labels come from the shared `topCategoryLabel`
-  (`app/lib/ui/transactions/top_categories_view_model.dart`), which the History Top categories
+  `amount` and `barRatio`. Row labels come from the shared `resolveCategoryLabel`
+  (`app/lib/ui/common/categories/category_label.dart`), which the History Top categories
   projection also uses for the name, symbol and saved colour of a bucket.
 - `app/lib/ui/overview/overview_top_categories_section.dart` - `TopCategoriesTray` (the card, with the
   failed, skeleton and content states), `TopCategoriesContent` (caption, rows or the empty copy, and
@@ -232,7 +230,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
   (`BudgetCardDensity.compact`), passing the row's allowance note and forecast.
 - `app/lib/ui/overview/overview_budget_watch_headline.dart` - the pure function `budgetWatchHeadline`,
   which turns `BudgetForecasts` into the headline text or null.
-- `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`,
+- `app/lib/ui/common/budgets/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`,
   the row formatter shared by the Budgets list and Budget watch. Each card carries the allowance note
   (`budgetAllowanceNote`) and the optional forecast (`budgetRowForecast`, with its chip text, and `budgetTrackMarks`, with the fill, forecast line and limit line).
   The `BudgetForecastCopy` argument selects the chip wording: Budget watch passes
@@ -274,13 +272,13 @@ changes, the save state changes, the day changes or the plan dismissals change.
   its required `onBudgetSelected`
   callback for a single-budget request, `openEditOverview` for Edit Overview requests,
   `openAccountPicker` for account picker requests, `openPocketPicker` for pocket picker requests and
-  `openEditEntry` for entry requests.
-  `BootChrome` supplies the budget, history, trends, plans and add-plan callbacks (`app/lib/ui/shell/boot_chrome.dart`). It supplies its page
-  through `ShellPaneHost`. Its page builder
-  passes the layout mode from `ShellPaneScope` and the page presentation to `OverviewScreen`.
+  its required `onEntryOpened` callback for entry requests.
+  `BootChrome` supplies the entry, budget, history, trends, plans and add-plan callbacks
+  (`app/lib/ui/shell/boot_chrome.dart`). The Flow supplies its page through `PaneHost`. Its page
+  builder passes the layout mode from `PaneScope` and the page presentation to `OverviewScreen`.
 - `packages/analysis/lib/summaries/today_summary.dart` - `TodaySummary` carries `spent`, `dailyGuide` and
   `monthlyCap`.
-- `app/lib/ui/transactions/daily_list/transaction_row.dart` - `transactionRow` supplies titles,
+- `app/lib/ui/common/entries/transaction_row.dart` - `transactionRow` supplies titles,
   account lines, symbols and amount kinds for entries and projected plan occurrences.
 - `app/test/ui/overview/` - view model tests, the `overview_screen_test.dart` button-to-step tests
   (320x760), `overview_grid_placement_test.dart`, `overview_slots_test.dart` (card kinds, the
@@ -298,8 +296,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
 
 The header's 'Edit Overview' action calls `OverviewViewModel.requestEditOverview`, which emits
 `OverviewEditOverviewRequested`. `OverviewFlow` receives the step once and calls
-`openEditOverview` (`overview_edit_sheet.dart`). That function calls `showAppSheet` with
-`shellSheetPresentation`, so the sheet is a bottom sheet on phone and docked on open and desktop. It
+`openEditOverview` (`overview_edit_sheet.dart`). That function calls `showAppSheet`, so the sheet is a bottom sheet on phone and docked on open and desktop. It
 is the only entry point. The view state and the notifier do not read the widget list. While the sheet
 is up, the existing sheet occupancy shows Overview as one column behind the docked sheet, and Overview
 does not preview the draft: the grid changes only after Done.
@@ -442,7 +439,7 @@ monthly totals' and a filled Retry that calls `OverviewViewModel.retryReads`. Th
 `OverviewViewModel.requestTrends`, the same path as the Top categories link.
 The 'Open Trends' link calls `OverviewViewModel.requestTrends`, which emits `OverviewTrendsRequested`.
 `OverviewFlow` receives it once and calls `onTrendsSelected`, and `BootChrome` wires that to
-`shellNavigationProvider.notifier.openHistoryTrends()` (`app/lib/ui/shell/shell_navigation.dart`).
+`shellNavigatorProvider`'s `openHistoryTrends()` (`app/lib/ui/shell/shell_navigation.dart`).
 Overview does not know about History or Trends.
 Tapping 'View History' calls `OverviewViewModel.requestHistory`; `OverviewFlow` receives the
 resulting `OverviewHistoryRequested` exactly once. On every layout `BootChrome` supplies a callback that selects the
@@ -451,8 +448,8 @@ History mounts fresh at the current month with an empty stack, and nothing is ca
 History has no back-to-Overview control.
 The 'Set a monthly cap' link in the Today tray calls `OverviewViewModel.requestBudgets`, which emits
 `OverviewBudgetsRequested`. `OverviewFlow` receives it once and calls `onBudgetsSelected`.
-`BootChrome` wires that callback to `moneySegmentProvider.notifier.openAt(MoneySegment.budgets)`.
-`openAt` sets the segment to Budgets and selects the Money destination. The segment is kept while Money
+`BootChrome` wires that callback to `ShellNavigator.openMoney(MoneySegment.budgets)`.
+`openMoney` sets the segment to Budgets and selects the Money destination. The segment is kept while Money
 is unmounted, so Money mounts at Budgets with no budget preselected, whichever segment it showed last. Overview does not know about
 Money. The link is absent while an unscoped budget exists. While an AppSheet covers the shell, a tap on
 the link reaches the modal barrier and only dismisses the sheet. On open and desktop the docked sheet
@@ -461,23 +458,23 @@ The Budget watch links 'Add a budget' (empty tray) and 'View budgets' (tray with
 `requestBudgets` and so share this path: Money opens at Budgets with nothing selected. A Budget watch
 row tap calls `OverviewViewModel.openBudget`, which emits `OverviewBudgetRequested` only for a budget
 that exists in the ledger. `OverviewFlow` calls `onBudgetSelected`, and `BootChrome` passes the ID to
-`requestBudgetSelection` (`app/lib/ui/budgets/budget_list/budget_selection.dart`). That function sets
-the kept-alive `pendingBudgetSelectionProvider` and then calls
-`moneySegmentProvider.notifier.openAt(MoneySegment.budgets)`. `BudgetsFlow` listens to the pending
+`ShellNavigator.openBudget` (`app/lib/ui/shell/shell_navigation.dart`). That method sets
+`pendingBudgetSelectionProvider`, which `AppShell` keeps alive, and then calls
+`openMoney(MoneySegment.budgets)`. `BudgetsFlow` listens to the pending
 provider and, after the frame, clears it and sets `selectedBudgetProvider`, so the budget opens as a
 phone detail page or an open and desktop pane. The pending provider exists because
 `selectedBudgetProvider` is autoDispose and cannot hold a value before Money mounts, and because
 providers cannot be written during build. Overview does not know about Money or Budgets selection.
 Recent entries rows are tappable: `OverviewViewModel.openEntry` emits `OverviewEntryRequested` only
-for entries active in the ledger, and `OverviewFlow` calls `openEditEntry`
-(`app/lib/ui/transactions/entry/edit_entry_presenter.dart`). The Edit entry sheet presents over the
-Overview tab and does not change the shell selection.
+for entries active in the ledger, and `OverviewFlow` calls `onEntryOpened`, which `BootChrome` wires to
+`openEditEntry` (`app/lib/ui/transactions/entry/edit_entry_presenter.dart`). The Edit entry sheet
+presents over the Overview tab and does not change the shell selection.
 
 The save notice and the plan notice read the save state (`saveStateProvider`, written by the app boot,
 see `ledger-runtime.md`), the ready Ledger and `todayProvider`. They do not read any other view model.
 The plan notice's Review button calls `OverviewViewModel.runNoticeAction(reviewPlans)`, which emits
 `OverviewPlansRequested`. `OverviewFlow` receives that step once and calls `onPlansSelected`.
-`BootChrome` wires the callback to `moneySegmentProvider.notifier.openAt(MoneySegment.plans)`
+`BootChrome` wires the callback to `ShellNavigator.openMoney(MoneySegment.plans)`
 (`app/lib/ui/shell/boot_chrome.dart`), which selects the Money destination on the Plans segment. Overview
 does not know about Money or Plans. The Dismiss button calls `runNoticeAction(dismissPlans)`, which emits
 no step. It writes the keys of every plan that `blockedPlans` reports at that moment into
@@ -680,7 +677,7 @@ an existing session (`new_entry_presenter.dart`).
 - Slot keys are `ValueKey(kind)`, so a reorder keeps slot state. Kinds must be unique: the grid collects
   slots into a map by kind, so a duplicate would render once without an error. The preferences store
   de-duplicates and drops unknown codes.
-- All layouts render the slots through one `OverviewWaterfall`, so every slot stays a keyed sibling
+- All layouts render the slots through one `Waterfall`, so every slot stays a keyed sibling
   of the same parent. A reorder, a window resize across 1250 dp and opening or closing a sheet all
   keep each slot's state. Per-column widgets would remount a card that changes column, and
   `IntrinsicHeight` would forbid a `LayoutBuilder` inside a future card, so the render box measures
@@ -782,8 +779,8 @@ an existing session (`new_entry_presenter.dart`).
 - `OverviewFlow` is mounted by `AppShell` as the default `overview` destination on both
   layouts (`app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/boot_chrome.dart`); tests may still
   mount it directly.
-- `OverviewFlow` uses `ShellPaneHost` when a `ShellPaneScope` is present. Direct Overview fixtures
-  keep the standalone screen behavior.
+- `OverviewFlow` builds its page through `PaneHost`, which requires a `PaneScope` above it. Overview
+  tests supply one with a shell-free host (`app/test/support/phone_shell.dart`).
 - Every visual value in `overview_screen.dart` is a named constant. Coming up rows pass the date
   column to `MedallionRow.leading`, which replaces the medallion. That column is the shared `DateBadge`
   (`app/lib/ui/common/lists/date_badge.dart`), built in `UpcomingRowContent`
@@ -794,7 +791,6 @@ an existing session (`new_entry_presenter.dart`).
   must travel past the edge of the neighbouring section before the list reports a drop on a hint, so
   a short drag from the last row of one section toward the other can leave the card where it was.
 - `OverviewEditHiddenHint` serves both sections, so its name describes only the Hidden use.
-- `app/lib/ui/overview/overview_preference_types.dart` lets `overview_slots.dart` read the preference types without importing `settings/`.
 - `app/lib/ui/overview/overview_edit_rows.dart`: the outline is drawn on a rect that overshoots the open edges and is clipped to the item, so stacked items join into one continuous border.
 - `app/lib/ui/overview/overview_edit_draft.dart`: reorder indexes address the flattened sheet list (shown rows, the Hidden header at index `shown.length`, then hidden rows). `to` is the final index after removal, as `ReorderableListView.onReorderItem` reports it.
 - `app/lib/ui/overview/overview_section_providers.dart`: a section provider watches only its own read, so a change to another read neither reruns its mapping nor rebuilds its widget. A section that combines two reads calls it twice. Sections derived from the ledger alone have no read, so they are always ready and rebuild on a ledger revision change. The insights-empty flag reads the value even when stale so the tray does not flash back to a skeleton.
@@ -837,7 +833,7 @@ an existing session (`new_entry_presenter.dart`).
 - The column count follows the layout mode, the shell presentation, the window width and the 220 dp
   column floor. Waterfall placement picks the shortest column or the least wasteful column pair
   for each card. Every kind has a span of one (`overviewColumnSpan`), and the rule for a span of two
-  is tested on the pure placement function and `OverviewWaterfallColumns`
+  is tested on the pure placement function and `WaterfallColumns`
   (`app/test/ui/overview/overview_grid_placement_test.dart`).
 - Overview renders its slots in stored order and uses three columns on open and on desktop at 1250 dp
   or wider, two columns on narrower desktop windows and one column on phone or while a sheet covers
@@ -850,10 +846,10 @@ an existing session (`new_entry_presenter.dart`).
 - Money opens at the Budgets segment from Overview, selects the Money destination and mounts no budget
   detail (`app/test/ui/shell/destination_lifetime_test.dart`). The segment provider keeps its value
   while Money is selected and resets to Accounts after Money is left
-  (`app/test/ui/accounts/money_segment_test.dart`).
+  (`app/test/ui/shell/shell_navigation_test.dart`).
 - With an Edit entry sheet over Overview without a cap, a tap on the link only dismisses the sheet:
   no budgets step is emitted and the destination does not change
-  (`app/test/ui/overview/overview_recent_edit_test.dart`).
+  (`app/test/ui/shell/overview_recent_edit_test.dart`).
 - This month sums committed spent, income and net for the current calendar month, dated-ahead entries
   included, captions the month name and carries the net kind for its colour
   (`app/test/ui/overview/overview_content_test.dart`, group 'This month': 'sums the seed month into
@@ -969,7 +965,7 @@ an existing session (`new_entry_presenter.dart`).
 - The Spending over time failure copy, the Retry button, the empty copy and the static bars have no
   widget test. The static chart has no test added by this change.
 - Tapping 'Open Trends' selects the History destination with Trends on top and leaves
-  `shellNavigationProvider` consumed (`app/test/ui/shell/destination_lifetime_test.dart`: 'Top
+  `historyTrendsRequestProvider` consumed (`app/test/ui/shell/destination_lifetime_test.dart`: 'Top
   categories Open Trends opens History with Trends on top'). This is a navigation widget test, kept
   because a logic test cannot prove the route.
 - These behaviors have no widget test: the docked presentation on open and desktop, the 'Edit
@@ -989,6 +985,8 @@ an existing session (`new_entry_presenter.dart`).
   a new missed date and a plan that blocks after a dismissal showing only itself are covered by the two
   notice test files.
   `reviewPlans` emits `OverviewPlansRequested`
-  (`app/test/ui/overview/overview_view_model_test.dart`, 'reviewPlans emits a plans request'). `openAt(MoneySegment.plans)` selects Money on Plans (`app/test/ui/accounts/money_segment_test.dart`).
+  (`app/test/ui/overview/overview_view_model_test.dart`, 'reviewPlans emits a plans request').
+  `openMoney(MoneySegment.plans)` selects Money on Plans
+  (`app/test/ui/shell/shell_navigation_test.dart`).
 - No test covers the slot widget, the card rendering, a tap on Review or Dismiss, or the `BootChrome`
   route from Review to Money on Plans as one path. Each piece above is covered alone.

@@ -6,11 +6,12 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b2';
 const _otherBudgetID = 'b1';
@@ -30,13 +31,13 @@ final Finder _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
 Entry _lunch() => Entry(
   amount: Decimal.fromInt(-7),
   name: 'Lunch',
-  sourceID: budgetShellAccount.id,
-  categoryID: budgetShellFood.id,
+  sourceID: budgetAccount.id,
+  categoryID: budgetFood.id,
   date: DateTime.utc(2026, 3),
 );
 
 Ledger _ledgerWithEntry(Entry entry) {
-  final base = buildShellLedger().state;
+  final base = buildBudgetLedger().state;
   return Ledger(
     state: LedgerState(
       moneySources: base.moneySources,
@@ -47,12 +48,12 @@ Ledger _ledgerWithEntry(Entry entry) {
   );
 }
 
-Finder _detail(ShellLayoutMode mode) => mode == ShellLayoutMode.phone
+Finder _detail(LayoutMode mode) => mode == LayoutMode.phone
     ? find.byType(BudgetDetailScreen)
     : find.byType(BudgetPaneBody);
 
-Future<void> _openEdit(WidgetTester tester, ShellLayoutMode mode) async {
-  final phone = mode == ShellLayoutMode.phone;
+Future<void> _openEdit(WidgetTester tester, LayoutMode mode) async {
+  final phone = mode == LayoutMode.phone;
   final trigger = phone ? find.byTooltip(_editLabel) : find.text(_editLabel);
   await tester.tap(trigger);
   await tester.pumpAndSettle();
@@ -60,13 +61,13 @@ Future<void> _openEdit(WidgetTester tester, ShellLayoutMode mode) async {
 
 Future<ProviderContainer> _pumpConfirmation(
   WidgetTester tester,
-  ShellLayoutMode mode, {
+  LayoutMode mode, {
   Ledger? ledger,
 }) async {
-  final container = await pumpBudgetShell(
+  final container = await pumpBudgetHost(
     tester,
     mode: mode,
-    ledger: ledger ?? buildShellLedger(),
+    ledger: ledger ?? buildBudgetLedger(),
   );
   await tapBudget(tester, _budgetID);
   await _openEdit(tester, mode);
@@ -79,21 +80,18 @@ void _expectUntouched(Ledger ledger) {
   expect(ledger.state.budgets[_budgetID]!.limit, Decimal.fromInt(50));
 }
 
-Future<void> _expectEditStillWorks(
-  WidgetTester tester,
-  ShellLayoutMode mode,
-) async {
+Future<void> _expectEditStillWorks(WidgetTester tester, LayoutMode mode) async {
   await _openEdit(tester, mode);
   expect(find.text(_deleteActionLabel), findsOneWidget);
 }
 
 void main() {
-  for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
+  for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Cancel writes nothing and '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Cancel writes nothing and '
       'Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.tap(_cancelButton);
@@ -107,10 +105,10 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Back writes nothing and '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Back writes nothing and '
       'Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.binding.handlePopRoute();
@@ -124,10 +122,10 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: outside tap writes nothing '
+      'mo-budget-delete ${layoutModeLabel(mode)}: outside tap writes nothing '
       'and Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.tapAt(_outsideOffset);
@@ -141,7 +139,7 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Delete removes the budget '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Delete removes the budget '
       'once, keeps entries, closes the detail and never shows a deleted page',
       (tester) async {
         final entry = _lunch();
@@ -169,10 +167,10 @@ void main() {
   testWidgets('a replaced selection while the dialog is up writes nothing', (
     tester,
   ) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: ledger,
     );
     final revision = ledger.revision;
@@ -189,16 +187,16 @@ void main() {
   testWidgets('a replaced ledger while the dialog is up writes nothing', (
     tester,
   ) async {
-    final oldLedger = buildShellLedger();
+    final oldLedger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: oldLedger,
     );
-    final replacement = buildShellLedger();
+    final replacement = buildBudgetLedger();
     final revision = oldLedger.revision;
 
-    container.read(budgetShellLedgerFixture.notifier).state = replacement;
+    container.read(ledgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
     await tester.tap(_confirmButton);
     await tester.pumpAndSettle();
@@ -210,10 +208,10 @@ void main() {
 
   testWidgets('a budget deleted remotely while the dialog is up leaves '
       'the ledger as the remote delete left it', (tester) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: ledger,
     );
 
@@ -229,13 +227,13 @@ void main() {
     expect(container.read(selectedBudgetProvider), isNull);
   }, timeout: uiTestTimeout);
 
-  for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
+  for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      '${shellModeLabel(mode)}: a budget removed through the ledger closes the '
+      '${layoutModeLabel(mode)}: a budget removed through the ledger closes the '
       'detail and clears the selection',
       (tester) async {
-        final ledger = buildShellLedger();
-        final container = await pumpBudgetShell(
+        final ledger = buildBudgetLedger();
+        final container = await pumpBudgetHost(
           tester,
           mode: mode,
           ledger: ledger,

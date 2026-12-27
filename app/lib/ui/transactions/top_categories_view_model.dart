@@ -4,7 +4,6 @@ import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/queries/category_breakdown_query.dart';
 import 'package:analysis/queries/register_days_query.dart';
-import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,14 +12,12 @@ import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
-import 'package:spendwise/ui/format/analysis_bucket_name.dart';
+import 'package:spendwise/ui/common/categories/category_label.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/symbol_map.dart';
 import 'package:spendwise/ui/transactions/top_categories_view_state.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
-const _uncategorizedSymbol = 'help_outline';
-const _syntheticTransferSymbol = 'swap_horiz';
 const _maximumRows = 3;
 
 class TopCategoriesKey extends Equatable {
@@ -109,7 +106,7 @@ TopCategoryRow _projectRow(
   BreakdownRow row,
   Map<String, TransactionCategory> categories,
 ) {
-  final label = topCategoryLabel(row.bucketID, categories);
+  final label = resolveCategoryLabel(row.bucketID, categories);
   final savedHex = label.savedHex;
   final color = savedHex == null ? colorHexFallback : parseColorHex(savedHex);
   return TopCategoryRow(
@@ -119,22 +116,6 @@ TopCategoryRow _projectRow(
     color: color,
     amount: row.amount,
     sharePercent: row.sharePercent,
-  );
-}
-
-({String name, String symbolName, String? savedHex}) topCategoryLabel(
-  String? bucketID,
-  Map<String, TransactionCategory> categories,
-) {
-  final category = bucketID == null ? null : categories[bucketID];
-  final synthetic =
-      bucketID != null && syntheticTransferExpenseAccountType(bucketID) != null;
-  return (
-    name: category?.name ?? analysisBucketName(bucketID),
-    symbolName:
-        category?.symbol ??
-        (synthetic ? _syntheticTransferSymbol : _uncategorizedSymbol),
-    savedHex: category?.colorHex,
   );
 }
 

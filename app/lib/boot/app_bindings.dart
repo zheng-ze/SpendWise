@@ -4,6 +4,7 @@ import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/boot_controls.dart';
+import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/import_file_picker.dart';
 import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
@@ -23,6 +24,7 @@ List<Override> appBindings({
       return phase is LedgerReady ? phase.ledger : null;
     }),
     ...ledgerBindings,
+    ...displayPreferenceBindings,
     ...analysisBindings(),
     importFilePickerProvider.overrideWithValue(picker),
     moneyManagerImporterProvider.overrideWith((ref) {

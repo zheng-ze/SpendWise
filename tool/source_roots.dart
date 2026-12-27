@@ -39,7 +39,10 @@ const List<String> domainAndAnalysisCodeRoots = [
   'packages/domain/test/',
   'packages/analysis/test/',
 ];
-const uiRoots = ['app/lib/ui/'];
+const uiRoot = 'app/lib/ui/';
+const uiTestRoot = 'app/test/ui/';
+const List<String> uiRoots = [uiRoot];
+bool isUi(String path) => path.startsWith(uiRoot);
 const bootRoots = ['app/lib/boot/'];
 const uiUnreachableRoots = [
   'app/lib/persistence/',
@@ -65,7 +68,6 @@ const flutterRoots = [
 ];
 const themeSeam = ['app/lib/ui/theme/'];
 const sheetSeam = ['app/lib/ui/common/sheets/'];
-const stringsSeam = ['app/lib/ui/strings/'];
 const appLibRoots = ['app/lib/'];
 const xmlNamespaceSeam = ['app/test/support/xlsx_namespaces.dart'];
 const configSeam = ['app/lib/boot/app_config.dart'];

@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/sheet_contract.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
-const ShellLayoutMode _mode = ShellLayoutMode.phone;
+const LayoutMode _mode = LayoutMode.phone;
 const _sheetTitle = 'Edit plan';
 const _loadErrorMessage =
     "Couldn't load this plan\nBad state: Data unavailable";
@@ -35,19 +35,19 @@ Future<ProviderContainer> _pumpEdit(
   Brightness brightness, {
   bool Function()? shouldFail,
 }) async {
-  final container = await pumpPlansShell(
+  final container = await pumpPlansHost(
     tester,
     mode: _mode,
-    ledger: buildPlansShellLedger(),
+    ledger: buildPlansLedger(),
     brightness: brightness,
     overrides: [
       if (shouldFail != null)
-        planFormViewModelProvider(plansShellExpensePlan.id).overrideWith(
-          () => _FlakyPlanFormNotifier(plansShellExpensePlan.id, shouldFail),
+        planFormViewModelProvider(plansExpensePlan.id).overrideWith(
+          () => _FlakyPlanFormNotifier(plansExpensePlan.id, shouldFail),
         ),
     ],
   );
-  await tapPlan(tester, plansShellExpensePlan.id);
+  await tapPlan(tester, plansExpensePlan.id);
   await tester.tap(_editButton);
   await tester.pumpAndSettle();
   return container;

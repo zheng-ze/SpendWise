@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
@@ -11,7 +13,6 @@ import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/theme/user_text_limits.dart';
@@ -19,9 +20,13 @@ import 'package:spendwise/ui/transactions/calendar/calendar_dates.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 import 'package:spendwise/ui/transactions/calendar/month_grid_layout.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
+
+String nextPlanSentence({
+  required String name,
+  required String date,
+  required String amount,
+}) => 'Next plan: $name on $date, $amount.';
 
 const historyCalendarErrorMessage = "Couldn't load your calendar";
 const historyCalendarEmptyDayCopy = 'Nothing on this day';

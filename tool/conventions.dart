@@ -14,6 +14,7 @@ import 'pubspec_rules.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
 import 'repo_rules.dart';
+import 'ui_layers.dart';
 
 const _usage =
     'usage: dart tool/conventions.dart (--staged | --base <ref> | --all | <file>...) '
@@ -151,6 +152,8 @@ List<Finding> _graphFindings({
   return [
     ...cycleFindings(graph, selected: selected),
     ...uiReachFindings(graph, selected: selected),
+    ...uiLayerFindings(graph, selected: selected),
+    ...uiTestLayerFindings(graph, selected: selected),
     ...unusedDependencyFindings(
       packages: packages,
       selected: selected,

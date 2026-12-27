@@ -1,124 +1,92 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/money/money_segment.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/transactions/history_trends_request.dart';
 
-ProviderContainer _newContainer() {
-  final container = ProviderContainer();
-  addTearDown(container.dispose);
-  return container;
-}
-
-ShellNavigationController _controller(ProviderContainer container) =>
-    container.read(shellNavigationProvider.notifier);
-
-ShellRequest _pendingRequest(ProviderContainer container) {
-  final request = container.read(shellNavigationProvider);
-  if (request == null) throw StateError('expected a pending request');
-  return request;
-}
+import '../../support/select_destination.dart';
 
 void main() {
-  test('starts with no pending request', () {
-    final container = _newContainer();
+  late ProviderContainer container;
+  late ShellNavigator navigator;
 
-    expect(container.read(shellNavigationProvider), isNull);
+  setUp(() {
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    container
+      ..listen(selectedDestinationProvider, (_, _) {})
+      ..listen(shellNavigationLifetimeProvider, (_, _) {})
+      ..listen(newPlanEntryRequestProvider, (_, _) {});
+    navigator = container.read(shellNavigatorProvider);
+  });
+
+  test('openHistory selects History without asking for Trends', () {
+    navigator.openHistory();
+
+    expect(
+      container.read(selectedDestinationProvider),
+      ShellDestination.history,
+    );
+    expect(container.read(historyTrendsRequestProvider), isNull);
   });
 
   test('openHistoryTrends stores a request and selects History', () {
-    final container = _newContainer();
+    navigator.openHistoryTrends();
 
-    _controller(container).openHistoryTrends();
-
-    expect(container.read(shellNavigationProvider), isNotNull);
+    expect(container.read(historyTrendsRequestProvider), isNotNull);
     expect(
       container.read(selectedDestinationProvider),
       ShellDestination.history,
     );
   });
 
-  test('two openHistoryTrends calls leave only the latest pending', () {
-    final container = _newContainer();
-    final controller = _controller(container)..openHistoryTrends();
-    final first = _pendingRequest(container);
-    controller.openHistoryTrends();
-    final second = _pendingRequest(container);
-
-    expect(second.occurrence, greaterThan(first.occurrence));
-    expect(second, isNot(equals(first)));
-    expect(container.read(shellNavigationProvider), second);
-  });
-
-  test('consume clears the pending request when it matches', () {
-    final container = _newContainer();
-    _controller(container)
-      ..openHistoryTrends()
-      ..consume(_pendingRequest(container));
-
-    expect(container.read(shellNavigationProvider), isNull);
-  });
-
-  test('consume of a stale request leaves the replacement pending', () {
-    final container = _newContainer();
-    final controller = _controller(container)..openHistoryTrends();
-    final stale = _pendingRequest(container);
-    controller.openHistoryTrends();
-    final replacement = _pendingRequest(container);
-
-    controller.consume(stale);
-
-    expect(container.read(shellNavigationProvider), replacement);
-  });
-
-  test('requests do not leak between containers', () {
-    final first = _newContainer();
-    final second = _newContainer();
-
-    _controller(first).openHistoryTrends();
-
-    expect(first.read(shellNavigationProvider), isNotNull);
-    expect(second.read(shellNavigationProvider), isNull);
-    expect(second.read(selectedDestinationProvider), ShellDestination.overview);
-  });
-
   test('openNewPlanEntry stores a request and leaves the destination', () {
-    final container = _newContainer();
-
-    container.read(newPlanEntryRequestProvider.notifier).openNewPlanEntry();
+    navigator.openNewPlanEntry();
 
     expect(container.read(newPlanEntryRequestProvider), isNotNull);
-    expect(container.read(shellNavigationProvider), isNull);
+    expect(container.read(historyTrendsRequestProvider), isNull);
     expect(
       container.read(selectedDestinationProvider),
       ShellDestination.overview,
     );
   });
 
-  test('repeated openNewPlanEntry calls are distinct requests', () {
-    final container = _newContainer();
-    final controller = container.read(newPlanEntryRequestProvider.notifier)
-      ..openNewPlanEntry();
-    final first = container.read(newPlanEntryRequestProvider)!;
-    controller.openNewPlanEntry();
-    final second = container.read(newPlanEntryRequestProvider)!;
+  test('leaving Money resets the segment to Accounts', () {
+    selectDestination(container, ShellDestination.money);
+    container.read(moneySegmentProvider.notifier).value = MoneySegment.plans;
 
-    expect(second.occurrence, greaterThan(first.occurrence));
-    expect(second, isNot(equals(first)));
+    selectDestination(container, ShellDestination.history);
+
+    expect(container.read(moneySegmentProvider), MoneySegment.accounts);
   });
 
-  test('new plan entry consume clears a match and ignores a stale request', () {
-    final container = _newContainer();
-    final controller = container.read(newPlanEntryRequestProvider.notifier)
-      ..openNewPlanEntry();
-    final stale = container.read(newPlanEntryRequestProvider)!;
-    controller.openNewPlanEntry();
-    final current = container.read(newPlanEntryRequestProvider)!;
+  for (final segment in [MoneySegment.budgets, MoneySegment.plans]) {
+    test('openMoney selects Money and keeps the ${segment.name} segment', () {
+      navigator.openMoney(segment);
 
-    controller.consume(stale);
-    expect(container.read(newPlanEntryRequestProvider), current);
-    controller.consume(current);
+      expect(
+        container.read(selectedDestinationProvider),
+        ShellDestination.money,
+      );
+      expect(container.read(moneySegmentProvider), segment);
+    });
+  }
 
-    expect(container.read(newPlanEntryRequestProvider), isNull);
+  test('openMoney replaces the segment already shown', () {
+    navigator
+      ..openMoney(MoneySegment.plans)
+      ..openMoney(MoneySegment.budgets);
+
+    expect(container.read(moneySegmentProvider), MoneySegment.budgets);
+  });
+
+  test('openBudget leaves the budget pending and shows Budgets in Money', () {
+    navigator.openBudget('b1');
+
+    expect(container.read(pendingBudgetSelectionProvider), 'b1');
+    expect(container.read(moneySegmentProvider), MoneySegment.budgets);
+    expect(container.read(selectedDestinationProvider), ShellDestination.money);
   });
 }

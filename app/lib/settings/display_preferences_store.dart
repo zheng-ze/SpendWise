@@ -1,6 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:spendwise/settings/appearance.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
+import 'package:spendwise/settings/chosen_source_ids.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 class DisplayPreferencesStore {
   new(this.prefs);
@@ -20,11 +25,6 @@ class DisplayPreferencesStore {
   static const scanStripEnabledKey = 'scanStripEnabled';
   static const retiredSafeToSpendAccountsKey = 'display.v1.safeToSpendAccounts';
 
-  bool scanStripEnabled() => prefs.getBool(scanStripEnabledKey) ?? true;
-
-  Future<void> setScanStripEnabled({required bool value}) =>
-      prefs.setBool(scanStripEnabledKey, value);
-
   DisplayPreferences load() {
     final widgetsRaw = prefs.getString(overviewWidgetsKey);
     return DisplayPreferences(
@@ -41,6 +41,7 @@ class DisplayPreferencesStore {
       chartColours: ChartColours.fromCode(prefs.getString(chartColoursKey)),
       savingsPocketID: prefs.getString(savingsPocketKey),
       accountBalanceIDs: _decodeChosenIDs(prefs.get(accountBalancesKey)),
+      scanStripEnabled: _decodeScanStrip(prefs.get(scanStripEnabledKey)),
     );
   }
 
@@ -60,6 +61,7 @@ class DisplayPreferencesStore {
       await prefs.setString(savingsPocketKey, pocketID);
     }
     await _saveChosenIDs(accountBalancesKey, preferences.accountBalanceIDs);
+    await prefs.setBool(scanStripEnabledKey, preferences.scanStripEnabled);
     await prefs.remove(retiredSafeToSpendAccountsKey);
   }
 
@@ -71,6 +73,8 @@ class DisplayPreferencesStore {
     final sortedIDs = chosen.ids.toList()..sort();
     await prefs.setString(key, sortedIDs.join(','));
   }
+
+  static bool _decodeScanStrip(Object? raw) => raw is! bool || raw;
 
   static ChosenSourceIDs _decodeChosenIDs(Object? raw) {
     if (raw is! String || raw.isEmpty) return ChosenSourceIDs();

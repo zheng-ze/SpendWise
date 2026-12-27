@@ -5,16 +5,16 @@ import 'package:analysis/queries/budgets_query.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/budgets/budget_list_cards.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 typedef BudgetListSummary = ({
@@ -115,9 +115,7 @@ class BudgetsListNotifier extends AsyncNotifier<BudgetsListViewState>
     final forecasts = forecastIsCurrent && forecastValue?.month == month
         ? forecastValue
         : null;
-    final chartColours = ref.watch(
-      displayPreferencesProvider.select((value) => value.chartColours),
-    );
+    final chartColours = ref.watch(chartColoursProvider);
     final selection = ref.watch(selectedBudgetProvider);
     final showsForecastFailure = month == startOfMonthUtc(today);
     final error =

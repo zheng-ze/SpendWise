@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _sheetTitle = 'Edit budget';
 const _changeLimitLabel = 'Change limit';
@@ -19,7 +18,6 @@ Future<BudgetEditAction?> showBudgetEditActionsSheet({
 }) {
   return showPickerAppSheet<BudgetEditAction>(
     context,
-    presentation: shellSheetPresentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => const _BudgetEditActions(),
   );

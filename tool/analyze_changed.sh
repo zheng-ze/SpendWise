@@ -12,13 +12,8 @@
 # and the conventions run happen either way.
 set -euo pipefail
 
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
-# Flutter runs its own git commands, which must not see this repository's git variables. The index
-# is kept for the conventions run: `git commit -a` and `git commit <path>` pass a temporary one.
-index_file="${GIT_INDEX_FILE:-}"
-[[ -z "$index_file" || "$index_file" == /* ]] || index_file="$repo_root/$index_file"
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+# shellcheck source=tool/git_environment.sh
+source "$(git rev-parse --show-toplevel)/tool/git_environment.sh"
 
 source tool/packages.sh
 

@@ -61,12 +61,10 @@ Future<PickerOutcome?> showTwoColumnPickerSheet({
   required String title,
   required List<PickerOption> groups,
   String? selectedId,
-  AppSheetPresentation Function(BuildContext)? sheetPresentation,
   PickerRouteCallback? onRouteCreated,
 }) {
   return showPickerAppSheet<PickerOutcome>(
     context,
-    presentation: sheetPresentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => AppPickerSheet(
       title: title,

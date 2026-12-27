@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
 const _loadErrorTitle = "Couldn't load your plans";
 const _tryAgainLabel = 'Try again';
@@ -30,10 +30,10 @@ void main() {
     'le-plans-err shows the load error and Try again recovers the list ($suffix)',
     (tester) async {
       var shouldFail = true;
-      await pumpPlansShell(
+      await pumpPlansHost(
         tester,
-        mode: ShellLayoutMode.phone,
-        ledger: buildPlansShellLedger(),
+        mode: LayoutMode.phone,
+        ledger: buildPlansLedger(),
         brightness: brightness,
         overrides: [
           planListViewModelProvider.overrideWith(
@@ -51,7 +51,7 @@ void main() {
 
       expect(find.text(_loadErrorTitle), findsNothing);
       expect(find.text(_populatedTrayTitle), findsOneWidget);
-      final rentRow = find.byKey(ValueKey('plan-${plansShellExpensePlan.id}'));
+      final rentRow = find.byKey(ValueKey('plan-${plansExpensePlan.id}'));
       expect(rentRow, findsOneWidget);
     },
     timeout: uiTestTimeout,

@@ -1,23 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_card.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_forecast_legend.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_status_line.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
+import 'package:spendwise/ui/common/budgets/budget_card.dart';
+import 'package:spendwise/ui/common/budgets/budget_forecast_track.dart';
+import 'package:spendwise/ui/common/budgets/budget_status_line.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/navigation/compact_labelled_fab.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _budgetsSpentSoFarCaption = 'Spent so far';
+const _budgetsMostUsedFirstCaption = 'Most used first';
 
 const _contentPadding = EdgeInsets.all(12);
 const _sectionGap = 10.0;
@@ -48,10 +50,10 @@ class BudgetsRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(budgetsListViewModelProvider);
     final viewModel = ref.watch(budgetsListViewModelProvider.notifier);
-    final mode = ref.watch(shellLayoutModeProvider);
-    final desktop = mode == ShellLayoutMode.desktop;
-    final sheetPresented = ShellPaneScope.of(context).sheetPresented;
-    final open = mode == ShellLayoutMode.open;
+    final mode = ref.watch(layoutModeProvider);
+    final desktop = mode == LayoutMode.desktop;
+    final sheetPresented = PaneScope.of(context).sheetPresented;
+    final open = mode == LayoutMode.open;
     final body = AsyncValueView(
       value: state,
       onRetry: () => ref.invalidate(budgetsListViewModelProvider),
@@ -225,7 +227,7 @@ class _AllSpendingSection extends StatelessWidget {
     final spentRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(budgetsSpentSoFarCaption, style: captionStyle),
+        Text(_budgetsSpentSoFarCaption, style: captionStyle),
         Text(summary.spent, style: context.text.small),
       ],
     );
@@ -322,7 +324,7 @@ class _CategoryBudgetsSection extends StatelessWidget {
         TrayHeader(
           title: 'Category budgets',
           trailing: Text(
-            budgetsMostUsedFirstCaption,
+            _budgetsMostUsedFirstCaption,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

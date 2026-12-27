@@ -10,6 +10,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/phone_shell.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/ui_test_timeout.dart';
 
 const _viewSize = Size(320, 760);
@@ -19,7 +20,9 @@ Future<ProviderContainer> _pumpFlow(WidgetTester tester) async {
   tester.view.devicePixelRatio = _devicePixelRatio;
   tester.view.physicalSize = _viewSize;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: ledgerOverrides(Ledger()));
+  final container = ProviderContainer(
+    overrides: [...ledgerOverrides(Ledger()), scanStripShownOverride],
+  );
   addTearDown(container.dispose);
   final app = MaterialApp(
     theme: buildSpendWiseTheme(Brightness.light),

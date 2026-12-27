@@ -1,6 +1,6 @@
 # Transactions UI
 
-Last reconciled: 2026-12-26
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -71,7 +71,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   one owner per entry through claim tokens (`claim`, `owns`, `release`).
 - `app/lib/ui/transactions/entry/edit_entry_host.dart` - `EditEntryHost`: claims ownership,
   subscribes to the form view model through the shared `StepListeningState` mixin, dispatches its Steps from its own context with
-  `sheetPresentation: shellSheetPresentation` and `onPickerRouteCreated`, removes still-active
+  `onPickerRouteCreated`, removes still-active
   picker routes on dispose, and shows the load alert with Retry. Hosted in a sheet or in the History
   detail pane (`EntryFormFrame.sheet` or `.pane`).
 - `app/lib/ui/transactions/history_entry_selection.dart` - `historyEntrySelectionProvider`
@@ -79,7 +79,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   `HistoryEntrySelectionNotifier`, which extends the shared `IdSelectionNotifier`
   (`app/lib/ui/common/base/id_selection.dart`) and overrides `build` to keep its phone-mode reset.
 - `app/lib/ui/transactions/entry/new_entry_presenter.dart` - the shared Add presenter
-  (`openNewEntry`): reads `shellLayoutModeProvider` from the caller-side ref, opens the null-key
+  (`openNewEntry`): reads `layoutModeProvider` from the caller-side ref, opens the null-key
   entry form in `AppSheet` on the root navigator, and delegates to the container-local
   `NewEntryPresentationController`. `openNewEntry` and `open` take `pickRecurrence` (default false); the
   Overview Subscriptions 'Add a plan' link sets it through `AppShell`. The private Add session
@@ -98,8 +98,8 @@ History also has a List / Calendar segment and a search field; scoped lists have
   the session and draft.
 - `app/lib/ui/transactions/entry/steps/entry_step_handlers.dart` - the shared source, destination,
   category, recurrence, date, end-date and document-crop Step handlers used by both hosts,
-  presented above the sheet through the root navigator. `dispatchEntryFormStep` requires
-  `sheetPresentation`; there is no legacy modal or `showDatePicker` fallback.
+  presented above the sheet through the root navigator. Every picker is an
+  `AppSheet`; there is no legacy modal or `showDatePicker` fallback.
 - `app/lib/ui/transactions/receipt_scan/` - the OCR entry hook (see `ocr-receipt-entry.md`).
 - `app/lib/ui/transactions/transactions_flow.dart` - the Flow that owns this list's nested navigator.
   Its screen's `PageHeader` back control is Flutter's icon-only `BackButton`, given `goBack` when
@@ -107,21 +107,23 @@ History also has a List / Calendar segment and a search field; scoped lists have
   is an autoDispose family keyed by the optional `TransactionsScope` (`transactions_scope.dart`), so History and each scoped list
   keep separate state that lasts while their Flow is mounted. `TransactionsFlow`
   handles its screen `Step`s directly. `HistoryTrendsRequested` pushes one tracked
-  `TrendsRoute` (holding `TrendsFlow(onEnded: ...)`) through `pushAppRoute` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at
+  route from its required `trendsRouteBuilder` (both hosts build a `TrendsRoute` holding `TrendsFlow`)
+  through `pushAppRoute` onto the Flow's navigator, where `onEnded` pops that route; the guard releases at
   `route.completed`. The push seeds nothing from History's selected date. The route and
   History's state survive resizes while History is selected, and are discarded when another
   destination is selected and History unmounts. The unscoped Flow also consumes the shell's pending
   History Trends request (see Navigation).
-- `app/lib/ui/shell/shell_navigation.dart` - `ShellNavigationController` (`shellNavigationProvider`),
-  the shell's History request channel: `openHistoryTrends()` (a fresh `ShellRequest`, selecting
-  History synchronously) and `consume(request)`, which clears only the matching request.
+- `app/lib/ui/transactions/history_trends_request.dart` - `historyTrendsRequestProvider`, the pending
+  History Trends request. `ShellNavigator.openHistoryTrends` raises it and selects History, and the
+  Flow's `consume(request)` clears only the matching request.
 - `app/lib/ui/transactions/trends_detail_action.dart` - 'See more detail', the shared `AppLinkButton`
   (muted subtext colour, trailing chevron, 48 dp minimum hit size) aligned to the trailing edge. It
   has no inset of its own. `HistoryTopCategoriesSection` places it inside the card, or as the compact
   first list item (with the card's content padding) when the month has no spending. It appears in
   unscoped History only.
-- `app/lib/ui/common/lists/day_sectioned_entry_list.dart`, `form_scaffold.dart`,
-  `swipe_row.dart`, `pickers/` - shared components and picker sheets.
+- `app/lib/ui/common/entries/` - day headers and sections, transaction cells, and the
+  swipe-to-delete `EntryRow` that History, Budgets and Trends use.
+- `app/lib/ui/common/lists/swipe_row.dart`, `app/lib/ui/common/pickers/` - shared components and picker sheets.
 - `app/lib/ui/symbol_map.dart` - symbol-to-IconData mapping.
 
 ## Module interactions
@@ -137,7 +139,7 @@ entry-level `includeInAnalysis`, so Transactions and analysis-driven totals can 
 same month when category inclusion gates exclude entries from analysis
 (`packages/domain/lib/src/accounting.dart:Accounting.resolveCategory`). Treat-as-expense transfers
 contribute equally to both expense totals, as covered by
-`app/test/ui/transactions_stats_totals_parity_test.dart`.
+`app/test/ui/transactions/transactions_stats_totals_parity_test.dart`.
 
 The History top-categories ViewModel keys by the named UTC calendar month in Daily mode or calendar
 year in Monthly mode, including mode in family identity. History always builds the key with Daily
@@ -187,17 +189,17 @@ through its constructor-injected getter (`activeMoneySourceProvider`, backed by
 destination, the Budgets and Plans segments and an unscoped Money route open Add without a source. The presenter captures that source at invocation, invalidates the null-key form
 and receipt providers, starts an attempt bound to the session lifetime and installs the loading sheet
 before awaiting the attempt. Scoped prefill applies once on the first success; Retry starts a fresh
-form attempt on the same route. It maps the shell mode to phone, open or desktop and releases its
+form attempt on the same route. It maps the layout mode to phone, open or desktop and releases its
 private session after route completion and deferred receipt cleanup.
 
 On phone, the Add sheet covers the shell's tab bar, which stays mounted beneath the route; the sheet
-bottom respects the safe area. Add's open route uses `showShellNavigation`: the shell suppresses its
+bottom respects the safe area. Add's open route uses `showsNavigation`: the shell suppresses its
 rail and the route renders the rail overlay, whose destination action selects and dismisses the
 sheet. Open form chrome clears the rail. The remaining full-window
 barrier consumes outside taps and dismisses. Desktop keeps the sidebar beneath that barrier;
 tapping it dismisses Add without navigating. (`app/lib/ui/transactions/entry/new_entry_presenter.dart`,
 `app/lib/ui/common/sheets/app_sheet_route.dart`, `app/lib/ui/common/sheets/app_sheet.dart`) The Add route re-resolves its
-presentation live through a resolver reading `ShellLayoutModeScope`, so a
+presentation live from `LayoutModeScope`, so a
 phone/open resize changes only the sheet geometry, alignment and chrome around the keyed
 form and never replaces the route. A late receipt finish after invalidation writes no state
 (`ReceiptEntryCoordinator` checks `ref.mounted` in its asynchronous finally). The account-scoped
@@ -206,23 +208,23 @@ navigator, and a destination's back stack lasts while that destination is select
 control is the `PageHeader` back control, Flutter's icon-only `BackButton` with the default 'Back' accessible name; `goBack`
 pops inner child routes first.
 
-The unscoped `TransactionsFlow` consumes the pending `ShellRequest` from `shellNavigationProvider`
+The unscoped `TransactionsFlow` consumes the pending request from `historyTrendsRequestProvider`
 only after its Navigator is mounted. The shell builds the Flow only while History is selected. It
 pushes the Trends page when none exists, reveals an open Trends route without resetting it, and waits for an exiting
 Trends route to complete before it acts. Repeated requests coalesce, and the Flow clears only the
-request it handled. Scoped Money flows never consume the request. No Overview widget calls
-`openHistoryTrends()` yet; only a test action does.
+request it handled. Scoped Money flows never consume the request. Overview's Open Trends links raise
+the request through `OverviewFlow`'s `onTrendsSelected` callback.
 
 Shared sheet composition follows installed routes rather than an Add-specific presentation provider.
-`AppSheetRoute.install` registers with the optional `shellSheetOccupancyProvider` until
+`AppSheetRoute.install` registers with the optional `sheetOccupancyProvider` until
 `route.completed`, including exit animation. Nearest-non-AppSheet predecessor coverage preserves
 composition through picker stacks. On open and desktop, Add over the shell shifts the current exposed
 detail left while keeping the isolated list's Flow and Navigator State mounted. Clearing selection exposes
 the list without replacing Add or losing its draft. Desktop sheets always dock in the right column, like open, using
 shared safe pane geometry, while `AppSheetPresentation.desktop` keeps desktop input behavior. A sheet over a
 foreground root page keeps that page as its predecessor and leaves the
-shell unshifted. (`app/lib/ui/shell/shell_sheet_occupancy.dart`,
-`app/lib/ui/shell/shell_pane_host.dart`, `app/lib/ui/shell/shell_pane_geometry.dart`,
+shell unshifted. (`app/lib/ui/common/sheets/sheet_occupancy.dart`,
+`app/lib/ui/common/layout/pane_host.dart`, `app/lib/ui/common/layout/pane_geometry.dart`,
 `app/lib/ui/common/sheets/app_sheet_route.dart`)
 
 ## Screens and flows
@@ -263,8 +265,8 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   sort days descending and rows by timestamp descending. Section aggregates count income and
   negated expenses of entries with `includeInAnalysis == true`. Sticky day headers show the full
   date and bare net in the `AmountStyle` sign colour. `_DailyContent` owns the lazy sliver list,
-  pinned day groups and 10 dp gaps between days. It opts into `DayHeaderDelegate(registerStyle: true)`
-  and `TransactionCell.register`; the default header and cell constructors retain their existing
+  pinned day groups and 10 dp gaps between days. It uses `DayHeaderDelegate`
+  and `TransactionCell.register`; the default cell constructor retains its existing
   presentation. Each day forms a bordered register card with 14 dp side insets, rounded header
   corners and rounded bottom corners on its last row. The sticky header paints opaque page-base
   backing across its pinned bounds so scrolling rows cannot show through its rounded corners.
@@ -325,9 +327,10 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   that listens to `Ledger` notifications without rebuilding the draft; unresolvable selections
   show "Unavailable account" / "Unavailable category".
   Edit entry opens directly as an editable `AppSheet` with no read-only step. `openEditEntry` shows
-  `EditEntryHost` on the root navigator with the shell sheet presentation resolver (`shellSheetPresentation`). Update entry
-  saves and dismisses. Delete entry is the last body action, archives through `Ledger.archiveEntry`
-  with no confirmation and dismisses. System entries lock Name, Category, Include in analysis and
+  `EditEntryHost` on the root navigator.
+  Update entry saves and dismisses. Delete entry is the last body action, archives through
+  `Ledger.archiveEntry` with no confirmation and dismisses. System entries lock Name, Category,
+  Include in analysis and
   Transfer (the segment is disabled; Expense and Income still switch) and show no Delete; an edit save keeps the entry's `systemKind`. Drag-down, tapping outside or the
   pane's Close discards the draft silently. Fields: kind segmented (changing kind clears the selected category, and selecting the current kind changes nothing),
   amount, name, date, source pickers (plus a To row for transfers, else a Category row), Note and
@@ -343,34 +346,35 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   active accounts with active pockets as children and no None option. `CategoryPickerSheet` uses
   `EntryFormViewModel.categoryGroups`, ordered roots then children A–Z, offers no None option, and is never
   shown for transfers. `RecurrencePickerSheet` offers One time, Weekly, Biweekly, Monthly,
-  Quarterly, and Yearly; its Add presentation (`sheetPresentation` set) offers Does not repeat,
+  Quarterly, and Yearly; on Add it offers Does not repeat,
   Every week, Every two weeks, Every month, Every three months and Every year
   (`addFrequencyLabels`, `addNoRepeatLabel`). The Ends row calls `requestPickEnds`, which emits
-  `PickEndsRequested`; the shared handler (`_pickEnds`, Add with a live resolver and a selected
+  `PickEndsRequested`; the shared handler (`_pickEnds`, Add with a selected
   recurrence only) opens `showEndsChoiceSheet` (Never or Choose date, an `AppSheet` without a
   reference frame) and Choose date awaits `_pickEndDate` directly. A dismissed choice or calendar
   changes nothing, Never sets `hasEndDate` false and keeps the cached date, and
-  `applyPickedEndDate` sets `hasEndDate` and `endDate` together. Add and Edit pass a sheet-presentation resolver to the category, account,
-  repeat, receipt, and date pickers, which use `AppSheet`.
+  `applyPickedEndDate` sets `hasEndDate` and `endDate` together. On Add and Edit the category, account,
+  repeat, receipt, and date pickers use `AppSheet`.
   Picker option chevrons indicate parent drill-in; picker rows (Category, Account, From, To,
   Date, Repeat, Ends) carry trailing chevrons in Add and Edit.
   (`app/lib/ui/common/pickers/`, `app/lib/ui/transactions/entry/new_entry_presenter.dart`,
   `app/lib/ui/transactions/entry/steps/entry_step_handlers.dart`)
 - **Shell Add** - phone bar, open rail and desktop sidebar share one callback to the presenter. Transactions
   retains date selection, filtering, row edit and Back behavior.
-- **Edit entry hosts** - `EntryRow` (day lists, Trends category detail via `FlatEntrySliver`) and the
-  budget counted row call `openEditEntry`. `TransactionsFlow` routes `EntryFormRequested` to
-  `openEditEntry` for scoped Money lists and for History on phone. On open and desktop layouts the
-  unscoped History shows Edit entry in the shell detail pane instead: `_HistoryPaneHost`
-  (`transactions_flow.dart`) supplies a `ShellDetail` with the date subtitle and Close, hosting
-  `EditEntryHost` with `EntryFormFrame.pane` (`EntryPaneLayout`, which never builds an `AppSheet`).
-  `historyEntrySelectionProvider` owns the selection on the shared `IdSelectionNotifier`; it is scoped
-  through `shellLayoutModeProvider` and resets when the layout becomes phone. Re-tapping the selected row keeps the draft, selecting
-  another row swaps the keyed pane, and `openEditEntry` clears a matching selection. Biggest entries rows call
-  `TransactionsViewModel.openEntry`, the same register path, so the entry opens in a sheet on phone
-  and in the detail pane on open and desktop. Overview Recent
-  entries also call `openEditEntry` (see `overview-ui.md`). Swipe-to-delete on list rows still
-  hard-deletes through `Ledger.deleteEntry`.
+- **Edit entry hosts** - `EntryRow` (Trends category detail via `FlatEntrySliver`) and the budget
+  counted row call the `onEntryOpened` their host supplies, which opens `openEditEntry`.
+  `TransactionsFlow` routes `EntryFormRequested` to `openEditEntry` for scoped Money lists and for
+  History on phone. On open and desktop layouts the unscoped History shows Edit entry in the shell
+  detail pane instead: `_HistoryPaneHost` (`transactions_flow.dart`) supplies a `PaneDetail` with the
+  date subtitle and Close, hosting `EditEntryHost` with `EntryFormFrame.pane` (`EntryPaneLayout`,
+  which never builds an `AppSheet`). `historyEntrySelectionProvider` owns the selection on the shared
+  `IdSelectionNotifier`; it is scoped
+  through `layoutModeProvider` and resets when the layout becomes phone. Re-tapping the selected row
+  keeps the draft, selecting another row swaps the keyed pane, and `openEditEntry` clears a matching
+  selection. Biggest entries rows call `TransactionsViewModel.openEntry`, the same register path, so
+  the entry opens in a sheet on phone and in the detail pane on open and desktop. Overview Recent
+  entries also reach `openEditEntry` through `onEntryOpened` (see `overview-ui.md`). Swipe-to-delete
+  on list rows still hard-deletes through `Ledger.deleteEntry`.
 - **Drafts** - existing-entry drafts live in the keep-alive `entryFormViewModelProvider` family and
   persist until the next open invalidates them.
 

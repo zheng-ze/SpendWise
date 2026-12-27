@@ -6,12 +6,6 @@ void main() {
   DateTime day(int year, int month, int dayOfMonth) =>
       DateTime.utc(year, month, dayOfMonth);
 
-  test('the day header splits the number from its weekday and month line', () {
-    final header = formatDayHeader(day(2026, 7, 7));
-    expect(header.dayNumber, '7');
-    expect(header.caption, 'Jul 2026 Tue');
-  });
-
   test('the month selector label is abbreviated month and year', () {
     expect(formatMonthLabel(day(2026, 7, 7)), 'Jul 2026');
   });

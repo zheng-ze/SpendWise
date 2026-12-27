@@ -8,13 +8,13 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
-import 'package:spendwise/boot/app_settings_providers.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
@@ -24,11 +24,13 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
+import '../../../support/layout_scope_builder.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/pump_until.dart';
 import '../../../support/step_recorder.dart';
 import '../../../support/ui_test_timeout.dart';
+import '../stub_trends_route.dart';
 
 const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
 const _cameraDenied = 'camera_access_denied';
@@ -45,7 +47,9 @@ class _PresenterHost extends ConsumerWidget {
           onPressed: () => unawaited(openNewEntry(context: context, ref: ref)),
           child: const Text('Open Add'),
         ),
-        const Expanded(child: TransactionsFlow()),
+        const Expanded(
+          child: TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
+        ),
       ],
     ),
   );
@@ -66,7 +70,7 @@ class _RecurrenceCountingForm extends EntryFormNotifier {
 List<Override> _recurrenceOverrides(Ledger ledger) => [
   ...ledgerOverrides(ledger),
   ...analysisBindings(),
-  scanStripEnabledProvider.overrideWith((ref) async => false),
+  scanStripEnabledProvider.overrideWithValue(false),
   entryFormViewModelProvider(null).overrideWith(_RecurrenceCountingForm.new),
 ];
 
@@ -140,7 +144,7 @@ void main() {
   Future<void> pumpFlow(
     WidgetTester tester, {
     required Ledger ledger,
-    ShellLayoutMode? mode,
+    LayoutMode? mode,
     bool scanStripEnabled = true,
   }) async {
     registerSheetTearDown(tester);
@@ -149,12 +153,13 @@ void main() {
         overrides: [
           ...ledgerOverrides(ledger),
           ...analysisBindings(),
-          scanStripEnabledProvider.overrideWith(
-            (ref) async => scanStripEnabled,
-          ),
-          if (mode != null) shellLayoutModeProvider.overrideWithValue(mode),
+          scanStripEnabledProvider.overrideWithValue(scanStripEnabled),
+          if (mode != null) layoutModeProvider.overrideWithValue(mode),
         ],
-        child: MaterialApp(home: phoneShell(const _PresenterHost())),
+        child: MaterialApp(
+          builder: mode == null ? null : layoutScopeBuilder(mode),
+          home: phoneShell(const _PresenterHost()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -251,7 +256,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.phone,
+      mode: LayoutMode.phone,
       scanStripEnabled: false,
     );
     await openAdd(tester);
@@ -275,7 +280,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
       scanStripEnabled: false,
     );
     await openAdd(tester);
@@ -290,6 +295,11 @@ void main() {
         .value!;
     expect(find.byType(NumberPad), findsOneWidget);
     expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
+    final sheet = tester.element(find.byType(AppSheet));
+    expect(
+      AppSheetAlertSlot.maybeOf(sheet)?.presentation,
+      AppSheetPresentation.open,
+    );
     expect(state.draft.nameText, 'Draft entry');
 
     await closeAdd(tester);
@@ -302,9 +312,9 @@ void main() {
       overrides: [
         ...ledgerOverrides(buildLedger()),
         ...analysisBindings(),
-        scanStripEnabledProvider.overrideWith((ref) async => true),
+        scanStripEnabledProvider.overrideWithValue(true),
       ],
-      child: const TransactionsFlow(),
+      child: const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
     );
     final stashedContext = host.context;
     final stashedRef = host.ref;
@@ -467,7 +477,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.phone,
+      mode: LayoutMode.phone,
       scanStripEnabled: false,
     );
     await openAdd(tester);

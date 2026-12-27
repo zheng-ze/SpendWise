@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -19,13 +18,11 @@ enum ReceiptChoice { scan, photo }
 
 Future<ReceiptChoice?> showReceiptChoiceSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) presentation,
   void Function(AppSheetRoute<ReceiptChoice>)? onRouteCreated,
 }) {
   const sheet = AppPickerSheet(title: _titleLabel, body: _ReceiptChoiceBody());
   return showPickerAppSheet<ReceiptChoice>(
     context,
-    presentation: presentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => sheet,
   );

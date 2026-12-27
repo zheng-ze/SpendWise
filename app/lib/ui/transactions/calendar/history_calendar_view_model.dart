@@ -9,9 +9,9 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 abstract class HistoryCalendarViewModel {
   void retry();

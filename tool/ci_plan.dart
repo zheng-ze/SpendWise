@@ -20,15 +20,15 @@ const _baseFlag = '--base';
 const _summaryFlag = '--summary';
 const Set<String> _flags = {_workflowFlag, _baseFlag, _summaryFlag};
 
-const _appPath = 'app';
-const _domainPath = 'packages/domain';
-const _analysisPath = 'packages/analysis';
-const _ocrPath = 'packages/ocr';
-const List<String> _testedPackages = [
-  _appPath,
-  _domainPath,
-  _analysisPath,
-  _ocrPath,
+const appPath = 'app';
+const domainPath = 'packages/domain';
+const analysisPath = 'packages/analysis';
+const ocrPath = 'packages/ocr';
+const List<String> testedPackages = [
+  domainPath,
+  analysisPath,
+  ocrPath,
+  appPath,
 ];
 const _testDirectory = 'test';
 const _testSuffix = '_test.dart';
@@ -70,6 +70,12 @@ class CiPlan {
   final bool arm64;
   final bool lockfileIntegrity;
 
+  bool runsTests(String package) => switch (package) {
+    domainPath => domainTests,
+    analysisPath => analysisTests,
+    _ => tests[package]!.isNotEmpty,
+  };
+
   Map<String, String> outputs(Workflow workflow) => switch (workflow) {
     Workflow.quality => _qualityOutputs(),
     Workflow.integration => {
@@ -82,7 +88,7 @@ class CiPlan {
 
   Map<String, String> _qualityOutputs() {
     final analyze = packages.isNotEmpty;
-    final appTests = tests[_appPath]!;
+    final appTests = tests[appPath]!;
     return {
       'format': '$analyze',
       'analyze': '$analyze',
@@ -92,13 +98,13 @@ class CiPlan {
       'lint-plugin-tests': '$lintPluginTests',
       'domain-tests': '$domainTests',
       'analysis-tests': '$analysisTests',
-      'ocr-tests': '${tests[_ocrPath]!.isNotEmpty}',
-      'app-tests': '${appTests.isNotEmpty}',
+      'ocr-tests': '${runsTests(ocrPath)}',
+      'app-tests': '${runsTests(appPath)}',
       'app-coverage': '$appCoverage',
       'packages': packages.join(' '),
-      'domain-files': tests[_domainPath]!.join(' '),
-      'analysis-files': tests[_analysisPath]!.join(' '),
-      'ocr-files': tests[_ocrPath]!.join(' '),
+      'domain-files': tests[domainPath]!.join(' '),
+      'analysis-files': tests[analysisPath]!.join(' '),
+      'ocr-files': tests[ocrPath]!.join(' '),
       'app-shards': jsonEncode(_shards(appTests)),
     };
   }
@@ -174,7 +180,7 @@ List<_Change> _classify(Set<String> changed, List<String> packagePaths) => [
 ];
 
 Map<String, List<String>> _testFiles(RepoFiles files) => {
-  for (final package in _testedPackages)
+  for (final package in testedPackages)
     package: [
       ...files
           .under('$package/$_testDirectory')
@@ -304,9 +310,9 @@ CiPlan planFor({
     toolTests: everything || changes.any((change) => change.rule.isCode),
     lintPluginTests:
         everything || changes.any((change) => change.rule.testsLintPlugin),
-    domainTests: runsPackageTests(_domainPath),
-    analysisTests: runsPackageTests(_analysisPath),
-    appCoverage: _editsLibrary(changes, _appPath),
+    domainTests: runsPackageTests(domainPath),
+    analysisTests: runsPackageTests(analysisPath),
+    appCoverage: _editsLibrary(changes, appPath),
     platforms: withoutBase ? allPlatforms : _platforms(changes, reached),
     arm64: withoutBase || changed.any(arm64Paths.hasMatch),
     lockfileIntegrity: withoutBase || changed.any(lockfilePaths.hasMatch),

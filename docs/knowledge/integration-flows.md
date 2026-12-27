@@ -18,7 +18,9 @@ dart tool/integration.dart
 `--platform ios|android|macos|linux|windows` and `--flow <name>` (both repeatable) narrow the run,
 where `<name>` is a group in `flowGroups` (`tool/flow_shards.dart`); an unknown name lists the valid
 ones. The runner creates a throwaway simulator or
-emulator and deletes it afterwards (`tool/integration_devices.dart`). A named platform the machine
+emulator and deletes it afterwards (`tool/integration_devices.dart`). An emulator that ignores the first
+stop signal for 30 seconds is force-killed (`tool/stop_process.dart`), because Dart does not exit while
+a process it started still runs. A named platform the machine
 lacks is an error. A run that was not narrowed by platform fails unless a phone layout ran
 (`runPassed` in `tool/integration_plan.dart`). Logs and failure screenshots land in
 `app/build/integration/<platform>/`.
@@ -61,7 +63,7 @@ data.
   job to `false`.
 - `tool/ci_plan.dart` - picks the platforms on a PR: Dart changes the flows reach run Android,
   Windows and Linux; `app/<platform>/` runs that platform; dependency, tooling, database,
-  `platform_info` and `shell_providers` changes run all five. `main` always runs all five.
+  `platform_info` and `ui/common/layout/layout_mode.dart` changes run all five. `main` always runs all five.
 
 ## Gotchas
 

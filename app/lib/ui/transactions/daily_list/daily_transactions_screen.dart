@@ -2,21 +2,20 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/ui/common/entries/day_header.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
+import 'package:spendwise/ui/common/entries/entry_row.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
-import 'package:spendwise/ui/common/lists/swipe_row.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
 import 'package:spendwise/ui/transactions/calendar/history_money_calendar_card.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_header.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_section.dart';
@@ -49,23 +48,23 @@ class TransactionsScreen extends ConsumerWidget {
     super.key,
     this.scope,
     this.onBackPressed,
-    this.presentation = ShellPagePresentation.fullPage,
+    this.presentation = PagePresentation.fullPage,
   });
 
   final TransactionsScope? scope;
 
   final VoidCallback? onBackPressed;
 
-  final ShellPagePresentation presentation;
+  final PagePresentation presentation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(shellLayoutModeProvider);
+    final mode = ref.watch(layoutModeProvider);
     final async = ref.watch(transactionsViewModelProvider(scope));
     final viewModel = ref.read(transactionsViewModelProvider(scope).notifier);
     final wideComposition =
-        presentation == ShellPagePresentation.fullPage &&
-        (mode == ShellLayoutMode.open || mode == ShellLayoutMode.desktop);
+        presentation == PagePresentation.fullPage &&
+        (mode == LayoutMode.open || mode == LayoutMode.desktop);
     return AsyncValueView(
       value: async,
       onRetry: () => ref.invalidate(transactionsViewModelProvider(scope)),
@@ -97,7 +96,7 @@ class _TransactionsScreenBody extends StatelessWidget {
   final VoidCallback? onBackPressed;
   final bool showsHistoryCards;
   final bool wideComposition;
-  final ShellLayoutMode mode;
+  final LayoutMode mode;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +122,7 @@ class _TransactionsScreenBody extends StatelessWidget {
         ? HistorySearchField(query: state.query, onChanged: viewModel.setQuery)
         : null;
     final searchBelowSummary =
-        mode == ShellLayoutMode.open || mode == ShellLayoutMode.desktop;
+        mode == LayoutMode.open || mode == LayoutMode.desktop;
     final phoneSearch = searchBelowSummary ? null : searchField;
     final wideSearch = searchBelowSummary ? searchField : null;
     final header = _TransactionsHeader(
@@ -461,7 +460,6 @@ class _DailyContent extends StatelessWidget {
         delegate: DayHeaderDelegate(
           day: section.date,
           net: section.income - section.expenses,
-          registerStyle: true,
           textScaler: textScaler,
         ),
       );
@@ -486,17 +484,11 @@ class _DaySliverList extends StatelessWidget {
       itemCount: section.rows.length,
       itemBuilder: (context, index) {
         final row = section.rows[index];
-        final cell = TransactionCell.register(
+        return EntryRow.register(
           row: row,
-          onTap: () => viewModel.openEntry(row.id),
-          isLastInDay: index == section.rows.length - 1,
-        );
-
-        return SwipeRow(
-          itemKey: ValueKey(row.id),
-          itemName: row.title,
+          onOpened: () => viewModel.openEntry(row.id),
           onDeleted: () => viewModel.deleteEntry(row.id),
-          child: cell,
+          isLastInDay: index == section.rows.length - 1,
         );
       },
     );

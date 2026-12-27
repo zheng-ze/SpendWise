@@ -2,6 +2,7 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
@@ -54,7 +55,7 @@ class TrendsWholePeriod {
 TrendsWholePeriod projectWholePeriod(
   TrendsPeriod summary, {
   required Map<String, TrendsCategory> categories,
-  required TrendsBreakdownPreferences preferences,
+  required BreakdownPreferences preferences,
   required DateTime period,
   required AnalysisPeriodMode mode,
   required CategoryKind kind,

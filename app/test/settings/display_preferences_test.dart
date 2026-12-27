@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/settings/appearance.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
+import 'package:spendwise/settings/chosen_source_ids.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 void main() {
   group('DisplayPreferences immutability', () {
@@ -116,6 +121,22 @@ void main() {
       expect(
         copied.copyWith(appearance: Appearance.dark).accountBalanceIDs,
         chosen,
+      );
+    });
+  });
+
+  group('DisplayPreferences scanStripEnabled', () {
+    test('is on by default', () {
+      expect(DisplayPreferences.defaults.scanStripEnabled, isTrue);
+    });
+
+    test('takes part in equality and survives an unrelated copy', () {
+      final off = DisplayPreferences.defaults.copyWith(scanStripEnabled: false);
+
+      expect(off, isNot(DisplayPreferences.defaults));
+      expect(
+        off.copyWith(appearance: Appearance.dark).scanStripEnabled,
+        isFalse,
       );
     });
   });

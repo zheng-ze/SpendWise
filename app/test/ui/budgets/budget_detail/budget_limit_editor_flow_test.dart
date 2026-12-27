@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
@@ -11,10 +13,11 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b1';
 const _title = 'Change limit';
@@ -63,9 +66,12 @@ Future<void> _openEditor(
 }) async {
   await pumpApp(
     tester,
-    const BudgetsFlow(header: SizedBox.shrink()),
+    const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry),
     ledger: ledger,
-    overrides: overrides,
+    overrides: [
+      chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
+      ...overrides,
+    ],
   );
   final container = ProviderScope.containerOf(
     tester.element(find.byType(BudgetsFlow)),

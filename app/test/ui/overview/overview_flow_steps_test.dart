@@ -7,13 +7,11 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
-import '../../support/shell_sheet_harness.dart';
+import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
 
-const _phoneWindow = Size(390, 844);
 const _outsideSheetTap = Offset(20, 20);
 
 class _Callbacks {
@@ -26,6 +24,7 @@ class _Callbacks {
     onPlansSelected: () => calls.add('plans'),
     onAddPlanSelected: () => calls.add('addPlan'),
     onBudgetSelected: (id) => calls.add('budget $id'),
+    onEntryOpened: (_, id) => calls.add('entry $id'),
   );
 }
 
@@ -33,14 +32,10 @@ Future<ProviderContainer> _pump(
   WidgetTester tester,
   _Callbacks callbacks,
 ) async {
-  useShellWindow(tester, _phoneWindow);
+  useWindow(tester, phoneWindow);
   final ledger = Ledger(state: defaultState());
   final container = overviewContainer(ledger);
-  await pumpShellApp(
-    tester,
-    container,
-    bodies: {ShellDestination.overview: (_) => callbacks.flow()},
-  );
+  await pumpWindowApp(tester, container, home: callbacks.flow());
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();
   return container;
@@ -64,7 +59,8 @@ void main() {
       ..requestTrends()
       ..requestPlans()
       ..requestAddPlan()
-      ..openBudget(budgetID);
+      ..openBudget(budgetID)
+      ..openEntry(entryID(3));
 
     expect(callbacks.calls, [
       'history',
@@ -73,6 +69,7 @@ void main() {
       'plans',
       'addPlan',
       'budget $budgetID',
+      'entry ${entryID(3)}',
     ]);
   }, timeout: uiTestTimeout);
 

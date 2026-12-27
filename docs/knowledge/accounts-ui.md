@@ -1,6 +1,6 @@
 # Accounts UI
 
-Last reconciled: 2026-12-19
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -13,12 +13,14 @@ including posting a balance-adjustment delta entry.
 ## Money host
 
 `MoneyFlow` hosts Budgets, Accounts and Plans in that order and mounts only the visible segment.
-`moneySegmentProvider` is a non-autoDispose `NotifierProvider<MoneySegmentNotifier, MoneySegment>` that
-defaults to Accounts. Its `build` listens to `selectedDestinationProvider` and resets the segment to
-Accounts whenever the selected destination is not Money, so Money always opens at Accounts after the
-destination is left. The segmented control writes through `show(segment)`. `openAt(segment)` sets the
-segment and selects the Money destination. The segment is kept while Money is unmounted, so a caller
-outside Money lands on that segment; the Overview "Set a monthly cap" link opens Budgets this way, and the Overview plan notice's Review
+`moneySegmentProvider` is an autoDispose `NotifierProvider<MoneySegmentNotifier, MoneySegment>` that
+defaults to Accounts and is kept alive by `AppShell`. `shellNavigationLifetimeProvider`
+(`app/lib/ui/shell/shell_navigation.dart`) resets the segment to Accounts whenever the selected
+destination is not Money, so Money always opens at Accounts after the destination is left. The
+segmented control writes the segment value. `ShellNavigator.openMoney(segment)` sets the segment and
+selects the Money destination. The segment is kept while Money is unmounted, so a caller outside
+Money lands on that segment; the Overview "Set a monthly cap" link opens Budgets this way, and the
+Overview plan notice's Review
 action opens Plans this way (`overview-ui.md`). Switching segments unmounts
 the previous segment and resets its state.
 `MoneyFlow` passes a `MoneyHeader` to the segment root, and each segment renders it at the top of
@@ -26,13 +28,15 @@ its own root page (`HeaderedPage`), so the header is part of the segment and a r
 root, such as a scoped Transactions screen, covers it and owns its own heading. The header shows
 Money and one segmented control; only Budgets shows the month selector. Accounts supplies Add
 account; Plans supplies no header action and no floating action. On open and desktop, `MoneyFlow`
-resolves one `ShellPane` from the visible segment only: `budgetPaneProvider` for Budgets,
-`planPaneProvider` for Plans, and none for Accounts. It passes that pane to `ShellPaneHost`, and a
+resolves one `ClosablePane` from the visible segment only: `budgetPaneProvider` for Budgets,
+`planPaneProvider` for Plans, and none for Accounts. It passes that pane to `PaneHost`, and a
 `PopScope` closes it on system Back, so a segment that supplies no pane never intercepts Back.
+`MoneyFlow` also supplies the feature links: `onEntryOpened` for Budgets and the `registerBuilder`
+that builds the scoped Transactions screen for Accounts (see `ui-framework-mvvm.md`, UI layers).
 (`app/lib/ui/money/money_flow.dart`, `app/lib/ui/money/money_header.dart`,
 `app/lib/ui/money/money_segment.dart`, `app/lib/ui/budgets/budget_detail/budget_pane.dart`,
-`app/lib/ui/plans/plan_detail/plan_pane.dart`, `app/lib/ui/shell/shell_pane_host.dart`, `accounts_flow.dart`,
-`accounts_screen.dart`)
+`app/lib/ui/plans/plan_detail/plan_pane.dart`, `app/lib/ui/common/layout/pane_host.dart`,
+`accounts_flow.dart`, `accounts_screen.dart`)
 
 The Budgets month choice (`budgetsMonthChoiceProvider`) is an autoDispose provider watched only by
 Budgets views and the Budgets month selector in the header. It falls back to the month of today and
@@ -50,7 +54,7 @@ shared `EmptyState` and `AsyncValueView`.
 
 A row tap calls `selectPlan`, which sets `selectedPlanProvider` (`plan_selection.dart`, an autoDispose
 `IdSelectionNotifier`). On phone, `PlansFlow` pushes `PlanDetailScreen` through the shared
-`SelectedDetailController`. On open and desktop, `planPaneProvider` returns a `ShellPane` with a Close
+`SelectedDetailController`. On open and desktop, `planPaneProvider` returns a `ClosablePane` with a Close
 control, and `MoneyFlow` shows it in the right pane. The detail content (`plan_detail_content.dart`)
 shows the signed amount, frequency, and key-value rows for Next, Account, Category (or To for a
 transfer), Started, Last added and Ends, followed by Edit plan and Delete plan. The view model is
@@ -151,9 +155,9 @@ only when it shows. (`net_worth_trend_view_model.dart`, `net_worth_trend_mapping
 
 - `app/lib/ui/accounts/accounts_view_model.dart`, `accounts_flow.dart`, `accounts_screen.dart` -
   the screen view model, Flow, and screen.
-- `app/lib/ui/accounts/account_sections.dart`, `account_row.dart` - section grouping and row
-  rendering. `account_sections.dart` also holds `accountsInMoneyListOrder`, the one function that
-  orders the active accounts in the Money list order.
+- `app/lib/ui/common/accounts/account_sections.dart`, `app/lib/ui/accounts/account_row.dart` -
+  section grouping and row rendering. `account_sections.dart` also holds `accountsInMoneyListOrder`,
+  the one function that orders the active accounts in the Money list order.
 - `app/lib/ui/accounts/account_form/` - the New Account / New Subpocket sheet.
 - `app/lib/ui/accounts/source_edit/` - the Edit Account / Edit Subpocket sheet.
 - `app/lib/ui/accounts/account_fields.dart`, `account_fields_card.dart`, `account_form_frame.dart` - the
@@ -190,7 +194,7 @@ does the Overview Account balances mapping (`overview-ui.md`), so the card rows 
 sections never disagree. The Overview card calls the function directly and does not read
 `AccountsNotifier`, which is scoped to the Accounts view.
 
-`accountSections` (`app/lib/ui/accounts/account_sections.dart`) builds each card row's `CardAmounts`
+`accountSections` (`app/lib/ui/common/accounts/account_sections.dart`) builds each card row's `CardAmounts`
 from the domain `cardStatement` through `_cardAmounts`: `payable`, `cycleAmount` and `nextCut`. A card
 for which `cardStatement` returns null (no statement day, or not active) falls back to
 `max(0, -accountTotal)` payable with null `cycleAmount` and `nextCut`, and the row shows no cycle
@@ -201,7 +205,7 @@ caption. The statement contracts live in
 ## Navigation
 
 The Accounts Flow owns the Accounts segment's nested navigator. Tapping an account row pushes the
-scoped Transactions screen; the
+scoped Transactions screen, which `AccountsFlow` builds through its required `registerBuilder`; the
 "Excluding subpockets" and per-pocket expanded rows push narrower scopes. Account headers and pocket
 rows offer Edit by swiping start-to-end or using the Edit custom semantic action; it opens the
 source-edit form for that exact holder ID. AccountsFlow tags each scoped Transactions route with its
@@ -215,18 +219,18 @@ A scoped stack route is a `MoneyTransactionsRoute`, which carries `preferredSour
 (`app/lib/ui/money/money_flow.dart`: `activeMoneySourceProvider`,
 `app/lib/ui/accounts/money_navigation.dart`: `MoneyTransactionsRoute`, `scopedRegisterSourceId`)
 
-Account and source-edit forms use root `showAppSheet` routes with `shellSheetPresentation` as the
-live resolver. `showAccountFormSheet` and `showSourceEditFormSheet` call `showFormSheetThenInvalidate`
+Account and source-edit forms use root `showAppSheet` routes, which resolve their own presentation
+from the layout mode. `showAccountFormSheet` and `showSourceEditFormSheet` call `showFormSheetThenInvalidate`
 (`app/lib/ui/common/sheets/show_form_sheet_then_invalidate.dart`), which captures the exact route and
 waits for `route.completed` before invalidating the form provider. Installed/exiting AppSheet occupancy
-comes from the shared `shellSheetOccupancyProvider`; callers set no manual presentation flag.
+comes from the shared `sheetOccupancyProvider`; callers set no manual presentation flag.
 Accounts root actions have no detail to shift, so forms remain right-docked on open and desktop
 and bottom sheets on phone. Nested account type, day and parent AppSheets inherit coverage
 through their nearest non-AppSheet predecessor. The page slot's stable isolation wrappers keep
 Money, Budgets and Accounts Flow State mounted while a budget detail shifts under another sheet.
 (`app/lib/ui/accounts/account_form/account_form.dart`, `source_edit/source_edit_form.dart`,
-`app/lib/ui/shell/shell_sheet_presentation.dart`, `app/lib/ui/common/sheets/app_sheet_route.dart`,
-`app/lib/ui/shell/shell_pane_host.dart`)
+`app/lib/ui/common/sheets/sheet_presentation.dart`, `app/lib/ui/common/sheets/app_sheet_route.dart`,
+`app/lib/ui/common/layout/pane_host.dart`)
 
 ## Screens and flows
 

@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/common/plans/plan_projection.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/plans/plan_projection.dart';
 
 const _unknownCategoryLabel = 'Unknown';
 const _restorePrefix = 'Restore ';

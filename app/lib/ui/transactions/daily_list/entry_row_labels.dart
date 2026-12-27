@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 
 const _captionSeparator = ' / ';
 

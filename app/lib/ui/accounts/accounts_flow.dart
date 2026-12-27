@@ -11,13 +11,23 @@ import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
-import 'package:spendwise/ui/transactions/transactions_flow.dart';
-import 'package:spendwise/ui/transactions/transactions_scope.dart';
+
+typedef RegisterBuilder = Widget Function(
+  String title,
+  Set<String> scopeIDs,
+  VoidCallback onEnded,
+);
 
 class AccountsFlow extends FlowBase<AccountsStep> {
-  const new({required this.header, super.key, super.navigatorKey});
+  const new({
+    required this.header,
+    required this.registerBuilder,
+    super.key,
+    super.navigatorKey,
+  });
 
   final Widget header;
+  final RegisterBuilder registerBuilder;
 
   @override
   ConsumerState<AccountsFlow> createState() => _AccountsFlowState();
@@ -51,12 +61,12 @@ class _AccountsFlowState extends FlowBaseState<AccountsStep, AccountsFlow> {
     String title,
     Set<String> scopeIDs,
   ) {
-    final scope = TransactionsScope(title: title, scopeIDs: scopeIDs);
     final route = MoneyTransactionsRoute(
       preferredSourceId: scopeIDs.firstOrNull,
-      builder: (_) => TransactionsFlow(
-        initialScope: scope,
-        onEnded: () => Navigator.of(context).pop(),
+      builder: (_) => widget.registerBuilder(
+        title,
+        scopeIDs,
+        () => Navigator.of(context).pop(),
       ),
     );
     unawaited(pushAppRoute(context, route));

@@ -5,8 +5,8 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/main.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
+import 'package:spendwise/ui/shell/shell_app_content.dart';
 
 import '../../support/ui_test_timeout.dart';
 
@@ -18,15 +18,14 @@ class _Harness {
   late Route<dynamic> shell;
   late ProviderContainer container;
 
-  ShellSheetOccupancy get occupancy =>
-      container.read(shellSheetOccupancyProvider);
+  SheetOccupancy get occupancy => container.read(sheetOccupancyProvider);
 
   Widget buildHome(BuildContext context) {
     shell = ModalRoute.of(context)!;
     return Consumer(
       builder: (context, ref, _) {
         final covered = ref.watch(
-          shellSheetOccupancyProvider.select((o) => o.isCovered(shell)),
+          sheetOccupancyProvider.select((o) => o.isCovered(shell)),
         );
         builds.add(covered);
         return const Scaffold(body: Text('shell'));
@@ -36,8 +35,7 @@ class _Harness {
 
   AppSheetRoute<void> push({bool showNavigation = false}) {
     final route = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
-      showShellNavigation: showNavigation,
+      showsNavigation: showNavigation,
       builder: _sheetBody,
     );
     navigator.currentState!.push(route);
@@ -78,8 +76,8 @@ void main() {
     final second = ProviderContainer();
     addTearDown(first.dispose);
     addTearDown(second.dispose);
-    final firstOccupancy = first.read(shellSheetOccupancyProvider.notifier);
-    final secondOccupancy = second.read(shellSheetOccupancyProvider.notifier);
+    final firstOccupancy = first.read(sheetOccupancyProvider.notifier);
+    final secondOccupancy = second.read(sheetOccupancyProvider.notifier);
     expect(firstOccupancy, isNot(same(secondOccupancy)));
   });
 
@@ -87,10 +85,7 @@ void main() {
     'creation reserves nothing; installation covers until last exit',
     (tester) async {
       final harness = await _pump(tester);
-      final uninstalled = AppSheetRoute<void>(
-        presentation: AppSheetPresentation.phone,
-        builder: _sheetBody,
-      );
+      final uninstalled = AppSheetRoute<void>(builder: _sheetBody);
       expect(harness.occupancy.hasSheets, isFalse);
       expect(harness.occupancy.isCovered(harness.shell), isFalse);
       expect(harness.occupancy.isCovered(null), isFalse);
@@ -99,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(harness.occupancy.hasSheets, isTrue);
       expect(harness.occupancy.isCovered(harness.shell), isTrue);
-      expect(harness.occupancy.suppressesShellNavigation, isTrue);
+      expect(harness.occupancy.suppressesNavigation, isTrue);
       final nested = harness.push();
       await tester.pumpAndSettle();
       expect(nested.nearestNonSheetPredecessor, same(harness.shell));
@@ -115,7 +110,7 @@ void main() {
       await first.completed.timeout(_completionTimeout);
       expect(harness.occupancy.hasSheets, isFalse);
       expect(harness.occupancy.isCovered(harness.shell), isFalse);
-      expect(harness.occupancy.suppressesShellNavigation, isFalse);
+      expect(harness.occupancy.suppressesNavigation, isFalse);
     },
     timeout: uiTestTimeout,
   );
@@ -134,7 +129,7 @@ void main() {
       expect(harness.occupancy.hasSheets, isTrue);
       expect(harness.occupancy.isCovered(harness.shell), isFalse);
       expect(sheet.nearestNonSheetPredecessor, same(foreground));
-      expect(harness.occupancy.suppressesShellNavigation, isFalse);
+      expect(harness.occupancy.suppressesNavigation, isFalse);
       harness.navigator.currentState!.removeRoute(foreground);
       await tester.pumpAndSettle();
       expect(harness.occupancy.isCovered(harness.shell), isTrue);
@@ -158,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     await first.completed.timeout(_completionTimeout);
     expect(harness.occupancy.isCovered(harness.shell), isTrue);
-    expect(harness.occupancy.suppressesShellNavigation, isFalse);
+    expect(harness.occupancy.suppressesNavigation, isFalse);
     expect(nested.nearestNonSheetPredecessor, same(harness.shell));
     harness.navigator.currentState!.removeRoute(nested);
     await tester.pumpAndSettle();
@@ -215,7 +210,6 @@ void main() {
       final navigator = harness.navigator.currentState!;
       final result = showAppSheet<int>(
         navigator.overlay!.context,
-        presentation: AppSheetPresentation.phone,
         builder: _sheetBody,
       );
       await tester.pumpAndSettle();
@@ -242,18 +236,12 @@ void main() {
       find.byType(Navigator).first,
     );
     final container = ProviderScope.containerOf(navigator.context);
-    final subscription = container.listen(
-      shellSheetOccupancyProvider,
-      (_, _) {},
-    );
+    final subscription = container.listen(sheetOccupancyProvider, (_, _) {});
     addTearDown(subscription.close);
-    final sheet = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
-      builder: _sheetBody,
-    );
+    final sheet = AppSheetRoute<void>(builder: _sheetBody);
     navigator.push(sheet);
     await tester.pumpAndSettle();
-    final occupancy = container.read(shellSheetOccupancyProvider);
+    final occupancy = container.read(sheetOccupancyProvider);
     final predecessor = sheet.nearestNonSheetPredecessor;
     expect(predecessor, isNotNull);
     expect(occupancy.isCovered(predecessor), isTrue);
@@ -261,6 +249,6 @@ void main() {
     await tester.pumpAndSettle();
     await sheet.completed.timeout(_completionTimeout);
     await tester.pump();
-    expect(container.read(shellSheetOccupancyProvider).hasSheets, isFalse);
+    expect(container.read(sheetOccupancyProvider).hasSheets, isFalse);
   }, timeout: uiTestTimeout);
 }

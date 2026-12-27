@@ -1,9 +1,7 @@
 import 'package:domain/domain.dart';
-import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:spendwise/ui/format/format_locale.dart';
 
-final DateFormat _dayCaption = DateFormat('MMM yyyy EEE', formatLocale);
 final DateFormat _monthLabel = DateFormat('MMM yyyy', formatLocale);
 final DateFormat _yearLabel = DateFormat('yyyy', formatLocale);
 final DateFormat _fullDay = DateFormat('d MMM yyyy', formatLocale);
@@ -18,21 +16,6 @@ final DateFormat _monthShort = DateFormat('MMM', formatLocale);
 final DateFormat _monthFull = DateFormat('MMMM', formatLocale);
 final DateFormat _monthFullYear = DateFormat('MMMM yyyy', formatLocale);
 final DateFormat _monthInitial = DateFormat('MMMMM', formatLocale);
-
-@immutable
-class DayHeaderLabel {
-  const new({required this.dayNumber, required this.caption});
-
-  final String dayNumber;
-  final String caption;
-}
-
-DayHeaderLabel formatDayHeader(DateTime day) {
-  return DayHeaderLabel(
-    dayNumber: '${day.day}',
-    caption: _dayCaption.format(day),
-  );
-}
 
 String formatMonthLabel(DateTime month) => _monthLabel.format(month);
 

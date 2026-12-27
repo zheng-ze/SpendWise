@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 import '../../support/edit_entry_harness.dart';
-import '../../support/history_pane_harness.dart';
+import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
+import 'history_pane_harness.dart';
 
 const _openSize = Size(960, 720);
-const _phoneSize = Size(390, 844);
 const _editTitle = 'Edit entry';
 const ValueKey<String> _deleteKey = ValueKey('edit-entry-delete');
 const _headerAndRowDateCount = 2;
@@ -72,7 +72,7 @@ void main() {
     final history = await _pumpOpenHistory(tester);
     await _openPane(tester, history);
 
-    await tester.tap(find.byKey(shellDetailCloseKey));
+    await tester.tap(find.byKey(detailCloseKey));
     await tester.pumpAndSettle();
 
     expect(history.pane, findsNothing);
@@ -99,7 +99,7 @@ void main() {
   testWidgets('phone layout opens the Edit entry sheet', (tester) async {
     final history = await _pumpHistory(
       tester,
-      size: _phoneSize,
+      size: phoneWindow,
       platform: TargetPlatform.android,
     );
     addTearDown(() => closeAllSheets(tester));
@@ -163,7 +163,7 @@ void main() {
     history.formOf(history.first).setAmount(_editedAmount);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(shellDetailCloseKey));
+    await tester.tap(find.byKey(detailCloseKey));
     await tester.pumpAndSettle();
     await _openPane(tester, history);
 
@@ -181,12 +181,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsOneWidget);
 
-    await resizeShellWindow(tester, _phoneSize);
+    await resizeHistoryWindow(tester, phoneWindow);
 
     expect(history.pane, findsNothing);
     expect(find.byType(AppSheet), findsNothing);
 
-    await resizeShellWindow(tester, _openSize);
+    await resizeHistoryWindow(tester, _openSize);
 
     expect(history.pane, findsNothing);
   }, timeout: uiTestTimeout);

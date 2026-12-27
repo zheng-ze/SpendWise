@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 extension ShellDestinationDisplay on ShellDestination {
   String get label => switch (this) {

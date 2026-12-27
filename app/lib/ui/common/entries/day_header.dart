@@ -1,0 +1,111 @@
+import 'dart:math' as math;
+
+import 'package:decimal/decimal.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/entries/register_insets.dart';
+import 'package:spendwise/ui/format/amount_style.dart';
+import 'package:spendwise/ui/format/date_format.dart';
+import 'package:spendwise/ui/format/money_format.dart';
+import 'package:spendwise/ui/theme/edge_border.dart';
+import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const double _registerDayHeaderHeight = 46;
+
+double _registerDayHeaderExtent(TextScaler textScaler) {
+  final scaledDateFontSize = textScaler.scale(SpendWiseText.bodySize);
+  final twoLineContentHeight =
+      DayHeader._topInset +
+      DayHeader._bottomInset +
+      2 * edgeThickness +
+      2 * scaledDateFontSize;
+  return math.max(_registerDayHeaderHeight, twoLineContentHeight);
+}
+
+class DayHeader extends StatelessWidget {
+  const new({required this.day, required this.net, super.key});
+
+  final DateTime day;
+  final Decimal net;
+
+  static const _topInset = 10.0;
+  static const _bottomInset = 8.0;
+  static const _cornerRadius = 14.0;
+  static const _labelGap = 8.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final decoration = BoxDecoration(
+      color: colors.surface,
+      border: fullEdgeBorder(colors),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(_cornerRadius),
+      ),
+    );
+    final date = Text(
+      formatWeekdayDate(day),
+      style: context.text.body.copyWith(
+        fontWeight: SpendWiseText.semibold,
+        color: colors.text,
+      ),
+    );
+    final amount = AmountText.formatted(
+      text: formatMoney(net, symbol: false),
+      kind: amountKindOfSign(net),
+    );
+
+    return ColoredBox(
+      color: colors.base,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: registerPageMargin),
+        child: Container(
+          height: _registerDayHeaderExtent(MediaQuery.textScalerOf(context)),
+          decoration: decoration,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            registerInnerHorizontalInset,
+            _topInset,
+            registerInnerHorizontalInset,
+            _bottomInset,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: date),
+              const SizedBox(width: _labelGap),
+              amount,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const new({required this.day, required this.net, required this.textScaler});
+
+  final DateTime day;
+  final Decimal net;
+  final TextScaler textScaler;
+
+  @override
+  double get minExtent => _registerDayHeaderExtent(textScaler);
+
+  @override
+  double get maxExtent => _registerDayHeaderExtent(textScaler);
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return DayHeader(day: day, net: net);
+  }
+
+  @override
+  bool shouldRebuild(covariant DayHeaderDelegate oldDelegate) {
+    return oldDelegate.day != day ||
+        oldDelegate.net != net ||
+        oldDelegate.textScaler != textScaler;
+  }
+}

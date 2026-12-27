@@ -1,9 +1,7 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 
 import 'trends_test_support.dart';
@@ -87,7 +85,6 @@ void main() {
   test(
     'scope survives selection, paging, kind, mode, retry and preferences',
     () async {
-      SharedPreferences.setMockInitialValues({});
       final ledger = emptyTrendsLedger();
       addTrendsEntry(ledger, '-50', DateTime.utc(2025, 10, 4));
       addTrendsEntry(ledger, '-25', DateTime.utc(2026, 9, 4));
@@ -107,11 +104,8 @@ void main() {
       harness.viewModel.setKind(CategoryKind.income);
       harness.viewModel.setMode(AnalysisPeriodMode.year);
       harness.viewModel.retry();
-      await harness.container
-          .read(displayPreferencesProvider.notifier)
-          .replace(
-            DisplayPreferences(breakdownChart: BreakdownChart.categoryMap),
-          );
+      harness.container.read(trendsPreferencesFixture.notifier).value =
+          trendsPreferences(chart: BreakdownChart.categoryMap);
       await harness.settle();
 
       expect(

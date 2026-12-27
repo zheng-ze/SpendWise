@@ -5,16 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
-import '../../support/shell_sheet_harness.dart';
+import '../../support/ignore_entry.dart';
+import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
-
-const _phoneWindow = Size(390, 844);
 
 const _outsideSheetTap = Offset(20, 20);
 
@@ -94,25 +93,24 @@ List<OverviewWidgetKind> _savedKinds(ProviderContainer container) =>
     container.read(displayPreferencesProvider).overviewWidgets;
 
 Future<ProviderContainer> _pumpOverview(WidgetTester tester) async {
-  useShellWindow(tester, _phoneWindow);
+  useWindow(tester, phoneWindow);
   final ledger = Ledger(state: defaultState());
   final container = overviewContainer(
     ledger,
     preferences: DisplayPreferences(overviewWidgets: _seededKinds),
   );
-  await pumpShellApp(
+  await pumpWindowApp(
     tester,
     container,
-    bodies: {
-      ShellDestination.overview: (_) => OverviewFlow(
-        onHistorySelected: _ignore,
-        onBudgetsSelected: _ignore,
-        onTrendsSelected: _ignore,
-        onPlansSelected: () {},
-        onAddPlanSelected: () {},
-        onBudgetSelected: _ignoreBudget,
-      ),
-    },
+    home: OverviewFlow(
+      onHistorySelected: _ignore,
+      onBudgetsSelected: _ignore,
+      onTrendsSelected: _ignore,
+      onPlansSelected: () {},
+      onAddPlanSelected: () {},
+      onBudgetSelected: _ignoreBudget,
+      onEntryOpened: ignoreEntry,
+    ),
   );
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();

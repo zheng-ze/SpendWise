@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/money_calendar_visibility.dart';
 
 bool showsCard({
-  ShellLayoutMode mode = ShellLayoutMode.open,
+  LayoutMode mode = LayoutMode.open,
   HistoryContent content = HistoryContent.list,
   bool scoped = false,
 }) {
@@ -18,11 +18,11 @@ void main() {
     });
 
     test('shows on desktop layout with an unscoped list', () {
-      expect(showsCard(mode: ShellLayoutMode.desktop), isTrue);
+      expect(showsCard(mode: LayoutMode.desktop), isTrue);
     });
 
     test('hides on phone layout', () {
-      expect(showsCard(mode: ShellLayoutMode.phone), isFalse);
+      expect(showsCard(mode: LayoutMode.phone), isFalse);
     });
 
     test('hides for the calendar content', () {

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _numberPadDecimalLabel = '.';
+const _numberPadDecimalSemanticsLabel = 'Decimal point';
+const _numberPadBackspaceSemanticsLabel = 'Backspace';
 
 const _keyHeight = 48.0;
 
@@ -43,12 +46,12 @@ class NumberPad extends StatelessWidget {
       child: Text(value, style: context.text.row),
     );
     final decimal = _PadKey(
-      semanticLabel: numberPadDecimalSemanticsLabel,
+      semanticLabel: _numberPadDecimalSemanticsLabel,
       onTap: guard(onDecimal),
-      child: Text(numberPadDecimalLabel, style: context.text.row),
+      child: Text(_numberPadDecimalLabel, style: context.text.row),
     );
     final backspace = _PadKey(
-      semanticLabel: numberPadBackspaceSemanticsLabel,
+      semanticLabel: _numberPadBackspaceSemanticsLabel,
       onTap: guard(onBackspace),
       child: const Icon(Icons.backspace_outlined, size: _backspaceIconSize),
     );

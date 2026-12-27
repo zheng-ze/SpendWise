@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_destinations.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 

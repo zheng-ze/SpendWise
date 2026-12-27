@@ -79,6 +79,14 @@ Future<EditHost> pumpEditHost(WidgetTester tester, Ledger ledger) async {
   return host;
 }
 
+void expectEditSheetFor(String name, {required String not}) {
+  final sheet = find.byType(AppSheet);
+  expect(sheet, findsOneWidget);
+  expect(find.text('Edit entry'), findsWidgets);
+  expect(find.descendant(of: sheet, matching: find.text(name)), findsWidgets);
+  expect(find.descendant(of: sheet, matching: find.text(not)), findsNothing);
+}
+
 Future<void> closeAllSheets(WidgetTester tester) async {
   final sheets = find.byType(AppSheet, skipOffstage: false);
   while (sheets.evaluate().isNotEmpty) {

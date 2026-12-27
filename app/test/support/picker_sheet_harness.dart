@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
+import 'layout_scope_builder.dart';
 import 'sheet_contract.dart';
 
 const phoneTallSize = Size(320, 760);
@@ -30,6 +31,7 @@ Future<PickerOpener<T>> openPicker<T>(
   List<Override> overrides = const [],
 }) async {
   useSheetSize(tester, size);
+  final mode = size == desktopSize ? LayoutMode.desktop : LayoutMode.phone;
   final opener = PickerOpener<T>();
   final launcher = Builder(
     builder: (context) => TextButton(
@@ -44,17 +46,13 @@ Future<PickerOpener<T>> openPicker<T>(
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
-      child: MaterialApp(home: Scaffold(body: launcher)),
+      child: MaterialApp(
+        builder: layoutScopeBuilder(mode),
+        home: Scaffold(body: launcher),
+      ),
     ),
   );
   await tester.tap(find.text('open picker'));
   await tester.pumpAndSettle();
   return opener;
-}
-
-AppSheetPresentation Function(BuildContext) presentationFor(Size size) {
-  final presentation = size == desktopSize
-      ? AppSheetPresentation.desktop
-      : AppSheetPresentation.phone;
-  return (_) => presentation;
 }

@@ -5,8 +5,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spendwise/boot/app_settings_providers.dart';
+import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/import_providers.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
@@ -71,7 +72,10 @@ class _Harness {
     final disposals = _DisposalObserver();
     final container = ProviderContainer(
       observers: [disposals],
-      overrides: [moneyManagerImporterProvider.overrideWithValue(importer)],
+      overrides: [
+        moneyManagerImporterProvider.overrideWithValue(importer),
+        ...displayPreferenceBindings,
+      ],
     );
     addTearDown(container.dispose);
     return _Harness._(seeded, flush, container, disposals);
@@ -351,22 +355,15 @@ void main() {
     _expectLedgerUnchanged(harness, revision);
   });
 
-  test(
-    'setScanStripEnabled persists the value and refreshes the provider',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final harness = _Harness();
-      expect(
-        await harness.container.read(scanStripEnabledProvider.future),
-        isTrue,
-      );
+  test('setScanStripEnabled writes through to the preference', () async {
+    SharedPreferences.setMockInitialValues({});
+    final harness = _Harness();
+    expect(harness.container.read(scanStripEnabledProvider), isTrue);
 
-      await harness.notifier.setScanStripEnabled(value: false);
+    await harness.notifier.setScanStripEnabled(value: false);
 
-      expect(
-        await harness.container.read(scanStripEnabledProvider.future),
-        isFalse,
-      );
-    },
-  );
+    expect(harness.container.read(scanStripEnabledProvider), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('scanStripEnabled'), isFalse);
+  });
 }

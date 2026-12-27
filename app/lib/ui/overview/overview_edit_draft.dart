@@ -1,4 +1,5 @@
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 class OverviewEditDraft {
   new({

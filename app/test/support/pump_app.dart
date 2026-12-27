@@ -8,10 +8,12 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/window_binding.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import 'ledger_overrides.dart';
 import 'phone_shell.dart';
+import 'scan_strip_override.dart';
 
 enum ParitySize {
   phone(Size(320, 760)),
@@ -32,6 +34,7 @@ String paritySizeLabel(ParitySize size) => switch (size) {
 };
 
 const _devicePixelRatio = 1.0;
+const phoneWindow = Size(390, 844);
 
 Future<void> pumpApp(
   WidgetTester tester,
@@ -59,6 +62,7 @@ Future<void> pumpApp(
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       ...ledgerOverridesFrom(source),
       ...analysisBindings(notifier: analysis),
+      scanStripShownOverride,
       if (today != null) clockProvider.overrideWithValue(() => today),
       ...overrides,
     ],
@@ -77,4 +81,32 @@ Future<void> pumpApp(
   } else {
     await tester.pump();
   }
+}
+
+void useWindow(
+  WidgetTester tester,
+  Size size, {
+  FakeViewPadding padding = FakeViewPadding.zero,
+}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = _devicePixelRatio;
+  tester.view.padding = padding;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> pumpWindowApp(
+  WidgetTester tester,
+  ProviderContainer container, {
+  required Widget home,
+  Brightness? brightness,
+}) async {
+  final app = MaterialApp(
+    theme: brightness == null ? null : buildSpendWiseTheme(brightness),
+    builder: (_, child) => WindowBinding(child: child),
+    home: WindowShell(child: home),
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: app),
+  );
+  await tester.pumpAndSettle();
 }

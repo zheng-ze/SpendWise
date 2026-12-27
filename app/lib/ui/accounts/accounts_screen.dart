@@ -1,23 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/accounts/account_row.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_tile.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _accountsEmptyTitle = 'No accounts yet';
 
 bool accountsSplitComposition({
   required bool wideComposition,
@@ -63,9 +64,9 @@ class _AccountsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final netWorth = viewState.netWorth;
-    final pane = ShellPaneScope.of(context);
+    final pane = PaneScope.of(context);
     final wideComposition =
-        pane.mode != ShellLayoutMode.phone && !pane.sheetPresented;
+        pane.mode != LayoutMode.phone && !pane.sheetPresented;
     final summary = ResponsiveSummaryCard(
       metrics: [
         SummaryMetric(
@@ -95,7 +96,7 @@ class _AccountsList extends ConsumerWidget {
             padding: const EdgeInsets.only(top: _emptyTopPadding),
             child: Center(
               child: Text(
-                accountsEmptyTitle,
+                _accountsEmptyTitle,
                 style: context.text.title.copyWith(
                   color: context.colors.subtext,
                 ),

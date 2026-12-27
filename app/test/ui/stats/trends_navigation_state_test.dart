@@ -3,10 +3,8 @@ import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/trends/trends_calendar.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
@@ -96,7 +94,7 @@ Future<TrendsHarness> _controlled(List<String?> buckets) async {
   return harness;
 }
 
-Future<TrendsHarness> _seeded({DisplayPreferences? preferences}) async {
+Future<TrendsHarness> _seeded({BreakdownPreferences? preferences}) async {
   final harness = TrendsHarness(
     ledger: seededTrendsLedger(_today),
     today: _today,
@@ -220,9 +218,7 @@ void main() {
 
     test('subcategory and Direct rows open their main category', () async {
       final harness = await _seeded(
-        preferences: DisplayPreferences(
-          breakdownLevel: BreakdownLevel.subcategories,
-        ),
+        preferences: trendsPreferences(level: BreakdownLevel.subcategories),
       );
       final groceries = _categoryID(harness.ledger, 'Groceries');
       final rows = harness.ready.breakdown.rows;
@@ -316,16 +312,12 @@ void main() {
 
   group('step channel', () {
     test('a data refresh emits no step', () async {
-      SharedPreferences.setMockInitialValues({});
       final harness = await _seeded();
       final steps = harness.recordSteps();
 
       await harness.setToday(DateTime.utc(2026, 10, 4));
-      await harness.container
-          .read(displayPreferencesProvider.notifier)
-          .replace(
-            DisplayPreferences(breakdownChart: BreakdownChart.categoryMap),
-          );
+      harness.container.read(trendsPreferencesFixture.notifier).value =
+          trendsPreferences(chart: BreakdownChart.categoryMap);
       await harness.settle();
       _addDining(harness.ledger, _today);
       await harness.settle();

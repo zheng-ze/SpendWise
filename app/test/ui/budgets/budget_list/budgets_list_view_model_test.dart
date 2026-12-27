@@ -5,14 +5,16 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
+import 'package:spendwise/ui/common/budgets/budget_list_cards.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
@@ -72,6 +74,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(DateTime.utc(2026, 3, 3)),
@@ -134,6 +137,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
@@ -167,6 +171,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
@@ -336,6 +341,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
@@ -363,6 +369,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
@@ -445,6 +452,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
+        chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(paceToday),
         budgetsMonthChoiceProvider.overrideWith(

@@ -3,6 +3,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_counted_entry_list.dar
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_chart.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
@@ -28,10 +29,16 @@ const _failureTitle = "Couldn't load this budget";
 const _failureGap = 8.0;
 
 class BudgetDetailContent extends StatelessWidget {
-  const new({required this.viewState, required this.viewModel, super.key});
+  const new({
+    required this.viewState,
+    required this.viewModel,
+    required this.onEntryOpened,
+    super.key,
+  });
 
   final BudgetDetailViewState viewState;
   final BudgetDetailViewModel viewModel;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +67,7 @@ class BudgetDetailContent extends StatelessWidget {
         summary: summary,
         presentation: presentation,
         viewModel: viewModel,
+        onEntryOpened: onEntryOpened,
       );
     } else if (presentation.body == BudgetDetailBody.skeleton) {
       body = const LoadingTrays();
@@ -90,6 +98,7 @@ class _PopulatedContent extends StatelessWidget {
     required this.summary,
     required this.presentation,
     required this.viewModel,
+    required this.onEntryOpened,
   });
 
   final BudgetDetailViewState viewState;
@@ -97,6 +106,7 @@ class _PopulatedContent extends StatelessWidget {
   final BudgetDetailSummaryValues summary;
   final BudgetDetailPresentation presentation;
   final BudgetDetailViewModel viewModel;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +119,7 @@ class _PopulatedContent extends StatelessWidget {
     final entries = _EntriesSection(
       viewState: viewState,
       emptyCopy: presentation.emptyCopy,
+      onEntryOpened: onEntryOpened,
     );
 
     return Column(
@@ -204,10 +215,15 @@ class _ChartTray extends StatelessWidget {
 }
 
 class _EntriesSection extends StatelessWidget {
-  const new({required this.viewState, required this.emptyCopy});
+  const new({
+    required this.viewState,
+    required this.emptyCopy,
+    required this.onEntryOpened,
+  });
 
   final BudgetDetailViewState viewState;
   final BudgetDetailEmptyCopy? emptyCopy;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +235,7 @@ class _EntriesSection extends StatelessWidget {
     final Widget content = copy == null
         ? BudgetCountedEntryList(
             onDeleteEntry: viewState.deleteEntry,
+            onEntryOpened: onEntryOpened,
             state: viewState.ledgerState,
             counted: viewState.countedEntries,
           )

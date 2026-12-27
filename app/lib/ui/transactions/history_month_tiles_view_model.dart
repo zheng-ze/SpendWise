@@ -12,8 +12,8 @@ import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/history_month_tiles_view_state.dart';
 
 const _maximumBiggestRows = 3;

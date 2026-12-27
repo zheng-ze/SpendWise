@@ -2,17 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/row_tap.dart';
-import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
-const ShellLayoutMode _frameMode = ShellLayoutMode.phone;
+const LayoutMode _frameMode = LayoutMode.phone;
 const _sheetTitle = 'Edit plan';
 const _repeatLabel = 'Repeat';
 const _newName = 'Flat rent';
@@ -26,17 +27,17 @@ final Finder _nameField = find
 
 Future<ProviderContainer> _pumpEdit(
   WidgetTester tester,
-  ShellLayoutMode mode,
+  LayoutMode mode,
   Brightness brightness,
   Ledger ledger,
 ) async {
-  final container = await pumpPlansShell(
+  final container = await pumpPlansHost(
     tester,
     mode: mode,
     ledger: ledger,
     brightness: brightness,
   );
-  await tapPlan(tester, plansShellExpensePlan.id);
+  await tapPlan(tester, plansExpensePlan.id);
   await tester.tap(_editButton);
   await tester.pumpAndSettle();
   return container;
@@ -45,10 +46,10 @@ Future<ProviderContainer> _pumpEdit(
 void main() {
   const mode = _frameMode;
   const brightness = Brightness.light;
-  final label = 'mo-plan-edit ${shellModeLabel(mode)} (light)';
+  final label = 'mo-plan-edit ${layoutModeLabel(mode)} (light)';
 
   testWidgets('$label tapping outside writes nothing', (tester) async {
-    final ledger = buildPlansShellLedger();
+    final ledger = buildPlansLedger();
     await _pumpEdit(tester, mode, brightness, ledger);
     final revision = ledger.revision;
 
@@ -61,17 +62,16 @@ void main() {
   }, timeout: uiTestTimeout);
 
   testWidgets('a changed selection removes the open sheet', (tester) async {
-    final ledger = buildPlansShellLedger();
+    final ledger = buildPlansLedger();
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
       ledger,
     );
     final revision = ledger.revision;
 
-    container.read(selectedPlanProvider.notifier).value =
-        plansShellIncomePlan.id;
+    container.read(selectedPlanProvider.notifier).value = plansIncomePlan.id;
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);
@@ -81,13 +81,12 @@ void main() {
   testWidgets('replacing the ledger removes the open sheet', (tester) async {
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
-      buildPlansShellLedger(),
+      buildPlansLedger(),
     );
 
-    container.read(plansShellLedgerFixture.notifier).state =
-        buildPlansShellLedger();
+    container.read(ledgerFixture.notifier).state = buildPlansLedger();
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);
@@ -96,15 +95,14 @@ void main() {
   testWidgets('removing the form also closes its open picker', (tester) async {
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
-      buildPlansShellLedger(),
+      buildPlansLedger(),
     );
     await tapRow(tester, find.widgetWithText(ListTile, _repeatLabel));
     expect(find.byType(AppPickerSheet), findsOneWidget);
 
-    container.read(plansShellLedgerFixture.notifier).state =
-        buildPlansShellLedger();
+    container.read(ledgerFixture.notifier).state = buildPlansLedger();
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);
@@ -112,10 +110,10 @@ void main() {
   }, timeout: uiTestTimeout);
 
   testWidgets('deleting the plan removes the open sheet', (tester) async {
-    final ledger = buildPlansShellLedger();
-    await _pumpEdit(tester, ShellLayoutMode.open, Brightness.light, ledger);
+    final ledger = buildPlansLedger();
+    await _pumpEdit(tester, LayoutMode.open, Brightness.light, ledger);
 
-    ledger.commands.deletePlan(plansShellExpensePlan.id);
+    ledger.commands.deletePlan(plansExpensePlan.id);
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);

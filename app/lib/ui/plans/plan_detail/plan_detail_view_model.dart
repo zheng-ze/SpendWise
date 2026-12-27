@@ -7,10 +7,10 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
+import 'package:spendwise/ui/common/plans/plan_projection.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/plans/plan_projection.dart';
 
 const _endedLabel = 'Ended';
 const _notYetLabel = 'Not yet';

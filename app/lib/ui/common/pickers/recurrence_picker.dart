@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
 const _titleLabel = 'Repeat';
 
@@ -21,14 +20,12 @@ extension RecurrenceFrequencyLabel on RecurrenceFrequency {
 
 Future<RecurrenceFrequency?> showRecurrencePickerSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   RecurrenceFrequency? selected,
   bool includesNoRepeat = true,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final outcome = showPickerAppSheet<_RecurrenceOutcome>(
     context,
-    presentation: sheetPresentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => AppPickerSheet(
       title: _titleLabel,

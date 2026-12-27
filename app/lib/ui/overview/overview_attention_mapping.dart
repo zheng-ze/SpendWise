@@ -1,9 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 class OverviewAttention extends Equatable {
   new({required this.countLabel, required List<OverviewEntryRow> rows})

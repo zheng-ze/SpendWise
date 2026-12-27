@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _sheetTitle = "Couldn't import";
@@ -23,8 +22,6 @@ Future<void> showImportErrorsSheet(
 }) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
     builder: (_) => ImportErrorsSheet(messages: messages),
   );
 }

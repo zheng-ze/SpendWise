@@ -23,7 +23,7 @@ void main() {
   testWidgets('a retired Add opens no calendar after the Ends choice', (
     tester,
   ) async {
-    final harness = await pumpShell(tester);
+    final harness = await pumpEntryHost(tester);
     await openAdd(tester, harness);
     await _makeRecurring(tester);
     await tapRow(tester, _entryRow('ends'), scrollIntoView: true);
@@ -41,7 +41,7 @@ void main() {
   testWidgets('a save before the Add sheet is mounted closes it once', (
     tester,
   ) async {
-    final harness = await pumpShell(tester);
+    final harness = await pumpEntryHost(tester);
     harness.opened = harness.open();
     await harness.container.read(entryFormViewModelProvider(null).future);
     fillEntry(harness);

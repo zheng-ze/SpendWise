@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:test_support/test_support.dart';
 
@@ -93,37 +92,4 @@ void main() {
       });
     },
   );
-
-  test('an unset month follows today into a new month', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    var now = localDateTime(2026, 10, 3, 12);
-    final container = _containerWith(() => now);
-    final ticker = _tickerFor(container);
-
-    expect(container.read(budgetsMonthProvider), DateTime.utc(2026, 10));
-
-    now = localDateTime(2026, 11, 2, 9);
-    ticker.didChangeAppLifecycleState(AppLifecycleState.resumed);
-
-    expect(container.read(budgetsMonthProvider), DateTime.utc(2026, 11));
-  });
-
-  test('a chosen month stays across a day rollover', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    var now = localDateTime(2026, 10, 3, 12);
-    final container = _containerWith(() => now);
-    final ticker = _tickerFor(container);
-    container.listen(budgetsMonthProvider, (_, _) {});
-
-    container.read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
-      2026,
-      9,
-    );
-
-    now = localDateTime(2026, 11, 2, 9);
-    ticker.didChangeAppLifecycleState(AppLifecycleState.resumed);
-
-    expect(container.read(todayProvider), DateTime.utc(2026, 11, 2));
-    expect(container.read(budgetsMonthProvider), DateTime.utc(2026, 9));
-  });
 }

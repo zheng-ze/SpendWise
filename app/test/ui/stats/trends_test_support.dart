@@ -6,12 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/breakdown_preferences_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -27,6 +28,38 @@ const checkingSourceID = '11111111-1111-1111-1111-111111111111';
 const foodCategoryID = '33333333-3333-3333-3333-333333333333';
 const payCategoryID = '44444444-4444-4444-4444-444444444444';
 const hiddenCategoryID = '66666666-6666-6666-6666-666666666666';
+
+BreakdownPreferences trendsPreferences({
+  BreakdownChart chart = BreakdownChart.donut,
+  BreakdownLevel level = BreakdownLevel.categories,
+  ChartColours colours = ChartColours.categoryColours,
+}) => (chart: chart, level: level, colours: colours);
+
+class TrendsPreferences extends Notifier<BreakdownPreferences> {
+  new(this._initial);
+
+  final BreakdownPreferences _initial;
+
+  @override
+  BreakdownPreferences build() => _initial;
+
+  BreakdownPreferences get value => state;
+
+  set value(BreakdownPreferences next) => state = next;
+}
+
+final trendsPreferencesFixture =
+    NotifierProvider<TrendsPreferences, BreakdownPreferences>(
+      () => TrendsPreferences(trendsPreferences()),
+    );
+
+List<Override> trendsPreferenceOverrides(BreakdownPreferences? initial) => [
+  if (initial != null)
+    trendsPreferencesFixture.overrideWith(() => TrendsPreferences(initial)),
+  breakdownPreferencesProvider.overrideWith(
+    (ref) => ref.watch(trendsPreferencesFixture),
+  ),
+];
 
 Ledger emptyTrendsLedger() {
   final ledger = Ledger();
@@ -81,14 +114,13 @@ class TrendsHarness {
     required this.ledger,
     required this.today,
     AnalysisRunner? runner,
-    DisplayPreferences? preferences,
+    BreakdownPreferences? preferences,
     AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
     List<Override> overrides = const [],
   }) {
     container = ProviderContainer(
       overrides: [
-        if (preferences != null)
-          initialDisplayPreferencesProvider.overrideWithValue(preferences),
+        ...trendsPreferenceOverrides(preferences),
         ...ledgerOverrides(ledger),
         ...analysisBindings(notifier: analysis),
         clockProvider.overrideWithValue(() => today),
@@ -154,7 +186,7 @@ Future<void> pumpTrends(
   required Ledger? ledger,
   required DateTime today,
   AnalysisRunner? runner,
-  DisplayPreferences? preferences,
+  BreakdownPreferences? preferences,
   Widget home = const TrendsScreen(),
   Size size = trendsPhoneSize,
   Brightness brightness = Brightness.light,
@@ -162,8 +194,7 @@ Future<void> pumpTrends(
 }) async {
   final container = ProviderContainer(
     overrides: [
-      if (preferences != null)
-        initialDisplayPreferencesProvider.overrideWithValue(preferences),
+      ...trendsPreferenceOverrides(preferences),
       ...ledgerOverrides(ledger),
       ...analysisBindings(),
       clockProvider.overrideWithValue(() => today),

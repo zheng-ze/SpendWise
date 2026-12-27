@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
@@ -30,7 +29,6 @@ class ParentChoice {
 
 Future<ParentChoice?> showParentPickerSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) presentation,
   required List<TransactionCategory> parents,
   required String? currentParentID,
   PickerRouteCallback? onRouteCreated,
@@ -61,7 +59,6 @@ Future<ParentChoice?> showParentPickerSheet({
   );
   return showPickerAppSheet<ParentChoice>(
     context,
-    presentation: presentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => sheet,
   );

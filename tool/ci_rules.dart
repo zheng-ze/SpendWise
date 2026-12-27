@@ -115,7 +115,7 @@ final List<PathRule> pathRules = [
     pattern: RegExp(
       '^app/lib/persistence/database/'
       r'|^app/lib/boot/platform_info\.dart$'
-      r'|^app/lib/ui/shell/shell_providers\.dart$',
+      r'|^app/lib/ui/common/layout/layout_mode\.dart$',
     ),
     marksPackage: true,
     followsImports: true,

@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -25,6 +28,7 @@ ProviderContainer _container() {
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
+      chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
       ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     ],
@@ -41,7 +45,12 @@ Future<void> _mountFlow(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        home: phoneShell(const BudgetsFlow(header: SizedBox.shrink())),
+        home: phoneShell(
+          const BudgetsFlow(
+            header: SizedBox.shrink(),
+            onEntryOpened: ignoreEntry,
+          ),
+        ),
       ),
     ),
   );

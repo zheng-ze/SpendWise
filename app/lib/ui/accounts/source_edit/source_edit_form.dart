@@ -7,8 +7,12 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
+
+const _sourceTransfersInTitle = 'Transfers in count as expenses';
+const _sourceTransfersInSubtitle =
+    'When on, money transferred into this holder is treated as '
+    'spending in analysis.';
+const _sourceNetWorthTitle = 'Include in net worth';
 
 const _loadingTitle = 'Edit Account';
 const _loadErrorTitle = "Couldn't load this account";
@@ -24,8 +28,6 @@ Future<void> showSourceEditFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
     builder: (_) => SourceEditForm(holderID: holderID),
   );
 }
@@ -82,15 +84,15 @@ class _SourceEditFormBody extends StatelessWidget {
     final title = formState.isAccount ? _accountTitle : _subpocketTitle;
     final transferSwitch = SwitchListTile(
       contentPadding: _fieldContentPadding,
-      title: const Text(sourceTransfersInTitle),
-      subtitle: const Text(sourceTransfersInSubtitle),
+      title: const Text(_sourceTransfersInTitle),
+      subtitle: const Text(_sourceTransfersInSubtitle),
       value: formState.incomingTransfersAsExpenses,
       onChanged: (value) =>
           viewModel.setIncomingTransfersAsExpenses(value: value),
     );
     final netWorthSwitch = SwitchListTile(
       contentPadding: _fieldContentPadding,
-      title: const Text(sourceNetWorthTitle),
+      title: const Text(_sourceNetWorthTitle),
       value: formState.includeInNetWorth,
       onChanged: (value) => viewModel.setIncludeInNetWorth(value: value),
     );

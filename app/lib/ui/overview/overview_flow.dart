@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_account_picker_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_sheet.dart';
@@ -12,8 +14,6 @@ import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
 import 'package:spendwise/ui/overview/overview_screen.dart';
 import 'package:spendwise/ui/overview/overview_steps.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 class OverviewFlow extends FlowBase<OverviewStep> {
   const new({
@@ -23,6 +23,7 @@ class OverviewFlow extends FlowBase<OverviewStep> {
     required this.onPlansSelected,
     required this.onAddPlanSelected,
     required this.onBudgetSelected,
+    required this.onEntryOpened,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class OverviewFlow extends FlowBase<OverviewStep> {
   final VoidCallback onPlansSelected;
   final VoidCallback onAddPlanSelected;
   final ValueChanged<String> onBudgetSelected;
+  final EntryOpener onEntryOpened;
 
   @override
   ConsumerState<OverviewFlow> createState() => _OverviewFlowState();
@@ -58,7 +60,7 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
       case OverviewBudgetRequested(:final budgetID):
         widget.onBudgetSelected(budgetID);
       case OverviewEntryRequested(:final entryId):
-        unawaited(openEditEntry(context: context, ref: ref, entryId: entryId));
+        widget.onEntryOpened(context, entryId);
       case OverviewEditOverviewRequested():
         unawaited(openEditOverview(context));
       case OverviewAccountPickerRequested(:final choices, :final chosen):
@@ -93,9 +95,9 @@ class _OverviewFlowState extends FlowBaseState<OverviewStep, OverviewFlow> {
 
   @override
   Widget buildRoot(BuildContext context) {
-    return ShellPaneHost(
+    return PaneHost(
       pageBuilder: (context, presentation) => OverviewScreen(
-        layoutMode: ShellPaneScope.of(context).mode,
+        layoutMode: PaneScope.of(context).mode,
         presentation: presentation,
       ),
     );

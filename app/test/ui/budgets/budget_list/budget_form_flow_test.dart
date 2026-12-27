@@ -2,20 +2,24 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _addLabel = 'Add budget';
 const _pickerTitle = 'Choose category';
@@ -45,8 +49,11 @@ Ledger _ledgerWith() {
 Future<ProviderContainer> _pumpFlow(WidgetTester tester, Ledger ledger) async {
   await pumpApp(
     tester,
-    const BudgetsFlow(header: SizedBox.shrink()),
+    const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry),
     ledger: ledger,
+    overrides: [
+      chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
+    ],
   );
   return ProviderScope.containerOf(tester.element(find.byType(BudgetsFlow)));
 }
@@ -126,17 +133,13 @@ void main() {
   testWidgets(
     'a live resize keeps the route and draft and swaps pad for field',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await _openForm(tester);
       await _enterAmount(tester, '42');
       await _openPicker(tester);
       final state = tester.state(find.byType(BudgetForm));
 
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.desktop;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.desktop;
       await tester.pumpAndSettle();
       expect(find.text(_pickerTitle), findsOneWidget);
       await tester.tapAt(_outsideTap);

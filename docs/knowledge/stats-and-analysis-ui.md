@@ -14,7 +14,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
 ## Key files
 
 - `app/lib/ui/stats/trends_flow.dart` and `trends_screen.dart` - the nested Flow and page; the Flow
-  root resolves phone versus the shared open/desktop composition from `ShellPaneScope.mode` once.
+  root resolves phone versus the shared open/desktop composition from `PaneScope.mode` once.
   `TrendsScreen` owns the page scroller and a `PageHeader` titled "Trends" whose back control appears only when the Flow supplies `onBackPressed`.
 - `app/lib/ui/stats/trends/` - `trends_intent.dart` (the route-owned intent notifier; the intent value, grid and page
   arithmetic live in `packages/analysis/lib/trends/trends_intent.dart` and `trends_calendar.dart`), `trends_projection.dart` (reads the `TrendsPageQuery` once and gates readiness),
@@ -40,7 +40,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   synchronous query projection, scope/breakdown presentation, and the drill-down screen.
 - `app/lib/ledger/analysis_queries.dart` - shared mixed-read entry points and revision-aware
   analysis ownership for Category Detail.
-- `app/lib/ui/common/lists/flat_entry_sliver.dart` - the lazy selected-period entry list with
+- `app/lib/ui/stats/category_detail/flat_entry_sliver.dart` - the lazy selected-period entry list with
   tap-to-view and swipe-delete.
 - `app/lib/ui/common/sheets/sliver_tray.dart` - the shared sliver tray used by the Category Detail
   trend card.
@@ -83,7 +83,7 @@ shared query values and has no direct cache listeners. Provider dependencies
 own route lifetime; the shared session and `AnalysisQueries` retain refresh, replacement and cache
 ownership (`app/lib/ui/stats/category_detail/category_detail_view_model.dart`,
 `app/test/ui/stats/category_detail/category_detail_lifecycle_test.dart`,
-`app/test/boot/category_detail_cache_retry_test.dart`).
+`app/test/ui/stats/category_detail/category_detail_cache_retry_test.dart`).
 
 The category breakdown filters items by kind and window, rolls up to main-category or subcategory
 buckets, and sorts by amount descending (`packages/analysis/lib/breakdowns/category_breakdown.dart`).
@@ -102,8 +102,8 @@ auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitter`; it 
 `SectionState<TrendsBody>`: `SectionLoading`, `SectionFailed`, or `SectionReady` holding
 `TrendsEmptyBody` (ledger has no records) or `TrendsReadyBody`, and whose `step` is the pending
 `TrendsStep`.
-It reactively watches `breakdownChart`, `breakdownLevel` and `chartColours` through a selection of
-`displayPreferencesProvider`. Each build copies category names, parent IDs and saved hex colours
+It reactively watches the breakdown chart, level and chart colours through
+`breakdownPreferencesProvider`. Each build copies category names, parent IDs and saved hex colours
 from the ready Ledger into an immutable map for that revision (`TrendsNotifier.build`).
 The shared month grid displays January through December and pages one calendar year at a time,
 preserving the selected month within the year. Its bounds are the complete calendar years supported
@@ -164,15 +164,16 @@ Insights in the shared open/desktop composition; phone renders the selected-peri
 (`app/lib/ui/stats/trends/trends_insights_card.dart`,
 `app/lib/ui/stats/trends/trends_open_layout.dart`).
 
-The open and desktop shell modes share `TrendsOpenLayout`; the Flow root maps `ShellPaneScope.mode`
+The open and desktop shell modes share `TrendsOpenLayout`; the Flow root maps `PaneScope.mode`
 to phone or shared composition once. The shared layout puts kind, mode and period controls beside the
 period chart in a full-width top card. Below it, at or above a 640 dp content width, the whole page
-is one Overview waterfall (`OverviewWaterfall`, two columns, `rowGap` 0 because the cards carry their own top padding) whose cards flow into the shortest column
-in the order shared breakdown, selected-period headline, chart-free Category averages, Insights,
-Category movers, Fixed vs flexible, Savings rate, Day-of-week pattern. Category averages show
-selected-period amounts against monthly or yearly averages and include Compared with usual only in
-month mode. Below 640 dp the page is one column in the order shared breakdown, Insights, headline,
-Category averages, then `TrendsTilesColumn` with the four tiles. The threshold also switches the top
+is one waterfall (`Waterfall`, two columns, `rowGap` 0 because the cards carry their own top padding)
+whose cards flow into the shortest column in the order shared breakdown, selected-period headline,
+chart-free Category averages, Insights, Category movers, Fixed vs flexible, Savings rate, Day-of-week
+pattern. Category averages show selected-period amounts against monthly or yearly averages and
+include Compared with usual only in month mode. Below 640 dp the page is one column in the order
+shared breakdown, Insights, headline, Category averages, then `TrendsTilesColumn` with the four
+tiles. The threshold also switches the top
 card between controls beside the chart and stacked; it does not change shell mode. One page `SingleChildScrollView` contains the entire
 composition. Phone keeps its own controls and renders, in order, the period card, the
 selected-period breakdown and `TrendsTilesColumn` with the four tiles
@@ -378,7 +379,7 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 - Analysis-driven totals can differ from Transactions for the same month because analysis also
   applies category inclusion gates. Both totals respect entry-level `includeInAnalysis` and count
   treat-as-expense transfers (`classify`, `Accounting.totals`,
-  `app/test/ui/transactions_stats_totals_parity_test.dart`).
+  `app/test/ui/transactions/transactions_stats_totals_parity_test.dart`).
 - Treat-as-expense transfers are classified into synthetic account-type buckets; the Trends
   breakdown labels those buckets and keeps them non-navigable
   (`app/lib/ui/stats/trends/trends_breakdown.dart:projectBreakdownRow`).
@@ -411,4 +412,4 @@ Budgets live in the Money Budgets segment. Trends does not mount `BudgetsFlow`
 - Category Detail's scope, breakdown ordering/shares, mode-relative incoming mark, selected empty
   period projection, lifecycle, and replacement-cache behavior have focused tests
   (`app/test/ui/stats/category_detail/`,
-  `app/test/boot/category_detail_cache_retry_test.dart`).
+  `app/test/ui/stats/category_detail/category_detail_cache_retry_test.dart`).

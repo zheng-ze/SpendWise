@@ -154,8 +154,8 @@ push or a modal launch. The shell mounts only the selected destination, so no
 hidden History instance exists that could act on or clear a screen `Step`. Replaces the earlier `NavigationIntent` field. See ADR-0059.
 
 `AppShell` (`app/lib/ui/shell/app_shell.dart`) itself gets no ViewModel: its only state is
-the layout mode (`shellLayoutModeProvider`, resolving `ShellLayoutMode.phone`, `ShellLayoutMode.open`
-or `ShellLayoutMode.desktop` from fixed platform facts plus the current logical window size),
+the layout mode (`layoutModeProvider`, resolving `LayoutMode.phone`, `LayoutMode.open`
+or `LayoutMode.desktop` from fixed platform facts plus the current logical window size),
 with no async loading and no domain import. Web, macOS, Windows and Linux always use desktop;
 on iOS and Android the window uses open exactly when at least 600 dp wide and at least 480 dp
 high (both inclusive), otherwise phone, following runtime size changes with no hysteresis. Phones are locked to portrait where the platform honours the request (iPhone `UISupportedInterfaceOrientations` lists portrait only; Android `MainActivity` requests portrait through `requestedOrientation` while `smallestScreenWidthDp` is below 600 and re-applies on configuration change), but Android multi-window can ignore the request and still present a landscape-shaped window; tablets and unfolded foldables keep every orientation, and the 600 x 480 dp rule and its landscape-window tests are unchanged and still cover those cases. The
@@ -182,15 +182,17 @@ per request: Add-only dismissal closes exactly the captured Add route, one mount
 subscription feeds the shared handlers, and the accepted request completes when the route is
 removed. Every exit retires the session once, invalidates the receipt coordinator in a deferred step
 and releases ownership at route completion.
+`app/lib/ui/` is layered (shell, money, features, common, base); features never import each other and
+link through callbacks their host supplies (`docs/knowledge/ui-framework-mvvm.md`, UI layers).
 Transactions has no local Add or Edit source control. It mounts one Flow per destination directly, with no
 shell-level `Navigator` of its own — each Flow already owns its own, per the Flow entry above. This
 was issue #30's last open "does `shell` need a migration ticket" question, closed by issue #39.
-`ShellPaneScope` supplies the shell mode, safe body width and whether the existing Add route is
-presented. `ShellPaneHost` keeps its page child at one element location and calls its page builder
-with bounded constraints and `ShellPagePresentation.fullPage` or `singleColumn`. In open mode, for
+`PaneScope` supplies the layout mode, safe body width and whether the existing Add route is
+presented. `PaneHost` keeps its page child at one element location and calls its page builder
+with bounded constraints and `PagePresentation.fullPage` or `singleColumn`. In open mode, for
 safe body width W, the page is W/2 wide when a detail or Add occupies the right half and W - 72 dp
 wide otherwise. A visible detail starts at W/2 and is W/2 - 72 dp wide; the rail gutter is reserved
-once. `ShellDetail` supplies stable identity, title, body builder and Close callback, with optional
+once. `PaneDetail` supplies stable identity, title, body builder and Close callback, with optional
 subtitle and header actions. The host owns the divider, pinned detail header and Close button;
 page and detail body builders own scrolling. A detail hidden by mode or Add stays offstage with feature
 selection intact. The host never pushes or pops routes. A supplied floating action is
@@ -209,7 +211,7 @@ replacement selection. The Flow preserves unrelated routes and waits to push a m
 its page is exposed. Exactly one exposed detail matches the latest selection. Desktop detail
 presentation remains feature-owned.
 
-The shared `showShellConfirmation<T>` route belongs to the root Navigator and returns the caller's
+The shared `showConfirmation<T>` route belongs to the root Navigator and returns the caller's
 result; dismissal returns null. In open mode it centers a maximum 308 dp dialog over the combined
 pane region, blocks the entire window with a transparent barrier, and dims only the pane region
 before the 72 dp rail gutter. Phone and desktop remain centered over the full window. Delete and

@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 const _ownBalanceLabel = 'Own balance';

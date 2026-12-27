@@ -2,47 +2,36 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
+import 'package:spendwise/ui/common/layout/pane_geometry.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/shell/open_rail.dart';
-import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_entry.dart';
+import 'package:spendwise/ui/common/sheets/sheet_navigation_scope.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 
 const Offset _paintOrigin = Offset.zero;
-const _railRightPadding = EdgeInsetsDirectional.only(end: openRailRightInset);
-const _railBottomPadding = EdgeInsetsDirectional.only(
-  bottom: openRailBottomInset,
-);
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
-  required AppSheetPresentation presentation,
   required WidgetBuilder builder,
-  AppSheetPresentation Function(BuildContext)? presentationResolver,
-  bool showShellNavigation = false,
+  bool showsNavigation = false,
   void Function(AppSheetRoute<T>)? onRouteCreated,
 }) {
   final route = AppSheetRoute<T>(
-    presentation: presentation,
-    presentationResolver: presentationResolver,
     builder: builder,
-    showShellNavigation: showShellNavigation,
+    showsNavigation: showsNavigation,
   );
   onRouteCreated?.call(route);
   return pushAppRoute(context, route, rootNavigator: true);
 }
 
-class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
-  new({
-    required this.presentation,
-    required this.builder,
-    this.showShellNavigation = false,
-    this.presentationResolver,
-  }) : _livePresentation = presentation;
+class AppSheetRoute<T> extends ModalRoute<T> implements SheetEntry {
+  new({required this.builder, this.showsNavigation = false});
 
   static const _transitionMillis = 220;
 
@@ -59,20 +48,16 @@ class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
   final WidgetBuilder builder;
 
   @override
-  final bool showShellNavigation;
+  final bool showsNavigation;
 
-  final AppSheetPresentation presentation;
-
-  final AppSheetPresentation Function(BuildContext)? presentationResolver;
-
-  AppSheetPresentation _livePresentation;
+  AppSheetPresentation _livePresentation = AppSheetPresentation.phone;
 
   bool _barrierUpdateScheduled = false;
 
   bool get dimsBackground => _livePresentation == AppSheetPresentation.phone;
 
   bool _disposed = false;
-  ShellSheetOccupancyNotifier? _occupancy;
+  SheetOccupancyNotifier? _occupancy;
   Route<dynamic>? _predecessor;
 
   @override
@@ -94,31 +79,28 @@ class AppSheetRoute<T> extends ModalRoute<T> implements ShellSheetEntry {
 
   @override
   void install() {
-    super.install();
     final context = navigator?.context;
+    if (context != null) {
+      final mode = LayoutModeScope.read(context);
+      _livePresentation = sheetPresentationForMode(mode);
+    }
+    super.install();
     if (context == null) return;
     final scope = context
         .findAncestorWidgetOfExactType<UncontrolledProviderScope>();
-    final occupancy = scope?.container.read(
-      shellSheetOccupancyProvider.notifier,
-    );
+    final occupancy = scope?.container.read(sheetOccupancyProvider.notifier);
     _occupancy = occupancy;
     occupancy?.register(this);
     unawaited(_releaseWhenCompleted(occupancy));
   }
 
-  Future<void> _releaseWhenCompleted(
-    ShellSheetOccupancyNotifier? occupancy,
-  ) async {
+  Future<void> _releaseWhenCompleted(SheetOccupancyNotifier? occupancy) async {
     await completed;
     occupancy?.release(this);
   }
 
-  AppSheetPresentation resolveLive(BuildContext context) =>
-      presentationResolver?.call(context) ?? presentation;
-
   AppSheetPresentation syncPresentation(BuildContext context) {
-    final live = resolveLive(context);
+    final live = sheetPresentationOf(context);
     if (live == _livePresentation) return live;
     _livePresentation = live;
     _scheduleBarrierUpdate();
@@ -243,8 +225,9 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
       alertTop: alertTop,
       bounds: bounds,
     );
-    final showsRail = widget.route.showShellNavigation && open;
-    final navigation = showsRail ? const _OpenRailOverlay() : null;
+    final navigation = widget.route.showsNavigation && open
+        ? SheetNavigationScope.maybeOf(context)
+        : null;
     return AppSheetAlertSlot(
       presentation: presentation,
       alerts: widget.route._alerts,
@@ -254,45 +237,12 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
   }
 
   Rect _dockedBounds(Size size, EdgeInsets padding, bool desktop) {
-    final mode = desktop ? ShellLayoutMode.desktop : ShellLayoutMode.open;
-    return resolveShellPaneGeometry(
+    final mode = desktop ? LayoutMode.desktop : LayoutMode.open;
+    return resolvePaneGeometry(
       mode: mode,
       windowSize: size,
       padding: padding,
     ).sheetBounds;
-  }
-}
-
-class _OpenRailOverlay extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedDestinationProvider);
-    final rail = OpenRail(
-      selected: selected,
-      onDestinationSelected: (destination) =>
-          _selectAndDismiss(context, ref, destination),
-      onAdd: () {},
-    );
-    final safeRail = SafeArea(left: false, right: false, child: rail);
-    final positioned = Align(
-      alignment: AlignmentDirectional.bottomEnd,
-      child: Padding(
-        padding: _railRightPadding + _railBottomPadding,
-        child: safeRail,
-      ),
-    );
-    return Material(type: MaterialType.transparency, child: positioned);
-  }
-
-  void _selectAndDismiss(
-    BuildContext context,
-    WidgetRef ref,
-    ShellDestination destination,
-  ) {
-    ref.read(selectedDestinationProvider.notifier).value = destination;
-    Navigator.of(context, rootNavigator: true).maybePop();
   }
 }
 

@@ -4,16 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_route.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
 import 'package:spendwise/ui/stats/trends_screen.dart';
 
 class TrendsFlow extends FlowBase<TrendsStep> {
-  const new({super.key, super.onEnded});
+  const new({required this.onEntryOpened, super.key, super.onEnded});
+
+  final EntryOpener onEntryOpened;
 
   @override
   ConsumerState<TrendsFlow> createState() => _TrendsFlowState();
@@ -35,7 +38,11 @@ class _TrendsFlowState extends FlowBaseState<TrendsStep, TrendsFlow> {
 
   void _openCategoryDetail(BuildContext context, CategoryDetailArgs args) {
     if (_detailRoute != null) return;
-    final route = CategoryDetailRoute(args: args, onBackPressed: goBack);
+    final route = CategoryDetailRoute(
+      args: args,
+      onEntryOpened: widget.onEntryOpened,
+      onBackPressed: goBack,
+    );
     _detailRoute = route;
     unawaited(pushAppRoute(context, route));
     unawaited(route.completed.whenComplete(() => _releaseDetail(route)));
@@ -57,9 +64,9 @@ class _TrendsRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useOpenComposition = switch (ShellPaneScope.of(context).mode) {
-      ShellLayoutMode.phone => false,
-      ShellLayoutMode.open || ShellLayoutMode.desktop => true,
+    final useOpenComposition = switch (PaneScope.of(context).mode) {
+      LayoutMode.phone => false,
+      LayoutMode.open || LayoutMode.desktop => true,
     };
     return TrendsScreen(
       useOpenComposition: useOpenComposition,

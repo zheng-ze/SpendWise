@@ -6,6 +6,7 @@ import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
+import 'package:spendwise/ui/common/navigation/selected_detail_controller.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
@@ -14,7 +15,6 @@ import 'package:spendwise/ui/plans/plan_list/plan_detail_route.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_list_view.dart';
-import 'package:spendwise/ui/shell/selected_detail_controller.dart';
 
 const _deleteBodyText = 'Entries it already added stay in History.';
 

@@ -4,7 +4,7 @@ import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/entry/entry_pane_layout.dart';
 
@@ -44,7 +44,7 @@ AppSheetPresentation entryFormPresentation(
   BuildContext context,
   EntryFormFrame frame,
 ) {
-  if (frame == EntryFormFrame.pane) return shellSheetPresentation(context);
+  if (frame == EntryFormFrame.pane) return sheetPresentationOf(context);
 
   return AppSheetAlertSlot.maybeOf(context)?.presentation ??
       AppSheetPresentation.phone;

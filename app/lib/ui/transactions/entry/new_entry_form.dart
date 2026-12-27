@@ -267,7 +267,7 @@ class _NewEntryBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receiptEnabled = ref.watch(receiptRowAvailableProvider).value ?? true;
+    final receiptEnabled = ref.watch(receiptRowAvailableProvider);
     final kindOptions = [
       for (final MapEntry(key: value, value: label) in _kindLabels.entries)
         SegmentedOption(

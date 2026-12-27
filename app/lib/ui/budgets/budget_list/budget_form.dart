@@ -11,7 +11,6 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _sheetTitle = 'Add budget';
 const _categoryLabel = 'Category';
@@ -29,8 +28,6 @@ Future<void> showBudgetFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => BudgetForm(draftKey: draftKey),
   );

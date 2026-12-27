@@ -8,10 +8,12 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
@@ -22,23 +24,28 @@ import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/settings/category/category_list_screen.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
-import 'package:spendwise/ui/shell/boot_chrome.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
+import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
+import '../../support/ignore_entry.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
+import '../../support/pane_fixture.dart';
+import '../../support/pump_app.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
-import '../budgets/budget_shell_test_support.dart';
+import '../budgets/budget_host_support.dart';
 import '../overview/overview_fixture.dart';
+import 'boot_chrome_host.dart';
+import 'trends_route_host.dart';
 
 void main() {
   testWidgets(
@@ -50,7 +57,11 @@ void main() {
       await pumpShellApp(
         tester,
         container,
-        bodies: {ShellDestination.history: (_) => const TransactionsFlow()},
+        bodies: {
+          ShellDestination.history: (_) => const TransactionsFlow(
+            trendsRouteBuilder: trendsRouteIgnoringEntries,
+          ),
+        },
       );
 
       await tester.tap(findMaterialTooltip('Previous month'));
@@ -95,8 +106,11 @@ void main() {
             onPlansSelected: () {},
             onAddPlanSelected: () {},
             onBudgetSelected: ignoreBudget,
+            onEntryOpened: ignoreEntry,
           ),
-          ShellDestination.history: (_) => const TransactionsFlow(),
+          ShellDestination.history: (_) => const TransactionsFlow(
+            trendsRouteBuilder: trendsRouteIgnoringEntries,
+          ),
         },
       );
       await tester.runAsync(() => settleAnalysis(container, ledger));
@@ -152,7 +166,7 @@ void main() {
   testWidgets(
     'Money returns to Accounts with no selected budget after leaving it',
     (tester) async {
-      final container = await _pumpMoneyAndHistory(tester, buildShellLedger());
+      final container = await _pumpMoneyAndHistory(tester, buildBudgetLedger());
       await _selectBudgetB2(tester, container);
       expect(container.read(selectedBudgetProvider), 'b2');
 
@@ -171,7 +185,7 @@ void main() {
   testWidgets(
     'a budget deleted while Money was unmounted leaves no stale detail',
     (tester) async {
-      final ledger = buildShellLedger();
+      final ledger = buildBudgetLedger();
       final container = await _pumpMoneyAndHistory(tester, ledger);
       await _selectBudgetB2(tester, container);
 
@@ -195,11 +209,10 @@ void main() {
     tester,
   ) async {
     final ledger = _noCapLedgerWithEntryToday();
-    final container = buildShellContainer(ledger: ledger);
+    final container = buildBudgetContainer(ledger: ledger);
     selectDestination(container, ShellDestination.overview);
-    void openBudgets() => container
-        .read(moneySegmentProvider.notifier)
-        .openAt(MoneySegment.budgets);
+    void openBudgets() =>
+        container.read(shellNavigatorProvider).openMoney(MoneySegment.budgets);
     void ignoreHistory() {}
     void ignoreTrends() {}
     void ignoreBudget(String budgetID) {}
@@ -214,6 +227,7 @@ void main() {
           onPlansSelected: () {},
           onAddPlanSelected: () {},
           onBudgetSelected: ignoreBudget,
+          onEntryOpened: ignoreEntry,
         ),
         ShellDestination.money: (_) => const MoneyFlow(),
       },
@@ -236,13 +250,18 @@ void main() {
   ) async {
     final container = await _pumpOverviewWithKinds(tester);
 
-    await tester.tap(find.text(budgetShellFood.name));
+    await tester.tap(find.text(budgetFood.name));
     await tester.pumpAndSettle();
 
     expect(container.read(selectedDestinationProvider), ShellDestination.money);
     expect(container.read(moneySegmentProvider), MoneySegment.budgets);
     expect(container.read(selectedBudgetProvider), 'b2');
-    expect(find.byType(BudgetDetailScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<BudgetDetailScreen>(find.byType(BudgetDetailScreen))
+          .budgetID,
+      'b2',
+    );
     expect(container.read(pendingBudgetSelectionProvider), isNull);
   }, timeout: uiTestTimeout);
 
@@ -270,10 +289,10 @@ void main() {
   ) async {
     final container = await _pumpOverviewWithKinds(
       tester,
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
     );
 
-    await tester.tap(find.text(budgetShellFood.name));
+    await tester.tap(find.text(budgetFood.name));
     await tester.pumpAndSettle();
 
     expect(container.read(selectedDestinationProvider), ShellDestination.money);
@@ -300,7 +319,7 @@ void main() {
       ShellDestination.history,
     );
     expect(find.byType(TrendsFlow), findsOneWidget);
-    expect(container.read(shellNavigationProvider), isNull);
+    expect(container.read(historyTrendsRequestProvider), isNull);
   }, timeout: uiTestTimeout);
 
   testWidgets(
@@ -319,7 +338,7 @@ void main() {
         ShellDestination.history,
       );
       expect(find.byType(TrendsFlow), findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -375,7 +394,11 @@ Ledger _noCapLedgerWithEntryToday() {
 ProviderContainer _emptyLedgerContainer() {
   final ledger = Ledger(state: LedgerState());
   return ProviderContainer(
-    overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
+    overrides: [
+      ...ledgerOverrides(ledger),
+      ...analysisBindings(),
+      scanStripShownOverride,
+    ],
   );
 }
 
@@ -383,9 +406,9 @@ Future<ProviderContainer> _pumpMoneyAndHistory(
   WidgetTester tester,
   Ledger ledger,
 ) async {
-  useShellWindow(tester, const Size(1024, 800));
-  final container = buildShellContainer(ledger: ledger);
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.open;
+  useWindow(tester, const Size(1024, 800));
+  final container = buildBudgetContainer(ledger: ledger);
+  container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,
@@ -419,11 +442,11 @@ Future<void> _leaveAndReturnToMoney(
 
 Future<ProviderContainer> _pumpOverviewWithKinds(
   WidgetTester tester, {
-  ShellLayoutMode mode = ShellLayoutMode.phone,
+  LayoutMode mode = LayoutMode.phone,
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
 }) async {
-  final ledger = buildShellLedger();
-  final container = buildShellContainer(
+  final ledger = buildBudgetLedger();
+  final container = buildBudgetContainer(
     ledger: ledger,
     overrides: [
       appPhaseProvider.overrideWithValue(const Ready()),
@@ -432,18 +455,10 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
       ),
     ],
   );
-  if (mode == ShellLayoutMode.open) useShellWindow(tester, _openWindow);
-  container.read(budgetShellModeFixture.notifier).state = mode;
+  if (mode == LayoutMode.open) useWindow(tester, _openWindow);
+  container.read(layoutModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.overview);
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        builder: buildShellAppContent,
-        home: BootChrome(),
-      ),
-    ),
-  );
+  await pumpBootChrome(tester, container);
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();
   return container;

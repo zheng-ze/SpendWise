@@ -6,3 +6,4 @@ export 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/settings/other.dart' if (dart.library.io) 'package:spendwise/ledger/ledger_session.dart';
     if (dart.library.io) 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/import/importer.dart';
+import 'package:spendwise/settings/display_preferences_store.dart';

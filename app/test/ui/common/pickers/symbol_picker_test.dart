@@ -19,7 +19,6 @@ Future<PickerOpener<SymbolPickerResult>> _openPicker(WidgetTester tester) {
     size: phoneTallSize,
     open: (context) => showSymbolPickerSheet(
       context: context,
-      presentation: presentationFor(phoneTallSize),
       symbol: _initialSymbol,
       color: _initialColor,
       swatches: _swatches,

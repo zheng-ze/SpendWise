@@ -1,6 +1,5 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -9,6 +8,7 @@ import '../../support/edit_entry_harness.dart';
 import '../../support/pump_app.dart';
 import '../../support/row_tap.dart';
 import '../../support/ui_test_timeout.dart';
+import 'stub_trends_route.dart';
 
 const _calendarSegment = 'Calendar';
 const _editTitle = 'Edit entry';
@@ -29,7 +29,7 @@ void main() {
     );
     await pumpApp(
       tester,
-      const TransactionsFlow(),
+      const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
       ledger: editLedger([entry]),
       today: _today,
     );

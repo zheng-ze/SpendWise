@@ -2,9 +2,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/platform_info.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_confirmation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/feedback/confirmation_route.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _cancelLabel = 'Cancel';
@@ -31,7 +31,7 @@ Future<bool> showDestructiveConfirmation(
   String confirmLabel = _defaultConfirmLabel,
 }) async {
   ModalRoute<bool>? dialogRoute;
-  final confirmed = await showShellConfirmation<bool>(
+  final confirmed = await showConfirmation<bool>(
     context,
     builder: (context) {
       dialogRoute ??= ModalRoute.of<bool>(context);
@@ -62,8 +62,7 @@ class _DestructiveDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final phone =
-        ShellLayoutModeScope.maybeOf(context) == ShellLayoutMode.phone;
+    final phone = LayoutModeScope.maybeOf(context) == LayoutMode.phone;
     final isApple = ref.watch(platformInfoProvider).isApple;
     final navigator = Navigator.of(context);
     final actionText = context.text.body.copyWith(

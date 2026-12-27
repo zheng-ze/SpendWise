@@ -6,21 +6,29 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.dart';
+import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/pane_fixture.dart';
+import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
+import '../../support/sheet_routes.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
-import '../budgets/budget_shell_test_support.dart';
+import '../budgets/budget_host_support.dart';
+import 'trends_route_host.dart';
 
 const _shellSize = Size(1024, 800);
+
 const _scopedFlow = TransactionsFlow(
+  trendsRouteBuilder: trendsRouteIgnoringEntries,
   initialScope: TransactionsScope(
     title: 'Scoped',
     scopeIDs: {'a0000000-0000-0000-0000-000000000001'},
@@ -58,7 +66,7 @@ class _FailedTransactionsNotifier extends TransactionsNotifier {
 }
 
 ProviderContainer _shellContainer({List<Override> overrides = const []}) {
-  return buildShellContainer(
+  return buildBudgetContainer(
     ledger: Ledger(state: LedgerState()),
     overrides: overrides,
   );
@@ -67,9 +75,11 @@ ProviderContainer _shellContainer({List<Override> overrides = const []}) {
 Future<void> _pumpShell(
   WidgetTester tester,
   ProviderContainer container, {
-  Widget history = const TransactionsFlow(),
+  Widget history = const TransactionsFlow(
+    trendsRouteBuilder: trendsRouteIgnoringEntries,
+  ),
 }) async {
-  useShellWindow(tester, _shellSize);
+  useWindow(tester, _shellSize);
   await pumpShellApp(
     tester,
     container,
@@ -81,7 +91,7 @@ Future<void> _pumpShell(
 }
 
 void _requestTrends(ProviderContainer container) {
-  container.read(shellNavigationProvider.notifier).openHistoryTrends();
+  container.read(shellNavigatorProvider).openHistoryTrends();
 }
 
 Future<void> _pumpShellOnHistory(
@@ -116,7 +126,7 @@ void main() {
 
       _expectHistorySelected(container);
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -131,7 +141,7 @@ void main() {
 
       _expectHistorySelected(container);
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -151,7 +161,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -171,7 +181,7 @@ void main() {
 
     expect(_trends, findsOneWidget);
     expect(tester.state(_trends), same(openRoute));
-    expect(container.read(shellNavigationProvider), isNull);
+    expect(container.read(historyTrendsRequestProvider), isNull);
   }, timeout: uiTestTimeout);
 
   testWidgets(
@@ -203,12 +213,12 @@ void main() {
       await _popSystemRoute(tester);
       _requestTrends(container);
       await tester.pump();
-      expect(container.read(shellNavigationProvider), isNotNull);
+      expect(container.read(historyTrendsRequestProvider), isNotNull);
 
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
       await _popSystemRoute(tester);
       await tester.pumpAndSettle();
       expect(_trends, findsNothing);
@@ -224,12 +234,12 @@ void main() {
       _requestTrends(container);
       await tester.pumpAndSettle();
       final openRoute = tester.state(_trends);
-      final mode = container.read(budgetShellModeFixture.notifier)
-        ..state = ShellLayoutMode.open;
+      final mode = container.read(layoutModeFixture.notifier)
+        ..state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
 
-      mode.state = ShellLayoutMode.phone;
+      mode.state = LayoutMode.phone;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
       expect(_trends, findsOneWidget);
@@ -247,7 +257,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsNothing);
-      expect(container.read(shellNavigationProvider), isNotNull);
+      expect(container.read(historyTrendsRequestProvider), isNotNull);
     },
     timeout: uiTestTimeout,
   );
@@ -282,7 +292,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -293,15 +303,15 @@ void main() {
       final container = _shellContainer();
       await _pumpShellOnHistory(tester, container);
       final context = tester.element(find.byType(TransactionsFlow));
-      final sheet = pushShellSheet(context);
+      final sheet = pushTestSheet(context);
       await tester.pumpAndSettle();
 
       _requestTrends(container);
       await tester.pumpAndSettle();
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
 
-      await closeShellSheet(tester, sheet);
+      await closeTestSheet(tester, sheet);
       expect(_trends, findsOneWidget);
     },
     timeout: uiTestTimeout,

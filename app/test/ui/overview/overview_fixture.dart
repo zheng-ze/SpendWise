@@ -1,12 +1,14 @@
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
@@ -40,6 +42,18 @@ final TypeMatcher<SectionFailed<Object?>> isSectionFailed =
     isA<SectionFailed<Object?>>();
 
 final fixtureToday = DateTime.utc(2026, 10, 3);
+
+final seedLimits = {'Dining': '350', 'Groceries': '450', 'Transport': '120'};
+
+LedgerState seedWithBudgets(Map<String, String> limits) {
+  final state = LedgerState();
+  buildSeed(state, today: fixtureToday);
+  for (final MapEntry(:key, :value) in limits.entries) {
+    final category = state.categories.values.where((c) => c.name == key).first;
+    state.addBudget(category.id, Decimal.parse(value));
+  }
+  return state;
+}
 
 String entryID(int n) =>
     'e0000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
@@ -194,15 +208,18 @@ ProviderContainer overviewContainer(
   DisplayPreferences? preferences,
   DateTime Function()? clock,
   AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
+  List<Override> overrides = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
+      ...displayPreferenceBindings,
       ...analysisBindings(notifier: analysis),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),
       if (preferences != null)
         initialDisplayPreferencesProvider.overrideWithValue(preferences),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

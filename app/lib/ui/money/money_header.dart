@@ -4,9 +4,10 @@ import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/inputs/month_year_selector.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
+
+const _moneyHeaderTitle = 'Money';
 
 const _headerRowMinHeight = 48.0;
 const _headerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
@@ -21,13 +22,13 @@ class MoneyHeader extends ConsumerWidget {
   const new({required this.segment, required this.presentation, super.key});
 
   final MoneySegment segment;
-  final ShellPagePresentation presentation;
+  final PagePresentation presentation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final title = Expanded(
       child: Text(
-        moneyHeaderTitle,
+        _moneyHeaderTitle,
         style: Theme.of(context).textTheme.headlineSmall,
       ),
     );
@@ -45,7 +46,7 @@ class MoneyHeader extends ConsumerWidget {
     final control = SegmentedControl(
       options: _options,
       value: segment,
-      small: presentation == ShellPagePresentation.singleColumn,
+      small: presentation == PagePresentation.singleColumn,
       onChanged: (value) =>
           ref.read(moneySegmentProvider.notifier).value = value,
     );

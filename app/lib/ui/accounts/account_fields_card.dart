@@ -6,7 +6,6 @@ import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:spendwise/ui/common/inputs/form_section_card.dart';
 import 'package:spendwise/ui/common/inputs/statement_day_picker.dart';
 import 'package:spendwise/ui/common/pickers/account_type_picker.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const accountFieldGap = 16.0;
 const _nameHint = 'Name';
@@ -64,12 +63,10 @@ class _AccountFieldsCardState extends State<AccountFieldsCard> {
     final typePicker = AccountTypePicker(
       selected: fields.type,
       onSelected: actions.setType,
-      sheetPresentation: shellSheetPresentation,
     );
     final statementDayPicker = StatementDayPicker(
       selected: fields.statementDay,
       onSelected: actions.setStatementDay,
-      sheetPresentation: shellSheetPresentation,
     );
     final balanceField = AmountField(
       controller: _balanceController,

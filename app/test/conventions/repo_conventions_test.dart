@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 const Set<OverviewWidgetKind> _notInDefaults = {
   OverviewWidgetKind.topCategories,

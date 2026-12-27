@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
 
 const spendIntensityLevels = 4;
 

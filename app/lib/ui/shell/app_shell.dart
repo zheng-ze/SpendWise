@@ -3,18 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
+import 'package:spendwise/ui/common/layout/window_pane_scope.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
-import 'package:spendwise/ui/money/money_segment.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:spendwise/ui/shell/desktop_sidebar.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
 import 'package:spendwise/ui/shell/phone_bar.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_pane_geometry.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
 
 const _noSafeLeftInset = 0.0;
@@ -41,9 +40,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listenManual(newPlanEntryRequestProvider, (_, request) {
       if (request != null) _schedulePlanEntryPickup();
     });
-    ref.listenManual(shellNavigationProvider, (_, _) {});
-    ref.listenManual(moneySegmentProvider, (_, _) {});
-    ref.listenManual(pendingBudgetSelectionProvider, (_, _) {});
+    ref.listenManual(shellNavigationLifetimeProvider, (_, _) {});
     _schedulePlanEntryPickup();
   }
 
@@ -97,29 +94,17 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final selected = ref.watch(selectedDestinationProvider);
-    final mode = ref.watch(shellLayoutModeProvider);
-    final geometry = resolveShellPaneGeometry(
-      mode: mode,
-      windowSize: MediaQuery.sizeOf(context),
-      padding: MediaQuery.paddingOf(context),
-    );
-    final shellRoute = ModalRoute.of(context);
-    final sheetCovered = ref.watch(
-      shellSheetOccupancyProvider.select((o) => o.isCovered(shellRoute)),
-    );
-    final sheetPresented = ref.watch(
-      shellSheetOccupancyProvider.select((o) => o.hasSheets),
-    );
-    final suppressNavigation = ref.watch(
-      shellSheetOccupancyProvider.select((o) => o.suppressesShellNavigation),
-    );
+    final mode = ref.watch(layoutModeProvider);
+    final open = mode == LayoutMode.open;
+    final suppressNavigation =
+        open &&
+        ref.watch(sheetOccupancyProvider.select((o) => o.suppressesNavigation));
     _ensureTicker(ref.watch(clockProvider));
 
     void select(ShellDestination destination) {
       ref.read(selectedDestinationProvider.notifier).value = destination;
     }
 
-    final open = mode == ShellLayoutMode.open;
     final rail = !open
         ? null
         : suppressNavigation
@@ -132,13 +117,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final stack = _ShellStack(
       selected: selected,
       bodies: widget.bodies,
-      mode: mode,
-      sheetPresented: sheetPresented,
-      splitOffset: geometry.splitOffset,
-      sheetCovered: sheetCovered,
       rail: rail,
     );
-    if (mode == ShellLayoutMode.desktop) {
+    if (mode == LayoutMode.desktop) {
       final sidebar = DesktopSidebar(
         selected: selected,
         onDestinationSelected: select,
@@ -152,7 +133,11 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       );
       final body = SafeArea(top: false, bottom: false, child: row);
-      return Scaffold(key: const ValueKey('sidebar-layout'), body: body);
+      final layout = Scaffold(
+        key: const ValueKey('sidebar-layout'),
+        body: body,
+      );
+      return WindowPaneScope(child: layout);
     }
     final phoneBar = open
         ? null
@@ -161,32 +146,21 @@ class _AppShellState extends ConsumerState<AppShell> {
             onDestinationSelected: select,
             onAdd: () => _openNewEntry(context),
           );
-    return Scaffold(
+    final layout = Scaffold(
       key: const ValueKey('mobile-layout'),
       body: stack,
       bottomNavigationBar: phoneBar,
     );
+    return WindowPaneScope(child: layout);
   }
 }
 
 class _ShellStack extends StatelessWidget {
-  const new({
-    required this.selected,
-    required this.bodies,
-    required this.rail,
-    required this.mode,
-    required this.sheetPresented,
-    required this.splitOffset,
-    required this.sheetCovered,
-  });
+  const new({required this.selected, required this.bodies, required this.rail});
 
   final ShellDestination selected;
   final Map<ShellDestination, WidgetBuilder> bodies;
   final Widget? rail;
-  final ShellLayoutMode mode;
-  final bool sheetPresented;
-  final double splitOffset;
-  final bool sheetCovered;
 
   @override
   Widget build(BuildContext context) {
@@ -217,14 +191,7 @@ class _ShellStack extends StatelessWidget {
             bottom: openRailBottomInset,
             child: _ShellRailViewport(rail: rail),
           );
-    final content = Stack(fit: StackFit.expand, children: [viewport, ?docked]);
-    return ShellPaneScope(
-      mode: mode,
-      splitOffset: splitOffset,
-      sheetCovered: sheetCovered,
-      sheetPresented: sheetPresented,
-      child: content,
-    );
+    return Stack(fit: StackFit.expand, children: [viewport, ?docked]);
   }
 }
 

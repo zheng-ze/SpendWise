@@ -147,7 +147,10 @@ class _AppSheetState extends State<AppSheet> {
     final size = MediaQuery.sizeOf(context);
     final padding = MediaQuery.paddingOf(context);
     final viewInsets = MediaQuery.viewInsetsOf(context);
-    final available = size.height - padding.top - viewInsets.bottom;
+    final available = math.max(
+      _noSheetInset,
+      size.height - padding.top - viewInsets.bottom,
+    );
     final cap = widget.phoneMaxHeightFraction * available;
     final openHeight = math.max(
       _noSheetInset,

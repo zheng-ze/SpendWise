@@ -5,11 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
@@ -131,18 +127,13 @@ class NewEntryPresentationController {
   ) async {
     session.beginOpening(sourceId, pickRecurrence: pickRecurrence);
     final attempt = session.beginAttempt(resetReceipt: true);
-    final initial = sheetPresentationForMode(
-      session.ref.read(shellLayoutModeProvider),
-    );
     session.listenForSteps();
     Widget buildEntryForm(BuildContext context) =>
         EntryForm(key: newEntryFormKey, onRetry: session.retryInitialization);
     unawaited(
       showAppSheet<void>(
         context,
-        presentation: initial,
-        showShellNavigation: true,
-        presentationResolver: _liveResolver(initial),
+        showsNavigation: true,
         onRouteCreated: session.attach,
         builder: buildEntryForm,
       ),
@@ -152,14 +143,6 @@ class NewEntryPresentationController {
     if (!session.eligible) session.close();
     return true;
   }
-
-  AppSheetPresentation Function(BuildContext) _liveResolver(
-    AppSheetPresentation initial,
-  ) => (routeContext) {
-    final mode = ShellLayoutModeScope.maybeOf(routeContext);
-    if (mode == null) return initial;
-    return sheetPresentationForMode(mode);
-  };
 
   bool _owns(_AddSession session) => !_disposed && identical(_session, session);
 
@@ -336,8 +319,7 @@ class _AddSession {
 
   void _dispatch(EntryRouteStep step) {
     final context = owner.target;
-    final liveRoute = route;
-    if (context == null || liveRoute == null || !eligible) return;
+    if (context == null || route == null || !eligible) return;
     dispatchEntryFormStep(
       context,
       ref,
@@ -345,7 +327,6 @@ class _AddSession {
       step,
       useRootNavigator: true,
       isCurrent: () => eligible,
-      sheetPresentation: liveRoute.resolveLive,
       onReceiptRouteCreated: (created) => _receiptRoute = created,
     );
   }

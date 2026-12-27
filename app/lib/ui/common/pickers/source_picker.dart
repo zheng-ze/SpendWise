@@ -3,14 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
 Future<PickerOutcome?> showSourcePickerSheet({
   required BuildContext context,
   required String title,
   required LedgerView state,
   String? selectedId,
-  AppSheetPresentation Function(BuildContext)? sheetPresentation,
   PickerRouteCallback? onRouteCreated,
 }) {
   final groups = [
@@ -30,7 +28,6 @@ Future<PickerOutcome?> showSourcePickerSheet({
     title: title,
     groups: groups,
     selectedId: selectedId,
-    sheetPresentation: sheetPresentation,
     onRouteCreated: onRouteCreated,
   );
 }

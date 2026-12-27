@@ -1,10 +1,10 @@
 import 'package:analysis/breakdowns/category_breakdown.dart';
 import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
+import 'package:spendwise/ui/common/categories/category_label.dart';
 import 'package:spendwise/ui/format/chart_value.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/transactions/top_categories_view_model.dart';
 
 const _soFarSuffix = ' so far';
 const _topCategoriesRowLimit = 3;
@@ -57,7 +57,7 @@ OverviewTopCategoryRow _topCategoryRow(
   LedgerView state,
   Decimal topAmount,
 ) {
-  final label = topCategoryLabel(row.bucketID, state.categories);
+  final label = resolveCategoryLabel(row.bucketID, state.categories);
   return OverviewTopCategoryRow(
     name: label.name,
     symbolName: label.symbolName,

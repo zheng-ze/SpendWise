@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/transactions/search/history_search_field.dart';
 import 'package:spendwise/ui/transactions/search/history_search_results.dart';
 
-import '../../support/history_pane_harness.dart';
 import '../../support/ui_test_timeout.dart';
+import 'history_pane_harness.dart';
 
 const _openSize = Size(960, 720);
 const _typedQuery = 'Lunch';

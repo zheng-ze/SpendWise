@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -13,7 +13,6 @@ import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_edit_draft.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _bodyPadding = EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16);
@@ -41,12 +40,7 @@ const ValueKey<String> _hiddenHeadingKey = ValueKey(
 const ValueKey<String> _hiddenHintKey = ValueKey('overview-edit-hidden-hint');
 
 Future<void> openEditOverview(BuildContext context) {
-  return showAppSheet<void>(
-    context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
-    builder: (_) => const EditOverviewSheet(),
-  );
+  return showAppSheet<void>(context, builder: (_) => const EditOverviewSheet());
 }
 
 class EditOverviewSheet extends ConsumerStatefulWidget {
