@@ -81,6 +81,16 @@ final boundaryConventionRules = <ConventionRule>[
     include: flutterRoots,
   ),
   ConventionRule(
+    id: 'BOUND-26',
+    group: boundariesGroup,
+    banned:
+        'a flow import or export other than dart:, domain, test_support, robots '
+        'and flow support files',
+    alternative: 'put the screen access in a robot under support/robots/',
+    pattern: flowImportOutsideAllowlist,
+    include: flowRoots,
+  ),
+  ConventionRule(
     id: 'BOUND-18',
     group: boundariesGroup,
     banned:

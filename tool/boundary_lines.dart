@@ -1,5 +1,16 @@
 const directivePrefix = r'(?:^\s*(?:import|export)\s+|\bif\s*\([^)]*\)\s*)';
 
+const _quote = '[\'"]';
+const _libraryPrefix =
+    r'(?:^\s*(?:import|export)\s+|\bif\s*\(\s*dart\.[^)]*\)\s*)';
+const _flowSupport =
+    r'\.\./support/(?:flow_test|expectations|ledger_queries|seed|robots/\w+_robot)';
+
+final flowImportOutsideAllowlist = RegExp(
+  '$_libraryPrefix$_quote'
+  '(?!dart:|package:(?:domain|test_support)/|$_flowSupport\\.dart$_quote)',
+);
+
 final _designSystemImport = RegExp(
   "$directivePrefix'package:(material|cupertino)_ui/",
 );

@@ -6,10 +6,12 @@ import 'flow_app.dart';
 import 'flow_report.dart';
 import 'screen_capture.dart';
 
+export 'flow_app.dart' show FlowApp;
+
 const _bodyTimeout = Duration(minutes: 5);
 const _testTimeout = Timeout(Duration(minutes: 6));
 
-typedef FlowBody = Future<void> Function(WidgetTester tester, FlowApp app);
+typedef FlowBody = Future<void> Function(FlowApp app);
 
 void flowTest(String flow, String description, FlowBody body, {DateTime? now}) {
   final binding = IntegrationTestWidgetsFlutterBinding.instance;
@@ -21,7 +23,7 @@ void flowTest(String flow, String description, FlowBody body, {DateTime? now}) {
     var passed = false;
     Future<void> run() async {
       await app.launch();
-      await body(tester, app);
+      await body(app);
       expect(tester.takeException(), isNull);
     }
 

@@ -1,6 +1,7 @@
 import 'findings.dart';
 import 'import_chains.dart';
 import 'source_roots.dart';
+import 'ui_units.dart';
 
 const uiLayerRule = RepoRule(
   id: 'BOUND-24',
@@ -15,44 +16,17 @@ const uiTestLayerRule = RepoRule(
   alternative: 'host the feature alone or move the test to the matching folder',
 );
 
-const _shellUnit = 'shell';
-const _moneyUnit = 'money';
-const _commonUnit = 'common';
-const _baseUnits = {
-  'format',
-  'theme',
-  'strings',
-  'symbol_map',
-  'symbol_map.dart',
-};
-const _shellRank = 4;
-const _moneyRank = 3;
-const _featureRank = 2;
-const _commonRank = 1;
-const _baseRank = 0;
 const _fileStartLine = 1;
-
-int _rank(String unit) {
-  if (_baseUnits.contains(unit)) return _baseRank;
-  return switch (unit) {
-    _shellUnit => _shellRank,
-    _moneyUnit => _moneyRank,
-    _commonUnit => _commonRank,
-    _ => _featureRank,
-  };
-}
 
 bool _mayImport(String from, String to) {
   if (from == to) return true;
-  final rank = _rank(from);
-  if (rank == _baseRank) return _rank(to) == _baseRank;
-  return _rank(to) < rank;
+  final rank = uiRank(from);
+  if (rank == baseUiRank) return uiRank(to) == baseUiRank;
+  return uiRank(to) < rank;
 }
 
-String _uiUnit(String path) => path.substring(uiRoot.length).split('/').first;
-
 NodeTest _offendsFrom(String unit) =>
-    (node) => isUi(node) && !_mayImport(unit, _uiUnit(node));
+    (node) => isUi(node) && !_mayImport(unit, uiUnit(node));
 
 List<String> _sortedUnder(ImportGraph graph, String root) =>
     graph.keys.where((path) => path.startsWith(root)).toList()..sort();
@@ -70,7 +44,7 @@ List<Finding> uiLayerFindings(
 }
 
 List<List<String>> _offendingImports(ImportReach reach, String source) {
-  final unit = _uiUnit(source);
+  final unit = uiUnit(source);
   final offends = _offendsFrom(unit);
   final targets = reach.chainsFrom(source).keys.where(offends).toList()..sort();
   return [

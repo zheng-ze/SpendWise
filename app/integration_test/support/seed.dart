@@ -3,14 +3,15 @@ import 'package:test_support/test_support.dart';
 
 import 'flow_app.dart';
 import 'ledger_queries.dart';
+import 'settle.dart';
 
-Entry seedEntry(
+Future<Entry> seedEntry(
   FlowApp app,
   String name,
   String amount, {
   String? categoryID,
   String? destinationID,
-}) {
+}) async {
   final entry = testEntry(
     date: app.now,
     amount: dec(amount),
@@ -20,5 +21,11 @@ Entry seedEntry(
     destinationID: destinationID,
   );
   app.ledger.commands.addEntry(entry);
+  await app.tester.settle();
   return entry;
+}
+
+Future<void> seedBudget(FlowApp app, String categoryID, Decimal limit) async {
+  app.ledger.commands.addBudget(categoryID, limit);
+  await app.tester.settle();
 }

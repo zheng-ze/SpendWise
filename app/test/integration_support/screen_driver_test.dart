@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../integration_test/support/robots/app_robot.dart';
+import '../../integration_test/support/screen_driver.dart';
 
 const _testTimeout = Timeout(Duration(seconds: 30));
 const _fillerHeight = 900.0;
@@ -15,7 +15,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(home: _LatePanel(onTap: () => taps++)));
 
-    await AppRobot(tester).tapText(_targetLabel);
+    await ScreenDriver(tester).tapText(_targetLabel);
 
     expect(taps, 1);
   }, timeout: _testTimeout);

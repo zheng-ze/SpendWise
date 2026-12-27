@@ -15,6 +15,7 @@ import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/main.dart';
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
+import 'package:spendwise/settings/display_preferences.dart';
 import 'package:test_support/test_support.dart';
 
 import 'settle.dart';
@@ -35,7 +36,7 @@ class _FakeImportFilePicker implements ImportFilePicker {
 }
 
 class FlowApp {
-  new(this.tester, this._root);
+  new(this._tester, this._root);
 
   static Future<FlowApp> create(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -46,7 +47,7 @@ class FlowApp {
     return app;
   }
 
-  final WidgetTester tester;
+  final WidgetTester _tester;
   final Directory _root;
   DateTime now = localDateTime(2026, 3, 15, 12);
   Uint8List? importBytes;
@@ -61,6 +62,9 @@ class FlowApp {
   ProviderContainer get container => _container!;
 
   Ledger get ledger => container.read(ledgerProvider)!;
+
+  DisplayPreferences get displayPreferences =>
+      container.read(displayPreferencesProvider);
 
   Future<void> launch() async {
     final file = databaseFile;
@@ -79,13 +83,13 @@ class FlowApp {
       container: created,
       child: const SpendWiseApp(),
     );
-    await tester.pumpWidget(scope);
-    await tester.settle();
+    await _tester.pumpWidget(scope);
+    await _tester.settle();
   }
 
   Future<void> background() async {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    await tester.pump(_saveWindow);
+    _tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await _tester.pump(_saveWindow);
     await _awaitSaved();
   }
 
@@ -93,14 +97,14 @@ class FlowApp {
     final store = container.read(storeProvider);
     if (store is! DriftLedgerStore) return;
     for (var i = 0; i < _saveChecks && store.pendingCount > 0; i++) {
-      await tester.pump(_savePoll);
+      await _tester.pump(_savePoll);
     }
     expect(store.pendingCount, 0, reason: 'changes left unsaved');
   }
 
   Future<void> resume() async {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.settle();
+    _tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _tester.settle();
   }
 
   Future<void> relaunch() async {
@@ -124,7 +128,7 @@ class FlowApp {
     if (current == null) return;
     _container = null;
     final database = current.read(ledgerDatabaseProvider);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await _tester.pumpWidget(const SizedBox.shrink());
     current.dispose();
     await database.close();
   }
@@ -136,4 +140,8 @@ class FlowApp {
       if (journal.existsSync()) journal.copySync('${to.path}$suffix');
     }
   }
+}
+
+extension FlowAppTester on FlowApp {
+  WidgetTester get tester => _tester;
 }

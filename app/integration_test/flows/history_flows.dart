@@ -1,11 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import '../support/flow_app.dart';
 import '../support/flow_test.dart';
-import '../support/robots/app_robot.dart';
-import '../support/robots/entry_robot.dart';
-import '../support/settle.dart';
+import '../support/robots/stats_robot.dart';
+import '../support/robots/transactions_robot.dart';
 
 const _name = 'Flow calendar coffee';
 
@@ -14,38 +9,38 @@ void historyFlows() {
   flowTest('trends', 'opens a category from History', _trends);
 }
 
-Future<void> _addCoffee(AppRobot robot) => robot.addEntry(
-  name: _name,
-  amount: '7',
-  category: 'Dining',
-  account: 'DBS Checking',
-);
+Future<void> _addCoffee(TransactionsRobot transactions) =>
+    transactions.addEntry(
+      name: _name,
+      amount: '7',
+      category: 'Dining',
+      account: 'DBS Checking',
+    );
 
-Future<void> _calendar(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addCoffee(robot);
+Future<void> _calendar(FlowApp app) async {
+  final transactions = TransactionsRobot(app);
+  await _addCoffee(transactions);
 
   await app.verifyAcrossRelaunch(() async {
-    await robot.open('History');
-    await robot.tapText('Calendar');
-    await tester.waitFor(robot.shownText(_name));
-    await robot.tap(find.byIcon(Icons.chevron_left).first);
-    await tester.waitFor(robot.shownText('Feb 2026'));
-    expect(robot.shownText(_name), findsNothing);
-    await robot.tap(find.byIcon(Icons.chevron_right).first);
-    await tester.waitFor(robot.shownText(_name));
-    await robot.tapText('List');
+    await transactions.openCalendar();
+    await transactions.expectListed(_name);
+    await transactions.previousMonth();
+    await transactions.expectMonth('Feb 2026');
+    transactions.expectNotListed(_name);
+    await transactions.nextMonth();
+    await transactions.expectListed(_name);
+    await transactions.showList();
   });
 }
 
-Future<void> _trends(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addCoffee(robot);
+Future<void> _trends(FlowApp app) async {
+  final transactions = TransactionsRobot(app);
+  final stats = StatsRobot(app);
+  await _addCoffee(transactions);
   await app.relaunch();
 
-  await robot.open('History');
-  await robot.tapText('See more detail');
-  await tester.waitFor(robot.shownText('Trends'));
-  await robot.tapText('Dining');
-  await robot.scrollTo(robot.shownText(_name));
+  await transactions.openTrends();
+  await stats.expectTrends();
+  await stats.openCategory('Dining');
+  await stats.revealEntry(_name);
 }

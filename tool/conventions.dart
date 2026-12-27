@@ -4,6 +4,7 @@ import 'dart:io';
 import 'convention_rules.dart';
 import 'dependency_registry.dart';
 import 'findings.dart';
+import 'flow_rules.dart';
 import 'git_changed.dart';
 import 'git_rules.dart';
 import 'hygiene_rules.dart';
@@ -154,6 +155,7 @@ List<Finding> _graphFindings({
     ...uiReachFindings(graph, selected: selected),
     ...uiLayerFindings(graph, selected: selected),
     ...uiTestLayerFindings(graph, selected: selected),
+    ...flowRobotFindings(graph, selected: selected),
     ...unusedDependencyFindings(
       packages: packages,
       selected: selected,

@@ -4,6 +4,7 @@ import 'package:yaml/yaml.dart';
 
 import 'dart_imports.dart';
 import 'findings.dart';
+import 'flow_rules.dart';
 import 'import_chains.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
@@ -39,6 +40,7 @@ const List<RepoRule> graphRules = [
   uiReachRule,
   uiLayerRule,
   uiTestLayerRule,
+  flowRobotRule,
 ];
 
 const _optionsFile = 'analysis_options.yaml';

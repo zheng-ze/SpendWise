@@ -1,3 +1,7 @@
+import 'ui_units.dart';
+
+export 'ui_units.dart' show isUi, uiRoot;
+
 const _integrationTestRoot = 'app/integration_test/';
 const unitTestRoots = [
   'app/test/',
@@ -39,10 +43,9 @@ const List<String> domainAndAnalysisCodeRoots = [
   'packages/domain/test/',
   'packages/analysis/test/',
 ];
-const uiRoot = 'app/lib/ui/';
 const uiTestRoot = 'app/test/ui/';
+const flowRoots = ['app/integration_test/flows/'];
 const List<String> uiRoots = [uiRoot];
-bool isUi(String path) => path.startsWith(uiRoot);
 const bootRoots = ['app/lib/boot/'];
 const uiUnreachableRoots = [
   'app/lib/persistence/',
