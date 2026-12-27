@@ -24,6 +24,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/image_picker_channel.dart';
+import '../../../support/layout_scope_builder.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/pump_until.dart';
@@ -155,7 +156,10 @@ void main() {
           scanStripEnabledProvider.overrideWithValue(scanStripEnabled),
           if (mode != null) layoutModeProvider.overrideWithValue(mode),
         ],
-        child: MaterialApp(home: phoneShell(const _PresenterHost())),
+        child: MaterialApp(
+          builder: mode == null ? null : layoutScopeBuilder(mode),
+          home: phoneShell(const _PresenterHost()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -291,6 +295,11 @@ void main() {
         .value!;
     expect(find.byType(NumberPad), findsOneWidget);
     expect(find.byType(AppSheet, skipOffstage: false), findsOneWidget);
+    final sheet = tester.element(find.byType(AppSheet));
+    expect(
+      AppSheetAlertSlot.maybeOf(sheet)?.presentation,
+      AppSheetPresentation.open,
+    );
     expect(state.draft.nameText, 'Draft entry');
 
     await closeAdd(tester);

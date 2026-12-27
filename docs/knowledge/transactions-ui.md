@@ -98,7 +98,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   the session and draft.
 - `app/lib/ui/transactions/entry/steps/entry_step_handlers.dart` - the shared source, destination,
   category, recurrence, date, end-date and document-crop Step handlers used by both hosts,
-  presented above the sheet through the root navigator. every picker is an
+  presented above the sheet through the root navigator. Every picker is an
   `AppSheet`; there is no legacy modal or `showDatePicker` fallback.
 - `app/lib/ui/transactions/receipt_scan/` - the OCR entry hook (see `ocr-receipt-entry.md`).
 - `app/lib/ui/transactions/transactions_flow.dart` - the Flow that owns this list's nested navigator.
