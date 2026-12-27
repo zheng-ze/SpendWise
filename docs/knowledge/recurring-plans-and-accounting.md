@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-25
+Last reconciled: 2026-12-27
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -343,7 +343,7 @@ by `packages/domain/lib/domain.dart`. It reads `LedgerState` without mutation an
   `packages/domain/lib/src/accounting.dart`: `accountTotal`, `balance`, `applies`).
 
 The Accounts surface reads `cardStatement` for each card row in
-`app/lib/ui/accounts/account_sections.dart` (`_cardAmounts`), so it shares payable, cycle amount and
+`app/lib/ui/common/accounts/account_sections.dart` (`_cardAmounts`), so it shares payable, cycle amount and
 next cut with Overview; see [accounts-ui.md](accounts-ui.md). Contract examples live in
 `packages/analysis/test/read_models/card_statement_test.dart`.
 
@@ -357,14 +357,15 @@ domain carries the occurrence data and the UI adds no money math.
   "Ended" when none remains. Account is the source name. Category is the category name, falling back to
   the uncategorized name; a transfer shows "To" with the destination account instead. Started is the
   anchor. Ends is "Never" or the end date.
-- **Last added** (`app/lib/ui/plans/plan_projection.dart`, `lastAddedDate`). The app-side function returns the newest
-  scheduled occurrence that the resolve cursor has covered, with the anchor included, by calling
-  `plan.occurrences(after: anchor - 1 day, upTo: lastResolvedDate)` and taking its last value. Clamping
-  by `endDate` happens inside `occurrences`. It returns null when nothing is covered, and the detail
-  then shows "Not yet". It reads the schedule and cursor only, never History. Consequence (accepted
-  limitation, pinned by `app/test/ui/plans/plan_projection_test.dart`): after Edit moves the First date
-  earlier, Last added can show a date with no entry, and a later edit can show "Not yet" while History
-  holds an entry.
+- **Last added** (`app/lib/ui/common/plans/plan_projection.dart`, `lastAddedDate`). The app-side
+  function returns the newest scheduled occurrence that the resolve cursor has covered, with the
+  anchor included, by calling `plan.occurrences(after: anchor - 1 day, upTo: lastResolvedDate)` and
+  taking its last value. Clamping by `endDate` happens inside `occurrences`. It returns null when
+  nothing is covered, and the detail then shows "Not yet". It reads the schedule and cursor only,
+  never History. Consequence (accepted limitation, pinned by
+  `app/test/ui/common/plans/plan_projection_test.dart`): after Edit moves the First date earlier,
+  Last added can show a date with no entry, and a later edit can show "Not yet" while History holds
+  an entry.
 - **Edit** opens an AppSheet form (`app/lib/ui/plans/plan_form/plan_form.dart`, header "Edit plan",
   footer "Save plan", no Cancel). Its rows use the shared `FormSheetRow`
   (`app/lib/ui/common/inputs/form_sheet_row.dart`). The template's sign is kept on save, and the source account is shown locked. Income and expense

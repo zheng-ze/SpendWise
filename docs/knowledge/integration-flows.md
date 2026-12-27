@@ -61,7 +61,7 @@ data.
   job to `false`.
 - `tool/ci_plan.dart` - picks the platforms on a PR: Dart changes the flows reach run Android,
   Windows and Linux; `app/<platform>/` runs that platform; dependency, tooling, database,
-  `platform_info` and `shell_providers` changes run all five. `main` always runs all five.
+  `platform_info` and `ui/common/layout/layout_mode.dart` changes run all five. `main` always runs all five.
 
 ## Gotchas
 

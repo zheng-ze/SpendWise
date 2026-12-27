@@ -9,6 +9,9 @@ SpendWise is a personal finance app built in Flutter.
 - `packages/analysis/` is pure Dart analysis (queries, summaries, budget spend math) over the ledger.
   It depends on `domain` and `meta`, never on Flutter or `app/`.
 - `app/` is the Flutter app and depends on `domain` and `analysis` by path.
+- `app/lib/ui/` is layered and imports only point down: `shell` > `money` > features (every other
+  folder) > `common` > `format`, `theme`, `strings`, `symbol_map.dart`. Features never import each
+  other; they link through constructor callbacks (BOUND-24, BOUND-25 for tests).
 - The root `pubspec.yaml` is a pub workspace over every package, with one `pubspec.lock`.
   `lint_canary/` holds one deliberate violation that proves the analyzer plugin runs.
 - `docs/` contains behavior specs, architecture decisions, and working procedures.
@@ -91,6 +94,8 @@ lints must be zero in every package. The shared lint set is `very_good_analysis`
 `analysis_options.yaml`; do not add per-package lint lists or `// ignore` comments. Source conventions
 apply to every file you edit, including violations that were already there; fix them in the same
 change.
+
+`tool/test_changed.sh --staged` (or `--base <ref>`, `--all`) runs the tests CI would select.
 
 Banned patterns are tracked in `docs/BANNED.md` and enforced by `tool/conventions.dart` (regex) and
 `packages/spendwise_lints/` (analyzer plugin; run `dart test` there after changing a rule). A failure

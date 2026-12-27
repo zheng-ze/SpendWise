@@ -292,9 +292,9 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   converges on one idempotent retirement that closes the subscription, defers receipt-coordinator
   invalidation and releases ownership only at `route.completed`.
   History hosts the unscoped `TransactionsFlow`. The shell mounts only the selected destination, so
-  no hidden History instance exists that could act on or clear the screen `Step`. `shellLayoutModeProvider` resolves
-  `ShellLayoutMode.phone`, `ShellLayoutMode.open` or `ShellLayoutMode.desktop` from fixed
-  platform facts plus the current logical window size: web, macOS, Windows and Linux always use
+  no hidden History instance exists that could act on or clear the screen `Step`.
+  `layoutModeProvider` resolves `LayoutMode.phone`, `LayoutMode.open` or `LayoutMode.desktop` from
+  fixed platform facts plus the current logical window size: web, macOS, Windows and Linux always use
   desktop; on iOS and Android the window is open exactly when at least 600 dp wide and at least
   480 dp high (both inclusive), otherwise phone, following runtime size changes with no
   hysteresis. Phones are locked to portrait where the platform honours the request (iPhone `UISupportedInterfaceOrientations` lists portrait only; Android `MainActivity` requests portrait through `requestedOrientation` while `smallestScreenWidthDp` is below 600 and re-applies on configuration change), but Android multi-window can ignore the request and still present a landscape-shaped window; tablets and unfolded foldables keep every orientation, and the 600 x 480 dp rule and its landscape-window tests are unchanged and still cover those cases. The inspected Flutter 3.47.4 iOS embedder reports no display features, and the
@@ -302,11 +302,11 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   shared `buildShellAppContent` app builder reads the root window size before `SafeArea` and
   feeds a persistent binding scope, so resize keeps the selected destination and provider
   container identity.
-  `ShellPaneScope` supplies mode, safe body width and whether the existing Add route is presented.
-  `ShellPaneHost` calls its page builder with bounded constraints and
-  `ShellPagePresentation.fullPage` or `singleColumn`. In open mode, for safe body width W, the page
+  `PaneScope` supplies mode, safe body width and whether the existing Add route is presented.
+  `PaneHost` calls its page builder with bounded constraints and
+  `PagePresentation.fullPage` or `singleColumn`. In open mode, for safe body width W, the page
   is W/2 wide when a detail or Add occupies the right half and W - 72 dp wide otherwise. A visible
-  detail starts at W/2 and is W/2 - 72 dp wide; the rail gutter is reserved once. `ShellDetail`
+  detail starts at W/2 and is W/2 - 72 dp wide; the rail gutter is reserved once. `PaneDetail`
   requires stable identity, title, body builder and Close callback, with optional subtitle and
   header actions. The host retains the page child at one element location, owns the divider and
   pinned detail header, and leaves scrolling to page and detail body builders. It keeps a detail
@@ -324,7 +324,7 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   prevents an outgoing route from clearing replacement selection. Preserve unrelated routes and
   defer a missing phone detail until its feature page is exposed. Exactly one exposed detail matches
   the latest selection. Desktop detail presentation remains feature-owned.
-  `showShellConfirmation<T>` pushes on the root Navigator and returns the caller's result; dismissal
+  `showConfirmation<T>` pushes on the root Navigator and returns the caller's result; dismissal
   returns null. Open mode centers a dialog up to 308 dp over both panes, blocks the full window
   with a transparent barrier, and paints dim only over the pane region before the 72 dp rail
   gutter. Phone and desktop keep full-window centering. Delete and purge helpers map dismissal to
@@ -333,6 +333,9 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   in providers, never in widget-local state that a rebuild can silently recreate. Controllers that
   window on "now" take an injected clock, so statement and summary window logic can be pinned in
   tests.
+- **UI layers.** Imports under `app/lib/ui/` only point down: `shell`, `money`, the features,
+  `common`, then `format`, `theme`, `strings` and `symbol_map.dart`. Features never import each other
+  (BOUND-24, BOUND-25; `docs/knowledge/ui-framework-mvvm.md`, UI layers).
 - **Flow widgets are self-contained.** A flow or feature widget works in isolation: it does not hold
   a `Navigator` reference, does not know about sibling flows, and communicates with the outer screen
   only through injected callbacks or the event bus. It never reads the outer screen's state or

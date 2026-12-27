@@ -102,7 +102,7 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
   clock only there (rule DATE-5 in `tool/date_rules.dart`), so every screen takes today from
   `todayProvider` or a parameter; the day rollover ticker lives in
   `app/lib/ui/shell/day_ticker.dart`, and the month override in
-  `app/lib/ui/shell/shell_providers.dart`.
+  `app/lib/ui/budgets/budget_list/budgets_month.dart`.
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState`
   (defined in `boot/save_banner_state.dart`) and is
   exposed as `saveStateProvider` in the same file. Overview's notice composition is its only reader

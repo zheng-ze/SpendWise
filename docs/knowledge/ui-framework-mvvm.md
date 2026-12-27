@@ -23,20 +23,23 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   (through `StepListeningState`) and maps each `Step` to a push/pop on its own `Navigator` in
   `handleStepIn`.
 - `app/lib/ui/shell/app_shell.dart` - the shell: no ViewModel, only the layout
-  mode (`shellLayoutModeProvider`), mounting one Flow per destination.
-- `app/lib/ui/shell/shell_binding.dart` - the root window binding:
-  `buildShellAppContent` is the single `MaterialApp.builder` used by
-  `SpendWiseApp`; it reads the root `MediaQuery` size before `SafeArea` and
-  supplies it through a scoped `shellWindowSizeProvider` override in a
-  retained `ProviderScope`, publishing the resolved mode through a plain
-  `ShellLayoutModeScope` above the root `Navigator`. An explicit
-  `shellLayoutModeProvider` override in an enclosing scope wins over derived
-  geometry. `shellWindowSizeProvider` defaults to `Size.zero`, so fixtures
-  without the binding resolve mobile to phone and desktop platforms to
-  desktop.
-- `app/lib/ui/shell/shell_navigation.dart` - `ShellRequest` (plain data with a unique int
-  occurrence), `ShellNavigationController` and `shellNavigationProvider`, which carry the History
-  Trends request to the unscoped History Flow.
+  mode (`layoutModeProvider`), mounting one Flow per destination.
+- `app/lib/ui/common/layout/` - the layout code every layer may use: `layout_mode.dart`
+  (`LayoutMode`, `resolveLayoutMode`, `windowSizeProvider`, `layoutModeProvider`),
+  `layout_mode_scope.dart` (`LayoutModeScope`), `window_binding.dart` (`WindowBinding`),
+  `window_pane_scope.dart` (`WindowPaneScope`), `pane_host.dart` (`PaneHost`, `PaneScope`,
+  `PaneDetail`, `PagePresentation`) and `pane_geometry.dart` (`resolvePaneGeometry`).
+- `app/lib/ui/shell/shell_app_content.dart` - `buildShellAppContent` is the single
+  `MaterialApp.builder` used by `SpendWiseApp`. It wraps the app in `WindowBinding`, which reads the
+  root `MediaQuery` size before `SafeArea`, supplies it through a scoped `windowSizeProvider`
+  override in a retained `ProviderScope` and publishes the resolved mode through a plain
+  `LayoutModeScope` above the root `Navigator`. An explicit `layoutModeProvider` override in an
+  enclosing scope wins over derived geometry. `windowSizeProvider` defaults to `Size.zero`, so
+  fixtures without the binding resolve mobile to phone and desktop platforms to desktop.
+- `app/lib/ui/shell/selected_destination.dart` - `ShellDestination` and
+  `selectedDestinationProvider`. Only the shell reads or writes the selected destination.
+- `app/lib/ui/shell/shell_navigation.dart` - `ShellNavigator` (`shellNavigatorProvider`),
+  `moneySegmentResetProvider` and `newPlanEntryRequestProvider`.
 - `app/lib/ui/symbol_map.dart` - symbol-to-IconData mapping.
 - `app/lib/ui/theme/` - `spendwise_colors.dart` (`SpendWiseColors` ThemeExtension with the
   Harbour glass light/dark tokens), `spendwise_text.dart` (`SpendWiseText` with the amount roles `hero`, `headline`, `row` and `small`
@@ -53,6 +56,62 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 - Per-screen: `transactions/transactions_view_model.dart`, `stats/`, `accounts/`, `budgets/`,
   `settings/`, `overview/` (`OverviewFlow`, `OverviewNotifier`, `OverviewScreen`; see
   [overview-ui.md](overview-ui.md)).
+
+## UI layers
+
+Imports under `app/lib/ui/` only point down:
+
+1. `shell/`
+2. `money/`
+3. the features: `accounts/`, `budgets/`, `overview/`, `plans/`, `settings/`, `stats/`,
+   `transactions/`
+4. `common/`
+5. `format/`, `theme/`, `strings/` and `symbol_map.dart`
+
+A feature never imports another feature, and any folder not named above counts as a feature.
+BOUND-24 enforces this for code and BOUND-25 for the tests under `app/test/ui/`; neither has an
+exception list (`tool/ui_layers.dart`, `docs/BANNED.md`). The result is that editing one feature
+affects its own tests and the tests of the hosts that use it. Code two features need goes to a
+concept folder in `common/` (`entries/`, `budgets/`, `accounts/`, `plans/`, `categories/`,
+`layout/`). A named text constant lives beside the widget that uses it, and in `common/` only when
+shared code uses it (I18N-3).
+
+### Links between features
+
+A feature cannot import the screen it leads to, so it takes a required constructor callback or
+builder and a host supplies it. The hosts are `BootChrome` (`shell/boot_chrome.dart`) and
+`MoneyFlow` (`money/money_flow.dart`).
+
+- `onEntryOpened` (`EntryOpener`, `common/entries/entry_opener.dart`) on `BudgetsFlow`, `TrendsFlow`
+  and `OverviewFlow` opens the entry editor.
+- `trendsRouteBuilder` (`TrendsRouteBuilder`) on `TransactionsFlow` builds the Trends route.
+- `registerBuilder` (`RegisterBuilder`) on `AccountsFlow` builds an account register.
+- `OverviewFlow`'s navigation callbacks are wired by `BootChrome` to `ShellNavigator`.
+
+The host closes over its own `ref`, which sits below the `WindowBinding` scope, and the feature
+calls the callback with the tapped row's `context`, so sheet presentation resolves at the tap.
+`budgetPaneProvider` cannot read a callback that `MoneyFlow` builds, so it returns a
+`BudgetPaneFactory` that `MoneyFlow` calls with its `onEntryOpened`.
+
+To add a link: declare the required parameter on the Flow (a shared typedef goes in `common/`),
+pass it down to the widget that uses it, supply it in every host that builds the Flow, and add a
+wiring test under `app/test/ui/shell/` or `app/test/ui/money/`. A link that changes destination or
+Money segment goes through `ShellNavigator`.
+
+To add a feature: create `app/lib/ui/<name>/`, importing only `common/` and the base layer, mount it
+from `BootChrome` (with a `ShellDestination`) or `MoneyFlow`, and test it under
+`app/test/ui/<name>/` with a shell-free host: `pumpApp`, `pumpWindowApp` or `WindowShell`
+(`app/test/support/pump_app.dart`, `phone_shell.dart`). Behavior that a host owns is tested under
+`app/test/ui/shell/` or `app/test/ui/money/`.
+
+### Sheet navigation rail
+
+An AppSheet on open may draw the navigation rail above itself, and the sheet code sits below the
+shell. `AppSheetRoute` therefore draws whatever `SheetNavigationScope`
+(`common/sheets/sheet_navigation_scope.dart`) holds, when the route sets `showsNavigation` and the
+presentation is open. `buildShellAppContent` fills the scope with `SheetRailOverlay`
+(`shell/sheet_rail_overlay.dart`) above the root `Navigator`; the overlay selects the destination
+and then pops the sheet. With no scope, as in a feature test, no rail is drawn.
 
 ## Architecture rules
 
@@ -82,10 +141,10 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   sheet form, `SheetSession`, the Add session, the detail controller) holds a `StepSubscription` and
   closes it once; closing twice is safe.
 - **Shared Add presenter** - `openNewEntry` (`app/lib/ui/transactions/entry/new_entry_presenter.dart`)
-  is the single entry point for creating entries: it reads `shellLayoutModeProvider` from the
+  is the single entry point for creating entries: it reads `layoutModeProvider` from the
   caller-side ref, maps phone, open and desktop to the matching `AppSheet` presentation, and pushes
   the null-key `EntryForm` (keyed `'new-entry-form'`) with `showAppSheet` on the root navigator,
-  supplying a presentation resolver that re-reads the live mode through `ShellLayoutModeScope`
+  supplying a presentation resolver that re-reads the live mode through `LayoutModeScope`
   in the route context and falls back to the captured presentation when no scope is bound.
   The container-local `NewEntryPresentationController` (read through
   `newEntryPresentationControllerProvider`) owns one private Add session per accepted request.
@@ -106,7 +165,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   stay intact, except the tracked receipt chooser removed during cleanup; their later results are
   rejected by the retired session guard. Retirement is idempotent and also runs on `route.popped` (barrier dismissal, Back) and on route removal, so a
   Navigator teardown that skips `popped` still retires. Ownership releases at `route.completed`,
-  which fires after the reverse transition and disposal. Shared shell occupancy also lasts until
+  which fires after the reverse transition and disposal. Shared sheet occupancy also lasts until
   that route completes, keeping the sheet composition through its exit animation.
   Every exit converges on the session's idempotent `retire`: successful save
   (`EntryDismissRequested`), Back, barrier dismissal, external route removal, owner teardown and container
@@ -137,7 +196,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   date, end-date and crop helper, which check it after each await before mutating; Edit passes its own ownership check. Resize replaces neither the listener, the held Step
   nor the session identity.
   Add's private session controls duplicate admission and asynchronous eligibility. Shared sheet
-  occupancy comes from installed `AppSheetRoute`s through `shellSheetOccupancyProvider`, rather than
+  occupancy comes from installed `AppSheetRoute`s through `sheetOccupancyProvider`, rather than
   an Add-specific presentation provider. A resize neither restarts the session nor invalidates the
   form or coordinator nor replaces the subscription or route, so the draft, auxiliary picker routes
   and captured Money source survive threshold crossings.
@@ -158,12 +217,13 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   opens, invalidates `entryFormViewModelProvider(entryId)` on every open so each open starts from
   persisted values, and tracks one owner per entry through claim tokens. `EditEntryHost` claims
   ownership, listens to the form view model's Steps and dispatches them from its own context with
-  `sheetPresentation: shellSheetPresentation`. It removes still-active picker routes on dispose and
-  shows a load alert with Retry. Callers are `EntryRow`, the budget counted row, `OverviewFlow` and
-  `TransactionsFlow`; on open and desktop layouts the unscoped History hosts the same
-  `EditEntryHost` in the shell detail pane through `_HistoryPaneHost` and
-  `historyEntrySelectionProvider` (see [transactions-ui.md](transactions-ui.md)). Drafts live in the
-  keep-alive `entryFormViewModelProvider` family until the next open invalidates them.
+  `sheetPresentation: sheetPresentationOf`. It removes still-active picker routes on dispose and
+  shows a load alert with Retry. Callers are `BootChrome`, `MoneyFlow` and `TransactionsFlow`; the
+  entry rows, the budget counted row and `OverviewFlow` reach it through `onEntryOpened`; on open and
+  desktop layouts the unscoped History hosts the same `EditEntryHost` in the shell detail pane
+  through `_HistoryPaneHost` and `historyEntrySelectionProvider` (see
+  [transactions-ui.md](transactions-ui.md)). Drafts live in the keep-alive
+  `entryFormViewModelProvider` family until the next open invalidates them.
 - **State lifetime** - State lives exactly as long as its own view is in the view hierarchy. A view
   covered by a pushed route is still in the hierarchy and keeps its state; History keeps its
   selected month while Trends is pushed over it and after Back
@@ -203,13 +263,13 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 - **One ViewModel per View**; shared presentation widgets own no ViewModel because they never read
   Riverpod state (zero `ConsumerWidget`/`WidgetRef` usage).
 - **AppShell** gets no ViewModel: its only state is the layout mode, no async
-  loading, no domain import. `shellLayoutModeProvider`
-  (`app/lib/ui/shell/shell_providers.dart`) resolves `ShellLayoutMode.phone`,
-  `ShellLayoutMode.open` or `ShellLayoutMode.desktop` from fixed platform
+  loading, no domain import. `layoutModeProvider`
+  (`app/lib/ui/common/layout/layout_mode.dart`) resolves `LayoutMode.phone`,
+  `LayoutMode.open` or `LayoutMode.desktop` from fixed platform
   facts (`platformInfoProvider` in `app/lib/boot/platform_info.dart`, the only
   reader of `kIsWeb` and `defaultTargetPlatform`, captures `isWeb` and `TargetPlatform` once
   per root container) plus the current logical window size
-  (`shellWindowSizeProvider`). Web, macOS, Windows and Linux always resolve
+  (`windowSizeProvider`). Web, macOS, Windows and Linux always resolve
   to desktop at any window size; the Fuchsia desktop fallback is preserved. Native desktop windows have a 900 by 600 logical minimum so a docked sheet column stays usable.
   On iOS and Android the mode is open exactly when the window is at least
   600 dp wide and at least 480 dp high (`openModeMinWidth`,
@@ -246,18 +306,23 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   History is unmounted. Overview's View History selects History
   on every layout and pushes no route. There is no Trends destination in the
   shell. There is no header gear and no shell Add FAB.
-  `ShellNavigationController` (`shellNavigationProvider`, `app/lib/ui/shell/shell_navigation.dart`)
-  is the shell's History request channel. `openHistoryTrends()` stores a fresh `ShellRequest` and
-  selects History synchronously, awaiting nothing. `consume(request)`
-  clears only the matching request. The unscoped History Flow handles the request as described in
+  `ShellNavigator` (`shellNavigatorProvider`, `app/lib/ui/shell/shell_navigation.dart`) is how the
+  shell changes destination on a feature's behalf: `openHistory`, `openHistoryTrends`,
+  `openMoney(segment)`, `openBudget(budgetID)` and `openNewPlanEntry`. Each sets the segment or
+  request before the destination. `moneySegmentResetProvider` in the same file resets the Money
+  segment to Accounts when the destination leaves Money; `AppShell` keeps it alive.
+  `openHistoryTrends` raises `historyTrendsRequestProvider`
+  (`app/lib/ui/transactions/history_trends_request.dart`), a `OneShotRequestNotifier`
+  (`app/lib/ui/common/base/one_shot_request.dart`) whose `consume(request)` clears only the matching
+  request. The unscoped History Flow handles it as described in
   [transactions-ui.md](transactions-ui.md).
-  `ShellPaneScope` supplies the mode, shared `splitOffset`, `sheetCovered` and `sheetPresented`.
+  `PaneScope` supplies the mode, shared `splitOffset`, `sheetCovered` and `sheetPresented`.
   `sheetPresented` means at least one AppSheet is installed or exiting, including
   forms and pickers. Coverage is narrower: a sheet covers the shell only when its nearest
   non-AppSheet predecessor is the shell route. A sheet over a foreground root page therefore
   contributes occupancy without shifting the shell beneath it.
 
-  `ShellPaneHost` passes bounded constraints and either `ShellPagePresentation.fullPage` or
+  `PaneHost` passes bounded constraints and either `PagePresentation.fullPage` or
   `singleColumn` to its page builder. On open and desktop, an exposed detail occupies the right
   column. While the shell is sheet-covered, that current detail shifts left and the list is hidden;
   clearing selection reveals the list, and selecting another detail shifts the new current detail.
@@ -267,15 +332,15 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `_InactivePaneIsolation` toggles Offstage, tickers, focus, semantics and pointer access while
   preserving the page's Flow and Navigator State. A present detail keeps its keyed `_DetailPaneState`
   and body ancestry through shifting; clearing the detail genuinely removes its subtree.
-  `ShellDetail.onClose` is optional. The host supplies a Close control only when that callback is
+  `PaneDetail.onClose` is optional. The host supplies a Close control only when that callback is
   present; Budgets omits it. A floating action appears only for the current open page while
-  no AppSheet is installed or exiting. (`app/lib/ui/shell/shell_pane_host.dart`)
+  no AppSheet is installed or exiting. (`app/lib/ui/common/layout/pane_host.dart`)
 
-  `resolveShellPaneGeometry` is shared by shell and root sheets. Open splits at the physical window
+  `resolvePaneGeometry` is shared by shell and root sheets. Open splits at the physical window
   midpoint, translates the left column through the left safe inset and reserves the 72 dp rail
   gutter once. Desktop splits the safe content remaining after `desktopSidebarWidth` and
   the `edgeThickness` sidebar divider equally, ends at the right safe inset and reserves no rail gutter. The
-  desktop sidebar remains mounted. (`app/lib/ui/shell/shell_pane_geometry.dart`,
+  desktop sidebar remains mounted. (`app/lib/ui/common/layout/pane_geometry.dart`,
   `app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/desktop_sidebar.dart`)
 
   Selected detail belongs to the feature. Budgets and Plans use a managed root detail page only on
@@ -284,16 +349,16 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   presentation-only change. A matching phone page stays when a sheet opens; a new phone push waits
   until every AppSheet completes. User Back clears the selection, while Flow-owned removal preserves
   it. See [budgets.md](budgets.md) for the route completion and subscription contracts
-  (`app/lib/ui/shell/selected_detail_controller.dart`, `app/lib/ui/budgets/budget_list/budgets_flow.dart`).
-  Trends is an in-page exception to this managed selected-detail presentation:
-  open and desktop modes compose its selected-period content in `TrendsOpenLayout`,
-  while Category Detail remains a nested route opened by the Trends Flow
+  (`app/lib/ui/common/navigation/selected_detail_controller.dart`,
+  `app/lib/ui/budgets/budget_list/budgets_flow.dart`). Trends is an in-page exception to this managed
+  selected-detail presentation: open and desktop modes compose its selected-period content in
+  `TrendsOpenLayout`, while Category Detail remains a nested route opened by the Trends Flow
   (`app/lib/ui/stats/trends_flow.dart`,
   `app/lib/ui/stats/trends/trends_open_layout.dart`).
   Every visual value in the shell chrome is a named constant.
   `BootChrome` supplies the four feature builders and `AppShell` invokes only the builder of the
   selected destination.
-   (`app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/shell_providers.dart`,
+   (`app/lib/ui/shell/app_shell.dart`, `app/lib/ui/common/layout/layout_mode.dart`,
    `app/lib/ui/shell/boot_chrome.dart`)
 - **Settings hosting** - `BootChrome` supplies `SettingsFlow` in the Settings slot, built without
   `onEnded`, so its root screen shows no back control. `AppShell` mounts Settings
@@ -301,7 +366,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
   `selectedDestinationProvider`. Back pops Settings child routes; at the root it preserves the
   selection. Leaving Settings disposes the Flow and its child routes, and returning builds Settings
   fresh at its root.
-  (`app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/shell_providers.dart`,
+  (`app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/selected_destination.dart`,
   `app/lib/ui/shell/boot_chrome.dart`, `app/lib/ui/settings/settings_flow.dart`)
 - **Flow Back handling** - `FlowBaseState` wraps its nested `Navigator` in Flutter's
   `NavigatorPopHandler`. With depth, system Back and the iOS edge swipe pop the Flow's own
@@ -370,7 +435,7 @@ value, which then overwrites it. (issue #38)
   next-occurrence formats; percentages via `.percent`.
 - **Neutral vs semantic color** - neutral label text uses theme `onSurface`; amount roles use the
   income, expense and text tokens through `AmountStyle`, never fixed hex or `Colors.*`.
-- **Shell confirmations** - `showShellConfirmation<T>` pushes on the root
+- **Confirmations** - `showConfirmation<T>` pushes on the root
   Navigator and returns the caller's result; dismissal returns null. Open mode
   places the bounded dialog over the combined page and detail region, ending
   before the 72 dp rail gutter. A transparent full-window route barrier blocks
@@ -380,9 +445,9 @@ value, which then overwrites it. (issue #38)
   use this route and map null to false, preserving their wording and results. The shared
   `showDestructiveConfirmation` (`app/lib/ui/common/feedback/destructive_confirmation.dart`) also uses
   it, for the budget delete, the plan delete and the recycle-bin purge. It is a plain modal route that
-  shell occupancy does not track, and it returns only after the dialog route completes. The
+  sheet occupancy does not track, and it returns only after the dialog route completes. The
   `SwipeRow` confirmation (`showDeleteConfirmation`) is a separate custom Dialog and is not migrated.
-  (`app/lib/ui/shell/shell_confirmation.dart`,
+  (`app/lib/ui/common/feedback/confirmation_route.dart`,
   `app/lib/ui/common/feedback/delete_confirmation.dart`,
   `app/lib/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart`)
 - **Destructive confirmation styling** - the confirm action is a filled button
@@ -395,18 +460,18 @@ These helpers were extracted when Plans was built and migrated the existing Budg
 Overview, History and Recycle bin callers without behavior change, except for the purge timing noted
 under the confirmation helper.
 
-- **`shellSheetPresentation(context)`** (`app/lib/ui/shell/shell_sheet_presentation.dart`) maps the
+- **`sheetPresentationOf(context)`** (`app/lib/ui/common/sheets/sheet_presentation.dart`) maps the
   shell layout mode to `AppSheetPresentation`, falling back to phone without a scope.
   `sheetPresentationForMode` is the pure mapping. It replaces the former per-feature resolvers, and
   every AppSheet caller passes it as both presentation and live resolver.
 - **`IdSelectionNotifier`** (`app/lib/ui/common/base/id_selection.dart`) is a `Notifier<String?>` with
   `select` and `clear`. `selectedBudgetProvider`, `selectedPlanProvider` and
   `HistoryEntrySelectionNotifier` use it; the History notifier overrides `build` for its phone reset.
-- **`ShellPane`** (`app/lib/ui/shell/shell_pane_host.dart`) is a record of a `ShellDetail` and a `close`
-  callback. `budgetPaneProvider` and `planPaneProvider` return `ShellPane?`, and `MoneyFlow` watches only
+- **`ClosablePane`** (`app/lib/ui/common/layout/pane_host.dart`) is a record of a `PaneDetail` and a `close`
+  callback. `budgetPaneProvider` and `planPaneProvider` return `ClosablePane?`, and `MoneyFlow` watches only
   the visible segment's provider, with a `PopScope` that closes the pane.
 - **`showDestructiveConfirmation`** (`app/lib/ui/common/feedback/destructive_confirmation.dart`) shows a
-  titled AlertDialog through `showShellConfirmation`, with Cancel and a filled error-token confirm
+  titled AlertDialog through `showConfirmation`, with Cancel and a filled error-token confirm
   button. It returns false on Cancel, Back or an outside tap, and returns only after the dialog route
   completes. Budget delete, plan delete and recycle-bin purge use it. Purge previously returned before
   the dialog finished its exit animation; now it waits.
@@ -420,7 +485,7 @@ under the confirmation helper.
   ('Try again', defined in `load_error_view.dart`) that calls `onRetry`. The budget form, budget limit
   editor, Plan form, account form, source edit form and category form use `FormSheetAsyncHost`.
 - **`showFormSheetThenInvalidate`** (`app/lib/ui/common/sheets/show_form_sheet_then_invalidate.dart`)
-  opens a form AppSheet with `shellSheetPresentation`, waits for the route's `completed` future and then
+  opens a form AppSheet with `sheetPresentationOf`, waits for the route's `completed` future and then
   invalidates the given draft provider on the supplied `ProviderContainer`, so a dismissed sheet never
   leaves a stale draft. `showAccountFormSheet` and `showSourceEditFormSheet` use it.
 - **`IconMedallion`** (`app/lib/ui/common/lists/icon_medallion.dart`) is the tinted rounded square that
@@ -455,8 +520,8 @@ under the confirmation helper.
   current and removes when covered) and `end` (closes the Step listener and the subscription and clears them). There is no
   `endWhenCompleted`; callers end a session in `route.completed.then(...)`. Budgets' form and edit
   sessions and Plans' edit session compose it.
-- **`SelectedDetailController`** (`app/lib/ui/shell/selected_detail_controller.dart`) keeps a feature's
-  phone detail page reconciled with its selection. It takes the selection as a
+- **`SelectedDetailController`** (`app/lib/ui/common/navigation/selected_detail_controller.dart`)
+  keeps a feature's phone detail page reconciled with its selection. It takes the selection as a
   `NotifierProvider<IdSelectionNotifier, String?>` and clears that selection itself when the ledger
   instance is replaced, so it takes no clear callback. It also opens, replaces and closes the feature's
   owner subscriptions for the shown ID, and reports shown-ID changes so the feature can retire its
@@ -473,7 +538,7 @@ Every pushed screen is a typed route class that extends `AppPageRoute<T>`
 transition stays the platform default. A route class owns its data as typed fields (for example
 `PlanDetailRoute(planID:)`, `MoneyTransactionsRoute(preferredSourceId:)`), declared beside its flow
 or screen. `pushAppRoute(context, route, rootNavigator:)` in the same file is the only call that
-pushes a route; `showAppSheet` and `showShellConfirmation` use it too. A route is never identified
+pushes a route; `showAppSheet` and `showConfirmation` use it too. A route is never identified
 by a name string and never carries `RouteSettings` arguments, so renaming a field or a screen fails
 at compile time. A Flow builds its first route with `onGenerateInitialRoutes` and a `FlowRootRoute`.
 
@@ -492,7 +557,7 @@ once (ADR-0059); URL-addressed routing does not model that.
   callback. Callers supply `AppSheetPresentation.phone`, `open` or `desktop`; an optional resolver
   reads live configuration, with the captured value as fallback. `AppSheetRoute` retains the resolved
   presentation, publishes it through `AppSheetAlertSlot` and reads it for its barrier. The page
-  computes docked bounds from its own `MediaQuery` through `resolveShellPaneGeometry`, so the
+  computes docked bounds from its own `MediaQuery` through `resolvePaneGeometry`, so the
   shell supplies no geometry.
   Open and desktop always dock in the right column, whether or not a detail is showing. Phone
   remains a bottom sheet. Docked surfaces use a transparent, dismissible full-window barrier;
@@ -509,8 +574,8 @@ once (ADR-0059); URL-addressed routing does not model that.
   keeps the whole sheet reachable. The route clears the keyboard and docked placement consumes
   safe insets once. (`app/lib/ui/common/sheets/app_sheet_route.dart`,
   `app/lib/ui/common/sheets/sheet_pinned_layout.dart`)
-- **Route-owned shell presentation** - one container-local Riverpod
-  `shellSheetOccupancyProvider` holds immutable `ShellSheetOccupancy` state. `AppSheetRoute.install`
+- **Route-owned sheet occupancy** - one container-local Riverpod
+  `sheetOccupancyProvider` holds immutable `SheetOccupancy` state. `AppSheetRoute.install`
   finds the container through its nearest `UncontrolledProviderScope`, registers the route and
   releases it at `route.completed`, retaining occupancy through exit. A created route reserves
   nothing before installation. Registration is a no-op when a bare MaterialApp has no provider
@@ -519,22 +584,23 @@ once (ADR-0059); URL-addressed routing does not model that.
   announces after a push, and `nearestNonSheetPredecessor` skips nested AppSheets. No observer or
   foreground-page classification exists. (`app/lib/ui/common/sheets/app_sheet_route.dart`)
   The state exposes installed/exiting occupancy and shell coverage, which `isCovered` derives from
-  the shell's own route. `AppShell` watches `hasSheets`, `suppressesShellNavigation` and
+  the shell's own route. `AppShell` watches `hasSheets`, `suppressesNavigation` and
   `isCovered` through `select`, and `BudgetsFlow` listens with `listenManual`. The notifier
   publishes state from a frame callback, coalesced, because registration happens during the
   Navigator flush. Restoration follows the next build, allowing a completion continuation to install the
   next sheet first. The shell derives open-rail suppression
-  from installed routes' `showShellNavigation`; those routes render the open rail overlay. Phone
+  from installed routes' `showsNavigation`; those routes draw the rail overlay from
+  `SheetNavigationScope`. Phone
   keeps its tab bar mounted and sheets cover it. Desktop keeps one sidebar beneath the modal barrier, so tapping it dismisses the sheet
-  without selecting a destination. (`app/lib/ui/shell/shell_sheet_occupancy.dart`,
-  `app/lib/ui/shell/app_shell.dart`, `app/lib/ui/shell/shell_pane_host.dart`)
+  without selecting a destination. (`app/lib/ui/common/sheets/sheet_occupancy.dart`,
+  `app/lib/ui/shell/app_shell.dart`, `app/lib/ui/common/layout/pane_host.dart`)
   Sheets dismiss through their mounted route context or captured exact route. A Flow's
   `navigatorContext` can refer to a different Navigator. Budgets ships this exact-route session
   pattern: `_FormSession` and `_EditSession` in `budgets_flow.dart` each hold a shared `SheetSession`
   that captures the sheet's `AppSheetRoute` through `onRouteCreated`, dismisses it with `pop` when
   current or `removeRoute` when covered, and ends at `route.completed`. Plans' edit session uses the
   same `SheetSession`. The Edit flow installs its next surface from the action
-  sheet's pop-result continuation, before that route's `completed` fires, so shell occupancy stays
+  sheet's pop-result continuation, before that route's `completed` fires, so sheet occupancy stays
   continuous. Retirement removes the route after the frame ends.
   No timer or captured pane owner is involved. See [budgets.md](budgets.md).
 - **Add form surface** - `AppSheetVariant.form` is used by the Add and Edit entry loading and loaded forms.

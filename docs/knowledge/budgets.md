@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-12-25
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -16,8 +16,10 @@ indirectly, via the spend math `packages/analysis` runs against analysis items.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_budgets.dart` - the budget mutators on
   `LedgerState`: create, update the limit, delete, duplicate-guard, and the category sweep.
 - `app/lib/ui/budgets/budget_list/` - budget list view model, `budget_form.dart` and its view model,
-  `budget_category_picker.dart`, `budget_scope_options.dart`, card, and `budgets_flow.dart`.
-- `app/lib/ui/budgets/budget_list/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`:
+  `budget_category_picker.dart`, `budget_scope_options.dart`, and `budgets_flow.dart`. The card,
+  list cards, allowance text, forecast track and status line that Overview also uses are in
+  `app/lib/ui/common/budgets/`.
+- `app/lib/ui/common/budgets/budget_list_cards.dart` - `budgetListCards` and `BudgetListCard`:
   the one formatter from category budget rows to row strings (name, amounts, status, over limit,
   allowance and forecast chip), used by the list view model and by Overview's Budget watch. Each
   card carries the track `marks` from `budgetTrackMarks`, the one pure function that turns spend,
@@ -26,28 +28,28 @@ indirectly, via the spend math `packages/analysis` runs against analysis items.
   `chip` and `chipOver`. The forecast line and limit line come from `budgetTrackMarks`, not from
   `budgetRowForecast`. A `BudgetForecastCopy` argument selects one of two wordings, `budgets` for
   the list and `budgetWatch` for Budget watch.
-- `app/lib/ui/budgets/budget_list/budget_allowance_text.dart` - `BudgetAllowanceText`, the allowance
+- `app/lib/ui/common/budgets/budget_allowance_text.dart` - `BudgetAllowanceText`, the allowance
   or Over budget text, drawn in the expense colour when the row is over budget.
-- `app/lib/ui/budgets/budget_list/budget_forecast_track.dart` - `BudgetForecastTrack`, the progress
+- `app/lib/ui/common/budgets/budget_forecast_track.dart` - `BudgetForecastTrack`, the progress
   fill with the forecast line and the taller limit line overlaid at the positions `budgetTrackMarks`
   gives, and `BudgetForecastChip`, the chip
   holding On pace or the Over by text.
 - `app/lib/ui/budgets/budget_list/budget_forecast_legend.dart` - `BudgetForecastLegend`, the legend
   that explains the fill, the forecast line and the limit line.
 - `app/lib/ui/budgets/budget_list/budget_selection.dart` - `selectedBudgetProvider`,
-  `pendingBudgetSelectionProvider` and `requestBudgetSelection`, the handoff that opens a budget from
-  outside Budgets.
+  `pendingBudgetSelectionProvider`, the handoff that opens a budget from outside Budgets
+  (`ShellNavigator.openBudget` writes it).
 - `app/lib/ui/budgets/budget_detail/` - the detail screen, pane, view model,
   `budget_edit_actions_sheet.dart`, `budget_limit_edit_sheet.dart` with
   `budget_limit_editor_view_model.dart`, whose loading and load-error states come from the shared
   `FormSheetAsyncHost`. The edit actions sheet opens through `showPickerAppSheet` and lists
   `ChoiceTile`s.
 - `app/lib/ui/budgets/budget_amount_input.dart` - the amount input shared by both amount sheets.
-- Shared helpers Budgets uses: `app/lib/ui/shell/shell_sheet_presentation.dart`
-  (`shellSheetPresentation`, the layout-mode to `AppSheetPresentation` mapping),
+- Shared helpers Budgets uses: `app/lib/ui/common/sheets/sheet_presentation.dart`
+  (`sheetPresentationOf`, the layout-mode to `AppSheetPresentation` mapping),
   `app/lib/ui/common/base/id_selection.dart` (`IdSelectionNotifier`, behind `selectedBudgetProvider`),
-  `app/lib/ui/shell/selected_detail_controller.dart` (`SelectedDetailController`, phone page and owners),
-  `app/lib/ui/common/sheets/sheet_session.dart` (`SheetSession`),
+  `app/lib/ui/common/navigation/selected_detail_controller.dart` (`SelectedDetailController`, phone
+  page and owners), `app/lib/ui/common/sheets/sheet_session.dart` (`SheetSession`),
   `app/lib/ui/common/feedback/destructive_confirmation.dart` (`showDestructiveConfirmation`), and
   `app/lib/ui/common/sheets/form_sheet_load_states.dart` (`FormSheetAsyncHost`, composed of `FormSheetLoading` and `FormSheetLoadError`), and
   `app/lib/ui/common/inputs/form_sheet_row.dart` (`FormSheetRow`, the labelled row in the Add form).
@@ -83,14 +85,16 @@ forecast at today, also as a memoised mixed read (see Forecast below). The list 
 `readBudgets` and `readBudgetForecasts`. `BudgetDetailNotifier` (`budget_detail_view_model.dart`) consumes `readBudgetDetail`
 and computes the counted entries itself from the live ledger.
 
-`MoneyFlow` hosts `BudgetsFlow` in the Money Budgets segment (`app/lib/ui/money/money_flow.dart`).
+`MoneyFlow` hosts `BudgetsFlow` in the Money Budgets segment (`app/lib/ui/money/money_flow.dart`) and
+supplies its required `onEntryOpened`, which the counted entry rows call. `budgetPaneProvider`
+returns a `BudgetPaneFactory` that `MoneyFlow` calls with the same callback.
 `selectedBudgetProvider` (`app/lib/ui/budgets/budget_list/budget_selection.dart`) is the single
 selected-budget state, a nullable budget ID held by the shared `IdSelectionNotifier`. The list writes
 it on a tap, `budgetPaneProvider` reads it to supply the open/desktop pane through `MoneyFlow`, and
 `BudgetsFlow` hands it to a `SelectedDetailController`, which reconciles one phone detail page against it.
 
 Overview's Budget watch reads `readBudgets` for the current month and formats rows through the same
-`budgetListCards` the list uses. A row tap there opens a budget through `requestBudgetSelection`, which
+`budgetListCards` the list uses. A row tap there opens a budget through `ShellNavigator.openBudget`, which
 sets `pendingBudgetSelectionProvider` and then opens Money at Budgets; see the selection handoff under
 Provider and subscription lifetime and [overview-ui.md](overview-ui.md).
 
@@ -227,7 +231,7 @@ removes the old managed page as a presentation-only change, then pushes a new ph
 its navigator context exists and no AppSheet remains installed or exiting. The last-sheet completion
 notification schedules reconciliation, which re-reads selection and mode before pushing. Folding
 therefore cannot put a new phone page above a live sheet. Unfolding removes only the managed phone
-page and preserves selection. (`app/lib/ui/shell/selected_detail_controller.dart`: `reconcileNow`,
+page and preserves selection. (`app/lib/ui/common/navigation/selected_detail_controller.dart`: `reconcileNow`,
 `_scheduleReconcile`, `_pushPage`, `_removePage`)
 
 The page's completion clears selection only when the selected budget still matches that page's
@@ -260,7 +264,7 @@ clearing selection, and disposing the Flow, retire the session and remove its cu
 controller's shown-budget hook (`onShownChanged`) retires the session. Replacing the ledger instance
 clears selection, which then reaches the same hook.
 (`app/lib/ui/budgets/budget_list/budgets_flow.dart`: `_detail`, `_openOwners`, `dispose`;
-`app/lib/ui/shell/selected_detail_controller.dart`: `_show`, `_ledgerSubscription`;
+`app/lib/ui/common/navigation/selected_detail_controller.dart`: `_show`, `_ledgerSubscription`;
 `app/lib/ui/money/money_flow.dart`, `app/test/ui/budgets/budget_list/budgets_pane_test.dart`)
 
 ## Step ownership
@@ -283,7 +287,7 @@ category-picker continuations belong to the open `_FormSession`.
 ## Add form and category picker
 
 The Add budget form (`showBudgetFormSheet`) and the category picker (`showBudgetCategoryPickerSheet`)
-are `AppSheet`s presented through `showAppSheet` with `shellSheetPresentation`, which maps the shell
+are `AppSheet`s presented through `showAppSheet` with `sheetPresentationOf`, which maps the shell
 layout mode to `AppSheetPresentation.phone`, `open` or `desktop` and re-resolves it live. The form
 is `AppSheetVariant.form` with `dragToDismiss` and no Cancel button.
 
@@ -352,8 +356,8 @@ further await, so there is no gap in which the shell uncovers the pane.
   `ledger.deleteBudget`. `_confirmDelete` reads the retained title from the detail state and shows
   `showDestructiveConfirmation`, an `AlertDialog` titled "Delete the <title> budget?" with the
   body "Your entries stay as they are. Only the limit is removed." and Cancel and a destructive
-  Delete button. It presents through `showShellConfirmation`, a plain modal route on the root
-  Navigator that `ShellSheetOccupancy` does not track, so the pane does not shift for it. After
+  Delete button. It presents through `showConfirmation`, a plain modal route on the root
+  Navigator that `SheetOccupancy` does not track, so the pane does not shift for it. After
   confirmation and a final `_editStillValid` check, the Flow calls `deleteBudget`, clears
   `selectedBudgetProvider` and reconciles the page, so a local delete leaves the detail directly.
 
@@ -480,7 +484,7 @@ exists) or a category tray selects that budget through `selectedBudgetProvider`.
 the selected border and fill. In open layout with a selection, the list uses one column. Otherwise open
 layout uses two columns for multiple category trays, and phone and desktop use one column. While
 any AppSheet is installed or exiting, the list hides its floating Add action in every mode, and in
-open layout category trays use one column. This occupancy is exposed by `ShellPaneScope.sheetPresented`
+open layout category trays use one column. This occupancy is exposed by `PaneScope.sheetPresented`
 name and includes nested pickers. (`budgets_list_view.dart`, `budgets_list_view_model.dart`, `budget_overview.dart`)
 
 Add budget is available from the empty-state action, from a compact labelled floating button when
@@ -499,10 +503,11 @@ spend and the budget's limit along with its category. An unknown budget id yield
 ## Detail page and pane
 
 In open and desktop layouts the selected budget appears in the shell's right pane. `budgetPaneProvider`
-supplies a `ShellPane` whose `ShellDetail` is titled with the budget's category name or Overall, whose subtitle is the selected
-month (both from `budgetPaneHeaderProvider`), whose only header action is Edit, and whose body is
+returns a factory for a `ClosablePane` whose `PaneDetail` is titled with the budget's category name
+or Overall, whose subtitle is the selected month (both from `budgetPaneHeaderProvider`), whose only
+header action is Edit, and whose body is
 `BudgetPaneBody`, the shared `BudgetDetailContent` in one `ListView` without a second app bar. Empty list space closes the pane; the pane has no Close
-control. `ShellDetail.onClose` is optional, and callers that supply it retain their Close control.
+control. `PaneDetail.onClose` is optional, and callers that supply it retain their Close control.
 Phone shows the same content as a managed page, with a `PageHeader` (back control, title and a trailing Edit action
 with the tooltip "Edit") instead of an app bar. Failed detail reads show the actual reason from `AnalysisQueryResult.failure`; the detail view model
 has no local fallback re-evaluation. Both Edit actions call
@@ -512,30 +517,30 @@ elsewhere closes the detail (see "Shown budget disappears"). (`budget_detail_con
 
 ## Sheet coverage
 
-`ShellPaneHost` shifts the current budget detail into the left column whenever a shell-covering
+`PaneHost` shifts the current budget detail into the left column whenever a shell-covering
 AppSheet is installed or exiting on open or desktop. Its stable page isolation wrappers hide the
 list from focus, semantics and pointers while keeping the mounted Budgets Flow and its
 Navigator. The detail keeps its keyed State through shifting. Clearing selection removes that
 detail and exposes the list; restoring selection shifts the current detail, including a different
 budget, while the sheet and draft remain. Only the mounted Budgets segment supplies a pane.
-(`app/lib/ui/shell/shell_pane_host.dart`, `app/lib/ui/money/money_flow.dart`)
+(`app/lib/ui/common/layout/pane_host.dart`, `app/lib/ui/money/money_flow.dart`)
 
-`ShellSheetOccupancy` distinguishes any installed/exiting sheet from shell coverage.
+`SheetOccupancy` distinguishes any installed/exiting sheet from shell coverage.
 Each route records its predecessor through `didChangePrevious` and
 `nearestNonSheetPredecessor` skips nested AppSheets. Registration lasts from installation through
 `route.completed`; frame-coalesced occupancy restores the layout on the next build. Desktop
 sheets always dock like open, using the route's own `MediaQuery` and the shared geometry after the
 sidebar and safe insets; desktop presentation and input behavior remain desktop.
 (`app/lib/ui/common/sheets/app_sheet_route.dart`,
-`app/lib/ui/shell/shell_sheet_occupancy.dart`, `app/lib/ui/shell/shell_pane_geometry.dart`)
+`app/lib/ui/common/sheets/sheet_occupancy.dart`, `app/lib/ui/common/layout/pane_geometry.dart`)
 
 The Add form, category picker, Edit actions sheet and limit editor are all `AppSheet`s, so they
-register with `ShellSheetOccupancy` and shift the pane. The delete confirmation is a plain modal
+register with `SheetOccupancy` and shift the pane. The delete confirmation is a plain modal
 route and is not tracked. A sheet over a foreground root page leaves the shell unshifted, which
 `app/test/ui/shell/shell_sheet_occupancy_test.dart` covers independently of Budgets. Budget sheets
 dismiss through their captured exact route, because the Flow's `navigatorContext` can
 target another Navigator. The Edit flow pushes the next surface from the action sheet's
-pop-result continuation, before that route's `completed` fires, so shell occupancy stays continuous.
+pop-result continuation, before that route's `completed` fires, so sheet occupancy stays continuous.
 The shared controller adds no timer or pane ownership to hide an asynchronous gap. (`budgets_flow.dart`: `_handleDetailStep`; `sheet_session.dart`: `dismiss`,
 `app/lib/ui/common/sheets/app_sheet_route.dart`: `showAppSheet`, `AppSheetRoute`)
 
