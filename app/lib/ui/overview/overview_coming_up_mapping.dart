@@ -1,10 +1,10 @@
 import 'package:analysis/summaries/upcoming.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_row_types.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 const _planCaption = 'Plan';
 const _datedAheadCaption = 'Dated ahead';

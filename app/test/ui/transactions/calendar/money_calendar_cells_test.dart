@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
 import 'package:spendwise/ui/transactions/calendar/money_calendar_cells.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 
 final _month = DateTime.utc(2026, 6);
 final _today = DateTime.utc(2026, 6, 10);

@@ -6,10 +6,10 @@ import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/plans/plan_projection.dart';
 import 'package:spendwise/ui/format/amount_parse.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/plans/plan_projection.dart';
 
 bool canSavePlanForm({required String name, required Decimal amount}) {
   if (name.trim().isEmpty) return false;

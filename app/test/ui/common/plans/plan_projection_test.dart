@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:spendwise/ui/plans/plan_projection.dart';
+import 'package:spendwise/ui/common/plans/plan_projection.dart';
 
 void main() {
   final source = Account(
@@ -76,6 +76,14 @@ void main() {
       );
 
       expect(lastAddedDate(plan), DateTime.utc(2026, 3, 5));
+    });
+  });
+
+  group('planCountLabel', () {
+    test('the count label is singular for one plan and plural otherwise', () {
+      expect(planCountLabel(1), '1 plan');
+      expect(planCountLabel(2), '2 plans');
+      expect(planCountLabel(0), '0 plans');
     });
   });
 }

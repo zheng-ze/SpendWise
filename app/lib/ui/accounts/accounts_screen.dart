@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/accounts/account_row.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_tile.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';

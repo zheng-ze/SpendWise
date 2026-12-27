@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
+import 'package:spendwise/ui/common/layout/waterfall.dart';
 
-import '../../support/ui_test_timeout.dart';
+import '../../../support/ui_test_timeout.dart';
 
 const _unit = 10.0;
 const _width = 200.0;
@@ -20,12 +20,12 @@ Widget _waterfall({
     alignment: Alignment.topLeft,
     child: SizedBox(
       width: _width,
-      child: OverviewWaterfall(
+      child: Waterfall(
         columnCount: columnCount,
         gap: gap,
         rowGap: rowGap,
         children: [
-          OverviewWaterfallSlot(
+          WaterfallSlot(
             span: span,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -39,11 +39,11 @@ Widget _waterfall({
   ),
 );
 
-RenderOverviewWaterfall _render(WidgetTester tester) => tester
-    .renderObject<RenderOverviewWaterfall>(find.byType(OverviewWaterfall));
+RenderWaterfall _render(WidgetTester tester) =>
+    tester.renderObject<RenderWaterfall>(find.byType(Waterfall));
 
 void main() {
-  group('RenderOverviewWaterfall', () {
+  group('RenderWaterfall', () {
     testWidgets('a changed gap, row gap or column count schedules layout', (
       tester,
     ) async {

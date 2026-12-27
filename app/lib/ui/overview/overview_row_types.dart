@@ -1,7 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/painting.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
+import 'package:spendwise/ui/common/budgets/budget_list_cards.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 
 class OverviewEntryRow extends Equatable {

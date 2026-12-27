@@ -4,11 +4,11 @@ import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
+import 'package:spendwise/ui/common/layout/waterfall.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_grid_placement.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
 
 class OverviewSlotGrid extends ConsumerWidget {
   const new({
@@ -76,13 +76,13 @@ class _OverviewSlotWaterfall extends StatelessWidget {
     );
     final children = [
       for (final MapEntry(:key, :value) in slots.entries)
-        OverviewWaterfallSlot(
+        WaterfallSlot(
           key: ValueKey(key),
           span: overviewColumnSpan(key),
           child: value,
         ),
     ];
-    return OverviewWaterfall(
+    return Waterfall(
       columnCount: columnCount,
       gap: overviewTrayGap,
       children: children,

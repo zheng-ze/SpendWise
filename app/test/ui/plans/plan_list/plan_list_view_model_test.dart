@@ -230,12 +230,6 @@ void main() {
       expect(rows.first.nextDate, isNotNull);
     });
 
-    test('the count label is singular for one plan and plural otherwise', () {
-      expect(planCountLabel(1), '1 plan');
-      expect(planCountLabel(2), '2 plans');
-      expect(planCountLabel(0), '0 plans');
-    });
-
     test('selectPlan sets the selected plan in state and provider', () {
       final one = plan(
         name: 'One',

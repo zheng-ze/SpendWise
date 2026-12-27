@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 
 @immutable
 class DaySection {

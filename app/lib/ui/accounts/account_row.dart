@@ -1,7 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/accounts/account_sections.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/common/lists/icon_medallion.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';

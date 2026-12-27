@@ -2,13 +2,12 @@ import 'dart:math' as math;
 
 import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:spendwise/ui/common/entries/register_insets.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
-import 'package:spendwise/ui/transactions/daily_list/register_insets.dart';
 
 const double dayHeaderHeight = 56;
 const double registerDayHeaderHeight = 46;

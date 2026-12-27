@@ -2,11 +2,10 @@ import 'dart:ui' show Color;
 
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
-
+import 'package:spendwise/ui/common/entries/entry_transfer_scope.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
-import 'package:spendwise/ui/transactions/entry/fields/entry_transfer_scope.dart';
 
 const _unknownHolderLabel = 'Unknown';
 const _uncategorizedSymbol = 'help_outline';

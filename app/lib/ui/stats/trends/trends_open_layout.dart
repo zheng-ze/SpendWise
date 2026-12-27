@@ -2,7 +2,7 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
+import 'package:spendwise/ui/common/layout/waterfall.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_category_averages.dart';
@@ -230,7 +230,7 @@ class _TrendsOpenCards extends StatelessWidget {
         ],
       );
     }
-    return OverviewWaterfall(
+    return Waterfall(
       columnCount: _twoColumnCount,
       gap: trendsOpenColumnGap,
       rowGap: _stackedCardRowGap,

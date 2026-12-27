@@ -22,3 +22,5 @@ AmountKind planAmountKind(EntryTemplate template) {
 
 String planAccountName(LedgerView state, String id) =>
     state.sourceName(id) ?? _unknownAccountLabel;
+
+String planCountLabel(int count) => count == 1 ? '1 plan' : '$count plans';

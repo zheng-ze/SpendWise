@@ -1,6 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 
 void main() {
   Decimal dec(String value) => Decimal.parse(value);

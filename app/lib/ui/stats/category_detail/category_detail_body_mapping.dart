@@ -2,14 +2,14 @@ import 'package:analysis/breakdowns/analysis_category_scope.dart';
 import 'package:analysis/category_detail/category_detail.dart';
 import 'package:decimal/decimal.dart';
 import 'package:domain/domain.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_body.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 const _shareDigits = 1;
 const _shareScale = 8;

@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/accounts/account_row.dart';
-import 'package:spendwise/ui/accounts/account_sections.dart';
+import 'package:spendwise/ui/common/accounts/account_sections.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 
 import '../../support/semantics_test_support.dart';

@@ -1,8 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/transactions/daily_list/entry_row.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
+import 'package:spendwise/ui/common/entries/entry_row.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 
 class FlatEntrySliver extends StatelessWidget {
   const new({

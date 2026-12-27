@@ -6,11 +6,11 @@ import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
+import 'package:spendwise/ui/common/plans/plan_projection.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
-import 'package:spendwise/ui/plans/plan_projection.dart';
 
 const _needsAttentionLabel = 'Needs attention';
 
@@ -32,8 +32,6 @@ int _compareByNextOccurrence(RecurringPlan a, RecurringPlan b, DateTime now) {
 
   return a.template.name.compareTo(b.template.name);
 }
-
-String planCountLabel(int count) => count == 1 ? '1 plan' : '$count plans';
 
 PlanRowView _planRow(
   RecurringPlan plan,

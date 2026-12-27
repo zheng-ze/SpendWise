@@ -3,25 +3,88 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
-import 'package:spendwise/ui/overview/overview_grid_placement.dart';
 
-class OverviewWaterfallParentData extends ContainerBoxParentData<RenderBox> {
+const _placementTolerance = 1e-10;
+const _emptyColumnBottom = 0.0;
+const _emptyGridHeight = 0.0;
+
+({int column, double top}) placeWaterfallCard({
+  required List<double> columnBottoms,
+  required int span,
+}) {
+  assert(columnBottoms.isNotEmpty, 'At least one column is required.');
+  assert(span >= 1, 'A card must span at least one column.');
+  final clampedSpan = math.min(span, columnBottoms.length);
+  var bestColumn = 0;
+  var bestTop = double.infinity;
+  var bestWaste = double.infinity;
+  for (var column = 0; column <= columnBottoms.length - clampedSpan; column++) {
+    final covered = columnBottoms.sublist(column, column + clampedSpan);
+    final top = covered.fold(double.negativeInfinity, math.max);
+    final waste = covered.fold<double>(0, (sum, bottom) => sum + top - bottom);
+    final isLessWaste = waste < bestWaste - _placementTolerance;
+    final isTieWithLowerTop =
+        (waste - bestWaste).abs() <= _placementTolerance &&
+        top < bestTop - _placementTolerance;
+    if (isLessWaste || isTieWithLowerTop) {
+      bestColumn = column;
+      bestTop = top;
+      bestWaste = waste;
+    }
+  }
+  return (column: bestColumn, top: bestTop);
+}
+
+class WaterfallColumns {
+  new({required int columnCount, required this.gap, double? rowGap})
+    : rowGap = rowGap ?? gap,
+      _bottoms = List<double>.filled(columnCount, _emptyColumnBottom);
+
+  final double gap;
+  final double rowGap;
+  final List<double> _bottoms;
+  var _isEmpty = true;
+
+  ({int column, double top}) place({
+    required int span,
+    required double height,
+  }) {
+    final clampedSpan = math.min(span, _bottoms.length);
+    final placement = placeWaterfallCard(
+      columnBottoms: _bottoms,
+      span: clampedSpan,
+    );
+    final bottom = placement.top + height + rowGap;
+    _bottoms.fillRange(
+      placement.column,
+      placement.column + clampedSpan,
+      bottom,
+    );
+    _isEmpty = false;
+    return placement;
+  }
+
+  double get height => _isEmpty
+      ? _emptyGridHeight
+      : _bottoms.fold(double.negativeInfinity, math.max) - rowGap;
+}
+
+class WaterfallParentData extends ContainerBoxParentData<RenderBox> {
   int span = 1;
 }
 
-class OverviewWaterfallSlot
-    extends ParentDataWidget<OverviewWaterfallParentData> {
+class WaterfallSlot extends ParentDataWidget<WaterfallParentData> {
   const new({required this.span, required super.child, super.key});
 
   final int span;
 
   @override
-  Type get debugTypicalAncestorWidgetClass => OverviewWaterfall;
+  Type get debugTypicalAncestorWidgetClass => Waterfall;
 
   @override
   void applyParentData(RenderObject renderObject) {
     final parentData = renderObject.parentData;
-    if (parentData is! OverviewWaterfallParentData) return;
+    if (parentData is! WaterfallParentData) return;
     if (parentData.span == span) {
       return;
     }
@@ -30,7 +93,7 @@ class OverviewWaterfallSlot
   }
 }
 
-class OverviewWaterfall extends MultiChildRenderObjectWidget {
+class Waterfall extends MultiChildRenderObjectWidget {
   const new({
     required this.columnCount,
     required this.gap,
@@ -44,18 +107,11 @@ class OverviewWaterfall extends MultiChildRenderObjectWidget {
   final double? rowGap;
 
   @override
-  RenderOverviewWaterfall createRenderObject(BuildContext context) =>
-      RenderOverviewWaterfall(
-        columnCount: columnCount,
-        gap: gap,
-        rowGap: rowGap,
-      );
+  RenderWaterfall createRenderObject(BuildContext context) =>
+      RenderWaterfall(columnCount: columnCount, gap: gap, rowGap: rowGap);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderOverviewWaterfall renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, RenderWaterfall renderObject) {
     renderObject
       ..columnCount = columnCount
       ..gap = gap
@@ -63,13 +119,10 @@ class OverviewWaterfall extends MultiChildRenderObjectWidget {
   }
 }
 
-class RenderOverviewWaterfall extends RenderBox
+class RenderWaterfall extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, OverviewWaterfallParentData>,
-        RenderBoxContainerDefaultsMixin<
-          RenderBox,
-          OverviewWaterfallParentData
-        > {
+        ContainerRenderObjectMixin<RenderBox, WaterfallParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, WaterfallParentData> {
   new({required this._columnCount, required this._gap, this._rowGap});
 
   int _columnCount;
@@ -104,8 +157,8 @@ class RenderOverviewWaterfall extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! OverviewWaterfallParentData) {
-      child.parentData = OverviewWaterfallParentData();
+    if (child.parentData is! WaterfallParentData) {
+      child.parentData = WaterfallParentData();
     }
   }
 
@@ -125,7 +178,7 @@ class RenderOverviewWaterfall extends RenderBox
   }) {
     final maxWidth = constraints.maxWidth;
     final columnWidth = _columnWidth(maxWidth);
-    final columns = OverviewWaterfallColumns(
+    final columns = WaterfallColumns(
       columnCount: _columnCount,
       gap: _gap,
       rowGap: _rowGap,
@@ -133,7 +186,7 @@ class RenderOverviewWaterfall extends RenderBox
     var child = firstChild;
     while (child != null) {
       final parentData = child.parentData;
-      if (parentData is! OverviewWaterfallParentData) break;
+      if (parentData is! WaterfallParentData) break;
       final span = parentData.span;
       final size = measure(child, _childConstraints(columnWidth, span));
       final placement = columns.place(span: span, height: size.height);
@@ -156,7 +209,7 @@ class RenderOverviewWaterfall extends RenderBox
         return child.size;
       },
       position: (child, offset) {
-        if (child.parentData case final OverviewWaterfallParentData data) {
+        if (child.parentData case final WaterfallParentData data) {
           data.offset = offset;
         }
       },
@@ -182,7 +235,7 @@ class RenderOverviewWaterfall extends RenderBox
   double computeMaxIntrinsicHeight(double width) => _unsupportedIntrinsics();
 
   Never _unsupportedIntrinsics() => throw FlutterError(
-    'RenderOverviewWaterfall does not support intrinsic sizes because card '
+    'RenderWaterfall does not support intrinsic sizes because card '
     'placement depends on the width the parent gives it.',
   );
 

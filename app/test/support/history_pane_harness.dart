@@ -6,9 +6,9 @@ import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
+import 'package:spendwise/ui/common/entries/transaction_cell.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 

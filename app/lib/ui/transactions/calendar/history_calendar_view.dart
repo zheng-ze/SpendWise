@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/chart_legend_item.dart';
+import 'package:spendwise/ui/common/entries/day_sections.dart';
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
@@ -19,8 +21,6 @@ import 'package:spendwise/ui/transactions/calendar/calendar_dates.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_model.dart';
 import 'package:spendwise/ui/transactions/calendar/history_calendar_view_state.dart';
 import 'package:spendwise/ui/transactions/calendar/month_grid_layout.dart';
-import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 import 'package:spendwise/ui/transactions/top_categories_section.dart';
 
 const historyCalendarErrorMessage = "Couldn't load your calendar";

@@ -2,10 +2,9 @@ import 'dart:ui' show Color;
 
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
-import 'package:spendwise/ui/transactions/daily_list/transaction_row.dart';
 
 const _sourceID = 'a0000000-0000-0000-0000-000000000001';
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/settings/display_preferences.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_forecast_track.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_status_line.dart';
+import 'package:spendwise/ui/common/budgets/budget_forecast_track.dart';
+import 'package:spendwise/ui/common/budgets/budget_list_cards.dart';
+import 'package:spendwise/ui/common/budgets/budget_status_line.dart';
 import 'package:spendwise/ui/theme/category_palette.dart';
 
 import 'package:spendwise/ui/theme/spendwise_text.dart';

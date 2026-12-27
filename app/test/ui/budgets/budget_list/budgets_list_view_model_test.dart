@@ -9,10 +9,10 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_list_cards.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
+import 'package:spendwise/ui/common/budgets/budget_list_cards.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../../ledger/analysis_pace_fixture.dart';
