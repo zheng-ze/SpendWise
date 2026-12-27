@@ -6,8 +6,7 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
-import 'package:spendwise/ui/common/layout/pane_geometry.dart';
-import 'package:spendwise/ui/common/layout/pane_host.dart';
+import 'package:spendwise/ui/common/layout/window_pane_scope.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
@@ -102,18 +101,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final selected = ref.watch(selectedDestinationProvider);
     final mode = ref.watch(layoutModeProvider);
-    final geometry = resolvePaneGeometry(
-      mode: mode,
-      windowSize: MediaQuery.sizeOf(context),
-      padding: MediaQuery.paddingOf(context),
-    );
-    final shellRoute = ModalRoute.of(context);
-    final sheetCovered = ref.watch(
-      sheetOccupancyProvider.select((o) => o.isCovered(shellRoute)),
-    );
-    final sheetPresented = ref.watch(
-      sheetOccupancyProvider.select((o) => o.hasSheets),
-    );
     final suppressNavigation = ref.watch(
       sheetOccupancyProvider.select((o) => o.suppressesNavigation),
     );
@@ -136,10 +123,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     final stack = _ShellStack(
       selected: selected,
       bodies: widget.bodies,
-      mode: mode,
-      sheetPresented: sheetPresented,
-      splitOffset: geometry.splitOffset,
-      sheetCovered: sheetCovered,
       rail: rail,
     );
     if (mode == LayoutMode.desktop) {
@@ -156,7 +139,11 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       );
       final body = SafeArea(top: false, bottom: false, child: row);
-      return Scaffold(key: const ValueKey('sidebar-layout'), body: body);
+      final layout = Scaffold(
+        key: const ValueKey('sidebar-layout'),
+        body: body,
+      );
+      return WindowPaneScope(child: layout);
     }
     final phoneBar = open
         ? null
@@ -165,32 +152,21 @@ class _AppShellState extends ConsumerState<AppShell> {
             onDestinationSelected: select,
             onAdd: () => _openNewEntry(context),
           );
-    return Scaffold(
+    final layout = Scaffold(
       key: const ValueKey('mobile-layout'),
       body: stack,
       bottomNavigationBar: phoneBar,
     );
+    return WindowPaneScope(child: layout);
   }
 }
 
 class _ShellStack extends StatelessWidget {
-  const new({
-    required this.selected,
-    required this.bodies,
-    required this.rail,
-    required this.mode,
-    required this.sheetPresented,
-    required this.splitOffset,
-    required this.sheetCovered,
-  });
+  const new({required this.selected, required this.bodies, required this.rail});
 
   final ShellDestination selected;
   final Map<ShellDestination, WidgetBuilder> bodies;
   final Widget? rail;
-  final LayoutMode mode;
-  final bool sheetPresented;
-  final double splitOffset;
-  final bool sheetCovered;
 
   @override
   Widget build(BuildContext context) {
@@ -221,14 +197,7 @@ class _ShellStack extends StatelessWidget {
             bottom: openRailBottomInset,
             child: _ShellRailViewport(rail: rail),
           );
-    final content = Stack(fit: StackFit.expand, children: [viewport, ?docked]);
-    return PaneScope(
-      mode: mode,
-      splitOffset: splitOffset,
-      sheetCovered: sheetCovered,
-      sheetPresented: sheetPresented,
-      child: content,
-    );
+    return Stack(fit: StackFit.expand, children: [viewport, ?docked]);
   }
 }
 
