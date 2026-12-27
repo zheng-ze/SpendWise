@@ -198,7 +198,7 @@ ProviderContainer overviewContainer(
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
-      ...analysisOverrides(notifier: analysis),
+      ...analysisBindings(notifier: analysis),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),
       if (preferences != null)

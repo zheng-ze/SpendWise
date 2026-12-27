@@ -23,7 +23,7 @@ List<Override> appBindings({
       return phase is LedgerReady ? phase.ledger : null;
     }),
     ...ledgerBindings,
-    ...analysisBindings,
+    ...analysisBindings(),
     importFilePickerProvider.overrideWithValue(picker),
     moneyManagerImporterProvider.overrideWith((ref) {
       final ledger = ref.watch(ledgerProvider);

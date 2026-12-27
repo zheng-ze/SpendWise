@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
@@ -374,7 +375,7 @@ Ledger _noCapLedgerWithEntryToday() {
 ProviderContainer _emptyLedgerContainer() {
   final ledger = Ledger(state: LedgerState());
   return ProviderContainer(
-    overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
+    overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
   );
 }
 

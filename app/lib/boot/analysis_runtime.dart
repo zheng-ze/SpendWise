@@ -61,6 +61,6 @@ class AnalysisQueriesNotifier extends AnalysisReadsNotifier {
   }
 }
 
-List<Override> get analysisBindings => [
-  analysisQueriesProvider.overrideWith(AnalysisQueriesNotifier.new),
-];
+List<Override> analysisBindings({
+  AnalysisReadsNotifier Function() notifier = AnalysisQueriesNotifier.new,
+}) => [analysisQueriesProvider.overrideWith(notifier)];

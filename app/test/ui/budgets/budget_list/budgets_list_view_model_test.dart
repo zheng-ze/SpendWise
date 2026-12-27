@@ -72,7 +72,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
         todayProvider.overrideWithValue(DateTime.utc(2026, 3, 3)),
         budgetsMonthChoiceProvider.overrideWith(
@@ -134,7 +134,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
     );
@@ -167,7 +167,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
           final result = await syncComputeRunner(state);
@@ -336,7 +336,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((_) => pending.future),
       ],
     );
@@ -363,7 +363,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         analysisComputeRunnerProvider.overrideWithValue((state) async {
           if (fail) throw reason;
           final result = await syncComputeRunner(state);
@@ -451,9 +451,9 @@ void main() {
           () => FixedBudgetsMonthChoice(month),
         ),
         if (forecastRead == null)
-          ...analysisOverrides()
+          ...analysisBindings()
         else
-          ...analysisOverrides(notifier: forecastReadNotifier(forecastRead)),
+          ...analysisBindings(notifier: forecastReadNotifier(forecastRead)),
       ],
     );
     addTearDown(container.dispose);

@@ -22,7 +22,7 @@ typedef _Fixture = ({
 });
 
 _Fixture _open(Ledger? ledger, {String budgetID = _budgetID}) {
-  final container = ProviderContainer(overrides: [...ledgerOverrides(ledger)]);
+  final container = ProviderContainer(overrides: ledgerOverrides(ledger));
   addTearDown(container.dispose);
   final key = BudgetLimitDraftKey(
     budgetID: budgetID,
@@ -119,9 +119,7 @@ void main() {
   });
 
   test('keys with equal fields resolve to separate drafts', () {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(_ledger())],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(_ledger()));
     addTearDown(container.dispose);
     final first = BudgetLimitDraftKey(
       budgetID: _budgetID,

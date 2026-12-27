@@ -24,7 +24,7 @@ Future<ProviderContainer> _pumpFlow(WidgetTester tester, Ledger ledger) async {
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
     ],
   );

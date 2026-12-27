@@ -58,7 +58,7 @@ Future<void> pumpApp(
     overrides: [
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       ...ledgerOverridesFrom(source),
-      ...analysisOverrides(notifier: analysis),
+      ...analysisBindings(notifier: analysis),
       if (today != null) clockProvider.overrideWithValue(() => today),
       ...overrides,
     ],

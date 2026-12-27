@@ -57,9 +57,7 @@ void main() {
   }
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     container.listen(recycleBinViewModelProvider, (previous, next) {});
     return container;
@@ -364,9 +362,7 @@ void main() {
 
   test('an unmounted view model stops listening to the ledger', () async {
     final ledger = ListenerTrackingLedger(LedgerState());
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     final mounted = container.listen(recycleBinViewModelProvider, (_, _) {});
     expect(ledger.isListened, isTrue);

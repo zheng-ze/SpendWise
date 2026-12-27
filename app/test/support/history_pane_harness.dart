@@ -103,7 +103,7 @@ Future<HistoryPane> pumpHistoryPane(
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(editLedger(seeded)),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       platformInfoProvider.overrideWithValue(

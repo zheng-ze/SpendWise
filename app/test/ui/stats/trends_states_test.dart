@@ -314,9 +314,7 @@ void main() {
     test(
       'a missing session surfaces the ledger-backed LedgerNotReady',
       () async {
-        final container = ProviderContainer(
-          overrides: [...ledgerOverrides(null)],
-        );
+        final container = ProviderContainer(overrides: ledgerOverrides(null));
         addTearDown(container.dispose);
         container.listen(trendsViewModelProvider, (_, _) {});
 

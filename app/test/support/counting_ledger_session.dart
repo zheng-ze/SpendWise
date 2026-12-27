@@ -91,7 +91,7 @@ ProviderContainer containerFor(
           (ref) => ref.watch(sessionHolderProvider)?.ledger,
         ),
       ),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       ledgerSessionProvider.overrideWith(
         (ref) => ref.watch(sessionHolderProvider),
       ),

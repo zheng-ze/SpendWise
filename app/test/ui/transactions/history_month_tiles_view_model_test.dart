@@ -149,11 +149,7 @@ ProviderContainer _container(Ledger ledger, {_InjectedQueries? queries}) {
     ...ledgerOverrides(ledger),
     clockProvider.overrideWithValue(() => DateTime.utc(2027, 6)),
     analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-    ...analysisOverrides(
-      notifier: queries == null
-          ? AnalysisQueriesNotifier.new
-          : () => FixedAnalysisQueries(queries),
-    ),
+    ...analysisBindings(notifier: fixedOrLiveQueries(queries)),
   ];
   final container = ProviderContainer(overrides: overrides);
   addTearDown(container.dispose);
@@ -394,7 +390,7 @@ void main() {
 
     test('missingQueriesGivesBothTilesPending', () {
       final container = ProviderContainer(
-        overrides: [...ledgerOverrides(null), ...analysisOverrides()],
+        overrides: [...ledgerOverrides(null), ...analysisBindings()],
       );
       addTearDown(container.dispose);
 

@@ -63,9 +63,7 @@ void main() {
       container.read(planFormViewModelProvider(planID)).requireValue;
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     return container;
   }
@@ -529,7 +527,7 @@ void main() {
 
   test('an unavailable ledger is an error', () async {
     final plan = buildPlan(amount: dec('-10'));
-    final container = ProviderContainer(overrides: [...ledgerOverrides(null)]);
+    final container = ProviderContainer(overrides: ledgerOverrides(null));
     addTearDown(container.dispose);
     final provider = planFormViewModelProvider(plan.id);
     container.listen(provider, (_, _) {});

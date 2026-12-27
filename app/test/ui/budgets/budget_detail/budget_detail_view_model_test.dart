@@ -384,7 +384,7 @@ void main() {
 
     container.updateOverrides([
       ...ledgerOverrides(detailLedger(budgets: [detailBudget()])),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(runner.call),
     ]);
@@ -636,7 +636,7 @@ void main() {
     final replacement = detailLedger(budgets: [detailBudget()]);
     container.updateOverrides([
       ...ledgerOverrides(replacement),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(runner),
     ]);

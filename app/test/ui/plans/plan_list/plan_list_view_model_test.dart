@@ -301,9 +301,7 @@ void main() {
         anchor: DateTime.utc(2026, 2),
       );
       final ledger = ListenerTrackingLedger(buildState([one]));
-      final container = ProviderContainer(
-        overrides: [...ledgerOverrides(ledger)],
-      );
+      final container = ProviderContainer(overrides: ledgerOverrides(ledger));
       addTearDown(container.dispose);
       final mounted = container.listen(planListViewModelProvider, (_, _) {});
       expect(ledger.isListened, isTrue);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -140,7 +141,7 @@ Future<ProviderContainer> pumpPlansShell(
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverridesFrom(ledgerSource),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       todayProvider.overrideWithValue(plansShellToday),
       shellLayoutModeProvider.overrideWith(
         (ref) => ref.watch(plansShellModeFixture),

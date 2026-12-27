@@ -7,16 +7,13 @@ import 'package:analysis/queries/today_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
-import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
-import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:test_support/test_support.dart';
@@ -74,20 +71,14 @@ class _ManualRunner {
   required AnalysisRunner runner,
   required DateTime Function() clock,
 }) {
-  TestWidgetsFlutterBinding.ensureInitialized();
   final store = InMemoryLedgerStore(state: state, hasSeeded: true);
-  final container = ProviderContainer(
+  final container = bootContainer(
+    () => store,
     overrides: [
-      storeProvider.overrideWithValue(store),
-      databaseConnectionProvider.overrideWith(
-        (ref) async => NativeDatabase.memory(),
-      ),
-      ...appBindings(),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock),
     ],
   );
-  addTearDown(container.dispose);
   return (container: container, store: store);
 }
 

@@ -1,9 +1,7 @@
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
-import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/boot_controls.dart';
@@ -12,7 +10,6 @@ import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/boot/ledger_reads.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
-import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/boot/provider_not_bound.dart';
 import 'package:spendwise/import/import_file_picker_service.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
@@ -59,19 +56,8 @@ Matcher _notBound(String name) {
 }
 
 ProviderContainer _boundContainer() {
-  TestWidgetsFlutterBinding.ensureInitialized();
   final store = InMemoryLedgerStore(hasSeeded: true);
-  final container = ProviderContainer(
-    overrides: [
-      storeProvider.overrideWithValue(store),
-      databaseConnectionProvider.overrideWith(
-        (ref) async => NativeDatabase.memory(),
-      ),
-      ...appBindings(),
-    ],
-  );
-  addTearDown(container.dispose);
-  return container;
+  return bootContainer(() => store);
 }
 
 void main() {
@@ -106,6 +92,7 @@ void main() {
 
     expect(second, isNot(same(first)));
     expect(container.read(ledgerReadsProvider), same(second));
+    expect(container.read(ledgerProvider), same(second));
     expect(seen.last, same(second));
   });
 
@@ -139,19 +126,5 @@ void main() {
     await readyPhase(container);
 
     expect(subscription.read(), isA<MoneyManagerImporter>());
-  });
-
-  test('a retry through the bound controls replaces the ledger', () async {
-    final container = _boundContainer();
-    final subscription = container.listen(ledgerProvider, (_, _) {});
-    await readyPhase(container);
-    final first = subscription.read();
-
-    await container.read(bootControlsProvider).retry();
-    await readyPhase(container);
-
-    expect(first, isNotNull);
-    expect(subscription.read(), isNotNull);
-    expect(subscription.read(), isNot(same(first)));
   });
 }

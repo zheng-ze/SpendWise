@@ -16,7 +16,7 @@ import 'overview_fixture.dart';
 void main() {
   ProviderContainer buildContainer() {
     final container = ProviderContainer(
-      overrides: [...ledgerOverrides(Ledger(state: LedgerState()))],
+      overrides: ledgerOverrides(Ledger(state: LedgerState())),
     );
     addTearDown(container.dispose);
     container.listen(overviewNoticesProvider, (previous, next) {});

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
@@ -64,7 +65,7 @@ class _RecurrenceCountingForm extends EntryFormNotifier {
 
 List<Override> _recurrenceOverrides(Ledger ledger) => [
   ...ledgerOverrides(ledger),
-  ...analysisOverrides(),
+  ...analysisBindings(),
   scanStripEnabledProvider.overrideWith((ref) async => false),
   entryFormViewModelProvider(null).overrideWith(_RecurrenceCountingForm.new),
 ];
@@ -147,7 +148,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...ledgerOverrides(ledger),
-          ...analysisOverrides(),
+          ...analysisBindings(),
           scanStripEnabledProvider.overrideWith(
             (ref) async => scanStripEnabled,
           ),
@@ -300,7 +301,7 @@ void main() {
       tester,
       overrides: [
         ...ledgerOverrides(buildLedger()),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         scanStripEnabledProvider.overrideWith((ref) async => true),
       ],
       child: const TransactionsFlow(),

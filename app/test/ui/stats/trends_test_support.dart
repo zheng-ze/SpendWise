@@ -90,7 +90,7 @@ class TrendsHarness {
         if (preferences != null)
           initialDisplayPreferencesProvider.overrideWithValue(preferences),
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(notifier: analysis),
+        ...analysisBindings(notifier: analysis),
         clockProvider.overrideWithValue(() => today),
         analysisComputeRunnerProvider.overrideWithValue(
           runner ?? syncComputeRunner,
@@ -165,7 +165,7 @@ Future<void> pumpTrends(
       if (preferences != null)
         initialDisplayPreferencesProvider.overrideWithValue(preferences),
       ...ledgerOverrides(ledger),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(() => today),
       analysisComputeRunnerProvider.overrideWithValue(
         runner ?? syncComputeRunner,

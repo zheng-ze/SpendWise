@@ -83,7 +83,7 @@ ProviderContainer detailContainer({
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(
         runner ?? syncComputeRunner,

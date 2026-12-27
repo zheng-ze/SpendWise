@@ -75,7 +75,7 @@ ProviderContainer buildShellContainer({
   );
   final providerOverrides = <Override>[
     ...ledgerOverridesFrom(ledgerSource),
-    ...analysisOverrides(),
+    ...analysisBindings(),
     analysisComputeRunnerProvider.overrideWithValue(
       runner ?? syncComputeRunner,
     ),

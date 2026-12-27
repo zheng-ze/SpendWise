@@ -68,7 +68,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...ledgerOverrides(ledger),
-        ...analysisOverrides(),
+        ...analysisBindings(),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 23)),
         analysisComputeRunnerProvider.overrideWithValue(
           runner ?? syncComputeRunner,

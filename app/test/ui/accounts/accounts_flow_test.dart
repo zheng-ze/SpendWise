@@ -81,7 +81,7 @@ void main() {
 
   Future<ProviderContainer> pumpFlow(WidgetTester tester, Ledger ledger) async {
     final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
+      overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
     );
     addTearDown(container.dispose);
 
@@ -245,7 +245,7 @@ void main() {
     (tester) async {
       final ledger = buildLedger();
       final container = ProviderContainer(
-        overrides: [...ledgerOverrides(ledger), ...analysisOverrides()],
+        overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
       );
       addTearDown(container.dispose);
 
@@ -299,7 +299,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           ...ledgerOverrides(buildLedger()),
-          ...analysisOverrides(),
+          ...analysisBindings(),
           shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
         ],
       );
@@ -341,7 +341,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           ...ledgerOverrides(buildLedger()),
-          ...analysisOverrides(),
+          ...analysisBindings(),
           shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
         ],
       );
@@ -410,7 +410,7 @@ Future<void> _verifyMoneySegmentLifetime(
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(_retentionLedger()),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       shellLayoutModeProvider.overrideWithValue(mode),
     ],

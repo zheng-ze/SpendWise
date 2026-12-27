@@ -44,7 +44,7 @@ Ledger _ledger({
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
-      ...analysisOverrides(),
+      ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       clockProvider.overrideWithValue(() => now),
     ],

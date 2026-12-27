@@ -132,10 +132,7 @@ Future<void> _pumpDayList(
   final body = AnimatedBuilder(animation: ledger, builder: builder);
   final screen = Scaffold(body: body);
   final app = MaterialApp(home: screen);
-  final scope = ProviderScope(
-    overrides: [...ledgerOverrides(ledger)],
-    child: app,
-  );
+  final scope = ProviderScope(overrides: ledgerOverrides(ledger), child: app);
   await tester.pumpWidget(scope);
 }
 

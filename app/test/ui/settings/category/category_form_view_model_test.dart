@@ -29,9 +29,7 @@ class ListenerCountingLedger extends Ledger {
 
 void main() {
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     return container;
   }

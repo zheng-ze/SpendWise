@@ -400,7 +400,7 @@ void main() {
           ),
           clockProvider.overrideWithValue(() => DateTime.utc(2026, 10)),
           analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-          ...analysisOverrides(),
+          ...analysisBindings(),
         ],
       );
       addTearDown(container.dispose);
@@ -644,11 +644,7 @@ ProviderContainer _container(
     analysisComputeRunnerProvider.overrideWithValue(
       runner ?? syncComputeRunner,
     ),
-    ...analysisOverrides(
-      notifier: queryOverride == null
-          ? AnalysisQueriesNotifier.new
-          : () => FixedAnalysisQueries(queryOverride),
-    ),
+    ...analysisBindings(notifier: fixedOrLiveQueries(queryOverride)),
   ];
   return ProviderContainer(overrides: overrides);
 }

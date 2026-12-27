@@ -25,7 +25,7 @@ BudgetFormViewState _read(_Fixture fixture) => fixture.container
     .requireValue;
 
 Future<_Fixture> _open(Ledger? ledger) async {
-  final container = ProviderContainer(overrides: [...ledgerOverrides(ledger)]);
+  final container = ProviderContainer(overrides: ledgerOverrides(ledger));
   addTearDown(container.dispose);
   final key = BudgetDraftKey();
   final provider = budgetFormViewModelProvider(key);
@@ -210,9 +210,7 @@ void main() {
   test(
     'an initialization failure becomes an error and retry reloads once',
     () async {
-      final container = ProviderContainer(
-        overrides: [...ledgerOverrides(null)],
-      );
+      final container = ProviderContainer(overrides: ledgerOverrides(null));
       addTearDown(container.dispose);
       final provider = budgetFormViewModelProvider(BudgetDraftKey());
       final seen = <AsyncValue<BudgetFormViewState>>[];

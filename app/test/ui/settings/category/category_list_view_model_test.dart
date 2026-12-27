@@ -43,9 +43,7 @@ void main() {
   }
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     container.listen(categoryListViewModelProvider, (previous, next) {});
     return container;
@@ -132,9 +130,7 @@ void main() {
     final ledger = ListenerTrackingLedger(
       LedgerState(categories: {food.id: food}),
     );
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     final mounted = container.listen(categoryListViewModelProvider, (_, _) {});
     expect(ledger.isListened, isTrue);

@@ -39,9 +39,7 @@ void main() {
   Ledger buildLedger() => Ledger(state: buildState());
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     container.listen(accountsViewModelProvider, (previous, next) {});
     return container;
@@ -211,7 +209,7 @@ void main() {
 
   test('an unmounted view model resets expansion and keeps the data', () async {
     final container = ProviderContainer(
-      overrides: [...ledgerOverrides(buildLedger())],
+      overrides: ledgerOverrides(buildLedger()),
     );
     addTearDown(container.dispose);
     final mounted = container.listen(accountsViewModelProvider, (_, _) {});
@@ -287,9 +285,7 @@ void main() {
 
   test('an unmounted view model stops listening to the ledger', () async {
     final ledger = ListenerTrackingLedger(buildState());
-    final container = ProviderContainer(
-      overrides: [...ledgerOverrides(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     final mounted = container.listen(accountsViewModelProvider, (_, _) {});
     expect(ledger.isListened, isTrue);

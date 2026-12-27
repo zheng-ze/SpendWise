@@ -191,12 +191,13 @@ helper imports `ledger_runtime.dart`.
 instance on every change, so a plain forwarding `Provider` would compare the value equal and drop the
 update (`app_bindings_test.dart`, 'a ledger change reaches an analysis listener').
 
-Tests bind what they read with `ledgerOverrides`, `ledgerOverridesFrom` and `analysisOverrides`
-(`app/test/support/ledger_overrides.dart`). `ledgerOverrides` and `ledgerOverridesFrom` also bind
-`ledgerReadsProvider` and every command provider. Riverpod asserts when one container overrides a
-provider twice, so a test that fakes one of those overrides it without these helpers. A widget test
-can pass while a binding is missing, because the view turns `ProviderNotBound` into its error state,
-so bind every provider the view reads.
+Tests bind what they read with `ledgerOverrides` and `ledgerOverridesFrom`
+(`app/test/support/ledger_overrides.dart`), which also bind `ledgerReadsProvider` and every command
+provider, and with `analysisBindings` (`app/lib/boot/analysis_runtime.dart`) for analysis. Tests of
+the real boot chain use `bootContainer` (`app/test/support/boot_ready.dart`). Riverpod asserts when
+one container overrides a provider twice, so a test that fakes one of those overrides it without
+these helpers. A widget test can pass while a binding is missing, because the view turns
+`ProviderNotBound` into its error state, so bind every provider the view reads.
 
 `refresh(state, sourceRevision: ...)` takes the source revision from its caller; the cache keeps no
 revision counter of its own and does not listen to the bus. It captures all six LedgerState tables,
