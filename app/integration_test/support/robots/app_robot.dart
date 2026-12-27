@@ -13,6 +13,8 @@ const _phoneBar = ValueKey<String>('phone-bar');
 const _navigationKeys = <Key>[_sidebar, openRailKey, _phoneBar];
 const _scrollStep = 200.0;
 const _swipeDistance = 600.0;
+const _revealAttempts = 10;
+const _revealInterval = Duration(milliseconds: 100);
 
 class AppRobot {
   new(this.tester);
@@ -131,8 +133,12 @@ class AppRobot {
 
   Future<void> _reveal(Finder finder) async {
     await tester.waitFor(finder);
-    await tester.ensureVisible(finder);
-    await tester.settle();
+    for (var attempt = 0; attempt < _revealAttempts; attempt++) {
+      await tester.ensureVisible(finder);
+      await tester.settle();
+      if (finder.hitTestable().evaluate().isNotEmpty) return;
+      await tester.pump(_revealInterval);
+    }
   }
 
   Future<void> openCategories() async {

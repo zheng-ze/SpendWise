@@ -76,6 +76,9 @@ data.
 - Preferences are an in-memory mock (`SharedPreferences.setMockInitialValues` in
   `support/flow_app.dart`), so the preference flows prove that a setting survives an app relaunch,
   not that it reaches disk. The mock also keeps a developer's real settings untouched.
+- A layout can still move after a robot scrolls to its target, for example while the Android
+  keyboard closes and the number pad rises over it. `AppRobot` scrolls again until the target can be
+  hit (`support/robots/app_robot.dart`), and taps anyway after its attempts run out.
 - A flow that passes its time limit stops at its next `settle`
   (`support/flow_abort.dart`).
 - macOS stops drawing frames while the display is asleep or locked, so a flow waits until it times
