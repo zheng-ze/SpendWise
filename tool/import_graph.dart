@@ -42,38 +42,52 @@ const _chainArrow = ' -> ';
 const _commandLineOnlyDependencies = {'build_runner', 'drift_dev', 'coverage'};
 final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
-class _Edge {
-  const _Edge(this.target, this.line);
+class ImportEdge {
+  const ImportEdge(this.target, this.line);
 
   final String target;
   final int line;
 }
 
-List<_Edge> _edgesOf(
+typedef ImportGraph = Map<String, List<ImportEdge>>;
+
+String? _targetOf(String uri, String path, Map<String, RepoPackage> byName) =>
+    uri.startsWith(_driftPrefix) ? uri : resolveUri(uri, path, byName);
+
+List<ImportEdge> _edgesOf(
   String path,
   String text,
   Map<String, RepoPackage> byName,
 ) {
-  final edges = <_Edge>[];
+  final edges = <ImportEdge>[];
   for (final directive in importUris(text)) {
-    final target = resolveUri(directive.uri, path, byName);
-    if (target != null) edges.add(_Edge(target, directive.line));
+    final target = _targetOf(directive.uri, path, byName);
+    if (target != null) edges.add(ImportEdge(target, directive.line));
   }
   return edges;
 }
 
-Map<String, List<_Edge>> _importGraph(
-  List<RepoPackage> packages,
-  RepoFiles files,
-) {
+void _addDriftLeaves(ImportGraph graph) {
+  final leaves = {
+    for (final edges in graph.values)
+      for (final edge in edges)
+        if (edge.target.startsWith(_driftPrefix)) edge.target,
+  };
+  for (final leaf in leaves) {
+    graph[leaf] = [];
+  }
+}
+
+ImportGraph importGraph(List<RepoPackage> packages, RepoFiles files) {
   final byName = {for (final package in packages) package.name: package};
-  final graph = <String, List<_Edge>>{};
+  final graph = <String, List<ImportEdge>>{};
   for (final package in packages) {
     for (final file in dartFilesUnder(files, package.libPath)) {
       final path = normalizePath(file);
       graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }
   }
+  _addDriftLeaves(graph);
   for (final edges in graph.values) {
     edges.removeWhere((edge) => !graph.containsKey(edge.target));
   }
@@ -83,7 +97,7 @@ Map<String, List<_Edge>> _importGraph(
 class _Tarjan {
   _Tarjan(this._graph);
 
-  final Map<String, List<_Edge>> _graph;
+  final ImportGraph _graph;
   final Map<String, int> _index = {};
   final Map<String, int> _low = {};
   final List<String> _stack = [];
@@ -128,12 +142,10 @@ class _Tarjan {
   }
 }
 
-List<Finding> cycleFindings({
-  required List<RepoPackage> packages,
+List<Finding> cycleFindings(
+  ImportGraph graph, {
   required Set<String>? selected,
-  required RepoFiles files,
 }) {
-  final graph = _importGraph(packages, files);
   final tarjan = _Tarjan(graph)..run();
   final findings = <Finding>[];
   for (final members in tarjan.components) {
@@ -148,24 +160,12 @@ List<Finding> cycleFindings({
   return findings;
 }
 
-void _addDriftEdges(Map<String, List<_Edge>> graph, RepoFiles files) {
-  for (final path in graph.keys.toList()) {
-    for (final directive in importUris(files.read(path) ?? '')) {
-      if (!directive.uri.startsWith(_driftPrefix)) continue;
-      graph[path]!.add(_Edge(directive.uri, directive.line));
-    }
-  }
-}
-
 bool _isUi(String path) => uiRoots.any(path.startsWith);
 
 bool _isUnreachable(String node) =>
     node.startsWith(_driftPrefix) || uiUnreachableRoots.any(node.startsWith);
 
-Map<String, List<String>> _shortestChains(
-  Map<String, List<_Edge>> graph,
-  String start,
-) {
+Map<String, List<String>> _shortestChains(ImportGraph graph, String start) {
   final chains = {
     start: [start],
   };
@@ -173,8 +173,9 @@ Map<String, List<String>> _shortestChains(
   for (var i = 0; i < pending.length; i++) {
     final node = pending[i];
     if (_isUnreachable(node)) continue;
-    final targets = [for (final edge in graph[node] ?? <_Edge>[]) edge.target]
-      ..sort();
+    final targets = [
+      for (final edge in graph[node] ?? <ImportEdge>[]) edge.target,
+    ]..sort();
     for (final target in targets) {
       if (_isUi(target) || chains.containsKey(target)) continue;
       chains[target] = [...chains[node]!, target];
@@ -200,7 +201,7 @@ int _byLengthThenText(List<String> a, List<String> b) {
 class _UiReach {
   _UiReach(this._graph, this._selected);
 
-  final Map<String, List<_Edge>> _graph;
+  final ImportGraph _graph;
   final Set<String>? _selected;
   final Map<String, List<String>?> _tails = {};
 
@@ -224,13 +225,10 @@ class _UiReach {
   );
 }
 
-List<Finding> uiReachFindings({
-  required List<RepoPackage> packages,
+List<Finding> uiReachFindings(
+  ImportGraph graph, {
   required Set<String>? selected,
-  required RepoFiles files,
 }) {
-  final graph = _importGraph(packages, files);
-  _addDriftEdges(graph, files);
   final reach = _UiReach(graph, selected);
   final findings = <Finding>[];
   for (final path in graph.keys.where(_isUi).toList()..sort()) {

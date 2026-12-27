@@ -35,9 +35,8 @@ const _appPackage = RepoPackage(path: 'app', name: 'spendwise');
 
 List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
   for (final finding in uiReachFindings(
-    packages: const [_appPackage],
+    importGraph(const [_appPackage], MemoryFiles(files)),
     selected: selected,
-    files: MemoryFiles(files),
   ))
     '$finding',
 ];
