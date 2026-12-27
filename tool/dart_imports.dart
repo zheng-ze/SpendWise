@@ -82,6 +82,22 @@ Map<String, Set<String>> dependencyGraph(
   };
 }
 
+Set<String> importClosure(
+  Iterable<String> roots,
+  List<RepoPackage> packages,
+  RepoFiles files,
+) {
+  final byName = {for (final package in packages) package.name: package};
+  final found = {...roots};
+  final pending = [...found];
+  while (pending.isNotEmpty) {
+    final path = pending.removeLast();
+    final targets = _targetsOf(path, files.read(path) ?? '', byName);
+    pending.addAll(targets.where(found.add).toList());
+  }
+  return found;
+}
+
 Set<String> dependentsOf(Set<String> changed, Map<String, Set<String>> graph) {
   final importers = <String, List<String>>{};
   for (final MapEntry(key: file, value: targets) in graph.entries) {

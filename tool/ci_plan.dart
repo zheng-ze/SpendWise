@@ -170,11 +170,15 @@ class _Change {
   final String? package;
 }
 
-List<_Change> _classify(Set<String> changed, List<String> packagePaths) => [
+List<_Change> _classify(
+  Set<String> changed,
+  List<String> packagePaths,
+  Set<String> entryImports,
+) => [
   for (final path in changed.toList()..sort())
     _Change(
       path: path,
-      rule: ruleFor(path, packagePaths),
+      rule: ruleFor(path, packagePaths, entryImports),
       package: owningPackage(path, packagePaths),
     ),
 ];
@@ -279,7 +283,8 @@ CiPlan planFor({
   required RepoFiles files,
 }) {
   final packagePaths = [for (final package in packages) package.path];
-  final changes = _classify(changed ?? const {}, packagePaths);
+  final entryImports = importClosure(toolingEntryPoints, packages, files);
+  final changes = _classify(changed ?? const {}, packagePaths, entryImports);
   final withoutBase = changed == null;
   final everything =
       withoutBase || changes.any((change) => change.rule.selectsEverything);
@@ -291,9 +296,8 @@ CiPlan planFor({
   final tests = _relativeTests(testFiles, selected);
   final analyzesEveryPackage =
       everything || changes.any((change) => change.rule.analyzesEveryPackage);
-  final affected = analyzesEveryPackage
-      ? packagePaths
-      : _affectedPackages(changes, packages, files);
+  final marked = _affectedPackages(changes, packages, files);
+  final affected = analyzesEveryPackage ? packagePaths : marked;
   bool runsPackageTests(String package) =>
       everything ||
       tests[package]!.isNotEmpty ||
@@ -306,7 +310,7 @@ CiPlan planFor({
     ],
     packages: affected,
     tests: tests,
-    generatedCode: _generatesCode(affected, files),
+    generatedCode: _generatesCode(everything ? packagePaths : marked, files),
     toolTests: everything || changes.any((change) => change.rule.isCode),
     lintPluginTests:
         everything || changes.any((change) => change.rule.testsLintPlugin),

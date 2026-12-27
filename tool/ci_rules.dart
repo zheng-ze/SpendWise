@@ -9,6 +9,7 @@ class PathRule {
     required this.pattern,
     this.scope = RuleScope.anywhere,
     this.selectsEverything = false,
+    this.coversEntryImports = false,
     this.isCode = true,
     this.testsLintPlugin = false,
     this.analyzesEveryPackage = false,
@@ -24,6 +25,7 @@ class PathRule {
   final RegExp pattern;
   final RuleScope scope;
   final bool selectsEverything;
+  final bool coversEntryImports;
   final bool isCode;
   final bool testsLintPlugin;
   final bool analyzesEveryPackage;
@@ -34,7 +36,12 @@ class PathRule {
   final Set<FlowPlatform> flows;
   final Set<FlowPlatform> flowsWhenReached;
 
-  bool covers(String path, Iterable<String> packagePaths) {
+  bool covers(
+    String path,
+    Iterable<String> packagePaths,
+    Set<String> entryImports,
+  ) {
+    if (coversEntryImports && entryImports.contains(path)) return true;
     if (!pattern.hasMatch(path)) return false;
     if (scope == RuleScope.anywhere) return true;
     final owner = owningPackage(path, packagePaths);
@@ -47,6 +54,7 @@ class PathRule {
 String? owningPackage(String path, Iterable<String> packagePaths) =>
     packagePaths.where((root) => path.startsWith('$root/')).firstOrNull;
 
+const toolingEntryPoints = {'tool/ci_plan.dart', 'tool/integration.dart'};
 const flowEntryPoints = {'app/$fullSuitePath', 'app/$flowDriverPath'};
 const Set<FlowPlatform> _reachedPlatforms = {
   FlowPlatform.android,
@@ -92,17 +100,28 @@ final List<PathRule> pathRules = [
     reason: 'dependencies, CI setup or flow tooling',
     pattern: RegExp(
       '$_pubspec|$_actions|$_integrationWorkflow'
-      r'|^tool/(integration|flow_|ci_)|^tool/dart_imports\.dart$',
+      r'|^tool/(packages\.txt|ci_gate\.sh)$',
     ),
+    coversEntryImports: true,
     selectsEverything: true,
     flows: allPlatforms,
   ),
   PathRule(
-    reason: 'repository tooling, CI or analysis options',
+    reason: 'repository automation that needs only tool tests and hygiene',
     pattern: RegExp(
-      r'^tool/|^\.github/|^\.githooks/|(^|/)analysis_options\.yaml$',
+      r'^\.githooks/|^\.github/(ISSUE_TEMPLATE/|(dependabot|zizmor)\.yml$'
+      r'|workflows/(security|pull-request-text)\.yml$)',
     ),
+  ),
+  PathRule(
+    reason: 'CI or analysis options',
+    pattern: RegExp(r'^\.github/|(^|/)analysis_options\.yaml$'),
     selectsEverything: true,
+  ),
+  PathRule(
+    reason: 'repository tooling',
+    pattern: RegExp('^tool/'),
+    analyzesEveryPackage: true,
   ),
   PathRule(
     reason: 'the lint plugin or its canary, which every analysis loads',
@@ -158,8 +177,11 @@ final List<PathRule> pathRules = [
   ),
 ];
 
-PathRule ruleFor(String path, Iterable<String> packagePaths) =>
-    pathRules.firstWhere(
-      (rule) => rule.covers(path, packagePaths),
-      orElse: () => unrecognisedRule,
-    );
+PathRule ruleFor(
+  String path,
+  Iterable<String> packagePaths,
+  Set<String> entryImports,
+) => pathRules.firstWhere(
+  (rule) => rule.covers(path, packagePaths, entryImports),
+  orElse: () => unrecognisedRule,
+);

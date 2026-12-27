@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import '../ci_plan.dart';
+import '../ci_rules.dart';
 import '../git_changed.dart';
 import '../repo_packages.dart';
 
 import 'support/memory_files.dart';
+import 'support/repository_files.dart';
 import 'support/temp_repo.dart';
 
 const _packages = [
@@ -68,6 +70,12 @@ Map<String, String> _repository() => {
   'app/$_orientationTest': '',
   'app/$_schemaTest': '',
   'app/integration_test/app_test.dart': "import 'package:spendwise/main.dart';",
+  'tool/ci_plan.dart': "import 'ci_rules.dart';",
+  'tool/ci_rules.dart': '',
+  'tool/integration.dart': "import 'integration_devices.dart';",
+  'tool/integration_devices.dart': "import 'stop_process.dart';",
+  'tool/stop_process.dart': '',
+  'tool/conventions.dart': '',
 };
 
 CiPlan _plan(Set<String>? changed, {Map<String, String>? repository}) =>
@@ -129,6 +137,24 @@ void _expectEverything(Map<String, String> outputs) {
     expect(outputs[key], 'true', reason: key);
   }
   expect(outputs['hygiene'], 'false');
+}
+
+void _expectOnly(Map<String, String> outputs, Set<String> jobs) {
+  for (final key in [
+    'format',
+    'analyze',
+    'generated-code',
+    'hygiene',
+    'tool-tests',
+    'lint-plugin-tests',
+    'domain-tests',
+    'analysis-tests',
+    'ocr-tests',
+    'app-tests',
+    'app-coverage',
+  ]) {
+    expect(outputs[key], '${jobs.contains(key)}', reason: key);
+  }
 }
 
 Map<String, String> _parsedOutputs(ProcessResult result) => {
@@ -222,11 +248,128 @@ void main() {
     });
   });
 
-  test('repository tooling runs everything but the flows', () {
-    final changed = {'tool/conventions.dart'};
+  group('planner and flow runner imports run everything on every platform', () {
+    for (final path in [
+      'tool/ci_plan.dart',
+      'tool/ci_rules.dart',
+      'tool/integration.dart',
+      'tool/stop_process.dart',
+      'tool/packages.txt',
+      'tool/ci_gate.sh',
+    ]) {
+      test(path, () {
+        _expectEverything(_quality({path}));
+        expect(_platformsOf({path}), _allPlatforms);
+      });
+    }
+  });
 
-    _expectEverything(_quality(changed));
-    expect(_platformsOf(changed), isEmpty);
+  group('general tooling', () {
+    for (final path in [
+      'tool/conventions.dart',
+      'tool/test/ci_plan_test.dart',
+      'tool/analyze_changed.sh',
+    ]) {
+      test('$path runs tool tests, format and analysis only', () {
+        final outputs = _quality({path});
+
+        _expectOnly(outputs, {'format', 'analyze', 'tool-tests'});
+        expect(outputs['packages'], _everyPackage);
+        expect(_platformsOf({path}), isEmpty);
+      });
+    }
+
+    test('adds its jobs to those of a package edit', () {
+      final changed = {
+        'tool/conventions.dart',
+        'packages/domain/lib/money.dart',
+      };
+
+      final outputs = _quality(changed);
+
+      _expectOnly(outputs, {
+        'format',
+        'analyze',
+        'generated-code',
+        'tool-tests',
+        'domain-tests',
+        'analysis-tests',
+      });
+      expect(outputs['packages'], _everyPackage);
+    });
+  });
+
+  group('repository automation', () {
+    for (final path in [
+      '.github/ISSUE_TEMPLATE/ticket.yml',
+      '.github/dependabot.yml',
+      '.github/zizmor.yml',
+      '.github/workflows/security.yml',
+      '.github/workflows/pull-request-text.yml',
+      '.githooks/pre-commit',
+    ]) {
+      test('$path runs tool tests and hygiene only', () {
+        final outputs = _quality({path});
+
+        _expectOnly(outputs, {'tool-tests', 'hygiene'});
+        expect(outputs['packages'], isEmpty);
+        expect(_platformsOf({path}), isEmpty);
+      });
+    }
+
+    test('the security workflow still checks the lockfile', () {
+      final plan = _plan({'.github/workflows/security.yml'});
+
+      expect(plan.outputs(Workflow.security), {'lockfile-integrity': 'true'});
+    });
+  });
+
+  group('CI and analysis options run everything but the flows', () {
+    for (final path in [
+      'analysis_options.yaml',
+      'tool/analysis_options.yaml',
+      '.github/workflows/quality.yml',
+    ]) {
+      test(path, () {
+        _expectEverything(_quality({path}));
+        expect(_platformsOf({path}), isEmpty);
+      });
+    }
+  });
+
+  group('the real repository', () {
+    const files = RepositoryFiles();
+
+    List<String> platformsFor(String path) {
+      final plan = planFor(
+        changed: {path},
+        packages: repoPackages(files.read),
+        files: files,
+      );
+      final outputs = plan.outputs(Workflow.integration);
+      final jobs = _decoded(outputs['flow-matrix']!);
+      return {for (final job in jobs) job['platform'] as String}.toList();
+    }
+
+    test('has both tooling entry points', () {
+      expect(toolingEntryPoints.map(files.read), everyElement(isNotNull));
+    });
+
+    for (final path in [
+      'tool/repo_files.dart',
+      'tool/git_changed.dart',
+      'tool/repo_packages.dart',
+      'tool/line_matches.dart',
+      'tool/stop_process.dart',
+    ]) {
+      test('runs every flow for $path', () {
+        expect(platformsFor(path), _allPlatforms);
+      });
+    }
+
+    test('runs no flow for the conventions checker', () {
+      expect(platformsFor('tool/conventions.dart'), isEmpty);
+    });
   });
 
   test('an unrecognised path runs everything on every platform', () {
@@ -243,6 +386,7 @@ void main() {
     expect(outputs['format'], 'true');
     expect(outputs['lint-plugin-tests'], 'true');
     expect(outputs['tool-tests'], 'true');
+    expect(outputs['generated-code'], 'false');
     expect(outputs['app-tests'], 'false');
     expect(outputs['domain-tests'], 'false');
   });

@@ -89,6 +89,41 @@ void main() {
     }
   });
 
+  group('importClosure', () {
+    Set<String> closure(Map<String, String> files) =>
+        importClosure(['tool/a.dart'], _packages, MemoryFiles(files));
+
+    test('follows imports transitively from a file directly under tool/', () {
+      final found = closure({
+        'tool/a.dart': "import 'b.dart';",
+        'tool/b.dart': "export 'support/c.dart';",
+        'tool/support/c.dart': '',
+        'tool/unrelated.dart': "import 'a.dart';",
+      });
+
+      expect(found, {'tool/a.dart', 'tool/b.dart', 'tool/support/c.dart'});
+    });
+
+    test('ends on an import cycle', () {
+      final found = closure({
+        'tool/a.dart': "import 'b.dart';",
+        'tool/b.dart': "import 'a.dart';",
+      });
+
+      expect(found, {'tool/a.dart', 'tool/b.dart'});
+    });
+
+    test('keeps an imported file that is missing', () {
+      final found = closure({'tool/a.dart': "import 'gone.dart';"});
+
+      expect(found, {'tool/a.dart', 'tool/gone.dart'});
+    });
+
+    test('keeps a root that is missing', () {
+      expect(closure({}), {'tool/a.dart'});
+    });
+  });
+
   group('dependentsOf', () {
     test('follows importers across packages', () {
       final files = {

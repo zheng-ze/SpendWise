@@ -4,7 +4,9 @@ import '../ci_rules.dart';
 
 const _roots = ['packages/domain', 'packages/spendwise_lints', 'app', 'tool'];
 
-PathRule _rule(String path) => ruleFor(path, _roots);
+const _entryImports = {'tool/flow_shards.dart', 'tool/helper.md'};
+
+PathRule _rule(String path) => ruleFor(path, _roots, _entryImports);
 
 void main() {
   group('the first matching rule wins', () {
@@ -12,15 +14,12 @@ void main() {
       expect(_rule('tool/README.md').isCode, isFalse);
     });
 
-    test('flow tooling runs the flows although it is under tool/', () {
+    test('an entry point import runs the flows although it is under tool/', () {
       expect(_rule('tool/flow_shards.dart').flows, allPlatforms);
     });
 
-    test('a tool test is plain repository tooling', () {
-      final rule = _rule('tool/test/ci_plan_test.dart');
-
-      expect(rule.selectsEverything, isTrue);
-      expect(rule.flows, isEmpty);
+    test('documentation wins over an entry point import', () {
+      expect(_rule('tool/helper.md').isCode, isFalse);
     });
 
     test('a pubspec inside the lint plugin counts as a dependency change', () {
@@ -43,9 +42,10 @@ void main() {
       'pubspec.lock',
       '.github/actions/setup-flutter/action.yml',
       '.github/workflows/integration.yml',
-      'tool/integration_devices.dart',
+      'tool/flow_shards.dart',
       'tool/ci_gate.sh',
-      'tool/dart_imports.dart',
+      'tool/packages.txt',
+      'tool/pubspec.yaml',
     ]) {
       test(path, () {
         expect(_rule(path).selectsEverything, isTrue);
@@ -56,14 +56,45 @@ void main() {
 
   group('tooling that runs everything and no flows', () {
     for (final path in [
-      'tool/conventions.dart',
       '.github/workflows/quality.yml',
-      '.githooks/pre-commit',
       'analysis_options.yaml',
       'app/analysis_options.yaml',
+      'tool/analysis_options.yaml',
     ]) {
       test(path, () {
         expect(_rule(path).selectsEverything, isTrue);
+        expect(_rule(path).flows, isEmpty);
+      });
+    }
+  });
+
+  group('general tooling analyzes every package only', () {
+    for (final path in [
+      'tool/conventions.dart',
+      'tool/analyze_changed.sh',
+      'tool/test/ci_plan_test.dart',
+    ]) {
+      test(path, () {
+        expect(_rule(path).selectsEverything, isFalse);
+        expect(_rule(path).analyzesEveryPackage, isTrue);
+        expect(_rule(path).flows, isEmpty);
+      });
+    }
+  });
+
+  group('repository automation selects no package', () {
+    for (final path in [
+      '.github/ISSUE_TEMPLATE/ticket.yml',
+      '.github/dependabot.yml',
+      '.github/zizmor.yml',
+      '.github/workflows/security.yml',
+      '.github/workflows/pull-request-text.yml',
+      '.githooks/pre-commit',
+    ]) {
+      test(path, () {
+        expect(_rule(path).selectsEverything, isFalse);
+        expect(_rule(path).analyzesEveryPackage, isFalse);
+        expect(_rule(path).isCode, isTrue);
         expect(_rule(path).flows, isEmpty);
       });
     }
