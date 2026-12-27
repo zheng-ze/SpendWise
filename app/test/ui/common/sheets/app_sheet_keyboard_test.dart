@@ -9,14 +9,23 @@ import '../../../support/sheet_routes.dart';
 import '../../../support/ui_test_timeout.dart';
 
 const _windowSize = Size(402, 874);
-const _keyboardTallerThanWindow = 2653.0;
+const _insets = {
+  'taller than the window': 2653.0,
+  'below zero while the keyboard bounces': -3.0,
+};
 
 const _sheet = AppSheet(header: Text('sheet'), body: Text('body'));
 
 void main() {
-  for (final mode in LayoutMode.values) {
-    testWidgets('${mode.name}: a sheet survives a keyboard inset taller '
-        'than the window', (tester) async {
+  final cases = [
+    for (final mode in LayoutMode.values)
+      for (final MapEntry(key: name, value: inset) in _insets.entries)
+        (mode: mode, name: name, inset: inset),
+  ];
+  for (final (:mode, :name, :inset) in cases) {
+    testWidgets('${mode.name}: a sheet survives a keyboard inset $name', (
+      tester,
+    ) async {
       useSheetSize(tester, _windowSize);
       addTearDown(tester.view.resetViewInsets);
       final app = MaterialApp(
@@ -27,9 +36,7 @@ void main() {
       pushTestSheet(tester.element(find.text('home')), builder: (_) => _sheet);
       await tester.pumpAndSettle();
 
-      tester.view.viewInsets = const FakeViewPadding(
-        bottom: _keyboardTallerThanWindow,
-      );
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
