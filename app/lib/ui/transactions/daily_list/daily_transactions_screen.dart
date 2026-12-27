@@ -461,7 +461,6 @@ class _DailyContent extends StatelessWidget {
         delegate: DayHeaderDelegate(
           day: section.date,
           net: section.income - section.expenses,
-          registerStyle: true,
           textScaler: textScaler,
         ),
       );

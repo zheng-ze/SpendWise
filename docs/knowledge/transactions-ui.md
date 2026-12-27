@@ -266,8 +266,8 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   sort days descending and rows by timestamp descending. Section aggregates count income and
   negated expenses of entries with `includeInAnalysis == true`. Sticky day headers show the full
   date and bare net in the `AmountStyle` sign colour. `_DailyContent` owns the lazy sliver list,
-  pinned day groups and 10 dp gaps between days. It opts into `DayHeaderDelegate(registerStyle: true)`
-  and `TransactionCell.register`; the default header and cell constructors retain their existing
+  pinned day groups and 10 dp gaps between days. It uses `DayHeaderDelegate`
+  and `TransactionCell.register`; the default cell constructor retains its existing
   presentation. Each day forms a bordered register card with 14 dp side insets, rounded header
   corners and rounded bottom corners on its last row. The sticky header paints opaque page-base
   backing across its pinned bounds so scrolling rows cannot show through its rounded corners.

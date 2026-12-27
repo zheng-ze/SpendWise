@@ -69,7 +69,7 @@ class _BudgetDayGroup extends StatelessWidget {
     final newestFirst = rows.reversed.toList();
     return Column(
       children: [
-        DayHeader.register(day: day, net: -budgetCountedTotal(rows)),
+        DayHeader(day: day, net: -budgetCountedTotal(rows)),
         for (final (index, row) in newestFirst.indexed)
           _CountedEntryRow(
             entry: row.entry,

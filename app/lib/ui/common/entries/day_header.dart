@@ -9,87 +9,20 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const double dayHeaderHeight = 56;
 const double registerDayHeaderHeight = 46;
 
 double _registerDayHeaderExtent(TextScaler textScaler) {
   final scaledDateFontSize = textScaler.scale(SpendWiseText.bodySize);
   final twoLineContentHeight =
-      _RegisterDayHeader._topInset +
-      _RegisterDayHeader._bottomInset +
+      DayHeader._topInset +
+      DayHeader._bottomInset +
       2 * edgeThickness +
       2 * scaledDateFontSize;
   return math.max(registerDayHeaderHeight, twoLineContentHeight);
 }
 
 class DayHeader extends StatelessWidget {
-  const new({required this.day, required this.net, super.key})
-    : registerStyle = false;
-
-  const new register({required this.day, required this.net, super.key})
-    : registerStyle = true;
-
-  final DateTime day;
-  final Decimal net;
-  final bool registerStyle;
-
-  static const _horizontalPadding = 16.0;
-  static const _labelGap = 8.0;
-  static const _amountGap = 8.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final label = formatDayHeader(day);
-    if (registerStyle) {
-      return _RegisterDayHeader(day: day, net: net);
-    }
-    final dayNumber = Text(label.dayNumber, style: context.text.headline);
-    final caption = Text(
-      label.caption,
-      softWrap: true,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-    final captionFlex = Expanded(child: caption);
-    final dateLabel = Row(
-      children: [
-        dayNumber,
-        const SizedBox(width: _labelGap),
-        captionFlex,
-      ],
-    );
-    final dateLabelFlex = Expanded(child: dateLabel);
-    final netText = AmountText.formatted(
-      text: formatMoney(net, symbol: false),
-      kind: amountKindOfSign(net),
-      size: AmountTextSize.row,
-    );
-    final content = Row(
-      children: [
-        dateLabelFlex,
-        const SizedBox(width: _amountGap),
-        netText,
-      ],
-    );
-
-    final padded = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-      child: content,
-    );
-    return SizedBox(
-      height: dayHeaderHeight,
-      child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: padded,
-      ),
-    );
-  }
-}
-
-class _RegisterDayHeader extends StatelessWidget {
-  const new({required this.day, required this.net});
+  const new({required this.day, required this.net, super.key});
 
   final DateTime day;
   final Decimal net;
@@ -148,25 +81,17 @@ class _RegisterDayHeader extends StatelessWidget {
 }
 
 class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const new({
-    required this.day,
-    required this.net,
-    required this.textScaler,
-    this.registerStyle = false,
-  });
+  const new({required this.day, required this.net, required this.textScaler});
 
   final DateTime day;
   final Decimal net;
-  final bool registerStyle;
   final TextScaler textScaler;
 
   @override
-  double get minExtent =>
-      registerStyle ? _registerDayHeaderExtent(textScaler) : dayHeaderHeight;
+  double get minExtent => _registerDayHeaderExtent(textScaler);
 
   @override
-  double get maxExtent =>
-      registerStyle ? _registerDayHeaderExtent(textScaler) : dayHeaderHeight;
+  double get maxExtent => _registerDayHeaderExtent(textScaler);
 
   @override
   Widget build(
@@ -174,16 +99,13 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return registerStyle
-        ? DayHeader.register(day: day, net: net)
-        : DayHeader(day: day, net: net);
+    return DayHeader(day: day, net: net);
   }
 
   @override
   bool shouldRebuild(covariant DayHeaderDelegate oldDelegate) {
     return oldDelegate.day != day ||
         oldDelegate.net != net ||
-        oldDelegate.registerStyle != registerStyle ||
         oldDelegate.textScaler != textScaler;
   }
 }
