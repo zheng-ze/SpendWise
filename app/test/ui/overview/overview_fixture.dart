@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
@@ -212,6 +213,7 @@ ProviderContainer overviewContainer(
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverrides(ledger),
+      ...displayPreferenceBindings,
       ...analysisBindings(notifier: analysis),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),

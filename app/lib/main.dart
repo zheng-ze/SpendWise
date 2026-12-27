@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/settings/appearance.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 import 'package:spendwise/ui/shell/boot_chrome.dart';

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/accounts/accounts_flow.dart';
@@ -56,6 +57,7 @@ Future<ProviderContainer> _pumpRegisters(WidgetTester tester) async {
     overrides: [
       ...ledgerOverrides(buildAccountsLedger()),
       ...analysisBindings(),
+      ...displayPreferenceBindings,
     ],
   );
   addTearDown(container.dispose);
@@ -216,6 +218,7 @@ Future<void> _verifyMoneySegmentLifetime(
     overrides: [
       ...ledgerOverrides(_retentionLedger()),
       ...analysisBindings(),
+      ...displayPreferenceBindings,
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       layoutModeProvider.overrideWithValue(mode),
     ],

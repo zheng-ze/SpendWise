@@ -3,7 +3,7 @@ import 'package:analysis/breakdowns/category_breakdown.dart' as analysis;
 import 'package:analysis/queries/trends_page_query.dart';
 import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/trends/trends_intent.dart';
-import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/settings/breakdown_preferences.dart' as settings;
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/stats/trends/trends_body.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown.dart';
@@ -19,7 +19,7 @@ SectionState<TrendsBody> projectTrends({
   required DateTime today,
   required int ledgerRevision,
   required Map<String, TrendsCategory> categories,
-  required TrendsBreakdownPreferences preferences,
+  required settings.BreakdownPreferences preferences,
 }) {
   final read = queries.read(
     TrendsPageQuery(

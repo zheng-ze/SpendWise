@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/settings/appearance.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
+import 'package:spendwise/settings/chosen_source_ids.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 void main() {
   group('DisplayPreferences immutability', () {

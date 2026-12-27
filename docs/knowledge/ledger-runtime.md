@@ -176,7 +176,8 @@ interfaces to implementations (`app/test/boot/app_bindings_test.dart`).
 The runtime sits in `app_boot.dart`, `app_boot_provider.dart`, `ledger_runtime.dart`,
 `analysis_runtime.dart`, `persistence_providers.dart` and `app_bindings.dart`, which UI files do not
 import, directly or through another file. Three rules enforce this (`docs/BANNED.md`): BOUND-1 bans
-a UI import from `ledger/`, `settings/` or `import/` (`settings/display_preferences.dart` excepted),
+a UI import from `ledger/`, `settings/` or `import/` (the pure preference value files in `settings/`
+excepted),
 BOUND-22 bans a `boot/` import of `ui/`, and BOUND-23 bans any import chain from a UI file that
 reaches Drift, `persistence/`, `import/` or `ledger/`.
 

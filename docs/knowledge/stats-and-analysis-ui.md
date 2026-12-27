@@ -102,8 +102,8 @@ auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitter`; it 
 `SectionState<TrendsBody>`: `SectionLoading`, `SectionFailed`, or `SectionReady` holding
 `TrendsEmptyBody` (ledger has no records) or `TrendsReadyBody`, and whose `step` is the pending
 `TrendsStep`.
-It reactively watches `breakdownChart`, `breakdownLevel` and `chartColours` through a selection of
-`displayPreferencesProvider`. Each build copies category names, parent IDs and saved hex colours
+It reactively watches the breakdown chart, level and chart colours through
+`breakdownPreferencesProvider`. Each build copies category names, parent IDs and saved hex colours
 from the ready Ledger into an immutable map for that revision (`TrendsNotifier.build`).
 The shared month grid displays January through December and pages one calendar year at a time,
 preserving the selected month within the year. Its bounds are the complete calendar years supported

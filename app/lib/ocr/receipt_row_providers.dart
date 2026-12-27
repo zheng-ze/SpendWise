@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/ocr/receipt_recognizer_selection.dart';
 
 final FutureProvider<bool> receiptRowAvailableProvider =

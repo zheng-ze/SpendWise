@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/boot/money_manager_import.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';

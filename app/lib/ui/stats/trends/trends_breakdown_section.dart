@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/ui/common/charts/category_map.dart';
 import 'package:spendwise/ui/common/charts/donut_chart.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';

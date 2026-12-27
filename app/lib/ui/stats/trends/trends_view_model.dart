@@ -4,8 +4,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/breakdown_preferences_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
@@ -67,15 +67,7 @@ class TrendsNotifier extends AsyncNotifier<TrendsViewState>
           savedHex: category.colorHex,
         ),
     });
-    final preferences = ref.watch(
-      displayPreferencesProvider.select(
-        (value) => (
-          chart: value.breakdownChart,
-          level: value.breakdownLevel,
-          colours: value.chartColours,
-        ),
-      ),
-    );
+    final preferences = ref.watch(breakdownPreferencesProvider);
     final queries = ref.watch(analysisQueriesProvider);
     if (queries == null) {
       throw StateError('$runtimeType requires analysis queries.');

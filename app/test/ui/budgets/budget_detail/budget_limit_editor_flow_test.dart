@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_edit_sheet.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_limit_editor_view_model.dart';
@@ -66,7 +68,10 @@ Future<void> _openEditor(
     tester,
     const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry),
     ledger: ledger,
-    overrides: overrides,
+    overrides: [
+      chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
+      ...overrides,
+    ],
   );
   final container = ProviderScope.containerOf(
     tester.element(find.byType(BudgetsFlow)),

@@ -3,7 +3,8 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:analysis/read_models/synthetic_buckets.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-import 'package:spendwise/settings/display_preferences.dart' as settings;
+import 'package:spendwise/settings/breakdown_preferences.dart' as settings;
+import 'package:spendwise/settings/chart_colours.dart' as settings;
 import 'package:spendwise/ui/format/analysis_bucket_name.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_args.dart';
@@ -12,11 +13,6 @@ const _shareDigits = 1;
 const _directPrefix = 'Direct to ';
 
 typedef TrendsCategory = ({String name, String? parentID, String savedHex});
-typedef TrendsBreakdownPreferences = ({
-  settings.BreakdownChart chart,
-  settings.BreakdownLevel level,
-  settings.ChartColours colours,
-});
 typedef TrendsBreakdownRow = ({
   String? bucketID,
   String? mainBucketID,
@@ -47,7 +43,7 @@ class TrendsBreakdown {
   final DateTime period;
   final CategoryKind kind;
   final AnalysisPeriodMode mode;
-  final TrendsBreakdownPreferences preferences;
+  final settings.BreakdownPreferences preferences;
   final Decimal total;
   final List<TrendsBreakdownRow> rows;
 

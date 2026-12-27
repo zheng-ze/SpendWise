@@ -1,3 +1,8 @@
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/appearance.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
+import 'package:spendwise/settings/chosen_source_ids.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 final text = "import 'package:spendwise/ledger/x.dart'";
 import 'package:spendwise/boot/providers.dart';

@@ -19,13 +19,19 @@ final boundaryConventionRules = <ConventionRule>[
     group: boundariesGroup,
     banned: 'app/lib/ui import from ledger/, settings/ or import/',
     alternative:
-        'read through a view model or a boot/ contract; only settings/display_preferences.dart is allowed',
+        'read through a view model or a boot/ contract; only the pure preference '
+        'value files in settings/ are allowed',
     pattern: RegExp(
       "$directivePrefix'package:spendwise/(?:ledger|settings|import)/",
     ),
     include: uiRoots,
     allowedLines: const [
+      "package:spendwise/settings/appearance.dart'",
+      "package:spendwise/settings/breakdown_preferences.dart'",
+      "package:spendwise/settings/chart_colours.dart'",
+      "package:spendwise/settings/chosen_source_ids.dart'",
       "package:spendwise/settings/display_preferences.dart'",
+      "package:spendwise/settings/overview_widget_kind.dart'",
     ],
   ),
   ConventionRule(

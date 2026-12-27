@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/charts/share_bar.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
@@ -23,9 +23,7 @@ class TopCategoriesTray extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chartColours = ref.watch(
-      displayPreferencesProvider.select((value) => value.chartColours),
-    );
+    final chartColours = ref.watch(chartColoursProvider);
     final content = switch (topCategories) {
       SectionFailed() => OverviewLoadError(
         message: overviewTopCategoriesErrorTitle,

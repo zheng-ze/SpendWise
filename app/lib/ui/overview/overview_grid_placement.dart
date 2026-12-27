@@ -1,4 +1,4 @@
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';

@@ -33,6 +33,12 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
   `app/lib/settings/display_preferences_store.dart`,
   `app/lib/boot/display_preferences_providers.dart` - the device-local
   display preferences model, store and providers.
+- `app/lib/settings/appearance.dart`, `overview_widget_kind.dart`, `breakdown_preferences.dart`,
+  `chart_colours.dart`, `chosen_source_ids.dart` - one value file per preference concern.
+- `app/lib/boot/chart_colours_provider.dart`, `breakdown_preferences_provider.dart` and
+  `display_preference_bindings.dart` - narrow read providers, declared unbound and bound to the
+  aggregate by `displayPreferenceBindings`. Budgets, Trends and the Overview cards that only need
+  chart colours read these, so their tests do not reach the aggregate.
 - `app/lib/main.dart` - `main`, `loadInitialDisplayPreferences`, `SpendWiseApp`,
   `themeModeFor`.
 

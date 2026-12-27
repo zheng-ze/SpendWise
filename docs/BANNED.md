@@ -28,7 +28,7 @@ the same PR.
 | Rule id | Banned | Alternative | Mechanism | Seam files | Ticket | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | MONEY-1 | double in domain and analysis code | use Decimal | regex | none | #711 | enforced |
-| BOUND-1 | app/lib/ui import from ledger/, settings/ or import/ | read through a view model or a boot/ contract; only settings/display_preferences.dart is allowed | regex | app/lib/settings/display_preferences.dart | #726 | enforced |
+| BOUND-1 | app/lib/ui import from ledger/, settings/ or import/ | read through a view model or a boot/ contract; only the pure preference value files in settings/ are allowed | regex | app/lib/settings/appearance.dart, app/lib/settings/breakdown_preferences.dart, app/lib/settings/chart_colours.dart, app/lib/settings/chosen_source_ids.dart, app/lib/settings/display_preferences.dart, app/lib/settings/overview_widget_kind.dart | #726 | enforced |
 | BOUND-2 | Flutter, dart:ui or dart:io import in domain and analysis code | keep domain and analysis pure Dart | regex | none | #726 | enforced |
 | BOUND-3 | a package importing a package above or beside it in the layer order | depend downward only: app, then analysis, then domain | regex | none | #726 | enforced |
 | BOUND-4 | a deep src/ import across packages | use the package entry point (implementation_imports) | lint | none | #726 | enforced |

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/settings/appearance.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 import 'package:spendwise/ui/overview/overview_edit_draft.dart';
 
 const OverviewWidgetKind _today = OverviewWidgetKind.today;

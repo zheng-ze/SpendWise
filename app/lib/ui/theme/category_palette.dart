@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 import 'package:spendwise/ui/theme/spendwise_colors.dart';

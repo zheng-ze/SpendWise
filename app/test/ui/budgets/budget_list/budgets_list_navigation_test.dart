@@ -2,7 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/settings/chart_colours.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
@@ -33,6 +35,11 @@ void main() {
             onEntryOpened: ignoreEntry,
           ),
           ledger: ledger,
+          overrides: [
+            chartColoursProvider.overrideWithValue(
+              ChartColours.categoryColours,
+            ),
+          ],
           size: size,
         );
         final amount = find.text(r'S$100.00');

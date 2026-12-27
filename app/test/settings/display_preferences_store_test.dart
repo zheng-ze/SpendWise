@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spendwise/settings/appearance.dart';
+import 'package:spendwise/settings/breakdown_preferences.dart';
+import 'package:spendwise/settings/chart_colours.dart';
+import 'package:spendwise/settings/chosen_source_ids.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
+import 'package:spendwise/settings/overview_widget_kind.dart';
 
 const _idA = 'abcdef01-2345-6789-abcd-ef0123456789';
 const _idB = 'bbcdef01-2345-6789-abcd-ef0123456789';
@@ -38,6 +43,37 @@ void main() {
       await DisplayPreferencesStore(prefs).save(saved);
 
       expect(DisplayPreferencesStore(prefs).load(), saved);
+    });
+
+    test('the stored keys and codes load into their preferences', () async {
+      SharedPreferences.setMockInitialValues({
+        'display.v1.appearance': 'dark',
+        'display.v1.overviewWidgets': 'comingUp,today',
+        'display.v1.breakdownChart': 'categoryMap',
+        'display.v1.breakdownLevel': 'subcategories',
+        'display.v1.chartColours': 'themeShades',
+        'display.v1.savingsPocket': 'pocket-1',
+        'display.v1.accountBalances': '$_idA,$_idB',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(
+        loaded,
+        DisplayPreferences(
+          appearance: Appearance.dark,
+          overviewWidgets: const [
+            OverviewWidgetKind.comingUp,
+            OverviewWidgetKind.today,
+          ],
+          breakdownChart: BreakdownChart.categoryMap,
+          breakdownLevel: BreakdownLevel.subcategories,
+          chartColours: ChartColours.themeShades,
+          savingsPocketID: 'pocket-1',
+          accountBalanceIDs: ChosenSourceIDs(const {_idA, _idB}),
+        ),
+      );
     });
 
     test('retired insight keys are ignored and load the defaults', () async {

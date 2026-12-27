@@ -14,6 +14,12 @@ void main() {
       expect(await settings.scanStripEnabled(), isTrue);
     });
 
+    test('loads the value saved under the stored key', () async {
+      SharedPreferences.setMockInitialValues({'scanStripEnabled': false});
+
+      expect(await const AppSettings().scanStripEnabled(), isFalse);
+    });
+
     test('round-trips a value written with setScanStripEnabled', () async {
       const settings = AppSettings();
 

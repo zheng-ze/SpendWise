@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/main.dart';
+import 'package:spendwise/settings/appearance.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 
 void main() {

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/import_providers.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
@@ -71,7 +72,10 @@ class _Harness {
     final disposals = _DisposalObserver();
     final container = ProviderContainer(
       observers: [disposals],
-      overrides: [moneyManagerImporterProvider.overrideWithValue(importer)],
+      overrides: [
+        moneyManagerImporterProvider.overrideWithValue(importer),
+        scanStripBinding,
+      ],
     );
     addTearDown(container.dispose);
     return _Harness._(seeded, flush, container, disposals);

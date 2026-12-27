@@ -189,10 +189,8 @@ changes, the save state changes, the day changes or the plan dismissals change.
   `overviewAttentionRowLimit` rows of `OverviewEntryRow`, oldest first, each captioned with its day and
   the fix label "Choose category"), null when nothing needs attention, and `AttentionTray`, whose rows
   open Edit entry through `OverviewViewModel.openEntry`.
-- `app/lib/boot/overview_preferences.dart` and `app/lib/ui/overview/overview_preference_types.dart` -
-  the seams that keep the Overview UI from importing `settings/`: `chosenAccountIDsProvider`,
-  `savingsPocketIDProvider` and `OverviewPreferences` (the two writes) for the view model, and a
-  re-export of `DisplayPreferences` and `OverviewWidgetKind` for the slot mapping.
+- `app/lib/boot/overview_preferences.dart` - `chosenAccountIDsProvider`, `savingsPocketIDProvider`
+  and `OverviewPreferences` (the two writes) for the view model.
 - `app/lib/ui/overview/overview_subscriptions_mapping.dart` and `overview_subscriptions_section.dart` -
   the pure mapping (`OverviewSubscriptionsEmpty`, `OverviewSubscriptionsAvailable`, whose rows reuse
   `OverviewUpcomingRow`) and `SubscriptionsTray`.
@@ -794,7 +792,6 @@ an existing session (`new_entry_presenter.dart`).
   must travel past the edge of the neighbouring section before the list reports a drop on a hint, so
   a short drag from the last row of one section toward the other can leave the card where it was.
 - `OverviewEditHiddenHint` serves both sections, so its name describes only the Hidden use.
-- `app/lib/ui/overview/overview_preference_types.dart` lets `overview_slots.dart` read the preference types without importing `settings/`.
 - `app/lib/ui/overview/overview_edit_rows.dart`: the outline is drawn on a rect that overshoots the open edges and is clipped to the item, so stacked items join into one continuous border.
 - `app/lib/ui/overview/overview_edit_draft.dart`: reorder indexes address the flattened sheet list (shown rows, the Hidden header at index `shown.length`, then hidden rows). `to` is the final index after removal, as `ReorderableListView.onReorderItem` reports it.
 - `app/lib/ui/overview/overview_section_providers.dart`: a section provider watches only its own read, so a change to another read neither reruns its mapping nor rebuilds its widget. A section that combines two reads calls it twice. Sections derived from the ledger alone have no read, so they are always ready and rebuild on a ledger revision change. The insights-empty flag reads the value even when stale so the tray does not flash back to a skeleton.
