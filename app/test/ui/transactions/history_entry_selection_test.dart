@@ -9,10 +9,13 @@ import 'package:spendwise/ui/transactions/history_entry_selection.dart';
 
 import '../../support/edit_entry_harness.dart';
 import '../../support/pane_fixture.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/ui_test_timeout.dart';
 
 ProviderContainer _container() {
-  final container = ProviderContainer(overrides: [layoutModeFixtureOverride]);
+  final container = ProviderContainer(
+    overrides: [layoutModeFixtureOverride, scanStripShownOverride],
+  );
   addTearDown(container.dispose);
   container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   return container;

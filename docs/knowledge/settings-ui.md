@@ -37,7 +37,8 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
 - `app/lib/settings/appearance.dart`, `overview_widget_kind.dart`, `breakdown_preferences.dart`,
   `chart_colours.dart`, `chosen_source_ids.dart` - one value file per preference concern.
 - `app/lib/boot/scan_strip_enabled_provider.dart` - `scanStripEnabledProvider`, declared unbound and
-  bound by `scanStripBinding` in `app_settings_providers.dart`.
+  bound to the aggregate by `displayPreferenceBindings`. The receipt row reads this narrow provider,
+  so no code under `ocr/` or the entry form imports the aggregate or the store.
 - `app/lib/boot/chart_colours_provider.dart`, `breakdown_preferences_provider.dart` and
   `display_preference_bindings.dart` - narrow read providers, declared unbound and bound to the
   aggregate by `displayPreferenceBindings`. Budgets, Trends and the Overview cards that only need
@@ -78,8 +79,8 @@ The recycle bin lists binned items in four titled cards (Entries, Accounts, Pock
 ## Display preferences
 
 Appearance, the Overview widget order, the Trends breakdown choices, chart
-colours, the savings pocket id, and the accounts chosen for the Overview Account
-balances card persist in SharedPreferences, reached only through `DisplayPreferencesStore` (`DisplayPreferencesStore.open()`), under the `display.v1.*` keys and stay device-local.
+colours, the savings pocket id, the accounts chosen for the Overview Account
+balances card and the receipt scan-strip switch persist in SharedPreferences, reached only through `DisplayPreferencesStore` (`DisplayPreferencesStore.open()`), under the `display.v1.*` keys (the scan-strip switch keeps its older key, `scanStripEnabled`) and stay device-local.
 `DisplayPreferences` is immutable with stable string codes. Decoding of the
 older keys falls back for unknown values: an unknown code falls back to its
 default, and unknown or duplicate widget codes are dropped. It is not total,
@@ -125,7 +126,12 @@ of `overviewWidgets`: its Done calls `displayPreferencesProvider.replace` and is
 disabled while no card is shown, while drag-down, tap-outside and system back
 dismissal write nothing. `MaterialApp.themeMode` follows the
 stored appearance, so Dark overrides a light platform and System follows the
-platform. The receipt scan-strip switch stays in `AppSettings`. Source:
+platform.
+The receipt scan-strip switch is `DisplayPreferences.scanStripEnabled`, on by default, stored as a
+bool under `scanStripEnabled`. The store reads it with `prefs.get`, so a value of another type loads
+as on while the other preferences still load. The Settings switch writes through
+`displayPreferencesProvider.replace`, so a failed write keeps the new value in memory and logs it, as
+for every other preference. Source:
 `app/lib/settings/display_preferences.dart`,
 `app/lib/settings/display_preferences_store.dart`,
 `app/lib/boot/display_preferences_providers.dart`; `app/lib/main.dart` -
@@ -243,11 +249,13 @@ platform. The receipt scan-strip switch stays in `AppSettings`. Source:
 
 ## Requirements
 
-- Display preferences persist under `display.v1.*` with stable codes. Decoding
+- Display preferences persist under `display.v1.*` with stable codes, plus the `scanStripEnabled`
+  bool. Decoding
   of the older keys falls back for unknown values, but a wrong-typed value under
   one of them still throws in load, which fails the preload and boots with
   defaults. The `display.v1.accountBalances` key decodes tolerantly and a
-  wrong-typed value there leaves the other preferences intact. The retired
+  wrong-typed value there leaves the other preferences intact, as does a wrong-typed
+  `scanStripEnabled`. The retired
   `display.v1.safeToSpendAccounts` key is never read and is removed on every
   save. A failed write keeps the in-memory value.
 - Category list ordering is roots-then-children A–Z per kind, with Expense before Income.

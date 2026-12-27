@@ -38,6 +38,7 @@ import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -393,7 +394,11 @@ Ledger _noCapLedgerWithEntryToday() {
 ProviderContainer _emptyLedgerContainer() {
   final ledger = Ledger(state: LedgerState());
   return ProviderContainer(
-    overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
+    overrides: [
+      ...ledgerOverrides(ledger),
+      ...analysisBindings(),
+      scanStripShownOverride,
+    ],
   );
 }
 

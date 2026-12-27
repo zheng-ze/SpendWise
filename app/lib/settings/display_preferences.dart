@@ -30,6 +30,7 @@ class DisplayPreferences extends Equatable {
     this.chartColours = ChartColours.categoryColours,
     this.savingsPocketID,
     ChosenSourceIDs? accountBalanceIDs,
+    this.scanStripEnabled = true,
   }) : overviewWidgets = List.unmodifiable(overviewWidgets),
        accountBalanceIDs = accountBalanceIDs ?? ChosenSourceIDs();
 
@@ -42,6 +43,7 @@ class DisplayPreferences extends Equatable {
   final ChartColours chartColours;
   final String? savingsPocketID;
   final ChosenSourceIDs accountBalanceIDs;
+  final bool scanStripEnabled;
 
   DisplayPreferences copyWith({
     Appearance? appearance,
@@ -51,6 +53,7 @@ class DisplayPreferences extends Equatable {
     ChartColours? chartColours,
     String? Function()? savingsPocketID,
     ChosenSourceIDs? accountBalanceIDs,
+    bool? scanStripEnabled,
   }) {
     return DisplayPreferences(
       appearance: appearance ?? this.appearance,
@@ -62,6 +65,7 @@ class DisplayPreferences extends Equatable {
           ? this.savingsPocketID
           : savingsPocketID(),
       accountBalanceIDs: accountBalanceIDs ?? this.accountBalanceIDs,
+      scanStripEnabled: scanStripEnabled ?? this.scanStripEnabled,
     );
   }
 
@@ -74,5 +78,6 @@ class DisplayPreferences extends Equatable {
     chartColours,
     savingsPocketID,
     accountBalanceIDs,
+    scanStripEnabled,
   ];
 }

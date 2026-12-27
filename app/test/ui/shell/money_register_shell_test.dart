@@ -13,6 +13,7 @@ import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/pump_app.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -24,6 +25,7 @@ ProviderContainer _openMoneyContainer() {
       ...ledgerOverrides(buildAccountsLedger()),
       ...analysisBindings(),
       layoutModeProvider.overrideWithValue(LayoutMode.open),
+      scanStripShownOverride,
     ],
   );
   addTearDown(container.dispose);

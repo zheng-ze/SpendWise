@@ -3,7 +3,6 @@ import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_boot.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/boot_controls.dart';
 import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/import_file_picker.dart';
@@ -26,7 +25,6 @@ List<Override> appBindings({
     }),
     ...ledgerBindings,
     ...displayPreferenceBindings,
-    scanStripBinding,
     ...analysisBindings(),
     importFilePickerProvider.overrideWithValue(picker),
     moneyManagerImporterProvider.overrideWith((ref) {

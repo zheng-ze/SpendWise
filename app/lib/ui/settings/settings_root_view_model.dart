@@ -1,10 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/boot/app_settings_providers.dart';
+import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/boot/import_providers.dart';
 import 'package:spendwise/boot/money_manager_import.dart';
-import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/settings/import_error_text.dart';
@@ -67,9 +66,10 @@ class SettingsRootNotifier extends Notifier<SettingsRootViewState>
   ) => state = apply(state);
 
   @override
-  Future<void> setScanStripEnabled({required bool value}) async {
-    await ref.read(appSettingsProvider).setScanStripEnabled(value: value);
-    ref.invalidate(scanStripEnabledProvider);
+  Future<void> setScanStripEnabled({required bool value}) {
+    final current = ref.read(displayPreferencesProvider);
+    final next = current.copyWith(scanStripEnabled: value);
+    return ref.read(displayPreferencesProvider.notifier).replace(next);
   }
 
   @override

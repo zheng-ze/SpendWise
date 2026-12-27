@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/boot/app_phase.dart';
@@ -51,6 +50,7 @@ final _bound = <String, (ProviderListenable<Object?>, Matcher)>{
     breakdownPreferencesProvider,
     isA<BreakdownPreferences>(),
   ),
+  'scanStripEnabledProvider': (scanStripEnabledProvider, isA<bool>()),
 };
 
 Matcher _notBound(String name) {
@@ -137,27 +137,5 @@ void main() {
     await readyPhase(container);
 
     expect(subscription.read(), isA<MoneyManagerImporter>());
-  });
-
-  test('the scan strip setting names its missing binding', () {
-    final container = ProviderContainer.test();
-
-    final error = container.read(scanStripEnabledProvider).error;
-
-    expect(
-      error,
-      isA<ProviderNotBound>().having(
-        (e) => e.providerName,
-        'providerName',
-        'scanStripEnabledProvider',
-      ),
-    );
-  });
-
-  test('the bound scan strip setting loads its stored value', () async {
-    SharedPreferences.setMockInitialValues({'scanStripEnabled': false});
-    final container = _boundContainer();
-
-    expect(await container.read(scanStripEnabledProvider.future), isFalse);
   });
 }

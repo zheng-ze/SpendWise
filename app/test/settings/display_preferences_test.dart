@@ -125,6 +125,22 @@ void main() {
     });
   });
 
+  group('DisplayPreferences scanStripEnabled', () {
+    test('is on by default', () {
+      expect(DisplayPreferences.defaults.scanStripEnabled, isTrue);
+    });
+
+    test('takes part in equality and survives an unrelated copy', () {
+      final off = DisplayPreferences.defaults.copyWith(scanStripEnabled: false);
+
+      expect(off, isNot(DisplayPreferences.defaults));
+      expect(
+        off.copyWith(appearance: Appearance.dark).scanStripEnabled,
+        isFalse,
+      );
+    });
+  });
+
   group('setting codes', () {
     test('every code decodes to its own value', () {
       for (final value in Appearance.values) {

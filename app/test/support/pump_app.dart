@@ -13,6 +13,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import 'ledger_overrides.dart';
 import 'phone_shell.dart';
+import 'scan_strip_override.dart';
 
 enum ParitySize {
   phone(Size(320, 760)),
@@ -61,6 +62,7 @@ Future<void> pumpApp(
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       ...ledgerOverridesFrom(source),
       ...analysisBindings(notifier: analysis),
+      scanStripShownOverride,
       if (today != null) clockProvider.overrideWithValue(() => today),
       ...overrides,
     ],

@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
 import 'ledger_overrides.dart';
+import 'scan_strip_override.dart';
 
 final layoutModeFixture = StateProvider<LayoutMode>((ref) => LayoutMode.phone);
 
@@ -29,6 +30,7 @@ ProviderContainer buildPaneContainer({
       ...ledgerOverridesFrom(ledgerSource),
       ...analysisBindings(),
       layoutModeFixtureOverride,
+      scanStripShownOverride,
       ...overrides,
     ],
   );

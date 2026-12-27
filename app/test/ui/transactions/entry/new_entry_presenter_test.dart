@@ -69,7 +69,7 @@ class _RecurrenceCountingForm extends EntryFormNotifier {
 List<Override> _recurrenceOverrides(Ledger ledger) => [
   ...ledgerOverrides(ledger),
   ...analysisBindings(),
-  scanStripEnabledProvider.overrideWith((ref) async => false),
+  scanStripEnabledProvider.overrideWithValue(false),
   entryFormViewModelProvider(null).overrideWith(_RecurrenceCountingForm.new),
 ];
 
@@ -152,9 +152,7 @@ void main() {
         overrides: [
           ...ledgerOverrides(ledger),
           ...analysisBindings(),
-          scanStripEnabledProvider.overrideWith(
-            (ref) async => scanStripEnabled,
-          ),
+          scanStripEnabledProvider.overrideWithValue(scanStripEnabled),
           if (mode != null) layoutModeProvider.overrideWithValue(mode),
         ],
         child: MaterialApp(home: phoneShell(const _PresenterHost())),
@@ -305,7 +303,7 @@ void main() {
       overrides: [
         ...ledgerOverrides(buildLedger()),
         ...analysisBindings(),
-        scanStripEnabledProvider.overrideWith((ref) async => true),
+        scanStripEnabledProvider.overrideWithValue(true),
       ],
       child: const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
     );

@@ -42,7 +42,7 @@ class SettingsScreen extends ConsumerWidget {
         SwitchListTile(
           secondary: const Icon(Icons.document_scanner_outlined),
           title: const Text(_settingsScanStripTitle),
-          value: scanStripEnabled.value ?? true,
+          value: scanStripEnabled,
           onChanged: (value) => viewModel.setScanStripEnabled(value: value),
         ),
         const Divider(height: edgeThickness),

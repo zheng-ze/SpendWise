@@ -248,7 +248,7 @@ Future<EntryHarness> pumpEntryHost(
         PlatformInfo(isWeb: false, targetPlatform: platform),
       ),
       ...ledgerOverrides(ledger),
-      scanStripEnabledProvider.overrideWith((ref) async => scanEnabled),
+      scanStripEnabledProvider.overrideWithValue(scanEnabled),
       entryFormViewModelProvider(null).overrideWith(() => CountingForm(faults)),
     ],
   );

@@ -14,6 +14,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../support/phone_shell.dart';
+import '../../support/scan_strip_override.dart';
 import '../../support/xlsx_fixture.dart';
 
 const _flowTimeout = Timeout(Duration(seconds: 30));
@@ -51,6 +52,7 @@ class _Harness {
       overrides: [
         importFilePickerProvider.overrideWithValue(picker),
         moneyManagerImporterProvider.overrideWithValue(importer),
+        scanStripShownOverride,
       ],
     );
     addTearDown(container.dispose);

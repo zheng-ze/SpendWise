@@ -5,6 +5,7 @@ import 'package:spendwise/boot/breakdown_preferences_provider.dart';
 import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/settings/appearance.dart';
 import 'package:spendwise/settings/breakdown_preferences.dart';
 import 'package:spendwise/settings/chart_colours.dart';
@@ -57,12 +58,24 @@ void main() {
     ]);
   });
 
-  test('an unrelated preference notifies neither narrow provider', () async {
+  test('the scan strip setting follows the aggregate', () async {
+    final container = _boundContainer();
+    final seen = <bool>[];
+    container.listen(scanStripEnabledProvider, (_, next) => seen.add(next));
+
+    await _replace(container, DisplayPreferences(scanStripEnabled: false));
+    await pumpEventQueue();
+
+    expect(seen, [false]);
+  });
+
+  test('an unrelated preference notifies no narrow provider', () async {
     final container = _boundContainer();
     var notifications = 0;
     container
       ..listen(chartColoursProvider, (_, _) => notifications++)
-      ..listen(breakdownPreferencesProvider, (_, _) => notifications++);
+      ..listen(breakdownPreferencesProvider, (_, _) => notifications++)
+      ..listen(scanStripEnabledProvider, (_, _) => notifications++);
 
     await _replace(container, DisplayPreferences(appearance: Appearance.dark));
     await pumpEventQueue();

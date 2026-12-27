@@ -16,6 +16,47 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  group('the scan strip setting', () {
+    test('defaults to true when nothing has been saved', () async {
+      final prefs = await SharedPreferences.getInstance();
+
+      expect(DisplayPreferencesStore(prefs).load().scanStripEnabled, isTrue);
+    });
+
+    test('loads false from the stored key', () async {
+      SharedPreferences.setMockInitialValues({'scanStripEnabled': false});
+      final prefs = await SharedPreferences.getInstance();
+
+      expect(DisplayPreferencesStore(prefs).load().scanStripEnabled, isFalse);
+    });
+
+    test('saves a bool under the stored key and loads it back', () async {
+      final prefs = await SharedPreferences.getInstance();
+      final store = DisplayPreferencesStore(prefs);
+
+      await store.save(DisplayPreferences(scanStripEnabled: false));
+      expect(prefs.get('scanStripEnabled'), isFalse);
+      expect(store.load().scanStripEnabled, isFalse);
+
+      await store.save(DisplayPreferences());
+      expect(prefs.get('scanStripEnabled'), isTrue);
+      expect(store.load().scanStripEnabled, isTrue);
+    });
+
+    test('a value of another type loads as true and keeps the rest', () async {
+      SharedPreferences.setMockInitialValues({
+        'scanStripEnabled': 'false',
+        'display.v1.appearance': 'dark',
+      });
+      final prefs = await SharedPreferences.getInstance();
+
+      final loaded = DisplayPreferencesStore(prefs).load();
+
+      expect(loaded.scanStripEnabled, isTrue);
+      expect(loaded.appearance, Appearance.dark);
+    });
+  });
+
   group('DisplayPreferencesStore.load', () {
     test('empty storage loads the defaults', () async {
       final prefs = await SharedPreferences.getInstance();
@@ -38,6 +79,7 @@ void main() {
         breakdownLevel: BreakdownLevel.subcategories,
         chartColours: ChartColours.contrasting,
         savingsPocketID: 'pocket-1',
+        scanStripEnabled: false,
       );
 
       await DisplayPreferencesStore(prefs).save(saved);

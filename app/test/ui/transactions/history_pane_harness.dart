@@ -14,6 +14,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import '../../support/edit_entry_harness.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/pump_app.dart';
+import '../../support/scan_strip_override.dart';
 import 'stub_trends_route.dart';
 
 const _rowScrollStep = 300.0;
@@ -103,6 +104,7 @@ Future<HistoryPane> pumpHistoryPane(
     overrides: [
       ...ledgerOverrides(editLedger(seeded)),
       ...analysisBindings(),
+      scanStripShownOverride,
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       platformInfoProvider.overrideWithValue(
