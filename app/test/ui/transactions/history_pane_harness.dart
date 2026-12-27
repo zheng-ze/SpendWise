@@ -14,6 +14,7 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import '../../support/edit_entry_harness.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/pump_app.dart';
+import 'stub_trends_route.dart';
 
 const _rowScrollStep = 300.0;
 
@@ -110,7 +111,11 @@ Future<HistoryPane> pumpHistoryPane(
     ],
   );
   addTearDown(container.dispose);
-  await pumpWindowApp(tester, container, home: const TransactionsFlow());
+  await pumpWindowApp(
+    tester,
+    container,
+    home: const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
+  );
   return HistoryPane(container, seeded);
 }
 

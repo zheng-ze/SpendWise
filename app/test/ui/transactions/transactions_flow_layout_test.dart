@@ -18,6 +18,7 @@ import '../../support/phone_shell.dart';
 import '../../support/pump_app.dart';
 import '../../support/sheet_routes.dart';
 import '../../support/ui_test_timeout.dart';
+import 'stub_trends_route.dart';
 
 const _historySize = Size(640, 800);
 
@@ -38,7 +39,11 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      await pumpWindowApp(tester, container, home: const TransactionsFlow());
+      await pumpWindowApp(
+        tester,
+        container,
+        home: const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
+      );
       final flowFinder = find.byType(TransactionsFlow);
       final flow = tester.state(flowFinder);
       final navigatorFinder = find.descendant(

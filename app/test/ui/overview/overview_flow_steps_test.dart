@@ -25,6 +25,7 @@ class _Callbacks {
     onPlansSelected: () => calls.add('plans'),
     onAddPlanSelected: () => calls.add('addPlan'),
     onBudgetSelected: (id) => calls.add('budget $id'),
+    onEntryOpened: (_, id) => calls.add('entry $id'),
   );
 }
 
@@ -59,7 +60,8 @@ void main() {
       ..requestTrends()
       ..requestPlans()
       ..requestAddPlan()
-      ..openBudget(budgetID);
+      ..openBudget(budgetID)
+      ..openEntry(entryID(3));
 
     expect(callbacks.calls, [
       'history',
@@ -68,6 +70,7 @@ void main() {
       'plans',
       'addPlan',
       'budget $budgetID',
+      'entry ${entryID(3)}',
     ]);
   }, timeout: uiTestTimeout);
 

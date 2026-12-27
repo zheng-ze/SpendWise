@@ -12,6 +12,7 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -45,7 +46,7 @@ Ledger _ledgerWith() {
 Future<ProviderContainer> _pumpFlow(WidgetTester tester, Ledger ledger) async {
   await pumpApp(
     tester,
-    const BudgetsFlow(header: SizedBox.shrink()),
+    const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry),
     ledger: ledger,
   );
   return ProviderScope.containerOf(tester.element(find.byType(BudgetsFlow)));

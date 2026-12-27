@@ -6,6 +6,7 @@ import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -29,8 +30,10 @@ final ProviderFamily<BudgetPaneHeader, String> budgetPaneHeaderProvider =
       return (title: title, subtitle: formatMonthLabel(month));
     });
 
-final Provider<ClosablePane?> budgetPaneProvider =
-    Provider.autoDispose<ClosablePane?>((ref) {
+typedef BudgetPaneFactory = ClosablePane Function(EntryOpener onEntryOpened);
+
+final Provider<BudgetPaneFactory?> budgetPaneProvider =
+    Provider.autoDispose<BudgetPaneFactory?>((ref) {
       final budgetID = ref.watch(selectedBudgetProvider);
       final phone = ref.watch(layoutModeProvider) == LayoutMode.phone;
       if (budgetID == null || phone) return null;
@@ -43,21 +46,25 @@ final Provider<ClosablePane?> budgetPaneProvider =
         icon: const Icon(Icons.edit_outlined),
         label: const Text(_editLabel),
       );
-      final detail = PaneDetail(
-        id: budgetID,
-        title: header.title,
-        subtitle: header.subtitle,
-        bodyBuilder: (_) => BudgetPaneBody(budgetID: budgetID),
-        headerActions: [edit],
-      );
       void close() => ref.read(selectedBudgetProvider.notifier).clear();
-      return (detail: detail, close: close);
+      return (onEntryOpened) {
+        final detail = PaneDetail(
+          id: budgetID,
+          title: header.title,
+          subtitle: header.subtitle,
+          bodyBuilder: (_) =>
+              BudgetPaneBody(budgetID: budgetID, onEntryOpened: onEntryOpened),
+          headerActions: [edit],
+        );
+        return (detail: detail, close: close);
+      };
     }, dependencies: [layoutModeProvider]);
 
 class BudgetPaneBody extends ConsumerWidget {
-  const new({required this.budgetID, super.key});
+  const new({required this.budgetID, required this.onEntryOpened, super.key});
 
   final String budgetID;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,6 +76,7 @@ class BudgetPaneBody extends ConsumerWidget {
     final content = BudgetDetailContent(
       viewState: viewState,
       viewModel: viewModel,
+      onEntryOpened: onEntryOpened,
     );
     return ListView(physics: _paneScrollPhysics, children: [content]);
   }

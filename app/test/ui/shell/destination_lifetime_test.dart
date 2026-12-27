@@ -23,17 +23,17 @@ import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 import 'package:spendwise/ui/settings/category/category_list_screen.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
-import 'package:spendwise/ui/shell/boot_chrome.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
-import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
+import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
+import '../../support/ignore_entry.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/pump_app.dart';
@@ -42,6 +42,10 @@ import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
 import '../overview/overview_fixture.dart';
+import 'boot_chrome_host.dart';
+
+TransitionRoute<void> _trendsRoute(VoidCallback onEnded) =>
+    TrendsRoute(onEnded: onEnded, onEntryOpened: ignoreEntry);
 
 void main() {
   testWidgets(
@@ -53,7 +57,10 @@ void main() {
       await pumpShellApp(
         tester,
         container,
-        bodies: {ShellDestination.history: (_) => const TransactionsFlow()},
+        bodies: {
+          ShellDestination.history: (_) =>
+              const TransactionsFlow(trendsRouteBuilder: _trendsRoute),
+        },
       );
 
       await tester.tap(findMaterialTooltip('Previous month'));
@@ -98,8 +105,10 @@ void main() {
             onPlansSelected: () {},
             onAddPlanSelected: () {},
             onBudgetSelected: ignoreBudget,
+            onEntryOpened: ignoreEntry,
           ),
-          ShellDestination.history: (_) => const TransactionsFlow(),
+          ShellDestination.history: (_) =>
+              const TransactionsFlow(trendsRouteBuilder: _trendsRoute),
         },
       );
       await tester.runAsync(() => settleAnalysis(container, ledger));
@@ -216,6 +225,7 @@ void main() {
           onPlansSelected: () {},
           onAddPlanSelected: () {},
           onBudgetSelected: ignoreBudget,
+          onEntryOpened: ignoreEntry,
         ),
         ShellDestination.money: (_) => const MoneyFlow(),
       },
@@ -244,7 +254,12 @@ void main() {
     expect(container.read(selectedDestinationProvider), ShellDestination.money);
     expect(container.read(moneySegmentProvider), MoneySegment.budgets);
     expect(container.read(selectedBudgetProvider), 'b2');
-    expect(find.byType(BudgetDetailScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<BudgetDetailScreen>(find.byType(BudgetDetailScreen))
+          .budgetID,
+      'b2',
+    );
     expect(container.read(pendingBudgetSelectionProvider), isNull);
   }, timeout: uiTestTimeout);
 
@@ -437,15 +452,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   if (mode == LayoutMode.open) useWindow(tester, _openWindow);
   container.read(budgetModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.overview);
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        builder: buildShellAppContent,
-        home: BootChrome(),
-      ),
-    ),
-  );
+  await pumpBootChrome(tester, container);
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();
   return container;

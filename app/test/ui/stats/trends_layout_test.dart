@@ -18,6 +18,7 @@ import 'package:spendwise/ui/theme/spendwise_theme.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../ledger/analysis_test_support.dart';
+import '../../support/ignore_entry.dart';
 import '../../support/ui_test_timeout.dart';
 import 'trends_test_support.dart';
 
@@ -42,7 +43,7 @@ class _TrendsApp extends StatelessWidget {
       splitOffset: size.width / 2,
       sheetPresented: false,
       sheetCovered: false,
-      child: const TrendsFlow(),
+      child: const TrendsFlow(onEntryOpened: ignoreEntry),
     );
     final app = MaterialApp(
       theme: buildSpendWiseTheme(Brightness.light),

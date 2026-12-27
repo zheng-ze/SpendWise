@@ -8,6 +8,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -41,7 +42,12 @@ Future<void> _mountFlow(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        home: phoneShell(const BudgetsFlow(header: SizedBox.shrink())),
+        home: phoneShell(
+          const BudgetsFlow(
+            header: SizedBox.shrink(),
+            onEntryOpened: ignoreEntry,
+          ),
+        ),
       ),
     ),
   );

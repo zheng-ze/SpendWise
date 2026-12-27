@@ -1,7 +1,7 @@
 import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/entries/flat_entry_sliver.dart';
 import 'package:spendwise/ui/common/sheets/sliver_tray.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
@@ -18,6 +18,7 @@ class CategoryDetailTrend extends StatelessWidget {
     required this.trend,
     required this.viewModel,
     required this.onDeleteEntry,
+    required this.onEntryOpened,
     required this.state,
     super.key,
   });
@@ -25,6 +26,7 @@ class CategoryDetailTrend extends StatelessWidget {
   final CategoryDetailTrendBody trend;
   final CategoryDetailViewModel viewModel;
   final ValueChanged<String> onDeleteEntry;
+  final EntryOpener onEntryOpened;
   final LedgerView state;
 
   @override
@@ -70,6 +72,7 @@ class CategoryDetailTrend extends StatelessWidget {
         : FlatEntrySliver(
             rows: selection.rows,
             onDeleteEntry: onDeleteEntry,
+            onEntryOpened: onEntryOpened,
             state: state,
           );
     return [

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_sections.dart';
@@ -16,9 +17,15 @@ const _statusPadding = EdgeInsets.all(24);
 const _errorMessage = 'Could not load category details';
 
 class CategoryDetailScreen extends ConsumerWidget {
-  const new({required this.args, super.key, this.onBackPressed});
+  const new({
+    required this.args,
+    required this.onEntryOpened,
+    super.key,
+    this.onBackPressed,
+  });
 
   final CategoryDetailArgs args;
+  final EntryOpener onEntryOpened;
   final VoidCallback? onBackPressed;
 
   @override
@@ -43,6 +50,7 @@ class CategoryDetailScreen extends ConsumerWidget {
           viewModel: viewModel,
           state: ledger.state,
           onDeleteEntry: ref.watch(entryCommandsProvider).deleteEntry,
+          onEntryOpened: onEntryOpened,
         ),
       SectionFailed() => _CategoryDetailErrorView(onRetry: viewModel.retry),
       SectionReady() ||
@@ -64,12 +72,14 @@ class _CategoryDetailReadyView extends StatelessWidget {
     required this.viewModel,
     required this.state,
     required this.onDeleteEntry,
+    required this.onEntryOpened,
   });
 
   final CategoryDetailReadyBody body;
   final CategoryDetailViewModel viewModel;
   final LedgerView state;
   final ValueChanged<String> onDeleteEntry;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +108,7 @@ class _CategoryDetailReadyView extends StatelessWidget {
           trend: trend,
           viewModel: viewModel,
           onDeleteEntry: onDeleteEntry,
+          onEntryOpened: onEntryOpened,
           state: state,
         ),
     ];

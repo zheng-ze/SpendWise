@@ -16,6 +16,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
+import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
@@ -37,6 +38,17 @@ Ledger _retentionLedger() {
     limit: Decimal.fromInt(100),
   );
   return Ledger(state: LedgerState(budgets: {budget.id: budget}));
+}
+
+void _expectRegisterFor(
+  WidgetTester tester, {
+  required String title,
+  required Set<String> scopeIDs,
+}) {
+  final flow = tester.widget<TransactionsFlow>(find.byType(TransactionsFlow));
+  expect(flow.initialScope!.title, title);
+  expect(flow.initialScope!.scopeIDs, scopeIDs);
+  expect(find.text(title), findsOneWidget);
 }
 
 Future<ProviderContainer> _pumpRegisters(WidgetTester tester) async {
@@ -68,6 +80,12 @@ void main() {
 
     expect(find.byType(AccountsScreen), findsNothing);
 
+    _expectRegisterFor(
+      tester,
+      title: checking.name,
+      scopeIDs: {checking.id, rentPocket.id},
+    );
+
     final backButtonFinder = find.byTooltip('Back');
     expect(backButtonFinder, findsOneWidget);
 
@@ -88,6 +106,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountsScreen), findsNothing);
+    _expectRegisterFor(tester, title: checking.name, scopeIDs: {checking.id});
     expect(find.byTooltip('Back'), findsOneWidget);
   }, timeout: uiTestTimeout);
 
@@ -106,6 +125,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountsScreen), findsNothing);
+    _expectRegisterFor(
+      tester,
+      title: rentPocket.name,
+      scopeIDs: {rentPocket.id},
+    );
     expect(find.byTooltip('Back'), findsOneWidget);
   }, timeout: uiTestTimeout);
 

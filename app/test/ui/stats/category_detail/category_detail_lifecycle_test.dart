@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/category_detail/category_scope.dart';
 
 import '../../../support/counting_ledger_session.dart';
+import '../../../support/ignore_entry.dart';
 import '../../../support/ui_test_timeout.dart';
+
+const _scrollStep = 200.0;
 
 void main() {
   final account = Account(
@@ -48,9 +52,13 @@ void main() {
     );
   }
 
-  Future<void> pumpRoute(WidgetTester tester, ProviderContainer container) {
+  Future<void> pumpRoute(
+    WidgetTester tester,
+    ProviderContainer container, {
+    EntryOpener record = ignoreEntry,
+  }) {
     MaterialPageRoute<void> detailRoute() => MaterialPageRoute<void>(
-      builder: (_) => CategoryDetailScreen(args: args),
+      builder: (_) => CategoryDetailScreen(args: args, onEntryOpened: record),
     );
     final home = Builder(
       builder: (context) => TextButton(
@@ -122,4 +130,23 @@ void main() {
     },
     timeout: uiTestTimeout,
   );
+
+  testWidgets('tapping an entry row asks the host to open that entry', (
+    tester,
+  ) async {
+    final env = counted();
+    final entry = lunch('-12');
+    env.ledger.commands.addEntry(entry);
+    final container = containerFor(() => env.session);
+    final opened = <String>[];
+    await pumpRoute(tester, container, record: (_, id) => opened.add(id));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Lunch'), _scrollStep);
+    await tester.tap(find.text('Lunch'));
+    await tester.pumpAndSettle();
+
+    expect(opened, [entry.id]);
+  }, timeout: uiTestTimeout);
 }

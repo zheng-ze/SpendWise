@@ -8,7 +8,6 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_host.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
@@ -19,8 +18,19 @@ import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+typedef TrendsRouteBuilder = TransitionRoute<void> Function(
+  VoidCallback onEnded,
+);
+
 class TransactionsFlow extends FlowBase<TransactionsStep> {
-  const new({super.key, super.onEnded, this.initialScope});
+  const new({
+    required this.trendsRouteBuilder,
+    super.key,
+    super.onEnded,
+    this.initialScope,
+  });
+
+  final TrendsRouteBuilder trendsRouteBuilder;
 
   final TransactionsScope? initialScope;
 
@@ -74,7 +84,7 @@ class _TransactionsFlowState
 
   void _openTrends(BuildContext context) {
     if (_trendsRoute != null) return;
-    final route = TrendsRoute(onEnded: _closeTrends);
+    final route = widget.trendsRouteBuilder(_closeTrends);
     _trendsRoute = route;
     unawaited(pushAppRoute(context, route));
     unawaited(

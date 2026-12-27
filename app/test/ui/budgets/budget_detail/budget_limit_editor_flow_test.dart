@@ -11,6 +11,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -63,7 +64,7 @@ Future<void> _openEditor(
 }) async {
   await pumpApp(
     tester,
-    const BudgetsFlow(header: SizedBox.shrink()),
+    const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry),
     ledger: ledger,
     overrides: overrides,
   );

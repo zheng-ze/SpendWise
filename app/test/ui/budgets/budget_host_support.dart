@@ -13,10 +13,12 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 
 import '../../support/fixed_budgets_month_choice.dart';
+import '../../support/ignore_entry.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/pump_app.dart';
 
@@ -87,13 +89,18 @@ ProviderContainer buildBudgetContainer({
 const budgetWindow = Size(1024, 800);
 
 class BudgetsPaneHost extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.onEntryOpened, super.key});
+
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pane = ref.watch(budgetPaneProvider);
+    final pane = ref.watch(budgetPaneProvider)?.call(onEntryOpened);
     return PaneHost(
-      pageBuilder: (_, _) => const BudgetsFlow(header: SizedBox.shrink()),
+      pageBuilder: (_, _) => BudgetsFlow(
+        header: const SizedBox.shrink(),
+        onEntryOpened: onEntryOpened,
+      ),
       detail: pane?.detail,
     );
   }
@@ -118,7 +125,11 @@ Future<ProviderContainer> pumpBudgetHost(
     ],
   );
   container.read(budgetModeFixture.notifier).state = mode;
-  await pumpWindowApp(tester, container, home: const BudgetsPaneHost());
+  await pumpWindowApp(
+    tester,
+    container,
+    home: const BudgetsPaneHost(onEntryOpened: ignoreEntry),
+  );
   return container;
 }
 

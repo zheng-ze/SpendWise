@@ -3,14 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 
 const _editTooltip = 'Edit';
 
 class BudgetDetailScreen extends ConsumerWidget {
-  const new({required this.budgetID, super.key});
+  const new({required this.budgetID, required this.onEntryOpened, super.key});
 
   final String budgetID;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,6 +27,7 @@ class BudgetDetailScreen extends ConsumerWidget {
               viewModel: ref.read(
                 budgetDetailViewModelProvider(budgetID).notifier,
               ),
+              onEntryOpened: onEntryOpened,
             ),
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -35,16 +38,22 @@ class BudgetDetailScreen extends ConsumerWidget {
 }
 
 class _BudgetDetailPage extends StatelessWidget {
-  const new({required this.viewState, required this.viewModel});
+  const new({
+    required this.viewState,
+    required this.viewModel,
+    required this.onEntryOpened,
+  });
 
   final BudgetDetailViewState viewState;
   final BudgetDetailViewModel viewModel;
+  final EntryOpener onEntryOpened;
 
   @override
   Widget build(BuildContext context) {
     final content = BudgetDetailContent(
       viewState: viewState,
       viewModel: viewModel,
+      onEntryOpened: onEntryOpened,
     );
     final edit = IconButton(
       icon: const Icon(Icons.edit_outlined),

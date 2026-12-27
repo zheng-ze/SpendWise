@@ -29,6 +29,7 @@ import '../../../support/phone_shell.dart';
 import '../../../support/pump_until.dart';
 import '../../../support/step_recorder.dart';
 import '../../../support/ui_test_timeout.dart';
+import '../stub_trends_route.dart';
 
 const _mlKitChannel = MethodChannel('spendwise/android_text_recognizer');
 const _cameraDenied = 'camera_access_denied';
@@ -45,7 +46,9 @@ class _PresenterHost extends ConsumerWidget {
           onPressed: () => unawaited(openNewEntry(context: context, ref: ref)),
           child: const Text('Open Add'),
         ),
-        const Expanded(child: TransactionsFlow()),
+        const Expanded(
+          child: TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
+        ),
       ],
     ),
   );
@@ -304,7 +307,7 @@ void main() {
         ...analysisBindings(),
         scanStripEnabledProvider.overrideWith((ref) async => true),
       ],
-      child: const TransactionsFlow(),
+      child: const TransactionsFlow(trendsRouteBuilder: stubTrendsRoute),
     );
     final stashedContext = host.context;
     final stashedRef = host.ref;

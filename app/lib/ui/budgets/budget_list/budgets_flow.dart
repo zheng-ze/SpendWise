@@ -17,6 +17,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/layout/headered_page.dart';
 import 'package:spendwise/ui/common/navigation/selected_detail_controller.dart';
@@ -27,9 +28,10 @@ const _deleteBodyText =
     'Your entries stay as they are. Only the limit is removed.';
 
 class BudgetsFlow extends FlowBase<BudgetsStep> {
-  const new({required this.header, super.key});
+  const new({required this.header, required this.onEntryOpened, super.key});
 
   final Widget header;
+  final EntryOpener onEntryOpened;
 
   @override
   ConsumerState<BudgetsFlow> createState() => _BudgetsFlowState();
@@ -39,7 +41,10 @@ class _BudgetsFlowState extends FlowBaseState<BudgetsStep, BudgetsFlow> {
   late final SelectedDetailController _detail = SelectedDetailController(
     ref: ref,
     selection: selectedBudgetProvider,
-    buildPage: (budgetID) => BudgetDetailRoute(budgetID: budgetID),
+    buildPage: (budgetID) => BudgetDetailRoute(
+      budgetID: budgetID,
+      onEntryOpened: widget.onEntryOpened,
+    ),
     navigatorContext: () => navigatorContext,
     mounted: () => mounted,
     openOwners: _openOwners,

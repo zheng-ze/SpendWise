@@ -1,7 +1,7 @@
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
@@ -207,6 +207,7 @@ ProviderContainer overviewContainer(
   DisplayPreferences? preferences,
   DateTime Function()? clock,
   AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
+  List<Override> overrides = const [],
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -216,6 +217,7 @@ ProviderContainer overviewContainer(
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),
       if (preferences != null)
         initialDisplayPreferencesProvider.overrideWithValue(preferences),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

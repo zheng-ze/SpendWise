@@ -9,6 +9,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
 
+import '../../support/ignore_entry.dart';
 import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
@@ -109,6 +110,7 @@ Future<ProviderContainer> _pumpOverview(WidgetTester tester) async {
       onPlansSelected: () {},
       onAddPlanSelected: () {},
       onBudgetSelected: _ignoreBudget,
+      onEntryOpened: ignoreEntry,
     ),
   );
   await tester.runAsync(() => settleAnalysis(container, ledger));

@@ -16,9 +16,20 @@ import '../../support/ui_test_timeout.dart';
 import 'accounts_flow_fixture.dart';
 
 const _midTransition = Duration(milliseconds: 50);
+const _closeRegister = 'Close register';
+
+Widget _emptyRegister(
+  String title,
+  Set<String> scopeIDs,
+  VoidCallback onEnded,
+) => const SizedBox.shrink();
 
 void main() {
-  Future<ProviderContainer> pumpFlow(WidgetTester tester, Ledger ledger) async {
+  Future<ProviderContainer> pumpFlow(
+    WidgetTester tester,
+    Ledger ledger, {
+    RegisterBuilder registerBuilder = _emptyRegister,
+  }) async {
     final container = ProviderContainer(
       overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
     );
@@ -28,7 +39,12 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: phoneShell(const AccountsFlow(header: SizedBox.shrink())),
+          home: phoneShell(
+            AccountsFlow(
+              header: const SizedBox.shrink(),
+              registerBuilder: registerBuilder,
+            ),
+          ),
         ),
       ),
     );
@@ -107,4 +123,45 @@ void main() {
     },
     timeout: uiTestTimeout,
   );
+
+  testWidgets('opening a source asks the host for its register', (
+    tester,
+  ) async {
+    final opened = <(String, Set<String>)>[];
+    Widget record(String title, Set<String> ids, VoidCallback onEnded) {
+      opened.add((title, ids));
+      return TextButton(onPressed: onEnded, child: const Text(_closeRegister));
+    }
+
+    final container = await pumpFlow(
+      tester,
+      buildAccountsLedger(),
+      registerBuilder: record,
+    );
+    final accounts = container.read(accountsViewModelProvider.notifier)
+      ..toggleExpanded(checking.id);
+    await tester.pumpAndSettle();
+
+    final requests = [
+      () => accounts.openAccount(checking.id),
+      () => accounts.openAccountAlone(checking.id),
+      () => accounts.openPocket(rentPocket.id),
+    ];
+    for (final request in requests) {
+      request();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_closeRegister));
+      await tester.pumpAndSettle();
+    }
+
+    expect(opened.map((register) => register.$1), [
+      checking.name,
+      checking.name,
+      rentPocket.name,
+    ]);
+    expect(opened[0].$2, {checking.id, rentPocket.id});
+    expect(opened[1].$2, {checking.id});
+    expect(opened[2].$2, {rentPocket.id});
+    expect(find.text(_closeRegister), findsNothing);
+  }, timeout: uiTestTimeout);
 }

@@ -8,6 +8,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
 
@@ -27,7 +28,10 @@ void main() {
         final ledger = Ledger(state: LedgerState(budgets: {budget.id: budget}));
         await pumpApp(
           tester,
-          const BudgetsFlow(header: SizedBox.shrink()),
+          const BudgetsFlow(
+            header: SizedBox.shrink(),
+            onEntryOpened: ignoreEntry,
+          ),
           ledger: ledger,
           size: size,
         );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
@@ -12,7 +14,9 @@ import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
+import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 class BootChrome extends ConsumerWidget {
@@ -27,7 +31,7 @@ class BootChrome extends ConsumerWidget {
         moneySourceId: ref.watch(activeMoneySourceProvider),
         bodies: {
           ShellDestination.overview: (_) => const _OverviewTabEntry(),
-          ShellDestination.history: (_) => const TransactionsFlow(),
+          ShellDestination.history: (_) => const _HistoryTabEntry(),
           ShellDestination.money: (_) => const MoneyFlow(),
           ShellDestination.settings: (_) => const SettingsFlow(),
         },
@@ -54,12 +58,30 @@ class _OverviewTabEntry extends ConsumerWidget {
     ShellNavigator navigator() => ref.read(shellNavigatorProvider);
 
     return OverviewFlow(
+      onEntryOpened: (context, entryId) => unawaited(
+        openEditEntry(context: context, ref: ref, entryId: entryId),
+      ),
       onHistorySelected: () => navigator().openHistory(),
       onBudgetsSelected: () => navigator().openMoney(MoneySegment.budgets),
       onPlansSelected: () => navigator().openMoney(MoneySegment.plans),
       onAddPlanSelected: () => navigator().openNewPlanEntry(),
       onTrendsSelected: () => navigator().openHistoryTrends(),
       onBudgetSelected: (budgetID) => navigator().openBudget(budgetID),
+    );
+  }
+}
+
+class _HistoryTabEntry extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void openEntry(BuildContext context, String entryId) =>
+        unawaited(openEditEntry(context: context, ref: ref, entryId: entryId));
+
+    return TransactionsFlow(
+      trendsRouteBuilder: (onEnded) =>
+          TrendsRoute(onEnded: onEnded, onEntryOpened: openEntry),
     );
   }
 }

@@ -10,12 +10,14 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
+import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.dart';
 import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/ignore_entry.dart';
 import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/sheet_routes.dart';
@@ -24,7 +26,12 @@ import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
 
 const _shellSize = Size(1024, 800);
+
+TransitionRoute<void> _trendsRoute(VoidCallback onEnded) =>
+    TrendsRoute(onEnded: onEnded, onEntryOpened: ignoreEntry);
+
 const _scopedFlow = TransactionsFlow(
+  trendsRouteBuilder: _trendsRoute,
   initialScope: TransactionsScope(
     title: 'Scoped',
     scopeIDs: {'a0000000-0000-0000-0000-000000000001'},
@@ -71,7 +78,7 @@ ProviderContainer _shellContainer({List<Override> overrides = const []}) {
 Future<void> _pumpShell(
   WidgetTester tester,
   ProviderContainer container, {
-  Widget history = const TransactionsFlow(),
+  Widget history = const TransactionsFlow(trendsRouteBuilder: _trendsRoute),
 }) async {
   useWindow(tester, _shellSize);
   await pumpShellApp(

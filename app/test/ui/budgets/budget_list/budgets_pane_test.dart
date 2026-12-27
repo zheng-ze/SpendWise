@@ -17,6 +17,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/sheet_routes.dart';
@@ -50,7 +51,7 @@ Entry _entry(int index) => testEntry(
 
 Widget _flowHost(ProviderContainer container, {required bool showFlow}) {
   final body = showFlow
-      ? const BudgetsFlow(header: SizedBox.shrink())
+      ? const BudgetsFlow(header: SizedBox.shrink(), onEntryOpened: ignoreEntry)
       : const SizedBox();
   final app = MaterialApp(home: phoneShell(Scaffold(body: body)));
   return UncontrolledProviderScope(container: container, child: app);

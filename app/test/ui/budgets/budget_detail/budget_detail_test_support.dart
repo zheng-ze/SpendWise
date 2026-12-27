@@ -12,7 +12,9 @@ import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 
+import '../../../support/ignore_entry.dart';
 import '../../../support/ledger_overrides.dart';
 
 const detailBudgetID = 'b1';
@@ -143,6 +145,7 @@ Future<ProviderContainer> pumpDetailScreen(
   WidgetTester tester, {
   required Ledger ledger,
   AnalysisRunner? runner,
+  EntryOpener onEntryOpened = ignoreEntry,
 }) async {
   final container = await tester.runAsync(() async {
     final created = detailContainer(
@@ -159,8 +162,11 @@ Future<ProviderContainer> pumpDetailScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container!,
-      child: const MaterialApp(
-        home: BudgetDetailScreen(budgetID: detailBudgetID),
+      child: MaterialApp(
+        home: BudgetDetailScreen(
+          budgetID: detailBudgetID,
+          onEntryOpened: onEntryOpened,
+        ),
       ),
     ),
   );

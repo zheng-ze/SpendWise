@@ -1,25 +1,26 @@
 import 'package:domain/domain.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/entries/entry_opener.dart';
 import 'package:spendwise/ui/common/entries/transaction_cell.dart';
 import 'package:spendwise/ui/common/entries/transaction_row.dart';
 import 'package:spendwise/ui/common/lists/swipe_row.dart';
-import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
-class EntryRow extends ConsumerWidget {
+class EntryRow extends StatelessWidget {
   const new({
     required this.row,
     required this.onDeleteEntry,
+    required this.onEntryOpened,
     required this.state,
     super.key,
   });
 
   final TransactionRow row;
   final ValueChanged<String> onDeleteEntry;
+  final EntryOpener onEntryOpened;
   final LedgerView state;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final entry = state.entries[row.id];
     if (entry == null) return const SizedBox.shrink();
 
@@ -29,8 +30,7 @@ class EntryRow extends ConsumerWidget {
       onDeleted: () => onDeleteEntry(entry.id),
       child: TransactionCell(
         row: row,
-        onTap: () =>
-            openEditEntry(context: context, ref: ref, entryId: entry.id),
+        onTap: () => onEntryOpened(context, entry.id),
       ),
     );
   }
