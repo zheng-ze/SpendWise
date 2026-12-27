@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/strings/app_strings.dart';
+const _formSaveLabel = 'Save';
 
 const double _unboundedExtent = double.infinity;
 
@@ -60,7 +60,7 @@ class FormScaffold extends StatelessWidget {
           width: _unboundedExtent,
           child: FilledButton(
             onPressed: canSave ? onSave : null,
-            child: const Text(formSaveLabel),
+            child: const Text(_formSaveLabel),
           ),
         ),
       ],

@@ -4,7 +4,9 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_drag_dismiss.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
+
+const _datePickerDoneLabel = 'Done';
+const _datePickerTodayLabel = 'Today';
 
 Future<DateTime?> showDatePickerSheet({
   required BuildContext context,
@@ -72,12 +74,12 @@ class _DatePickerSheetState extends ConsumerState<DatePickerSheet> {
     final done = TextButton(
       key: pickerDoneKey,
       onPressed: () => Navigator.of(context).pop(_draft),
-      child: const Text(datePickerDoneLabel),
+      child: const Text(_datePickerDoneLabel),
     );
     final today = TextButton(
       key: pickerTodayKey,
       onPressed: todayInRange ? _selectToday : null,
-      child: const Text(datePickerTodayLabel),
+      child: const Text(_datePickerTodayLabel),
     );
     final picker = CalendarDatePicker(
       key: ValueKey(_calendarGeneration),

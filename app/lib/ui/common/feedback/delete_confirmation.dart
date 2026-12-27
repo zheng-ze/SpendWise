@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/feedback/confirmation_route.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _deleteCancelLabel = 'Cancel';
+const _deleteConfirmLabel = 'Delete';
+
+String deleteTitle(String itemName) => 'Delete $itemName?';
 
 Future<bool> showDeleteConfirmation(
   BuildContext context, {
@@ -91,7 +95,7 @@ class _DeleteActions extends StatelessWidget {
     final colors = context.colors;
     final cancel = TextButton(
       onPressed: () => Navigator.of(context).pop(false),
-      child: const Text(deleteCancelLabel),
+      child: const Text(_deleteCancelLabel),
     );
     final confirmStyle = FilledButton.styleFrom(
       backgroundColor: colors.error,
@@ -100,7 +104,7 @@ class _DeleteActions extends StatelessWidget {
     final confirm = FilledButton(
       style: confirmStyle,
       onPressed: () => Navigator.of(context).pop(true),
-      child: const Text(deleteConfirmLabel),
+      child: const Text(_deleteConfirmLabel),
     );
     return OverflowBar(
       alignment: MainAxisAlignment.end,

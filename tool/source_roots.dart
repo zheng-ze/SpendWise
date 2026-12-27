@@ -65,7 +65,6 @@ const flutterRoots = [
 ];
 const themeSeam = ['app/lib/ui/theme/'];
 const sheetSeam = ['app/lib/ui/common/sheets/'];
-const stringsSeam = ['app/lib/ui/strings/'];
 const appLibRoots = ['app/lib/'];
 const xmlNamespaceSeam = ['app/test/support/xlsx_namespaces.dart'];
 const configSeam = ['app/lib/boot/app_config.dart'];

@@ -6,7 +6,8 @@ import 'package:spendwise/ui/common/inputs/month_year_selector.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
+
+const _moneyHeaderTitle = 'Money';
 
 const _headerRowMinHeight = 48.0;
 const _headerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
@@ -27,7 +28,7 @@ class MoneyHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final title = Expanded(
       child: Text(
-        moneyHeaderTitle,
+        _moneyHeaderTitle,
         style: Theme.of(context).textTheme.headlineSmall,
       ),
     );

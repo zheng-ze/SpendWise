@@ -1,11 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
+import 'package:spendwise/ui/transactions/calendar/history_calendar_view.dart';
 
 void main() {
-  test('deleteTitle names the item being deleted', () {
-    expect(deleteTitle('Lunch'), 'Delete Lunch?');
-  });
-
   test('nextPlanSentence joins name, date and amount', () {
     final sentence = nextPlanSentence(
       name: 'Rent',

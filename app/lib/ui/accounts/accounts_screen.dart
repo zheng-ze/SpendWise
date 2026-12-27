@@ -16,8 +16,9 @@ import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _accountsEmptyTitle = 'No accounts yet';
 
 bool accountsSplitComposition({
   required bool wideComposition,
@@ -95,7 +96,7 @@ class _AccountsList extends ConsumerWidget {
             padding: const EdgeInsets.only(top: _emptyTopPadding),
             child: Center(
               child: Text(
-                accountsEmptyTitle,
+                _accountsEmptyTitle,
                 style: context.text.title.copyWith(
                   color: context.colors.subtext,
                 ),

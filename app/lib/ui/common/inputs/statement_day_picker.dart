@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/inputs/day_wheel.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _statementDayFieldLabel = 'Statement Day';
+const _statementDayUnsetLabel = 'Select';
 
 const EdgeInsets _noPadding = EdgeInsets.zero;
 const int _firstDay = Account.minStatementDay;
@@ -51,12 +53,12 @@ class StatementDayPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = selected;
-    final dayLabel = day == null ? statementDayUnsetLabel : '$day';
+    final dayLabel = day == null ? _statementDayUnsetLabel : '$day';
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
         contentPadding: _noPadding,
-        title: const Text(statementDayFieldLabel),
+        title: const Text(_statementDayFieldLabel),
         trailing: Text(dayLabel),
         onTap: () => _pick(context),
       ),

@@ -130,7 +130,7 @@ the same PR.
 | I18N-2 | hardcoded TextDirection.ltr | use the ambient Directionality | regex | none | #718 | enforced |
 | I18N-9 | ExcludeSemantics | label the widget instead | regex | none | #718 | enforced |
 | I18N-10 | a fixed fontSize outside the theme, TextScaler.noScaling and textScaleFactor | use the text styles in app/lib/ui/theme and TextScaler | regex | app/lib/ui/theme/ | #718 | enforced |
-| I18N-3 | hardcoded user-visible Text string literal | use the constants in app/lib/ui/strings/ | regex | app/lib/ui/strings/ | #718 | enforced |
+| I18N-3 | hardcoded user-visible Text string literal | use a named constant beside the widget that uses it, in app/lib/ui/common/ only when shared code uses it | regex | none | #718 | enforced |
 | I18N-4 | toUpperCase and toLowerCase for display | use a locale-aware helper in app/lib/ui/format/ | regex | app/lib/ui/format/ | #718 | enforced |
 | I18N-12 | Color(0x...) literal outside app/lib/ui/theme/ | use a SpendwiseColors token | regex | app/lib/ui/theme/ | #718 | enforced |
 | COMMENT-1 | any comment | delete it; name the intent in code, encode a constraint as a check, or record the reason in docs/knowledge; fix a lint instead of suppressing it, or surface the exception to the owner | regex | none | #700 | enforced |

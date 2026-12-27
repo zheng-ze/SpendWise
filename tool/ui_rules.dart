@@ -136,10 +136,11 @@ final uiConventionRules = <ConventionRule>[
     id: 'I18N-3',
     group: _i18nGroup,
     banned: 'hardcoded user-visible Text string literal',
-    alternative: 'use the constants in app/lib/ui/strings/',
+    alternative:
+        'use a named constant beside the widget that uses it, in '
+        'app/lib/ui/common/ only when shared code uses it',
     lineFinder: textLiteralLineNumbers,
     include: uiRoots,
-    exclude: stringsSeam,
   ),
   ConventionRule(
     id: 'I18N-4',

@@ -93,7 +93,6 @@ const _allDartRoots = [
 ];
 const _formatSeam = ['app/lib/ui/format/'];
 const _none = <String>[];
-const _stringsSeam = ['app/lib/ui/strings/'];
 const _sheetSeam = ['app/lib/ui/common/sheets/'];
 const _themeSeam = ['app/lib/ui/theme/'];
 const _seamRoots = [
@@ -177,7 +176,7 @@ _expectedScopes = {
   'I18N-2': (include: _uiRoots, exclude: _none),
   'I18N-9': (include: _uiRoots, exclude: _none),
   'I18N-10': (include: _uiRoots, exclude: _themeSeam),
-  'I18N-3': (include: _uiRoots, exclude: _stringsSeam),
+  'I18N-3': (include: _uiRoots, exclude: _none),
   'I18N-4': (include: _uiRoots, exclude: _formatSeam),
   'I18N-12': (include: _uiRoots, exclude: _themeSeam),
   'COMMENT-1': (include: _allDartRoots, exclude: _none),

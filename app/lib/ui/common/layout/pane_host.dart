@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
-import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
+
+const _shellCloseLabel = 'Close';
 
 const _missingScopeMessage =
     'PaneScope.of() was called with a context that has no '
@@ -336,7 +337,7 @@ class _DetailHeader extends StatelessWidget {
             key: detailCloseKey,
             onPressed: detail.onClose,
             icon: const Icon(Icons.close, size: _detailCloseIconSize),
-            label: const Text(shellCloseLabel),
+            label: const Text(_shellCloseLabel),
           );
     final actions = [
       for (final action in detail.headerActions) ...[
