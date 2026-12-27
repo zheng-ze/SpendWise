@@ -7,7 +7,6 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 
 const _sourceTransfersInTitle = 'Transfers in count as expenses';
 const _sourceTransfersInSubtitle =
@@ -29,8 +28,6 @@ Future<void> showSourceEditFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
     builder: (_) => SourceEditForm(holderID: holderID),
   );
 }

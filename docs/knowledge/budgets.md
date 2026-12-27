@@ -287,8 +287,8 @@ category-picker continuations belong to the open `_FormSession`.
 ## Add form and category picker
 
 The Add budget form (`showBudgetFormSheet`) and the category picker (`showBudgetCategoryPickerSheet`)
-are `AppSheet`s presented through `showAppSheet` with `sheetPresentationOf`, which maps the shell
-layout mode to `AppSheetPresentation.phone`, `open` or `desktop` and re-resolves it live. The form
+are `AppSheet`s presented through `showAppSheet`, whose route maps the shell layout mode to
+`AppSheetPresentation.phone`, `open` or `desktop` (`sheetPresentationOf`) and re-resolves it live. The form
 is `AppSheetVariant.form` with `dragToDismiss` and no Cancel button.
 
 `BudgetFormNotifier` is an autoDispose `AsyncNotifier` family keyed by `BudgetDraftKey`, a

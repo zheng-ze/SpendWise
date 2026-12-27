@@ -14,20 +14,13 @@ const _titleSpacing = 8.0;
 
 typedef PickerRouteCallback = void Function(ModalRoute<dynamic>);
 
-AppSheetPresentation _phonePresentation(BuildContext context) =>
-    AppSheetPresentation.phone;
-
 Future<T?> showPickerAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-  AppSheetPresentation Function(BuildContext)? presentation,
   void Function(AppSheetRoute<T>)? onRouteCreated,
 }) {
-  final resolver = presentation ?? _phonePresentation;
   return showAppSheet<T>(
     context,
-    presentation: resolver(context),
-    presentationResolver: resolver,
     onRouteCreated: onRouteCreated,
     builder: builder,
   );

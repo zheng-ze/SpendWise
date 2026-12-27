@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/format/text_case.dart';
 import 'package:spendwise/ui/symbol_map.dart';
@@ -68,7 +67,6 @@ String symbolDisplayName(String name, Locale locale) =>
 
 Future<SymbolPickerResult?> showSymbolPickerSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) presentation,
   required String symbol,
   required Color color,
   required List<Color> swatches,
@@ -77,7 +75,6 @@ Future<SymbolPickerResult?> showSymbolPickerSheet({
 }) {
   return showPickerAppSheet<SymbolPickerResult>(
     context,
-    presentation: presentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => SymbolPicker(
       symbol: symbol,

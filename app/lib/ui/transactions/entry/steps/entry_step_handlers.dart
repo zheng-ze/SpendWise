@@ -15,7 +15,6 @@ import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
 import 'package:spendwise/ui/common/pickers/recurrence_picker.dart';
 import 'package:spendwise/ui/common/pickers/source_picker.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/transactions/document_crop/document_crop_route.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
@@ -34,7 +33,6 @@ void dispatchEntryFormStep(
   WidgetRef ref,
   String? formKey,
   EntryRouteStep step, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool useRootNavigator = false,
   bool Function()? isCurrent,
   void Function(AppSheetRoute<ReceiptChoice>)? onReceiptRouteCreated,
@@ -50,7 +48,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -62,7 +59,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -74,7 +70,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -86,7 +81,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -98,7 +92,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -110,7 +103,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -122,7 +114,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onPickerRouteCreated,
         ),
       );
@@ -134,7 +125,6 @@ void dispatchEntryFormStep(
           formKey,
           form,
           isCurrent: isCurrent,
-          sheetPresentation: sheetPresentation,
           onRouteCreated: onReceiptRouteCreated,
         ),
       );
@@ -158,7 +148,6 @@ Future<void> _pickSource(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -167,7 +156,6 @@ Future<void> _pickSource(
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final outcome = await showSourcePickerSheet(
     context: context,
-    sheetPresentation: sheetPresentation,
     title: formState?.draft.kind == EntryFormKind.transfer ? 'From' : 'Account',
     state: ledger.state,
     selectedId: formState?.draft.sourceId,
@@ -183,7 +171,6 @@ Future<void> _pickDestination(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -192,7 +179,6 @@ Future<void> _pickDestination(
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final outcome = await showSourcePickerSheet(
     context: context,
-    sheetPresentation: sheetPresentation,
     title: 'To',
     state: ledger.state,
     selectedId: formState?.draft.destinationId,
@@ -208,7 +194,6 @@ Future<void> _pickCategory(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -220,7 +205,6 @@ Future<void> _pickCategory(
       : CategoryKind.expense;
   final outcome = await showCategoryPickerSheet(
     context: context,
-    sheetPresentation: sheetPresentation,
     state: ledger.state,
     kind: categoryKind,
     selectedId: formState?.draft.categoryId,
@@ -236,14 +220,12 @@ Future<void> _pickRecurrence(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final chosen = await showRecurrencePickerSheet(
     context: context,
-    sheetPresentation: sheetPresentation,
     selected: formState?.draft.recurrence,
     onRouteCreated: onRouteCreated,
   );
@@ -257,7 +239,6 @@ String _idFromOutcome(PickerOutcome outcome) => switch (outcome) {
 
 Future<DateTime?> _chooseDate({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   required String title,
   required DateTime initialDate,
   required DateTime firstDate,
@@ -265,7 +246,6 @@ Future<DateTime?> _chooseDate({
 }) {
   return showDatePickerSheet(
     context: context,
-    presentation: sheetPresentation,
     title: title,
     initialDate: initialDate,
     firstDate: firstDate,
@@ -279,7 +259,6 @@ Future<void> _pickDate(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -287,7 +266,6 @@ Future<void> _pickDate(
   final today = ref.read(todayProvider);
   final picked = await _chooseDate(
     context: context,
-    sheetPresentation: sheetPresentation,
     title: 'Date',
     initialDate: formState?.draft.date ?? today,
     firstDate: DateTime.utc(_datePickerFirstYear),
@@ -303,7 +281,6 @@ Future<void> _pickEndDate(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -311,7 +288,6 @@ Future<void> _pickEndDate(
   final today = ref.read(todayProvider);
   final picked = await _chooseDate(
     context: context,
-    sheetPresentation: sheetPresentation,
     title: 'End date',
     initialDate: formState?.draft.endDate ?? formState?.draft.date ?? today,
     firstDate: formState?.draft.date ?? DateTime.utc(_datePickerFirstYear),
@@ -327,7 +303,6 @@ Future<void> _pickEnds(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
@@ -342,7 +317,6 @@ Future<void> _pickEnds(
   if (!context.mounted) return;
   final choice = await showEndsChoiceSheet(
     context: context,
-    presentation: sheetPresentation,
     hasEndDate: formState.draft.hasEndDate,
     onRouteCreated: onRouteCreated,
   );
@@ -360,7 +334,6 @@ Future<void> _pickEnds(
         formKey,
         form,
         isCurrent: isCurrent,
-        sheetPresentation: sheetPresentation,
         onRouteCreated: onRouteCreated,
       );
   }
@@ -371,7 +344,6 @@ Future<void> _pickReceipt(
   WidgetRef ref,
   String? formKey,
   EntryFormNotifier form, {
-  required AppSheetPresentation Function(BuildContext) sheetPresentation,
   bool Function()? isCurrent,
   void Function(AppSheetRoute<ReceiptChoice>)? onRouteCreated,
 }) async {
@@ -382,7 +354,6 @@ Future<void> _pickReceipt(
   if (!context.mounted) return;
   final choice = await showReceiptChoiceSheet(
     context: context,
-    presentation: sheetPresentation,
     onRouteCreated: onRouteCreated,
   );
   if (!context.mounted || !_isCurrent(isCurrent)) return;

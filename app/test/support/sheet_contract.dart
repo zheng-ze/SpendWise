@@ -1,58 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 
 void useSheetSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-}
-
-Future<void> pumpAppSheet(
-  WidgetTester tester,
-  AppSheet sheet, {
-  required AppSheetPresentation presentation,
-  Size size = const Size(320, 760),
-}) async {
-  useSheetSize(tester, size);
-  final app = MaterialApp(
-    home: _ContractSheetOpener(
-      sheet: sheet,
-      label: 'open sheet',
-      presentation: presentation,
-    ),
-  );
-  await tester.pumpWidget(app);
-  await tester.tap(find.text('open sheet'));
-  await tester.pumpAndSettle();
-}
-
-class _ContractSheetOpener extends StatelessWidget {
-  const new({
-    required this.sheet,
-    required this.label,
-    required this.presentation,
-  });
-
-  final AppSheet sheet;
-
-  final String label;
-
-  final AppSheetPresentation presentation;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: () => showAppSheet<void>(
-        context,
-        presentation: presentation,
-        builder: (_) => sheet,
-      ),
-      child: Text(label),
-    );
-  }
 }
 
 double appSheetHeight(WidgetTester tester, [int index = 0]) =>

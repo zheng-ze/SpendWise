@@ -296,8 +296,7 @@ changes, the save state changes, the day changes or the plan dismissals change.
 
 The header's 'Edit Overview' action calls `OverviewViewModel.requestEditOverview`, which emits
 `OverviewEditOverviewRequested`. `OverviewFlow` receives the step once and calls
-`openEditOverview` (`overview_edit_sheet.dart`). That function calls `showAppSheet` with
-`sheetPresentationOf`, so the sheet is a bottom sheet on phone and docked on open and desktop. It
+`openEditOverview` (`overview_edit_sheet.dart`). That function calls `showAppSheet`, so the sheet is a bottom sheet on phone and docked on open and desktop. It
 is the only entry point. The view state and the notifier do not read the widget list. While the sheet
 is up, the existing sheet occupancy shows Overview as one column behind the docked sheet, and Overview
 does not preview the draft: the grid changes only after Done.

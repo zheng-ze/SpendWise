@@ -12,7 +12,6 @@ import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 
 const _accountKindAccountLabel = 'Account';
 const _accountKindSubpocketLabel = 'Subpocket';
@@ -29,12 +28,7 @@ void _applyKind(AccountFormViewModel viewModel, Set<AccountFormKind> chosen) {
 }
 
 Future<void> showAccountFormSheet({required BuildContext context}) {
-  return showAppSheet<void>(
-    context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
-    builder: (_) => const AccountForm(),
-  );
+  return showAppSheet<void>(context, builder: (_) => const AccountForm());
 }
 
 class AccountForm extends ConsumerStatefulWidget {
@@ -75,7 +69,6 @@ class _AccountFormState extends ConsumerState<AccountForm>
           PickerOption(id: account.id, label: account.name),
       ],
       selectedId: formState.parentId,
-      sheetPresentation: sheetPresentationOf,
     );
     if (!context.mounted ||
         !formRoute.isActive ||

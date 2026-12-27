@@ -17,10 +17,7 @@ class _Harness {
   NavigatorState get state => navigator.currentState!;
 
   AppSheetRoute<void> push() {
-    final route = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
-      builder: _sheetBody,
-    );
+    final route = AppSheetRoute<void>(builder: _sheetBody);
     state.push(route);
     return route;
   }

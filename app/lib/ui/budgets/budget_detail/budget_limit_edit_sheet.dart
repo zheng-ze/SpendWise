@@ -10,7 +10,6 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 
 const _sheetTitle = 'Change limit';
 const _saveLabel = 'Save';
@@ -26,8 +25,6 @@ Future<void> showBudgetLimitEditSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
     onRouteCreated: onRouteCreated,
     builder: (_) => BudgetLimitEditSheet(draftKey: draftKey),
   );

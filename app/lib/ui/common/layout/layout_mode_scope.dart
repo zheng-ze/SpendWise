@@ -11,6 +11,9 @@ class LayoutModeScope extends InheritedWidget {
     return scope?.mode;
   }
 
+  static LayoutMode? read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<LayoutModeScope>()?.mode;
+
   @override
   bool updateShouldNotify(LayoutModeScope oldWidget) => mode != oldWidget.mode;
 }

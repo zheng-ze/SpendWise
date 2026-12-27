@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 
 const sheetCompletionTimeout = Duration(seconds: 5);
 
@@ -17,11 +16,7 @@ AppSheetRoute<void> pushTestSheet(
   BuildContext context, {
   WidgetBuilder builder = _defaultSheetBuilder,
 }) {
-  final route = AppSheetRoute<void>(
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
-    builder: builder,
-  );
+  final route = AppSheetRoute<void>(builder: builder);
   Navigator.of(context, rootNavigator: true).push(route);
   return route;
 }

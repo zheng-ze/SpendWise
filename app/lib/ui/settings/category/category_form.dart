@@ -15,7 +15,6 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/settings/category/category_form_fields.dart';
 import 'package:spendwise/ui/settings/category/category_form_view_model.dart';
@@ -40,8 +39,6 @@ Future<void> showCategoryFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
     onRouteCreated: onRouteCreated,
     builder: (_) =>
         CategoryForm(category: category, presetParentID: presetParentID),
@@ -121,7 +118,6 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
     if (formState == null) return;
     final chosen = await showSymbolPickerSheet(
       context: context,
-      presentation: sheetPresentationOf,
       symbol: formState.symbol,
       color: formState.color,
       swatches: categorySwatches,
@@ -137,7 +133,6 @@ class _CategoryFormState extends ConsumerState<CategoryForm>
     if (formState == null) return;
     final chosen = await showParentPickerSheet(
       context: context,
-      presentation: sheetPresentationOf,
       parents: formState.eligibleParentsList,
       currentParentID: formState.parentID,
       onRouteCreated: _trackPicker,

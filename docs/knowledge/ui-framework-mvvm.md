@@ -141,12 +141,9 @@ and then pops the sheet. With no scope, as in a feature test, no rail is drawn.
   sheet form, `SheetSession`, the Add session, the detail controller) holds a `StepSubscription` and
   closes it once; closing twice is safe.
 - **Shared Add presenter** - `openNewEntry` (`app/lib/ui/transactions/entry/new_entry_presenter.dart`)
-  is the single entry point for creating entries: it reads `layoutModeProvider` from the
-  caller-side ref, maps phone, open and desktop to the matching `AppSheet` presentation, and pushes
-  the null-key `EntryForm` (keyed `'new-entry-form'`) with `showAppSheet` on the root navigator,
-  supplying a presentation resolver that re-reads the live mode through `LayoutModeScope`
-  in the route context and falls back to the captured presentation when no scope is bound.
-  The container-local `NewEntryPresentationController` (read through
+  is the single entry point for creating entries: it pushes the null-key `EntryForm` (keyed
+  `'new-entry-form'`) with `showAppSheet` on the root navigator, and the route takes its
+  presentation from the layout mode. The container-local `NewEntryPresentationController` (read through
   `newEntryPresentationControllerProvider`) owns one private Add session per accepted request.
   The session holds a unique identity, the initiating context and ref, the exact root
   `AppSheetRoute` (exposed by the optional `showAppSheet(onRouteCreated:)`), one form Step
@@ -217,7 +214,7 @@ and then pops the sheet. With no scope, as in a feature test, no rail is drawn.
   opens, invalidates `entryFormViewModelProvider(entryId)` on every open so each open starts from
   persisted values, and tracks one owner per entry through claim tokens. `EditEntryHost` claims
   ownership, listens to the form view model's Steps and dispatches them from its own context with
-  `sheetPresentation: sheetPresentationOf`. It removes still-active picker routes on dispose and
+  the sheets taking their presentation from the layout mode. It removes still-active picker routes on dispose and
   shows a load alert with Retry. Callers are `BootChrome`, `MoneyFlow` and `TransactionsFlow`; the
   entry rows, the budget counted row and `OverviewFlow` reach it through `onEntryOpened`; on open and
   desktop layouts the unscoped History hosts the same `EditEntryHost` in the shell detail pane
@@ -463,8 +460,12 @@ under the confirmation helper.
 
 - **`sheetPresentationOf(context)`** (`app/lib/ui/common/sheets/sheet_presentation.dart`) maps the
   shell layout mode to `AppSheetPresentation`, falling back to phone without a scope.
-  `sheetPresentationForMode` is the pure mapping. It replaces the former per-feature resolvers, and
-  every AppSheet caller passes it as both presentation and live resolver.
+  `sheetPresentationForMode` is the pure mapping. `AppSheetRoute` applies both itself, so no caller
+  passes a presentation. The route reads the mode once in `install` from the Navigator's context with
+  `LayoutModeScope.read`, so the barrier is right on the first frame. That read creates no dependency:
+  a Navigator that depended on the scope would rebuild its routes on every mode change. Later changes
+  arrive through the sheet page, which depends on the scope. A test that needs another presentation
+  puts a `LayoutModeScope` above the Navigator through `MaterialApp.builder`.
 - **`IdSelectionNotifier`** (`app/lib/ui/common/base/id_selection.dart`) is a `Notifier<String?>` with
   `select` and `clear`. `selectedBudgetProvider`, `selectedPlanProvider` and
   `HistoryEntrySelectionNotifier` use it; the History notifier overrides `build` for its phone reset.
@@ -486,7 +487,7 @@ under the confirmation helper.
   ('Try again', defined in `load_error_view.dart`) that calls `onRetry`. The budget form, budget limit
   editor, Plan form, account form, source edit form and category form use `FormSheetAsyncHost`.
 - **`showFormSheetThenInvalidate`** (`app/lib/ui/common/sheets/show_form_sheet_then_invalidate.dart`)
-  opens a form AppSheet with `sheetPresentationOf`, waits for the route's `completed` future and then
+  opens a form AppSheet, waits for the route's `completed` future and then
   invalidates the given draft provider on the supplied `ProviderContainer`, so a dismissed sheet never
   leaves a stale draft. `showAccountFormSheet` and `showSourceEditFormSheet` use it.
 - **`IconMedallion`** (`app/lib/ui/common/lists/icon_medallion.dart`) is the tinted rounded square that
@@ -553,11 +554,10 @@ once (ADR-0059); URL-addressed routing does not model that.
 ## Sheet and component kit
 
 - **AppSheet** (`app/lib/ui/common/sheets/app_sheet.dart`) is the shared sheet surface.
-  `showAppSheet<T>(context, presentation:, builder:, presentationResolver:, onRouteCreated:)` pushes
+  `showAppSheet<T>(context, builder:, showsNavigation:, onRouteCreated:)` pushes
   on the root Navigator, returns the popped result and exposes the exact route through its optional
-  callback. Callers supply `AppSheetPresentation.phone`, `open` or `desktop`; an optional resolver
-  reads live configuration, with the captured value as fallback. `AppSheetRoute` retains the resolved
-  presentation, publishes it through `AppSheetAlertSlot` and reads it for its barrier. The page
+  callback. `AppSheetRoute` resolves `AppSheetPresentation.phone`, `open` or `desktop` from
+  `LayoutModeScope`, falling back to phone, retains it, publishes it through `AppSheetAlertSlot` and reads it for its barrier. The page
   computes docked bounds from its own `MediaQuery` through `resolvePaneGeometry`, so the
   shell supplies no geometry.
   Open and desktop always dock in the right column, whether or not a detail is showing. Phone

@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 
 const _accountTypeFieldLabel = 'Type';
@@ -10,17 +9,10 @@ const _accountTypeFieldLabel = 'Type';
 const EdgeInsets _emptyContentPadding = EdgeInsets.zero;
 
 class AccountTypePicker extends StatelessWidget {
-  const new({
-    required this.selected,
-    required this.onSelected,
-    super.key,
-    this.sheetPresentation,
-  });
+  const new({required this.selected, required this.onSelected, super.key});
 
   final AccountType selected;
   final ValueChanged<AccountType> onSelected;
-
-  final AppSheetPresentation Function(BuildContext)? sheetPresentation;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +30,6 @@ class AccountTypePicker extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final chosen = await showPickerAppSheet<AccountType>(
       context,
-      presentation: sheetPresentation,
       builder: (routeContext) => AppPickerSheet(
         title: 'Account type',
         body: _AccountTypeOptions(

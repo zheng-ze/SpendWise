@@ -194,7 +194,6 @@ void main() {
       await tapBudget(tester, 'b2');
 
       final sheet = AppSheetRoute<void>(
-        presentation: AppSheetPresentation.open,
         builder: (_) =>
             const AppSheet(header: Text('Form'), body: Text('Draft')),
       );
@@ -225,7 +224,6 @@ void main() {
       final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
       final sheet = AppSheetRoute<void>(
-        presentation: AppSheetPresentation.open,
         builder: (_) =>
             const AppSheet(header: Text('Form'), body: Text('Draft')),
       );

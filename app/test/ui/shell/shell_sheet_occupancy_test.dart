@@ -35,7 +35,6 @@ class _Harness {
 
   AppSheetRoute<void> push({bool showNavigation = false}) {
     final route = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
       showsNavigation: showNavigation,
       builder: _sheetBody,
     );
@@ -86,10 +85,7 @@ void main() {
     'creation reserves nothing; installation covers until last exit',
     (tester) async {
       final harness = await _pump(tester);
-      final uninstalled = AppSheetRoute<void>(
-        presentation: AppSheetPresentation.phone,
-        builder: _sheetBody,
-      );
+      final uninstalled = AppSheetRoute<void>(builder: _sheetBody);
       expect(harness.occupancy.hasSheets, isFalse);
       expect(harness.occupancy.isCovered(harness.shell), isFalse);
       expect(harness.occupancy.isCovered(null), isFalse);
@@ -214,7 +210,6 @@ void main() {
       final navigator = harness.navigator.currentState!;
       final result = showAppSheet<int>(
         navigator.overlay!.context,
-        presentation: AppSheetPresentation.phone,
         builder: _sheetBody,
       );
       await tester.pumpAndSettle();
@@ -243,10 +238,7 @@ void main() {
     final container = ProviderScope.containerOf(navigator.context);
     final subscription = container.listen(sheetOccupancyProvider, (_, _) {});
     addTearDown(subscription.close);
-    final sheet = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
-      builder: _sheetBody,
-    );
+    final sheet = AppSheetRoute<void>(builder: _sheetBody);
     navigator.push(sheet);
     await tester.pumpAndSettle();
     final occupancy = container.read(sheetOccupancyProvider);

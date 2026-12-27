@@ -3,7 +3,6 @@ import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
@@ -27,8 +26,6 @@ Future<Set<String>?> openAccountPicker(
 }) {
   return showAppSheet<Set<String>>(
     context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
     builder: (_) => _AccountPickerSheet(choices: choices, chosen: chosen),
   );
 }

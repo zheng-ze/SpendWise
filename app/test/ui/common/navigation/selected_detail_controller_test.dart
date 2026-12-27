@@ -128,7 +128,6 @@ class _Harness {
 
   AppSheetRoute<void> pushSheet() {
     final route = AppSheetRoute<void>(
-      presentation: AppSheetPresentation.phone,
       builder: (_) => const AppSheet(header: Text('sheet'), body: Text('body')),
     );
     navigator.currentState!.push(route);

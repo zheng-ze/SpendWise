@@ -3,7 +3,6 @@ import 'package:spendwise/ui/common/lists/section_label.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_savings_pocket_mapping.dart';
@@ -24,8 +23,6 @@ Future<String?> openPocketPicker(
 }) {
   return showAppSheet<String>(
     context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
     builder: (_) => _PocketPickerSheet(groups: groups),
   );
 }

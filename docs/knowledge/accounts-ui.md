@@ -219,8 +219,8 @@ A scoped stack route is a `MoneyTransactionsRoute`, which carries `preferredSour
 (`app/lib/ui/money/money_flow.dart`: `activeMoneySourceProvider`,
 `app/lib/ui/accounts/money_navigation.dart`: `MoneyTransactionsRoute`, `scopedRegisterSourceId`)
 
-Account and source-edit forms use root `showAppSheet` routes with `sheetPresentationOf` as the
-live resolver. `showAccountFormSheet` and `showSourceEditFormSheet` call `showFormSheetThenInvalidate`
+Account and source-edit forms use root `showAppSheet` routes, which resolve their own presentation
+from the layout mode. `showAccountFormSheet` and `showSourceEditFormSheet` call `showFormSheetThenInvalidate`
 (`app/lib/ui/common/sheets/show_form_sheet_then_invalidate.dart`), which captures the exact route and
 waits for `route.completed` before invalidating the form provider. Installed/exiting AppSheet occupancy
 comes from the shared `sheetOccupancyProvider`; callers set no manual presentation flag.

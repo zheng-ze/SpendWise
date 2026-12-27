@@ -23,7 +23,6 @@ Future<PickerOpener<DateTime>> _openDateSheet(
     ],
     open: (context) => showDatePickerSheet(
       context: context,
-      presentation: presentationFor(phoneTallSize),
       title: 'Date',
       initialDate: localDateTime(2000, 3, 10),
       firstDate: DateTime.utc(2000),

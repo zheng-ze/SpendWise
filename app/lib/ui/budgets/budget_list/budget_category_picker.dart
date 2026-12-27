@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 import 'package:spendwise/ui/common/lists/category_icon.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/format/color_hex.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -21,7 +20,6 @@ Future<BudgetScopeChoice?> showBudgetCategoryPickerSheet({
 }) {
   return showPickerAppSheet<BudgetScopeChoice>(
     context,
-    presentation: sheetPresentationOf,
     builder: (_) => _BudgetCategoryPicker(options: options, selected: selected),
   );
 }

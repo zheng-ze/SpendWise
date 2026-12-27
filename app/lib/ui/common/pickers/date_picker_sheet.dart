@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_drag_dismiss.dart';
 
 const _datePickerDoneLabel = 'Done';
@@ -10,7 +9,6 @@ const _datePickerTodayLabel = 'Today';
 
 Future<DateTime?> showDatePickerSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) presentation,
   required String title,
   required DateTime initialDate,
   required DateTime firstDate,
@@ -19,7 +17,6 @@ Future<DateTime?> showDatePickerSheet({
 }) {
   return showPickerAppSheet<DateTime>(
     context,
-    presentation: presentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => DatePickerSheet(
       title: title,

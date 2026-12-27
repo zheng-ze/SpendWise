@@ -28,5 +28,9 @@ void main() {
         },
       );
     }
+
+    test('maps no scope to phone', () {
+      expect(sheetPresentationForMode(null), AppSheetPresentation.phone);
+    });
   });
 }

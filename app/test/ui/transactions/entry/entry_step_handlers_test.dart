@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/steps/entry_step_handlers.dart';
 
+import '../../../support/layout_scope_builder.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/picker_sheet_harness.dart';
 import '../../../support/sheet_contract.dart';
@@ -26,7 +28,6 @@ Future<List<ModalRoute<dynamic>>> _openCategoryPicker(
         ref,
         null,
         PickCategoryRequested(),
-        sheetPresentation: presentationFor(phoneTallSize),
         onPickerRouteCreated: routes.add,
       ),
       child: const Text(_openLabel),
@@ -35,7 +36,10 @@ Future<List<ModalRoute<dynamic>>> _openCategoryPicker(
   await tester.pumpWidget(
     ProviderScope(
       overrides: ledgerOverrides(Ledger()),
-      child: MaterialApp(home: Scaffold(body: launcher)),
+      child: MaterialApp(
+        builder: layoutScopeBuilder(LayoutMode.phone),
+        home: Scaffold(body: launcher),
+      ),
     ),
   );
   await tester.tap(find.text(_openLabel));

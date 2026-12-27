@@ -9,7 +9,6 @@ import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_edit_draft.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
@@ -41,12 +40,7 @@ const ValueKey<String> _hiddenHeadingKey = ValueKey(
 const ValueKey<String> _hiddenHintKey = ValueKey('overview-edit-hidden-hint');
 
 Future<void> openEditOverview(BuildContext context) {
-  return showAppSheet<void>(
-    context,
-    presentation: sheetPresentationOf(context),
-    presentationResolver: sheetPresentationOf,
-    builder: (_) => const EditOverviewSheet(),
-  );
+  return showAppSheet<void>(context, builder: (_) => const EditOverviewSheet());
 }
 
 class EditOverviewSheet extends ConsumerStatefulWidget {

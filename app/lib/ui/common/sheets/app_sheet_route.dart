@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
 import 'package:spendwise/ui/common/layout/pane_geometry.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -10,21 +11,18 @@ import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
 import 'package:spendwise/ui/common/sheets/sheet_entry.dart';
 import 'package:spendwise/ui/common/sheets/sheet_navigation_scope.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 
 const Offset _paintOrigin = Offset.zero;
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
-  required AppSheetPresentation presentation,
   required WidgetBuilder builder,
-  AppSheetPresentation Function(BuildContext)? presentationResolver,
   bool showsNavigation = false,
   void Function(AppSheetRoute<T>)? onRouteCreated,
 }) {
   final route = AppSheetRoute<T>(
-    presentation: presentation,
-    presentationResolver: presentationResolver,
     builder: builder,
     showsNavigation: showsNavigation,
   );
@@ -33,12 +31,7 @@ Future<T?> showAppSheet<T>(
 }
 
 class AppSheetRoute<T> extends ModalRoute<T> implements SheetEntry {
-  new({
-    required this.presentation,
-    required this.builder,
-    this.showsNavigation = false,
-    this.presentationResolver,
-  }) : _livePresentation = presentation;
+  new({required this.builder, this.showsNavigation = false});
 
   static const _transitionMillis = 220;
 
@@ -57,11 +50,7 @@ class AppSheetRoute<T> extends ModalRoute<T> implements SheetEntry {
   @override
   final bool showsNavigation;
 
-  final AppSheetPresentation presentation;
-
-  final AppSheetPresentation Function(BuildContext)? presentationResolver;
-
-  AppSheetPresentation _livePresentation;
+  AppSheetPresentation _livePresentation = AppSheetPresentation.phone;
 
   bool _barrierUpdateScheduled = false;
 
@@ -90,8 +79,12 @@ class AppSheetRoute<T> extends ModalRoute<T> implements SheetEntry {
 
   @override
   void install() {
-    super.install();
     final context = navigator?.context;
+    if (context != null) {
+      final mode = LayoutModeScope.read(context);
+      _livePresentation = sheetPresentationForMode(mode);
+    }
+    super.install();
     if (context == null) return;
     final scope = context
         .findAncestorWidgetOfExactType<UncontrolledProviderScope>();
@@ -106,11 +99,8 @@ class AppSheetRoute<T> extends ModalRoute<T> implements SheetEntry {
     occupancy?.release(this);
   }
 
-  AppSheetPresentation resolveLive(BuildContext context) =>
-      presentationResolver?.call(context) ?? presentation;
-
   AppSheetPresentation syncPresentation(BuildContext context) {
-    final live = resolveLive(context);
+    final live = sheetPresentationOf(context);
     if (live == _livePresentation) return live;
     _livePresentation = live;
     _scheduleBarrierUpdate();

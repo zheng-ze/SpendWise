@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/inputs/statement_day_picker.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 
+import '../../../support/layout_scope_builder.dart';
 import '../../../support/picker_sheet_harness.dart';
 import '../../../support/sheet_contract.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -12,13 +14,13 @@ Future<void> _openSheet(
   ValueChanged<int> onSelected, {
   int? selected,
 }) async {
-  final picker = StatementDayPicker(
-    selected: selected,
-    onSelected: onSelected,
-    sheetPresentation: presentationFor(phoneTallSize),
-  );
+  final picker = StatementDayPicker(selected: selected, onSelected: onSelected);
   useSheetSize(tester, phoneTallSize);
-  await tester.pumpWidget(MaterialApp(home: Scaffold(body: picker)));
+  final app = MaterialApp(
+    builder: layoutScopeBuilder(LayoutMode.phone),
+    home: Scaffold(body: picker),
+  );
+  await tester.pumpWidget(app);
   await tester.tap(find.text(selected?.toString() ?? 'Select'));
   await tester.pumpAndSettle();
 }

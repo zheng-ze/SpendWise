@@ -71,7 +71,7 @@ History also has a List / Calendar segment and a search field; scoped lists have
   one owner per entry through claim tokens (`claim`, `owns`, `release`).
 - `app/lib/ui/transactions/entry/edit_entry_host.dart` - `EditEntryHost`: claims ownership,
   subscribes to the form view model through the shared `StepListeningState` mixin, dispatches its Steps from its own context with
-  `sheetPresentation: sheetPresentationOf` and `onPickerRouteCreated`, removes still-active
+  `onPickerRouteCreated`, removes still-active
   picker routes on dispose, and shows the load alert with Retry. Hosted in a sheet or in the History
   detail pane (`EntryFormFrame.sheet` or `.pane`).
 - `app/lib/ui/transactions/history_entry_selection.dart` - `historyEntrySelectionProvider`
@@ -98,8 +98,8 @@ History also has a List / Calendar segment and a search field; scoped lists have
   the session and draft.
 - `app/lib/ui/transactions/entry/steps/entry_step_handlers.dart` - the shared source, destination,
   category, recurrence, date, end-date and document-crop Step handlers used by both hosts,
-  presented above the sheet through the root navigator. `dispatchEntryFormStep` requires
-  `sheetPresentation`; there is no legacy modal or `showDatePicker` fallback.
+  presented above the sheet through the root navigator. every picker is an
+  `AppSheet`; there is no legacy modal or `showDatePicker` fallback.
 - `app/lib/ui/transactions/receipt_scan/` - the OCR entry hook (see `ocr-receipt-entry.md`).
 - `app/lib/ui/transactions/transactions_flow.dart` - the Flow that owns this list's nested navigator.
   Its screen's `PageHeader` back control is Flutter's icon-only `BackButton`, given `goBack` when
@@ -199,7 +199,7 @@ sheet. Open form chrome clears the rail. The remaining full-window
 barrier consumes outside taps and dismisses. Desktop keeps the sidebar beneath that barrier;
 tapping it dismisses Add without navigating. (`app/lib/ui/transactions/entry/new_entry_presenter.dart`,
 `app/lib/ui/common/sheets/app_sheet_route.dart`, `app/lib/ui/common/sheets/app_sheet.dart`) The Add route re-resolves its
-presentation live through a resolver reading `LayoutModeScope`, so a
+presentation live from `LayoutModeScope`, so a
 phone/open resize changes only the sheet geometry, alignment and chrome around the keyed
 form and never replaces the route. A late receipt finish after invalidation writes no state
 (`ReceiptEntryCoordinator` checks `ref.mounted` in its asynchronous finally). The account-scoped
@@ -327,7 +327,7 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   that listens to `Ledger` notifications without rebuilding the draft; unresolvable selections
   show "Unavailable account" / "Unavailable category".
   Edit entry opens directly as an editable `AppSheet` with no read-only step. `openEditEntry` shows
-  `EditEntryHost` on the root navigator with the sheet presentation resolver (`sheetPresentationOf`).
+  `EditEntryHost` on the root navigator.
   Update entry saves and dismisses. Delete entry is the last body action, archives through
   `Ledger.archiveEntry` with no confirmation and dismisses. System entries lock Name, Category,
   Include in analysis and
@@ -346,15 +346,15 @@ alone. (`app/lib/ui/transactions/top_categories_section.dart`)
   active accounts with active pockets as children and no None option. `CategoryPickerSheet` uses
   `EntryFormViewModel.categoryGroups`, ordered roots then children A–Z, offers no None option, and is never
   shown for transfers. `RecurrencePickerSheet` offers One time, Weekly, Biweekly, Monthly,
-  Quarterly, and Yearly; its Add presentation (`sheetPresentation` set) offers Does not repeat,
+  Quarterly, and Yearly; on Add it offers Does not repeat,
   Every week, Every two weeks, Every month, Every three months and Every year
   (`addFrequencyLabels`, `addNoRepeatLabel`). The Ends row calls `requestPickEnds`, which emits
-  `PickEndsRequested`; the shared handler (`_pickEnds`, Add with a live resolver and a selected
+  `PickEndsRequested`; the shared handler (`_pickEnds`, Add with a selected
   recurrence only) opens `showEndsChoiceSheet` (Never or Choose date, an `AppSheet` without a
   reference frame) and Choose date awaits `_pickEndDate` directly. A dismissed choice or calendar
   changes nothing, Never sets `hasEndDate` false and keeps the cached date, and
-  `applyPickedEndDate` sets `hasEndDate` and `endDate` together. Add and Edit pass a sheet-presentation resolver to the category, account,
-  repeat, receipt, and date pickers, which use `AppSheet`.
+  `applyPickedEndDate` sets `hasEndDate` and `endDate` together. On Add and Edit the category, account,
+  repeat, receipt, and date pickers use `AppSheet`.
   Picker option chevrons indicate parent drill-in; picker rows (Category, Account, From, To,
   Date, Repeat, Ends) carry trailing chevrons in Add and Edit.
   (`app/lib/ui/common/pickers/`, `app/lib/ui/transactions/entry/new_entry_presenter.dart`,

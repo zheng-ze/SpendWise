@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/choice_tile.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
 const _titleLabel = 'Ends';
 
@@ -14,7 +13,6 @@ enum EndsChoice { never, chooseDate }
 
 Future<EndsChoice?> showEndsChoiceSheet({
   required BuildContext context,
-  required AppSheetPresentation Function(BuildContext) presentation,
   required bool hasEndDate,
   PickerRouteCallback? onRouteCreated,
 }) {
@@ -34,7 +32,6 @@ Future<EndsChoice?> showEndsChoiceSheet({
   );
   return showPickerAppSheet<EndsChoice>(
     context,
-    presentation: presentation,
     onRouteCreated: onRouteCreated,
     builder: (_) => sheet,
   );

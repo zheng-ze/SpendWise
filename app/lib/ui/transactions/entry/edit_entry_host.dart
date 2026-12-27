@@ -7,7 +7,6 @@ import 'package:spendwise/ui/common/base/step_listening_state.dart';
 import 'package:spendwise/ui/common/feedback/error_section.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
-import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presentation_controller.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
@@ -102,7 +101,6 @@ class _EditEntryHostState extends ConsumerState<EditEntryHost>
       step,
       useRootNavigator: true,
       isCurrent: () => _active,
-      sheetPresentation: sheetPresentationOf,
       onPickerRouteCreated: _pickerRoutes.add,
     );
   }
