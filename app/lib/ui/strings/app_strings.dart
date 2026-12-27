@@ -21,6 +21,8 @@ const statementDayFieldLabel = 'Statement Day';
 const statementDayUnsetLabel = 'Select';
 
 const numberPadDecimalLabel = '.';
+const numberPadDecimalSemanticsLabel = 'Decimal point';
+const numberPadBackspaceSemanticsLabel = 'Backspace';
 
 const accountsEmptyTitle = 'No accounts yet';
 

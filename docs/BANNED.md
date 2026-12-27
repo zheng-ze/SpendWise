@@ -142,6 +142,7 @@ the same PR.
 | I18N-7 | a tappable Icon or Image without a semantic label | set semanticLabel | plugin | none | #718 | enforced |
 | I18N-8 | GestureDetector and InkWell without Semantics | wrap in Semantics | plugin | none | #718 | enforced |
 | I18N-11 | Text showing user-entered data without maxLines or overflow | set overflow: TextOverflow.ellipsis and maxLines | plugin | none | #718 | enforced |
+| I18N-13 | excludeSemantics over a button or tap handler with no onTap or onLongPress on the Semantics | pass the tap handler to the Semantics node | plugin | none | #785 | enforced |
 | SEAM-1 | Platform, defaultTargetPlatform, kIsWeb and dart:io | use PlatformInfo from app/lib/boot/platform_info.dart | regex | app/lib/boot/platform_info.dart, app/lib/persistence/database/database_connection_native.dart (dart:io only) | #719 | enforced |
 | SEAM-2 | Timer and Future.delayed | use app_timer.dart in app/lib/boot/app_timer.dart | regex | app/lib/boot/app_timer.dart | #719 | enforced |
 | SEAM-3 | print and debugPrint | use AppLogger in app/lib/boot/app_logger.dart | regex | app/lib/boot/app_logger.dart | #719 | enforced |
@@ -252,7 +253,10 @@ target (an `onTap`, `onPressed`, `onLongPress` or `onDoubleTap` handler) unless 
 `InkWell` with a `Semantics` ancestor, a `Semantics` descendant or a `Text` descendant. Both follow local variables
 within one member, and both count descendants in the widget tree only: builder closures count, callbacks do not. I18N-11 reports a `Text` whose first argument reads a `String` getter named `name`, `title`, `label`,
 `note`, `memo`, `description` or `payee` declared in `package:domain`, or `name`, `note`, `memo` or `payee` declared in
-`package:spendwise`, when it lacks `maxLines` or `overflow`.
+`package:spendwise`, when it lacks `maxLines` or `overflow`. I18N-13 reports a `Semantics` that sets
+`excludeSemantics: true` without `onTap` or `onLongPress`, when it sets `button` to anything but `false` or its subtree
+has a tap handler, because the exclusion drops the child's actions and a screen reader cannot activate the control. A
+`Semantics` with `enabled: false` passes.
 
 LIFE-7 also reports a registration in a method, top-level function or local function of the same
 file that `build` calls, directly or through another helper, including a builder passed as a

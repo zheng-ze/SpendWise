@@ -10,10 +10,6 @@ const _padRadius = 10.0;
 
 const _backspaceIconSize = 20.0;
 
-const _decimalLabel = 'Decimal point';
-
-const _backspaceLabel = 'Backspace';
-
 const _digitRows = [
   ['1', '2', '3'],
   ['4', '5', '6'],
@@ -47,12 +43,12 @@ class NumberPad extends StatelessWidget {
       child: Text(value, style: context.text.row),
     );
     final decimal = _PadKey(
-      semanticLabel: _decimalLabel,
+      semanticLabel: numberPadDecimalSemanticsLabel,
       onTap: guard(onDecimal),
       child: Text(numberPadDecimalLabel, style: context.text.row),
     );
     final backspace = _PadKey(
-      semanticLabel: _backspaceLabel,
+      semanticLabel: numberPadBackspaceSemanticsLabel,
       onTap: guard(onBackspace),
       child: const Icon(Icons.backspace_outlined, size: _backspaceIconSize),
     );
@@ -100,6 +96,7 @@ class _PadKey extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       excludeSemantics: true,
+      onTap: onTap,
       child: key,
     );
 
