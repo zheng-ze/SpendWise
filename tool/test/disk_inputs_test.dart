@@ -10,7 +10,8 @@ import '../repo_files.dart';
 import '../repo_packages.dart';
 import '../test_ast.dart';
 
-const _repositoryRoot = '..';
+import 'support/repository_files.dart';
+
 const _outputKeys = {
   'app': 'app-shards',
   'packages/domain': 'domain-files',
@@ -22,26 +23,7 @@ final Set<String> _platformNames = {
 };
 const _interpolation = r'$';
 
-final class _RepositoryFiles implements RepoFiles {
-  const _RepositoryFiles();
-
-  static const _disk = DiskFiles();
-  static const _prefix = '$_repositoryRoot/';
-
-  @override
-  String? read(String path) => _disk.read('$_prefix$path');
-
-  @override
-  List<int>? bytes(String path) => _disk.bytes('$_prefix$path');
-
-  @override
-  Iterable<String> under(String root) => [
-    for (final path in _disk.under('$_prefix$root'))
-      path.substring(_prefix.length),
-  ];
-}
-
-const RepoFiles _files = _RepositoryFiles();
+const RepoFiles _files = RepositoryFiles();
 
 typedef _DiskInput = ({String package, String testFile, String path});
 
@@ -60,7 +42,7 @@ Iterable<String> _literalsIn(String testFile) {
 }
 
 List<String> _filesAt(String path) {
-  final type = FileSystemEntity.typeSync('$_repositoryRoot/$path');
+  final type = FileSystemEntity.typeSync('$repositoryRoot/$path');
   if (type == FileSystemEntityType.file) return [path];
   if (type != FileSystemEntityType.directory) return const [];
   return _files.under(path).toList();

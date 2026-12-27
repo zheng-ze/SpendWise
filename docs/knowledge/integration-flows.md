@@ -62,8 +62,10 @@ data.
   every job in its workflow passed, or was skipped because `changes` set the output named after that
   job to `false`.
 - `tool/ci_plan.dart` - picks the platforms on a PR: Dart changes the flows reach run Android,
-  Windows and Linux; `app/<platform>/` runs that platform; dependency, tooling, database,
-  `platform_info` and `ui/common/layout/layout_mode.dart` changes run all five. `main` always runs all five.
+  Windows and Linux; `app/<platform>/` runs that platform; dependency, database, `platform_info` and
+  `ui/common/layout/layout_mode.dart` changes run all five, as do `tool/ci_plan.dart`,
+  `tool/integration.dart` and everything they import, `tool/ci_gate.sh`, `tool/packages.txt`, the CI
+  actions and `integration.yml`. Other tooling changes run no flow. `main` always runs all five.
 
 ## Gotchas
 
