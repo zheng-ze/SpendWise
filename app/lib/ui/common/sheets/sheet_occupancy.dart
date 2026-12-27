@@ -1,23 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spendwise/ui/shell/shell_sheet_entry.dart';
+import 'package:spendwise/ui/common/sheets/sheet_entry.dart';
 
-final NotifierProvider<ShellSheetOccupancyNotifier, ShellSheetOccupancy>
-shellSheetOccupancyProvider =
-    NotifierProvider.autoDispose<
-      ShellSheetOccupancyNotifier,
-      ShellSheetOccupancy
-    >(ShellSheetOccupancyNotifier.new);
+final NotifierProvider<SheetOccupancyNotifier, SheetOccupancy>
+sheetOccupancyProvider =
+    NotifierProvider.autoDispose<SheetOccupancyNotifier, SheetOccupancy>(
+      SheetOccupancyNotifier.new,
+    );
 
-class ShellSheetOccupancy {
+class SheetOccupancy {
   const new(this.routes);
 
-  final Set<ShellSheetEntry> routes;
+  final Set<SheetEntry> routes;
 
   bool get hasSheets => routes.isNotEmpty;
 
-  bool get suppressesShellNavigation =>
-      routes.any((route) => route.showShellNavigation);
+  bool get suppressesNavigation => routes.any((route) => route.showsNavigation);
 
   bool isCovered(Route<dynamic>? shellRoute) {
     if (shellRoute == null) return false;
@@ -27,22 +25,22 @@ class ShellSheetOccupancy {
   }
 }
 
-class ShellSheetOccupancyNotifier extends Notifier<ShellSheetOccupancy> {
-  final _routes = <ShellSheetEntry>{};
+class SheetOccupancyNotifier extends Notifier<SheetOccupancy> {
+  final _routes = <SheetEntry>{};
   bool _publishScheduled = false;
   bool _disposed = false;
 
   @override
-  ShellSheetOccupancy build() {
+  SheetOccupancy build() {
     ref.onDispose(_markDisposed);
-    return const ShellSheetOccupancy({});
+    return const SheetOccupancy({});
   }
 
-  void register(ShellSheetEntry route) {
+  void register(SheetEntry route) {
     if (_routes.add(route)) routesChanged();
   }
 
-  void release(ShellSheetEntry route) {
+  void release(SheetEntry route) {
     if (_routes.remove(route)) routesChanged();
   }
 
@@ -55,7 +53,7 @@ class ShellSheetOccupancyNotifier extends Notifier<ShellSheetOccupancy> {
   void _publish() {
     _publishScheduled = false;
     if (_disposed) return;
-    state = ShellSheetOccupancy(Set.unmodifiable(_routes));
+    state = SheetOccupancy(Set.unmodifiable(_routes));
   }
 
   void _markDisposed() {

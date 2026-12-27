@@ -4,11 +4,11 @@ import 'package:spendwise/ui/accounts/accounts_flow.dart';
 import 'package:spendwise/ui/accounts/money_navigation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/money/money_header.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_pane.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 final Provider<GlobalKey<NavigatorState>> accountsNavigatorKeyProvider =
@@ -33,7 +33,7 @@ class MoneyFlow extends ConsumerWidget {
       MoneySegment.accounts => null,
       MoneySegment.plans => ref.watch(planPaneProvider),
     };
-    Widget moneyPage(ShellPagePresentation presentation) {
+    Widget moneyPage(PagePresentation presentation) {
       final header = MoneyHeader(segment: segment, presentation: presentation);
       final body = KeyedSubtree(
         key: ValueKey(segment),
@@ -44,7 +44,7 @@ class MoneyFlow extends ConsumerWidget {
       );
     }
 
-    final page = ShellPaneHost(
+    final page = PaneHost(
       pageBuilder: (_, presentation) => moneyPage(presentation),
       detail: pane?.detail,
     );

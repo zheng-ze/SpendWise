@@ -11,17 +11,18 @@ import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/fixed_budgets_month_choice.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 
-final budgetShellModeFixture = StateProvider<ShellLayoutMode>(
-  (ref) => ShellLayoutMode.phone,
+final budgetShellModeFixture = StateProvider<LayoutMode>(
+  (ref) => LayoutMode.phone,
 );
 
 final budgetShellLedgerFixture = StateProvider<Ledger?>((ref) => null);
@@ -83,9 +84,7 @@ ProviderContainer buildShellContainer({
     budgetsMonthChoiceProvider.overrideWith(
       () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
     ),
-    shellLayoutModeProvider.overrideWith(
-      (ref) => ref.watch(budgetShellModeFixture),
-    ),
+    layoutModeProvider.overrideWith((ref) => ref.watch(budgetShellModeFixture)),
     ...overrides,
   ];
   final container = ProviderContainer(overrides: providerOverrides);
@@ -117,7 +116,7 @@ ProviderContainer _shellContainer({
 
 Future<ProviderContainer> pumpBudgetShell(
   WidgetTester tester, {
-  required ShellLayoutMode mode,
+  required LayoutMode mode,
   AnalysisRunner? runner,
   Ledger? ledger,
   TargetPlatform? platform,

@@ -2,24 +2,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_notice_slot.dart';
 import 'package:spendwise/ui/overview/overview_slot_grid.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 class OverviewScreen extends ConsumerWidget {
   const new({
     super.key,
-    this.layoutMode = ShellLayoutMode.phone,
-    this.presentation = ShellPagePresentation.fullPage,
+    this.layoutMode = LayoutMode.phone,
+    this.presentation = PagePresentation.fullPage,
   });
 
-  final ShellLayoutMode layoutMode;
-  final ShellPagePresentation presentation;
+  final LayoutMode layoutMode;
+  final PagePresentation presentation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,8 +47,8 @@ class _OverviewBody extends StatelessWidget {
     required this.viewModel,
   });
 
-  final ShellLayoutMode layoutMode;
-  final ShellPagePresentation presentation;
+  final LayoutMode layoutMode;
+  final PagePresentation presentation;
   final DateTime day;
   final OverviewViewModel viewModel;
 

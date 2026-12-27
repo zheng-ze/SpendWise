@@ -1,7 +1,7 @@
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
-String shellModeLabel(ShellLayoutMode mode) => switch (mode) {
-  ShellLayoutMode.phone => 'phone',
-  ShellLayoutMode.open => 'open',
-  ShellLayoutMode.desktop => 'desktop',
+String shellModeLabel(LayoutMode mode) => switch (mode) {
+  LayoutMode.phone => 'phone',
+  LayoutMode.open => 'open',
+  LayoutMode.desktop => 'desktop',
 };

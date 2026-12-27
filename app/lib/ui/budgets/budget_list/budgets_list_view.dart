@@ -11,11 +11,11 @@ import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/feedback/loading_skeleton.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/navigation/compact_labelled_fab.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -48,10 +48,10 @@ class BudgetsRoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(budgetsListViewModelProvider);
     final viewModel = ref.watch(budgetsListViewModelProvider.notifier);
-    final mode = ref.watch(shellLayoutModeProvider);
-    final desktop = mode == ShellLayoutMode.desktop;
-    final sheetPresented = ShellPaneScope.of(context).sheetPresented;
-    final open = mode == ShellLayoutMode.open;
+    final mode = ref.watch(layoutModeProvider);
+    final desktop = mode == LayoutMode.desktop;
+    final sheetPresented = PaneScope.of(context).sheetPresented;
+    final open = mode == LayoutMode.open;
     final body = AsyncValueView(
       value: state,
       onRetry: () => ref.invalidate(budgetsListViewModelProvider),

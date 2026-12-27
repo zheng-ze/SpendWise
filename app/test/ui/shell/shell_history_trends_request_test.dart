@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/transactions/daily_list/daily_transactions_screen.dart';
+import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
@@ -81,7 +83,7 @@ Future<void> _pumpShell(
 }
 
 void _requestTrends(ProviderContainer container) {
-  container.read(shellNavigationProvider.notifier).openHistoryTrends();
+  container.read(shellNavigatorProvider).openHistoryTrends();
 }
 
 Future<void> _pumpShellOnHistory(
@@ -116,7 +118,7 @@ void main() {
 
       _expectHistorySelected(container);
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -131,7 +133,7 @@ void main() {
 
       _expectHistorySelected(container);
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -151,7 +153,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -171,7 +173,7 @@ void main() {
 
     expect(_trends, findsOneWidget);
     expect(tester.state(_trends), same(openRoute));
-    expect(container.read(shellNavigationProvider), isNull);
+    expect(container.read(historyTrendsRequestProvider), isNull);
   }, timeout: uiTestTimeout);
 
   testWidgets(
@@ -203,12 +205,12 @@ void main() {
       await _popSystemRoute(tester);
       _requestTrends(container);
       await tester.pump();
-      expect(container.read(shellNavigationProvider), isNotNull);
+      expect(container.read(historyTrendsRequestProvider), isNotNull);
 
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
       await _popSystemRoute(tester);
       await tester.pumpAndSettle();
       expect(_trends, findsNothing);
@@ -225,11 +227,11 @@ void main() {
       await tester.pumpAndSettle();
       final openRoute = tester.state(_trends);
       final mode = container.read(budgetShellModeFixture.notifier)
-        ..state = ShellLayoutMode.open;
+        ..state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
 
-      mode.state = ShellLayoutMode.phone;
+      mode.state = LayoutMode.phone;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
       expect(_trends, findsOneWidget);
@@ -247,7 +249,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsNothing);
-      expect(container.read(shellNavigationProvider), isNotNull);
+      expect(container.read(historyTrendsRequestProvider), isNotNull);
     },
     timeout: uiTestTimeout,
   );
@@ -282,7 +284,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -299,7 +301,7 @@ void main() {
       _requestTrends(container);
       await tester.pumpAndSettle();
       expect(_trends, findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
 
       await closeShellSheet(tester, sheet);
       expect(_trends, findsOneWidget);

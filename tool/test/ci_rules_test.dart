@@ -30,7 +30,7 @@ void main() {
     });
 
     test('platform-dependent Dart runs every platform', () {
-      final rule = _rule('app/lib/ui/shell/shell_providers.dart');
+      final rule = _rule('app/lib/ui/common/layout/layout_mode.dart');
 
       expect(rule.flows, allPlatforms);
       expect(rule.followsImports, isTrue);

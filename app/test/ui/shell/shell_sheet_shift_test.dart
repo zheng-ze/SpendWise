@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/platform_info.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -19,7 +20,7 @@ void main() {
     var closed = false;
     await _pumpOpenShell(
       tester,
-      detail: ShellDetail(
+      detail: PaneDetail(
         id: 'account',
         title: 'Account details',
         bodyBuilder: (_) => const Text('Account content'),
@@ -28,7 +29,7 @@ void main() {
     );
 
     expect(find.text('Account content'), findsOneWidget);
-    await tester.tap(find.byKey(shellDetailCloseKey));
+    await tester.tap(find.byKey(detailCloseKey));
 
     expect(closed, isTrue);
   }, timeout: uiTestTimeout);
@@ -75,12 +76,10 @@ void main() {
 
 Future<void> _pumpOpenShell(
   WidgetTester tester, {
-  required ShellDetail detail,
+  required PaneDetail detail,
 }) async {
   final container = ProviderContainer(
-    overrides: [
-      shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
-    ],
+    overrides: [layoutModeProvider.overrideWithValue(LayoutMode.open)],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -92,9 +91,9 @@ Future<void> _pumpOpenShell(
   await tester.pumpAndSettle();
 }
 
-Widget _shellHome(ShellDetail detail) => AppShell(
+Widget _shellHome(PaneDetail detail) => AppShell(
   bodies: {
-    ShellDestination.overview: (_) => ShellPaneHost(
+    ShellDestination.overview: (_) => PaneHost(
       detail: detail,
       pageBuilder: (_, _) => const SizedBox.shrink(),
     ),
@@ -138,8 +137,7 @@ class _PaneHarness {
   late BuildContext context;
   late ProviderContainer container;
 
-  ShellSheetOccupancy get occupancy =>
-      container.read(shellSheetOccupancyProvider);
+  SheetOccupancy get occupancy => container.read(sheetOccupancyProvider);
 
   Widget buildHost(BuildContext context) {
     this.context = context;
@@ -147,7 +145,7 @@ class _PaneHarness {
       valueListenable: selection,
       builder: (_, id, _) {
         final detail = id == null ? null : _probeDetail(id);
-        return ShellPaneHost(detail: detail, pageBuilder: _probePage);
+        return PaneHost(detail: detail, pageBuilder: _probePage);
       },
     );
   }
@@ -161,10 +159,10 @@ class _PaneHarness {
   );
 }
 
-Widget _probePage(BuildContext context, ShellPagePresentation presentation) =>
+Widget _probePage(BuildContext context, PagePresentation presentation) =>
     const _StateProbe(key: _pageKey, label: 'page');
 
-ShellDetail _probeDetail(String id) => ShellDetail(
+PaneDetail _probeDetail(String id) => PaneDetail(
   id: id,
   title: id,
   bodyBuilder: (_) => _StateProbe(key: ValueKey('detail-$id'), label: id),

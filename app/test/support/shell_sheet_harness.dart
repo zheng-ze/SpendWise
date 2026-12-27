@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
+import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 const sheetCompletionTimeout = Duration(seconds: 5);
@@ -53,8 +53,8 @@ AppSheetRoute<void> pushShellSheet(
   WidgetBuilder builder = _defaultSheetBuilder,
 }) {
   final route = AppSheetRoute<void>(
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
+    presentation: sheetPresentationOf(context),
+    presentationResolver: sheetPresentationOf,
     builder: builder,
   );
   Navigator.of(context, rootNavigator: true).push(route);

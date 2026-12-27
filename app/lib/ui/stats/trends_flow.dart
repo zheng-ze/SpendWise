@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_route.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 import 'package:spendwise/ui/stats/trends/trends_view_model.dart';
@@ -57,9 +57,9 @@ class _TrendsRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useOpenComposition = switch (ShellPaneScope.of(context).mode) {
-      ShellLayoutMode.phone => false,
-      ShellLayoutMode.open || ShellLayoutMode.desktop => true,
+    final useOpenComposition = switch (PaneScope.of(context).mode) {
+      LayoutMode.phone => false,
+      LayoutMode.open || LayoutMode.desktop => true,
     };
     return TrendsScreen(
       useOpenComposition: useOpenComposition,

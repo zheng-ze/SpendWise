@@ -1,20 +1,19 @@
 import 'package:flutter/widgets.dart';
-
-import 'package:spendwise/ui/shell/desktop_sidebar.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 
 const _columnDivisor = 2.0;
 const _minimumExtent = 0.0;
 
-typedef ShellPaneGeometry = ({double splitOffset, Rect sheetBounds});
+typedef PaneGeometry = ({double splitOffset, Rect sheetBounds});
 
-ShellPaneGeometry resolveShellPaneGeometry({
-  required ShellLayoutMode mode,
+PaneGeometry resolvePaneGeometry({
+  required LayoutMode mode,
   required Size windowSize,
   required EdgeInsets padding,
 }) {
-  final desktop = mode == ShellLayoutMode.desktop;
+  final desktop = mode == LayoutMode.desktop;
   final contentLeft = desktop
       ? padding.left + desktopSidebarWidth + edgeThickness
       : padding.left;

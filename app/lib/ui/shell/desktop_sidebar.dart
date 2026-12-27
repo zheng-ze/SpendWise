@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_destinations.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const ValueKey<String> _sidebarKey = ValueKey('sidebar');
 
-const desktopSidebarWidth = 172.0;
 const _sidebarPadding = EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12);
 const _wordmarkPadding = EdgeInsetsDirectional.fromSTEB(8, 0, 8, 16);
 const _sidebarItemPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 9);

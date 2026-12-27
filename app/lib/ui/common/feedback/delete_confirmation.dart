@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:spendwise/ui/shell/shell_confirmation.dart';
+import 'package:spendwise/ui/common/feedback/confirmation_route.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -8,7 +8,7 @@ Future<bool> showDeleteConfirmation(
   BuildContext context, {
   required String itemName,
 }) async {
-  final confirmed = await showShellConfirmation<bool>(
+  final confirmed = await showConfirmation<bool>(
     context,
     builder: (dialogContext) => Center(
       child: SizedBox(

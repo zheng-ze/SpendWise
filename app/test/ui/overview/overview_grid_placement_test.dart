@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/overview/overview_grid_placement.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _roomyGridWidth = 1000.0;
 const _wideWindowWidth = 1600.0;
@@ -15,8 +15,8 @@ const _desktopJustBelowMinimumGrid = 449.0;
 const _gap = 10.0;
 
 int _columns({
-  ShellLayoutMode mode = ShellLayoutMode.open,
-  ShellPagePresentation presentation = ShellPagePresentation.fullPage,
+  LayoutMode mode = LayoutMode.open,
+  PagePresentation presentation = PagePresentation.fullPage,
   double windowWidth = _wideWindowWidth,
   double gridWidth = _roomyGridWidth,
 }) => overviewColumnCount(
@@ -35,16 +35,16 @@ OverviewWaterfallColumns _columns3() =>
 void main() {
   group('overviewColumnCount', () {
     test('phone gives one column', () {
-      expect(_columns(mode: ShellLayoutMode.phone), 1);
+      expect(_columns(mode: LayoutMode.phone), 1);
     });
 
     test('desktop gives two columns below 1250 and three from 1250', () {
       final below = _columns(
-        mode: ShellLayoutMode.desktop,
+        mode: LayoutMode.desktop,
         windowWidth: _justBelowDesktopThreshold,
       );
       final at = _columns(
-        mode: ShellLayoutMode.desktop,
+        mode: LayoutMode.desktop,
         windowWidth: _desktopThreshold,
       );
 
@@ -56,10 +56,10 @@ void main() {
     });
 
     test('single column presentation gives one column in open and desktop', () {
-      final open = _columns(presentation: ShellPagePresentation.singleColumn);
+      final open = _columns(presentation: PagePresentation.singleColumn);
       final desktop = _columns(
-        mode: ShellLayoutMode.desktop,
-        presentation: ShellPagePresentation.singleColumn,
+        mode: LayoutMode.desktop,
+        presentation: PagePresentation.singleColumn,
         windowWidth: _desktopThreshold,
       );
 
@@ -77,12 +77,12 @@ void main() {
       'desktop two columns drop to one when a column would be under 220',
       () {
         final atMinimum = _columns(
-          mode: ShellLayoutMode.desktop,
+          mode: LayoutMode.desktop,
           windowWidth: _justBelowDesktopThreshold,
           gridWidth: _desktopTwoColumnMinimumGrid,
         );
         final below = _columns(
-          mode: ShellLayoutMode.desktop,
+          mode: LayoutMode.desktop,
           windowWidth: _justBelowDesktopThreshold,
           gridWidth: _desktopJustBelowMinimumGrid,
         );

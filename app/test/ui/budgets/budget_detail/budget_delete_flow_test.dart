@@ -6,7 +6,7 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -47,12 +47,12 @@ Ledger _ledgerWithEntry(Entry entry) {
   );
 }
 
-Finder _detail(ShellLayoutMode mode) => mode == ShellLayoutMode.phone
+Finder _detail(LayoutMode mode) => mode == LayoutMode.phone
     ? find.byType(BudgetDetailScreen)
     : find.byType(BudgetPaneBody);
 
-Future<void> _openEdit(WidgetTester tester, ShellLayoutMode mode) async {
-  final phone = mode == ShellLayoutMode.phone;
+Future<void> _openEdit(WidgetTester tester, LayoutMode mode) async {
+  final phone = mode == LayoutMode.phone;
   final trigger = phone ? find.byTooltip(_editLabel) : find.text(_editLabel);
   await tester.tap(trigger);
   await tester.pumpAndSettle();
@@ -60,7 +60,7 @@ Future<void> _openEdit(WidgetTester tester, ShellLayoutMode mode) async {
 
 Future<ProviderContainer> _pumpConfirmation(
   WidgetTester tester,
-  ShellLayoutMode mode, {
+  LayoutMode mode, {
   Ledger? ledger,
 }) async {
   final container = await pumpBudgetShell(
@@ -79,16 +79,13 @@ void _expectUntouched(Ledger ledger) {
   expect(ledger.state.budgets[_budgetID]!.limit, Decimal.fromInt(50));
 }
 
-Future<void> _expectEditStillWorks(
-  WidgetTester tester,
-  ShellLayoutMode mode,
-) async {
+Future<void> _expectEditStillWorks(WidgetTester tester, LayoutMode mode) async {
   await _openEdit(tester, mode);
   expect(find.text(_deleteActionLabel), findsOneWidget);
 }
 
 void main() {
-  for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
+  for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
       'mo-budget-delete ${shellModeLabel(mode)}: Cancel writes nothing and '
       'Edit still works',
@@ -172,7 +169,7 @@ void main() {
     final ledger = buildShellLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: ledger,
     );
     final revision = ledger.revision;
@@ -192,7 +189,7 @@ void main() {
     final oldLedger = buildShellLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: oldLedger,
     );
     final replacement = buildShellLedger();
@@ -213,7 +210,7 @@ void main() {
     final ledger = buildShellLedger();
     final container = await _pumpConfirmation(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       ledger: ledger,
     );
 
@@ -229,7 +226,7 @@ void main() {
     expect(container.read(selectedBudgetProvider), isNull);
   }, timeout: uiTestTimeout);
 
-  for (final mode in [ShellLayoutMode.phone, ShellLayoutMode.open]) {
+  for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
       '${shellModeLabel(mode)}: a budget removed through the ledger closes the '
       'detail and clears the selection',

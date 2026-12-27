@@ -8,7 +8,7 @@ import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 import 'package:spendwise/ui/shell/boot_chrome.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
+import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 Future<void> main() async {

@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/row_tap.dart';
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const ShellLayoutMode _frameMode = ShellLayoutMode.phone;
+const LayoutMode _frameMode = LayoutMode.phone;
 const _sheetTitle = 'Edit plan';
 const _repeatLabel = 'Repeat';
 const _newName = 'Flat rent';
@@ -26,7 +26,7 @@ final Finder _nameField = find
 
 Future<ProviderContainer> _pumpEdit(
   WidgetTester tester,
-  ShellLayoutMode mode,
+  LayoutMode mode,
   Brightness brightness,
   Ledger ledger,
 ) async {
@@ -64,7 +64,7 @@ void main() {
     final ledger = buildPlansShellLedger();
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
       ledger,
     );
@@ -81,7 +81,7 @@ void main() {
   testWidgets('replacing the ledger removes the open sheet', (tester) async {
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
       buildPlansShellLedger(),
     );
@@ -96,7 +96,7 @@ void main() {
   testWidgets('removing the form also closes its open picker', (tester) async {
     final container = await _pumpEdit(
       tester,
-      ShellLayoutMode.open,
+      LayoutMode.open,
       Brightness.light,
       buildPlansShellLedger(),
     );
@@ -113,7 +113,7 @@ void main() {
 
   testWidgets('deleting the plan removes the open sheet', (tester) async {
     final ledger = buildPlansShellLedger();
-    await _pumpEdit(tester, ShellLayoutMode.open, Brightness.light, ledger);
+    await _pumpEdit(tester, LayoutMode.open, Brightness.light, ledger);
 
     ledger.commands.deletePlan(plansShellExpensePlan.id);
     await tester.pumpAndSettle();

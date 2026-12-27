@@ -1,8 +1,8 @@
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 
 bool showsMoneyCalendar({
-  required ShellLayoutMode mode,
+  required LayoutMode mode,
   required HistoryContent content,
   required bool scoped,
 }) {
@@ -10,9 +10,9 @@ bool showsMoneyCalendar({
     return false;
   }
   final isOpenLayout = switch (mode) {
-    ShellLayoutMode.phone => false,
-    ShellLayoutMode.open => true,
-    ShellLayoutMode.desktop => true,
+    LayoutMode.phone => false,
+    LayoutMode.open => true,
+    LayoutMode.desktop => true,
   };
   final isListContent = switch (content) {
     HistoryContent.list => true,

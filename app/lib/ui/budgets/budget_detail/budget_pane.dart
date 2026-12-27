@@ -6,9 +6,9 @@ import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/format/date_format.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _paneScrollPhysics = ClampingScrollPhysics();
 const _editLabel = 'Edit';
@@ -29,10 +29,10 @@ final ProviderFamily<BudgetPaneHeader, String> budgetPaneHeaderProvider =
       return (title: title, subtitle: formatMonthLabel(month));
     });
 
-final Provider<ShellPane?> budgetPaneProvider =
-    Provider.autoDispose<ShellPane?>((ref) {
+final Provider<ClosablePane?> budgetPaneProvider =
+    Provider.autoDispose<ClosablePane?>((ref) {
       final budgetID = ref.watch(selectedBudgetProvider);
-      final phone = ref.watch(shellLayoutModeProvider) == ShellLayoutMode.phone;
+      final phone = ref.watch(layoutModeProvider) == LayoutMode.phone;
       if (budgetID == null || phone) return null;
       final header = ref.watch(budgetPaneHeaderProvider(budgetID));
       void requestEdit() => ref
@@ -43,7 +43,7 @@ final Provider<ShellPane?> budgetPaneProvider =
         icon: const Icon(Icons.edit_outlined),
         label: const Text(_editLabel),
       );
-      final detail = ShellDetail(
+      final detail = PaneDetail(
         id: budgetID,
         title: header.title,
         subtitle: header.subtitle,
@@ -52,7 +52,7 @@ final Provider<ShellPane?> budgetPaneProvider =
       );
       void close() => ref.read(selectedBudgetProvider.notifier).clear();
       return (detail: detail, close: close);
-    }, dependencies: [shellLayoutModeProvider]);
+    }, dependencies: [layoutModeProvider]);
 
 class BudgetPaneBody extends ConsumerWidget {
   const new({required this.budgetID, super.key});

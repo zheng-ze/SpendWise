@@ -11,13 +11,13 @@ import 'package:spendwise/ui/budgets/budget_list/budget_form.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:test_support/test_support.dart';
@@ -37,7 +37,7 @@ const _changeLimitLabel = 'Change limit';
 const _newerLabel = 'Newer';
 
 Finder _inPane(Finder finder) =>
-    find.descendant(of: find.byKey(shellDetailPaneKey), matching: finder);
+    find.descendant(of: find.byKey(detailPaneKey), matching: finder);
 
 bool _hasDetailOwners(ProviderContainer container, String budgetID) =>
     container.read(budgetDetailViewModelProvider(budgetID).exists) ||
@@ -91,26 +91,23 @@ void main() {
   testWidgets('desktop empty list space closes the retained pane', (
     tester,
   ) async {
-    final container = await pumpBudgetShell(
-      tester,
-      mode: ShellLayoutMode.desktop,
-    );
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.desktop);
     await tapBudget(tester, 'b2');
     await tester.tap(find.text('Category budgets'));
     await tester.pumpAndSettle();
     expect(container.read(selectedBudgetProvider), isNull);
-    expect(find.byKey(shellDetailPaneKey), findsNothing);
-    expect(find.byKey(shellDetailCloseKey), findsNothing);
+    expect(find.byKey(detailPaneKey), findsNothing);
+    expect(find.byKey(detailCloseKey), findsNothing);
   }, timeout: uiTestTimeout);
 
   testWidgets(
     'desktop shell Add retains the pane and draft through a picker',
-    (tester) => _verifyShellAdd(tester, ShellLayoutMode.desktop),
+    (tester) => _verifyShellAdd(tester, LayoutMode.desktop),
     timeout: uiTestTimeout,
   );
   testWidgets(
     'open selection changes derive sheet fallback and re-shift',
-    (tester) => _verifySelectionUnderSheet(tester, ShellLayoutMode.open),
+    (tester) => _verifySelectionUnderSheet(tester, LayoutMode.open),
     timeout: uiTestTimeout,
   );
   testWidgets(
@@ -132,14 +129,11 @@ void main() {
   testWidgets(
     'open selection shows one pane and selecting another budget replaces it',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
 
       await tapBudget(tester, 'b2');
       expect(container.read(selectedBudgetProvider), 'b2');
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
       expect(find.byType(BudgetDetailScreen), findsNothing);
 
       final selected = container.read(selectedBudgetProvider);
@@ -149,7 +143,7 @@ void main() {
       await tester.tap(find.text(r'S$100.00'));
       await tester.pumpAndSettle();
       expect(container.read(selectedBudgetProvider), 'b1');
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
       expect(_hasDetailOwners(container, 'b2'), isFalse);
       expect(
         container.read(budgetDetailViewModelProvider('b1').exists),
@@ -162,18 +156,15 @@ void main() {
   testWidgets(
     'empty list space clears the selection and releases the detail owners',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      expect(find.byKey(shellDetailCloseKey), findsNothing);
+      expect(find.byKey(detailCloseKey), findsNothing);
       await tester.tap(find.text('Category budgets'));
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), isNull);
-      expect(find.byKey(shellDetailPaneKey), findsNothing);
+      expect(find.byKey(detailPaneKey), findsNothing);
       expect(_hasDetailOwners(container, 'b2'), isFalse);
     },
     timeout: uiTestTimeout,
@@ -184,11 +175,11 @@ void main() {
     final ledger = buildShellLedger();
     final container = await pumpBudgetShell(
       tester,
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
       ledger: ledger,
     );
     await _openLimitEditorFromPane(tester);
-    expect(container.read(shellSheetOccupancyProvider).hasSheets, isTrue);
+    expect(container.read(sheetOccupancyProvider).hasSheets, isTrue);
     expect(container.read(selectedBudgetProvider), 'b2');
 
     await tester.tapAt(_outsideSheetOffset);
@@ -197,19 +188,16 @@ void main() {
     expect(_limitEditor, findsNothing);
     expect(ledger.state.budgets['b2']!.limit, Decimal.fromInt(50));
     expect(container.read(selectedBudgetProvider), 'b2');
-    expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+    expect(find.byKey(detailPaneKey), findsOneWidget);
   }, timeout: uiTestTimeout);
 
   testWidgets(
     'phone selection replaces the managed page without stacking pages',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.phone,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
-      expect(find.byKey(shellDetailPaneKey), findsNothing);
+      expect(find.byKey(detailPaneKey), findsNothing);
 
       container.read(selectedBudgetProvider.notifier).value = 'b1';
       await tester.pumpAndSettle();
@@ -230,27 +218,21 @@ void main() {
   testWidgets('desktop retains a selected budget pane and Back clears it', (
     tester,
   ) async {
-    final container = await pumpBudgetShell(
-      tester,
-      mode: ShellLayoutMode.desktop,
-    );
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.desktop);
     await tapBudget(tester, 'b2');
     expect(find.byType(BudgetDetailScreen), findsNothing);
-    expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+    expect(find.byKey(detailPaneKey), findsOneWidget);
     expect(container.read(selectedBudgetProvider), 'b2');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(container.read(selectedBudgetProvider), isNull);
-    expect(find.byKey(shellDetailPaneKey), findsNothing);
+    expect(find.byKey(detailPaneKey), findsNothing);
   }, timeout: uiTestTimeout);
 
   testWidgets(
     'Back on the phone page clears the selection and releases owners',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.phone,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
 
       await tester.pageBack();
@@ -265,21 +247,17 @@ void main() {
   testWidgets(
     'Back followed by unfolding before the exit finishes still clears the selection',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.phone,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
 
       await tester.pageBack();
       await tester.pump(_midTransition);
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.open;
+      container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
       await tester.pump();
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), isNull);
-      expect(find.byKey(shellDetailPaneKey), findsNothing);
+      expect(find.byKey(detailPaneKey), findsNothing);
       expect(_hasDetailOwners(container, 'b2'), isFalse);
     },
     timeout: uiTestTimeout,
@@ -288,10 +266,7 @@ void main() {
   testWidgets(
     'a sheet shifts the pane while selection and detail owners remain',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
       final sheet = AppSheetRoute<void>(
@@ -304,7 +279,7 @@ void main() {
         rootNavigator: true,
       ).push(sheet);
       await tester.pumpAndSettle();
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
       expect(find.byType(BudgetsRoot), findsNothing);
       expect(container.read(selectedBudgetProvider), 'b2');
       expect(
@@ -315,7 +290,7 @@ void main() {
 
       sheet.navigator!.pop();
       await tester.pumpAndSettle();
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
     },
     timeout: uiTestTimeout,
   );
@@ -323,10 +298,7 @@ void main() {
   testWidgets(
     'a ledger commit made while the pane is shifted is visible on return',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
       final sheet = AppSheetRoute<void>(
         presentation: AppSheetPresentation.open,
@@ -365,10 +337,7 @@ void main() {
   testWidgets(
     'replacing the ledger session clears the selection and releases its owners',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
       container.read(budgetShellLedgerFixture.notifier).state =
@@ -376,7 +345,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), isNull);
-      expect(find.byKey(shellDetailPaneKey), findsNothing);
+      expect(find.byKey(detailPaneKey), findsNothing);
       expect(_hasDetailOwners(container, 'b2'), isFalse);
     },
     timeout: uiTestTimeout,
@@ -410,24 +379,21 @@ void main() {
   testWidgets('Back with a pane clears the selection and releases its owners', (
     tester,
   ) async {
-    final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
     await tapBudget(tester, 'b2');
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     expect(container.read(selectedBudgetProvider), isNull);
-    expect(find.byKey(shellDetailPaneKey), findsNothing);
+    expect(find.byKey(detailPaneKey), findsNothing);
     expect(_hasDetailOwners(container, 'b2'), isFalse);
   }, timeout: uiTestTimeout);
 
   testWidgets(
     'selecting another budget while the page exits presents one page and keeps the new selection',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.phone,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
 
       final outgoing = ModalRoute.of(
@@ -455,7 +421,7 @@ void main() {
   testWidgets('a month and year chosen before a conversion are kept after it', (
     tester,
   ) async {
-    final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
     await tapBudget(tester, 'b2');
     container.read(budgetDetailContextProvider('b2').notifier)
       ..selectMonth(DateTime.utc(2026))
@@ -463,19 +429,16 @@ void main() {
     await tester.pumpAndSettle();
     final before = container.read(budgetDetailContextProvider('b2'));
 
-    container.read(budgetShellModeFixture.notifier).state =
-        ShellLayoutMode.phone;
+    container.read(budgetShellModeFixture.notifier).state = LayoutMode.phone;
     await tester.pumpAndSettle();
     expect(container.read(budgetDetailContextProvider('b2')), before);
-    container.read(budgetShellModeFixture.notifier).state =
-        ShellLayoutMode.open;
+    container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
     await tester.pumpAndSettle();
     expect(container.read(budgetDetailContextProvider('b2')), before);
-    container.read(budgetShellModeFixture.notifier).state =
-        ShellLayoutMode.desktop;
+    container.read(budgetShellModeFixture.notifier).state = LayoutMode.desktop;
     await tester.pumpAndSettle();
     expect(find.byType(BudgetDetailScreen), findsNothing);
-    expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+    expect(find.byKey(detailPaneKey), findsOneWidget);
     expect(container.read(selectedBudgetProvider), 'b2');
     expect(container.read(budgetDetailContextProvider('b2')), before);
   }, timeout: uiTestTimeout);
@@ -483,20 +446,15 @@ void main() {
   testWidgets(
     'a rapid open to phone to open reversal keeps exactly one pane and no page',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.phone;
+      container.read(budgetShellModeFixture.notifier).state = LayoutMode.phone;
       await tester.pump();
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.open;
+      container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
       await tester.pumpAndSettle();
 
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
       expect(find.byType(BudgetDetailScreen), findsNothing);
       expect(container.read(selectedBudgetProvider), 'b2');
     },
@@ -518,7 +476,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(selectedBudgetProvider), 'b2');
       container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.desktop;
+          LayoutMode.desktop;
       await tester.pumpAndSettle();
       await tester.tap(find.text('Category budgets'));
       await tester.pumpAndSettle();
@@ -533,7 +491,7 @@ void main() {
       final ledger = buildShellLedger();
       final container = await pumpBudgetShell(
         tester,
-        mode: ShellLayoutMode.open,
+        mode: LayoutMode.open,
         ledger: ledger,
       );
       await _openLimitEditorFromPane(tester);
@@ -556,7 +514,7 @@ void main() {
       final oldLedger = buildShellLedger();
       final container = await pumpBudgetShell(
         tester,
-        mode: ShellLayoutMode.open,
+        mode: LayoutMode.open,
         ledger: oldLedger,
       );
       await _openLimitEditorFromPane(tester);
@@ -576,7 +534,7 @@ void main() {
   );
 
   testWidgets('Add budget preserves the pane selection', (tester) async {
-    final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
     await tapBudget(tester, 'b2');
     await tester.tap(find.text('Add budget'));
     await tester.pumpAndSettle();
@@ -586,38 +544,30 @@ void main() {
   testWidgets('a phone tap selects the budget and pushes exactly one page', (
     tester,
   ) async {
-    final container = await pumpBudgetShell(
-      tester,
-      mode: ShellLayoutMode.phone,
-    );
+    final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
     await tapBudget(tester, 'b2');
 
     expect(container.read(selectedBudgetProvider), 'b2');
     expect(find.byType(BudgetDetailScreen), findsOneWidget);
-    expect(find.byKey(shellDetailPaneKey), findsNothing);
+    expect(find.byKey(detailPaneKey), findsNothing);
   }, timeout: uiTestTimeout);
 
   testWidgets(
     'folding pushes the page for the selected budget and unfolding removes it',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.phone;
+      container.read(budgetShellModeFixture.notifier).state = LayoutMode.phone;
       await tester.pumpAndSettle();
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
-      expect(find.byKey(shellDetailPaneKey), findsNothing);
+      expect(find.byKey(detailPaneKey), findsNothing);
       expect(container.read(selectedBudgetProvider), 'b2');
 
-      container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.open;
+      container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(find.byType(BudgetDetailScreen), findsNothing);
-      expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+      expect(find.byKey(detailPaneKey), findsOneWidget);
       expect(container.read(selectedBudgetProvider), 'b2');
       expect(
         container.read(budgetDetailViewModelProvider('b2').exists),
@@ -630,10 +580,7 @@ void main() {
   testWidgets(
     'replacing the ledger removes the phone page and clears the selection',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.phone,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
 
       container.read(budgetShellLedgerFixture.notifier).state =
@@ -653,7 +600,7 @@ void main() {
     final ledger = buildShellLedger();
     final container = await pumpBudgetShell(
       tester,
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
       ledger: ledger,
     );
     await _openLimitEditorFromPane(tester);
@@ -682,10 +629,10 @@ AppSheetRoute<dynamic> _topSheet(WidgetTester tester) {
   throw StateError('Expected an AppSheet route');
 }
 
-Future<void> _verifyShellAdd(WidgetTester tester, ShellLayoutMode mode) async {
+Future<void> _verifyShellAdd(WidgetTester tester, LayoutMode mode) async {
   final container = await pumpBudgetShell(tester, mode: mode);
   await tapBudget(tester, 'b2');
-  final label = mode == ShellLayoutMode.desktop ? 'Add entry' : 'Add';
+  final label = mode == LayoutMode.desktop ? 'Add entry' : 'Add';
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
   final formFinder = find.byType(EntryForm);
@@ -693,7 +640,7 @@ Future<void> _verifyShellAdd(WidgetTester tester, ShellLayoutMode mode) async {
   final addRoute = _topSheet(tester);
   expect(addRoute.dimsBackground, isFalse);
   expect(find.byType(BudgetPaneBody), findsOneWidget);
-  expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+  expect(find.byKey(detailPaneKey), findsOneWidget);
   expect(find.byType(BudgetsRoot), findsNothing);
   container.read(entryFormViewModelProvider(null).notifier)
     ..setName('kept draft')
@@ -714,13 +661,13 @@ Future<void> _verifyShellAdd(WidgetTester tester, ShellLayoutMode mode) async {
   );
   await closeShellSheet(tester, addRoute);
   expect(find.byType(BudgetsRoot), findsOneWidget);
-  expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+  expect(find.byKey(detailPaneKey), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b2');
 }
 
 Future<void> _verifySelectionUnderSheet(
   WidgetTester tester,
-  ShellLayoutMode mode,
+  LayoutMode mode,
 ) async {
   final container = await pumpBudgetShell(tester, mode: mode);
   await tapBudget(tester, 'b2');
@@ -731,14 +678,14 @@ Future<void> _verifySelectionUnderSheet(
   final selection = container.read(selectedBudgetProvider.notifier)..clear();
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsRoot), findsOneWidget);
-  expect(find.byKey(shellDetailPaneKey), findsNothing);
+  expect(find.byKey(detailPaneKey), findsNothing);
   expect(route.dimsBackground, isFalse);
   selection.value = 'b2';
   await tester.pumpAndSettle();
   expect(find.byType(BudgetsRoot), findsNothing);
   selection.value = 'b1';
   await tester.pumpAndSettle();
-  expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+  expect(find.byKey(detailPaneKey), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b1');
   expect(tester.state(find.byKey(sheetDraftKey)), same(draft));
   expect(find.text('retained draft'), findsOneWidget);
@@ -748,11 +695,11 @@ Future<void> _verifySelectionUnderSheet(
 }
 
 Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
-  final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
+  final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
   await tapBudget(tester, 'b2');
   final sheet = _pushTestSheet(tester);
   await tester.pumpAndSettle();
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.phone;
+  container.read(budgetShellModeFixture.notifier).state = LayoutMode.phone;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
   expect(sheet.isCurrent, isTrue);
@@ -767,14 +714,14 @@ Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
   await closeShellSheet(tester, sheet);
   expect(find.byType(BudgetDetailScreen), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b1');
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.open;
+  container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
-  expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+  expect(find.byKey(detailPaneKey), findsOneWidget);
 }
 
 Future<void> _verifyUnfoldingUnderSheet(WidgetTester tester) async {
-  final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.phone);
+  final container = await pumpBudgetShell(tester, mode: LayoutMode.phone);
   await tapBudget(tester, 'b2');
   final pageContext = tester.element(find.byType(BudgetDetailScreen));
   final page = ModalRoute.of(pageContext)!;
@@ -782,17 +729,17 @@ Future<void> _verifyUnfoldingUnderSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(sheet.nearestNonSheetPredecessor, same(page));
   expect(page.isActive, isTrue);
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.open;
+  container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
   await tester.pumpAndSettle();
   expect(page.isActive, isFalse);
   expect(sheet.isCurrent, isTrue);
-  expect(find.byKey(shellDetailPaneKey), findsOneWidget);
+  expect(find.byKey(detailPaneKey), findsOneWidget);
   expect(sheet.dimsBackground, isFalse);
   final shellContext = tester.element(
     find.byType(AppShell, skipOffstage: false),
   );
   final controller = ProviderScope.containerOf(shellContext)
-      .read(shellSheetOccupancyProvider);
+      .read(sheetOccupancyProvider);
   expect(controller.isCovered(ModalRoute.of(shellContext)), isTrue);
   await closeShellSheet(tester, sheet);
   expect(find.byType(BudgetsRoot), findsOneWidget);
@@ -800,11 +747,11 @@ Future<void> _verifyUnfoldingUnderSheet(WidgetTester tester) async {
 }
 
 Future<void> _verifyInactiveDeferredPhonePage(WidgetTester tester) async {
-  final container = await pumpBudgetShell(tester, mode: ShellLayoutMode.open);
+  final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
   await tapBudget(tester, 'b2');
   final sheet = _pushTestSheet(tester);
   await tester.pumpAndSettle();
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.phone;
+  container.read(budgetShellModeFixture.notifier).state = LayoutMode.phone;
   container.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
   await tester.pumpAndSettle();
   await closeShellSheet(tester, sheet);

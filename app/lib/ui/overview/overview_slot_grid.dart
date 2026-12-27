@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/overview/overview_grid_placement.dart';
 import 'package:spendwise/ui/overview/overview_slots.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 import 'package:spendwise/ui/overview/overview_waterfall_layout.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 class OverviewSlotGrid extends ConsumerWidget {
   const new({
@@ -18,8 +18,8 @@ class OverviewSlotGrid extends ConsumerWidget {
     super.key,
   });
 
-  final ShellLayoutMode layoutMode;
-  final ShellPagePresentation presentation;
+  final LayoutMode layoutMode;
+  final PagePresentation presentation;
   final OverviewViewModel viewModel;
 
   @override
@@ -60,8 +60,8 @@ class _OverviewSlotWaterfall extends StatelessWidget {
     required this.slots,
   });
 
-  final ShellLayoutMode layoutMode;
-  final ShellPagePresentation presentation;
+  final LayoutMode layoutMode;
+  final PagePresentation presentation;
   final double windowWidth;
   final double gridWidth;
   final Map<OverviewWidgetKind, Widget> slots;

@@ -7,15 +7,15 @@ import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_constants.
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_tile.dart';
 import 'package:spendwise/ui/accounts/net_worth_trend/net_worth_trend_view_model.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/lists/item_list_view.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/account_type_format.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
@@ -63,9 +63,9 @@ class _AccountsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final netWorth = viewState.netWorth;
-    final pane = ShellPaneScope.of(context);
+    final pane = PaneScope.of(context);
     final wideComposition =
-        pane.mode != ShellLayoutMode.phone && !pane.sheetPresented;
+        pane.mode != LayoutMode.phone && !pane.sheetPresented;
     final summary = ResponsiveSummaryCard(
       metrics: [
         SummaryMetric(

@@ -22,10 +22,10 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
 import 'package:spendwise/ui/common/sheets/sheet_alert.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/common/sheets/sheet_session.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form_view_model.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
 
 const _sheetTitle = 'Edit plan';
 const _saveLabel = 'Save plan';
@@ -57,8 +57,8 @@ Future<void> showPlanFormSheet({
 }) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
+    presentation: sheetPresentationOf(context),
+    presentationResolver: sheetPresentationOf,
     onRouteCreated: onRouteCreated,
     builder: (_) => PlanForm(planID: planID),
   );
@@ -139,7 +139,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
       context: context,
       selected: formState.frequency,
       includesNoRepeat: false,
-      sheetPresentation: shellSheetPresentation,
+      sheetPresentation: sheetPresentationOf,
       onRouteCreated: _trackPicker,
     );
     if (!_formIsActive) return;
@@ -151,7 +151,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
     if (ledger == null) return;
     final outcome = await showCategoryPickerSheet(
       context: context,
-      sheetPresentation: shellSheetPresentation,
+      sheetPresentation: sheetPresentationOf,
       state: ledger.state,
       kind: kind,
       selectedId: categoryID,
@@ -171,7 +171,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
   }) {
     return showDatePickerSheet(
       context: context,
-      presentation: shellSheetPresentation,
+      presentation: sheetPresentationOf,
       title: title,
       initialDate: initialDate,
       firstDate: _pickerFirstDate,
@@ -207,7 +207,7 @@ class _PlanFormState extends ConsumerState<PlanForm>
     if (formState == null) return;
     final choice = await showEndsChoiceSheet(
       context: context,
-      presentation: shellSheetPresentation,
+      presentation: sheetPresentationOf,
       hasEndDate: formState.hasEndDate,
       onRouteCreated: _trackPicker,
     );

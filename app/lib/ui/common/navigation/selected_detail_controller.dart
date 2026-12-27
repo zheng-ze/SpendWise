@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 
 class SelectedDetailController {
   new({
@@ -42,8 +42,8 @@ class SelectedDetailController {
 
   late final ProviderSubscription<String?> _selectionSubscription;
   late final ProviderSubscription<Object?> _ledgerSubscription;
-  late final ProviderSubscription<ShellLayoutMode> _modeSubscription;
-  late final ProviderSubscription<ShellSheetOccupancy> _occupancySubscription;
+  late final ProviderSubscription<LayoutMode> _modeSubscription;
+  late final ProviderSubscription<SheetOccupancy> _occupancySubscription;
 
   String? get shownID => _shownID;
 
@@ -60,11 +60,11 @@ class SelectedDetailController {
       ref.read(selection.notifier).clear();
     });
     _modeSubscription = ref.listenManual(
-      shellLayoutModeProvider,
+      layoutModeProvider,
       (_, _) => _scheduleReconcile(),
     );
     _occupancySubscription = ref.listenManual(
-      shellSheetOccupancyProvider,
+      sheetOccupancyProvider,
       (_, _) => _scheduleReconcile(),
     );
     _show(ref.read(selection));
@@ -94,13 +94,13 @@ class SelectedDetailController {
 
   void reconcileNow() {
     final selected = ref.read(selection);
-    final phone = ref.read(shellLayoutModeProvider) == ShellLayoutMode.phone;
+    final phone = ref.read(layoutModeProvider) == LayoutMode.phone;
     final wanted = phone ? selected : null;
     if (_pageID == wanted) return;
     _removePage();
     final context = navigatorContext();
     if (wanted == null || context == null) return;
-    if (ref.read(shellSheetOccupancyProvider).hasSheets) return;
+    if (ref.read(sheetOccupancyProvider).hasSheets) return;
     _pushPage(context, wanted);
   }
 

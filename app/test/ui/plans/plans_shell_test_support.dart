@@ -8,16 +8,17 @@ import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 
-final plansShellModeFixture = StateProvider<ShellLayoutMode>(
-  (ref) => ShellLayoutMode.phone,
+final plansShellModeFixture = StateProvider<LayoutMode>(
+  (ref) => LayoutMode.phone,
 );
 
 final plansShellLedgerFixture = StateProvider<Ledger?>((ref) => null);
@@ -128,7 +129,7 @@ final List<RecurringPlan> _seededPlans = [
 
 Future<ProviderContainer> pumpPlansShell(
   WidgetTester tester, {
-  required ShellLayoutMode mode,
+  required LayoutMode mode,
   required Ledger ledger,
   required Brightness brightness,
   Size size = plansShellWindow,
@@ -143,7 +144,7 @@ Future<ProviderContainer> pumpPlansShell(
       ...ledgerOverridesFrom(ledgerSource),
       ...analysisBindings(),
       todayProvider.overrideWithValue(plansShellToday),
-      shellLayoutModeProvider.overrideWith(
+      layoutModeProvider.overrideWith(
         (ref) => ref.watch(plansShellModeFixture),
       ),
       moneySegmentProvider.overrideWithBuild((ref, _) => MoneySegment.plans),

@@ -12,6 +12,7 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
@@ -23,12 +24,13 @@ import 'package:spendwise/ui/settings/category/category_list_screen.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/shell/boot_chrome.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
+import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
+import 'package:spendwise/ui/transactions/history_trends_request.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
@@ -197,9 +199,8 @@ void main() {
     final ledger = _noCapLedgerWithEntryToday();
     final container = buildShellContainer(ledger: ledger);
     selectDestination(container, ShellDestination.overview);
-    void openBudgets() => container
-        .read(moneySegmentProvider.notifier)
-        .openAt(MoneySegment.budgets);
+    void openBudgets() =>
+        container.read(shellNavigatorProvider).openMoney(MoneySegment.budgets);
     void ignoreHistory() {}
     void ignoreTrends() {}
     void ignoreBudget(String budgetID) {}
@@ -270,7 +271,7 @@ void main() {
   ) async {
     final container = await _pumpOverviewWithKinds(
       tester,
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
     );
 
     await tester.tap(find.text(budgetShellFood.name));
@@ -300,7 +301,7 @@ void main() {
       ShellDestination.history,
     );
     expect(find.byType(TrendsFlow), findsOneWidget);
-    expect(container.read(shellNavigationProvider), isNull);
+    expect(container.read(historyTrendsRequestProvider), isNull);
   }, timeout: uiTestTimeout);
 
   testWidgets(
@@ -319,7 +320,7 @@ void main() {
         ShellDestination.history,
       );
       expect(find.byType(TrendsFlow), findsOneWidget);
-      expect(container.read(shellNavigationProvider), isNull);
+      expect(container.read(historyTrendsRequestProvider), isNull);
     },
     timeout: uiTestTimeout,
   );
@@ -385,7 +386,7 @@ Future<ProviderContainer> _pumpMoneyAndHistory(
 ) async {
   useShellWindow(tester, const Size(1024, 800));
   final container = buildShellContainer(ledger: ledger);
-  container.read(budgetShellModeFixture.notifier).state = ShellLayoutMode.open;
+  container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
   selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,
@@ -419,7 +420,7 @@ Future<void> _leaveAndReturnToMoney(
 
 Future<ProviderContainer> _pumpOverviewWithKinds(
   WidgetTester tester, {
-  ShellLayoutMode mode = ShellLayoutMode.phone,
+  LayoutMode mode = LayoutMode.phone,
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
 }) async {
   final ledger = buildShellLedger();
@@ -432,7 +433,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
       ),
     ],
   );
-  if (mode == ShellLayoutMode.open) useShellWindow(tester, _openWindow);
+  if (mode == LayoutMode.open) useShellWindow(tester, _openWindow);
   container.read(budgetShellModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.overview);
   await tester.pumpWidget(

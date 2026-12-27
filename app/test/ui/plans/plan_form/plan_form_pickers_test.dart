@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -86,7 +86,7 @@ class _SaveFailingLedger extends Ledger {
 Future<void> _pumpEdit(WidgetTester tester, Ledger ledger) async {
   await pumpPlansShell(
     tester,
-    mode: ShellLayoutMode.phone,
+    mode: LayoutMode.phone,
     ledger: ledger,
     brightness: Brightness.light,
   );

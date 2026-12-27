@@ -8,7 +8,7 @@ import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_edit_rows.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';

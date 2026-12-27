@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
+import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
@@ -210,9 +210,8 @@ HookedLedger buildEntryLedger() {
 }
 
 final entryShellBodies = <ShellDestination, WidgetBuilder>{
-  ShellDestination.overview: (_) => ShellPaneHost(
-    pageBuilder: (_, _) => const Center(child: Text(probeLabel)),
-  ),
+  ShellDestination.overview: (_) =>
+      PaneHost(pageBuilder: (_, _) => const Center(child: Text(probeLabel))),
   ShellDestination.history: (_) => const Center(child: Text('history probe')),
 };
 

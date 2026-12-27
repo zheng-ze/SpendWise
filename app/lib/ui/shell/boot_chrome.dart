@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/boot_controls.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/buttons/app_buttons.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
@@ -10,8 +9,8 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/shell/spendwise_wordmark.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -52,25 +51,15 @@ class _OverviewTabEntry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void selectBudget(String budgetID) => requestBudgetSelection(
-      budgetID: budgetID,
-      pending: ref.read(pendingBudgetSelectionProvider.notifier),
-      moneySegment: ref.read(moneySegmentProvider.notifier),
-    );
+    ShellNavigator navigator() => ref.read(shellNavigatorProvider);
 
     return OverviewFlow(
-      onHistorySelected: () =>
-          ref.read(selectedDestinationProvider.notifier).value =
-              ShellDestination.history,
-      onBudgetsSelected: () =>
-          ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.budgets),
-      onPlansSelected: () =>
-          ref.read(moneySegmentProvider.notifier).openAt(MoneySegment.plans),
-      onAddPlanSelected: () =>
-          ref.read(newPlanEntryRequestProvider.notifier).openNewPlanEntry(),
-      onTrendsSelected: () =>
-          ref.read(shellNavigationProvider.notifier).openHistoryTrends(),
-      onBudgetSelected: selectBudget,
+      onHistorySelected: () => navigator().openHistory(),
+      onBudgetsSelected: () => navigator().openMoney(MoneySegment.budgets),
+      onPlansSelected: () => navigator().openMoney(MoneySegment.plans),
+      onAddPlanSelected: () => navigator().openNewPlanEntry(),
+      onTrendsSelected: () => navigator().openHistoryTrends(),
+      onBudgetSelected: (budgetID) => navigator().openBudget(budgetID),
     );
   }
 }

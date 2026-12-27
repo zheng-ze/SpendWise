@@ -11,10 +11,10 @@ import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/date_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
@@ -140,7 +140,7 @@ void main() {
   Future<void> pumpFlow(
     WidgetTester tester, {
     required Ledger ledger,
-    ShellLayoutMode? mode,
+    LayoutMode? mode,
     bool scanStripEnabled = true,
   }) async {
     registerSheetTearDown(tester);
@@ -152,7 +152,7 @@ void main() {
           scanStripEnabledProvider.overrideWith(
             (ref) async => scanStripEnabled,
           ),
-          if (mode != null) shellLayoutModeProvider.overrideWithValue(mode),
+          if (mode != null) layoutModeProvider.overrideWithValue(mode),
         ],
         child: MaterialApp(home: phoneShell(const _PresenterHost())),
       ),
@@ -251,7 +251,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.phone,
+      mode: LayoutMode.phone,
       scanStripEnabled: false,
     );
     await openAdd(tester);
@@ -275,7 +275,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.open,
+      mode: LayoutMode.open,
       scanStripEnabled: false,
     );
     await openAdd(tester);
@@ -467,7 +467,7 @@ void main() {
     await pumpFlow(
       tester,
       ledger: buildLedger(),
-      mode: ShellLayoutMode.phone,
+      mode: LayoutMode.phone,
       scanStripEnabled: false,
     );
     await openAdd(tester);

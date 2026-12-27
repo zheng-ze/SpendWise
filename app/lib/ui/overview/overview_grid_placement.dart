@@ -1,27 +1,26 @@
 import 'dart:math' as math;
 
 import 'package:spendwise/settings/display_preferences.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 const _placementTolerance = 1e-10;
 const _emptyColumnBottom = 0.0;
 const _emptyGridHeight = 0.0;
 
 int overviewColumnCount({
-  required ShellLayoutMode mode,
-  required ShellPagePresentation presentation,
+  required LayoutMode mode,
+  required PagePresentation presentation,
   required double windowWidth,
   required double gridWidth,
 }) {
-  if (mode == ShellLayoutMode.phone ||
-      presentation == ShellPagePresentation.singleColumn) {
+  if (mode == LayoutMode.phone ||
+      presentation == PagePresentation.singleColumn) {
     return overviewSingleColumnCount;
   }
   final isWideDesktop =
-      mode == ShellLayoutMode.open ||
-      windowWidth >= overviewDesktopWideWindowWidth;
+      mode == LayoutMode.open || windowWidth >= overviewDesktopWideWindowWidth;
   final desired = isWideDesktop
       ? overviewWideColumnCount
       : overviewDesktopColumnCount;

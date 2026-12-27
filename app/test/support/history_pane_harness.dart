@@ -6,8 +6,8 @@ import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/transactions/daily_list/transaction_cell.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
@@ -26,7 +26,7 @@ bool _isRegisterScrollable(Element element) {
   }
   var inPane = false;
   element.visitAncestorElements((ancestor) {
-    inPane = ancestor.widget.key == shellDetailPaneKey;
+    inPane = ancestor.widget.key == detailPaneKey;
     return !inPane;
   });
   return !inPane;
@@ -41,7 +41,7 @@ class HistoryPane {
   Entry get first => entries.first;
   Entry get second => entries.last;
 
-  Finder get pane => find.byKey(shellDetailPaneKey);
+  Finder get pane => find.byKey(detailPaneKey);
 
   Finder rowOf(Entry entry) => find.descendant(
     of: find.descendant(

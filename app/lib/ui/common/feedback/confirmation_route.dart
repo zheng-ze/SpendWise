@@ -1,44 +1,43 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
+import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
-import 'package:spendwise/ui/shell/open_rail.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const shellConfirmationOpenMaxWidth = 360.0;
+const confirmationOpenMaxWidth = 360.0;
 
-const shellConfirmationHorizontalMargin = 24.0;
+const confirmationHorizontalMargin = 24.0;
 
-const shellConfirmationVerticalMargin = 24.0;
+const confirmationVerticalMargin = 24.0;
 
-const shellConfirmationOpenDimOpacity = 0.2;
+const confirmationOpenDimOpacity = 0.2;
 
-const shellConfirmationPhoneDimOpacity = 0.32;
+const confirmationPhoneDimOpacity = 0.32;
 
-const shellConfirmationNoInset = 0.0;
+const confirmationNoInset = 0.0;
 
-const Color shellConfirmationBarrier = Colors.transparent;
+const Color confirmationBarrier = Colors.transparent;
 
-const shellConfirmationTransitionMillis = 260;
+const confirmationTransitionMillis = 260;
 
-const shellConfirmationSlideOffsetY = 32.0;
+const confirmationSlideOffsetY = 32.0;
 
-const shellConfirmationSlideOffsetFraction = 0.0;
+const confirmationSlideOffsetFraction = 0.0;
 
-const Cubic shellConfirmationTransitionCurve = Curves.easeOut;
+const Cubic confirmationTransitionCurve = Curves.easeOut;
 
-Future<T?> showShellConfirmation<T>(
+Future<T?> showConfirmation<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  final route = _ShellConfirmationRoute<T>(builder: builder, themes: themes);
+  final route = _ConfirmationRoute<T>(builder: builder, themes: themes);
   return pushAppRoute(context, route, rootNavigator: true);
 }
 
-class _ShellConfirmationRoute<T> extends ModalRoute<T> {
+class _ConfirmationRoute<T> extends ModalRoute<T> {
   new({required this.builder, required this.themes});
 
   final WidgetBuilder builder;
@@ -47,7 +46,7 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
 
   @override
   Duration get transitionDuration =>
-      const Duration(milliseconds: shellConfirmationTransitionMillis);
+      const Duration(milliseconds: confirmationTransitionMillis);
 
   @override
   bool get opaque => false;
@@ -56,7 +55,7 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  Color? get barrierColor => shellConfirmationBarrier;
+  Color? get barrierColor => confirmationBarrier;
 
   @override
   String? get barrierLabel {
@@ -82,7 +81,7 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return themes.wrap(_ShellConfirmationPage<T>(route: this));
+    return themes.wrap(_ConfirmationPage<T>(route: this));
   }
 
   @override
@@ -94,15 +93,15 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: shellConfirmationTransitionCurve,
+      curve: confirmationTransitionCurve,
     );
     final slide = AnimatedBuilder(
       animation: curved,
       child: child,
       builder: (context, child) => Transform.translate(
         offset: Offset(
-          shellConfirmationSlideOffsetFraction,
-          (1 - curved.value) * shellConfirmationSlideOffsetY,
+          confirmationSlideOffsetFraction,
+          (1 - curved.value) * confirmationSlideOffsetY,
         ),
         child: child,
       ),
@@ -111,20 +110,20 @@ class _ShellConfirmationRoute<T> extends ModalRoute<T> {
   }
 }
 
-class _ShellConfirmationPage<T> extends StatelessWidget {
+class _ConfirmationPage<T> extends StatelessWidget {
   const new({required this.route});
 
-  final _ShellConfirmationRoute<T> route;
+  final _ConfirmationRoute<T> route;
 
   @override
   Widget build(BuildContext context) {
-    final open = ShellLayoutModeScope.maybeOf(context) == ShellLayoutMode.open;
+    final open = LayoutModeScope.maybeOf(context) == LayoutMode.open;
     final railInset = open
         ? openRailGutter + MediaQuery.paddingOf(context).right
-        : shellConfirmationNoInset;
+        : confirmationNoInset;
     final dimOpacity = open
-        ? shellConfirmationOpenDimOpacity
-        : shellConfirmationPhoneDimOpacity;
+        ? confirmationOpenDimOpacity
+        : confirmationPhoneDimOpacity;
     final dimColor = context.colors.text.withValues(alpha: dimOpacity);
     final dim = Positioned.fill(
       right: railInset,
@@ -138,12 +137,12 @@ class _ShellConfirmationPage<T> extends StatelessWidget {
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: shellConfirmationHorizontalMargin,
-                    vertical: shellConfirmationVerticalMargin,
+                    horizontal: confirmationHorizontalMargin,
+                    vertical: confirmationVerticalMargin,
                   ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxWidth: shellConfirmationOpenMaxWidth,
+                      maxWidth: confirmationOpenMaxWidth,
                     ),
                     child: Builder(builder: route.builder),
                   ),

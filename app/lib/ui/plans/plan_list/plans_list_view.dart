@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/feedback/notice_card.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/open_split_layout.dart';
 import 'package:spendwise/ui/common/lists/date_badge.dart';
 import 'package:spendwise/ui/common/lists/medallion_row.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/common/sheets/tray.dart';
 import 'package:spendwise/ui/format/amount_style.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_column.dart';
@@ -15,8 +17,6 @@ import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_view_model.dar
 import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _contentPadding = EdgeInsets.all(12);
@@ -51,8 +51,8 @@ class PlansRoot extends ConsumerWidget {
     final viewModel = ref.watch(planListViewModelProvider.notifier);
     final cashFlow = ref.watch(plansCashFlowViewModelProvider).value;
     final wideComposition = plansWideComposition(
-      wideLayout: ref.watch(shellLayoutModeProvider) != ShellLayoutMode.phone,
-      sheetPresented: ref.watch(shellSheetOccupancyProvider).hasSheets,
+      wideLayout: ref.watch(layoutModeProvider) != LayoutMode.phone,
+      sheetPresented: ref.watch(sheetOccupancyProvider).hasSheets,
       selectionPresent: ref.watch(selectedPlanProvider) != null,
     );
     return AsyncValueView(

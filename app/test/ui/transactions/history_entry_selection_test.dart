@@ -4,20 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 import 'package:spendwise/ui/transactions/history_entry_selection.dart';
 
 import '../../support/edit_entry_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
-final _layoutModeProvider = StateProvider<ShellLayoutMode>(
-  (ref) => ShellLayoutMode.open,
-);
+final _layoutModeProvider = StateProvider<LayoutMode>((ref) => LayoutMode.open);
 
-final Override _layoutOverride = shellLayoutModeProvider.overrideWith(
+final Override _layoutOverride = layoutModeProvider.overrideWith(
   (ref) => ref.watch(_layoutModeProvider),
 );
 
@@ -38,7 +35,7 @@ void main() {
 
     container.read(historyEntrySelectionProvider.notifier).value = 'entry-a';
     expect(container.read(historyEntrySelectionProvider), 'entry-a');
-    container.read(_layoutModeProvider.notifier).state = ShellLayoutMode.phone;
+    container.read(_layoutModeProvider.notifier).state = LayoutMode.phone;
 
     expect(container.read(historyEntrySelectionProvider), isNull);
   });

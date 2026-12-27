@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 
 const _unsplitOffset = 0.0;
 
@@ -9,10 +8,10 @@ Widget phoneShell(Widget child) => paneShell(child);
 
 Widget paneShell(
   Widget child, {
-  ShellLayoutMode mode = ShellLayoutMode.phone,
+  LayoutMode mode = LayoutMode.phone,
   double splitOffset = _unsplitOffset,
   bool sheetCovered = false,
-}) => ShellPaneScope(
+}) => PaneScope(
   mode: mode,
   splitOffset: splitOffset,
   sheetPresented: sheetCovered,

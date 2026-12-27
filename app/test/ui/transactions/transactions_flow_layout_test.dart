@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
+import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
@@ -34,7 +35,7 @@ void main() {
         overrides: [
           ...ledgerOverrides(Ledger(state: LedgerState())),
           ...analysisBindings(),
-          shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
+          layoutModeProvider.overrideWithValue(LayoutMode.open),
         ],
       );
       addTearDown(container.dispose);
@@ -58,11 +59,11 @@ void main() {
             const AppSheet(header: Text('Form'), body: Text('Draft')),
       );
       await tester.pumpAndSettle();
-      expect(ShellPaneScope.of(context).sheetPresented, isTrue);
+      expect(PaneScope.of(context).sheetPresented, isTrue);
       final shellRoute = ModalRoute.of(tester.element(find.byType(AppShell)));
       expect(
         ProviderScope.containerOf(context)
-            .read(shellSheetOccupancyProvider)
+            .read(sheetOccupancyProvider)
             .isCovered(shellRoute),
         isTrue,
       );
@@ -90,7 +91,7 @@ void main() {
       sheet.navigator!.pop();
       await tester.pumpAndSettle();
       await sheet.completed.timeout(sheetCompletionTimeout);
-      expect(ShellPaneScope.of(context).sheetPresented, isFalse);
+      expect(PaneScope.of(context).sheetPresented, isFalse);
       expect(tester.state(flowFinder), same(flow));
       expect(tester.state(navigatorFinder), same(navigator));
       expect(tester.takeException(), isNull);

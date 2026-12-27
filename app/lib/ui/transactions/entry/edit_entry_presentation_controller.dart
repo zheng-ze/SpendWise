@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 
 final Provider<EditEntryPresentationController>
@@ -41,9 +41,9 @@ class EditEntryPresentationController {
       unawaited(
         showAppSheet<void>(
           context,
-          presentation: shellSheetPresentation(context),
-          presentationResolver: shellSheetPresentation,
-          showShellNavigation: true,
+          presentation: sheetPresentationOf(context),
+          presentationResolver: sheetPresentationOf,
+          showsNavigation: true,
           onRouteCreated: (route) {
             created = route;
             _route = route;

@@ -8,8 +8,8 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:spendwise/ui/common/inputs/number_pad.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 import 'package:test_support/test_support.dart';
 
 import '../../../support/number_pad_support.dart';
@@ -126,17 +126,14 @@ void main() {
   testWidgets(
     'a live resize keeps the route and draft and swaps pad for field',
     (tester) async {
-      final container = await pumpBudgetShell(
-        tester,
-        mode: ShellLayoutMode.open,
-      );
+      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
       await _openForm(tester);
       await _enterAmount(tester, '42');
       await _openPicker(tester);
       final state = tester.state(find.byType(BudgetForm));
 
       container.read(budgetShellModeFixture.notifier).state =
-          ShellLayoutMode.desktop;
+          LayoutMode.desktop;
       await tester.pumpAndSettle();
       expect(find.text(_pickerTitle), findsOneWidget);
       await tester.tapAt(_outsideTap);

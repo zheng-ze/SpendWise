@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
@@ -32,7 +32,7 @@ void main() {
       var shouldFail = true;
       await pumpPlansShell(
         tester,
-        mode: ShellLayoutMode.phone,
+        mode: LayoutMode.phone,
         ledger: buildPlansShellLedger(),
         brightness: brightness,
         overrides: [

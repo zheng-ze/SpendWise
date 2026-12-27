@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/platform_info.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
 const _openSize = Size(600, 480);
 
@@ -19,58 +19,58 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  group('resolveShellLayoutMode', () {
+  group('resolveLayoutMode', () {
     test('mobile platforms resolve to phone or open by window size', () {
       for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
         expect(
-          resolveShellLayoutMode(
+          resolveLayoutMode(
             isWeb: false,
             targetPlatform: platform,
             windowSize: Size.zero,
           ),
-          ShellLayoutMode.phone,
+          LayoutMode.phone,
         );
         expect(
-          resolveShellLayoutMode(
+          resolveLayoutMode(
             isWeb: false,
             targetPlatform: platform,
             windowSize: _openSize,
           ),
-          ShellLayoutMode.open,
+          LayoutMode.open,
         );
       }
     });
 
     test('width below its threshold rejects an otherwise open window', () {
       expect(
-        resolveShellLayoutMode(
+        resolveLayoutMode(
           isWeb: false,
           targetPlatform: TargetPlatform.iOS,
           windowSize: const Size(599, 480),
         ),
-        ShellLayoutMode.phone,
+        LayoutMode.phone,
       );
     });
 
     test('height below its threshold rejects an otherwise open window', () {
       expect(
-        resolveShellLayoutMode(
+        resolveLayoutMode(
           isWeb: false,
           targetPlatform: TargetPlatform.iOS,
           windowSize: const Size(600, 479),
         ),
-        ShellLayoutMode.phone,
+        LayoutMode.phone,
       );
     });
 
     test('the open thresholds are inclusive', () {
       expect(
-        resolveShellLayoutMode(
+        resolveLayoutMode(
           isWeb: false,
           targetPlatform: TargetPlatform.android,
           windowSize: _openSize,
         ),
-        ShellLayoutMode.open,
+        LayoutMode.open,
       );
     });
 
@@ -82,29 +82,29 @@ void main() {
         TargetPlatform.fuchsia,
       ]) {
         expect(
-          resolveShellLayoutMode(
+          resolveLayoutMode(
             isWeb: false,
             targetPlatform: platform,
             windowSize: _openSize,
           ),
-          ShellLayoutMode.desktop,
+          LayoutMode.desktop,
         );
       }
     });
 
     test('web takes precedence over mobile platform and window size', () {
       expect(
-        resolveShellLayoutMode(
+        resolveLayoutMode(
           isWeb: true,
           targetPlatform: TargetPlatform.iOS,
           windowSize: _openSize,
         ),
-        ShellLayoutMode.desktop,
+        LayoutMode.desktop,
       );
     });
   });
 
-  group('shellLayoutModeProvider', () {
+  group('layoutModeProvider', () {
     test('Size.zero defaults mobile to phone and desktop to desktop', () {
       final mobile = ProviderContainer(
         overrides: [
@@ -112,7 +112,7 @@ void main() {
         ],
       );
       addTearDown(mobile.dispose);
-      expect(mobile.read(shellLayoutModeProvider), ShellLayoutMode.phone);
+      expect(mobile.read(layoutModeProvider), LayoutMode.phone);
 
       final desktop = ProviderContainer(
         overrides: [
@@ -120,7 +120,7 @@ void main() {
         ],
       );
       addTearDown(desktop.dispose);
-      expect(desktop.read(shellLayoutModeProvider), ShellLayoutMode.desktop);
+      expect(desktop.read(layoutModeProvider), LayoutMode.desktop);
 
       final web = ProviderContainer(
         overrides: [
@@ -130,18 +130,18 @@ void main() {
         ],
       );
       addTearDown(web.dispose);
-      expect(web.read(shellLayoutModeProvider), ShellLayoutMode.desktop);
+      expect(web.read(layoutModeProvider), LayoutMode.desktop);
     });
 
     test('an explicit unbound window-size override feeds the resolver', () {
       final container = ProviderContainer(
         overrides: [
           platformInfoProvider.overrideWithValue(_facts(TargetPlatform.iOS)),
-          shellWindowSizeProvider.overrideWithValue(_openSize),
+          windowSizeProvider.overrideWithValue(_openSize),
         ],
       );
       addTearDown(container.dispose);
-      expect(container.read(shellLayoutModeProvider), ShellLayoutMode.open);
+      expect(container.read(layoutModeProvider), LayoutMode.open);
     });
 
     test('platform classification is fixed for the container lifetime', () {
@@ -149,10 +149,10 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      expect(container.read(shellLayoutModeProvider), ShellLayoutMode.phone);
+      expect(container.read(layoutModeProvider), LayoutMode.phone);
 
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      expect(container.read(shellLayoutModeProvider), ShellLayoutMode.phone);
+      expect(container.read(layoutModeProvider), LayoutMode.phone);
     });
   });
 }

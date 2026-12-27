@@ -15,13 +15,14 @@ import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
@@ -47,7 +48,7 @@ const _routeTransition = Duration(milliseconds: 500);
 void main() {
   testWidgets(
     'desktop isolation keeps the Money and Budgets Flows and mounts only the visible segment',
-    (tester) => _verifyMoneySegmentLifetime(tester, ShellLayoutMode.desktop),
+    (tester) => _verifyMoneySegmentLifetime(tester, LayoutMode.desktop),
     timeout: uiTestTimeout,
   );
 
@@ -300,7 +301,7 @@ void main() {
         overrides: [
           ...ledgerOverrides(buildLedger()),
           ...analysisBindings(),
-          shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
+          layoutModeProvider.overrideWithValue(LayoutMode.open),
         ],
       );
       addTearDown(container.dispose);
@@ -342,7 +343,7 @@ void main() {
         overrides: [
           ...ledgerOverrides(buildLedger()),
           ...analysisBindings(),
-          shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
+          layoutModeProvider.overrideWithValue(LayoutMode.open),
         ],
       );
       addTearDown(container.dispose);
@@ -402,7 +403,7 @@ void _expectSameFlowElements(WidgetTester tester, List<Element> elements) {
 
 Future<void> _verifyMoneySegmentLifetime(
   WidgetTester tester,
-  ShellLayoutMode mode,
+  LayoutMode mode,
 ) async {
   tester.view.physicalSize = const Size(1200, 800);
   tester.view.devicePixelRatio = 1;
@@ -412,7 +413,7 @@ Future<void> _verifyMoneySegmentLifetime(
       ...ledgerOverrides(_retentionLedger()),
       ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
-      shellLayoutModeProvider.overrideWithValue(mode),
+      layoutModeProvider.overrideWithValue(mode),
     ],
   );
   addTearDown(container.dispose);

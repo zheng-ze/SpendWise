@@ -4,16 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/common/base/flow_base.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/feedback/confirmation_route.dart';
 import 'package:spendwise/ui/common/feedback/delete_confirmation.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/settings/category/confirm_move_category_to_bin.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
-import 'package:spendwise/ui/shell/shell_confirmation.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
@@ -83,7 +83,7 @@ Future<ProviderContainer> _pumpBoundShell(
 Widget _confirmationDetail(BuildContext context) => const Text('detail probe');
 
 Future<bool?> _openTestDialog(BuildContext context) {
-  return showShellConfirmation<bool>(
+  return showConfirmation<bool>(
     context,
     builder: (_) => const Dialog(
       child: SizedBox(width: 200, height: 100, child: Text('confirm body')),
@@ -167,8 +167,8 @@ void main() {
     tester,
   ) async {
     final bodies = _probeBodies();
-    bodies[ShellDestination.overview] = (_) => ShellPaneHost(
-      detail: const ShellDetail(
+    bodies[ShellDestination.overview] = (_) => PaneHost(
+      detail: const PaneDetail(
         id: 'confirmation-detail',
         title: 'Detail',
         bodyBuilder: _confirmationDetail,
@@ -186,7 +186,7 @@ void main() {
     final addRoute = showAppSheet<void>(
       pageContext,
       presentation: AppSheetPresentation.open,
-      presentationResolver: shellSheetPresentation,
+      presentationResolver: sheetPresentationOf,
       builder: (routeContext) => StatefulBuilder(
         builder: (context, setState) => Material(
           child: Column(
@@ -200,7 +200,7 @@ void main() {
               Text(draft),
               TextButton(
                 onPressed: () {
-                  confirmation = showShellConfirmation<bool>(
+                  confirmation = showConfirmation<bool>(
                     routeContext,
                     builder: (dialogContext) => Dialog(
                       child: SizedBox(

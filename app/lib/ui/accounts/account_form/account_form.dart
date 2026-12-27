@@ -12,7 +12,7 @@ import 'package:spendwise/ui/common/inputs/form_sheet_row.dart';
 import 'package:spendwise/ui/common/pickers/two_column_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/common/sheets/form_sheet_load_states.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 
 const _loadingTitle = 'New Account';
@@ -29,8 +29,8 @@ void _applyKind(AccountFormViewModel viewModel, Set<AccountFormKind> chosen) {
 Future<void> showAccountFormSheet({required BuildContext context}) {
   return showAppSheet<void>(
     context,
-    presentation: shellSheetPresentation(context),
-    presentationResolver: shellSheetPresentation,
+    presentation: sheetPresentationOf(context),
+    presentationResolver: sheetPresentationOf,
     builder: (_) => const AccountForm(),
   );
 }
@@ -73,7 +73,7 @@ class _AccountFormState extends ConsumerState<AccountForm>
           PickerOption(id: account.id, label: account.name),
       ],
       selectedId: formState.parentId,
-      sheetPresentation: shellSheetPresentation,
+      sheetPresentation: sheetPresentationOf,
     );
     if (!context.mounted ||
         !formRoute.isActive ||

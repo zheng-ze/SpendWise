@@ -2,17 +2,17 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:ocr/ocr.dart' show sameDouble;
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/strings/app_strings.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _missingScopeMessage =
-    'ShellPaneScope.of() was called with a context that has no '
-    'ShellPaneScope ancestor.';
-const ValueKey<String> shellDetailPaneKey = ValueKey('shell-detail-pane');
-const ValueKey<String> shellDetailDividerKey = ValueKey('shell-detail-divider');
-const ValueKey<String> shellDetailCloseKey = ValueKey('shell-detail-close');
+    'PaneScope.of() was called with a context that has no '
+    'PaneScope ancestor.';
+const ValueKey<String> detailPaneKey = ValueKey('shell-detail-pane');
+const ValueKey<String> detailDividerKey = ValueKey('shell-detail-divider');
+const ValueKey<String> detailCloseKey = ValueKey('shell-detail-close');
 
 const _detailHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12);
 const _detailBodyPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16);
@@ -29,9 +29,9 @@ const ValueKey<String> _floatingActionSlotKey = ValueKey(
   'shell-floating-action-slot',
 );
 
-enum ShellPagePresentation { fullPage, singleColumn }
+enum PagePresentation { fullPage, singleColumn }
 
-class ShellPaneScope extends InheritedWidget {
+class PaneScope extends InheritedWidget {
   const new({
     required this.mode,
     required this.splitOffset,
@@ -41,29 +41,29 @@ class ShellPaneScope extends InheritedWidget {
     super.key,
   });
 
-  final ShellLayoutMode mode;
+  final LayoutMode mode;
   final double splitOffset;
   final bool sheetPresented;
   final bool sheetCovered;
 
-  static ShellPaneScope of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<ShellPaneScope>();
+  static PaneScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<PaneScope>();
     if (scope == null) throw FlutterError(_missingScopeMessage);
     return scope;
   }
 
-  static ShellPaneScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ShellPaneScope>();
+  static PaneScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PaneScope>();
 
   @override
-  bool updateShouldNotify(ShellPaneScope oldWidget) =>
+  bool updateShouldNotify(PaneScope oldWidget) =>
       mode != oldWidget.mode ||
       !sameDouble(splitOffset, oldWidget.splitOffset) ||
       sheetPresented != oldWidget.sheetPresented ||
       sheetCovered != oldWidget.sheetCovered;
 }
 
-class ShellDetail {
+class PaneDetail {
   const new({
     required this.id,
     required this.title,
@@ -81,9 +81,9 @@ class ShellDetail {
   final List<Widget> headerActions;
 }
 
-typedef ShellPane = ({ShellDetail detail, VoidCallback close});
+typedef ClosablePane = ({PaneDetail detail, VoidCallback close});
 
-class ShellPaneHost extends StatelessWidget {
+class PaneHost extends StatelessWidget {
   const new({
     required this.pageBuilder,
     super.key,
@@ -91,26 +91,23 @@ class ShellPaneHost extends StatelessWidget {
     this.floatingAction,
   });
 
-  final Widget Function(
-    BuildContext context,
-    ShellPagePresentation presentation,
-  )
+  final Widget Function(BuildContext context, PagePresentation presentation)
   pageBuilder;
-  final ShellDetail? detail;
+  final PaneDetail? detail;
   final Widget? floatingAction;
 
   @override
   Widget build(BuildContext context) {
-    final scope = ShellPaneScope.of(context);
+    final scope = PaneScope.of(context);
     final routeCurrent = ModalRoute.isCurrentOf(context) ?? true;
     final showFloatingAction =
         floatingAction != null &&
-        scope.mode == ShellLayoutMode.open &&
+        scope.mode == LayoutMode.open &&
         !scope.sheetPresented &&
         routeCurrent;
 
     return LayoutBuilder(
-      builder: (context, constraints) => _ShellPaneLayout(
+      builder: (context, constraints) => _PaneLayout(
         scope: scope,
         constraints: constraints,
         detail: detail,
@@ -121,7 +118,7 @@ class ShellPaneHost extends StatelessWidget {
   }
 }
 
-class _ShellPaneLayout extends StatelessWidget {
+class _PaneLayout extends StatelessWidget {
   const new({
     required this.scope,
     required this.constraints,
@@ -130,19 +127,16 @@ class _ShellPaneLayout extends StatelessWidget {
     required this.floatingAction,
   });
 
-  final ShellPaneScope scope;
+  final PaneScope scope;
   final BoxConstraints constraints;
-  final ShellDetail? detail;
-  final Widget Function(
-    BuildContext context,
-    ShellPagePresentation presentation,
-  )
+  final PaneDetail? detail;
+  final Widget Function(BuildContext context, PagePresentation presentation)
   pageBuilder;
   final Widget? floatingAction;
 
   @override
   Widget build(BuildContext context) {
-    final wide = scope.mode != ShellLayoutMode.phone;
+    final wide = scope.mode != LayoutMode.phone;
     final hasDetailPane = wide && detail != null;
     final shifted = hasDetailPane && scope.sheetCovered;
     final splitPage = hasDetailPane || (wide && scope.sheetCovered);
@@ -153,13 +147,13 @@ class _ShellPaneLayout extends StatelessWidget {
       constraints.maxWidth - splitOffset,
     );
     final presentation = pageWidth < constraints.maxWidth
-        ? ShellPagePresentation.singleColumn
-        : ShellPagePresentation.fullPage;
+        ? PagePresentation.singleColumn
+        : PagePresentation.fullPage;
 
     final pageContent = pageBuilder(context, presentation);
     final pageForPresentation = MediaQuery.removePadding(
       context: context,
-      removeRight: presentation == ShellPagePresentation.singleColumn,
+      removeRight: presentation == PagePresentation.singleColumn,
       child: pageContent,
     );
     final page = Align(
@@ -202,7 +196,7 @@ class _ShellPaneLayout extends StatelessWidget {
     final divider = !hasDetailPane || shifted
         ? null
         : Align(
-            key: shellDetailDividerKey,
+            key: detailDividerKey,
             alignment: AlignmentDirectional.topStart,
             child: Padding(
               padding: EdgeInsetsDirectional.only(start: splitOffset),
@@ -243,7 +237,7 @@ class _InactivePaneIsolation extends StatelessWidget {
 class _DetailPane extends StatefulWidget {
   const new({required this.detail, super.key});
 
-  final ShellDetail detail;
+  final PaneDetail detail;
 
   @override
   State<_DetailPane> createState() => _DetailPaneState();
@@ -274,7 +268,7 @@ class _DetailPaneState extends State<_DetailPane> {
               constraints.maxHeight <
               _minimumPinnedDetailPaneHeight * textScale;
           return KeyedSubtree(
-            key: shellDetailPaneKey,
+            key: detailPaneKey,
             child: _DetailLayout(
               header: header,
               body: body,
@@ -317,7 +311,7 @@ class _DetailLayout extends StatelessWidget {
 class _DetailHeader extends StatelessWidget {
   const new({required this.detail});
 
-  final ShellDetail detail;
+  final PaneDetail detail;
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +333,7 @@ class _DetailHeader extends StatelessWidget {
     final closeButton = detail.onClose == null
         ? null
         : TextButton.icon(
-            key: shellDetailCloseKey,
+            key: detailCloseKey,
             onPressed: detail.onClose,
             icon: const Icon(Icons.close, size: _detailCloseIconSize),
             label: const Text(shellCloseLabel),

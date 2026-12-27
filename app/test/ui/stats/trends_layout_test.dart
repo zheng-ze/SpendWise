@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/shell/shell_pane_host.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_screen.dart';
 import 'package:spendwise/ui/stats/trends/trends_breakdown_scope.dart';
 import 'package:spendwise/ui/stats/trends/trends_intent.dart';
@@ -32,12 +32,12 @@ class _TrendsApp extends StatelessWidget {
   const new({required this.container, required this.mode, required this.size});
 
   final ProviderContainer container;
-  final ShellLayoutMode mode;
+  final LayoutMode mode;
   final Size size;
 
   @override
   Widget build(BuildContext context) {
-    final scope = ShellPaneScope(
+    final scope = PaneScope(
       mode: mode,
       splitOffset: size.width / 2,
       sheetPresented: false,
@@ -98,7 +98,7 @@ Ledger _rankedLedger() {
 Future<_Setup> _pumpFlow(
   WidgetTester tester,
   Ledger ledger, {
-  required ShellLayoutMode mode,
+  required LayoutMode mode,
   Size size = _openSize,
 }) async {
   addTearDown(tester.view.resetPhysicalSize);
@@ -122,7 +122,7 @@ Future<_Setup> _pumpFlow(
 Future<void> _setShell(
   WidgetTester tester,
   ProviderContainer container, {
-  required ShellLayoutMode mode,
+  required LayoutMode mode,
   required Size size,
 }) async {
   addTearDown(tester.view.resetPhysicalSize);
@@ -176,7 +176,7 @@ void main() {
       final setup = await _pumpFlow(
         tester,
         _datedLedger(),
-        mode: ShellLayoutMode.open,
+        mode: LayoutMode.open,
       );
       final container = setup.container;
       final july = monthSerial(DateTime.utc(2026, 7));
@@ -192,7 +192,7 @@ void main() {
       await _setShell(
         tester,
         container,
-        mode: ShellLayoutMode.phone,
+        mode: LayoutMode.phone,
         size: _phoneSize,
       );
       expect(identical(screenElement, _screenElement(tester)), isTrue);
@@ -206,7 +206,7 @@ void main() {
       await _setShell(
         tester,
         container,
-        mode: ShellLayoutMode.open,
+        mode: LayoutMode.open,
         size: _openSize,
       );
       expect(identical(screenElement, _screenElement(tester)), isTrue);
@@ -226,7 +226,7 @@ void main() {
       final setup = await _pumpFlow(
         tester,
         _rankedLedger(),
-        mode: ShellLayoutMode.open,
+        mode: LayoutMode.open,
       );
       final container = setup.container;
       final selected = container.read(trendsIntentProvider).selected;
@@ -281,7 +281,7 @@ void main() {
       final setup = await _pumpFlow(
         tester,
         _rankedLedger(),
-        mode: ShellLayoutMode.desktop,
+        mode: LayoutMode.desktop,
       );
       final container = setup.container;
       await _selectJuly(tester);
@@ -293,7 +293,7 @@ void main() {
       await _setShell(
         tester,
         container,
-        mode: ShellLayoutMode.desktop,
+        mode: LayoutMode.desktop,
         size: _narrowDesktopSize,
       );
       expect(identical(screenElement, _screenElement(tester)), isTrue);

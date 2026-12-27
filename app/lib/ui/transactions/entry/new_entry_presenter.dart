@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/base/keep_alive_hold.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
+import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
 import 'package:spendwise/ui/common/pickers/receipt_choice_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_binding.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
-import 'package:spendwise/ui/shell/shell_sheet_presentation.dart';
+import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
@@ -132,7 +132,7 @@ class NewEntryPresentationController {
     session.beginOpening(sourceId, pickRecurrence: pickRecurrence);
     final attempt = session.beginAttempt(resetReceipt: true);
     final initial = sheetPresentationForMode(
-      session.ref.read(shellLayoutModeProvider),
+      session.ref.read(layoutModeProvider),
     );
     session.listenForSteps();
     Widget buildEntryForm(BuildContext context) =>
@@ -141,7 +141,7 @@ class NewEntryPresentationController {
       showAppSheet<void>(
         context,
         presentation: initial,
-        showShellNavigation: true,
+        showsNavigation: true,
         presentationResolver: _liveResolver(initial),
         onRouteCreated: session.attach,
         builder: buildEntryForm,
@@ -156,7 +156,7 @@ class NewEntryPresentationController {
   AppSheetPresentation Function(BuildContext) _liveResolver(
     AppSheetPresentation initial,
   ) => (routeContext) {
-    final mode = ShellLayoutModeScope.maybeOf(routeContext);
+    final mode = LayoutModeScope.maybeOf(routeContext);
     if (mode == null) return initial;
     return sheetPresentationForMode(mode);
   };

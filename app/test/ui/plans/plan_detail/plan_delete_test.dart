@@ -3,19 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_pane.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
-import 'package:spendwise/ui/shell/shell_providers.dart';
 
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_shell_test_support.dart';
 
-const List<ShellLayoutMode> _modes = [
-  ShellLayoutMode.phone,
-  ShellLayoutMode.open,
-];
+const List<LayoutMode> _modes = [LayoutMode.phone, LayoutMode.open];
 const _deleteLabel = 'Delete plan';
 const _cancelLabel = 'Cancel';
 const _confirmLabel = 'Delete';
@@ -44,13 +41,13 @@ Ledger _ledgerWithGeneratedEntry() {
   );
 }
 
-Finder _detail(ShellLayoutMode mode) => mode == ShellLayoutMode.phone
+Finder _detail(LayoutMode mode) => mode == LayoutMode.phone
     ? find.byType(PlanDetailScreen)
     : find.byType(PlanPaneBody);
 
 Future<ProviderContainer> _pumpConfirmation(
   WidgetTester tester,
-  ShellLayoutMode mode,
+  LayoutMode mode,
   Brightness brightness,
   Ledger ledger,
 ) async {
