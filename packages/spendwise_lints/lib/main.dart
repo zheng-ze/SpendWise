@@ -25,6 +25,7 @@ import 'package:spendwise_lints/src/rules/banned_foreign_sort.dart';
 import 'package:spendwise_lints/src/rules/banned_gesture_without_semantics.dart';
 import 'package:spendwise_lints/src/rules/banned_icon_button_without_tooltip.dart';
 import 'package:spendwise_lints/src/rules/banned_id_lowercase.dart';
+import 'package:spendwise_lints/src/rules/banned_inert_semantics_button.dart';
 import 'package:spendwise_lints/src/rules/banned_initial_inherited_lookup.dart';
 import 'package:spendwise_lints/src/rules/banned_intl_format.dart';
 import 'package:spendwise_lints/src/rules/banned_isolate_capture.dart';
@@ -110,6 +111,7 @@ final List<AnalysisRule> spendwiseRules = [
   BannedValidationAssert(),
   BannedGestureWithoutSemantics(),
   BannedIconButtonWithoutTooltip(),
+  BannedInertSemanticsButton(),
   BannedIntlFormat(),
   BannedUnboundedUserText(),
   BannedUnlabelledTappableIcon(),

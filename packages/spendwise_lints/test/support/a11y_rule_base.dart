@@ -13,7 +13,15 @@ class Image extends Widget {
   Image.asset(String name, {String? semanticLabel});
 }
 class Semantics extends Widget {
-  Semantics({Widget? child, String? label, bool? button});
+  Semantics({
+    Widget? child,
+    String? label,
+    bool? button,
+    bool? enabled,
+    bool excludeSemantics = false,
+    void Function()? onTap,
+    void Function()? onLongPress,
+  });
 }
 class Tooltip extends Widget {
   Tooltip({Widget? child, String? message});

@@ -18,9 +18,12 @@ const _tapArguments = ['onTap', 'onDoubleTap', 'onLongPress', 'onPressed'];
 bool isCreationOf(AstNode node, Set<String> classNames) =>
     classNames.contains(creationOf(node)?.className);
 
-bool isTappableCreation(AstNode node, Set<String> classNames) {
-  if (!isCreationOf(node, classNames)) return false;
-  final arguments = creationOf(node)!.arguments;
+bool isTappableCreation(AstNode node, Set<String> classNames) =>
+    isCreationOf(node, classNames) && hasTapHandler(node);
+
+bool hasTapHandler(AstNode node) {
+  final arguments = creationOf(node)?.arguments;
+  if (arguments == null) return false;
   return _tapArguments.any((name) => isSetArgument(arguments, name));
 }
 
