@@ -1,7 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/app_boot.dart';
-import 'package:spendwise/boot/app_phase.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/in_memory_ledger_store.dart';
@@ -62,7 +61,7 @@ void main() {
     );
     await first.start();
 
-    final ready = first.phase as Ready;
+    final ready = first.phase as LedgerReady;
     ready.ledger.commands.deleteAccount(account.id);
     ready.ledger.commands.purgeAccount(account.id);
     await ready.persistence.flush();
@@ -75,7 +74,7 @@ void main() {
     );
     await second.start();
 
-    expect((second.phase as Ready).ledger.state.moneySources, isEmpty);
+    expect((second.phase as LedgerReady).ledger.state.moneySources, isEmpty);
     expect(store.state.moneySources, isEmpty);
   });
 

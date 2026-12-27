@@ -5,8 +5,10 @@ import 'package:domain/domain.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_state.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
@@ -74,7 +76,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryFormViewState>
 
   @override
   Future<EntryFormViewState> build() async {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final entry = _persisted;
     final today = startOfDayUtc(ref.watch(clockProvider)());
     _coordinator = ref.read<ReceiptEntryCoordinator>(
@@ -376,7 +378,7 @@ EntryFormDisplay projectEntryFormDisplay(
 final ProviderFamily<EntryFormDisplay, String?> entryFormDisplayProvider =
     Provider.autoDispose.family<EntryFormDisplay, String?>((ref, entryId) {
       final raw = ref.watch(entryFormViewModelProvider(entryId));
-      final ledger = ref.watch(ledgerProvider);
+      final ledger = ref.watch(ledgerReadsProvider);
       if (ledger != null) {
         void onLedgerChanged() => ref.invalidateSelf();
         ledger.addListener(onLedgerChanged);

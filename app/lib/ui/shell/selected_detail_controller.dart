@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
@@ -52,7 +52,10 @@ class SelectedDetailController {
       _show(next);
       _scheduleReconcile();
     });
-    _ledgerSubscription = ref.listenManual(ledgerProvider, (previous, next) {
+    _ledgerSubscription = ref.listenManual(ledgerReadsProvider, (
+      previous,
+      next,
+    ) {
       if (identical(previous, next)) return;
       ref.read(selection.notifier).clear();
     });

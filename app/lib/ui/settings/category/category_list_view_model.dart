@@ -1,7 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 
 sealed class CategoryListStep;
@@ -34,7 +35,7 @@ class CategoryListNotifier extends AsyncNotifier<CategoryListViewState>
     implements CategoryListViewModel {
   @override
   CategoryListViewState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final currentLedger = ledger..addListener(_onLedgerChanged);
     ref.onDispose(() => currentLedger.removeListener(_onLedgerChanged));
     return _viewState();

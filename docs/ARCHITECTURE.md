@@ -362,9 +362,9 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   receipt scan preferences, and the recycle bin (restore, or purge with a reference-count
   message). Recurring plans are managed in Money.
 - Boot: a sealed `AppPhase` machine (`Loading` / `Ready` / `Failed`) living in `boot/`, with
-  `Ready` carrying the `Ledger` and `PersistenceProcessor`; sample-data seeding gated on
-  `hasSeeded`; a retry that invalidates the prior provider (ADR-0047); and save-error and
-  plan-attention notices shown on Overview.
+  `LedgerReady` carrying the `Ledger` and `PersistenceProcessor` for the runtime side only;
+  sample-data seeding gated on `hasSeeded`; a retry that invalidates the prior provider (ADR-0047);
+  and save-error and plan-attention notices shown on Overview.
 
 ## 5. Domain and implementation rules
 

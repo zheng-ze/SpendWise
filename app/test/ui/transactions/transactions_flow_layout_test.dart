@@ -2,7 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
@@ -14,6 +14,7 @@ import 'package:spendwise/ui/shell/shell_sheet_occupancy.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -31,7 +32,8 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(Ledger(state: LedgerState())),
+          ...ledgerOverrides(Ledger(state: LedgerState())),
+          ...analysisBindings(),
           shellLayoutModeProvider.overrideWithValue(ShellLayoutMode.open),
         ],
       );

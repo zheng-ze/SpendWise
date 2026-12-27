@@ -1,14 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:spendwise/boot/ledger_not_ready.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_form_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_scope_options.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/settle_quietly.dart';
 import '../../../support/step_recorder.dart';
 
@@ -26,9 +25,7 @@ BudgetFormViewState _read(_Fixture fixture) => fixture.container
     .requireValue;
 
 Future<_Fixture> _open(Ledger? ledger) async {
-  final container = ProviderContainer(
-    overrides: [ledgerProvider.overrideWithValue(ledger)],
-  );
+  final container = ProviderContainer(overrides: ledgerOverrides(ledger));
   addTearDown(container.dispose);
   final key = BudgetDraftKey();
   final provider = budgetFormViewModelProvider(key);
@@ -213,9 +210,7 @@ void main() {
   test(
     'an initialization failure becomes an error and retry reloads once',
     () async {
-      final container = ProviderContainer(
-        overrides: [ledgerProvider.overrideWithValue(null)],
-      );
+      final container = ProviderContainer(overrides: ledgerOverrides(null));
       addTearDown(container.dispose);
       final provider = budgetFormViewModelProvider(BudgetDraftKey());
       final seen = <AsyncValue<BudgetFormViewState>>[];

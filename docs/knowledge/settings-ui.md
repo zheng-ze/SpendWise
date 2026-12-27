@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-12-13
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -19,8 +19,8 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
   the headline style's own medium weight, and every screen with a back control uses it, including
   the Settings root, the Categories list and the Recycle bin.
 - `app/lib/ui/settings/import_errors_sheet.dart`, `import_error_text.dart` - the import errors sheet and
-  the outcome-to-message mapping; `app/lib/import/import_file_picker_service.dart` - the `ImportFilePicker`
-  seam the Flow reads.
+  the outcome-to-message mapping; `app/lib/boot/import_file_picker.dart` - the `ImportFilePicker`
+  seam the Flow reads through `importFilePickerProvider`.
 - `app/lib/ui/settings/category/` - category list, form sheet, subcategories section and parent picker.
 - `app/lib/ui/common/pickers/symbol_picker.dart`, `app/lib/ui/theme/category_palette.dart` - the icon and
   colour picker and the saved-colour mapping.
@@ -42,7 +42,7 @@ screens are mostly stateless facades over `Ledger`, with per-sheet form view mod
 The category list and recycle bin view models (`categoryListViewModelProvider`,
 `recycleBinViewModelProvider`) are `autoDispose` providers scoped to their mounted view. Each computes
 its state synchronously from `LedgerState` (e.g. `categories(of:)` ordering per `ledger_runtime.md` §1.3),
-listens to the ledger itself with the listener removed in `onDispose`, carries UI-only state across ledger changes through its previous `state.value`, and mutates through `Ledger`.
+listens to the ledger itself with the listener removed in `onDispose`, carries UI-only state across ledger changes through its previous `state.value`, and mutates through the command providers (`app/lib/boot/command_providers.dart`).
 They have no loading state; a failed build ends in `AsyncError` and shows an error state. The category
 form uses an `autoDispose` view-model family keyed by its arguments (`categoryFormViewModelProvider`),
 seeded with the initial data. It listens to the ledger and refreshes its category snapshot on every

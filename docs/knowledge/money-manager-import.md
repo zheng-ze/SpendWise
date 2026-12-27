@@ -1,6 +1,6 @@
 # Money Manager Import
 
-Last reconciled: 2026-11-29
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -13,19 +13,25 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
 
 ## Key files
 
-- `app/lib/import/import_file_picker_service.dart` - the picker seam: abstract `ImportFilePicker`
-  (`Future<Uint8List?> pick()`), the default `FileSelectorImportFilePicker`, the
-  `excelWorkbookTypeGroup`, and `importFilePickerProvider`, which tests override with a fake.
+- `app/lib/boot/import_file_picker.dart` - the picker seam, `ImportFilePicker`
+  (`Future<Uint8List?> pick()`).
+- `app/lib/import/import_file_picker_service.dart` - the default `FileSelectorImportFilePicker` and
+  the `excelWorkbookTypeGroup`.
+- `app/lib/boot/money_manager_import.dart` - the `MoneyManagerImport` interface, the sealed
+  `ImportOutcome` and the sealed `MoneyManagerImportError` hierarchy.
 - `app/lib/import/xlsx/xlsx_reader.dart`, `xlsx_sheet.dart` - `XlsxReader.read` returns an
   `XlsxSheet` (rows of raw cell text plus `date1904`) or throws `XlsxReadFailure`.
-- `app/lib/import/money_manager/money_manager_records.dart` - `parseMoneyManagerSheet`,
-  `MoneyManagerRow`, and the sealed `MoneyManagerImportError` hierarchy.
+- `app/lib/import/money_manager/money_manager_records.dart` - `parseMoneyManagerSheet` and
+  `MoneyManagerRow`.
 - `app/lib/import/money_manager/money_manager_ledger_builder.dart` - `buildMoneyManagerLedger`.
-- `app/lib/import/money_manager/money_manager_importer.dart` - `MoneyManagerImporter.run`, the
-  sealed `ImportOutcome`, `ImportBuildRunner`, `isolateImportBuildRunner` and
+- `app/lib/import/money_manager/money_manager_importer.dart` - `MoneyManagerImporter`, which
+  implements `MoneyManagerImport`, `ImportBuildRunner`, `isolateImportBuildRunner` and
   `syncImportBuildRunner`.
-- `app/lib/boot/providers.dart` - `moneyManagerImporterProvider`, built from `ledgerProvider` and
-  `persistenceProcessorProvider`, and null until both exist.
+- `app/lib/boot/import_providers.dart` - `moneyManagerImporterProvider` and
+  `importFilePickerProvider`, declared over the two interfaces.
+- `app/lib/boot/app_bindings.dart` - binds both. The importer is built from `ledgerProvider` and
+  `persistenceProcessorProvider` and is null until both exist. `appBindings(picker:)` takes the
+  picker, so a test passes a fake there or overrides `importFilePickerProvider`.
 - `app/lib/ui/settings/settings_root_view_model.dart`, `settings_flow.dart`,
   `settings_root_screen.dart`, `import_errors_sheet.dart`, `import_error_text.dart` - the UI side.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart` and
@@ -51,7 +57,7 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
    passes the result to `applyImportConfirmed`. Cancel or dismissal drops the bytes and returns to
    `idle`.
 4. **Run.** `applyImportConfirmed(true)` takes `ref.keepAlive()`, sets `running`, awaits
-   `MoneyManagerImporter.run` through `_runImport` (a throw becomes `ImportFailedUnexpectedly`),
+   `MoneyManagerImport.run` through `_runImport` (a throw becomes `ImportFailedUnexpectedly`),
    returns to `idle`, and maps the outcome with `importErrorMessages`
    (`import_error_text.dart`). An empty list closes the keep-alive link at once. A non-empty list
    is stored in `importErrors`, emits `ImportErrorsRequested`, and keeps the link open until

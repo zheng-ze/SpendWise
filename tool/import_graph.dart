@@ -7,6 +7,7 @@ import 'findings.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
 import 'repo_packages.dart';
+import 'source_roots.dart';
 
 const cycleRule = RepoRule(
   id: 'BOUND-8',
@@ -20,45 +21,73 @@ const unusedDependencyRule = RepoRule(
   banned: 'a declared dependency that no file imports',
   alternative: 'remove it from the pubspec.yaml',
 );
-const List<RepoRule> graphRules = [cycleRule, unusedDependencyRule];
+const uiReachRule = RepoRule(
+  id: 'BOUND-23',
+  group: boundariesGroup,
+  banned:
+      'an app/lib/ui import chain that reaches Drift, persistence/, import/ or ledger/',
+  alternative:
+      'depend on an interface provider in app/lib/boot/ and bind it in app_bindings.dart',
+);
+const List<RepoRule> graphRules = [
+  cycleRule,
+  unusedDependencyRule,
+  uiReachRule,
+];
 
 const _optionsFile = 'analysis_options.yaml';
 const _includeKey = 'include';
+const _driftPrefix = 'package:drift/';
+const _chainArrow = ' -> ';
 const _commandLineOnlyDependencies = {'build_runner', 'drift_dev', 'coverage'};
 final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
-class _Edge {
-  const _Edge(this.target, this.line);
+class ImportEdge {
+  const ImportEdge(this.target, this.line);
 
   final String target;
   final int line;
 }
 
-List<_Edge> _edgesOf(
+typedef ImportGraph = Map<String, List<ImportEdge>>;
+
+String? _targetOf(String uri, String path, Map<String, RepoPackage> byName) =>
+    uri.startsWith(_driftPrefix) ? uri : resolveUri(uri, path, byName);
+
+List<ImportEdge> _edgesOf(
   String path,
   String text,
   Map<String, RepoPackage> byName,
 ) {
-  final edges = <_Edge>[];
+  final edges = <ImportEdge>[];
   for (final directive in importUris(text)) {
-    final target = resolveUri(directive.uri, path, byName);
-    if (target != null) edges.add(_Edge(target, directive.line));
+    final target = _targetOf(directive.uri, path, byName);
+    if (target != null) edges.add(ImportEdge(target, directive.line));
   }
   return edges;
 }
 
-Map<String, List<_Edge>> _importGraph(
-  List<RepoPackage> packages,
-  RepoFiles files,
-) {
+void _addDriftLeaves(ImportGraph graph) {
+  final leaves = {
+    for (final edges in graph.values)
+      for (final edge in edges)
+        if (edge.target.startsWith(_driftPrefix)) edge.target,
+  };
+  for (final leaf in leaves) {
+    graph[leaf] = [];
+  }
+}
+
+ImportGraph importGraph(List<RepoPackage> packages, RepoFiles files) {
   final byName = {for (final package in packages) package.name: package};
-  final graph = <String, List<_Edge>>{};
+  final graph = <String, List<ImportEdge>>{};
   for (final package in packages) {
     for (final file in dartFilesUnder(files, package.libPath)) {
       final path = normalizePath(file);
       graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }
   }
+  _addDriftLeaves(graph);
   for (final edges in graph.values) {
     edges.removeWhere((edge) => !graph.containsKey(edge.target));
   }
@@ -68,7 +97,7 @@ Map<String, List<_Edge>> _importGraph(
 class _Tarjan {
   _Tarjan(this._graph);
 
-  final Map<String, List<_Edge>> _graph;
+  final ImportGraph _graph;
   final Map<String, int> _index = {};
   final Map<String, int> _low = {};
   final List<String> _stack = [];
@@ -113,12 +142,10 @@ class _Tarjan {
   }
 }
 
-List<Finding> cycleFindings({
-  required List<RepoPackage> packages,
+List<Finding> cycleFindings(
+  ImportGraph graph, {
   required Set<String>? selected,
-  required RepoFiles files,
 }) {
-  final graph = _importGraph(packages, files);
   final tarjan = _Tarjan(graph)..run();
   final findings = <Finding>[];
   for (final members in tarjan.components) {
@@ -129,6 +156,87 @@ List<Finding> cycleFindings({
       );
       findings.add(cycleRule.at(member, edge.line));
     }
+  }
+  return findings;
+}
+
+bool _isUi(String path) => uiRoots.any(path.startsWith);
+
+bool _isUnreachable(String node) =>
+    node.startsWith(_driftPrefix) || uiUnreachableRoots.any(node.startsWith);
+
+Map<String, List<String>> _shortestChains(ImportGraph graph, String start) {
+  final chains = {
+    start: [start],
+  };
+  final pending = [start];
+  for (var i = 0; i < pending.length; i++) {
+    final node = pending[i];
+    if (_isUnreachable(node)) continue;
+    final targets = [
+      for (final edge in graph[node] ?? <ImportEdge>[]) edge.target,
+    ]..sort();
+    for (final target in targets) {
+      if (_isUi(target) || chains.containsKey(target)) continue;
+      chains[target] = [...chains[node]!, target];
+      pending.add(target);
+    }
+  }
+  return chains;
+}
+
+List<String>? _firstOffending(Map<String, List<String>> chains) {
+  for (final MapEntry(key: node, value: chain) in chains.entries) {
+    if (_isUnreachable(node)) return chain;
+  }
+  return null;
+}
+
+int _byLengthThenText(List<String> a, List<String> b) {
+  final length = a.length.compareTo(b.length);
+  if (length != 0) return length;
+  return a.join(_chainArrow).compareTo(b.join(_chainArrow));
+}
+
+class _UiReach {
+  _UiReach(this._graph, this._selected);
+
+  final ImportGraph _graph;
+  final Set<String>? _selected;
+  final Map<String, List<String>?> _tails = {};
+
+  List<String>? chainFrom(String start) {
+    final chains = _shortestChains(_graph, start);
+    final shortest = _firstOffending(chains);
+    final selected = _selected;
+    if (shortest == null || selected == null) return shortest;
+    if (shortest.any(selected.contains)) return shortest;
+    final through = [
+      for (final middle in selected)
+        if (chains[middle] case final head?)
+          if (_tailFrom(middle) case final tail?) [...head, ...tail.skip(1)],
+    ]..sort(_byLengthThenText);
+    return through.firstOrNull;
+  }
+
+  List<String>? _tailFrom(String node) => _tails.putIfAbsent(
+    node,
+    () => _firstOffending(_shortestChains(_graph, node)),
+  );
+}
+
+List<Finding> uiReachFindings(
+  ImportGraph graph, {
+  required Set<String>? selected,
+}) {
+  final reach = _UiReach(graph, selected);
+  final findings = <Finding>[];
+  for (final path in graph.keys.where(_isUi).toList()..sort()) {
+    final chain = reach.chainFrom(path);
+    if (chain == null) continue;
+    final edge = graph[path]!.firstWhere((edge) => edge.target == chain[1]);
+    final detail = chain.join(_chainArrow);
+    findings.add(uiReachRule.at(path, edge.line, detail: detail));
   }
   return findings;
 }

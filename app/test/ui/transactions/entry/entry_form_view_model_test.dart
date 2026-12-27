@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_step.dart';
@@ -13,6 +14,7 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 import '../../../support/edit_entry_harness.dart';
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
@@ -99,9 +101,7 @@ void main() {
   }
 
   ProviderContainer containerFor(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     return container;
   }
@@ -154,7 +154,7 @@ void main() {
       var now = DateTime.utc(2026, 3, 1, 23, 59);
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
+          ...ledgerOverrides(buildLedger()),
           clockProvider.overrideWithValue(() => now),
         ],
       );
@@ -1006,7 +1006,7 @@ void main() {
     test('receipt prefill preserves a typed note', () async {
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
+          ...ledgerOverrides(buildLedger()),
           receiptEntryCoordinatorProvider(null)
               .overrideWith(_ImmediateScanCoordinator.new),
         ],

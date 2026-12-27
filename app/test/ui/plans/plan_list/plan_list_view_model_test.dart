@@ -1,14 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_attention.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_list_view_model.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -62,7 +62,7 @@ void main() {
   ProviderContainer buildContainer(Ledger ledger, {DateTime Function()? now}) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
         if (now != null) clockProvider.overrideWithValue(now),
       ],
     );
@@ -301,9 +301,7 @@ void main() {
         anchor: DateTime.utc(2026, 2),
       );
       final ledger = ListenerTrackingLedger(buildState([one]));
-      final container = ProviderContainer(
-        overrides: [ledgerProvider.overrideWithValue(ledger)],
-      );
+      final container = ProviderContainer(overrides: ledgerOverrides(ledger));
       addTearDown(container.dispose);
       final mounted = container.listen(planListViewModelProvider, (_, _) {});
       expect(ledger.isListened, isTrue);

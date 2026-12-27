@@ -23,9 +23,11 @@ import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/boot/overview_preferences.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_mapping.dart';
 import 'package:spendwise/ui/overview/overview_attention_mapping.dart';
@@ -54,13 +56,8 @@ ProviderListenable<AnalysisQueryResult<R>> _readOf<R>(_Read<R> read) {
 }
 
 final Provider<int> _revisionProvider = Provider.autoDispose<int>((ref) {
-  final session = requireLedgerSession(
-    ref.watch(ledgerSessionProvider),
-    _owner,
-  );
-  return ref.watch(
-    analysisQueriesProvider.select((_) => session.ledger.revision),
-  );
+  final ledger = requireLedger(ref.watch(ledgerReadsProvider), _owner);
+  return ref.watch(analysisQueriesProvider.select((_) => ledger.revision));
 });
 
 final Provider<SectionState<TodaySummary>>
@@ -73,10 +70,7 @@ final Provider<SectionState<List<OverviewEntryRow>>> overviewRecentProvider =
     Provider.autoDispose<SectionState<List<OverviewEntryRow>>>((ref) {
       final day = ref.watch(todayProvider);
       final recent = ref.watch(_readOf((reads) => reads.read(RecentQuery())));
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf(
         recent,
         ref.watch(_revisionProvider),
@@ -98,10 +92,7 @@ overviewUpcomingProvider =
       final upcoming = ref.watch(
         _readOf((reads) => reads.read(UpcomingQuery())),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf(
         upcoming,
         ref.watch(_revisionProvider),
@@ -144,10 +135,7 @@ final Provider<SectionState<OverviewBudgetWatch>> overviewBudgetWatchProvider =
       final forecasts = ref.watch(
         _readOf((reads) => reads.read(const BudgetForecastsQuery())),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       final unready = unreadySectionOf<OverviewBudgetWatch>([
         budgets,
         forecasts,
@@ -168,10 +156,7 @@ final Provider<SectionState<OverviewInsights>> overviewInsightsProvider =
       final insights = ref.watch(
         _readOf((reads) => reads.read(const MatchedDayInsightsQuery())),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf(
         insights,
         ref.watch(_revisionProvider),
@@ -221,10 +206,7 @@ overviewSubscriptionsProvider =
       final subscriptions = ref.watch(
         _readOf((reads) => reads.read(const SubscriptionsQuery())),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf(
         subscriptions,
         ref.watch(_revisionProvider),
@@ -248,10 +230,7 @@ overviewTopCategoriesProvider =
           ),
         ),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf(
         breakdown,
         ref.watch(_revisionProvider),
@@ -282,10 +261,7 @@ final Provider<SectionState<OverviewSafeToSpend>> overviewSafeToSpendProvider =
       final safe = ref.watch(
         _readOf((reads) => reads.read(const SafeToSpendQuery())),
       );
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return sectionStateOf<SafeToSpend, OverviewSafeToSpend>(
         safe,
         ref.watch(_revisionProvider),
@@ -313,7 +289,7 @@ final Provider<List<OverviewBalanceRow>> overviewAccountBalancesProvider =
       final chosen = ref.watch(chosenAccountIDsProvider);
       ref.watch(_revisionProvider);
       return overviewAccountBalanceRows(
-        requireLedgerView(ref.watch(ledgerSessionProvider), _owner),
+        requireLedgerView(ref.watch(ledgerReadsProvider), _owner),
         chosen,
       );
     });
@@ -323,7 +299,7 @@ final Provider<OverviewSavingsPocket?> overviewSavingsPocketProvider =
       final pocketID = ref.watch(savingsPocketIDProvider);
       ref.watch(_revisionProvider);
       return overviewSavingsPocket(
-        requireLedgerView(ref.watch(ledgerSessionProvider), _owner),
+        requireLedgerView(ref.watch(ledgerReadsProvider), _owner),
         pocketID,
       );
     });
@@ -331,9 +307,6 @@ final Provider<OverviewSavingsPocket?> overviewSavingsPocketProvider =
 final Provider<OverviewAttention?> overviewAttentionProvider =
     Provider.autoDispose<OverviewAttention?>((ref) {
       ref.watch(_revisionProvider);
-      final ledger = requireLedgerView(
-        ref.watch(ledgerSessionProvider),
-        _owner,
-      );
+      final ledger = requireLedgerView(ref.watch(ledgerReadsProvider), _owner);
       return overviewAttention(ledger.attentionItems(), ledger);
     });

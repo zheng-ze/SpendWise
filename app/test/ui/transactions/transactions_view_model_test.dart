@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/step_recorder.dart';
 
 void main() {
@@ -41,7 +42,7 @@ void main() {
   ProviderContainer containerFor(Ledger ledger) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
         clockProvider.overrideWithValue(() => today),
       ],
     );
@@ -466,7 +467,7 @@ void main() {
       var clock = DateTime.utc(2026, 3, 10);
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger()),
+          ...ledgerOverrides(buildLedger()),
           clockProvider.overrideWith(
             (ref) =>
                 () => clock,

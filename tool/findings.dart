@@ -8,6 +8,7 @@ class Finding {
     required this.alternative,
     required this.path,
     required this.line,
+    this.detail,
   });
 
   final String id;
@@ -15,9 +16,13 @@ class Finding {
   final String alternative;
   final String path;
   final int line;
+  final String? detail;
 
   @override
-  String toString() => '$path:$line: [$id] $banned; $alternative';
+  String toString() {
+    final message = '$path:$line: [$id] $banned; $alternative';
+    return detail == null ? message : '$message ($detail)';
+  }
 }
 
 class RepoRule {
@@ -33,11 +38,12 @@ class RepoRule {
   final String banned;
   final String alternative;
 
-  Finding at(String path, int line) => Finding(
+  Finding at(String path, int line, {String? detail}) => Finding(
     id: id,
     banned: banned,
     alternative: alternative,
     path: path,
     line: line,
+    detail: detail,
   );
 }

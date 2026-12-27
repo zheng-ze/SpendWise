@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 
@@ -132,9 +135,13 @@ Future<ProviderContainer> pumpPlansShell(
   List<Override> overrides = const [],
 }) async {
   useShellWindow(tester, size);
+  final ledgerSource = ledgerProvider.overrideWith(
+    (ref) => ref.watch(plansShellLedgerFixture),
+  );
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWith((ref) => ref.watch(plansShellLedgerFixture)),
+      ...ledgerOverridesFrom(ledgerSource),
+      ...analysisBindings(),
       todayProvider.overrideWithValue(plansShellToday),
       shellLayoutModeProvider.overrideWith(
         (ref) => ref.watch(plansShellModeFixture),

@@ -5,7 +5,8 @@ import 'package:analysis/search.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/transactions/daily_list/entry_row_labels.dart';
@@ -26,11 +27,10 @@ class HistorySearchNotifier
   @override
   SectionState<List<HistorySearchMonthGroup>> build() {
     final queries = ref.watch(analysisQueriesProvider);
-    final session = ref.watch(ledgerSessionProvider);
-    if (queries == null || session == null) return const SectionLoading();
+    final ledger = ref.watch(ledgerReadsProvider);
+    if (queries == null || ledger == null) return const SectionLoading();
 
     final result = queries.read(SearchQuery(query: query.trim()));
-    final ledger = session.ledger;
     return sectionStateOf(
       result,
       ledger.revision,

@@ -278,6 +278,60 @@ final early = Provider<int>((Ref ref) => ref.watch(source), 0);
 ''');
   }
 
+  Future<void> test_allows_watch_in_a_provider_override() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+List<Object?> bindings() {
+  return [
+    source.overrideWith((Ref ref) {
+      ref.listen(source, (a, b) {});
+      return ref.watch(source);
+    }),
+  ];
+}'''),
+    );
+  }
+
+  Future<void> test_allows_watch_in_a_family_override() async {
+    await expectCleanIn(
+      uiFile,
+      withMember('''
+class SourceFamily extends ProviderOrFamily {
+  Object? overrideWith(Object? Function(Ref ref, int a) create) => null;
+}
+final binding = SourceFamily().overrideWith((Ref ref, int a) {
+  return ref.watch(source);
+});'''),
+    );
+  }
+
+  Future<void> test_reports_watch_in_override_with_on_an_unrelated_class() =>
+      expectReportOnName(
+        uiFile,
+        withMember('''
+class Theme {
+  Object? overrideWith(Object? Function(Ref ref) create) => null;
+}
+final themed = Theme().overrideWith((Ref ref) => ref.watch(source));'''),
+        'ref.watch(source));',
+        'watch',
+      );
+
+  Future<void> test_reports_watch_in_a_callback_inside_a_provider_override() =>
+      expectReportOnName(
+        uiFile,
+        withMember('''
+final binding = source.overrideWith((Ref ref) {
+  ref.onDispose(() {
+    ref.watch(source);
+  });
+  return 0;
+});'''),
+        'ref.watch(source);',
+        'watch',
+      );
+
   Future<void> test_allows_listen_manual_everywhere() async {
     await expectCleanIn(
       uiFile,

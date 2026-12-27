@@ -142,6 +142,23 @@ List<String> _changedPaths(_Options options, List<String> selected) =>
       _ => selected,
     };
 
+List<Finding> _graphFindings({
+  required List<RepoPackage> packages,
+  required Set<String>? selected,
+  required RepoFiles files,
+}) {
+  final graph = importGraph(packages, files);
+  return [
+    ...cycleFindings(graph, selected: selected),
+    ...uiReachFindings(graph, selected: selected),
+    ...unusedDependencyFindings(
+      packages: packages,
+      selected: selected,
+      files: files,
+    ),
+  ];
+}
+
 List<Finding> _repoFindings(
   _Options options,
   List<String> selected,
@@ -172,12 +189,6 @@ List<Finding> _repoFindings(
       group: group,
     ),
     if (graphInGroup)
-      ...cycleFindings(packages: packages, selected: scope, files: files),
-    if (graphInGroup)
-      ...unusedDependencyFindings(
-        packages: packages,
-        selected: scope,
-        files: files,
-      ),
+      ..._graphFindings(packages: packages, selected: scope, files: files),
   ];
 }

@@ -1,9 +1,11 @@
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
+import 'package:spendwise/boot/persistence_providers.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
+import 'package:spendwise/boot/save_state.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:test_support/test_support.dart';
 
@@ -11,17 +13,7 @@ import '../support/boot_ready.dart';
 import '../support/in_memory_ledger_store.dart';
 
 ProviderContainer _containerFor(InMemoryLedgerStore store) {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final container = ProviderContainer(
-    overrides: [
-      storeProvider.overrideWithValue(store),
-      databaseConnectionProvider.overrideWith(
-        (ref) async => NativeDatabase.memory(),
-      ),
-    ],
-  );
-  addTearDown(container.dispose);
-  return container;
+  return bootContainer(() => store);
 }
 
 LedgerSession _readySession(ProviderContainer container) {

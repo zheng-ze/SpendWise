@@ -1,8 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/transactions/daily_list/day_sections.dart';
 import 'package:spendwise/ui/transactions/history_content.dart';
@@ -90,7 +92,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsViewState>
 
   @override
   TransactionsViewState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

@@ -5,6 +5,14 @@ import 'in_memory_ledger_store.dart';
 
 enum StoreCall { setErrorHandler, seedIfFirstLaunch, load, start, flushNow }
 
+String storeCallLabel(StoreCall call) => switch (call) {
+  StoreCall.setErrorHandler => 'SetErrorHandler',
+  StoreCall.seedIfFirstLaunch => 'SeedIfFirstLaunch',
+  StoreCall.load => 'Load',
+  StoreCall.start => 'Start',
+  StoreCall.flushNow => 'FlushNow',
+};
+
 class RecordingLedgerStore extends InMemoryLedgerStore {
   new({super.state, super.hasSeeded});
 

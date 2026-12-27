@@ -4,7 +4,8 @@ import 'dart:typed_data';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/pickers/category_picker.dart';
@@ -161,7 +162,7 @@ Future<void> _pickSource(
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
-  final ledger = ref.read(ledgerProvider);
+  final ledger = ref.read(ledgerReadsProvider);
   if (ledger == null) return;
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final outcome = await showSourcePickerSheet(
@@ -186,7 +187,7 @@ Future<void> _pickDestination(
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
-  final ledger = ref.read(ledgerProvider);
+  final ledger = ref.read(ledgerReadsProvider);
   if (ledger == null) return;
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final outcome = await showSourcePickerSheet(
@@ -211,7 +212,7 @@ Future<void> _pickCategory(
   bool Function()? isCurrent,
   PickerRouteCallback? onRouteCreated,
 }) async {
-  final ledger = ref.read(ledgerProvider);
+  final ledger = ref.read(ledgerReadsProvider);
   if (ledger == null) return;
   final formState = ref.read(entryFormViewModelProvider(formKey)).value;
   final categoryKind = formState?.draft.kind == EntryFormKind.income

@@ -5,7 +5,6 @@ import 'package:analysis/summaries/trends_page.dart';
 import 'package:analysis/summaries/trends_period.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/settings/display_preferences.dart' as settings;
@@ -152,9 +151,7 @@ Future<TrendsHarness> _harnessWithOmittedAverages(DateTime today) async {
   return TrendsHarness(
     ledger: ledger,
     today: today,
-    overrides: [
-      analysisQueriesProvider.overrideWith(() => FixedAnalysisQueries(queries)),
-    ],
+    analysis: () => FixedAnalysisQueries(queries),
   );
 }
 

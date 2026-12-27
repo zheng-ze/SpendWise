@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_content.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
@@ -15,7 +15,7 @@ class BudgetDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(budgetDetailViewModelProvider(budgetID));
-    final ledger = ref.watch(ledgerProvider);
+    final ledger = ref.watch(ledgerReadsProvider);
 
     return asyncState.when(
       data: (viewState) => ledger == null

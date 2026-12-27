@@ -4,7 +4,7 @@ import 'package:analysis/read_models/analysis_item.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';

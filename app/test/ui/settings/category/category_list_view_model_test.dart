@@ -1,11 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/category/category_list_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -44,9 +43,7 @@ void main() {
   }
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     container.listen(categoryListViewModelProvider, (previous, next) {});
     return container;
@@ -133,9 +130,7 @@ void main() {
     final ledger = ListenerTrackingLedger(
       LedgerState(categories: {food.id: food}),
     );
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     final mounted = container.listen(categoryListViewModelProvider, (_, _) {});
     expect(ledger.isListened, isTrue);

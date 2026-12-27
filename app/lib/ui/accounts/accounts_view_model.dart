@@ -1,7 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/accounts/account_sections.dart';
 import 'package:spendwise/ui/accounts/accounts_steps.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -51,7 +53,7 @@ class AccountsNotifier extends AsyncNotifier<AccountsViewState>
     implements AccountsViewModel {
   @override
   AccountsViewState build() {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final currentLedger = ledger;
     final today = ref.watch(todayProvider);
     currentLedger.addListener(_onLedgerChanged);

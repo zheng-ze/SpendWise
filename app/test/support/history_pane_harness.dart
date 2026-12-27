@@ -2,8 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/shell/shell_pane_host.dart';
 import 'package:spendwise/ui/shell/shell_providers.dart';
@@ -12,6 +13,7 @@ import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import 'edit_entry_harness.dart';
+import 'ledger_overrides.dart';
 import 'select_destination.dart';
 import 'shell_sheet_harness.dart';
 
@@ -100,7 +102,8 @@ Future<HistoryPane> pumpHistoryPane(
   final seeded = entries ?? [editableEntry(), secondEditableEntry()];
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(editLedger(seeded)),
+      ...ledgerOverrides(editLedger(seeded)),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       platformInfoProvider.overrideWithValue(

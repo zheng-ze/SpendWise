@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-21
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -27,9 +27,11 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
   `LedgerCommands` implements the domain command interfaces `EntryCommands`, `AccountCommands`,
   `CategoryCommands`, `PlanCommands` and `BudgetCommands`
   (`packages/domain/lib/src/commands/ledger_commands.dart`); view models call them through
-  `entryCommandsProvider` and its siblings in `app/lib/boot/providers.dart`, so a test overrides one
+  `entryCommandsProvider` and its siblings in `app/lib/boot/command_providers.dart`, so a test overrides one
   provider with a small fake instead of seeding a ledger. `Ledger` has no mutators of its own: all of them live once in
-  `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger.state` is a `LedgerView.of` view that is not a
+  `LedgerCommands` (`ledger.commands`), and the providers hand out that object, not the `Ledger`. `Ledger`
+  implements `LedgerReads` (`app/lib/boot/ledger_reads.dart`: `state`, `revision`, `categories` and
+  `Listenable`), which is all the UI reads. `Ledger.state` is a `LedgerView.of` view that is not a
   `LedgerState`, so no caller can downcast to the mutable state. `addPlanAndResolve` and
   `updatePlanAndResolve` save a plan and resolve it in one commit inside `LedgerState.transaction`, which restores the earlier contents if resolution throws. `LedgerView.snapshot()` is the one copy of the six tables (analysis refresh and the Money Manager import rollback use it).
 - `app/lib/ledger/event_bus.dart` - one `StreamController<List<LedgerChange>>.broadcast(sync: true)`;
@@ -88,20 +90,22 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
   spend through today and the usual pace comparison.
 - `packages/analysis/lib/budgets/budget_forecast.dart` - `budgetForecasts`, the month-end projection
   per budget and the over-pace count, using the same usual baseline.
-- `app/lib/boot/ledger_backed_notifier.dart` - watches the ready session and exposes its
-  Ledger and cache to ViewModels.
+- `app/lib/boot/ledger_backed_notifier.dart` - the mixin that gives ViewModels the ready
+  `LedgerReads` and `AnalysisReads` (`ui-framework-mvvm.md`).
 - `app/lib/persistence/store/persistence_processor.dart` - subscribes to the bus and forwards each
   batch of changes to `store.enqueue`.
-- `app/lib/boot/app_boot.dart`, `app_phase.dart`, `providers.dart`, `seed_data.dart` - boot state
-  machine, Riverpod wiring, and the sample dataset.
-  `providers.dart` also holds `clockProvider` and `todayProvider`; `app/lib` reads the wall clock only
-  under `app/lib/boot/` (rule `app-wall-clock` in `tool/convention_rules.dart`), so every screen takes today
-  from `todayProvider` or a parameter; the day
-  rollover ticker lives in `app/lib/ui/shell/day_ticker.dart`, and the month
-  override in `app/lib/ui/shell/shell_providers.dart`.
+- `app/lib/boot/app_boot.dart`, `app_phase.dart`, `app_boot_provider.dart`, `seed_data.dart` - boot
+  state machine, its Riverpod notifier, and the sample dataset.
+- `app/lib/boot/app_bindings.dart`, `ledger_runtime.dart`, `analysis_runtime.dart`,
+  `persistence_providers.dart` - the runtime side of the providers (see Provider layer).
+- `app/lib/boot/clock_providers.dart` - `clockProvider` and `todayProvider`. `app/lib` reads the wall
+  clock only there (rule DATE-5 in `tool/date_rules.dart`), so every screen takes today from
+  `todayProvider` or a parameter; the day rollover ticker lives in
+  `app/lib/ui/shell/day_ticker.dart`, and the month override in
+  `app/lib/ui/shell/shell_providers.dart`.
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, which holds the latest `SaveBannerState`
   (defined in `boot/save_banner_state.dart`) and is
-  exposed as `saveStateProvider` in `providers.dart`. Overview's notice composition is its only reader
+  exposed as `saveStateProvider` in the same file. Overview's notice composition is its only reader
   (`overview-ui.md`).
 
 ## Module interactions
@@ -124,20 +128,22 @@ first refresh includes commits made before the session was acquired. UI reacts t
 queries and cache listeners. `PersistenceProcessor.start` attaches during boot before the Ledger
 reaches the UI (`app/lib/boot/app_boot.dart`, `app/lib/ledger/analysis_queries.dart`).
 
-`ledgerSessionProvider` is a `Provider<LedgerSession?>` that watches `ledgerProvider` and returns
-null while the Ledger is unavailable. A ready session pairs that Ledger with a non-null
-`AnalysisCache`, which needs no start step. The provider owns the cache and
+`ledgerSessionProvider` (`app/lib/boot/analysis_runtime.dart`) is a `Provider<LedgerSession?>` that
+watches `ledgerProvider` and returns null while the Ledger is unavailable. A ready session pairs that
+Ledger with a non-null `AnalysisCache`, which needs no start step. The provider owns the cache and
 registers `ref.onDispose(cache.dispose)`; a replacement Ledger rebuilds the session and disposes
-the outgoing cache. Boot does not acquire or start the cache (`app/lib/boot/providers.dart`,
-`app/lib/ledger/ledger_session.dart`; provider identity and retry coverage in
-`app/test/boot/ledger_session_provider_test.dart`). `analysisComputeRunnerProvider` supplies the
-watched `AnalysisRunner`, defaults to `isolateComputeRunner` (which runs through `runInIsolate` in `app/lib/boot/compute_runner.dart`, the only `Isolate.run` seam), and supports a `syncComputeRunner`
-override while preserving session lifecycle wiring (`app/lib/boot/providers.dart`,
+the outgoing cache. Boot does not acquire or start the cache (`app/lib/ledger/ledger_session.dart`;
+provider identity and retry coverage in `app/test/boot/ledger_session_provider_test.dart`).
+`analysisComputeRunnerProvider` supplies the watched `AnalysisRunner`, defaults to
+`isolateComputeRunner` (which runs through `runInIsolate` in `app/lib/boot/compute_runner.dart`, the
+only `Isolate.run` seam), and supports a `syncComputeRunner` override while preserving session
+lifecycle wiring (`app/lib/boot/analysis_runtime.dart`,
 `app/test/boot/ledger_session_provider_test.dart`).
 
-`LedgerBackedNotifier` watches `ledgerSessionProvider`, throws `StateError` when the session is
-null, and exposes the Ledger from that session; it exposes no cache
-(`app/lib/boot/ledger_backed_notifier.dart`). View models that read analysis watch
+`LedgerBackedNotifier` reads `ledgerReadsProvider` and `analysisQueriesProvider` and throws
+`LedgerNotReady` when the one asked for is null; it exposes no session or cache
+(`app/lib/boot/ledger_backed_notifier.dart`). Each ViewModel watches the providers it rebuilds on.
+View models that read analysis watch
 `analysisQueriesProvider` and rebuild when it notifies, so `CategoryDetailNotifier`,
 `BudgetsListNotifier`, `BudgetDetailNotifier` and `OverviewNotifier` hold no cache or listener of
 their own, and a session replacement rebuilds them through the watched dependency. View models that
@@ -147,6 +153,51 @@ compute from `LedgerState` alone (Accounts, Category list, Plan list, Recycle bi
 `app/lib/ui/budgets/budget_list/budgets_list_view_model.dart`,
 `app/lib/ui/budgets/budget_detail/budget_detail_view_model.dart`,
 `app/lib/ui/overview/overview_view_model.dart`, `app/lib/ui/accounts/accounts_view_model.dart`).
+
+## Provider layer
+
+The providers UI code reads are declared in `app/lib/boot/` over interfaces, in files that reach no
+Drift, `persistence/`, `import/` or `ledger/` code:
+
+| File | Providers | Type |
+| --- | --- | --- |
+| `app_phase.dart` | `appPhaseProvider` | `AppPhase` |
+| `boot_controls.dart` | `bootControlsProvider` | `BootControls` |
+| `ledger_providers.dart` | `ledgerReadsProvider` | `LedgerReads?` |
+| `command_providers.dart` | `entryCommandsProvider` and its siblings | the domain command interfaces |
+| `analysis_providers.dart` | `analysisQueriesProvider` | `AnalysisReads?` |
+| `import_providers.dart` | `moneyManagerImporterProvider`, `importFilePickerProvider` | `MoneyManagerImport?`, `ImportFilePicker` |
+
+Each throws `ProviderNotBound` (`provider_not_bound.dart`) until `appBindings()`
+(`app_bindings.dart`) binds it. `main.dart` and the integration flows
+(`app/integration_test/support/flow_app.dart`) pass that same list, so there is one place that joins
+interfaces to implementations (`app/test/boot/app_bindings_test.dart`).
+
+The runtime sits in `app_boot.dart`, `app_boot_provider.dart`, `ledger_runtime.dart`,
+`analysis_runtime.dart`, `persistence_providers.dart` and `app_bindings.dart`, which UI files do not
+import, directly or through another file. Three rules enforce this (`docs/BANNED.md`): BOUND-1 bans
+a UI import from `ledger/`, `settings/` or `import/` (`settings/display_preferences.dart` excepted),
+BOUND-22 bans a `boot/` import of `ui/`, and BOUND-23 bans any import chain from a UI file that
+reaches Drift, `persistence/`, `import/` or `ledger/`.
+
+`ledgerProvider` is declared in `ledger_runtime.dart` and bound in `app_bindings.dart` from
+`LedgerReady`. `ledgerReadsProvider` and the command providers follow the `Ledger` identity, so a
+retry that builds a new Ledger rebuilds their readers. The binding stays out of
+`ledger_runtime.dart` because it needs `appBootProvider`, which reaches persistence, and the test
+helper imports `ledger_runtime.dart`.
+
+`analysisQueriesProvider` is a `NotifierProvider` over `AnalysisReadsNotifier`, whose
+`updateShouldNotify` returns true. `AnalysisQueriesNotifier` publishes the same `AnalysisQueries`
+instance on every change, so a plain forwarding `Provider` would compare the value equal and drop the
+update (`app_bindings_test.dart`, 'a ledger change reaches an analysis listener').
+
+Tests bind what they read with `ledgerOverrides` and `ledgerOverridesFrom`
+(`app/test/support/ledger_overrides.dart`), which also bind `ledgerReadsProvider` and every command
+provider, and with `analysisBindings` (`app/lib/boot/analysis_runtime.dart`) for analysis. Tests of
+the real boot chain use `bootContainer` (`app/test/support/boot_ready.dart`). Riverpod asserts when
+one container overrides a provider twice, so a test that fakes one of those overrides it without
+these helpers. A widget test can pass while a binding is missing, because the view turns
+`ProviderNotBound` into its error state, so bind every provider the view reads.
 
 `refresh(state, sourceRevision: ...)` takes the source revision from its caller; the cache keeps no
 revision counter of its own and does not listen to the bus. It captures all six LedgerState tables,
@@ -186,12 +237,13 @@ nor when a refresh for the revision is already in flight and no failure was held
 its Ledger/cache listeners and suppresses late notifications; cache ownership remains with the
 session (`app/lib/ledger/analysis_queries.dart`; `app/test/ledger/analysis_queries_test.dart`).
 
-`analysisQueriesProvider` is a nullable, non-autoDispose `ChangeNotifierProvider` that watches
-`ledgerSessionProvider`. It returns null until a ready session exists, creates queries from that
-session, and owns their disposal. Session replacement replaces queries with the new Ledger/cache
-pair. It reads `todayProvider` initially and listens for changes through `setToday`, so day rollover
-updates the existing query object without a cache computation
-(`app/lib/boot/providers.dart:analysisQueriesProvider`;
+`analysisQueriesProvider` is a nullable, non-autoDispose `NotifierProvider` (see Provider layer).
+`AnalysisQueriesNotifier` watches `ledgerSessionProvider`. It returns null until a ready session
+exists, creates queries from that session, publishes them on every notification, and owns their
+disposal. Session replacement replaces queries with the new Ledger/cache pair. It reads
+`todayProvider` initially and listens for changes through `setToday`, so day rollover updates the
+existing query object without a cache computation
+(`app/lib/boot/analysis_runtime.dart:AnalysisQueriesNotifier`;
 `app/test/boot/analysis_queries_provider_test.dart`).
 
 Every read is a query class passed to `read`; the names below such as `readPeriod(window:, sourceIDs:)`
@@ -557,23 +609,23 @@ Exact and verified against `app_boot.dart`:
 5. Create the `EventBus`.
 6. Create `PersistenceProcessor(store, bus)` and call `processor.start()`.
 7. Create `Ledger(state, bus)`.
-8. Phase → `ready(ledger, processor)`.
+8. Phase → `LedgerReady(ledger, persistence)`, a subclass of the payload-free `Ready`.
 
 Any uncaught boot error lands in `failed(error)`; there is no partial-ready state. Provider
-dependency direction is `appBootProvider → appPhaseProvider → ledgerProvider →
-ledgerSessionProvider`; `persistenceProcessorProvider` also derives from the phase. The cache
-follows Ledger identity across retries, while the save state is fed by boot independently through
-`onSaveState` (`app/lib/boot/providers.dart`). `ledgerDatabaseProvider` is
-the sole boot owner of the shared `LedgerDatabase`; `storeProvider` builds `DriftLedgerStore`
-from it. `AppBoot.onRetry` invalidates `storeProvider`, `ledgerDatabaseProvider` and
-`databaseConnectionProvider`, ensuring a retry can reopen the database after
-a failed lazy connection. Source: `app/lib/boot/providers.dart` - provider definitions and
-`appBootProvider`'s `onRetry`.
+dependency direction is `appBootProvider → ledgerProvider → ledgerSessionProvider`;
+`appPhaseProvider`, `bootControlsProvider` and `persistenceProcessorProvider` also derive from
+`appBootProvider`. The cache follows Ledger identity across retries, while the save state is fed by
+boot independently through `onSaveState` (`app/lib/boot/app_boot_provider.dart`).
+`ledgerDatabaseProvider` is the sole boot owner of the shared `LedgerDatabase`; `storeProvider` builds
+`DriftLedgerStore` from it. `AppBoot.onRetry` invalidates `storeProvider`, `ledgerDatabaseProvider`
+and `databaseConnectionProvider`, ensuring a retry can reopen the database after a failed lazy
+connection. Source: `app/lib/boot/persistence_providers.dart` - provider definitions;
+`app/lib/boot/app_boot_provider.dart` - `appBootProvider`'s `onRetry`.
 
 ## Boot phase machine
 
 `AppPhase` is `loading` (a centered SpendWise wordmark and accessible progress indicator),
-`ready` (root shell with the ledger injected), or `failed(error)`
+`ready` (root shell), or `failed(error)`
 (the wordmark, headline "Couldn't load your data", the friendly explanation, and a filled Retry
 button that resets phase to `loading` and re-runs the whole boot). The Loading and Failed states
 use the theme background, mount no shell navigation or destination Flows, and keep raw errors out
@@ -582,24 +634,20 @@ of the UI. The Failed content scrolls on short windows. `AppBoot` logs the raw e
 
 ## Lifecycle hooks
 
-`AppBoot` (a `ChangeNotifier`) acts only when phase is `ready`: `AppLifecycleObserver`
+`AppBoot` (a `ChangeNotifier`) acts only when phase is `LedgerReady`: `AppLifecycleObserver`
 (`app/lib/ui/shell/app_lifecycle_observer.dart`) forwards each lifecycle change through
-`AppBootNotifier.handleLifecycle` and `AppBoot.handleLifecycle`, because `boot/` imports no Flutter widget
-library. On
-`AppLifecycleState.resumed` it calls `ledger.resolvePlans(now())`; on `inactive`/`paused`/`hidden`
-it calls `persistence.flush()` (fire-and-forget). `resolvePlans` is called once explicitly inside
-`start()` when entering `ready`, and again on each lifecycle resume
-(`AppBoot.start`, `AppBoot.handleLifecycle`). `now` is `AppBoot`'s injectable
-`DateTime Function()` field, defaulting to the `@visibleForTesting` static
-`AppBoot.utcNowFor([DateTime? localNow]) => startOfDayUtc(localNow ?? DateTime.now())` - UTC midnight of the *local*
-calendar day, not merely "a UTC instant." Before commit `26f6cd4`, the default was
-`DateTime.now().toUtc()`, which preserves the wall-clock instant rather than the calendar day: for
-any device with a positive UTC offset, this shifted the resolved day back by one for part of each
-local day, delaying a recurring plan's due occurrence (issue #41). `utcNowFor`'s `localNow`
-parameter exists solely so a test can supply a fixed local `DateTime` crossing a day boundary,
-since the real system clock's offset cannot be controlled deterministically in this repo's test
-suite. Backgrounding `flush()` is the load-bearing durability moment: it pushes the debounced
-store's pending batch to disk before the OS can kill the process.
+`BootControls.handleLifecycle` (`bootControlsProvider`, bound to `AppBootNotifier`) and
+`AppBoot.handleLifecycle`, because `boot/` imports no Flutter widget library. On
+`AppLifecycleState.resumed` it calls `ledger.commands.resolvePlans(now())`; on
+`inactive`/`paused`/`hidden` it calls `persistence.flush()` (fire-and-forget). `resolvePlans` is
+called once explicitly inside `start()` when entering `ready`, and again on each lifecycle resume
+(`AppBoot.start`, `AppBoot.handleLifecycle`). `now` is `AppBoot`'s required `DateTime Function()`
+field. `AppBootNotifier.build` passes `startOfDayUtc(clock())` with the clock from `clockProvider`:
+UTC midnight of the *local* calendar day, not merely "a UTC instant." `.toUtc()` would preserve the
+wall-clock instant and shift the day back for part of each local day on a device with a positive UTC
+offset, delaying a recurring plan's due occurrence (issue #41). Backgrounding `flush()` is the
+load-bearing durability moment: it pushes the debounced store's pending batch to disk before the OS
+can kill the process.
 
 ## Clock seam
 
@@ -610,10 +658,8 @@ at each local midnight through a re-arming one-shot timer, cancelled on
 dispose. `budgetsMonthChoiceProvider` is a nullable autoDispose user choice and
 `budgetsMonthProvider` falls back to the month of today, so an unset month
 follows a day rollover into a new month while a chosen month stays. The choice
-resets when Budgets is left. Many
-ViewModels (transactions, accounts, budgets, plans, the entry form) still read
-`DateTime.now()` directly and do not follow the clock seam or a pinned
-`clockProvider` in tests. Source: `app/lib/boot/providers.dart` - `clockProvider`,
+resets when Budgets is left. A test pins today by overriding `clockProvider`. Source:
+`app/lib/boot/clock_providers.dart` - `clockProvider`,
 `todayProvider`; `app/lib/ui/shell/day_ticker.dart` - `DayTicker`;
 `app/lib/ui/budgets/budget_list/budgets_month.dart` -
 `budgetsMonthChoiceProvider`, `budgetsMonthProvider`; `app/lib/ui/shell/app_shell.dart` -
@@ -631,13 +677,13 @@ Settings recycle bin does not sweep; missed entries are added at the next sweep.
 
 ## Save state
 
-`appBootProvider` passes `SaveStateNotifier.receive` as its `onSaveState` callback, so every save report
+`appBootProvider`'s `onSaveState` callback sets `SaveStateNotifier.value`, so every save report
 from the store's error handler (`persistence.md` §1) lands in `saveStateProvider`. The notifier starts at
 `clear` and is not `autoDispose`, so its last value survives leaving Overview. `SaveBannerState` has three
 values. `retrying` and `failedWillRetry` make Overview show the save notice, titled "Couldn't save changes"
 with the body "Retrying.", and `clear` removes it. `overviewNoticesProvider` is the only reader, so no
 other screen shows the save state (`overview-ui.md`). Source: `app/lib/boot/save_state.dart`,
-`app/lib/boot/providers.dart`, `app/lib/ui/overview/overview_notices.dart`.
+`app/lib/boot/app_boot_provider.dart`, `app/lib/ui/overview/overview_notices.dart`.
 
 ## Seeding contract
 
@@ -666,13 +712,13 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 - `AnalysisCache.itemsSourceRevision` starts at -1, so the first refresh computes even when
   `Ledger.revision` is zero. Cache publication counts (`itemsRevision`) are not Ledger revisions; use
   `itemsSourceRevision` for snapshot identity
-  (`app/lib/ledger/analysis_cache.dart`, `app/lib/boot/providers.dart:ledgerSessionProvider`).
+  (`app/lib/ledger/analysis_cache.dart`, `app/lib/boot/analysis_runtime.dart:ledgerSessionProvider`).
 - `resolvePlans` has no calendar parameter; `ledger_state_plans.dart` works in fixed UTC, so the
   caller must pass UTC midnight of the correct *calendar day* at boot, on resume, and after plan
   creation - not merely any UTC-zoned instant. `.toUtc()` alone is the wrong normalizer here: it
   preserves the wall-clock instant, which shifts the day for a positive UTC offset. Use
   `startOfDayUtc(localDateTime)` (`calendar_day.dart`) on a local, non-UTC `DateTime` instead -
-  `AppBoot.utcNowFor` is the boot-layer's instance of this pattern (see Lifecycle hooks above); the
+  `AppBootNotifier.build` is the boot-layer's instance of this pattern (see Lifecycle hooks above); the
   same pattern is applied at `EntryFormViewModel.save` and three budget ViewModels (#38).
 - With `sync: true`, a subscriber callback runs inside `mutate`; subscribers must never call back
   into `Ledger.mutate` (Dart's synchronous controller throws on reentrant `add`). Neither ported
@@ -693,10 +739,9 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
   (`app/lib/ledger/ledger.dart:_commit`, `app/test/ledger/ledger_revision_test.dart`).
 - Persistence attaches during boot; the nullable session provider owns and attaches the cache
   on acquisition for its ready Ledger and obtains source revisions from that Ledger
-  (`app/lib/boot/app_boot.dart`, `app/lib/boot/providers.dart:ledgerSessionProvider`).
+  (`app/lib/boot/app_boot.dart`, `app/lib/boot/analysis_runtime.dart:ledgerSessionProvider`).
 - Seeding is gated on `hasSeeded`, not emptiness, and the flag commits atomically with the seed
   data. (`persistence.md` §7)
 - `resolvePlans` is called on entering `ready` and on resume, always with UTC midnight of the
-  correct local calendar day, never a `.toUtc()`-shifted instant. (`AppBoot.utcNowFor`,
-  `AppBoot.start`, `AppBoot.handleLifecycle`,
-  test `utcNowForKeepsTheLocalCalendarDayInsteadOfShiftingItViaToUtc`)
+  correct local calendar day, never a `.toUtc()`-shifted instant. (`AppBootNotifier.build`,
+  `AppBoot.start`, `AppBoot.handleLifecycle`)

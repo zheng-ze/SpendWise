@@ -2,12 +2,11 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/boot/providers.dart';
-import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/persistence/store/persistence_processor.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_screen.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
@@ -33,7 +32,7 @@ import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
-import '../../support/in_memory_ledger_store.dart';
+import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
@@ -376,7 +375,7 @@ Ledger _noCapLedgerWithEntryToday() {
 ProviderContainer _emptyLedgerContainer() {
   final ledger = Ledger(state: LedgerState());
   return ProviderContainer(
-    overrides: [ledgerProvider.overrideWithValue(ledger)],
+    overrides: [...ledgerOverrides(ledger), ...analysisBindings()],
   );
 }
 
@@ -424,16 +423,10 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
 }) async {
   final ledger = buildShellLedger();
-  final persistence = PersistenceProcessor(
-    store: InMemoryLedgerStore(),
-    bus: EventBus(),
-  );
   final container = buildShellContainer(
     ledger: ledger,
     overrides: [
-      appPhaseProvider.overrideWithValue(
-        Ready(ledger: ledger, persistence: persistence),
-      ),
+      appPhaseProvider.overrideWithValue(const Ready()),
       initialDisplayPreferencesProvider.overrideWithValue(
         DisplayPreferences(overviewWidgets: shownKinds),
       ),

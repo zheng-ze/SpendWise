@@ -5,7 +5,6 @@ import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:test_support/test_support.dart';
 
-import '../support/enum_labels.dart';
 import '../support/recording_app_logger.dart';
 import '../support/recording_ledger_store.dart';
 
@@ -50,7 +49,10 @@ void main() {
 
     final phase = boot.phase;
     expect(phase, isA<Ready>());
-    expect((phase as Ready).ledger.state.moneySources, contains(account.id));
+    expect(
+      (phase as LedgerReady).ledger.state.moneySources,
+      contains(account.id),
+    );
   });
 
   test('processorIsStartedBeforeReady', () async {
@@ -60,7 +62,7 @@ void main() {
     await boot.start();
 
     expect(store.isStarted, isTrue);
-    expect((boot.phase as Ready).persistence.store, same(store));
+    expect((boot.phase as LedgerReady).persistence.store, same(store));
   });
 
   test('phaseIsLoadingUntilStartCompletes', () async {
@@ -140,7 +142,7 @@ void main() {
     final boot = _boot(store);
     await boot.start();
 
-    final ready = boot.phase as Ready;
+    final ready = boot.phase as LedgerReady;
     final account = testAccount(name: 'after boot');
     ready.ledger.commands.addAccount(account);
     await ready.persistence.flush();

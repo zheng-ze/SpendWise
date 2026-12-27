@@ -1,15 +1,19 @@
 import 'dart:async';
 
 import 'package:analysis/analysis_query_result.dart';
+import 'package:analysis/analysis_reads.dart';
 import 'package:analysis/queries/period_query.dart';
 import 'package:analysis/queries/today_query.dart';
 import 'package:analysis/read_models/analysis_item.dart';
 import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/app_boot_provider.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:test_support/test_support.dart';
@@ -67,25 +71,23 @@ class _ManualRunner {
   required AnalysisRunner runner,
   required DateTime Function() clock,
 }) {
-  TestWidgetsFlutterBinding.ensureInitialized();
   final store = InMemoryLedgerStore(state: state, hasSeeded: true);
-  final container = ProviderContainer(
+  final container = bootContainer(
+    () => store,
     overrides: [
-      storeProvider.overrideWithValue(store),
-      databaseConnectionProvider.overrideWith(
-        (ref) async => NativeDatabase.memory(),
-      ),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock),
     ],
   );
-  addTearDown(container.dispose);
   return (container: container, store: store);
 }
 
+AnalysisQueries? _queries(ProviderContainer container) =>
+    container.read(analysisQueriesProvider) as AnalysisQueries?;
+
 Future<void> _accept(ProviderContainer container) async {
   for (var i = 0; i < 100; i++) {
-    final queries = container.read(analysisQueriesProvider);
+    final queries = _queries(container);
     final session = container.read(ledgerSessionProvider);
     if (queries != null &&
         session != null &&
@@ -106,7 +108,7 @@ void main() {
     );
     final container = bundle.container;
 
-    final subscription = container.listen<AnalysisQueries?>(
+    final subscription = container.listen<AnalysisReads?>(
       analysisQueriesProvider,
       (_, _) {},
     );
@@ -118,7 +120,7 @@ void main() {
 
     await readyPhase(container);
 
-    final queries = container.read(analysisQueriesProvider);
+    final queries = _queries(container);
     expect(queries, isNotNull);
     expect(runner.pending, hasLength(1));
 
@@ -144,14 +146,14 @@ void main() {
       final boot = container.read(appBootProvider.notifier);
       await readyPhase(container);
 
-      final subscription = container.listen<AnalysisQueries?>(
+      final subscription = container.listen<AnalysisReads?>(
         analysisQueriesProvider,
         (_, _) {},
       );
       addTearDown(subscription.close);
       await _accept(container);
 
-      final oldQueries = container.read(analysisQueriesProvider)!;
+      final oldQueries = _queries(container)!;
       final oldLedger = container.read(ledgerProvider)!;
       expect(
         oldQueries.read(const TodayQuery()).value?.spent,
@@ -176,7 +178,7 @@ void main() {
       await readyPhase(container);
       subscription.resume();
 
-      final queries = container.read(analysisQueriesProvider)!;
+      final queries = _queries(container)!;
       expect(identical(queries, oldQueries), isFalse);
       expect(() => oldQueries.addListener(() {}), throwsFlutterError);
       final ledger = container.read(ledgerProvider)!;
@@ -216,11 +218,11 @@ void main() {
     final container = bundle.container;
     await readyPhase(container);
 
-    final subscription = container.listen<AnalysisQueries?>(
+    final subscription = container.listen<AnalysisReads?>(
       analysisQueriesProvider,
       (_, _) {},
     );
-    final queries = container.read(analysisQueriesProvider)!;
+    final queries = _queries(container)!;
     var notifications = 0;
     queries.addListener(() => notifications++);
     runner.pending.last.complete(const []);

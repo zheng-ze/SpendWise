@@ -1,10 +1,12 @@
 import 'package:analysis/summaries/today_summary.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
@@ -21,6 +23,8 @@ import 'package:spendwise/ui/overview/overview_section_providers.dart';
 import 'package:spendwise/ui/overview/overview_spending_over_time_mapping.dart';
 import 'package:spendwise/ui/overview/overview_subscriptions_mapping.dart';
 import 'package:spendwise/ui/overview/overview_top_categories_mapping.dart';
+
+import '../../support/ledger_overrides.dart';
 
 const checkingID = '11111111-1111-4111-8111-111111111111';
 const savingsID = '22222222-2222-4222-8222-222222222222';
@@ -189,12 +193,12 @@ ProviderContainer overviewContainer(
   AnalysisRunner runner = syncComputeRunner,
   DisplayPreferences? preferences,
   DateTime Function()? clock,
-  List<Override> extraOverrides = const [],
+  AnalysisReadsNotifier Function() analysis = AnalysisQueriesNotifier.new,
 }) {
   final container = ProviderContainer(
     overrides: [
-      ...extraOverrides,
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisBindings(notifier: analysis),
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock ?? () => fixtureToday),
       if (preferences != null)

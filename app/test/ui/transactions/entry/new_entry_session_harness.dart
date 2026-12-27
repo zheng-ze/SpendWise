@@ -6,8 +6,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
@@ -21,6 +21,7 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_entry_coordinator
 import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
+import '../../../support/ledger_overrides.dart';
 
 const phoneSize = Size(400, 800);
 const openSize = Size(960, 720);
@@ -249,7 +250,7 @@ Future<EntryHarness> pumpShell(
       platformInfoProvider.overrideWithValue(
         PlatformInfo(isWeb: false, targetPlatform: platform),
       ),
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
       scanStripEnabledProvider.overrideWith((ref) async => scanEnabled),
       entryFormViewModelProvider(null).overrideWith(() => CountingForm(faults)),
     ],

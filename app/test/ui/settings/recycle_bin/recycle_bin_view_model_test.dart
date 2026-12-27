@@ -1,12 +1,11 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/boot/providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:test_support/test_support.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -58,9 +57,7 @@ void main() {
   }
 
   ProviderContainer buildContainer(Ledger ledger) {
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     container.listen(recycleBinViewModelProvider, (previous, next) {});
     return container;
@@ -365,9 +362,7 @@ void main() {
 
   test('an unmounted view model stops listening to the ledger', () async {
     final ledger = ListenerTrackingLedger(LedgerState());
-    final container = ProviderContainer(
-      overrides: [ledgerProvider.overrideWithValue(ledger)],
-    );
+    final container = ProviderContainer(overrides: ledgerOverrides(ledger));
     addTearDown(container.dispose);
     final mounted = container.listen(recycleBinViewModelProvider, (_, _) {});
     expect(ledger.isListened, isTrue);

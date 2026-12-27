@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/boot/app_bindings.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
 import 'package:spendwise/settings/display_preferences.dart';
@@ -21,7 +22,10 @@ Future<void> main() async {
   final initial = await loadInitialDisplayPreferences();
   runApp(
     ProviderScope(
-      overrides: [initialDisplayPreferencesProvider.overrideWithValue(initial)],
+      overrides: [
+        initialDisplayPreferencesProvider.overrideWithValue(initial),
+        ...appBindings(),
+      ],
       child: const SpendWiseApp(),
     ),
   );

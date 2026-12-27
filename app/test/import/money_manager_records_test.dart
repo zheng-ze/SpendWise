@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/boot/money_manager_import.dart';
 import 'package:spendwise/import/money_manager/money_manager_records.dart';
 import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 

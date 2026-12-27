@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/settings/category/category_list_screen.dart';
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_screen.dart';
 import 'package:spendwise/ui/settings/settings_flow.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
+import '../../support/ledger_overrides.dart';
 import '../../support/phone_shell.dart';
 import '../../support/ui_test_timeout.dart';
 
@@ -17,7 +19,7 @@ Future<ProviderContainer> _pumpFlow(WidgetTester tester) async {
   tester.view.devicePixelRatio = _devicePixelRatio;
   tester.view.physicalSize = _viewSize;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer();
+  final container = ProviderContainer(overrides: ledgerOverrides(Ledger()));
   addTearDown(container.dispose);
   final app = MaterialApp(
     theme: buildSpendWiseTheme(Brightness.light),

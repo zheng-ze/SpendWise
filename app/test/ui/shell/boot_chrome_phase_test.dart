@@ -2,55 +2,55 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/boot_controls.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/shell/boot_chrome.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import '../../support/ui_test_timeout.dart';
 
-class _PhaseBoot extends AppBootNotifier {
-  new(this.phase);
-
-  final AppPhase phase;
+class _FakeControls implements BootControls {
   int retries = 0;
 
   @override
-  AppPhase build() => phase;
+  Future<void> retry() async => retries++;
 
   @override
-  Future<void> retry() async => retries++;
+  void handleLifecycle(AppLifecycleState state) {}
 }
 
-Future<void> _pumpChrome(WidgetTester tester, _PhaseBoot boot) async {
+Future<_FakeControls> _pumpChrome(WidgetTester tester, AppPhase phase) async {
+  final controls = _FakeControls();
   final scope = ProviderScope(
-    overrides: [appBootProvider.overrideWith(() => boot)],
+    overrides: [
+      appPhaseProvider.overrideWithValue(phase),
+      bootControlsProvider.overrideWithValue(controls),
+    ],
     child: MaterialApp(
       theme: buildSpendWiseTheme(Brightness.light),
       home: const BootChrome(),
     ),
   );
   await tester.pumpWidget(scope);
+  return controls;
 }
 
 void main() {
   testWidgets('a failed boot offers a retry that asks the boot to retry', (
     tester,
   ) async {
-    final boot = _PhaseBoot(const Failed('offline'));
-    await _pumpChrome(tester, boot);
+    final controls = await _pumpChrome(tester, const Failed('offline'));
 
     await tester.tap(find.text(loadErrorRetryLabel));
     await tester.pump();
 
-    expect(boot.retries, 1);
+    expect(controls.retries, 1);
   }, timeout: uiTestTimeout);
 
   testWidgets('a loading boot shows the loading state and no retry', (
     tester,
   ) async {
-    final boot = _PhaseBoot(const Loading());
-    await _pumpChrome(tester, boot);
+    await _pumpChrome(tester, const Loading());
 
     expect(find.bySemanticsLabel('Loading your data'), findsOneWidget);
     expect(find.text(loadErrorRetryLabel), findsNothing);

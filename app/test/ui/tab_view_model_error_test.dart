@@ -7,11 +7,11 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ledger/ledger_session.dart';
 import 'package:spendwise/ui/accounts/accounts_view_model.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
@@ -21,6 +21,7 @@ import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
 import '../support/fixed_analysis_queries.dart';
+import '../support/ledger_overrides.dart';
 import '../support/query_stubs.dart';
 
 const _pastRetryDelay = Duration(milliseconds: 250);
@@ -81,11 +82,6 @@ class _FailingQueries extends AnalysisQueries with QueryStubs {
   void notifyListeners() {}
 }
 
-LedgerSession _failingSession(_FailureProbe probe) => LedgerSession(
-  ledger: _FailingLedger(probe),
-  analysisCache: AnalysisCache(runner: syncComputeRunner),
-);
-
 void main() {
   for (final MapEntry(:key, :value) in _tabProviders.entries) {
     test('$key view model does not retry a failed build', () {
@@ -94,9 +90,7 @@ void main() {
         final container =
             ProviderContainer(
                 overrides: [
-                  ledgerSessionProvider.overrideWithValue(
-                    _failingSession(probe),
-                  ),
+                  ledgerReadsProvider.overrideWithValue(_FailingLedger(probe)),
                   analysisQueriesProvider.overrideWith(
                     () => FixedAnalysisQueries(_FailingQueries(probe)),
                   ),
@@ -125,7 +119,7 @@ void main() {
       final container =
           ProviderContainer(
               overrides: [
-                ledgerSessionProvider.overrideWith((ref) {
+                ledgerReadsProvider.overrideWith((ref) {
                   builds += 1;
                   return null;
                 }),
@@ -154,7 +148,7 @@ void main() {
     test('$key view model fails descriptively without analysis queries', () {
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(Ledger()),
+          ...ledgerOverrides(Ledger()),
           analysisQueriesProvider.overrideWith(
             () => FixedAnalysisQueries(null),
           ),

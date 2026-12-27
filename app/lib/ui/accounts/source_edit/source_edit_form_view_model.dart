@@ -1,8 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
 import 'package:spendwise/ui/accounts/source_edit/source_edit_form_logic.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -120,7 +122,7 @@ class SourceEditFormNotifier extends AsyncNotifier<SourceEditFormViewState>
 
   @override
   Future<SourceEditFormViewState> build() async {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     final source = ledger.state.moneySources[_holderID];
     final account = source?.asAccount;
     final pocket = account == null ? source?.asPocket : null;

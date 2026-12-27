@@ -1,10 +1,10 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:spendwise/boot/ledger_reads.dart';
 import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger_commands.dart';
 
-class Ledger extends ChangeNotifier {
+class Ledger extends ChangeNotifier implements LedgerReads {
   new({LedgerState? state, EventBus? bus})
     : _state = state ?? LedgerState(),
       bus = bus ?? EventBus();
@@ -13,6 +13,7 @@ class Ledger extends ChangeNotifier {
 
   final EventBus bus;
 
+  @override
   late final LedgerView state = LedgerView.of(_state);
 
   late final LedgerCommands commands = createCommands(_mutate);
@@ -23,6 +24,7 @@ class Ledger extends ChangeNotifier {
 
   int _revision = 0;
 
+  @override
   int get revision => _revision;
 
   List<LedgerChange> _mutate(List<LedgerChange> Function(LedgerState) mutator) {
@@ -50,6 +52,7 @@ class Ledger extends ChangeNotifier {
   List<LedgerChange> replaceContents(LedgerState replacement) =>
       _mutate((state) => state.replaceContents(replacement));
 
+  @override
   List<TransactionCategory> categories(CategoryKind kind) =>
       _state.categoriesGroupedByParent(kind);
 }

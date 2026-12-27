@@ -1,6 +1,6 @@
 # UI Framework (MVVM)
 
-Last reconciled: 2026-12-26
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -12,9 +12,10 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 
 ## Key files
 
-- `app/lib/boot/ledger_backed_notifier.dart` - the `LedgerBackedNotifier` mixin: a `ledger`
-  getter that throws if the ledger is not ready, and `updateState()` that applies a transform to the
-  current `ViewState` and no-ops if the provider is disposed.
+- `app/lib/boot/ledger_backed_notifier.dart` - the `LedgerBackedNotifier` mixin: `ledger`
+  (`LedgerReads`) and `analysisQueries` (`AnalysisReads`) getters that throw `LedgerNotReady` when
+  not ready, and `updateState()` that applies a transform to the current `ViewState` and no-ops if
+  the provider is disposed. It also holds `requireLedger`, `requireLedgerView` and `requireReads`.
 - `app/lib/ui/common/base/step_channel.dart` - the `Step` contract: `StepChannel<S>` (a fire-and-forget
   emitter), the `StepEmitter<S>` mixin a notifier uses to own one, `listenToSteps`, which a consumer
   uses to listen to it, and `StepSubscription`, the one idempotent handle every listener returns.
@@ -321,6 +322,12 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 Every ViewModel backed by the app's single `Ledger` uses the `LedgerBackedNotifier` mixin rather
 than repeating its ledger accessor and state-update helper. A ViewModel with no `Ledger` dependency,
 or one needing a different state-update shape, has no obligation to use it.
+
+ViewModels read the ledger through `LedgerReads` from `ledgerReadsProvider` and write through the
+command provider of each set they use (`entryCommandsProvider`, `accountCommandsProvider`,
+`categoryCommandsProvider`, `planCommandsProvider`, `budgetCommandsProvider`). UI code imports only
+the interface side of `app/lib/boot/`; the provider layer, its bindings and the test override helpers
+are in [ledger-runtime.md](ledger-runtime.md), "Provider layer".
 
 A ViewModel that wraps a plain `ChangeNotifier` service (for example `AnalysisCache`) inside
 `build()` must await that service's async work there, not fire it and forget it; starting the work

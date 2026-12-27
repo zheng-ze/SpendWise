@@ -1,6 +1,6 @@
 # Trends & Category Detail UI
 
-Last reconciled: 2026-12-25
+Last reconciled: 2026-12-27
 
 ## Feature overview
 
@@ -54,7 +54,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
 ## Module interactions
 
 `CategoryDetailNotifier.build` synchronously watches `analysisQueriesProvider`,
-`ledgerSessionProvider`, `todayProvider`, and the route-keyed `categoryDetailIntentProvider`. It reads
+`ledgerReadsProvider`, `todayProvider`, and the route-keyed `categoryDetailIntentProvider`. It reads
 one composite query, `CategoryDetailPageQuery`, built from the route's main ID, current scope,
 incoming period and mode, and the trend intent. One evaluation resolves the incoming period, derives
 `TrendsBounds` from its effective scope's `firstRecord`, takes the trend basis from them, and reads
@@ -98,7 +98,7 @@ requested spread end, requested selected period, remembered month and `followsCu
 expense, month mode and the current month, ignoring History's selected month, and survives analysis
 notifications, failures and Retry within one route lifetime. `trendsViewModelProvider` is an
 auto-dispose `AsyncNotifier` using `LedgerBackedNotifier` and `StepEmitter`; it watches the intent,
-`analysisQueriesProvider` and `todayProvider` and returns a `TrendsViewState` whose `body` is a
+`ledgerReadsProvider`, `analysisQueriesProvider` and `todayProvider` and returns a `TrendsViewState` whose `body` is a
 `SectionState<TrendsBody>`: `SectionLoading`, `SectionFailed`, or `SectionReady` holding
 `TrendsEmptyBody` (ledger has no records) or `TrendsReadyBody`, and whose `step` is the pending
 `TrendsStep`.

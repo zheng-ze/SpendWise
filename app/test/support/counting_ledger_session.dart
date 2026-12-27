@@ -3,10 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
+
+import 'ledger_overrides.dart';
 
 class CountingLedger extends Ledger {
   new({super.state});
@@ -83,9 +86,12 @@ ProviderContainer containerFor(
 }) {
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWith(
-        (ref) => ref.watch(sessionHolderProvider)?.ledger,
+      ...ledgerOverridesFrom(
+        ledgerProvider.overrideWith(
+          (ref) => ref.watch(sessionHolderProvider)?.ledger,
+        ),
       ),
+      ...analysisBindings(),
       ledgerSessionProvider.overrideWith(
         (ref) => ref.watch(sessionHolderProvider),
       ),

@@ -1,0 +1,3 @@
+import 'package:spendwise/boot/app_phase.dart';
+final text = "import 'package:spendwise/ui/x.dart'";
+import 'package:domain/domain.dart';

@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:spendwise/boot/money_manager_import.dart';
 import 'package:spendwise/import/xlsx/xlsx_sheet.dart';
 
 enum MoneyManagerRowType { expense, income, transferOut }
@@ -25,68 +26,6 @@ final class MoneyManagerRow {
   final String note;
   final String description;
   final Decimal amount;
-}
-
-sealed class MoneyManagerImportError {
-  const new();
-}
-
-sealed class MoneyManagerRowError extends MoneyManagerImportError {
-  const new(this.sheetRow);
-
-  final int sheetRow;
-}
-
-final class UnreadableFile extends MoneyManagerImportError {
-  const new();
-}
-
-final class MissingColumns extends MoneyManagerImportError {
-  const new(this.names);
-
-  final List<String> names;
-}
-
-final class UnexpectedColumns extends MoneyManagerImportError {
-  const new();
-}
-
-final class NoRows extends MoneyManagerImportError {
-  const new();
-}
-
-final class InvalidDate extends MoneyManagerRowError {
-  const new(super.sheetRow);
-}
-
-final class MissingAccount extends MoneyManagerRowError {
-  const new(super.sheetRow);
-}
-
-final class MissingCategory extends MoneyManagerRowError {
-  const new(super.sheetRow);
-}
-
-final class MissingDestination extends MoneyManagerRowError {
-  const new(super.sheetRow);
-}
-
-final class UnsupportedType extends MoneyManagerRowError {
-  const new(super.sheetRow, this.value);
-
-  final String value;
-}
-
-final class InvalidAmount extends MoneyManagerRowError {
-  const new(super.sheetRow, this.text);
-
-  final String text;
-}
-
-final class UnsupportedCurrency extends MoneyManagerRowError {
-  const new(super.sheetRow, this.value);
-
-  final String value;
 }
 
 sealed class MoneyManagerParseResult {

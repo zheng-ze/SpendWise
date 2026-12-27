@@ -1,11 +1,14 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_mapping.dart';
 import 'package:spendwise/ui/plans/plan_cash_flow/plans_cash_flow_view_model.dart';
+
+import '../../../support/ledger_overrides.dart';
 
 const _checkingID = '11111111-1111-4111-8111-111111111111';
 final _today = DateTime.utc(2026, 10, 3);
@@ -40,7 +43,8 @@ Ledger _ledger({
   var now = _today;
   final container = ProviderContainer(
     overrides: [
-      ledgerProvider.overrideWithValue(ledger),
+      ...ledgerOverrides(ledger),
+      ...analysisBindings(),
       analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
       clockProvider.overrideWithValue(() => now),
     ],

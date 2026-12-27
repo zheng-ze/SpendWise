@@ -4,9 +4,12 @@ import 'package:test/test.dart';
 
 import '../boundary_lines.dart';
 import '../convention_rules.dart';
+import '../import_graph.dart';
 import '../pubspec_rules.dart';
+import '../repo_packages.dart';
 
 import 'support/compiled_cli.dart';
+import 'support/memory_files.dart';
 import 'support/temp_repo.dart';
 
 final String _cli = compileConventions();
@@ -22,6 +25,24 @@ const _backImport = "import 'package:spendwise/importer.dart';\n";
 const _cleanPubspec = 'name: domain\n';
 const _appHeader = 'name: spendwise\n';
 const _boundaries = ['--all', '--group', 'boundaries'];
+const _uiPath = 'app/lib/ui/a.dart';
+const _bootPath = 'app/lib/boot/b.dart';
+const _storePath = 'app/lib/persistence/c.dart';
+const _uiToBoot = "import 'package:spendwise/boot/b.dart';\n";
+const _bootToStore = "import 'package:spendwise/persistence/c.dart';\n";
+const _driftImport = "import 'package:drift/drift.dart';\n";
+const _appPackage = RepoPackage(path: 'app', name: 'spendwise');
+
+List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
+  for (final finding in uiReachFindings(
+    importGraph(const [_appPackage], MemoryFiles(files)),
+    selected: selected,
+  ))
+    '$finding',
+];
+
+String _found(String path, int line, List<String> chain) =>
+    '${uiReachRule.at(path, line, detail: chain.join(' -> '))}';
 
 ConventionRule _rule(String id) =>
     conventionRules.firstWhere((rule) => rule.id == id);
@@ -438,6 +459,173 @@ flutter:
         'packages/domain/lib/a.dart': '\n',
       });
       expect(result.exitCode, 0);
+    });
+  });
+
+  group('BOUND-23 UI reach', () {
+    for (final folder in ['persistence', 'import', 'ledger']) {
+      test('reports $folder/ through one and two boot files', () {
+        final banned = 'app/lib/$folder/c.dart';
+        final toBanned = "import 'package:spendwise/$folder/c.dart';\n";
+
+        final one = _reach({
+          _uiPath: _uiToBoot,
+          _bootPath: toBanned,
+          banned: '',
+        });
+        final two = _reach({
+          _uiPath: _uiToBoot,
+          _bootPath: "import 'd.dart';\n",
+          'app/lib/boot/d.dart': toBanned,
+          banned: '',
+        });
+
+        expect(one, [
+          _found(_uiPath, 1, [_uiPath, _bootPath, banned]),
+        ]);
+        expect(two, [
+          _found(_uiPath, 1, [
+            _uiPath,
+            _bootPath,
+            'app/lib/boot/d.dart',
+            banned,
+          ]),
+        ]);
+      });
+    }
+
+    test('reports Drift behind a boot file and in the UI file itself', () {
+      const drift = 'package:drift/drift.dart';
+      const own = 'app/lib/ui/own.dart';
+
+      final found = _reach({
+        _uiPath: _uiToBoot,
+        _bootPath: _driftImport,
+        own: '\n$_driftImport',
+      });
+
+      expect(found, [
+        _found(_uiPath, 1, [_uiPath, _bootPath, drift]),
+        _found(own, 2, [own, drift]),
+      ]);
+    });
+
+    test('follows exports', () {
+      final found = _reach({
+        _uiPath: "export 'package:spendwise/boot/b.dart';\n",
+        _bootPath: "export 'package:spendwise/persistence/c.dart';\n",
+        _storePath: '',
+      });
+
+      expect(found, hasLength(1));
+    });
+
+    test('passes a tree where no UI file reaches a banned target', () {
+      final found = _reach({
+        _uiPath: _uiToBoot,
+        _bootPath: '',
+        'app/lib/boot/runtime.dart': _bootToStore,
+        _storePath: _driftImport,
+      });
+
+      expect(found, isEmpty);
+    });
+
+    test('reports only the UI file whose own import leaves ui/', () {
+      final found = _reach({
+        'app/lib/ui/outer.dart': "import 'a.dart';\n",
+        _uiPath: _uiToBoot,
+        _bootPath: _bootToStore,
+        _storePath: '',
+      });
+
+      expect(found, [
+        _found(_uiPath, 1, [_uiPath, _bootPath, _storePath]),
+      ]);
+    });
+
+    test('reports the shortest chain at its own import line', () {
+      final found = _reach({
+        _uiPath: "import 'package:spendwise/boot/a.dart';\n$_uiToBoot",
+        'app/lib/boot/a.dart': "import 'd.dart';\n",
+        'app/lib/boot/d.dart': _bootToStore,
+        _bootPath: _bootToStore,
+        _storePath: '',
+      });
+
+      expect(found, [
+        _found(_uiPath, 2, [_uiPath, _bootPath, _storePath]),
+      ]);
+    });
+
+    test('a changed set picks a chain through a changed file', () {
+      const longer = 'app/lib/boot/d.dart';
+      const changed = 'app/lib/boot/e.dart';
+      final files = {
+        _uiPath: "$_uiToBoot import 'package:spendwise/boot/d.dart';\n",
+        _bootPath: _bootToStore,
+        longer: "import 'e.dart';\n",
+        changed: _bootToStore,
+        _storePath: '',
+      };
+
+      expect(_reach(files, selected: {changed}), [
+        _found(_uiPath, 2, [_uiPath, longer, changed, _storePath]),
+      ]);
+      expect(_reach(files, selected: {'app/lib/other.dart'}), isEmpty);
+    });
+
+    test('the CLI reports the chain', () async {
+      final repo = await _repo({
+        _uiPath: _uiToBoot,
+        _bootPath: _bootToStore,
+        _storePath: '',
+      });
+
+      final result = await runCli(_cli, repo, _boundaries);
+
+      expect(result.exitCode, 1);
+      expect(
+        '${result.stderr}',
+        contains(_found(_uiPath, 1, [_uiPath, _bootPath, _storePath])),
+      );
+    });
+
+    test('--base reports a chain when only the middle file changed', () async {
+      final repo = await _repo({
+        _uiPath: _uiToBoot,
+        _bootPath: '',
+        _storePath: '',
+      });
+
+      final result = await _runOnFeature(repo, {_bootPath: _bootToStore});
+
+      expect('${result.stderr}', contains('$_uiPath:1: [BOUND-23]'));
+    });
+  });
+
+  group('UI and boot import rules through the CLI', () {
+    test('BOUND-1 reports a UI import of import/', () async {
+      final repo = await _repo({
+        _uiPath: "import 'package:spendwise/import/c.dart';\n",
+      });
+
+      final result = await runCli(_cli, repo, _boundaries);
+
+      expect('${result.stderr}', contains('$_uiPath:1: [BOUND-1]'));
+    });
+
+    test('BOUND-22 reports a boot file that imports ui/', () async {
+      final repo = await _repo({
+        _bootPath: "import 'package:spendwise/ui/a.dart';\n",
+        'app/lib/boot/clean.dart': "import 'b.dart';\n",
+        _uiPath: '',
+      });
+
+      final result = await runCli(_cli, repo, _boundaries);
+
+      expect('${result.stderr}', contains('$_bootPath:1: [BOUND-22]'));
+      expect('${result.stderr}', isNot(contains('clean.dart')));
     });
   });
 }

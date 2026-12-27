@@ -7,11 +7,16 @@ import 'package:analysis/read_models/classification.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
+import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_presentation.dart';
 import 'package:spendwise/ui/budgets/budget_detail/budget_detail_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 import 'budget_detail_test_support.dart';
 
@@ -111,9 +116,9 @@ void main() {
         .read(budgetDetailViewModelProvider(detailBudgetID).notifier)
         .selectMonth(DateTime.utc(2027, 9));
 
-    container
-        .read(analysisQueriesProvider)!
-        .setToday(DateTime.utc(2026, 10, 29));
+    (container.read(analysisQueriesProvider)! as AnalysisQueries).setToday(
+      DateTime.utc(2026, 10, 29),
+    );
     final state = await settledDetail(container);
 
     expect(state.selectedMonth, DateTime.utc(2027, 9));
@@ -378,7 +383,8 @@ void main() {
     final container = await gatedDetailContainer(runner, clock);
 
     container.updateOverrides([
-      ledgerProvider.overrideWithValue(detailLedger(budgets: [detailBudget()])),
+      ...ledgerOverrides(detailLedger(budgets: [detailBudget()])),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(runner.call),
     ]);
@@ -629,7 +635,8 @@ void main() {
     hold = false;
     final replacement = detailLedger(budgets: [detailBudget()]);
     container.updateOverrides([
-      ledgerProvider.overrideWithValue(replacement),
+      ...ledgerOverrides(replacement),
+      ...analysisBindings(),
       clockProvider.overrideWithValue(clock.read),
       analysisComputeRunnerProvider.overrideWithValue(runner),
     ]);

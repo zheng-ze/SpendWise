@@ -1,5 +1,5 @@
-import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/persistence/store/persistence_processor.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/provider_not_bound.dart';
 
 sealed class AppPhase {
   const new();
@@ -10,11 +10,7 @@ class Loading extends AppPhase {
 }
 
 class Ready extends AppPhase {
-  const new({required this.ledger, required this.persistence});
-
-  final Ledger ledger;
-
-  final PersistenceProcessor persistence;
+  const new();
 }
 
 class Failed extends AppPhase {
@@ -24,3 +20,7 @@ class Failed extends AppPhase {
 
   final StackTrace? stackTrace;
 }
+
+final appPhaseProvider = Provider<AppPhase>(
+  (ref) => throw const ProviderNotBound('appPhaseProvider'),
+);

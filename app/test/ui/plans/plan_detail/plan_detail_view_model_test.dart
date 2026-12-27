@@ -1,13 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_view_model.dart';
 
+import '../../../support/ledger_overrides.dart';
 import '../../../support/step_recorder.dart';
 
 void main() {
@@ -75,7 +75,7 @@ void main() {
   ProviderContainer buildContainer(Ledger ledger, {DateTime? now}) {
     final container = ProviderContainer(
       overrides: [
-        ledgerProvider.overrideWithValue(ledger),
+        ...ledgerOverrides(ledger),
         clockProvider.overrideWithValue(() => now ?? today),
       ],
     );
@@ -178,7 +178,7 @@ void main() {
       final plan = buildPlan();
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(buildLedger(plan)),
+          ...ledgerOverrides(buildLedger(plan)),
           clockProvider.overrideWithValue(() => now),
         ],
       );

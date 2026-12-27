@@ -1,7 +1,8 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/common/base/section_state.dart';
 import 'package:spendwise/ui/common/feedback/load_error_view.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
@@ -26,7 +27,7 @@ class CategoryDetailScreen extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     final viewState = ref.watch(provider).asData?.value;
     final body = viewState?.body ?? const SectionLoading();
-    final ledger = ref.watch(ledgerProvider);
+    final ledger = ref.watch(ledgerReadsProvider);
     final category = ledger?.state.categories[args.mainID];
     final title = body.valueOrNull?.title ?? category?.name ?? 'Uncategorized';
     final subtitle = viewState?.subtitle ?? '';

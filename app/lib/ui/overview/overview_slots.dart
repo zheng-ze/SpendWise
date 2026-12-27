@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/base/section_binding.dart';
 import 'package:spendwise/ui/overview/overview_account_balances_section.dart';
 import 'package:spendwise/ui/overview/overview_attention_section.dart';

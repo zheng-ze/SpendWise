@@ -56,12 +56,12 @@ void main() {
     final store = RecordingLedgerStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
-    final stale = app.phase as Ready;
+    final stale = app.phase as LedgerReady;
 
     await app.retry();
 
     expect(app.phase, isA<Ready>());
-    expect((app.phase as Ready).ledger, isNot(same(stale.ledger)));
+    expect((app.phase as LedgerReady).ledger, isNot(same(stale.ledger)));
     expect(
       () => stale.ledger.commands.addAccount(
         Account(name: 'after dispose', type: AccountType.savings),
@@ -74,7 +74,7 @@ void main() {
     final store = RecordingLedgerStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
-    final stale = app.phase as Ready;
+    final stale = app.phase as LedgerReady;
 
     await app.retry();
 
@@ -101,7 +101,7 @@ void main() {
       await app.retry();
       expect(app.phase, isA<Ready>());
 
-      (app.phase as Ready).ledger.commands.addAccount(
+      (app.phase as LedgerReady).ledger.commands.addAccount(
         Account(name: 'after retry', type: AccountType.savings),
       );
       await store.flushNow();
@@ -114,7 +114,7 @@ void main() {
     'aBootThatFailsResolvingPlansDisposesTheReadyRuntimeItMomentarilyHeld',
     () async {
       final store = RecordingLedgerStore(hasSeeded: true);
-      Ready? momentarilyReady;
+      LedgerReady? momentarilyReady;
       var throwOnResolve = true;
 
       final app = AppBoot(
@@ -126,7 +126,7 @@ void main() {
         },
       );
       app.addListener(() {
-        if (app.phase case final Ready ready) momentarilyReady = ready;
+        if (app.phase case final LedgerReady ready) momentarilyReady = ready;
       });
 
       await app.start();
@@ -150,7 +150,7 @@ void main() {
     final store = RecordingLedgerStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
-    final stale = app.phase as Ready;
+    final stale = app.phase as LedgerReady;
 
     await app.retry();
     store.calls.clear();
@@ -159,6 +159,9 @@ void main() {
     await pumpEventQueue(times: 1);
 
     expect(store.calls, contains(StoreCall.flushNow));
-    expect((app.phase as Ready).persistence, isNot(same(stale.persistence)));
+    expect(
+      (app.phase as LedgerReady).persistence,
+      isNot(same(stale.persistence)),
+    );
   });
 }

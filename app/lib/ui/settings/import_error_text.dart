@@ -1,5 +1,4 @@
-import 'package:spendwise/import/money_manager/money_manager_importer.dart';
-import 'package:spendwise/import/money_manager/money_manager_records.dart';
+import 'package:spendwise/boot/money_manager_import.dart';
 
 const String importSaveFailedMessage =
     "Couldn't save the import. Your data was not changed.";

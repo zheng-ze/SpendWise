@@ -1,7 +1,9 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spendwise/boot/clock_providers.dart';
+import 'package:spendwise/boot/command_providers.dart';
 import 'package:spendwise/boot/ledger_backed_notifier.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/ledger_providers.dart';
 import 'package:spendwise/ui/accounts/account_fields.dart';
 import 'package:spendwise/ui/accounts/account_form/account_form_logic.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
@@ -101,7 +103,7 @@ class AccountFormNotifier extends AsyncNotifier<AccountFormViewState>
     implements AccountFormViewModel {
   @override
   Future<AccountFormViewState> build() async {
-    ref.watch(ledgerSessionProvider);
+    ref.watch(ledgerReadsProvider);
     return AccountFormViewState(
       kind: AccountFormKind.account,
       name: '',

@@ -6,7 +6,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
+import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -14,6 +16,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
+import '../../support/ledger_overrides.dart';
 import 'overview_fixture.dart';
 
 Future<OverviewSnapshot> _settled(Ledger ledger) async {
@@ -612,7 +615,8 @@ void main() {
       final ledger = Ledger(state: defaultState());
       final container = ProviderContainer(
         overrides: [
-          ledgerProvider.overrideWithValue(ledger),
+          ...ledgerOverrides(ledger),
+          ...analysisBindings(),
           analysisComputeRunnerProvider.overrideWithValue(syncComputeRunner),
           clockProvider.overrideWithValue(() => now),
         ],

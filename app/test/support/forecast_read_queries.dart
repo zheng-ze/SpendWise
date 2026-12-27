@@ -1,8 +1,8 @@
 import 'package:analysis/analysis_query_result.dart';
 import 'package:analysis/budgets/budget_forecast.dart';
 import 'package:analysis/queries/budget_forecasts_query.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:spendwise/boot/providers.dart';
+import 'package:spendwise/boot/analysis_providers.dart';
+import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/ledger/analysis_queries.dart';
 import 'package:spendwise/ledger/ledger_session.dart';
 
@@ -60,8 +60,7 @@ class _ForecastReadNotifier extends AnalysisQueriesNotifier {
   }
 }
 
-Override forecastReadOverride(ForecastReadTransform transform) {
-  return analysisQueriesProvider.overrideWith(
-    () => _ForecastReadNotifier(transform),
-  );
-}
+AnalysisReadsNotifier Function() forecastReadNotifier(
+  ForecastReadTransform transform,
+) =>
+    () => _ForecastReadNotifier(transform);
