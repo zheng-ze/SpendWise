@@ -55,7 +55,7 @@ String? owningPackage(String path, Iterable<String> packagePaths) =>
     packagePaths.where((root) => path.startsWith('$root/')).firstOrNull;
 
 const toolingEntryPoints = {'tool/ci_plan.dart', 'tool/integration.dart'};
-const Set<FlowPlatform> _reachedPlatforms = {
+const Set<FlowPlatform> reachedPlatforms = {
   FlowPlatform.android,
   FlowPlatform.windows,
   FlowPlatform.linux,
@@ -172,7 +172,7 @@ final List<PathRule> pathRules = [
     scope: RuleScope.sources,
     marksPackage: true,
     followsImports: true,
-    flowsWhenReached: _reachedPlatforms,
+    flowsWhenReached: reachedPlatforms,
   ),
 ];
 

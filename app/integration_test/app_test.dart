@@ -9,16 +9,17 @@ import 'flows/history_flows.dart';
 import 'flows/import_flows.dart';
 import 'flows/plan_flows.dart';
 import 'flows/preference_flows.dart';
+import 'support/flow_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  entryFlows();
-  planFlows();
-  importFlows();
-  accountFlows();
-  bootFlows();
-  budgetFlows();
-  categoryFlows();
-  historyFlows();
-  preferenceFlows();
+  flowGroup('entries', entryFlows);
+  flowGroup('plans', planFlows);
+  flowGroup('imports', importFlows);
+  flowGroup('accounts', accountFlows);
+  flowGroup('boot', bootFlows);
+  flowGroup('budgets', budgetFlows);
+  flowGroup('categories', categoryFlows);
+  flowGroup('history', historyFlows);
+  flowGroup('preferences', preferenceFlows);
 }

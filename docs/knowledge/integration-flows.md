@@ -78,6 +78,39 @@ keeps its number and drops an empty one. The job summary names each selected gro
 A regression in a feature that a flow only passes through, without its robot importing it, can first
 show on `main`.
 
+## When main fails
+
+A PR runs a selection of tests and flows, and `main` runs all of them. After a failed push to `main`,
+the `main-failures` job ("Report failures on main") of `quality.yml` and of `integration.yml` says
+whether the merged PR had run what failed. It runs when the workflow's gate did not succeed and is
+outside the gate.
+
+The report is in the run summary of that job. Each failing test file or flow gets one outcome:
+
+- **ran on the PR** - the PR plan selected it.
+- **skipped on the PR** - the PR plan left it out. It may be flaky, or may have failed before this PR.
+- **platform not run on the PR** - iOS or macOS, which ordinary Dart changes never select, had no
+  group in the PR plan.
+- **did not finish** - a job left no complete results, for example on a timeout or a lost runner. Any
+  failure it did record is still listed.
+
+When every job finished and none names a test or flow, another step failed; read the run. A line that
+says "from attempt N" comes from an earlier attempt of the same run.
+
+A comment is posted only when something was skipped, on the PR that was merged as the pushed commit.
+Each PR gets one such comment, with one section for each workflow.
+
+The job recalculates the PR's selection from the pushed commit and `github.event.before`
+(`tool/main_failures.dart`), so the selection is approximate when `main` moved after the PR ran.
+
+A skipped test or flow that the PR broke is a miss. Fix the selection rules (`tool/ci_rules.dart`),
+or the robot when a flow does not import the feature it covers (see "Robots").
+
+The result files come from `--file-reporter=json` for tests and from
+`app/build/integration/<platform>/results.json` for flows. Each job uploads its file as
+`results-<job>.<run attempt>` on pushes and keeps it for 30 days. `tool/test/ci_workflows_test.dart`
+checks those names against the jobs that the report expects.
+
 ## Robots
 
 A flow holds named robot actions, robot expectations, ledger checks through `app.ledger` and
@@ -107,6 +140,7 @@ runs every group.
   writes failure screenshots.
 - `.github/workflows/integration.yml` - a matrix of platform shards, the Android arm64 build and the
   `Integration` summary check.
+- `tool/main_failures.dart` - the report after a failed `main` run.
 - `tool/ci_gate.sh` - the `Quality`, `Integration` and `Security` summary checks. Each fails unless
   every job in its workflow passed, or was skipped because `changes` set the output named after that
   job to `false`.

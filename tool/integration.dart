@@ -18,7 +18,6 @@ const _noPackagesExitCode = 1;
 const _interruptExitCode = 130;
 const _flutterTimeout = Duration(minutes: 45);
 const _drainTimeout = Duration(seconds: 30);
-const _screenshotsPath = 'build/integration_screenshots';
 const _resultsPath = 'build/integration';
 
 final Uri _app = Platform.script.resolve('../app/');
@@ -90,10 +89,10 @@ RunRequest? _affectedSince(RunRequest request, String base) {
 }
 
 void _writeFlowTarget(Set<String> flows) {
-  final groups = [
+  final groups = {
     for (final MapEntry(:key, :value) in flowGroups.entries)
-      if (flows.contains(key)) value,
-  ];
+      if (flows.contains(key)) key: value,
+  };
   File.fromUri(_app.resolve(flowTargetPath))
     ..createSync(recursive: true)
     ..writeAsStringSync(flowTargetSource(groups));
@@ -201,13 +200,9 @@ Future<bool> _drive(
   List<String> arguments,
   Directory results,
 ) async {
-  final screenshots = Directory.fromUri(_app.resolve(_screenshotsPath));
-  if (screenshots.existsSync()) screenshots.deleteSync(recursive: true);
-
+  removeDriveOutputs(_app);
   final passed = await flutter.run(arguments);
-  if (screenshots.existsSync()) {
-    screenshots.renameSync(results.uri.resolve('screenshots').toFilePath());
-  }
+  keepDriveOutputs(_app, results.uri);
   return passed;
 }
 

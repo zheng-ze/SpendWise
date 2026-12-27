@@ -18,3 +18,19 @@ void recordDeclared(
 
 void recordPassed(IntegrationTestWidgetsFlutterBinding binding, String name) =>
     _record(binding, passedKey, name);
+
+void recordGroup(
+  Map<String, dynamic> report,
+  String group,
+  void Function() declare,
+) {
+  final declared =
+      report.putIfAbsent(declaredKey, () => <String>[]) as List<String>;
+  final before = declared.length;
+  declare();
+  final groups = report.putIfAbsent(
+    groupsKey,
+    () => <String, dynamic>{},
+  ) as Map<String, dynamic>;
+  groups[group] = declared.sublist(before);
+}

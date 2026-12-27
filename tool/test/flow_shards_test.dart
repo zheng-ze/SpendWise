@@ -15,21 +15,22 @@ void main() {
   }
 
   test('the flow target imports and calls only the given groups', () {
-    final source = flowTargetSource(const [
-      FlowGroup(file: 'plan_flows.dart', function: 'planFlows'),
-      FlowGroup(file: 'entry_flows.dart', function: 'entryFlows'),
-    ]);
+    final source = flowTargetSource(const {
+      'plans': FlowGroup(file: 'plan_flows.dart', function: 'planFlows'),
+      'entries': FlowGroup(file: 'entry_flows.dart', function: 'entryFlows'),
+    });
 
     expect(source, '''
 import 'package:integration_test/integration_test.dart';
 
 import '../../integration_test/flows/entry_flows.dart';
 import '../../integration_test/flows/plan_flows.dart';
+import '../../integration_test/support/flow_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  planFlows();
-  entryFlows();
+  flowGroup('plans', planFlows);
+  flowGroup('entries', entryFlows);
 }
 ''');
   });

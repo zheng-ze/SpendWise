@@ -23,9 +23,10 @@ Directory temporaryDirectory(String name) {
 Future<ProcessResult> _runIn(
   Directory directory,
   String executable,
-  List<String> arguments,
-) {
-  final environment = {...Platform.environment}
+  List<String> arguments, {
+  Map<String, String> added = const {},
+}) {
+  final environment = {...Platform.environment, ...added}
     ..removeWhere((name, _) => _repositoryVariables.contains(name));
   return Process.run(
     executable,
@@ -44,8 +45,9 @@ Future<void> git(Directory repo, List<String> arguments) async {
 Future<ProcessResult> runCli(
   String cli,
   Directory repo,
-  List<String> arguments,
-) => _runIn(repo, 'dart', [cli, ...arguments]);
+  List<String> arguments, {
+  Map<String, String> environment = const {},
+}) => _runIn(repo, 'dart', [cli, ...arguments], added: environment);
 
 void writeFile(Directory repo, String path, String content) {
   final file = File('${repo.path}/$path');

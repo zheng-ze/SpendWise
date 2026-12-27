@@ -373,11 +373,11 @@ CiPlan planFor({
   );
 }
 
-Map<String, String> _parseArguments(List<String> arguments) {
+Map<String, String> parseFlags(List<String> arguments, Set<String> flags) {
   final values = <String, String>{};
   for (var i = 0; i < arguments.length; i += 2) {
     final flag = arguments[i];
-    if (!_flags.contains(flag)) {
+    if (!flags.contains(flag)) {
       throw FormatException('Unknown argument: $flag');
     }
     if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
@@ -388,13 +388,13 @@ Map<String, String> _parseArguments(List<String> arguments) {
   return values;
 }
 
-Workflow _workflowNamed(String? name) =>
+Workflow workflowNamed(String? name) =>
     Workflow.values.asNameMap()[name] ??
     (throw const FormatException('Name a known workflow'));
 
 int _run(List<String> arguments) {
-  final options = _parseArguments(arguments);
-  final workflow = _workflowNamed(options[_workflowFlag]);
+  final options = parseFlags(arguments, _flags);
+  final workflow = workflowNamed(options[_workflowFlag]);
   const files = DiskFiles();
   final packages = repoPackages(files.read);
   if (packages.isEmpty) {

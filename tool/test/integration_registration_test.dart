@@ -26,9 +26,11 @@ void main() {
   test('the full suite imports and calls every flow group', () {
     final all = _source('app_test.dart');
 
-    for (final FlowGroup(:file, :function) in flowGroups.values) {
-      expect(all, contains("'flows/$file'"), reason: file);
-      expect(all, contains('  $function();'), reason: function);
+    for (final MapEntry(:key, :value) in flowGroups.entries) {
+      final call = "  flowGroup('$key', ${value.function});";
+
+      expect(all, contains("'flows/${value.file}'"), reason: value.file);
+      expect(all, contains(call), reason: key);
     }
   });
 

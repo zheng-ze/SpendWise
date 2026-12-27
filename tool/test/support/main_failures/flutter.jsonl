@@ -1,0 +1,15 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"/home/runner/work/SpendWise/SpendWise/app/test/mixed_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading /home/runner/work/SpendWise/SpendWise/app/test/mixed_test.dart","suiteID":0,"groupIDs":[],"line":null,"column":null},"type":"testStart","time":0}
+{"suite":{"id":2,"platform":"vm","path":"/home/runner/work/SpendWise/SpendWise/app/test/broken_test.dart"},"type":"suite","time":3}
+{"test":{"id":3,"name":"loading /home/runner/work/SpendWise/SpendWise/app/test/broken_test.dart","suiteID":2,"groupIDs":[],"line":null,"column":null},"type":"testStart","time":3}
+{"testID":3,"error":"Failed to load \"/home/runner/work/SpendWise/SpendWise/app/test/broken_test.dart\":","isFailure":false,"type":"error","time":5847}
+{"testID":3,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":5849}
+{"testID":1,"error":"Error: The Dart compiler exited unexpectedly.","isFailure":false,"type":"error","time":5863}
+{"testID":1,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":6394}
+{"test":{"id":6,"name":"money fails","suiteID":0,"groupIDs":[4,5],"line":6,"column":5},"type":"testStart","time":6396}
+{"testID":6,"error":"Expected: <2>","isFailure":true,"type":"error","time":6430}
+{"testID":6,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":6431}
+{"test":{"id":7,"name":"passes","suiteID":0,"groupIDs":[4],"line":4,"column":3},"type":"testStart","time":6431}
+{"testID":7,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":6434}
+{"success":false,"type":"done","time":6986}

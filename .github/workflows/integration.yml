@@ -116,6 +116,29 @@ jobs:
           for group in "${groups[@]}"; do flags+=(--flow "$group"); done
           $WRAPPER dart tool/integration.dart --platform "$PLATFORM" "${flags[@]}"
 
+      - name: Name the flow results
+        if: always() && github.event_name == 'push'
+        continue-on-error: true
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          results="app/build/integration/$PLATFORM/results.json"
+          if [ -f "$results" ]; then
+            cp "$results" "$RUNNER_TEMP/results-$PLATFORM-$SHARD.$GITHUB_RUN_ATTEMPT.json"
+          fi
+
+      - name: Upload flow results
+        if: always() && github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-${{ matrix.platform }}-${{ matrix.shard }}.${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results-${{ matrix.platform }}-${{ matrix.shard }}.${{ github.run_attempt }}.json
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Upload screenshots and logs
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -175,3 +198,51 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: tool/ci_gate.sh
+
+  # Outside the gate: it reports a failed gate, so the gate cannot wait for it.
+  main-failures:
+    name: Report failures on main
+    needs: [gate]
+    if: always() && github.event_name == 'push' && needs.gate.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      pull-requests: write
+
+    # Both workflows edit one comment on the merged pull request, so they take turns.
+    concurrency:
+      group: main-failures-${{ github.sha }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+
+      - name: Download test results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: results-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/results
+
+      - name: Report what the pull request had skipped
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          ATTEMPT: ${{ github.run_attempt }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          dart tool/main_failures.dart --workflow integration --base "$BASE" \
+            --results "$RUNNER_TEMP/results" --summary "$GITHUB_STEP_SUMMARY" \
+            --attempt "$ATTEMPT" --sha "$SHA" --repository "$REPOSITORY" --run-url "$RUN_URL"

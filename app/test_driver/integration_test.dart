@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:integration_test/integration_test_driver.dart';
 
+import '../integration_test/support/flow_results.dart';
 import '../integration_test/support/report_keys.dart';
 
 const _outputDirectory = 'build/integration_screenshots';
+const _resultsFile = 'build/integration_results.json';
 const _driverTimeout = Duration(minutes: 40);
 
 Future<void> main() => integrationDriver(
@@ -16,6 +18,7 @@ Future<void> main() => integrationDriver(
 
 Future<void> _checkReport(Map<String, dynamic>? data) async {
   _writeScreenshots(data?[screenshotsKey] as Map<String, dynamic>?);
+  _writeResults(flowResults(data));
   final declared = _names(data?[declaredKey]);
   final missing = declared.difference(_names(data?[passedKey]));
   if (declared.isNotEmpty && missing.isEmpty) return;
@@ -24,6 +27,13 @@ Future<void> _checkReport(Map<String, dynamic>? data) async {
 
 Set<String> _names(Object? value) =>
     (value as List<dynamic>? ?? const []).cast<String>().toSet();
+
+void _writeResults(Map<String, Object?>? results) {
+  if (results == null) return;
+  File(_resultsFile)
+    ..createSync(recursive: true)
+    ..writeAsStringSync(jsonEncode(results));
+}
 
 void _writeScreenshots(Map<String, dynamic>? shots) {
   if (shots == null) return;

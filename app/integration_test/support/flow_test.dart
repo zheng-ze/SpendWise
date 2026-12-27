@@ -13,6 +13,12 @@ const _testTimeout = Timeout(Duration(minutes: 6));
 
 typedef FlowBody = Future<void> Function(FlowApp app);
 
+void flowGroup(String name, void Function() declare) {
+  final binding = IntegrationTestWidgetsFlutterBinding.instance;
+  final report = binding.reportData ??= <String, dynamic>{};
+  recordGroup(report, name, declare);
+}
+
 void flowTest(String flow, String description, FlowBody body, {DateTime? now}) {
   final binding = IntegrationTestWidgetsFlutterBinding.instance;
   final name = '$flow: $description';

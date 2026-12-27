@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:test/test.dart';
 
 import '../integration_plan.dart';
+import 'support/temp_repo.dart';
 
 String _runtimes(List<(String, bool)> entries) => jsonEncode({
   'runtimes': [
@@ -296,6 +298,57 @@ void main() {
       const request = RunRequest(platforms: {FlowPlatform.macos});
 
       expect(runPassed(request, {FlowPlatform.macos: true}), isTrue);
+    });
+  });
+
+  group('drive outputs', () {
+    const screenshot = 'build/integration_screenshots/failed.png';
+    const results = 'build/integration_results.json';
+    const kept = 'build/integration/macos';
+
+    Directory appWith(Map<String, String> files) {
+      final app = temporaryDirectory('drive_outputs');
+      for (final MapEntry(:key, :value) in files.entries) {
+        writeFile(app, key, value);
+      }
+      return app;
+    }
+
+    String? read(Directory app, String path) {
+      final file = File.fromUri(app.uri.resolve(path));
+      return file.existsSync() ? file.readAsStringSync() : null;
+    }
+
+    test('removes what an earlier drive left', () {
+      final app = appWith({screenshot: 'old', results: 'old'});
+
+      removeDriveOutputs(app.uri);
+
+      expect(read(app, screenshot), isNull);
+      expect(read(app, results), isNull);
+    });
+
+    test('moves the screenshots and results of a drive', () {
+      final app = appWith({
+        screenshot: 'png',
+        results: 'json',
+        '$kept/drive.log': '',
+      });
+
+      keepDriveOutputs(app.uri, app.uri.resolve('$kept/'));
+
+      expect(read(app, '$kept/screenshots/failed.png'), 'png');
+      expect(read(app, '$kept/results.json'), 'json');
+      expect(read(app, results), isNull);
+    });
+
+    test('keeps nothing when a drive left nothing', () {
+      final app = appWith({'$kept/drive.log': ''});
+
+      removeDriveOutputs(app.uri);
+      keepDriveOutputs(app.uri, app.uri.resolve('$kept/'));
+
+      expect(read(app, '$kept/results.json'), isNull);
     });
   });
 

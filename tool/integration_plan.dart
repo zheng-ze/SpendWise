@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 enum FlowPlatform {
   ios(isPhone: true),
@@ -21,6 +22,10 @@ const _flowFlag = '--flow';
 const _baseFlag = '--base';
 const Set<String> _flags = {_platformFlag, _flowFlag, _baseFlag};
 const flowTargetPath = 'build/integration/flow_target.dart';
+const _driveOutputs = {
+  'build/integration_screenshots': 'screenshots',
+  'build/integration_results.json': 'results.json',
+};
 final _standardPhone = RegExp(r'\.iPhone-(\d+)(-Pro)?$');
 final _androidImage = RegExp(r'^android-(\d+(?:\.\d+)?)/([^/]+)/([^/]+)$');
 
@@ -180,6 +185,28 @@ bool runPassed(RunRequest request, Map<FlowPlatform, bool> results) {
   if (results.isEmpty || results.containsValue(false)) return false;
   if (request.platforms.isNotEmpty) return true;
   return results.keys.any((platform) => platform.isPhone);
+}
+
+void removeDriveOutputs(Uri app) {
+  for (final source in _driveOutputs.keys) {
+    _entityAt(app.resolve(source))?.deleteSync(recursive: true);
+  }
+}
+
+void keepDriveOutputs(Uri app, Uri results) {
+  for (final MapEntry(:key, :value) in _driveOutputs.entries) {
+    final kept = results.resolve(value).toFilePath();
+    _entityAt(app.resolve(key))?.renameSync(kept);
+  }
+}
+
+FileSystemEntity? _entityAt(Uri location) {
+  final path = location.toFilePath();
+  return switch (FileSystemEntity.typeSync(path)) {
+    FileSystemEntityType.directory => Directory(path),
+    FileSystemEntityType.file => File(path),
+    _ => null,
+  };
 }
 
 class IosTarget {
