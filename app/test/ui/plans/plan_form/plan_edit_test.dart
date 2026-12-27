@@ -7,8 +7,9 @@ import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/row_tap.dart';
-import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_host_support.dart';
 
@@ -45,7 +46,7 @@ Future<ProviderContainer> _pumpEdit(
 void main() {
   const mode = _frameMode;
   const brightness = Brightness.light;
-  final label = 'mo-plan-edit ${shellModeLabel(mode)} (light)';
+  final label = 'mo-plan-edit ${layoutModeLabel(mode)} (light)';
 
   testWidgets('$label tapping outside writes nothing', (tester) async {
     final ledger = buildPlansLedger();
@@ -85,7 +86,7 @@ void main() {
       buildPlansLedger(),
     );
 
-    container.read(plansLedgerFixture.notifier).state = buildPlansLedger();
+    container.read(ledgerFixture.notifier).state = buildPlansLedger();
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);
@@ -101,7 +102,7 @@ void main() {
     await tapRow(tester, find.widgetWithText(ListTile, _repeatLabel));
     expect(find.byType(AppPickerSheet), findsOneWidget);
 
-    container.read(plansLedgerFixture.notifier).state = buildPlansLedger();
+    container.read(ledgerFixture.notifier).state = buildPlansLedger();
     await tester.pumpAndSettle();
 
     expect(_form, findsNothing);

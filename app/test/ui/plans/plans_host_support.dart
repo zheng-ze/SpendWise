@@ -1,24 +1,17 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_pane.dart';
 import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 
-import '../../support/ledger_overrides.dart';
+import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
-
-final plansModeFixture = StateProvider<LayoutMode>((ref) => LayoutMode.phone);
-
-final plansLedgerFixture = StateProvider<Ledger?>((ref) => null);
 
 final plansToday = DateTime.utc(2026, 3, 3);
 
@@ -90,14 +83,6 @@ final RecurringPlan plansTransferPlan = buildTestPlan(
   destinationID: plansSavings.id,
 );
 
-final RecurringPlan plansBinnedCategoryPlan = buildTestPlan(
-  id: 'b0000000-0000-0000-0000-000000000004',
-  name: 'Gym membership',
-  amount: '-60',
-  anchor: DateTime.utc(2026, 3, 7),
-  categoryID: plansFitness.id,
-);
-
 Ledger buildPlansLedger({List<RecurringPlan>? plans}) {
   final coffee = Entry(
     date: DateTime.utc(2026, 3),
@@ -140,23 +125,10 @@ class PlansPaneHost extends ConsumerWidget {
 ProviderContainer buildPlansContainer({
   required Ledger ledger,
   List<Override> overrides = const [],
-}) {
-  final ledgerSource = ledgerProvider.overrideWith(
-    (ref) => ref.watch(plansLedgerFixture),
-  );
-  final container = ProviderContainer(
-    overrides: [
-      ...ledgerOverridesFrom(ledgerSource),
-      ...analysisBindings(),
-      todayProvider.overrideWithValue(plansToday),
-      layoutModeProvider.overrideWith((ref) => ref.watch(plansModeFixture)),
-      ...overrides,
-    ],
-  );
-  addTearDown(container.dispose);
-  container.read(plansLedgerFixture.notifier).state = ledger;
-  return container;
-}
+}) => buildPaneContainer(
+  ledger: ledger,
+  overrides: [todayProvider.overrideWithValue(plansToday), ...overrides],
+);
 
 Future<ProviderContainer> pumpPlansHost(
   WidgetTester tester, {
@@ -168,7 +140,7 @@ Future<ProviderContainer> pumpPlansHost(
 }) async {
   useWindow(tester, size);
   final container = buildPlansContainer(ledger: ledger, overrides: overrides);
-  container.read(plansModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   await pumpWindowApp(
     tester,
     container,

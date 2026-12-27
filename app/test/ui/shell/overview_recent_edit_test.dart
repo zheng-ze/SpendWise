@@ -1,13 +1,13 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_constants.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 
+import '../../support/edit_entry_harness.dart';
 import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/ui_test_timeout.dart';
@@ -16,7 +16,6 @@ import 'boot_chrome_host.dart';
 
 const _entryName = 'Coffee run';
 const _otherEntryName = 'Bus fare';
-const _phoneWindow = Size(390, 844);
 
 void main() {
   testWidgets(
@@ -27,7 +26,7 @@ void main() {
       await tester.tap(find.text(_entryName));
       await tester.pumpAndSettle();
 
-      _expectEditSheetFor(_entryName, _otherEntryName);
+      expectEditSheetFor(_entryName, not: _otherEntryName);
       expect(
         container.read(selectedDestinationProvider),
         ShellDestination.overview,
@@ -44,7 +43,7 @@ void main() {
     await tester.tap(find.textContaining(overviewAttentionChooseCategory));
     await tester.pumpAndSettle();
 
-    _expectEditSheetFor(_entryName, _otherEntryName);
+    expectEditSheetFor(_entryName, not: _otherEntryName);
   }, timeout: uiTestTimeout);
 
   testWidgets(
@@ -90,20 +89,9 @@ Future<ProviderContainer> _pumpNoCapOverview(
     overrides: [appPhaseProvider.overrideWithValue(const Ready())],
   );
   selectDestination(container, ShellDestination.overview);
-  useWindow(tester, _phoneWindow);
+  useWindow(tester, phoneWindow);
   await pumpBootChrome(tester, container);
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();
   return container;
-}
-
-void _expectEditSheetFor(String name, String otherName) {
-  final sheet = find.byType(AppSheet);
-  expect(sheet, findsOneWidget);
-  expect(find.text('Edit entry'), findsWidgets);
-  expect(find.descendant(of: sheet, matching: find.text(name)), findsWidgets);
-  expect(
-    find.descendant(of: sheet, matching: find.text(otherName)),
-    findsNothing,
-  );
 }

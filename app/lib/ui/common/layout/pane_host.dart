@@ -6,14 +6,14 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const _shellCloseLabel = 'Close';
+const _closeLabel = 'Close';
 
 const _missingScopeMessage =
     'PaneScope.of() was called with a context that has no '
     'PaneScope ancestor.';
-const ValueKey<String> detailPaneKey = ValueKey('shell-detail-pane');
-const ValueKey<String> detailDividerKey = ValueKey('shell-detail-divider');
-const ValueKey<String> detailCloseKey = ValueKey('shell-detail-close');
+const ValueKey<String> detailPaneKey = ValueKey('pane-detail-pane');
+const ValueKey<String> detailDividerKey = ValueKey('pane-detail-divider');
+const ValueKey<String> detailCloseKey = ValueKey('pane-detail-close');
 
 const _detailHeaderPadding = EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12);
 const _detailBodyPadding = EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16);
@@ -24,10 +24,10 @@ const _floatingActionRightInset = 3.0;
 const _floatingActionBottomInset = 10.0;
 const _minimumPinnedDetailPaneHeight = 280.0;
 const _minimumDetailPaneWidth = 0.0;
-const ValueKey<String> _pageSlotKey = ValueKey('shell-page-slot');
-const ValueKey<String> _detailSlotKey = ValueKey('shell-detail-slot');
+const ValueKey<String> _pageSlotKey = ValueKey('pane-page-slot');
+const ValueKey<String> _detailSlotKey = ValueKey('pane-detail-slot');
 const ValueKey<String> _floatingActionSlotKey = ValueKey(
-  'shell-floating-action-slot',
+  'pane-floating-action-slot',
 );
 
 enum PagePresentation { fullPage, singleColumn }
@@ -52,9 +52,6 @@ class PaneScope extends InheritedWidget {
     if (scope == null) throw FlutterError(_missingScopeMessage);
     return scope;
   }
-
-  static PaneScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<PaneScope>();
 
   @override
   bool updateShouldNotify(PaneScope oldWidget) =>
@@ -337,7 +334,7 @@ class _DetailHeader extends StatelessWidget {
             key: detailCloseKey,
             onPressed: detail.onClose,
             icon: const Icon(Icons.close, size: _detailCloseIconSize),
-            label: const Text(_shellCloseLabel),
+            label: const Text(_closeLabel),
           );
     final actions = [
       for (final action in detail.headerActions) ...[

@@ -22,15 +22,14 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
 import '../../support/phone_shell.dart';
+import '../../support/pump_app.dart';
 import '../../support/sheet_routes.dart';
 import '../../support/ui_test_timeout.dart';
 import '../accounts/accounts_flow_fixture.dart';
 import 'money_host_support.dart';
 
 const _routeTransition = Duration(milliseconds: 500);
-const _phoneWindow = Size(390, 844);
 const _retainedBudgetId = 'b0000000-0000-0000-0000-000000000001';
-const _retentionSheetTimeout = Duration(seconds: 5);
 
 Ledger _retentionLedger() {
   final budget = Budget(
@@ -61,7 +60,7 @@ Future<ProviderContainer> _pumpRegisters(WidgetTester tester) async {
     ],
   );
   addTearDown(container.dispose);
-  await pumpMoneyApp(tester, container, size: _phoneWindow);
+  await pumpMoneyApp(tester, container, size: phoneWindow);
   return container;
 }
 
@@ -239,9 +238,7 @@ Future<void> _verifyMoneySegmentLifetime(
   await tester.pumpAndSettle();
   expect(route.dimsBackground, isFalse);
   _expectSameFlowElements(tester, elements);
-  route.navigator!.pop();
-  await tester.pumpAndSettle();
-  await route.completed.timeout(_retentionSheetTimeout);
+  await closeTestSheet(tester, route);
   _expectSameFlowElements(tester, elements);
   expect(find.byType(AccountsFlow, skipOffstage: false), findsNothing);
 

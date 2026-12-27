@@ -17,10 +17,10 @@ class SheetOccupancy {
 
   bool get suppressesNavigation => routes.any((route) => route.showsNavigation);
 
-  bool isCovered(Route<dynamic>? shellRoute) {
-    if (shellRoute == null) return false;
+  bool isCovered(Route<dynamic>? hostRoute) {
+    if (hostRoute == null) return false;
     return routes.any(
-      (route) => identical(route.nearestNonSheetPredecessor, shellRoute),
+      (route) => identical(route.nearestNonSheetPredecessor, hostRoute),
     );
   }
 }

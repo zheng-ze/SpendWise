@@ -12,7 +12,6 @@ import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
 
-const _phoneWindow = Size(390, 844);
 const _outsideSheetTap = Offset(20, 20);
 
 class _Callbacks {
@@ -33,7 +32,7 @@ Future<ProviderContainer> _pump(
   WidgetTester tester,
   _Callbacks callbacks,
 ) async {
-  useWindow(tester, _phoneWindow);
+  useWindow(tester, phoneWindow);
   final ledger = Ledger(state: defaultState());
   final container = overviewContainer(ledger);
   await pumpWindowApp(tester, container, home: callbacks.flow());

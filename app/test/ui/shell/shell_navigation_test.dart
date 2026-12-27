@@ -17,10 +17,7 @@ void main() {
     addTearDown(container.dispose);
     container
       ..listen(selectedDestinationProvider, (_, _) {})
-      ..listen(moneySegmentProvider, (_, _) {})
-      ..listen(moneySegmentResetProvider, (_, _) {})
-      ..listen(pendingBudgetSelectionProvider, (_, _) {})
-      ..listen(historyTrendsRequestProvider, (_, _) {})
+      ..listen(shellNavigationLifetimeProvider, (_, _) {})
       ..listen(newPlanEntryRequestProvider, (_, _) {});
     navigator = container.read(shellNavigatorProvider);
   });

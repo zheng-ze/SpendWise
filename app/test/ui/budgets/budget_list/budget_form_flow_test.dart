@@ -16,6 +16,7 @@ import 'package:test_support/test_support.dart';
 
 import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_host_support.dart';
@@ -138,7 +139,7 @@ void main() {
       await _openPicker(tester);
       final state = tester.state(find.byType(BudgetForm));
 
-      container.read(budgetModeFixture.notifier).state = LayoutMode.desktop;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.desktop;
       await tester.pumpAndSettle();
       expect(find.text(_pickerTitle), findsOneWidget);
       await tester.tapAt(_outsideTap);

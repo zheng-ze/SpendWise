@@ -2,9 +2,9 @@ import 'package:analysis/breakdowns/scoped_trend.dart';
 import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/entries/entry_opener.dart';
-import 'package:spendwise/ui/common/entries/flat_entry_sliver.dart';
 import 'package:spendwise/ui/common/sheets/sliver_tray.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
+import 'package:spendwise/ui/stats/category_detail/flat_entry_sliver.dart';
 import 'package:spendwise/ui/stats/trends/trends_controls.dart';
 import 'package:spendwise/ui/stats/trends/trends_period_card.dart';
 

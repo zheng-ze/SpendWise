@@ -9,7 +9,8 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/pickers/app_picker_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_host_support.dart';
 
@@ -62,7 +63,7 @@ Future<void> _dismissOutside(WidgetTester tester) async {
 void main() {
   for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      '${shellModeLabel(mode)}: dismissing the actions changes nothing',
+      '${layoutModeLabel(mode)}: dismissing the actions changes nothing',
       (tester) async {
         final ledger = buildBudgetLedger();
         final container = await _pumpWithActions(tester, mode, ledger: ledger);
@@ -78,7 +79,7 @@ void main() {
     );
 
     testWidgets(
-      '${shellModeLabel(mode)}: Change limit hands off to the editor with the '
+      '${layoutModeLabel(mode)}: Change limit hands off to the editor with the '
       'shell covered on every frame',
       (tester) async {
         final container = await _pumpWithActions(tester, mode);
@@ -138,7 +139,7 @@ void main() {
     );
     final replacement = buildBudgetLedger();
 
-    container.read(budgetLedgerFixture.notifier).state = replacement;
+    container.read(ledgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
 
     expect(_actionRows, findsNothing);

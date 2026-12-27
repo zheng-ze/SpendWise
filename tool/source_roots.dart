@@ -42,6 +42,7 @@ const List<String> domainAndAnalysisCodeRoots = [
 const uiRoot = 'app/lib/ui/';
 const uiTestRoot = 'app/test/ui/';
 const List<String> uiRoots = [uiRoot];
+bool isUi(String path) => path.startsWith(uiRoot);
 const bootRoots = ['app/lib/boot/'];
 const uiUnreachableRoots = [
   'app/lib/persistence/',

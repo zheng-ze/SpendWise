@@ -87,9 +87,7 @@ void main() {
         AmountKind.income,
       ]);
       expect(card.metrics.first.emphasis, SummaryMetricEmphasis.primary);
-      sheet.navigator!.pop();
-      await tester.pumpAndSettle();
-      await sheet.completed.timeout(sheetCompletionTimeout);
+      await closeTestSheet(tester, sheet);
       expect(PaneScope.of(context).sheetPresented, isFalse);
       expect(tester.state(flowFinder), same(flow));
       expect(tester.state(navigatorFinder), same(navigator));

@@ -39,7 +39,7 @@ ViewModel emits for a UI action it must not decide for itself. Shared formatting
 - `app/lib/ui/shell/selected_destination.dart` - `ShellDestination` and
   `selectedDestinationProvider`. Only the shell reads or writes the selected destination.
 - `app/lib/ui/shell/shell_navigation.dart` - `ShellNavigator` (`shellNavigatorProvider`),
-  `moneySegmentResetProvider` and `newPlanEntryRequestProvider`.
+  `shellNavigationLifetimeProvider` and `newPlanEntryRequestProvider`.
 - `app/lib/ui/symbol_map.dart` - symbol-to-IconData mapping.
 - `app/lib/ui/theme/` - `spendwise_colors.dart` (`SpendWiseColors` ThemeExtension with the
   Harbour glass light/dark tokens), `spendwise_text.dart` (`SpendWiseText` with the amount roles `hero`, `headline`, `row` and `small`
@@ -309,8 +309,9 @@ and then pops the sheet. With no scope, as in a feature test, no rail is drawn.
   `ShellNavigator` (`shellNavigatorProvider`, `app/lib/ui/shell/shell_navigation.dart`) is how the
   shell changes destination on a feature's behalf: `openHistory`, `openHistoryTrends`,
   `openMoney(segment)`, `openBudget(budgetID)` and `openNewPlanEntry`. Each sets the segment or
-  request before the destination. `moneySegmentResetProvider` in the same file resets the Money
-  segment to Accounts when the destination leaves Money; `AppShell` keeps it alive.
+  request before the destination. `shellNavigationLifetimeProvider` in the same file keeps
+  the History, segment and budget targets alive while `AppShell` is mounted, and resets the Money
+  segment to Accounts when the destination leaves Money. Add each new navigator target to it.
   `openHistoryTrends` raises `historyTrendsRequestProvider`
   (`app/lib/ui/transactions/history_trends_request.dart`), a `OneShotRequestNotifier`
   (`app/lib/ui/common/base/one_shot_request.dart`) whose `consume(request)` clears only the matching

@@ -2,10 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/money/money_flow.dart';
 import 'package:spendwise/ui/money/money_segment.dart';
 
+import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
 import '../budgets/budget_host_support.dart';
 import '../plans/plans_host_support.dart';
@@ -25,12 +27,13 @@ Future<void> pumpMoneyApp(
 Future<ProviderContainer> pumpMoneyBudgets(
   WidgetTester tester, {
   required LayoutMode mode,
+  Ledger? ledger,
 }) async {
   final container = buildBudgetContainer(
-    ledger: buildBudgetLedger(),
+    ledger: ledger ?? buildBudgetLedger(),
     overrides: [startingSegment(MoneySegment.budgets)],
   );
-  container.read(budgetModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   await pumpMoneyApp(tester, container);
   return container;
 }
@@ -43,7 +46,7 @@ Future<ProviderContainer> pumpMoneyPlans(
     ledger: buildPlansLedger(),
     overrides: [startingSegment(MoneySegment.plans)],
   );
-  container.read(plansModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   await pumpMoneyApp(tester, container);
   return container;
 }

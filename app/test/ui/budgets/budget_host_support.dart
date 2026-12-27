@@ -1,13 +1,11 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/chart_colours_provider.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -21,12 +19,8 @@ import 'package:spendwise/ui/common/layout/pane_host.dart';
 
 import '../../support/fixed_budgets_month_choice.dart';
 import '../../support/ignore_entry.dart';
-import '../../support/ledger_overrides.dart';
+import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
-
-final budgetModeFixture = StateProvider<LayoutMode>((ref) => LayoutMode.phone);
-
-final budgetLedgerFixture = StateProvider<Ledger?>((ref) => null);
 
 final budgetFood = TransactionCategory(
   id: 'c0000000-0000-0000-0000-000000000001',
@@ -65,13 +59,9 @@ ProviderContainer buildBudgetContainer({
   required Ledger ledger,
   AnalysisRunner? runner,
   List<Override> overrides = const [],
-}) {
-  final ledgerSource = ledgerProvider.overrideWith(
-    (ref) => ref.watch(budgetLedgerFixture),
-  );
-  final providerOverrides = <Override>[
-    ...ledgerOverridesFrom(ledgerSource),
-    ...analysisBindings(),
+}) => buildPaneContainer(
+  ledger: ledger,
+  overrides: [
     chartColoursProvider.overrideWithValue(ChartColours.categoryColours),
     analysisComputeRunnerProvider.overrideWithValue(
       runner ?? syncComputeRunner,
@@ -80,14 +70,9 @@ ProviderContainer buildBudgetContainer({
     budgetsMonthChoiceProvider.overrideWith(
       () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
     ),
-    layoutModeProvider.overrideWith((ref) => ref.watch(budgetModeFixture)),
     ...overrides,
-  ];
-  final container = ProviderContainer(overrides: providerOverrides);
-  addTearDown(container.dispose);
-  container.read(budgetLedgerFixture.notifier).state = ledger;
-  return container;
-}
+  ],
+);
 
 const budgetWindow = Size(1024, 800);
 
@@ -127,7 +112,7 @@ Future<ProviderContainer> pumpBudgetHost(
       if (facts != null) platformInfoProvider.overrideWithValue(facts),
     ],
   );
-  container.read(budgetModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   await pumpWindowApp(
     tester,
     container,

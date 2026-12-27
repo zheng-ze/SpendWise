@@ -6,6 +6,7 @@ import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_host_support.dart';
 
@@ -58,10 +59,7 @@ void main() {
       final container = await _pumpPhone(tester, brightness);
       await tapPlan(tester, plansExpensePlan.id);
 
-      container
-          .read(plansLedgerFixture)!
-          .commands
-          .deletePlan(plansExpensePlan.id);
+      container.read(ledgerFixture)!.commands.deletePlan(plansExpensePlan.id);
       await tester.pumpAndSettle();
 
       expect(find.byType(PlanDetailScreen), findsNothing);
@@ -76,12 +74,12 @@ void main() {
       final container = await _pumpPhone(tester, brightness);
       await tapPlan(tester, plansExpensePlan.id);
 
-      container.read(plansModeFixture.notifier).state = LayoutMode.open;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(find.byType(PlanDetailScreen), findsNothing);
       expect(container.read(selectedPlanProvider), plansExpensePlan.id);
 
-      container.read(plansModeFixture.notifier).state = LayoutMode.phone;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
       await tester.pumpAndSettle();
       expect(find.byType(PlanDetailScreen), findsOneWidget);
       expect(container.read(selectedPlanProvider), plansExpensePlan.id);

@@ -43,34 +43,29 @@ bool _mayImport(String from, String to) {
   return _rank(to) < rank;
 }
 
-bool _isUi(String path) => path.startsWith(uiRoot);
-
 String _uiUnit(String path) => path.substring(uiRoot.length).split('/').first;
+
+NodeTest _offendsFrom(String unit) =>
+    (node) => isUi(node) && !_mayImport(unit, _uiUnit(node));
 
 List<String> _sortedUnder(ImportGraph graph, String root) =>
     graph.keys.where((path) => path.startsWith(root)).toList()..sort();
-
-Finding _chainFinding(RepoRule rule, ImportGraph graph, List<String> chain) {
-  final source = chain.first;
-  final edge = graph[source]!.firstWhere((edge) => edge.target == chain[1]);
-  return rule.at(source, edge.line, detail: chain.join(chainArrow));
-}
 
 List<Finding> uiLayerFindings(
   ImportGraph graph, {
   required Set<String>? selected,
 }) {
-  final reach = ImportReach(graph, selected, stopsAt: _isUi);
+  final reach = ImportReach(graph, selected, stopsAt: isUi);
   return [
     for (final source in _sortedUnder(graph, uiRoot))
       for (final chain in _offendingImports(reach, source))
-        _chainFinding(uiLayerRule, graph, chain),
+        chainFinding(uiLayerRule, graph, chain),
   ];
 }
 
 List<List<String>> _offendingImports(ImportReach reach, String source) {
   final unit = _uiUnit(source);
-  bool offends(String node) => _isUi(node) && !_mayImport(unit, _uiUnit(node));
+  final offends = _offendsFrom(unit);
   final targets = reach.chainsFrom(source).keys.where(offends).toList()..sort();
   return [
     for (final target in targets)
@@ -82,7 +77,7 @@ List<Finding> uiTestLayerFindings(
   ImportGraph graph, {
   required Set<String>? selected,
 }) {
-  final reach = ImportReach(graph, selected, stopsAt: _isUi);
+  final reach = ImportReach(graph, selected, stopsAt: isUi);
   return [
     for (final source in _sortedUnder(graph, uiTestRoot))
       ?_testFinding(graph, reach, source, selected),
@@ -102,8 +97,8 @@ Finding? _testFinding(
     return uiTestLayerRule.at(source, _fileStartLine, detail: source);
   }
   final unit = relative.substring(0, slash);
-  bool offends(String node) => _isUi(node) && !_mayImport(unit, _uiUnit(node));
+  final offends = _offendsFrom(unit);
   final chain = reach.chainTo(source, offends);
   if (chain == null) return null;
-  return _chainFinding(uiTestLayerRule, graph, chain);
+  return chainFinding(uiTestLayerRule, graph, chain);
 }

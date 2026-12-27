@@ -121,10 +121,9 @@ History also has a List / Calendar segment and a search field; scoped lists have
   has no inset of its own. `HistoryTopCategoriesSection` places it inside the card, or as the compact
   first list item (with the card's content padding) when the month has no spending. It appears in
   unscoped History only.
-- `app/lib/ui/common/entries/` - day headers and sections, entry and transaction rows and cells, and
-  the flat entry sliver, shared with other features.
-- `app/lib/ui/common/inputs/form_scaffold.dart`, `app/lib/ui/common/lists/swipe_row.dart`,
-  `app/lib/ui/common/pickers/` - shared components and picker sheets.
+- `app/lib/ui/common/entries/` - day headers and sections, transaction cells, and the
+  swipe-to-delete `EntryRow` that History, Budgets and Trends use.
+- `app/lib/ui/common/lists/swipe_row.dart`, `app/lib/ui/common/pickers/` - shared components and picker sheets.
 - `app/lib/ui/symbol_map.dart` - symbol-to-IconData mapping.
 
 ## Module interactions

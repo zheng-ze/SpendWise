@@ -170,8 +170,6 @@ List<Finding> cycleFindings(
   return findings;
 }
 
-bool _isUi(String path) => uiRoots.any(path.startsWith);
-
 bool _isUnreachable(String node) =>
     node.startsWith(_driftPrefix) || uiUnreachableRoots.any(node.startsWith);
 
@@ -183,15 +181,13 @@ List<Finding> uiReachFindings(
     graph,
     selected,
     stopsAt: _isUnreachable,
-    skips: _isUi,
+    skips: isUi,
   );
   final findings = <Finding>[];
-  for (final path in graph.keys.where(_isUi).toList()..sort()) {
+  for (final path in graph.keys.where(isUi).toList()..sort()) {
     final chain = reach.chainTo(path, _isUnreachable);
     if (chain == null) continue;
-    final edge = graph[path]!.firstWhere((edge) => edge.target == chain[1]);
-    final detail = chain.join(chainArrow);
-    findings.add(uiReachRule.at(path, edge.line, detail: detail));
+    findings.add(chainFinding(uiReachRule, graph, chain));
   }
   return findings;
 }

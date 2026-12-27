@@ -11,10 +11,7 @@ const _failureExitCode = 1;
 const _dart = 'dart';
 const _flutter = 'flutter';
 const _testCommand = ['test', '--test-randomize-ordering-seed=random'];
-const _appPath = 'app';
-const _domainPath = 'packages/domain';
-const _analysisPath = 'packages/analysis';
-const _ocrPath = 'packages/ocr';
+const Set<String> _flutterPackages = {appPath, ocrPath};
 const _toolPath = 'tool';
 const _lintPluginPath = 'packages/spendwise_lints';
 
@@ -35,19 +32,15 @@ class Suite {
 
 typedef SuiteRunner = Future<int> Function(Suite suite);
 
-List<Suite> suitesFor(CiPlan plan) {
-  final app = plan.tests[_appPath]!;
-  final ocr = plan.tests[_ocrPath]!;
-  return [
-    if (plan.domainTests) Suite(_domainPath, _dart, plan.tests[_domainPath]!),
-    if (plan.analysisTests)
-      Suite(_analysisPath, _dart, plan.tests[_analysisPath]!),
-    if (ocr.isNotEmpty) Suite(_ocrPath, _flutter, ocr),
-    if (app.isNotEmpty) Suite(_appPath, _flutter, app),
-    if (plan.toolTests) const Suite(_toolPath, _dart),
-    if (plan.lintPluginTests) const Suite(_lintPluginPath, _dart),
-  ];
-}
+String _executableFor(String package) =>
+    _flutterPackages.contains(package) ? _flutter : _dart;
+
+List<Suite> suitesFor(CiPlan plan) => [
+  for (final package in testedPackages.where(plan.runsTests))
+    Suite(package, _executableFor(package), plan.tests[package]!),
+  if (plan.toolTests) const Suite(_toolPath, _dart),
+  if (plan.lintPluginTests) const Suite(_lintPluginPath, _dart),
+];
 
 Set<String>? changedFor(List<String> arguments) => switch (arguments) {
   ['--all'] => null,

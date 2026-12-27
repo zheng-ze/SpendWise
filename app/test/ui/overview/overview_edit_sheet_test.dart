@@ -15,8 +15,6 @@ import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
 
-const _phoneWindow = Size(390, 844);
-
 const _outsideSheetTap = Offset(20, 20);
 
 const _reorderDragSteps = 5;
@@ -95,7 +93,7 @@ List<OverviewWidgetKind> _savedKinds(ProviderContainer container) =>
     container.read(displayPreferencesProvider).overviewWidgets;
 
 Future<ProviderContainer> _pumpOverview(WidgetTester tester) async {
-  useWindow(tester, _phoneWindow);
+  useWindow(tester, phoneWindow);
   final ledger = Ledger(state: defaultState());
   final container = overviewContainer(
     ledger,

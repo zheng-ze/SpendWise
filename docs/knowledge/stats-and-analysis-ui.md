@@ -40,7 +40,7 @@ incoming-period totals and a selectable scoped trend from `AnalysisQueries`.
   synchronous query projection, scope/breakdown presentation, and the drill-down screen.
 - `app/lib/ledger/analysis_queries.dart` - shared mixed-read entry points and revision-aware
   analysis ownership for Category Detail.
-- `app/lib/ui/common/entries/flat_entry_sliver.dart` - the lazy selected-period entry list with
+- `app/lib/ui/stats/category_detail/flat_entry_sliver.dart` - the lazy selected-period entry list with
   tap-to-view and swipe-delete.
 - `app/lib/ui/common/sheets/sliver_tray.dart` - the shared sliver tray used by the Category Detail
   trend card.

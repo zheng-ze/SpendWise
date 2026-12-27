@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/ui/common/entries/day_header.dart';
 import 'package:spendwise/ui/common/entries/day_sections.dart';
-import 'package:spendwise/ui/common/entries/transaction_cell.dart';
+import 'package:spendwise/ui/common/entries/entry_row.dart';
 import 'package:spendwise/ui/common/feedback/async_value_view.dart';
 import 'package:spendwise/ui/common/feedback/empty_state.dart';
 import 'package:spendwise/ui/common/inputs/segmented_control.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
-import 'package:spendwise/ui/common/lists/swipe_row.dart';
 import 'package:spendwise/ui/common/navigation/page_header.dart';
 import 'package:spendwise/ui/common/navigation/period_stepper.dart';
 import 'package:spendwise/ui/format/date_format.dart';
@@ -485,17 +484,11 @@ class _DaySliverList extends StatelessWidget {
       itemCount: section.rows.length,
       itemBuilder: (context, index) {
         final row = section.rows[index];
-        final cell = TransactionCell.register(
+        return EntryRow.register(
           row: row,
-          onTap: () => viewModel.openEntry(row.id),
-          isLastInDay: index == section.rows.length - 1,
-        );
-
-        return SwipeRow(
-          itemKey: ValueKey(row.id),
-          itemName: row.title,
+          onOpened: () => viewModel.openEntry(row.id),
           onDeleted: () => viewModel.deleteEntry(row.id),
-          child: cell,
+          isLastInDay: index == section.rows.length - 1,
         );
       },
     );

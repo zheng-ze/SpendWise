@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/entries/entry_opener.dart';
-import 'package:spendwise/ui/common/entries/flat_entry_sliver.dart';
 import 'package:spendwise/ui/common/entries/transaction_row.dart';
+import 'package:spendwise/ui/stats/category_detail/flat_entry_sliver.dart';
 
 import '../../../support/edit_entry_harness.dart';
 import '../../../support/ignore_entry.dart';

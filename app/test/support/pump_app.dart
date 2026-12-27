@@ -33,6 +33,7 @@ String paritySizeLabel(ParitySize size) => switch (size) {
 };
 
 const _devicePixelRatio = 1.0;
+const phoneWindow = Size(390, 844);
 
 Future<void> pumpApp(
   WidgetTester tester,

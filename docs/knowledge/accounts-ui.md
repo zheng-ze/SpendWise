@@ -14,7 +14,7 @@ including posting a balance-adjustment delta entry.
 
 `MoneyFlow` hosts Budgets, Accounts and Plans in that order and mounts only the visible segment.
 `moneySegmentProvider` is an autoDispose `NotifierProvider<MoneySegmentNotifier, MoneySegment>` that
-defaults to Accounts and is kept alive by `AppShell`. `moneySegmentResetProvider`
+defaults to Accounts and is kept alive by `AppShell`. `shellNavigationLifetimeProvider`
 (`app/lib/ui/shell/shell_navigation.dart`) resets the segment to Accounts whenever the selected
 destination is not Money, so Money always opens at Accounts after the destination is left. The
 segmented control writes the segment value. `ShellNavigator.openMoney(segment)` sets the segment and

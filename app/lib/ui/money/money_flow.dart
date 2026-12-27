@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/accounts/accounts_flow.dart';
@@ -35,8 +33,7 @@ class MoneyFlow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final segment = ref.watch(moneySegmentProvider);
-    void openEntry(BuildContext context, String entryId) =>
-        unawaited(openEditEntry(context: context, ref: ref, entryId: entryId));
+    final openEntry = editEntryOpener(ref);
     final pane = switch (segment) {
       MoneySegment.budgets => ref.watch(budgetPaneProvider)?.call(openEntry),
       MoneySegment.accounts => null,

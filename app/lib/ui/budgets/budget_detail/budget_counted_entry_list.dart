@@ -3,9 +3,8 @@ import 'package:domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/entries/day_header.dart';
 import 'package:spendwise/ui/common/entries/entry_opener.dart';
-import 'package:spendwise/ui/common/entries/transaction_cell.dart';
+import 'package:spendwise/ui/common/entries/entry_row.dart';
 import 'package:spendwise/ui/common/entries/transaction_row.dart';
-import 'package:spendwise/ui/common/lists/swipe_row.dart';
 
 const _registerDayGap = 10.0;
 
@@ -101,17 +100,11 @@ class _CountedEntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!state.entries.containsKey(entry.id)) return const SizedBox.shrink();
-    final row = transactionRow(entry, state);
-    final cell = TransactionCell.register(
-      row: row,
-      onTap: () => onEntryOpened(context, entry.id),
-      isLastInDay: isLastInDay,
-    );
-    return SwipeRow(
-      itemKey: ValueKey(entry.id),
-      itemName: row.title,
+    return EntryRow.register(
+      row: transactionRow(entry, state),
+      onOpened: () => onEntryOpened(context, entry.id),
       onDeleted: () => onDeleteEntry(entry.id),
-      child: cell,
+      isLastInDay: isLastInDay,
     );
   }
 }

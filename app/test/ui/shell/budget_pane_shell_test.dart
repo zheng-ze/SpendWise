@@ -18,12 +18,14 @@ import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 
+import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/sheet_routes.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
+import '../money/money_host_support.dart';
 
 const _editLabel = 'Edit';
 const _changeLimitLabel = 'Change limit';
@@ -39,11 +41,9 @@ Future<ProviderContainer> _pumpBudgetShell(
   useWindow(tester, budgetWindow);
   final container = buildBudgetContainer(
     ledger: ledger ?? buildBudgetLedger(),
-    overrides: [
-      moneySegmentProvider.overrideWithBuild((ref, _) => MoneySegment.budgets),
-    ],
+    overrides: [startingSegment(MoneySegment.budgets)],
   );
-  container.read(budgetModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,

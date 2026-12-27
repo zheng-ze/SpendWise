@@ -9,7 +9,7 @@ import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/theme/edge_border.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const double registerDayHeaderHeight = 46;
+const double _registerDayHeaderHeight = 46;
 
 double _registerDayHeaderExtent(TextScaler textScaler) {
   final scaledDateFontSize = textScaler.scale(SpendWiseText.bodySize);
@@ -18,7 +18,7 @@ double _registerDayHeaderExtent(TextScaler textScaler) {
       DayHeader._bottomInset +
       2 * edgeThickness +
       2 * scaledDateFontSize;
-  return math.max(registerDayHeaderHeight, twoLineContentHeight);
+  return math.max(_registerDayHeaderHeight, twoLineContentHeight);
 }
 
 class DayHeader extends StatelessWidget {

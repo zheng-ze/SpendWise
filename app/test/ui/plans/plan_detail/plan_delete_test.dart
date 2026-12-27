@@ -8,7 +8,7 @@ import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_pane.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_host_support.dart';
 
@@ -71,7 +71,7 @@ void _expectPlanKept(Ledger ledger, ProviderContainer container) {
 void main() {
   const brightness = Brightness.light;
   for (final mode in _modes) {
-    final label = 'mo-plan-delete ${shellModeLabel(mode)} (light)';
+    final label = 'mo-plan-delete ${layoutModeLabel(mode)} (light)';
 
     testWidgets('$label shows the confirmation copy, Cancel writes nothing', (
       tester,

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_phase.dart';
@@ -58,9 +56,7 @@ class _OverviewTabEntry extends ConsumerWidget {
     ShellNavigator navigator() => ref.read(shellNavigatorProvider);
 
     return OverviewFlow(
-      onEntryOpened: (context, entryId) => unawaited(
-        openEditEntry(context: context, ref: ref, entryId: entryId),
-      ),
+      onEntryOpened: editEntryOpener(ref),
       onHistorySelected: () => navigator().openHistory(),
       onBudgetsSelected: () => navigator().openMoney(MoneySegment.budgets),
       onPlansSelected: () => navigator().openMoney(MoneySegment.plans),
@@ -76,8 +72,7 @@ class _HistoryTabEntry extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void openEntry(BuildContext context, String entryId) =>
-        unawaited(openEditEntry(context: context, ref: ref, entryId: entryId));
+    final openEntry = editEntryOpener(ref);
 
     return TransactionsFlow(
       trendsRouteBuilder: (onEnded) =>

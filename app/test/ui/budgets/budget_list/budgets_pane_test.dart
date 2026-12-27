@@ -19,6 +19,7 @@ import 'package:test_support/test_support.dart';
 
 import '../../../support/ignore_entry.dart';
 import '../../../support/number_pad_support.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/sheet_routes.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -175,7 +176,7 @@ void main() {
 
       await tester.pageBack();
       await tester.pump(_midTransition);
-      container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.open;
       await tester.pump();
       await tester.pumpAndSettle();
 
@@ -263,7 +264,7 @@ void main() {
       final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetLedgerFixture.notifier).state = buildBudgetLedger();
+      container.read(ledgerFixture.notifier).state = buildBudgetLedger();
       await tester.pumpAndSettle();
 
       expect(container.read(selectedBudgetProvider), isNull);
@@ -337,13 +338,13 @@ void main() {
     await tester.pumpAndSettle();
     final before = container.read(budgetDetailContextProvider('b2'));
 
-    container.read(budgetModeFixture.notifier).state = LayoutMode.phone;
+    container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
     await tester.pumpAndSettle();
     expect(container.read(budgetDetailContextProvider('b2')), before);
-    container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+    container.read(layoutModeFixture.notifier).state = LayoutMode.open;
     await tester.pumpAndSettle();
     expect(container.read(budgetDetailContextProvider('b2')), before);
-    container.read(budgetModeFixture.notifier).state = LayoutMode.desktop;
+    container.read(layoutModeFixture.notifier).state = LayoutMode.desktop;
     await tester.pumpAndSettle();
     expect(find.byType(BudgetDetailScreen), findsNothing);
     expect(find.byKey(detailPaneKey), findsOneWidget);
@@ -357,9 +358,9 @@ void main() {
       final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetModeFixture.notifier).state = LayoutMode.phone;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
       await tester.pump();
-      container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.open;
       await tester.pumpAndSettle();
 
       expect(find.byKey(detailPaneKey), findsOneWidget);
@@ -383,7 +384,7 @@ void main() {
       await tester.tap(find.text('Category budgets'));
       await tester.pumpAndSettle();
       expect(container.read(selectedBudgetProvider), 'b2');
-      container.read(budgetModeFixture.notifier).state = LayoutMode.desktop;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.desktop;
       await tester.pumpAndSettle();
       await tester.tap(find.text('Category budgets'));
       await tester.pumpAndSettle();
@@ -427,7 +428,7 @@ void main() {
       await _openLimitEditorFromPane(tester);
 
       final replacement = buildBudgetLedger();
-      container.read(budgetLedgerFixture.notifier).state = replacement;
+      container.read(ledgerFixture.notifier).state = replacement;
       await tester.pumpAndSettle();
 
       expect(_limitEditor, findsNothing);
@@ -465,13 +466,13 @@ void main() {
       final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetModeFixture.notifier).state = LayoutMode.phone;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
       await tester.pumpAndSettle();
       expect(find.byType(BudgetDetailScreen), findsOneWidget);
       expect(find.byKey(detailPaneKey), findsNothing);
       expect(container.read(selectedBudgetProvider), 'b2');
 
-      container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+      container.read(layoutModeFixture.notifier).state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(find.byType(BudgetDetailScreen), findsNothing);
       expect(find.byKey(detailPaneKey), findsOneWidget);
@@ -490,7 +491,7 @@ void main() {
       final container = await pumpBudgetHost(tester, mode: LayoutMode.phone);
       await tapBudget(tester, 'b2');
 
-      container.read(budgetLedgerFixture.notifier).state = buildBudgetLedger();
+      container.read(ledgerFixture.notifier).state = buildBudgetLedger();
       await tester.pumpAndSettle();
 
       expect(find.byType(BudgetDetailScreen), findsNothing);
@@ -562,7 +563,7 @@ Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
   await tapBudget(tester, 'b2');
   final sheet = _pushTestSheet(tester);
   await tester.pumpAndSettle();
-  container.read(budgetModeFixture.notifier).state = LayoutMode.phone;
+  container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
   expect(sheet.isCurrent, isTrue);
@@ -577,7 +578,7 @@ Future<void> _verifyDeferredPhonePage(WidgetTester tester) async {
   await closeTestSheet(tester, sheet);
   expect(find.byType(BudgetDetailScreen), findsOneWidget);
   expect(container.read(selectedBudgetProvider), 'b1');
-  container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+  container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   await tester.pumpAndSettle();
   expect(find.byType(BudgetDetailScreen), findsNothing);
   expect(find.byKey(detailPaneKey), findsOneWidget);
@@ -592,7 +593,7 @@ Future<void> _verifyUnfoldingUnderSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(sheet.nearestNonSheetPredecessor, same(page));
   expect(page.isActive, isTrue);
-  container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+  container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   await tester.pumpAndSettle();
   expect(page.isActive, isFalse);
   expect(sheet.isCurrent, isTrue);

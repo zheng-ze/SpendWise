@@ -5,27 +5,21 @@ import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
-const confirmationOpenMaxWidth = 360.0;
+const _confirmationOpenMaxWidth = 360.0;
 
-const confirmationHorizontalMargin = 24.0;
+const _confirmationHorizontalMargin = 24.0;
 
-const confirmationVerticalMargin = 24.0;
+const _confirmationVerticalMargin = 24.0;
 
-const confirmationOpenDimOpacity = 0.2;
+const _confirmationOpenDimOpacity = 0.2;
 
-const confirmationPhoneDimOpacity = 0.32;
+const _confirmationPhoneDimOpacity = 0.32;
 
-const confirmationNoInset = 0.0;
+const _confirmationTransitionMillis = 260;
 
-const Color confirmationBarrier = Colors.transparent;
+const _confirmationSlideOffsetY = 32.0;
 
-const confirmationTransitionMillis = 260;
-
-const confirmationSlideOffsetY = 32.0;
-
-const confirmationSlideOffsetFraction = 0.0;
-
-const Cubic confirmationTransitionCurve = Curves.easeOut;
+const Cubic _confirmationTransitionCurve = Curves.easeOut;
 
 Future<T?> showConfirmation<T>(
   BuildContext context, {
@@ -46,7 +40,7 @@ class _ConfirmationRoute<T> extends ModalRoute<T> {
 
   @override
   Duration get transitionDuration =>
-      const Duration(milliseconds: confirmationTransitionMillis);
+      const Duration(milliseconds: _confirmationTransitionMillis);
 
   @override
   bool get opaque => false;
@@ -55,7 +49,7 @@ class _ConfirmationRoute<T> extends ModalRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  Color? get barrierColor => confirmationBarrier;
+  Color? get barrierColor => Colors.transparent;
 
   @override
   String? get barrierLabel {
@@ -93,16 +87,13 @@ class _ConfirmationRoute<T> extends ModalRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: confirmationTransitionCurve,
+      curve: _confirmationTransitionCurve,
     );
     final slide = AnimatedBuilder(
       animation: curved,
       child: child,
       builder: (context, child) => Transform.translate(
-        offset: Offset(
-          confirmationSlideOffsetFraction,
-          (1 - curved.value) * confirmationSlideOffsetY,
-        ),
+        offset: Offset(0, (1 - curved.value) * _confirmationSlideOffsetY),
         child: child,
       ),
     );
@@ -120,10 +111,10 @@ class _ConfirmationPage<T> extends StatelessWidget {
     final open = LayoutModeScope.maybeOf(context) == LayoutMode.open;
     final railInset = open
         ? openRailGutter + MediaQuery.paddingOf(context).right
-        : confirmationNoInset;
+        : 0.0;
     final dimOpacity = open
-        ? confirmationOpenDimOpacity
-        : confirmationPhoneDimOpacity;
+        ? _confirmationOpenDimOpacity
+        : _confirmationPhoneDimOpacity;
     final dimColor = context.colors.text.withValues(alpha: dimOpacity);
     final dim = Positioned.fill(
       right: railInset,
@@ -137,12 +128,12 @@ class _ConfirmationPage<T> extends StatelessWidget {
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: confirmationHorizontalMargin,
-                    vertical: confirmationVerticalMargin,
+                    horizontal: _confirmationHorizontalMargin,
+                    vertical: _confirmationVerticalMargin,
                   ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxWidth: confirmationOpenMaxWidth,
+                      maxWidth: _confirmationOpenMaxWidth,
                     ),
                     child: Builder(builder: route.builder),
                   ),

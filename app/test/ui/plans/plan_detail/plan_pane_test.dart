@@ -5,6 +5,7 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../plans_host_support.dart';
 
@@ -41,10 +42,7 @@ void main() {
       final container = await _pump(tester, brightness);
       await tapPlan(tester, plansExpensePlan.id);
 
-      container
-          .read(plansLedgerFixture)!
-          .commands
-          .deletePlan(plansExpensePlan.id);
+      container.read(ledgerFixture)!.commands.deletePlan(plansExpensePlan.id);
       await tester.pumpAndSettle();
 
       expect(container.read(selectedPlanProvider), isNull);

@@ -11,6 +11,7 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
+import '../../support/pane_fixture.dart';
 import '../../support/sheet_routes.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
@@ -123,7 +124,7 @@ Future<void> _verifyInactiveDeferredPhonePage(WidgetTester tester) async {
   await tapBudget(tester, 'b2');
   final sheet = pushTestSheet(tester.element(find.byType(MoneyFlow)));
   await tester.pumpAndSettle();
-  container.read(budgetModeFixture.notifier).state = LayoutMode.phone;
+  container.read(layoutModeFixture.notifier).state = LayoutMode.phone;
   container.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
   await tester.pumpAndSettle();
   await closeTestSheet(tester, sheet);

@@ -3,15 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
-import 'package:spendwise/ui/common/sheets/app_sheet.dart';
-import 'package:spendwise/ui/money/money_segment.dart';
 
 import '../../support/edit_entry_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
 import 'money_host_support.dart';
 
-const _editTitle = 'Edit entry';
 const _entryName = 'Lunch';
 const _otherEntryName = 'Dinner';
 const _scrollStep = 200.0;
@@ -33,12 +30,11 @@ Ledger _ledgerWithCountedEntries() {
 }
 
 Future<void> _openCountedEntry(WidgetTester tester, LayoutMode mode) async {
-  final container = buildBudgetContainer(
+  await pumpMoneyBudgets(
+    tester,
+    mode: mode,
     ledger: _ledgerWithCountedEntries(),
-    overrides: [startingSegment(MoneySegment.budgets)],
   );
-  container.read(budgetModeFixture.notifier).state = mode;
-  await pumpMoneyApp(tester, container);
   addTearDown(() => closeAllSheets(tester));
   await tapBudget(tester, 'b2');
 
@@ -52,27 +48,13 @@ Future<void> _openCountedEntry(WidgetTester tester, LayoutMode mode) async {
   await tester.pumpAndSettle();
 }
 
-void _expectEditSheetForTappedEntry() {
-  final sheet = find.byType(AppSheet);
-  expect(sheet, findsOneWidget);
-  expect(find.text(_editTitle), findsOneWidget);
-  expect(
-    find.descendant(of: sheet, matching: find.text(_entryName)),
-    findsWidgets,
-  );
-  expect(
-    find.descendant(of: sheet, matching: find.text(_otherEntryName)),
-    findsNothing,
-  );
-}
-
 void main() {
   testWidgets('tapping a counted budget row opens Edit entry for that entry', (
     tester,
   ) async {
     await _openCountedEntry(tester, LayoutMode.phone);
 
-    _expectEditSheetForTappedEntry();
+    expectEditSheetFor(_entryName, not: _otherEntryName);
   }, timeout: uiTestTimeout);
 
   testWidgets('tapping a counted row in the budget pane opens that entry', (
@@ -80,6 +62,6 @@ void main() {
   ) async {
     await _openCountedEntry(tester, LayoutMode.open);
 
-    _expectEditSheetForTappedEntry();
+    expectEditSheetFor(_entryName, not: _otherEntryName);
   }, timeout: uiTestTimeout);
 }

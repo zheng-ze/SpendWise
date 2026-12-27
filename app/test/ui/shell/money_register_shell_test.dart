@@ -12,10 +12,24 @@ import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/ledger_overrides.dart';
+import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 import '../accounts/accounts_flow_fixture.dart';
+
+ProviderContainer _openMoneyContainer() {
+  final container = ProviderContainer(
+    overrides: [
+      ...ledgerOverrides(buildAccountsLedger()),
+      ...analysisBindings(),
+      layoutModeProvider.overrideWithValue(LayoutMode.open),
+    ],
+  );
+  addTearDown(container.dispose);
+  selectDestination(container, ShellDestination.money);
+  return container;
+}
 
 Future<void> _pumpAccountsShell(
   WidgetTester tester,
@@ -32,19 +46,8 @@ void main() {
   testWidgets(
     'scoped Transactions route survives Add presentation changes and Back',
     (tester) async {
-      tester.view.physicalSize = const Size(1024, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      late ProviderContainer container;
-      container = ProviderContainer(
-        overrides: [
-          ...ledgerOverrides(buildAccountsLedger()),
-          ...analysisBindings(),
-          layoutModeProvider.overrideWithValue(LayoutMode.open),
-        ],
-      );
-      addTearDown(container.dispose);
-      selectDestination(container, ShellDestination.money);
+      useWindow(tester, const Size(1024, 800));
+      final container = _openMoneyContainer();
 
       await _pumpAccountsShell(
         tester,
@@ -78,15 +81,7 @@ void main() {
   testWidgets(
     'returning to Money after leaving it from a scoped register shows the Accounts root',
     (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          ...ledgerOverrides(buildAccountsLedger()),
-          ...analysisBindings(),
-          layoutModeProvider.overrideWithValue(LayoutMode.open),
-        ],
-      );
-      addTearDown(container.dispose);
-      selectDestination(container, ShellDestination.money);
+      final container = _openMoneyContainer();
       await pumpShellApp(
         tester,
         container,

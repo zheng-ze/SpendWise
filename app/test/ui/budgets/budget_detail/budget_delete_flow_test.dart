@@ -8,7 +8,8 @@ import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
 import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
+import '../../../support/pane_fixture.dart';
 import '../../../support/ui_test_timeout.dart';
 import '../budget_host_support.dart';
 
@@ -87,7 +88,7 @@ Future<void> _expectEditStillWorks(WidgetTester tester, LayoutMode mode) async {
 void main() {
   for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Cancel writes nothing and '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Cancel writes nothing and '
       'Edit still works',
       (tester) async {
         final ledger = buildBudgetLedger();
@@ -104,7 +105,7 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Back writes nothing and '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Back writes nothing and '
       'Edit still works',
       (tester) async {
         final ledger = buildBudgetLedger();
@@ -121,7 +122,7 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: outside tap writes nothing '
+      'mo-budget-delete ${layoutModeLabel(mode)}: outside tap writes nothing '
       'and Edit still works',
       (tester) async {
         final ledger = buildBudgetLedger();
@@ -138,7 +139,7 @@ void main() {
     );
 
     testWidgets(
-      'mo-budget-delete ${shellModeLabel(mode)}: Delete removes the budget '
+      'mo-budget-delete ${layoutModeLabel(mode)}: Delete removes the budget '
       'once, keeps entries, closes the detail and never shows a deleted page',
       (tester) async {
         final entry = _lunch();
@@ -195,7 +196,7 @@ void main() {
     final replacement = buildBudgetLedger();
     final revision = oldLedger.revision;
 
-    container.read(budgetLedgerFixture.notifier).state = replacement;
+    container.read(ledgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
     await tester.tap(_confirmButton);
     await tester.pumpAndSettle();
@@ -228,7 +229,7 @@ void main() {
 
   for (final mode in [LayoutMode.phone, LayoutMode.open]) {
     testWidgets(
-      '${shellModeLabel(mode)}: a budget removed through the ledger closes the '
+      '${layoutModeLabel(mode)}: a budget removed through the ledger closes the '
       'detail and clears the selection',
       (tester) async {
         final ledger = buildBudgetLedger();

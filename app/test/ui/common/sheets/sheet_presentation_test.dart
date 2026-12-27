@@ -3,7 +3,7 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 
-import '../../../support/shell_labels.dart';
+import '../../../support/layout_mode_label.dart';
 
 const Map<LayoutMode, AppSheetPresentation> _expectedPresentations = {
   LayoutMode.phone: AppSheetPresentation.phone,
@@ -22,7 +22,7 @@ void main() {
   group('sheetPresentationForMode', () {
     for (final entry in _expectedPresentations.entries) {
       test(
-        'maps ${shellModeLabel(entry.key)} to ${_sheetPresentationLabel(entry.value)}',
+        'maps ${layoutModeLabel(entry.key)} to ${_sheetPresentationLabel(entry.value)}',
         () {
           expect(sheetPresentationForMode(entry.key), entry.value);
         },

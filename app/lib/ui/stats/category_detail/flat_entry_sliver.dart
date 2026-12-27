@@ -24,12 +24,12 @@ class FlatEntrySliver extends StatelessWidget {
       itemCount: rows.length,
       itemBuilder: (context, index) {
         final row = rows[index];
+        if (!state.entries.containsKey(row.id)) return const SizedBox.shrink();
         return EntryRow(
           key: ValueKey(row.id),
           row: row,
-          onDeleteEntry: onDeleteEntry,
-          onEntryOpened: onEntryOpened,
-          state: state,
+          onOpened: () => onEntryOpened(context, row.id),
+          onDeleted: () => onDeleteEntry(row.id),
         );
       },
     );

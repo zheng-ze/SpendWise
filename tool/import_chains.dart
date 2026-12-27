@@ -1,3 +1,5 @@
+import 'findings.dart';
+
 class ImportEdge {
   const ImportEdge(this.target, this.line);
 
@@ -10,6 +12,12 @@ typedef ImportGraph = Map<String, List<ImportEdge>>;
 typedef NodeTest = bool Function(String node);
 
 const chainArrow = ' -> ';
+
+Finding chainFinding(RepoRule rule, ImportGraph graph, List<String> chain) {
+  final source = chain.first;
+  final edge = graph[source]!.firstWhere((edge) => edge.target == chain[1]);
+  return rule.at(source, edge.line, detail: chain.join(chainArrow));
+}
 
 bool _never(String node) => false;
 

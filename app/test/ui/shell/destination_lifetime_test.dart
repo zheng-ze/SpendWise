@@ -27,7 +27,6 @@ import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/stats/trends_flow.dart';
-import 'package:spendwise/ui/stats/trends_route.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_chrome.dart';
 import 'package:spendwise/ui/transactions/history_trends_request.dart';
@@ -37,6 +36,7 @@ import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 import '../../support/ignore_entry.dart';
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
+import '../../support/pane_fixture.dart';
 import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
@@ -44,9 +44,7 @@ import '../../support/ui_test_timeout.dart';
 import '../budgets/budget_host_support.dart';
 import '../overview/overview_fixture.dart';
 import 'boot_chrome_host.dart';
-
-TransitionRoute<void> _trendsRoute(VoidCallback onEnded) =>
-    TrendsRoute(onEnded: onEnded, onEntryOpened: ignoreEntry);
+import 'trends_route_host.dart';
 
 void main() {
   testWidgets(
@@ -59,8 +57,9 @@ void main() {
         tester,
         container,
         bodies: {
-          ShellDestination.history: (_) =>
-              const TransactionsFlow(trendsRouteBuilder: _trendsRoute),
+          ShellDestination.history: (_) => const TransactionsFlow(
+            trendsRouteBuilder: trendsRouteIgnoringEntries,
+          ),
         },
       );
 
@@ -108,8 +107,9 @@ void main() {
             onBudgetSelected: ignoreBudget,
             onEntryOpened: ignoreEntry,
           ),
-          ShellDestination.history: (_) =>
-              const TransactionsFlow(trendsRouteBuilder: _trendsRoute),
+          ShellDestination.history: (_) => const TransactionsFlow(
+            trendsRouteBuilder: trendsRouteIgnoringEntries,
+          ),
         },
       );
       await tester.runAsync(() => settleAnalysis(container, ledger));
@@ -403,7 +403,7 @@ Future<ProviderContainer> _pumpMoneyAndHistory(
 ) async {
   useWindow(tester, const Size(1024, 800));
   final container = buildBudgetContainer(ledger: ledger);
-  container.read(budgetModeFixture.notifier).state = LayoutMode.open;
+  container.read(layoutModeFixture.notifier).state = LayoutMode.open;
   selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,
@@ -451,7 +451,7 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
     ],
   );
   if (mode == LayoutMode.open) useWindow(tester, _openWindow);
-  container.read(budgetModeFixture.notifier).state = mode;
+  container.read(layoutModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.overview);
   await pumpBootChrome(tester, container);
   await tester.runAsync(() => settleAnalysis(container, ledger));

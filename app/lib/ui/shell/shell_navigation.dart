@@ -11,14 +11,17 @@ newPlanEntryRequestProvider =
       OneShotRequestNotifier.new,
     );
 
-final Provider<void> moneySegmentResetProvider = Provider.autoDispose<void>((
-  ref,
-) {
-  ref.listen(selectedDestinationProvider, (_, next) {
-    if (next == ShellDestination.money) return;
-    ref.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
-  });
-});
+final Provider<void> shellNavigationLifetimeProvider =
+    Provider.autoDispose<void>((ref) {
+      ref
+        ..listen(historyTrendsRequestProvider, (_, _) {})
+        ..listen(moneySegmentProvider, (_, _) {})
+        ..listen(pendingBudgetSelectionProvider, (_, _) {})
+        ..listen(selectedDestinationProvider, (_, next) {
+          if (next == ShellDestination.money) return;
+          ref.read(moneySegmentProvider.notifier).value = MoneySegment.accounts;
+        });
+    });
 
 final Provider<ShellNavigator> shellNavigatorProvider =
     Provider.autoDispose<ShellNavigator>(ShellNavigator.new);

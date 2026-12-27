@@ -3,13 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/clock_providers.dart';
-import 'package:spendwise/ui/budgets/budget_list/budget_selection.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/navigation_metrics_constants.dart';
 import 'package:spendwise/ui/common/layout/window_pane_scope.dart';
 import 'package:spendwise/ui/common/lists/edge_divider.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
-import 'package:spendwise/ui/money/money_segment.dart';
 import 'package:spendwise/ui/shell/day_ticker.dart';
 import 'package:spendwise/ui/shell/desktop_sidebar.dart';
 import 'package:spendwise/ui/shell/open_rail.dart';
@@ -17,7 +15,6 @@ import 'package:spendwise/ui/shell/phone_bar.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/shell/shell_navigation.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
-import 'package:spendwise/ui/transactions/history_trends_request.dart';
 
 const _noSafeLeftInset = 0.0;
 const _noRailGutter = 0.0;
@@ -43,10 +40,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listenManual(newPlanEntryRequestProvider, (_, request) {
       if (request != null) _schedulePlanEntryPickup();
     });
-    ref.listenManual(historyTrendsRequestProvider, (_, _) {});
-    ref.listenManual(moneySegmentProvider, (_, _) {});
-    ref.listenManual(moneySegmentResetProvider, (_, _) {});
-    ref.listenManual(pendingBudgetSelectionProvider, (_, _) {});
+    ref.listenManual(shellNavigationLifetimeProvider, (_, _) {});
     _schedulePlanEntryPickup();
   }
 
@@ -101,16 +95,16 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final selected = ref.watch(selectedDestinationProvider);
     final mode = ref.watch(layoutModeProvider);
-    final suppressNavigation = ref.watch(
-      sheetOccupancyProvider.select((o) => o.suppressesNavigation),
-    );
+    final open = mode == LayoutMode.open;
+    final suppressNavigation =
+        open &&
+        ref.watch(sheetOccupancyProvider.select((o) => o.suppressesNavigation));
     _ensureTicker(ref.watch(clockProvider));
 
     void select(ShellDestination destination) {
       ref.read(selectedDestinationProvider.notifier).value = destination;
     }
 
-    final open = mode == LayoutMode.open;
     final rail = !open
         ? null
         : suppressNavigation
