@@ -387,7 +387,8 @@ order: `domain` imports none of `analysis`, `ocr` or `app`; `analysis` imports n
 `ocr`; `ocr` imports none of the others. BOUND-4, 5, 11 to 17 are analyzer lints, so they fail on every
 file; `duplicate_import` and `unnecessary_import` are compiler diagnostics that fail the same way. BOUND-8 and BOUND-21
 are `graph` rules: BOUND-8 reports every file of a file-level import cycle (imports and exports,
-including conditional ones, over the `lib/` files of every package) when any file of the cycle is in
+including conditional ones, over the `lib/`, `test/`, `integration_test/`, `test_driver/`, `tool/`
+and `bin/` files of every package) when any file of the cycle is in
 the checked set; BOUND-21 compares each `pubspec.yaml` dependency with the `package:` imports of that
 package's Dart files and its `analysis_options.yaml`, and checks a package when any of its files is
 in the checked set. `build_runner`, `drift_dev` and `coverage` are command-line tools with no import,
@@ -403,7 +404,7 @@ Every folder that is not named here is a feature. Both rules follow imports and 
 outside `app/lib/ui/` and stop at the first UI file, and neither has an exception list. BOUND-24
 reports every offending pair of a UI file and the UI file it reaches. BOUND-25 applies the same order
 to each Dart file under `app/test/ui/<folder>/`, reports its shortest offending chain, and reports a
-file that sits directly under `app/test/ui/`. Unlike BOUND-8, they also read the test folders.
+file that sits directly under `app/test/ui/`.
 With a changed set, both report a chain only when one of its files is in the set.
 
 BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,

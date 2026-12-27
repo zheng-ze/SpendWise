@@ -44,7 +44,6 @@ const List<RepoRule> graphRules = [
 const _optionsFile = 'analysis_options.yaml';
 const _includeKey = 'include';
 const _driftPrefix = 'package:drift/';
-const _libOnly = ['lib'];
 const _commandLineOnlyDependencies = {'build_runner', 'drift_dev', 'coverage'};
 final _packageReference = RegExp('package:([a-z0-9_]+)/');
 
@@ -75,24 +74,16 @@ void _addDriftLeaves(ImportGraph graph) {
   }
 }
 
-Iterable<String> _filesIn(
-  RepoPackage package,
-  RepoFiles files,
-  List<String> directories,
-) => [
-  for (final directory in directories)
+Iterable<String> _filesIn(RepoPackage package, RepoFiles files) => [
+  for (final directory in sourceDirectories)
     ...dartFilesUnder(files, '${package.path}/$directory'),
 ];
 
-ImportGraph importGraph(
-  List<RepoPackage> packages,
-  RepoFiles files, {
-  List<String> directories = _libOnly,
-}) {
+ImportGraph importGraph(List<RepoPackage> packages, RepoFiles files) {
   final byName = {for (final package in packages) package.name: package};
   final graph = <String, List<ImportEdge>>{};
   for (final package in packages) {
-    for (final file in _filesIn(package, files, directories)) {
+    for (final file in _filesIn(package, files)) {
       final path = normalizePath(file);
       graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }

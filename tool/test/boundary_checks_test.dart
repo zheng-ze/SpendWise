@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 
 import '../boundary_lines.dart';
 import '../convention_rules.dart';
-import '../dart_imports.dart';
 import '../import_graph.dart';
 import '../pubspec_rules.dart';
 import '../repo_packages.dart';
@@ -48,10 +47,7 @@ const _budgetsTest = 'app/test/ui/budgets/budgets_test.dart';
 const _budgetsHelper = 'app/test/ui/budgets/helper.dart';
 
 List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
-  for (final finding in uiReachFindings(
-    importGraph(const [_appPackage], MemoryFiles(files)),
-    selected: selected,
-  ))
+  for (final finding in uiReachFindings(_testGraph(files), selected: selected))
     '$finding',
 ];
 
@@ -63,11 +59,8 @@ String _imports(String path) =>
 
 const _supportImport = "import '../../support/host.dart';\n";
 
-ImportGraph _testGraph(Map<String, String> files) => importGraph(
-  const [_appPackage],
-  MemoryFiles(files),
-  directories: sourceDirectories,
-);
+ImportGraph _testGraph(Map<String, String> files) =>
+    importGraph(const [_appPackage], MemoryFiles(files));
 
 List<String> _layers(Map<String, String> files, {Set<String>? selected}) => [
   for (final finding in uiLayerFindings(_testGraph(files), selected: selected))
@@ -340,6 +333,30 @@ flutter:
       expect('${result.stderr}', contains('$_importedPath:1: [BOUND-8]'));
       expect('${result.stderr}', contains('extract the shared type'));
     });
+
+    test('BOUND-8 reports a cycle between two test files', () async {
+      final repo = await _repo({
+        _budgetsTest: "import 'helper.dart';\n",
+        _budgetsHelper: "import 'budgets_test.dart';\n",
+      });
+      final result = await runCli(_cli, repo, _boundaries);
+      expect(result.exitCode, 1);
+      expect('${result.stderr}', contains('$_budgetsTest:1: [BOUND-8]'));
+      expect('${result.stderr}', contains('$_budgetsHelper:1: [BOUND-8]'));
+    });
+
+    test(
+      'BOUND-8 accepts test files that import lib without a cycle',
+      () async {
+        final repo = await _repo({
+          _importedPath: '',
+          _supportFile: _imports(_importedPath),
+          'app/test/importer_test.dart': _imports(_importedPath),
+        });
+        final result = await runCli(_cli, repo, _boundaries);
+        expect(result.exitCode, 0);
+      },
+    );
 
     test('BOUND-8 follows relative, export and conditional edges', () async {
       final repo = await _repo({
