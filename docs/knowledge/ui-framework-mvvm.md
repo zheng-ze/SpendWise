@@ -560,6 +560,8 @@ once (ADR-0059); URL-addressed routing does not model that.
   `LayoutModeScope`, falling back to phone, retains it, publishes it through `AppSheetAlertSlot` and reads it for its barrier. The page
   computes docked bounds from its own `MediaQuery` through `resolvePaneGeometry`, so the
   shell supplies no geometry.
+  Every sheet height is kept at zero or above, because iOS can briefly report a keyboard inset taller
+  than the window. The next inset restores the sheet (`app_sheet_keyboard_test.dart`).
   Open and desktop always dock in the right column, whether or not a detail is showing. Phone
   remains a bottom sheet. Docked surfaces use a transparent, dismissible full-window barrier;
   phone sheets dim the window. No centered desktop dialog exists for AppSheets; the shared
