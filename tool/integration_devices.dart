@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'integration_plan.dart';
+import 'stop_process.dart';
 
 const _bootTimeout = Duration(minutes: 5);
 const _exitTimeout = Duration(seconds: 30);
@@ -219,8 +220,7 @@ Future<Future<void> Function()> _logSimulatorApp(
     process.stderr.listen(log.add),
   ];
   return () async {
-    process.kill();
-    await process.exitCode.timeout(_exitTimeout, onTimeout: () => 1);
+    await stopProcess(process, grace: _exitTimeout);
     for (final subscription in output) {
       await subscription.cancel();
     }
@@ -353,8 +353,7 @@ Future<DeviceLease> _bootEmulator(
     if (owned && !exited) {
       await _succeeds(sdk.adb, ['-s', id, 'emu', 'kill']);
     }
-    process.kill();
-    await process.exitCode.timeout(_exitTimeout, onTimeout: () => 1);
+    await stopProcess(process, grace: _exitTimeout);
     for (final subscription in output) {
       await subscription.cancel();
     }
