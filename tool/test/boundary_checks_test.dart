@@ -789,6 +789,7 @@ flutter:
       'a new folder test to a feature': ('invoices', _budgetsFile),
       'a common test to a feature': ('common', _plansFile),
       'a base test to common': ('theme', _commonFile),
+      'a symbol map test to common': ('symbol_map', _commonFile),
     };
 
     for (final MapEntry(key: name, value: (unit, to)) in allowed.entries) {

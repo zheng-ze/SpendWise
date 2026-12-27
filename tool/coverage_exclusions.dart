@@ -6,7 +6,6 @@ const _excludedUiDirectories = ['lib/ui/theme/', 'lib/ui/money/'];
 const _excludedFiles = [
   'lib/persistence/database/tables.dart',
   'lib/ui/common/charts/week_strip.dart',
-  'lib/ui/common/inputs/form_scaffold.dart',
   'lib/ui/common/inputs/month_year_selector.dart',
   'lib/ui/common/lists/column_text.dart',
   'lib/ui/overview/overview_notice_slot.dart',

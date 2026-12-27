@@ -585,8 +585,8 @@ once (ADR-0059); URL-addressed routing does not model that.
   announces after a push, and `nearestNonSheetPredecessor` skips nested AppSheets. No observer or
   foreground-page classification exists. (`app/lib/ui/common/sheets/app_sheet_route.dart`)
   The state exposes installed/exiting occupancy and shell coverage, which `isCovered` derives from
-  the shell's own route. `AppShell` watches `hasSheets`, `suppressesNavigation` and
-  `isCovered` through `select`, and `BudgetsFlow` listens with `listenManual`. The notifier
+  the shell's own route. `WindowPaneScope` watches `hasSheets` and `isCovered` through `select`,
+  `AppShell` watches `suppressesNavigation` in open mode only, and `BudgetsFlow` listens with `listenManual`. The notifier
   publishes state from a frame callback, coalesced, because registration happens during the
   Navigator flush. Restoration follows the next build, allowing a completion continuation to install the
   next sheet first. The shell derives open-rail suppression
@@ -594,7 +594,8 @@ once (ADR-0059); URL-addressed routing does not model that.
   `SheetNavigationScope`. Phone
   keeps its tab bar mounted and sheets cover it. Desktop keeps one sidebar beneath the modal barrier, so tapping it dismisses the sheet
   without selecting a destination. (`app/lib/ui/common/sheets/sheet_occupancy.dart`,
-  `app/lib/ui/shell/app_shell.dart`, `app/lib/ui/common/layout/pane_host.dart`)
+  `app/lib/ui/shell/app_shell.dart`, `app/lib/ui/common/layout/window_pane_scope.dart`,
+  `app/lib/ui/common/layout/pane_host.dart`)
   Sheets dismiss through their mounted route context or captured exact route. A Flow's
   `navigatorContext` can refer to a different Navigator. Budgets ships this exact-route session
   pattern: `_FormSession` and `_EditSession` in `budgets_flow.dart` each hold a shared `SheetSession`

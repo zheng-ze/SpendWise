@@ -18,7 +18,13 @@ const uiTestLayerRule = RepoRule(
 const _shellUnit = 'shell';
 const _moneyUnit = 'money';
 const _commonUnit = 'common';
-const _baseUnits = {'format', 'theme', 'strings', 'symbol_map.dart'};
+const _baseUnits = {
+  'format',
+  'theme',
+  'strings',
+  'symbol_map',
+  'symbol_map.dart',
+};
 const _shellRank = 4;
 const _moneyRank = 3;
 const _featureRank = 2;
