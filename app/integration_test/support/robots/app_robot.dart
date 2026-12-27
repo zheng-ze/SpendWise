@@ -28,10 +28,7 @@ class AppRobot {
   }
 
   Future<void> type(Finder field, String text) async {
-    await tester.waitFor(field);
-    await tester.ensureVisible(field);
-    await tester.tap(field);
-    await tester.settle();
+    await tap(field);
     await tester.enterText(field, text);
     await tester.settle();
   }
