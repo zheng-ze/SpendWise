@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,8 @@ import 'package:spendwise/ui/common/sheets/sheet_presentation.dart';
 import 'package:spendwise/ui/theme/palette_colors.dart';
 
 const Offset _paintOrigin = Offset.zero;
+
+const _noKeyboardInset = 0.0;
 
 Future<T?> showAppSheet<T>(
   BuildContext context, {
@@ -199,8 +202,9 @@ class _AppSheetPageState<T> extends State<_AppSheetPage<T>> {
     final phone = presentation == AppSheetPresentation.phone;
     final desktop = presentation == AppSheetPresentation.desktop;
     final open = presentation == AppSheetPresentation.open;
+    final keyboardInset = math.max(_noKeyboardInset, viewInsets.bottom);
     final sheet = Padding(
-      padding: EdgeInsets.only(bottom: viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: keyboardInset),
       child: Builder(builder: widget.route.builder),
     );
     final bounds = phone ? null : _dockedBounds(size, padding, desktop);

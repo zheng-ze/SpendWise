@@ -1,16 +1,13 @@
 import 'package:domain/domain.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/ui/format/money_format.dart';
 
-import '../support/flow_app.dart';
+import '../support/expectations.dart';
 import '../support/flow_test.dart';
 import '../support/ledger_queries.dart';
-import '../support/robots/app_robot.dart';
-import '../support/robots/budget_robot.dart';
-import '../support/robots/entry_robot.dart';
+import '../support/robots/accounts_robot.dart';
+import '../support/robots/budgets_robot.dart';
+import '../support/robots/settings_robot.dart';
+import '../support/robots/transactions_robot.dart';
 import '../support/seed.dart';
-import '../support/settle.dart';
 
 const _checking = 'DBS Checking';
 const _card = 'Amex Card';
@@ -28,28 +25,20 @@ void entryFlows() {
   flowTest('archive-entry', 'restores and purges from the bin', _archive);
 }
 
-Future<void> _expectBalance(
-  AppRobot robot,
-  Account account,
-  Decimal balance,
-) async {
-  await robot.openAccounts();
-  await robot.expectAccountBalance(account, balance);
-}
-
-Future<void> _expense(WidgetTester tester, FlowApp app) async {
+Future<void> _expense(FlowApp app) async {
   const name = 'Flow noodle lunch';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
+  final budgets = BudgetsRobot(app);
   final dining = app.ledger.categoryNamed('Dining');
   final checking = app.ledger.accountNamed(_checking);
   final limit = Decimal.fromInt(500);
   final amount = Decimal.parse('12.34');
-  app.ledger.commands.addBudget(dining.id, limit);
+  await seedBudget(app, dining.id, limit);
   final balance = app.ledger.totalOf(checking) - amount;
   final spent = app.ledger.spentInMonth(dining, app.now) + amount;
-  await tester.settle();
 
-  await robot.addEntry(
+  await transactions.addEntry(
     name: name,
     amount: '$amount',
     category: dining.name,
@@ -57,22 +46,21 @@ Future<void> _expense(WidgetTester tester, FlowApp app) async {
   );
 
   await app.verifyAcrossRelaunch(() async {
-    await robot.searchHistory(name);
-    await tester.waitFor(robot.shownText(name));
-    await _expectBalance(robot, checking, balance);
-    await robot.openBudgets();
-    await tester.waitFor(find.text(budgetAmounts(spent, limit)));
+    await transactions.expectInSearch(name);
+    await accounts.openAndExpectBalance(checking, balance);
+    await budgets.expectBudget(spent: spent, limit: limit);
   });
 }
 
-Future<void> _income(WidgetTester tester, FlowApp app) async {
+Future<void> _income(FlowApp app) async {
   const name = 'Flow side job';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final amount = Decimal.parse('45.60');
   final balance = app.ledger.totalOf(checking) + amount;
 
-  await robot.addEntry(
+  await transactions.addEntry(
     kind: 'Income',
     name: name,
     amount: '$amount',
@@ -81,14 +69,14 @@ Future<void> _income(WidgetTester tester, FlowApp app) async {
   );
 
   await app.verifyAcrossRelaunch(() async {
-    await robot.searchHistory(name);
-    await tester.waitFor(robot.shownText(name));
-    await _expectBalance(robot, checking, balance);
+    await transactions.expectInSearch(name);
+    await accounts.openAndExpectBalance(checking, balance);
   });
 }
 
-Future<void> _transferToPocket(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
+Future<void> _transferToPocket(FlowApp app) async {
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final savings = app.ledger.accountNamed(_savings);
   final amount = Decimal.parse('75.25');
@@ -98,7 +86,7 @@ Future<void> _transferToPocket(WidgetTester tester, FlowApp app) async {
   final holiday = app.ledger.pocketNamed(_pocket);
   final pocketBalance = app.ledger.balanceOf(holiday.id) + amount;
 
-  await robot.addTransfer(
+  await transactions.addTransfer(
     name: 'Flow holiday top up',
     amount: '$amount',
     from: _checking,
@@ -108,16 +96,18 @@ Future<void> _transferToPocket(WidgetTester tester, FlowApp app) async {
 
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.netWorth, netWorth);
-    await _expectBalance(robot, checking, from);
-    await robot.expectAccountBalance(savings, to);
-    await tester.waitFor(find.text(formatSignedMoney(netWorth)));
-    await robot.expandPockets(savings);
-    await robot.expectPocketBalance(holiday, pocketBalance);
+    await accounts.open();
+    await accounts.expectNetWorth(netWorth);
+    await accounts.expectBalance(checking, from);
+    await accounts.expectBalance(savings, to);
+    await accounts.expandPockets(savings);
+    await accounts.expectPocketBalance(holiday, pocketBalance);
   });
 }
 
-Future<void> _cardPayment(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
+Future<void> _cardPayment(FlowApp app) async {
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final card = app.ledger.accountNamed(_card);
   final amount = Decimal.parse('50');
@@ -125,7 +115,7 @@ Future<void> _cardPayment(WidgetTester tester, FlowApp app) async {
   final from = app.ledger.totalOf(checking) - amount;
   final owed = app.ledger.totalOf(card) + amount;
 
-  await robot.addTransfer(
+  await transactions.addTransfer(
     name: 'Flow card payment',
     amount: '$amount',
     from: _checking,
@@ -135,110 +125,106 @@ Future<void> _cardPayment(WidgetTester tester, FlowApp app) async {
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.netWorth, netWorth);
     expect(app.ledger.totalOf(card), owed);
-    await _expectBalance(robot, checking, from);
+    await accounts.openAndExpectBalance(checking, from);
   });
 }
 
-Entry _seedDining(FlowApp app, String name, String amount) => seedEntry(
+Future<Entry> _seedDining(FlowApp app, String name, String amount) => seedEntry(
   app,
   name,
   amount,
   categoryID: app.ledger.categoryNamed('Dining').id,
 );
 
-Future<void> _edit(WidgetTester tester, FlowApp app) async {
+Future<void> _edit(FlowApp app) async {
   const name = 'Flow edit me';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final savings = app.ledger.accountNamed(_savings);
   final checkingBefore = app.ledger.totalOf(checking);
   final savingsBefore = app.ledger.totalOf(savings);
   final holiday = app.ledger.pocketNamed(_pocket);
   final edited = Decimal.parse('31.50');
-  _seedDining(app, name, '-20');
-  await tester.settle();
+  await _seedDining(app, name, '-20');
 
-  await robot.openEntry(name);
-  await robot.enterAmount('$edited');
-  await robot.choosePocket('account', _savings, _pocket);
-  await robot.updateEntry();
+  await transactions.openEntry(name);
+  await transactions.enterAmount('$edited');
+  await transactions.moveToPocket(account: _savings, pocket: _pocket);
+  await transactions.updateEntry();
 
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.entryNamed(name).amount, -edited);
     expect(app.ledger.entryNamed(name).sourceID, holiday.id);
-    await _expectBalance(robot, checking, checkingBefore);
-    await robot.expectAccountBalance(savings, savingsBefore - edited);
+    await accounts.openAndExpectBalance(checking, checkingBefore);
+    await accounts.expectBalance(savings, savingsBefore - edited);
   });
 }
 
-Future<void> _editTransfer(WidgetTester tester, FlowApp app) async {
+Future<void> _editTransfer(FlowApp app) async {
   const name = 'Flow move funds';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final savings = app.ledger.accountNamed(_savings);
   final netWorth = app.ledger.netWorth;
   final from = app.ledger.totalOf(checking);
   final to = app.ledger.totalOf(savings);
   final edited = Decimal.parse('65');
-  seedEntry(app, name, '40', destinationID: savings.id);
-  await tester.settle();
+  await seedEntry(app, name, '40', destinationID: savings.id);
 
-  await robot.openEntry(name);
-  await robot.enterAmount('$edited');
-  await robot.updateEntry();
+  await transactions.openEntry(name);
+  await transactions.enterAmount('$edited');
+  await transactions.updateEntry();
 
   await app.verifyAcrossRelaunch(() async {
     expect(app.ledger.netWorth, netWorth);
-    await _expectBalance(robot, checking, from - edited);
-    await robot.expectAccountBalance(savings, to + edited);
+    await accounts.openAndExpectBalance(checking, from - edited);
+    await accounts.expectBalance(savings, to + edited);
   });
 }
 
-Future<void> _delete(WidgetTester tester, FlowApp app) async {
+Future<void> _delete(FlowApp app) async {
   const name = 'Flow delete me';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
   final balance = app.ledger.totalOf(checking);
-  final entry = _seedDining(app, name, '-18.75');
-  await tester.settle();
+  final entry = await _seedDining(app, name, '-18.75');
 
-  await robot.open('History');
-  final row = find.byKey(ValueKey(entry.id));
-  await robot.scrollTo(row);
-  await robot.swipeLeft(row);
-  await robot.confirmDelete();
+  await transactions.swipeAwayEntry(entry.id);
 
   await app.verifyAcrossRelaunch(() async {
-    await _expectBalance(robot, checking, balance);
+    await accounts.openAndExpectBalance(checking, balance);
     expect(app.ledger.entriesNamed(name), isEmpty);
     expect(app.ledger.state.binnedEntries, isEmpty);
   });
 }
 
-Future<void> _archive(WidgetTester tester, FlowApp app) async {
+Future<void> _archive(FlowApp app) async {
   const kept = 'Flow archive and restore';
   const purged = 'Flow archive and purge';
-  final robot = AppRobot(tester);
+  final transactions = TransactionsRobot(app);
+  final accounts = AccountsRobot(app);
+  final settings = SettingsRobot(app);
   final checking = app.ledger.accountNamed(_checking);
-  final first = _seedDining(app, kept, '-11');
-  final second = _seedDining(app, purged, '-13');
+  final first = await _seedDining(app, kept, '-11');
+  final second = await _seedDining(app, purged, '-13');
   final withBoth = app.ledger.totalOf(checking);
-  await tester.settle();
 
   for (final name in [kept, purged]) {
-    await robot.openEntry(name);
-    await robot.tapKey('edit-entry-delete');
+    await transactions.openEntry(name);
+    await transactions.binOpenEntry();
   }
   expect(app.ledger.state.binnedEntries.keys, {first.id, second.id});
 
-  await robot.openRecycleBin();
-  await robot.swipeRight(robot.shownText(kept));
-  await robot.swipeLeft(robot.shownText(purged));
-  await robot.confirmDelete();
-  await robot.back();
+  await settings.openRecycleBin();
+  await settings.restoreFromBin(kept);
+  await settings.purgeFromBin(purged);
+  await settings.leaveRecycleBin();
 
   await app.verifyAcrossRelaunch(() async {
-    await _expectBalance(robot, checking, withBoth - second.amount);
+    await accounts.openAndExpectBalance(checking, withBoth - second.amount);
     expect(app.ledger.entriesNamed(kept), hasLength(1));
     expect(app.ledger.entriesNamed(purged), isEmpty);
     expect(app.ledger.state.binnedEntries, isEmpty);

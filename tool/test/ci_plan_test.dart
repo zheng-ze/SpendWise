@@ -5,9 +5,11 @@ import 'package:test/test.dart';
 
 import '../ci_plan.dart';
 import '../ci_rules.dart';
+import '../flow_shards.dart';
 import '../git_changed.dart';
 import '../repo_packages.dart';
 
+import 'support/flow_repository.dart';
 import 'support/memory_files.dart';
 import 'support/repository_files.dart';
 import 'support/temp_repo.dart';
@@ -62,6 +64,7 @@ Map<String, String> _repository() => {
   'packages/ocr/lib/ocr.dart': '',
   'packages/ocr/test/ocr_test.dart': "import 'package:ocr/ocr.dart';",
   'packages/ocr/test/fixtures_corpus_test.dart': '',
+  ...flowEntryFiles(),
   'app/lib/main.dart': "import 'screen.dart';",
   'app/lib/screen.dart': '',
   'app/lib/unreached.dart': '',
@@ -327,6 +330,7 @@ void main() {
   group('CI and analysis options run everything but the flows', () {
     for (final path in [
       'analysis_options.yaml',
+      'app/analysis_options.yaml',
       'tool/analysis_options.yaml',
       '.github/workflows/quality.yml',
     ]) {
@@ -361,15 +365,25 @@ void main() {
       'tool/repo_packages.dart',
       'tool/line_matches.dart',
       'tool/stop_process.dart',
+      'tool/flow_selection.dart',
+      'tool/ui_units.dart',
     ]) {
       test('runs every flow for $path', () {
         expect(platformsFor(path), _allPlatforms);
       });
     }
 
-    test('runs no flow for the conventions checker', () {
-      expect(platformsFor('tool/conventions.dart'), isEmpty);
-    });
+    for (final path in [
+      'tool/conventions.dart',
+      'tool/ui_layers.dart',
+      'tool/findings.dart',
+      'tool/import_chains.dart',
+      'tool/source_roots.dart',
+    ]) {
+      test('runs no flow for $path', () {
+        expect(platformsFor(path), isEmpty);
+      });
+    }
   });
 
   test('an unrecognised path runs everything on every platform', () {
@@ -612,6 +626,115 @@ void main() {
       'macOS': 'macos-26',
       'Linux': 'ubuntu-24.04',
       'Windows': 'windows-2022',
+    });
+  });
+
+  group('flow groups', () {
+    const budgetsScreen = 'app/lib/ui/budgets/budgets_screen.dart';
+
+    Map<String, String> repository() => {..._repository(), ...flowRepository()};
+
+    Map<String, String> integration(Set<String> changed) =>
+        _plan(changed, repository: repository()).outputs(Workflow.integration);
+
+    Map<String, List<String>> jobs(Set<String> changed) => {
+      for (final job in _decoded(integration(changed)['flow-matrix']!))
+        '${job['platform']} ${job['shard']}': (job['groups'] as String).split(
+          ',',
+        ),
+    };
+
+    test('drop empty shards and keep the number of the others', () {
+      expect(jobs({budgetsScreen}), {
+        'android 1': ['entries'],
+        'android 3': ['budgets'],
+        'linux 1': ['entries'],
+        'linux 2': ['budgets'],
+        'windows 1': ['entries'],
+        'windows 2': ['budgets'],
+      });
+    });
+
+    test('are every group on a runner platform and not on the others', () {
+      final selected = jobs({'app/ios/Runner/file', budgetsScreen});
+
+      expect(selected['ios 1'], flowGroups.keys);
+      expect(selected['android 1'], ['entries']);
+      expect(selected['linux 2'], ['budgets']);
+      expect(selected.keys, isNot(contains('macos 1')));
+    });
+
+    test('are every group for platform-dependent Dart', () {
+      final selected = jobs({'app/lib/persistence/database/database.dart'});
+
+      expect(selected['macos 1'], flowGroups.keys);
+    });
+
+    test('leave the matrix empty when no group is affected', () {
+      expect(integration({'app/integration_test/app_test.dart'}), {
+        'flows': 'false',
+        'flow-matrix': '[]',
+        'arm64': 'false',
+      });
+    });
+
+    test('are the union over platforms in group order', () {
+      final plan = _plan({
+        'app/lib/ui/settings/settings_screen.dart',
+        budgetsScreen,
+      }, repository: repository());
+
+      expect(plan.flows.selected.toList(), [
+        'entries',
+        'budgets',
+        'preferences',
+      ]);
+    });
+
+    test('are listed in the summary with their first reason', () {
+      final summary = _plan({
+        budgetsScreen,
+        'app/lib/ui/budgets/budgets_header.dart',
+      }, repository: repository()).summary(Workflow.integration);
+
+      expect(
+        summary,
+        contains(
+          '- `budgets` flows: `app/lib/ui/budgets/budgets_header.dart` is in '
+          'a feature this group covers.\n',
+        ),
+      );
+      expect('flows: '.allMatches(summary), hasLength(2));
+    });
+
+    test('name the rule that runs every group', () {
+      final summary = _plan({
+        'app/ios/Runner/file',
+      }).summary(Workflow.integration);
+
+      expect(
+        summary,
+        contains(
+          '- `boot` flows: `app/ios/Runner/file` runs every group: '
+          'the ios runner folder.',
+        ),
+      );
+    });
+
+    test('say there was no base', () {
+      expect(
+        _plan(null).summary(Workflow.integration),
+        contains('- `boot` flows: no base to compare with'),
+      );
+    });
+
+    test('are not looked up for other workflows', () {
+      final repository = _repository()
+        ..remove('app/integration_test/support/flow_app.dart');
+      final plan = _plan({'app/lib/screen.dart'}, repository: repository);
+
+      expect(plan.summary(Workflow.quality), isNot(contains('flows:')));
+      expect(() => plan.outputs(Workflow.integration), throwsStateError);
     });
   });
 

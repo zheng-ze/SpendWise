@@ -13,22 +13,49 @@ enum FlowPlatform {
 }
 
 const _platformFlag = '--platform';
-const fullSuitePath = 'integration_test/app_test.dart';
+const _fullSuitePath = 'integration_test/app_test.dart';
 const flowDriverPath = 'test_driver/integration_test.dart';
 const _apkPath = 'build/app/outputs/flutter-apk/app-debug.apk';
 const _simulatorAppPath = 'build/ios/iphonesimulator/Runner.app';
 const _flowFlag = '--flow';
+const _baseFlag = '--base';
+const Set<String> _flags = {_platformFlag, _flowFlag, _baseFlag};
 const flowTargetPath = 'build/integration/flow_target.dart';
 final _standardPhone = RegExp(r'\.iPhone-(\d+)(-Pro)?$');
 final _androidImage = RegExp(r'^android-(\d+(?:\.\d+)?)/([^/]+)/([^/]+)$');
 
 class RunRequest {
-  const RunRequest({this.platforms = const {}, this.flows = const {}});
+  const RunRequest({
+    this.platforms = const {},
+    this.flows = const {},
+    this.base,
+  });
 
   final Set<FlowPlatform> platforms;
   final Set<String> flows;
+  final String? base;
 
-  String get target => flows.isEmpty ? fullSuitePath : flowTargetPath;
+  String get target => flows.isEmpty ? _fullSuitePath : flowTargetPath;
+
+  RunRequest? narrowedTo(Set<String> affected) => affected.isEmpty
+      ? null
+      : RunRequest(platforms: platforms, flows: affected);
+}
+
+Iterable<(String, String)> flagValues(
+  List<String> arguments,
+  Set<String> flags,
+) sync* {
+  for (var i = 0; i < arguments.length; i += 2) {
+    final flag = arguments[i];
+    if (!flags.contains(flag)) {
+      throw FormatException('Unknown argument: $flag');
+    }
+    if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
+      throw FormatException('$flag needs a value');
+    }
+    yield (flag, arguments[i + 1]);
+  }
 }
 
 RunRequest parseArguments(
@@ -37,25 +64,26 @@ RunRequest parseArguments(
 }) {
   final platforms = <FlowPlatform>{};
   final flows = <String>{};
-  for (var i = 0; i < arguments.length; i += 2) {
-    final flag = arguments[i];
-    if (flag != _platformFlag && flag != _flowFlag) {
-      throw FormatException('Unknown argument: $flag');
+  String? base;
+  for (final (flag, value) in flagValues(arguments, _flags)) {
+    switch (flag) {
+      case _platformFlag:
+        platforms.add(_platformNamed(value));
+      case _baseFlag:
+        base = value;
+      default:
+        flows.add(_flowNamed(value, flowNames));
     }
-    if (i + 1 == arguments.length) {
-      throw FormatException('$flag needs a value');
-    }
-    final value = arguments[i + 1];
-    if (flag == _platformFlag) {
-      platforms.add(_platformNamed(value));
-      continue;
-    }
-    if (!flowNames.contains(value)) {
-      throw _unknownName('flow', value, flowNames);
-    }
-    flows.add(value);
   }
-  return RunRequest(platforms: platforms, flows: flows);
+  if (base != null && flows.isNotEmpty) {
+    throw const FormatException('$_baseFlag cannot be used with $_flowFlag');
+  }
+  return RunRequest(platforms: platforms, flows: flows, base: base);
+}
+
+String _flowNamed(String name, Iterable<String> valid) {
+  if (valid.contains(name)) return name;
+  throw _unknownName('flow', name, valid);
 }
 
 FlowPlatform _platformNamed(String name) {

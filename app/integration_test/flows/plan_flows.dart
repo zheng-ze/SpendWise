@@ -1,15 +1,11 @@
 import 'package:domain/domain.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:spendwise/ui/common/inputs/amount_field.dart';
 import 'package:test_support/test_support.dart';
 
-import '../support/flow_app.dart';
+import '../support/expectations.dart';
 import '../support/flow_test.dart';
 import '../support/ledger_queries.dart';
-import '../support/robots/app_robot.dart';
-import '../support/robots/entry_robot.dart';
-import '../support/settle.dart';
+import '../support/robots/plans_robot.dart';
+import '../support/robots/transactions_robot.dart';
 
 const _name = 'Flow gym';
 const _checking = 'DBS Checking';
@@ -28,15 +24,13 @@ void planFlows() {
   flowTest('plan-delete', 'generates nothing afterwards', _remove);
 }
 
-Future<void> _addPlan(AppRobot robot, String amount) async {
-  await robot.startEntry();
-  await robot.enterAmount(amount);
-  await robot.enterName(_name);
-  await robot.choose('category', 'Dining');
-  await robot.choose('account', _checking);
-  await robot.choose('repeat', 'Every month');
-  await robot.saveEntry();
-}
+Future<void> _addPlan(FlowApp app) => TransactionsRobot(app).addEntry(
+  name: _name,
+  amount: '30',
+  category: 'Dining',
+  account: _checking,
+  repeat: 'Every month',
+);
 
 List<DateTime> _dates(FlowApp app) =>
     [for (final entry in app.ledger.entriesNamed(_name)) entry.date]..sort();
@@ -47,13 +41,12 @@ Future<void> _advanceTo(FlowApp app, DateTime now) async {
   await app.resume();
 }
 
-Future<void> _recurrence(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
+Future<void> _recurrence(FlowApp app) async {
   final march = DateTime.utc(2026, 3, 15);
   final april = DateTime.utc(2026, 4, 15);
   final may = DateTime.utc(2026, 5, 15);
 
-  await _addPlan(robot, '30');
+  await _addPlan(app);
   expect(_dates(app), [march]);
 
   await _advanceTo(app, localDateTime(2026, 4, 15, 12));
@@ -66,13 +59,11 @@ Future<void> _recurrence(WidgetTester tester, FlowApp app) async {
   await app.relaunch();
   await app.relaunch();
   expect(_dates(app), [march, april, may]);
-  await robot.searchHistory(_name);
-  await tester.waitFor(robot.shownText(_name));
+  await TransactionsRobot(app).expectInSearch(_name);
 }
 
-Future<void> _monthEnd(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addPlan(robot, '30');
+Future<void> _monthEnd(FlowApp app) async {
+  await _addPlan(app);
 
   app.now = localDateTime(2026, 5, 31, 12);
   await app.relaunch();
@@ -84,29 +75,24 @@ Future<void> _monthEnd(WidgetTester tester, FlowApp app) async {
   ]);
 }
 
-Future<void> _deleted(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addPlan(robot, '30');
+Future<void> _deleted(FlowApp app) async {
+  await _addPlan(app);
   final generated = app.ledger.entryNamed(_name);
 
-  await robot.open('History');
-  final row = find.byKey(ValueKey(generated.id));
-  await robot.scrollTo(row);
-  await robot.swipeLeft(row);
-  await robot.confirmDelete();
+  await TransactionsRobot(app).swipeAwayEntry(generated.id);
 
   await _advanceTo(app, localDateTime(2026, 3, 16, 12));
   await app.relaunch();
   expect(app.ledger.entriesNamed(_name), isEmpty);
 }
 
-Future<void> _edited(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addPlan(robot, '30');
+Future<void> _edited(FlowApp app) async {
+  final transactions = TransactionsRobot(app);
+  await _addPlan(app);
 
-  await robot.openEntry(_name);
-  await robot.enterAmount('31');
-  await robot.updateEntry();
+  await transactions.openEntry(_name);
+  await transactions.enterAmount('31');
+  await transactions.updateEntry();
 
   await _advanceTo(app, localDateTime(2026, 3, 16, 12));
   await app.relaunch();
@@ -114,21 +100,18 @@ Future<void> _edited(WidgetTester tester, FlowApp app) async {
   expect(amounts, [Decimal.fromInt(-31)]);
 }
 
-Future<void> _openPlan(AppRobot robot, FlowApp app) async {
+Future<void> _openPlan(PlansRobot plans, FlowApp app) async {
   final plan = app.ledger.state.plans.values
       .where((plan) => plan.template.name == _name)
       .single;
-  await robot.openPlans();
-  await robot.tapKey('plan-${plan.id}');
+  await plans.openPlan(plan.id);
 }
 
-Future<void> _edit(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addPlan(robot, '30');
-  await _openPlan(robot, app);
-  await robot.tapText('Edit plan');
-  await robot.type(find.byType(AmountField), '45');
-  await robot.tapButton('Save plan');
+Future<void> _edit(FlowApp app) async {
+  final plans = PlansRobot(app);
+  await _addPlan(app);
+  await _openPlan(plans, app);
+  await plans.changeAmount('45');
 
   app.now = localDateTime(2026, 4, 15, 12);
   await app.relaunch();
@@ -143,12 +126,11 @@ Future<void> _edit(WidgetTester tester, FlowApp app) async {
   });
 }
 
-Future<void> _remove(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
-  await _addPlan(robot, '30');
-  await _openPlan(robot, app);
-  await robot.tapText('Delete plan');
-  await robot.confirmDelete();
+Future<void> _remove(FlowApp app) async {
+  final plans = PlansRobot(app);
+  await _addPlan(app);
+  await _openPlan(plans, app);
+  await plans.deletePlan();
 
   app.now = localDateTime(2026, 5, 16, 12);
   await app.relaunch();

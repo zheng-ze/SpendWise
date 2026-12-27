@@ -2,11 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'ci_plan.dart';
 import 'flow_shards.dart';
+import 'git_changed.dart';
 import 'integration_devices.dart';
 import 'integration_plan.dart';
 
+const _usage =
+    'usage: dart tool/integration.dart [--platform <name>]... '
+    '[--flow <name>... | --base <ref>]';
 const _usageExitCode = 64;
+const _noPackagesExitCode = 1;
 const _interruptExitCode = 130;
 const _flutterTimeout = Duration(minutes: 45);
 const _drainTimeout = Duration(seconds: 30);
@@ -16,13 +22,17 @@ const _resultsPath = 'build/integration';
 final Uri _app = Platform.script.resolve('../app/');
 
 Future<void> main(List<String> arguments) async {
-  final RunRequest request;
+  final RunRequest? request;
   try {
-    request = parseArguments(arguments, flowNames: flowGroups.keys);
+    request = _requestFor(arguments);
   } on FormatException catch (error) {
-    _fail(error.message);
+    _fail('${error.message}\n$_usage');
+    return;
+  } on GitFailure catch (failure) {
+    _fail(failure.message, gitFailureExitCode);
     return;
   }
+  if (request == null) return;
   final available = await availablePlatforms();
   final missing = unavailableRequests(request, available);
   if (missing.isNotEmpty) {
@@ -50,6 +60,30 @@ Future<void> main(List<String> arguments) async {
   if (interrupted.isCompleted) exitCode = _interruptExitCode;
 }
 
+RunRequest? _requestFor(List<String> arguments) {
+  final request = parseArguments(arguments, flowNames: flowGroups.keys);
+  final base = request.base;
+  return base == null ? request : _affectedSince(request, base);
+}
+
+RunRequest? _affectedSince(RunRequest request, String base) {
+  final plan = planSince(base);
+  if (plan == null) {
+    _fail(
+      'No packages found; run from the repository root',
+      _noPackagesExitCode,
+    );
+    return null;
+  }
+  final narrowed = request.narrowedTo(plan.flows.selected);
+  stdout.writeln(
+    narrowed == null
+        ? 'No flow group is affected since $base.'
+        : 'Flow groups affected since $base: ${narrowed.flows.join(', ')}',
+  );
+  return narrowed;
+}
+
 void _writeFlowTarget(Set<String> flows) {
   final groups = [
     for (final MapEntry(:key, :value) in flowGroups.entries)
@@ -68,9 +102,9 @@ Future<void> _keepDisplayAwake() async {
   ], mode: ProcessStartMode.detached);
 }
 
-void _fail(String message) {
+void _fail(String message, [int code = _usageExitCode]) {
   stderr.writeln(message);
-  exitCode = _usageExitCode;
+  exitCode = code;
 }
 
 String _names(Iterable<FlowPlatform> platforms) =>

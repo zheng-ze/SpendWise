@@ -53,6 +53,8 @@ the same PR.
 | BOUND-23 | an app/lib/ui import chain that reaches Drift, persistence/, import/ or ledger/ | depend on an interface provider in app/lib/boot/ and bind it in app_bindings.dart | graph | none | #688 | enforced |
 | BOUND-24 | an app/lib/ui import of a higher UI layer or of another feature | move the shared code down a layer or take a required callback | graph | none | #776 | enforced |
 | BOUND-25 | an app/test/ui file that reaches a UI layer its folder may not use | host the feature alone or move the test to the matching folder | graph | none | #776 | enforced |
+| BOUND-26 | a flow import or export other than dart:, domain, test_support, robots and flow support files | put the screen access in a robot under support/robots/ | regex | none | #781 | enforced |
+| BOUND-27 | a feature without its robot, or a robot that reaches another feature | give each feature a <feature>_robot.dart that imports it and no other | graph | none | #781 | enforced |
 | TEST-1 | skip, solo, retry, fail() and markTestSkipped in tests | delete or fix the test | regex | none | #727 | enforced |
 | TEST-2 | a test whose only assertions are isNotNull or anything | assert the value | regex | none | #727 | enforced |
 | TEST-3 | throwsException and throwsA on anything, Object, Exception or Error | use a specific exception type | regex | none | #727 | enforced |
@@ -406,6 +408,19 @@ reports every offending pair of a UI file and the UI file it reaches. BOUND-25 a
 to each Dart file under `app/test/ui/<folder>/`, reports its shortest offending chain, and reports a
 file that sits directly under `app/test/ui/`.
 With a changed set, both report a chain only when one of its files is in the set.
+
+BOUND-26 and BOUND-27 keep the integration flow selection narrow; see
+`docs/knowledge/integration-flows.md`. BOUND-26 is an allowlist for the files under
+`app/integration_test/flows/`: `dart:` libraries, `package:domain/`, `package:test_support/`,
+`../support/flow_test.dart`, `expectations.dart`, `ledger_queries.dart`, `seed.dart` and
+`../support/robots/<name>_robot.dart`. It reads conditional imports on a `dart.` condition and either
+quote style. BOUND-27 takes its features from the import graph: each folder of `app/lib/ui/` that is a
+feature, and `app/lib/import/`. Each has `app/integration_test/support/robots/<folder>_robot.dart`,
+which directly imports a file of that feature. No robot reaches a file of another feature, directly
+or through other files, and a robot named after no feature reaches none. The rule does not follow
+`flow_app.dart`, which boots the whole app. With a changed set, a missing robot or missing direct
+import is reported when a file of its feature or any robot is in the set, and a wrong reach when a
+file of its chain is in the set.
 
 BOUND-9, 10, 19 and 20 are `pubspec` rules that read `dependencies`,
 `dev_dependencies` and `dependency_overrides` of every package listed in `tool/packages.txt`, plus the root and

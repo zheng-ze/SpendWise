@@ -1,18 +1,16 @@
 import 'dart:convert';
 
-import 'package:flutter_test/flutter_test.dart';
-
-import '../support/flow_app.dart';
+import '../support/expectations.dart';
 import '../support/flow_test.dart';
-import '../support/robots/app_robot.dart';
-import '../support/settle.dart';
+import '../support/robots/boot_robot.dart';
+import '../support/robots/navigation_robot.dart';
 
 void bootFlows() {
   flowTest('boot-failure', 'recovers on retry', _recover);
 }
 
-Future<void> _recover(WidgetTester tester, FlowApp app) async {
-  final robot = AppRobot(tester);
+Future<void> _recover(FlowApp app) async {
+  final boot = BootRobot(app);
   await app.background();
   await app.close();
   await app.resume();
@@ -20,11 +18,11 @@ Future<void> _recover(WidgetTester tester, FlowApp app) async {
   app.databaseFile.writeAsBytesSync(utf8.encode('not a database ' * 100));
 
   await app.launch();
-  await tester.waitFor(robot.shownText("Couldn't load your data"));
+  await boot.expectLoadFailure();
 
   app.databaseFile.writeAsBytesSync(good);
-  await robot.tapText('Try again');
+  await boot.retry();
 
   expect(app.ledger.state.entries, isNotEmpty);
-  await robot.open('History');
+  await NavigationRobot(app).openHistory();
 }

@@ -9,6 +9,7 @@ import '../pubspec_rules.dart';
 import '../repo_packages.dart';
 import '../ui_layers.dart';
 
+import 'support/app_import.dart';
 import 'support/compiled_cli.dart';
 import 'support/memory_files.dart';
 import 'support/temp_repo.dart';
@@ -53,9 +54,6 @@ List<String> _reach(Map<String, String> files, {Set<String>? selected}) => [
 
 String _found(String path, int line, List<String> chain) =>
     '${uiReachRule.at(path, line, detail: chain.join(' -> '))}';
-
-String _imports(String path) =>
-    "import 'package:spendwise/${path.substring('app/lib/'.length)}';\n";
 
 const _supportImport = "import '../../support/host.dart';\n";
 
@@ -350,8 +348,8 @@ flutter:
       () async {
         final repo = await _repo({
           _importedPath: '',
-          _supportFile: _imports(_importedPath),
-          'app/test/importer_test.dart': _imports(_importedPath),
+          _supportFile: appImport(_importedPath),
+          'app/test/importer_test.dart': appImport(_importedPath),
         });
         final result = await runCli(_cli, repo, _boundaries);
         expect(result.exitCode, 0);
@@ -690,13 +688,13 @@ flutter:
 
     for (final MapEntry(key: name, value: (from, to)) in allowed.entries) {
       test('allows $name', () {
-        expect(_layers({from: _imports(to), to: ''}), isEmpty);
+        expect(_layers({from: appImport(to), to: ''}), isEmpty);
       });
     }
 
     for (final MapEntry(key: name, value: (from, to)) in banned.entries) {
       test('reports $name', () {
-        final found = _layers({from: '\n${_imports(to)}', to: ''});
+        final found = _layers({from: '\n${appImport(to)}', to: ''});
 
         expect(found, [
           _upward([from, to], line: 2),
@@ -707,7 +705,7 @@ flutter:
     test('allows a file to import its own folder', () {
       const other = 'app/lib/ui/plans/other.dart';
 
-      expect(_layers({_plansFile: _imports(other), other: ''}), isEmpty);
+      expect(_layers({_plansFile: appImport(other), other: ''}), isEmpty);
     });
 
     test('follows exports', () {
@@ -723,7 +721,7 @@ flutter:
 
     test('reports every offending import of one file', () {
       final found = _layers({
-        _commonFile: '${_imports(_shellFile)}${_imports(_plansFile)}',
+        _commonFile: '${appImport(_shellFile)}${appImport(_plansFile)}',
         _shellFile: '',
         _plansFile: '',
       });
@@ -737,8 +735,8 @@ flutter:
     test('reaches UI through a boot file and stops at that file', () {
       final found = _layers({
         _plansFile: _uiToBoot,
-        _bootPath: _imports(_commonFile),
-        _commonFile: _imports(_moneyFile),
+        _bootPath: appImport(_commonFile),
+        _commonFile: appImport(_moneyFile),
         _moneyFile: '',
       });
 
@@ -750,7 +748,7 @@ flutter:
     test('reports a higher layer behind a boot file', () {
       final found = _layers({
         _plansFile: _uiToBoot,
-        _bootPath: _imports(_shellFile),
+        _bootPath: appImport(_shellFile),
         _shellFile: '',
       });
 
@@ -764,9 +762,9 @@ flutter:
       const middle = 'app/lib/boot/e.dart';
       final files = {
         _plansFile: "$_uiToBoot import 'package:spendwise/boot/d.dart';\n",
-        _bootPath: _imports(_shellFile),
+        _bootPath: appImport(_shellFile),
         longer: "import 'e.dart';\n",
-        middle: _imports(_shellFile),
+        middle: appImport(_shellFile),
         _shellFile: '',
       };
 
@@ -778,7 +776,7 @@ flutter:
 
     test('the CLI reports the import', () async {
       final repo = await _repo({
-        _plansFile: _imports(_budgetsFile),
+        _plansFile: appImport(_budgetsFile),
         _budgetsFile: '',
       });
 
@@ -813,7 +811,7 @@ flutter:
       test('allows $name', () {
         final path = 'app/test/ui/$unit/a_test.dart';
 
-        expect(_testLayers({path: _imports(to), to: ''}), isEmpty);
+        expect(_testLayers({path: appImport(to), to: ''}), isEmpty);
       });
     }
 
@@ -821,7 +819,7 @@ flutter:
       test('reports $name', () {
         final path = 'app/test/ui/$unit/a_test.dart';
 
-        expect(_testLayers({path: _imports(to), to: ''}), [
+        expect(_testLayers({path: appImport(to), to: ''}), [
           _reached([path, to]),
         ]);
       });
@@ -830,7 +828,7 @@ flutter:
     test('reports the shell behind a support helper', () {
       final found = _testLayers({
         _budgetsTest: _supportImport,
-        _supportFile: _imports(_shellFile),
+        _supportFile: appImport(_shellFile),
         _shellFile: '',
       });
 
@@ -841,8 +839,8 @@ flutter:
 
     test('reports the shell behind main.dart', () {
       final found = _testLayers({
-        _budgetsTest: _imports(_mainFile),
-        _mainFile: _imports(_shellFile),
+        _budgetsTest: appImport(_mainFile),
+        _mainFile: appImport(_shellFile),
         _shellFile: '',
       });
 
@@ -853,8 +851,8 @@ flutter:
 
     test('checks only the first UI file of a chain', () {
       final found = _testLayers({
-        _budgetsTest: _imports(_budgetsFile),
-        _budgetsFile: _imports(_shellFile),
+        _budgetsTest: appImport(_budgetsFile),
+        _budgetsFile: appImport(_shellFile),
         _shellFile: '',
       });
 
@@ -863,7 +861,7 @@ flutter:
 
     test('reports a helper that is not a test file', () {
       final found = _testLayers({
-        _budgetsHelper: _imports(_plansFile),
+        _budgetsHelper: appImport(_plansFile),
         _plansFile: '',
       });
 
@@ -883,8 +881,8 @@ flutter:
 
     test('reports only the shortest chain of a file', () {
       final found = _testLayers({
-        _budgetsTest: '$_supportImport${_imports(_plansFile)}',
-        _supportFile: _imports(_shellFile),
+        _budgetsTest: '$_supportImport${appImport(_plansFile)}',
+        _supportFile: appImport(_shellFile),
         _shellFile: '',
         _plansFile: '',
       });
@@ -897,7 +895,7 @@ flutter:
     test('a changed set reports a chain when only the middle changed', () {
       final files = {
         _budgetsTest: _supportImport,
-        _supportFile: _imports(_shellFile),
+        _supportFile: appImport(_shellFile),
         _shellFile: '',
       };
 
@@ -910,7 +908,7 @@ flutter:
     test('the CLI reports the chain', () async {
       final repo = await _repo({
         _budgetsTest: _supportImport,
-        _supportFile: _imports(_shellFile),
+        _supportFile: appImport(_shellFile),
         _shellFile: '',
       });
 
@@ -931,7 +929,7 @@ flutter:
       });
 
       final result = await _runOnFeature(repo, {
-        _supportFile: _imports(_shellFile),
+        _supportFile: appImport(_shellFile),
       });
 
       expect('${result.stderr}', contains('$_budgetsTest:1: [BOUND-25]'));

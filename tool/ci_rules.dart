@@ -55,7 +55,6 @@ String? owningPackage(String path, Iterable<String> packagePaths) =>
     packagePaths.where((root) => path.startsWith('$root/')).firstOrNull;
 
 const toolingEntryPoints = {'tool/ci_plan.dart', 'tool/integration.dart'};
-const flowEntryPoints = {'app/$fullSuitePath', 'app/$flowDriverPath'};
 const Set<FlowPlatform> _reachedPlatforms = {
   FlowPlatform.android,
   FlowPlatform.windows,

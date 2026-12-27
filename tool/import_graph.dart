@@ -4,6 +4,7 @@ import 'package:yaml/yaml.dart';
 
 import 'dart_imports.dart';
 import 'findings.dart';
+import 'flow_rules.dart';
 import 'import_chains.dart';
 import 'pubspec_rules.dart';
 import 'repo_files.dart';
@@ -39,6 +40,7 @@ const List<RepoRule> graphRules = [
   uiReachRule,
   uiLayerRule,
   uiTestLayerRule,
+  flowRobotRule,
 ];
 
 const _optionsFile = 'analysis_options.yaml';
@@ -74,16 +76,11 @@ void _addDriftLeaves(ImportGraph graph) {
   }
 }
 
-Iterable<String> _filesIn(RepoPackage package, RepoFiles files) => [
-  for (final directory in sourceDirectories)
-    ...dartFilesUnder(files, '${package.path}/$directory'),
-];
-
 ImportGraph importGraph(List<RepoPackage> packages, RepoFiles files) {
   final byName = {for (final package in packages) package.name: package};
   final graph = <String, List<ImportEdge>>{};
   for (final package in packages) {
-    for (final file in _filesIn(package, files)) {
+    for (final file in sourceFiles(package, files)) {
       final path = normalizePath(file);
       graph[path] = _edgesOf(path, files.read(file) ?? '', byName);
     }

@@ -17,7 +17,10 @@ dart tool/integration.dart
 
 `--platform ios|android|macos|linux|windows` and `--flow <name>` (both repeatable) narrow the run,
 where `<name>` is a group in `flowGroups` (`tool/flow_shards.dart`); an unknown name lists the valid
-ones. The runner creates a throwaway simulator or
+ones. `--base <ref>` runs the groups that CI would plan on any platform for `<ref>...HEAD`, on the
+requested or available platforms. It reads committed changes only, so commit first, and it must run
+from the repository root. It cannot be combined with `--flow`. When no group is selected it says so
+and exits 0 (`_affectedSince` in `tool/integration.dart`). The runner creates a throwaway simulator or
 emulator and deletes it afterwards (`tool/integration_devices.dart`). An emulator that ignores the first
 stop signal for 30 seconds is force-killed (`tool/stop_process.dart`), because Dart does not exit while
 a process it started still runs. A named platform the machine
@@ -47,13 +50,63 @@ when a job fails.
 finish, which deletes its data. Never point them at a device or simulator that holds real SpendWise
 data.
 
+## Which groups run
+
+CI plans a set of groups for each platform (`planFor` in `tool/ci_plan.dart`), as the union over the
+changed files. A rule in `tool/ci_rules.dart` either runs every group on its `flows` platforms, or
+follows imports and asks `FlowSelection.groupsFor` (`tool/flow_selection.dart`) for its
+`flowsWhenReached` platforms. Without a base, as on `main`, every group runs on every platform.
+
+`groupsFor` applies the first case that matches:
+
+1. **Shared** - the file is reached from the `app/lib` imports of `flow_app.dart` without entering a
+   feature, or from the test driver: every group.
+2. **Feature** - the file is under a feature (a feature folder of `app/lib/ui/`, or
+   `app/lib/import/`; `featureRootOf` in `tool/ui_units.dart`): the groups whose imports reached that
+   feature, also for a deleted file. When none did and the app uses the feature: every group.
+3. **Reached** - some group's flow file reaches the file: those groups. Reaching one file of a
+   feature reaches all of its files.
+4. **Uncovered** - the app uses the file and no group reaches it: every group.
+5. Otherwise no group. `app/integration_test/app_test.dart` is such a file, because CI passes
+   `--flow`; `tool/test/integration_registration_test.dart` checks it.
+
+The groups follow from the imports, so there is no table to maintain.
+`tool/test/flow_guard_test.dart` checks the result against the real repository. A platform's shards
+are fixed (`flowShards` in `tool/flow_shards.dart`); CI filters each shard to the selected groups,
+keeps its number and drops an empty one. The job summary names each selected group with one reason.
+
+A regression in a feature that a flow only passes through, without its robot importing it, can first
+show on `main`.
+
+## Robots
+
+A flow holds named robot actions, robot expectations, ledger checks through `app.ledger` and
+`FlowApp` lifecycle calls. It imports only what BOUND-26 allows (`docs/BANNED.md`), so every screen
+it touches is visible to the selection through a robot's imports.
+
+A robot lives in `app/integration_test/support/robots/`, keeps a private `ScreenDriver`
+(`support/screen_driver.dart`) and imports the widgets of its own feature to scope its finders.
+`navigation_robot.dart` and `boot_robot.dart` reach no feature. A feature robot may use
+`NavigationRobot`. Controls of shared overlays, such as delete confirmations and picker sheets, are
+found globally.
+
+A list builds only the rows near its viewport, and the viewport can stay short after a keyboard
+closes: Android has kept the keyboard inset after the keyboard was gone. A robot therefore calls
+`ScreenDriver.scrollTo` before it uses a row that can sit below the first screen.
+
+For a new feature folder, add `robots/<folder>_robot.dart` that imports a file of the feature and no
+other feature (BOUND-27), then use it from a flow. Until a flow reaches the feature, a change to it
+runs every group.
+
 ## Key files
 
 - `app/integration_test/app_test.dart` - runs every flow group.
 - `tool/flow_shards.dart` - the flow groups and each platform's shards.
+- `tool/flow_selection.dart` - the groups a changed file selects.
+- `tool/flow_rules.dart` - the robot rule (BOUND-27).
 - `app/integration_test/flows/` - the flows; `support/flow_test.dart` declares one.
 - `app/integration_test/support/flow_app.dart` - `FlowApp`: launch, background, resume, relaunch.
-- `app/integration_test/support/robots/` - screen actions shared by the flows.
+- `app/integration_test/support/robots/` - the screen actions of the flows.
 - `app/test_driver/integration_test.dart` - fails the run unless every declared flow passed, and
   writes failure screenshots.
 - `.github/workflows/integration.yml` - a matrix of platform shards, the Android arm64 build and the
@@ -61,11 +114,12 @@ data.
 - `tool/ci_gate.sh` - the `Quality`, `Integration` and `Security` summary checks. Each fails unless
   every job in its workflow passed, or was skipped because `changes` set the output named after that
   job to `false`.
-- `tool/ci_plan.dart` - picks the platforms on a PR: Dart changes the flows reach run Android,
-  Windows and Linux; `app/<platform>/` runs that platform; dependency, database, `platform_info` and
-  `ui/common/layout/layout_mode.dart` changes run all five, as do `tool/ci_plan.dart`,
-  `tool/integration.dart` and everything they import, `tool/ci_gate.sh`, `tool/packages.txt`, the CI
-  actions and `integration.yml`. Other tooling changes run no flow. `main` always runs all five.
+- `tool/ci_plan.dart` - picks the platforms and groups on a PR: Dart changes the app or flows reach
+  run their groups on Android, Windows and Linux; `app/<platform>/` runs every group on that
+  platform; dependency, database, `platform_info` and `ui/common/layout/layout_mode.dart` changes run
+  every group on all five, as do `tool/ci_plan.dart`, `tool/integration.dart` and everything they
+  import, `tool/ci_gate.sh`, `tool/packages.txt`, the CI actions and `integration.yml`. Other tooling
+  changes run no flow. `main` always runs all five.
 
 ## Gotchas
 
@@ -80,8 +134,8 @@ data.
 - Preferences are an in-memory mock (`SharedPreferences.setMockInitialValues` in
   `support/flow_app.dart`), so the preference flows prove that a setting survives an app relaunch,
   not that it reaches disk. The mock also keeps a developer's real settings untouched.
-- A layout can still move after a robot scrolls to its target and leave it covered. `AppRobot`
-  scrolls again until the target can be hit (`support/robots/app_robot.dart`), and taps anyway after
+- A layout can still move after a robot scrolls to its target and leave it covered. `ScreenDriver`
+  scrolls again until the target can be hit (`support/screen_driver.dart`), and taps anyway after
   its attempts run out.
 - A flow that passes its time limit stops at its next `settle`
   (`support/flow_abort.dart`).

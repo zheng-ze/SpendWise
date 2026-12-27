@@ -98,6 +98,57 @@ void main() {
     }
   });
 
+  group('--base', () {
+    test('is read with the platforms', () {
+      final request = _parse(['--base', 'main', '--platform', 'ios']);
+
+      expect(request.base, 'main');
+      expect(request.platforms, {FlowPlatform.ios});
+      expect(request.flows, isEmpty);
+    });
+
+    for (final arguments in [
+      ['--base', 'main', '--flow', 'plans'],
+      ['--flow', 'plans', '--base', 'main'],
+    ]) {
+      test('rejects $arguments', () {
+        expect(
+          () => _parse(arguments),
+          throwsA(
+            isA<FormatException>().having(
+              (error) => error.message,
+              'message',
+              '--base cannot be used with --flow',
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final arguments in [
+      ['--base'],
+      ['--base', ''],
+    ]) {
+      test('needs a value in $arguments', () {
+        expect(() => _parse(arguments), throwsFormatException);
+      });
+    }
+
+    test('runs the affected groups on the requested platforms', () {
+      final request = _parse(['--base', 'main', '--platform', 'ios']);
+
+      final narrowed = request.narrowedTo({'plans'})!;
+
+      expect(narrowed.flows, {'plans'});
+      expect(narrowed.platforms, {FlowPlatform.ios});
+      expect(narrowed.target, flowTargetPath);
+    });
+
+    test('runs nothing when no group is affected', () {
+      expect(_parse(['--base', 'main']).narrowedTo({}), isNull);
+    });
+  });
+
   group('appBuild', () {
     AppBuild? build(FlowPlatform platform, {String abi = 'x86_64'}) =>
         appBuild(platform, target: flowTargetPath, hostAbi: abi);

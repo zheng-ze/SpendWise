@@ -150,6 +150,7 @@ _expectedScopes = {
   'BOUND-7': (include: _flutterRoots, exclude: _none),
   'BOUND-18': (include: _appLibRoots, exclude: _widgetSeams),
   'BOUND-22': (include: ['app/lib/boot/'], exclude: _none),
+  'BOUND-26': (include: ['app/integration_test/flows/'], exclude: _none),
   'WIDG-2': (include: _uiRoots, exclude: _none),
   'WIDG-3': (include: _uiRoots, exclude: _none),
   'WIDG-6': (include: _uiRoots, exclude: _none),

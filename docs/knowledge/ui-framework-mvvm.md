@@ -562,6 +562,8 @@ once (ADR-0059); URL-addressed routing does not model that.
   shell supplies no geometry.
   Every sheet height is kept at zero or above, because iOS can briefly report a keyboard inset taller
   than the window. The next inset restores the sheet (`app_sheet_keyboard_test.dart`).
+  The route also treats a keyboard inset below zero as zero: the iOS engine passes on the raw value of
+  the keyboard's spring animation, which can swing past its end, and `Padding` rejects a negative value.
   Open and desktop always dock in the right column, whether or not a detail is showing. Phone
   remains a bottom sheet. Docked surfaces use a transparent, dismissible full-window barrier;
   phone sheets dim the window. No centered desktop dialog exists for AppSheets; the shared

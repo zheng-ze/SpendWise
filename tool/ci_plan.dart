@@ -4,6 +4,7 @@ import 'dart:math' show min;
 
 import 'ci_rules.dart';
 import 'dart_imports.dart';
+import 'flow_selection.dart';
 import 'flow_shards.dart';
 import 'git_changed.dart';
 import 'integration_plan.dart';
@@ -35,14 +36,35 @@ const _testSuffix = '_test.dart';
 const _testConfiguration = '$_testDirectory/flutter_test_config.dart';
 const _filesPerShard = 34;
 const _maximumShards = 8;
+const _noBaseReason = 'no base to compare with, so everything runs';
 
 final RegExp _pathDependency = RegExp(r'^\s+path:\s*(\S+)', multiLine: true);
 final RegExp _buildRunner = RegExp(r'^\s+build_runner:', multiLine: true);
 
 enum Workflow { quality, integration, security }
 
+class FlowPlan {
+  final Map<FlowPlatform, Set<String>> groups = {};
+  final Map<String, String> reasons = {};
+
+  Set<String> get selected => {
+    for (final name in flowGroups.keys)
+      if (reasons.containsKey(name)) name,
+  };
+
+  void add(Set<FlowPlatform> platforms, Map<String, String> added) {
+    if (added.isEmpty) return;
+    for (final platform in platforms) {
+      (groups[platform] ??= {}).addAll(added.keys);
+    }
+    for (final MapEntry(:key, :value) in added.entries) {
+      reasons.putIfAbsent(key, () => value);
+    }
+  }
+}
+
 class CiPlan {
-  const CiPlan({
+  CiPlan({
     required this.reasons,
     required this.packages,
     required this.tests,
@@ -52,7 +74,7 @@ class CiPlan {
     required this.domainTests,
     required this.analysisTests,
     required this.appCoverage,
-    required this.platforms,
+    required this._planFlows,
     required this.arm64,
     required this.lockfileIntegrity,
   });
@@ -66,9 +88,11 @@ class CiPlan {
   final bool domainTests;
   final bool analysisTests;
   final bool appCoverage;
-  final Set<FlowPlatform> platforms;
+  final FlowPlan Function() _planFlows;
   final bool arm64;
   final bool lockfileIntegrity;
+
+  late final FlowPlan flows = _planFlows();
 
   bool runsTests(String package) => switch (package) {
     domainPath => domainTests,
@@ -78,11 +102,7 @@ class CiPlan {
 
   Map<String, String> outputs(Workflow workflow) => switch (workflow) {
     Workflow.quality => _qualityOutputs(),
-    Workflow.integration => {
-      'flows': '${platforms.isNotEmpty}',
-      'flow-matrix': jsonEncode(_flowMatrix()),
-      'arm64': '$arm64',
-    },
+    Workflow.integration => _integrationOutputs(),
     Workflow.security => {'lockfile-integrity': '$lockfileIntegrity'},
   };
 
@@ -109,9 +129,21 @@ class CiPlan {
     };
   }
 
-  List<Map<String, Object>> _flowMatrix() => [
-    for (final platform in FlowPlatform.values)
-      if (platforms.contains(platform)) ..._flowJobs(platform),
+  Map<String, String> _integrationOutputs() {
+    final matrix = [
+      for (final platform in FlowPlatform.values)
+        ..._flowJobs(platform, flows.groups[platform] ?? const {}),
+    ];
+    return {
+      'flows': '${matrix.isNotEmpty}',
+      'flow-matrix': jsonEncode(matrix),
+      'arm64': '$arm64',
+    };
+  }
+
+  List<String> _flowLines() => [
+    for (final name in flows.selected)
+      '- `$name` flows: ${flows.reasons[name]}.',
   ];
 
   String summary(Workflow workflow) => [
@@ -119,6 +151,7 @@ class CiPlan {
     '',
     for (final reason in reasons) '- $reason',
     '',
+    if (workflow == Workflow.integration) ...[..._flowLines(), ''],
     for (final MapEntry(:key, :value) in outputs(workflow).entries)
       '- `$key`: `$value`',
     '',
@@ -137,7 +170,10 @@ List<String> _dealt(List<String> files, int index, int count) => [
   for (var i = index; i < files.length; i += count) files[i],
 ];
 
-List<Map<String, Object>> _flowJobs(FlowPlatform platform) {
+List<Map<String, Object>> _flowJobs(
+  FlowPlatform platform,
+  Set<String> selected,
+) {
   final (name, runner, wrapper) = switch (platform) {
     FlowPlatform.ios => ('iOS', 'macos-26', ''),
     FlowPlatform.android => ('Android', 'ubuntu-24.04', ''),
@@ -150,15 +186,16 @@ List<Map<String, Object>> _flowJobs(FlowPlatform platform) {
     FlowPlatform.windows => ('Windows', 'windows-2022', ''),
   };
   return [
-    for (final (index, groups) in flowShards(platform).indexed)
-      {
-        'platform': platform.name,
-        'name': name,
-        'runner': runner,
-        'wrapper': wrapper,
-        'shard': index + 1,
-        'groups': groups.join(','),
-      },
+    for (final (index, shard) in flowShards(platform).indexed)
+      if (shard.any(selected.contains))
+        {
+          'platform': platform.name,
+          'name': name,
+          'runner': runner,
+          'wrapper': wrapper,
+          'shard': index + 1,
+          'groups': shard.where(selected.contains).join(','),
+        },
   ];
 }
 
@@ -222,15 +259,14 @@ List<String> _affectedPackages(
 
 Set<String> _reachedFiles(
   List<_Change> changes,
-  List<RepoPackage> packages,
-  RepoFiles files,
+  Map<String, Set<String>> Function() graph,
 ) {
   final followed = {
     for (final change in changes)
       if (change.rule.followsImports) change.path,
   };
   if (followed.isEmpty) return const {};
-  return dependentsOf(followed, dependencyGraph(packages, files));
+  return dependentsOf(followed, graph());
 }
 
 Set<String> _selectedTests(
@@ -246,13 +282,25 @@ Set<String> _selectedTests(
     if (reached.contains('$package/$_testConfiguration')) ...tests,
 };
 
-Set<FlowPlatform> _platforms(List<_Change> changes, Set<String> reached) {
-  final reachesFlows = reached.any(flowEntryPoints.contains);
-  return {
-    for (final change in changes) ...change.rule.flows,
-    if (reachesFlows)
-      for (final change in changes) ...change.rule.flowsWhenReached,
-  };
+FlowPlan _flowPlan(
+  List<_Change> changes,
+  FlowSelection selection, {
+  required bool withoutBase,
+}) {
+  final plan = FlowPlan();
+  if (withoutBase) {
+    plan.add(allPlatforms, explained(flowGroups.keys, _noBaseReason));
+  }
+  for (final _Change(:path, :rule) in changes) {
+    if (rule.flows.isNotEmpty) {
+      final reason = '`$path` runs every group: ${rule.reason}';
+      plan.add(rule.flows, explained(flowGroups.keys, reason));
+    }
+    if (rule.flowsWhenReached.isNotEmpty) {
+      plan.add(rule.flowsWhenReached, selection.groupsFor(path));
+    }
+  }
+  return plan;
 }
 
 bool _editsLibrary(List<_Change> changes, String package) => changes.any(
@@ -288,7 +336,9 @@ CiPlan planFor({
   final withoutBase = changed == null;
   final everything =
       withoutBase || changes.any((change) => change.rule.selectsEverything);
-  final reached = _reachedFiles(changes, packages, files);
+  late final graph = dependencyGraph(packages, files);
+  final selection = FlowSelection(files, () => graph);
+  final reached = _reachedFiles(changes, () => graph);
   final testFiles = _testFiles(files);
   final selected = everything
       ? {for (final paths in testFiles.values) ...paths}
@@ -305,7 +355,7 @@ CiPlan planFor({
 
   return CiPlan(
     reasons: [
-      if (withoutBase) 'no base to compare with, so everything runs',
+      if (withoutBase) _noBaseReason,
       for (final change in changes) '`${change.path}`: ${change.rule.reason}',
     ],
     packages: affected,
@@ -317,25 +367,20 @@ CiPlan planFor({
     domainTests: runsPackageTests(domainPath),
     analysisTests: runsPackageTests(analysisPath),
     appCoverage: _editsLibrary(changes, appPath),
-    platforms: withoutBase ? allPlatforms : _platforms(changes, reached),
+    planFlows: () => _flowPlan(changes, selection, withoutBase: withoutBase),
     arm64: withoutBase || changed.any(arm64Paths.hasMatch),
     lockfileIntegrity: withoutBase || changed.any(lockfilePaths.hasMatch),
   );
 }
 
-Map<String, String> _parseArguments(List<String> arguments) {
-  final values = <String, String>{};
-  for (var i = 0; i < arguments.length; i += 2) {
-    final flag = arguments[i];
-    if (!_flags.contains(flag)) {
-      throw FormatException('Unknown argument: $flag');
-    }
-    if (i + 1 == arguments.length || arguments[i + 1].isEmpty) {
-      throw FormatException('$flag needs a value');
-    }
-    values[flag] = arguments[i + 1];
-  }
-  return values;
+CiPlan? planSince(String? base) {
+  const files = DiskFiles();
+  final packages = repoPackages(files.read);
+  if (packages.isEmpty) return null;
+  final changed = base == null
+      ? null
+      : {...filesChangedSince(base, includeDeleted: true)};
+  return planFor(changed: changed, packages: packages, files: files);
 }
 
 Workflow _workflowNamed(String? name) =>
@@ -343,19 +388,15 @@ Workflow _workflowNamed(String? name) =>
     (throw const FormatException('Name a known workflow'));
 
 int _run(List<String> arguments) {
-  final options = _parseArguments(arguments);
+  final options = {
+    for (final (flag, value) in flagValues(arguments, _flags)) flag: value,
+  };
   final workflow = _workflowNamed(options[_workflowFlag]);
-  const files = DiskFiles();
-  final packages = repoPackages(files.read);
-  if (packages.isEmpty) {
+  final plan = planSince(options[_baseFlag]);
+  if (plan == null) {
     stderr.writeln('ci_plan: no packages found; run from the repository root');
     return _noPackagesExitCode;
   }
-  final base = options[_baseFlag];
-  final changed = base == null
-      ? null
-      : {...filesChangedSince(base, includeDeleted: true)};
-  final plan = planFor(changed: changed, packages: packages, files: files);
   for (final MapEntry(:key, :value) in plan.outputs(workflow).entries) {
     stdout.writeln('$key=$value');
   }
