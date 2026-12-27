@@ -9,35 +9,32 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
-import 'package:spendwise/ui/money/money_flow.dart';
-import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
+import 'package:spendwise/ui/plans/plan_detail/plan_pane.dart';
+import 'package:spendwise/ui/plans/plan_list/plans_flow.dart';
 
 import '../../support/ledger_overrides.dart';
-import '../../support/select_destination.dart';
-import '../../support/shell_sheet_harness.dart';
+import '../../support/pump_app.dart';
 
-final plansShellModeFixture = StateProvider<LayoutMode>(
-  (ref) => LayoutMode.phone,
-);
+final plansModeFixture = StateProvider<LayoutMode>((ref) => LayoutMode.phone);
 
-final plansShellLedgerFixture = StateProvider<Ledger?>((ref) => null);
+final plansLedgerFixture = StateProvider<Ledger?>((ref) => null);
 
-final plansShellToday = DateTime.utc(2026, 3, 3);
+final plansToday = DateTime.utc(2026, 3, 3);
 
-final plansShellChecking = Account(
+final plansChecking = Account(
   id: 'a0000000-0000-0000-0000-000000000001',
   name: 'Checking',
   type: AccountType.checking,
 );
 
-final plansShellSavings = Account(
+final plansSavings = Account(
   id: 'a0000000-0000-0000-0000-000000000002',
   name: 'Savings',
   type: AccountType.savings,
 );
 
-final plansShellFitness = TransactionCategory(
+final plansFitness = TransactionCategory(
   id: 'c0000000-0000-0000-0000-000000000001',
   name: 'Fitness',
   kind: CategoryKind.expense,
@@ -48,9 +45,9 @@ final plansShellFitness = TransactionCategory(
   lifecycle: LifecycleState.archived,
 );
 
-const plansShellWindow = Size(1024, 800);
+const plansWindow = Size(1024, 800);
 
-RecurringPlan buildShellPlan({
+RecurringPlan buildTestPlan({
   required String id,
   required String name,
   required String amount,
@@ -62,7 +59,7 @@ RecurringPlan buildShellPlan({
   template: EntryTemplate(
     amount: Decimal.parse(amount),
     name: name,
-    sourceID: plansShellChecking.id,
+    sourceID: plansChecking.id,
     destinationID: destinationID,
     categoryID: categoryID,
   ),
@@ -71,50 +68,50 @@ RecurringPlan buildShellPlan({
   lastResolvedDate: subtractDays(anchor, 1),
 );
 
-final RecurringPlan plansShellExpensePlan = buildShellPlan(
+final RecurringPlan plansExpensePlan = buildTestPlan(
   id: 'b0000000-0000-0000-0000-000000000001',
   name: 'Rent',
   amount: '-1200',
   anchor: DateTime.utc(2026, 3, 5),
 );
 
-final RecurringPlan plansShellIncomePlan = buildShellPlan(
+final RecurringPlan plansIncomePlan = buildTestPlan(
   id: 'b0000000-0000-0000-0000-000000000002',
   name: 'Salary',
   amount: '3000',
   anchor: DateTime.utc(2026, 3, 25),
 );
 
-final RecurringPlan plansShellTransferPlan = buildShellPlan(
+final RecurringPlan plansTransferPlan = buildTestPlan(
   id: 'b0000000-0000-0000-0000-000000000003',
   name: 'To savings',
   amount: '-500',
   anchor: DateTime.utc(2026, 3, 10),
-  destinationID: plansShellSavings.id,
+  destinationID: plansSavings.id,
 );
 
-final RecurringPlan plansShellBinnedCategoryPlan = buildShellPlan(
+final RecurringPlan plansBinnedCategoryPlan = buildTestPlan(
   id: 'b0000000-0000-0000-0000-000000000004',
   name: 'Gym membership',
   amount: '-60',
   anchor: DateTime.utc(2026, 3, 7),
-  categoryID: plansShellFitness.id,
+  categoryID: plansFitness.id,
 );
 
-Ledger buildPlansShellLedger({List<RecurringPlan>? plans}) {
+Ledger buildPlansLedger({List<RecurringPlan>? plans}) {
   final coffee = Entry(
     date: DateTime.utc(2026, 3),
     amount: Decimal.parse('-5'),
     name: 'Coffee',
-    sourceID: plansShellChecking.id,
+    sourceID: plansChecking.id,
   );
   return Ledger(
     state: LedgerState(
       moneySources: {
-        plansShellChecking.id: MoneySource.account(plansShellChecking),
-        plansShellSavings.id: MoneySource.account(plansShellSavings),
+        plansChecking.id: MoneySource.account(plansChecking),
+        plansSavings.id: MoneySource.account(plansSavings),
       },
-      categories: {plansShellFitness.id: plansShellFitness},
+      categories: {plansFitness.id: plansFitness},
       entries: {coffee.id: coffee},
       plans: {for (final plan in plans ?? _seededPlans) plan.id: plan},
     ),
@@ -122,43 +119,62 @@ Ledger buildPlansShellLedger({List<RecurringPlan>? plans}) {
 }
 
 final List<RecurringPlan> _seededPlans = [
-  plansShellIncomePlan,
-  plansShellExpensePlan,
-  plansShellTransferPlan,
+  plansIncomePlan,
+  plansExpensePlan,
+  plansTransferPlan,
 ];
 
-Future<ProviderContainer> pumpPlansShell(
-  WidgetTester tester, {
-  required LayoutMode mode,
+class PlansPaneHost extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pane = ref.watch(planPaneProvider);
+    return PaneHost(
+      pageBuilder: (_, _) => const PlansFlow(header: SizedBox.shrink()),
+      detail: pane?.detail,
+    );
+  }
+}
+
+ProviderContainer buildPlansContainer({
   required Ledger ledger,
-  required Brightness brightness,
-  Size size = plansShellWindow,
   List<Override> overrides = const [],
-}) async {
-  useShellWindow(tester, size);
+}) {
   final ledgerSource = ledgerProvider.overrideWith(
-    (ref) => ref.watch(plansShellLedgerFixture),
+    (ref) => ref.watch(plansLedgerFixture),
   );
   final container = ProviderContainer(
     overrides: [
       ...ledgerOverridesFrom(ledgerSource),
       ...analysisBindings(),
-      todayProvider.overrideWithValue(plansShellToday),
-      layoutModeProvider.overrideWith(
-        (ref) => ref.watch(plansShellModeFixture),
-      ),
-      moneySegmentProvider.overrideWithBuild((ref, _) => MoneySegment.plans),
+      todayProvider.overrideWithValue(plansToday),
+      layoutModeProvider.overrideWith((ref) => ref.watch(plansModeFixture)),
       ...overrides,
     ],
   );
   addTearDown(container.dispose);
-  container.read(plansShellLedgerFixture.notifier).state = ledger;
-  container.read(plansShellModeFixture.notifier).state = mode;
-  selectDestination(container, ShellDestination.money);
-  final bodies = <ShellDestination, WidgetBuilder>{
-    ShellDestination.money: (_) => const MoneyFlow(),
-  };
-  await pumpShellApp(tester, container, bodies: bodies, brightness: brightness);
+  container.read(plansLedgerFixture.notifier).state = ledger;
+  return container;
+}
+
+Future<ProviderContainer> pumpPlansHost(
+  WidgetTester tester, {
+  required LayoutMode mode,
+  required Ledger ledger,
+  required Brightness brightness,
+  Size size = plansWindow,
+  List<Override> overrides = const [],
+}) async {
+  useWindow(tester, size);
+  final container = buildPlansContainer(ledger: ledger, overrides: overrides);
+  container.read(plansModeFixture.notifier).state = mode;
+  await pumpWindowApp(
+    tester,
+    container,
+    home: const PlansPaneHost(),
+    brightness: brightness,
+  );
   return container;
 }
 

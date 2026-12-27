@@ -7,9 +7,8 @@ import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/overview/overview_flow.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
 
-import '../../support/shell_sheet_harness.dart';
+import '../../support/pump_app.dart';
 import '../../support/ui_test_timeout.dart';
 import 'overview_fixture.dart';
 
@@ -33,14 +32,10 @@ Future<ProviderContainer> _pump(
   WidgetTester tester,
   _Callbacks callbacks,
 ) async {
-  useShellWindow(tester, _phoneWindow);
+  useWindow(tester, _phoneWindow);
   final ledger = Ledger(state: defaultState());
   final container = overviewContainer(ledger);
-  await pumpShellApp(
-    tester,
-    container,
-    bodies: {ShellDestination.overview: (_) => callbacks.flow()},
-  );
+  await pumpWindowApp(tester, container, home: callbacks.flow());
   await tester.runAsync(() => settleAnalysis(container, ledger));
   await tester.pumpAndSettle();
   return container;

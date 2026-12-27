@@ -14,7 +14,7 @@ import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b1';
 const _title = 'Change limit';

@@ -12,7 +12,6 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/format/money_format.dart';
 import 'package:spendwise/ui/overview/overview_view_model.dart';
 
@@ -28,19 +27,6 @@ Future<OverviewSnapshot> _settled(Ledger ledger) async {
 
 const _unscopedLimit = '1200';
 const _budgetWatchRowCount = 3;
-final _seedLimits = {'Dining': '350', 'Groceries': '450', 'Transport': '120'};
-
-String _categoryID(LedgerState state, String name) =>
-    state.categories.values.where((c) => c.name == name).first.id;
-
-LedgerState _seedWithBudgets(Map<String, String> limits) {
-  final state = LedgerState();
-  buildSeed(state, today: fixtureToday);
-  for (final MapEntry(:key, :value) in limits.entries) {
-    state.addBudget(_categoryID(state, key), Decimal.parse(value));
-  }
-  return state;
-}
 
 Future<List<String>> _watchNames(LedgerState state) async {
   final watch = (await _settled(Ledger(state: state)))
@@ -107,7 +93,7 @@ void main() {
 
   group('Budget watch', () {
     test('lists category budgets with the Budgets list strings', () async {
-      final state = _seedWithBudgets(_seedLimits)
+      final state = seedWithBudgets(seedLimits)
         ..addBudget(null, Decimal.parse(_unscopedLimit));
 
       final watch = (await _settled(Ledger(state: state)))
@@ -126,7 +112,7 @@ void main() {
     });
 
     test('keeps only the top three category budgets', () async {
-      final state = _seedWithBudgets({..._seedLimits, 'Salary': '5000'});
+      final state = seedWithBudgets({...seedLimits, 'Salary': '5000'});
 
       final names = await _watchNames(state);
 
@@ -134,31 +120,15 @@ void main() {
       expect(names, isNot(contains('Salary')));
     });
 
-    test('reads today month even when the Budgets month is changed', () async {
-      final ledger = Ledger(state: _seedWithBudgets(_seedLimits));
-      final container = overviewContainer(ledger)
-        ..listen(overviewViewModelProvider, (_, _) {})
-        ..listen(budgetsMonthChoiceProvider, (_, _) {})
-        ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
-          2026,
-          3,
-        );
-      await settleAnalysis(container, ledger);
-
-      final watch = OverviewSnapshot(container).budgetWatch.valueOrNull!.cards;
-
-      expect(watch.first.amounts, r'S$83.90 of S$350.00');
-    });
-
     test('an unscoped budget alone yields an empty list', () async {
-      final state = _seedWithBudgets({})
+      final state = seedWithBudgets({})
         ..addBudget(null, Decimal.parse(_unscopedLimit));
 
       expect(await _watchNames(state), isEmpty);
     });
 
     test('no budgets yields an empty list', () async {
-      expect(await _watchNames(_seedWithBudgets({})), isEmpty);
+      expect(await _watchNames(seedWithBudgets({})), isEmpty);
     });
   });
 
@@ -270,26 +240,6 @@ void main() {
 
       expect(_viewState(container).topCategories, isSectionLoading);
     });
-
-    test(
-      'reads the month of today even when the Budgets month changes',
-      () async {
-        final ledger = Ledger(state: defaultState());
-        final container = overviewContainer(ledger)
-          ..listen(overviewViewModelProvider, (_, _) {})
-          ..listen(budgetsMonthChoiceProvider, (_, _) {})
-          ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
-            2026,
-            3,
-          );
-        await settleAnalysis(container, ledger);
-
-        final top = _viewState(container).topCategories.valueOrNull!;
-
-        expect(top.caption, _octoberCaption);
-        expect(top.rows, isNotEmpty);
-      },
-    );
   });
 
   group('Spending over time', () {
@@ -359,25 +309,6 @@ void main() {
 
       expect(_viewState(container).spendingOverTime, isSectionLoading);
     });
-
-    test(
-      'reads the month of today even when the Budgets month changes',
-      () async {
-        final ledger = Ledger(state: defaultState());
-        final container = overviewContainer(ledger)
-          ..listen(overviewViewModelProvider, (_, _) {})
-          ..listen(budgetsMonthChoiceProvider, (_, _) {})
-          ..read(budgetsMonthChoiceProvider.notifier).value = DateTime.utc(
-            2026,
-            3,
-          );
-        await settleAnalysis(container, ledger);
-
-        final spending = _viewState(container).spendingOverTime.valueOrNull!;
-
-        expect(spending.rangeTitle, _octoberRange);
-      },
-    );
   });
 
   group('Today freshness', () {

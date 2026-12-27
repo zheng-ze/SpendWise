@@ -27,7 +27,7 @@ Future<EntryHarness> _openAdd(
   WidgetTester tester, {
   bool scanEnabled = false,
 }) async {
-  final harness = await pumpShell(tester, scanEnabled: scanEnabled);
+  final harness = await pumpEntryHost(tester, scanEnabled: scanEnabled);
   await openAdd(tester, harness);
   return harness;
 }

@@ -13,7 +13,7 @@ import 'package:spendwise/ui/budgets/budget_list/budgets_list_view_model.dart';
 import '../../../support/ledger_overrides.dart';
 import '../../../support/phone_shell.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _changeLimitLabel = 'Change limit';
 const _limitEditor = BudgetLimitEditSheet;

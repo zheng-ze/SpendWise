@@ -8,6 +8,7 @@ import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/common/layout/window_binding.dart';
 import 'package:spendwise/ui/theme/spendwise_theme.dart';
 
 import 'ledger_overrides.dart';
@@ -77,4 +78,32 @@ Future<void> pumpApp(
   } else {
     await tester.pump();
   }
+}
+
+void useWindow(
+  WidgetTester tester,
+  Size size, {
+  FakeViewPadding padding = FakeViewPadding.zero,
+}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = _devicePixelRatio;
+  tester.view.padding = padding;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> pumpWindowApp(
+  WidgetTester tester,
+  ProviderContainer container, {
+  required Widget home,
+  Brightness? brightness,
+}) async {
+  final app = MaterialApp(
+    theme: brightness == null ? null : buildSpendWiseTheme(brightness),
+    builder: (_, child) => WindowBinding(child: child),
+    home: WindowShell(child: home),
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: app),
+  );
+  await tester.pumpAndSettle();
 }

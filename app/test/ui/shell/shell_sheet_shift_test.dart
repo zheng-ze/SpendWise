@@ -10,6 +10,8 @@ import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/shell/app_shell.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 
+import '../../support/pump_app.dart';
+import '../../support/sheet_routes.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
 
@@ -150,7 +152,7 @@ class _PaneHarness {
     );
   }
 
-  AppSheetRoute<void> push({Key key = _sheetKey}) => pushShellSheet(
+  AppSheetRoute<void> push({Key key = _sheetKey}) => pushTestSheet(
     context,
     builder: (_) => AppSheet(
       header: const Text('Draft'),
@@ -172,7 +174,7 @@ Future<_PaneHarness> _pumpPane(
   WidgetTester tester,
   TargetPlatform platform,
 ) async {
-  useShellWindow(tester, _openSize);
+  useWindow(tester, _openSize);
   final container = ProviderContainer(
     overrides: [
       platformInfoProvider.overrideWithValue(
@@ -211,12 +213,12 @@ Future<void> _verifyRetainedSlots(
   final nested = harness.push(key: _nestedKey);
   await tester.pumpAndSettle();
   expect(nested.dimsBackground, isFalse);
-  await closeShellSheet(tester, nested);
+  await closeTestSheet(tester, nested);
   expect(harness.occupancy.hasSheets, isTrue);
   expect(find.byKey(_pageKey), findsNothing);
   expect(_probe(tester, _sheetKey), same(draft));
   expect(draft.controller.text, 'kept draft');
-  await closeShellSheet(tester, sheet);
+  await closeTestSheet(tester, sheet);
   expect(find.byKey(_pageKey), findsOneWidget);
   expect(page.focus.canRequestFocus, isTrue);
   expect(_probe(tester, _pageKey), same(page));
@@ -247,7 +249,7 @@ Future<void> _verifyCurrentDetail(
   expect(find.byKey(const ValueKey('detail-second')), findsOneWidget);
   expect(_probe(tester, _sheetKey), same(draft));
   expect(draft.controller.text, 'retained');
-  await closeShellSheet(tester, sheet);
+  await closeTestSheet(tester, sheet);
   expect(find.byKey(_pageKey), findsOneWidget);
   expect(find.byKey(const ValueKey('detail-second')), findsOneWidget);
 }
@@ -267,7 +269,7 @@ Future<void> _verifyResizing(WidgetTester tester) async {
     expect(_probe(tester, _sheetKey), same(draft));
     expect(_probe(tester, const ValueKey('detail-first')), same(detail));
   }
-  await closeShellSheet(tester, sheet);
+  await closeTestSheet(tester, sheet);
 }
 
 Future<void> _verifyForeground(
@@ -289,7 +291,7 @@ Future<void> _verifyForeground(
   );
   expect(harness.occupancy.isCovered(shellRoute), isFalse);
   expect(sheet.dimsBackground, isFalse);
-  await closeShellSheet(tester, sheet);
+  await closeTestSheet(tester, sheet);
   expect(find.text('foreground'), findsOneWidget);
   navigator.pop();
   await tester.pumpAndSettle();

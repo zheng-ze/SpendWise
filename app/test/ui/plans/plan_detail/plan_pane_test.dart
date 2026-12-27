@@ -3,52 +3,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
-import 'package:spendwise/ui/plans/plan_detail/plan_detail_screen.dart';
 import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
 const LayoutMode _mode = LayoutMode.desktop;
 
 Future<ProviderContainer> _pump(WidgetTester tester, Brightness brightness) =>
-    pumpPlansShell(
+    pumpPlansHost(
       tester,
       mode: _mode,
-      ledger: buildPlansShellLedger(),
+      ledger: buildPlansLedger(),
       brightness: brightness,
     );
-
-Finder _inPane(Finder finder) =>
-    find.descendant(of: find.byKey(detailPaneKey), matching: finder);
-
-void _expectExpensePlanNameAndAmount() {
-  expect(_inPane(find.text('Rent')), findsOneWidget);
-  expect(_inPane(find.text(r'-S$1,200.00')), findsOneWidget);
-}
 
 void main() {
   const brightness = Brightness.light;
   const suffix = 'light';
 
-  testWidgets('mo-desk-plans desktop tapping a plan shows its pane ($suffix)', (
-    tester,
-  ) async {
-    final container = await _pump(tester, brightness);
-
-    await tapPlan(tester, plansShellExpensePlan.id);
-
-    expect(container.read(selectedPlanProvider), plansShellExpensePlan.id);
-    expect(find.byKey(detailPaneKey), findsOneWidget);
-    expect(find.byType(PlanDetailScreen), findsNothing);
-    _expectExpensePlanNameAndAmount();
-  }, timeout: uiTestTimeout);
-
   testWidgets('mo-desk-plans desktop Close clears the selection ($suffix)', (
     tester,
   ) async {
     final container = await _pump(tester, brightness);
-    await tapPlan(tester, plansShellExpensePlan.id);
+    await tapPlan(tester, plansExpensePlan.id);
 
     await tester.tap(find.byKey(detailCloseKey));
     await tester.pumpAndSettle();
@@ -61,12 +39,12 @@ void main() {
     'mo-desk-plans desktop closes when the plan is deleted ($suffix)',
     (tester) async {
       final container = await _pump(tester, brightness);
-      await tapPlan(tester, plansShellExpensePlan.id);
+      await tapPlan(tester, plansExpensePlan.id);
 
       container
-          .read(plansShellLedgerFixture)!
+          .read(plansLedgerFixture)!
           .commands
-          .deletePlan(plansShellExpensePlan.id);
+          .deletePlan(plansExpensePlan.id);
       await tester.pumpAndSettle();
 
       expect(container.read(selectedPlanProvider), isNull);
@@ -74,19 +52,4 @@ void main() {
     },
     timeout: uiTestTimeout,
   );
-
-  testWidgets('mo-desk-plans desktop Back closes the pane ($suffix)', (
-    tester,
-  ) async {
-    final container = await _pump(tester, brightness);
-    await tapPlan(tester, plansShellExpensePlan.id);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(container.read(selectedPlanProvider), isNull);
-    expect(find.byKey(detailPaneKey), findsNothing);
-    final row = find.byKey(ValueKey('plan-${plansShellExpensePlan.id}'));
-    expect(row, findsOneWidget);
-  }, timeout: uiTestTimeout);
 }

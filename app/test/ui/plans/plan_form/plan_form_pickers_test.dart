@@ -9,7 +9,7 @@ import 'package:spendwise/ui/plans/plan_form/plan_form.dart';
 
 import '../../../support/row_tap.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
 const _sheetTitle = 'Edit plan';
 const _saveLabel = 'Save plan';
@@ -50,7 +50,7 @@ RecurringPlan _plan({DateTime? endDate}) => RecurringPlan(
   template: EntryTemplate(
     amount: Decimal.parse('-1200'),
     name: 'Rent',
-    sourceID: plansShellChecking.id,
+    sourceID: plansChecking.id,
     categoryID: _groceries.id,
   ),
   frequency: RecurrenceFrequency.monthly,
@@ -60,9 +60,7 @@ RecurringPlan _plan({DateTime? endDate}) => RecurringPlan(
 );
 
 LedgerState _state(RecurringPlan plan) => LedgerState(
-  moneySources: {
-    plansShellChecking.id: MoneySource.account(plansShellChecking),
-  },
+  moneySources: {plansChecking.id: MoneySource.account(plansChecking)},
   categories: {_groceries.id: _groceries, _dining.id: _dining},
   plans: {plan.id: plan},
 );
@@ -84,7 +82,7 @@ class _SaveFailingLedger extends Ledger {
 }
 
 Future<void> _pumpEdit(WidgetTester tester, Ledger ledger) async {
-  await pumpPlansShell(
+  await pumpPlansHost(
     tester,
     mode: LayoutMode.phone,
     ledger: ledger,
@@ -134,7 +132,7 @@ void main() {
     await _tapKey(tester, pickerDoneKey);
     await _save(tester);
 
-    expect(_saved(ledger).anchor, plansShellToday);
+    expect(_saved(ledger).anchor, plansToday);
   }, timeout: uiTestTimeout);
 
   testWidgets('choosing an end date saves it to the plan', (tester) async {

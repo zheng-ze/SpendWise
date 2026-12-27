@@ -10,24 +10,21 @@ import 'package:spendwise/boot/ledger_runtime.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ui/budgets/budget_detail/budget_pane.dart';
+import 'package:spendwise/ui/budgets/budget_list/budgets_flow.dart';
 import 'package:spendwise/ui/budgets/budget_list/budgets_month.dart';
 import 'package:spendwise/ui/common/layout/layout_mode.dart';
-import 'package:spendwise/ui/money/money_flow.dart';
-import 'package:spendwise/ui/money/money_segment.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
+import 'package:spendwise/ui/common/layout/pane_host.dart';
 
 import '../../support/fixed_budgets_month_choice.dart';
 import '../../support/ledger_overrides.dart';
-import '../../support/select_destination.dart';
-import '../../support/shell_sheet_harness.dart';
+import '../../support/pump_app.dart';
 
-final budgetShellModeFixture = StateProvider<LayoutMode>(
-  (ref) => LayoutMode.phone,
-);
+final budgetModeFixture = StateProvider<LayoutMode>((ref) => LayoutMode.phone);
 
-final budgetShellLedgerFixture = StateProvider<Ledger?>((ref) => null);
+final budgetLedgerFixture = StateProvider<Ledger?>((ref) => null);
 
-final budgetShellFood = TransactionCategory(
+final budgetFood = TransactionCategory(
   id: 'c0000000-0000-0000-0000-000000000001',
   name: 'Food',
   kind: CategoryKind.expense,
@@ -37,42 +34,36 @@ final budgetShellFood = TransactionCategory(
   symbol: 'restaurant',
 );
 
-final budgetShellAccount = Account(
+final budgetAccount = Account(
   id: 'a0000000-0000-0000-0000-000000000001',
   name: 'Checking',
   type: AccountType.checking,
 );
 
-Budget buildShellBudget({
+Budget buildTestBudget({
   required String id,
   String? categoryID,
   int limit = 100,
 }) => Budget(id: id, categoryID: categoryID, limit: Decimal.fromInt(limit));
 
-Ledger buildShellLedger() => Ledger(
+Ledger buildBudgetLedger() => Ledger(
   state: LedgerState(
-    moneySources: {
-      budgetShellAccount.id: MoneySource.account(budgetShellAccount),
-    },
-    categories: {budgetShellFood.id: budgetShellFood},
+    moneySources: {budgetAccount.id: MoneySource.account(budgetAccount)},
+    categories: {budgetFood.id: budgetFood},
     budgets: {
-      'b1': buildShellBudget(id: 'b1'),
-      'b2': buildShellBudget(
-        id: 'b2',
-        categoryID: budgetShellFood.id,
-        limit: 50,
-      ),
+      'b1': buildTestBudget(id: 'b1'),
+      'b2': buildTestBudget(id: 'b2', categoryID: budgetFood.id, limit: 50),
     },
   ),
 );
 
-ProviderContainer buildShellContainer({
+ProviderContainer buildBudgetContainer({
   required Ledger ledger,
   AnalysisRunner? runner,
   List<Override> overrides = const [],
 }) {
   final ledgerSource = ledgerProvider.overrideWith(
-    (ref) => ref.watch(budgetShellLedgerFixture),
+    (ref) => ref.watch(budgetLedgerFixture),
   );
   final providerOverrides = <Override>[
     ...ledgerOverridesFrom(ledgerSource),
@@ -84,55 +75,50 @@ ProviderContainer buildShellContainer({
     budgetsMonthChoiceProvider.overrideWith(
       () => FixedBudgetsMonthChoice(DateTime.utc(2026, 3)),
     ),
-    layoutModeProvider.overrideWith((ref) => ref.watch(budgetShellModeFixture)),
+    layoutModeProvider.overrideWith((ref) => ref.watch(budgetModeFixture)),
     ...overrides,
   ];
   final container = ProviderContainer(overrides: providerOverrides);
   addTearDown(container.dispose);
-  container.read(budgetShellLedgerFixture.notifier).state = ledger;
+  container.read(budgetLedgerFixture.notifier).state = ledger;
   return container;
 }
 
-const _wideViewSize = Size(1024, 800);
+const budgetWindow = Size(1024, 800);
 
-ProviderContainer _shellContainer({
-  required Ledger ledger,
-  AnalysisRunner? runner,
-  TargetPlatform? platform,
-}) {
-  final overrides = <Override>[
-    moneySegmentProvider.overrideWithBuild((ref, _) => MoneySegment.budgets),
-  ];
-  if (platform != null) {
-    final facts = PlatformInfo(isWeb: false, targetPlatform: platform);
-    overrides.add(platformInfoProvider.overrideWithValue(facts));
+class BudgetsPaneHost extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pane = ref.watch(budgetPaneProvider);
+    return PaneHost(
+      pageBuilder: (_, _) => const BudgetsFlow(header: SizedBox.shrink()),
+      detail: pane?.detail,
+    );
   }
-  return buildShellContainer(
-    ledger: ledger,
-    runner: runner,
-    overrides: overrides,
-  );
 }
 
-Future<ProviderContainer> pumpBudgetShell(
+Future<ProviderContainer> pumpBudgetHost(
   WidgetTester tester, {
   required LayoutMode mode,
   AnalysisRunner? runner,
   Ledger? ledger,
   TargetPlatform? platform,
 }) async {
-  useShellWindow(tester, _wideViewSize);
-  final container = _shellContainer(
-    ledger: ledger ?? buildShellLedger(),
+  useWindow(tester, budgetWindow);
+  final facts = platform == null
+      ? null
+      : PlatformInfo(isWeb: false, targetPlatform: platform);
+  final container = buildBudgetContainer(
+    ledger: ledger ?? buildBudgetLedger(),
     runner: runner,
-    platform: platform,
+    overrides: [
+      if (facts != null) platformInfoProvider.overrideWithValue(facts),
+    ],
   );
-  container.read(budgetShellModeFixture.notifier).state = mode;
-  selectDestination(container, ShellDestination.money);
-  final bodies = <ShellDestination, WidgetBuilder>{
-    ShellDestination.money: (_) => const MoneyFlow(),
-  };
-  await pumpShellApp(tester, container, bodies: bodies);
+  container.read(budgetModeFixture.notifier).state = mode;
+  await pumpWindowApp(tester, container, home: const BudgetsPaneHost());
   return container;
 }
 

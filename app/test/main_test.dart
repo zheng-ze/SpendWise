@@ -17,4 +17,12 @@ void main() {
 
     expect(loaded, DisplayPreferences.defaults);
   });
+
+  test('a read that throws still boots with defaults', () async {
+    final loaded = await loadInitialDisplayPreferences(
+      () async => throw Exception('storage unavailable'),
+    );
+
+    expect(loaded, DisplayPreferences.defaults);
+  });
 }

@@ -2,9 +2,9 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 
-import '../../../support/edit_entry_harness.dart';
-import '../../../support/ui_test_timeout.dart';
-import '../../budgets/budget_detail/budget_detail_test_support.dart';
+import '../../support/edit_entry_harness.dart';
+import '../../support/ui_test_timeout.dart';
+import '../budgets/budget_detail/budget_detail_test_support.dart';
 
 const _editTitle = 'Edit entry';
 const _scrollStep = 200.0;

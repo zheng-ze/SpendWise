@@ -10,7 +10,7 @@ import 'package:spendwise/ui/plans/plan_list/plan_selection.dart';
 
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../plans_shell_test_support.dart';
+import '../plans_host_support.dart';
 
 const List<LayoutMode> _modes = [LayoutMode.phone, LayoutMode.open];
 const _deleteLabel = 'Delete plan';
@@ -26,11 +26,11 @@ final _generatedEntry = Entry(
   date: DateTime.utc(2026, 3, 5),
   amount: Decimal.parse('-1200'),
   name: 'Rent',
-  sourceID: plansShellChecking.id,
+  sourceID: plansChecking.id,
 );
 
 Ledger _ledgerWithGeneratedEntry() {
-  final base = buildPlansShellLedger().state;
+  final base = buildPlansLedger().state;
   return Ledger(
     state: LedgerState(
       moneySources: base.moneySources,
@@ -51,21 +51,21 @@ Future<ProviderContainer> _pumpConfirmation(
   Brightness brightness,
   Ledger ledger,
 ) async {
-  final container = await pumpPlansShell(
+  final container = await pumpPlansHost(
     tester,
     mode: mode,
     ledger: ledger,
     brightness: brightness,
   );
-  await tapPlan(tester, plansShellExpensePlan.id);
+  await tapPlan(tester, plansExpensePlan.id);
   await tester.tap(find.text(_deleteLabel));
   await tester.pumpAndSettle();
   return container;
 }
 
 void _expectPlanKept(Ledger ledger, ProviderContainer container) {
-  expect(ledger.state.plans.containsKey(plansShellExpensePlan.id), isTrue);
-  expect(container.read(selectedPlanProvider), plansShellExpensePlan.id);
+  expect(ledger.state.plans.containsKey(plansExpensePlan.id), isTrue);
+  expect(container.read(selectedPlanProvider), plansExpensePlan.id);
 }
 
 void main() {
@@ -112,7 +112,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ledger.revision, revision + 1);
-      expect(ledger.state.plans.containsKey(plansShellExpensePlan.id), isFalse);
+      expect(ledger.state.plans.containsKey(plansExpensePlan.id), isFalse);
       expect(ledger.state.plans.length, 2);
       expect(ledger.state.entries.containsKey(_generatedEntry.id), isTrue);
       expect(container.read(selectedPlanProvider), isNull);

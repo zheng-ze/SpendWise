@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
-import 'package:spendwise/main.dart';
 import 'package:spendwise/settings/display_preferences.dart';
 import 'package:spendwise/settings/display_preferences_store.dart';
 
@@ -107,13 +106,5 @@ void main() {
       restarted.read(displayPreferencesProvider).accountBalanceIDs,
       chosen,
     );
-  });
-
-  test('a read that throws still boots with defaults', () async {
-    final loaded = await loadInitialDisplayPreferences(
-      () async => throw Exception('storage unavailable'),
-    );
-
-    expect(loaded, DisplayPreferences.defaults);
   });
 }

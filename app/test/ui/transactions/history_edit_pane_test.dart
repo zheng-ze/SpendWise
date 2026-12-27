@@ -9,8 +9,8 @@ import 'package:spendwise/ui/format/date_format.dart';
 import 'package:spendwise/ui/transactions/entry/edit_entry_presenter.dart';
 
 import '../../support/edit_entry_harness.dart';
-import '../../support/history_pane_harness.dart';
 import '../../support/ui_test_timeout.dart';
+import 'history_pane_harness.dart';
 
 const _openSize = Size(960, 720);
 const _phoneSize = Size(390, 844);
@@ -181,12 +181,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppSheet), findsOneWidget);
 
-    await resizeShellWindow(tester, _phoneSize);
+    await resizeHistoryWindow(tester, _phoneSize);
 
     expect(history.pane, findsNothing);
     expect(find.byType(AppSheet), findsNothing);
 
-    await resizeShellWindow(tester, _openSize);
+    await resizeHistoryWindow(tester, _openSize);
 
     expect(history.pane, findsNothing);
   }, timeout: uiTestTimeout);

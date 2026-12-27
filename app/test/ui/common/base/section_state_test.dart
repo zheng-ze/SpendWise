@@ -140,4 +140,11 @@ void main() {
       expect(const SectionLoading<int>(), isNot(const SectionFailed<int>()));
     });
   });
+
+  test('section states compare by state and content', () {
+    expect(const SectionLoading<int>(), const SectionLoading<int>());
+    expect(const SectionLoading<int>(), isNot(const SectionFailed<int>()));
+    expect(const SectionReady<int>(1), const SectionReady<int>(1));
+    expect(const SectionReady<int>(1), isNot(const SectionReady<int>(2)));
+  });
 }

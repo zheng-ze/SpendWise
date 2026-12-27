@@ -9,11 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/app_settings_providers.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/ledger.dart';
-import 'package:spendwise/ui/common/layout/pane_host.dart';
+import 'package:spendwise/ui/common/layout/window_binding.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
-import 'package:spendwise/ui/shell/shell_app_content.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/entry/new_entry_presenter.dart';
@@ -22,6 +19,7 @@ import 'package:spendwise/ui/transactions/receipt_scan/receipt_scan_flow.dart';
 
 import '../../../support/add_sheet_dismiss.dart';
 import '../../../support/ledger_overrides.dart';
+import '../../../support/phone_shell.dart';
 
 const phoneSize = Size(400, 800);
 const openSize = Size(960, 720);
@@ -161,7 +159,6 @@ class EntryHarness {
   final HookedLedger ledger;
   final EntryFaults faults;
   final LifecycleLog log;
-  final showShell = ValueNotifier<bool>(true);
   late BuildContext context;
   late WidgetRef ref;
   late Future<void> opened;
@@ -209,11 +206,10 @@ HookedLedger buildEntryLedger() {
   );
 }
 
-final entryShellBodies = <ShellDestination, WidgetBuilder>{
-  ShellDestination.overview: (_) =>
-      PaneHost(pageBuilder: (_, _) => const Center(child: Text(probeLabel))),
-  ShellDestination.history: (_) => const Center(child: Text('history probe')),
-};
+const _defaultHost = WindowShell(child: Center(child: Text(probeLabel)));
+
+Widget _windowContent(BuildContext context, Widget? child) =>
+    WindowBinding(child: child);
 
 Future<Uint8List> solidPng() async {
   final recorder = ui.PictureRecorder();
@@ -226,8 +222,10 @@ Future<Uint8List> solidPng() async {
   return bytes!.buffer.asUint8List();
 }
 
-Future<EntryHarness> pumpShell(
+Future<EntryHarness> pumpEntryHost(
   WidgetTester tester, {
+  Widget host = _defaultHost,
+  TransitionBuilder windowContent = _windowContent,
   Size size = phoneSize,
   TargetPlatform platform = TargetPlatform.iOS,
   bool failPush = false,
@@ -256,17 +254,13 @@ Future<EntryHarness> pumpShell(
   );
   addTearDown(container.dispose);
   final harness = EntryHarness(container, recorder, ledger, faults, log);
-  final shell = Capture(
+  final home = Capture(
     onBuilt: (context, ref) {
       harness
         ..context = context
         ..ref = ref;
     },
-    child: AppShell(bodies: entryShellBodies),
-  );
-  final home = ValueListenableBuilder<bool>(
-    valueListenable: harness.showShell,
-    builder: (_, show, _) => show ? shell : const SizedBox.shrink(),
+    child: host,
   );
   Widget appContent(BuildContext context, Widget? child) {
     final root = failPush
@@ -276,7 +270,7 @@ Future<EntryHarness> pumpShell(
                 MaterialPageRoute<void>(builder: (_) => home),
           )
         : child;
-    return buildShellAppContent(context, root);
+    return windowContent(context, root);
   }
 
   await tester.pumpWidget(

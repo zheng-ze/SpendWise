@@ -16,10 +16,12 @@ import 'package:spendwise/ui/transactions/transactions_flow.dart';
 import 'package:spendwise/ui/transactions/transactions_scope.dart';
 import 'package:spendwise/ui/transactions/transactions_view_model.dart';
 
+import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
+import '../../support/sheet_routes.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
-import '../budgets/budget_shell_test_support.dart';
+import '../budgets/budget_host_support.dart';
 
 const _shellSize = Size(1024, 800);
 const _scopedFlow = TransactionsFlow(
@@ -60,7 +62,7 @@ class _FailedTransactionsNotifier extends TransactionsNotifier {
 }
 
 ProviderContainer _shellContainer({List<Override> overrides = const []}) {
-  return buildShellContainer(
+  return buildBudgetContainer(
     ledger: Ledger(state: LedgerState()),
     overrides: overrides,
   );
@@ -71,7 +73,7 @@ Future<void> _pumpShell(
   ProviderContainer container, {
   Widget history = const TransactionsFlow(),
 }) async {
-  useShellWindow(tester, _shellSize);
+  useWindow(tester, _shellSize);
   await pumpShellApp(
     tester,
     container,
@@ -226,7 +228,7 @@ void main() {
       _requestTrends(container);
       await tester.pumpAndSettle();
       final openRoute = tester.state(_trends);
-      final mode = container.read(budgetShellModeFixture.notifier)
+      final mode = container.read(budgetModeFixture.notifier)
         ..state = LayoutMode.open;
       await tester.pumpAndSettle();
       expect(tester.state(_trends), same(openRoute));
@@ -295,7 +297,7 @@ void main() {
       final container = _shellContainer();
       await _pumpShellOnHistory(tester, container);
       final context = tester.element(find.byType(TransactionsFlow));
-      final sheet = pushShellSheet(context);
+      final sheet = pushTestSheet(context);
       await tester.pumpAndSettle();
 
       _requestTrends(container);
@@ -303,7 +305,7 @@ void main() {
       expect(_trends, findsOneWidget);
       expect(container.read(historyTrendsRequestProvider), isNull);
 
-      await closeShellSheet(tester, sheet);
+      await closeTestSheet(tester, sheet);
       expect(_trends, findsOneWidget);
     },
     timeout: uiTestTimeout,

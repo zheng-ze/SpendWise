@@ -7,6 +7,7 @@ import 'package:spendwise/boot/analysis_providers.dart';
 import 'package:spendwise/boot/analysis_runtime.dart';
 import 'package:spendwise/boot/clock_providers.dart';
 import 'package:spendwise/boot/display_preferences_providers.dart';
+import 'package:spendwise/boot/seed_data.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/settings/display_preferences.dart';
@@ -40,6 +41,18 @@ final TypeMatcher<SectionFailed<Object?>> isSectionFailed =
     isA<SectionFailed<Object?>>();
 
 final fixtureToday = DateTime.utc(2026, 10, 3);
+
+final seedLimits = {'Dining': '350', 'Groceries': '450', 'Transport': '120'};
+
+LedgerState seedWithBudgets(Map<String, String> limits) {
+  final state = LedgerState();
+  buildSeed(state, today: fixtureToday);
+  for (final MapEntry(:key, :value) in limits.entries) {
+    final category = state.categories.values.where((c) => c.name == key).first;
+    state.addBudget(category.id, Decimal.parse(value));
+  }
+  return state;
+}
 
 String entryID(int n) =>
     'e0000000-0000-4000-8000-${n.toString().padLeft(12, '0')}';

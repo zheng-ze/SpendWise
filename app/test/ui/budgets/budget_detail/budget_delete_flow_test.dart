@@ -10,7 +10,7 @@ import 'package:spendwise/ui/common/layout/layout_mode.dart';
 
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b2';
 const _otherBudgetID = 'b1';
@@ -30,13 +30,13 @@ final Finder _cancelButton = find.widgetWithText(TextButton, _cancelLabel);
 Entry _lunch() => Entry(
   amount: Decimal.fromInt(-7),
   name: 'Lunch',
-  sourceID: budgetShellAccount.id,
-  categoryID: budgetShellFood.id,
+  sourceID: budgetAccount.id,
+  categoryID: budgetFood.id,
   date: DateTime.utc(2026, 3),
 );
 
 Ledger _ledgerWithEntry(Entry entry) {
-  final base = buildShellLedger().state;
+  final base = buildBudgetLedger().state;
   return Ledger(
     state: LedgerState(
       moneySources: base.moneySources,
@@ -63,10 +63,10 @@ Future<ProviderContainer> _pumpConfirmation(
   LayoutMode mode, {
   Ledger? ledger,
 }) async {
-  final container = await pumpBudgetShell(
+  final container = await pumpBudgetHost(
     tester,
     mode: mode,
-    ledger: ledger ?? buildShellLedger(),
+    ledger: ledger ?? buildBudgetLedger(),
   );
   await tapBudget(tester, _budgetID);
   await _openEdit(tester, mode);
@@ -90,7 +90,7 @@ void main() {
       'mo-budget-delete ${shellModeLabel(mode)}: Cancel writes nothing and '
       'Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.tap(_cancelButton);
@@ -107,7 +107,7 @@ void main() {
       'mo-budget-delete ${shellModeLabel(mode)}: Back writes nothing and '
       'Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.binding.handlePopRoute();
@@ -124,7 +124,7 @@ void main() {
       'mo-budget-delete ${shellModeLabel(mode)}: outside tap writes nothing '
       'and Edit still works',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         await _pumpConfirmation(tester, mode, ledger: ledger);
 
         await tester.tapAt(_outsideOffset);
@@ -166,7 +166,7 @@ void main() {
   testWidgets('a replaced selection while the dialog is up writes nothing', (
     tester,
   ) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
       LayoutMode.open,
@@ -186,16 +186,16 @@ void main() {
   testWidgets('a replaced ledger while the dialog is up writes nothing', (
     tester,
   ) async {
-    final oldLedger = buildShellLedger();
+    final oldLedger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
       LayoutMode.open,
       ledger: oldLedger,
     );
-    final replacement = buildShellLedger();
+    final replacement = buildBudgetLedger();
     final revision = oldLedger.revision;
 
-    container.read(budgetShellLedgerFixture.notifier).state = replacement;
+    container.read(budgetLedgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
     await tester.tap(_confirmButton);
     await tester.pumpAndSettle();
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('a budget deleted remotely while the dialog is up leaves '
       'the ledger as the remote delete left it', (tester) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpConfirmation(
       tester,
       LayoutMode.open,
@@ -231,8 +231,8 @@ void main() {
       '${shellModeLabel(mode)}: a budget removed through the ledger closes the '
       'detail and clears the selection',
       (tester) async {
-        final ledger = buildShellLedger();
-        final container = await pumpBudgetShell(
+        final ledger = buildBudgetLedger();
+        final container = await pumpBudgetHost(
           tester,
           mode: mode,
           ledger: ledger,

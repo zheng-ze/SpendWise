@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/ui/transactions/document_crop/document_crop_geometry.dart';
 
+DocumentCorners _corners() => const DocumentCorners(
+  topLeft: Offset.zero,
+  topRight: Offset(10, 0),
+  bottomRight: Offset(10, 10),
+  bottomLeft: Offset(0, 10),
+);
+
 void main() {
   group('initialCorners', () {
     test("starts at the image's own four corners", () {
@@ -44,5 +51,16 @@ void main() {
 
       expect(rect, const Rect.fromLTRB(5, 5, 190, 95));
     });
+  });
+
+  test('document corners list their points and copy with changes', () {
+    final corners = _corners();
+    final moved = corners.copyWith(topLeft: const Offset(1, 1));
+
+    expect(corners.points, hasLength(4));
+    expect(moved.topLeft, const Offset(1, 1));
+    expect(moved.bottomRight, corners.bottomRight);
+    expect(moved, isNot(corners));
+    expect(corners.copyWith(), corners);
   });
 }

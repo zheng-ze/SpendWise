@@ -36,10 +36,11 @@ import 'package:spendwise/ui/transactions/trends_detail_action.dart';
 
 import '../../support/ledger_overrides.dart';
 import '../../support/material_tooltip_finder.dart';
+import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
-import '../budgets/budget_shell_test_support.dart';
+import '../budgets/budget_host_support.dart';
 import '../overview/overview_fixture.dart';
 
 void main() {
@@ -154,7 +155,7 @@ void main() {
   testWidgets(
     'Money returns to Accounts with no selected budget after leaving it',
     (tester) async {
-      final container = await _pumpMoneyAndHistory(tester, buildShellLedger());
+      final container = await _pumpMoneyAndHistory(tester, buildBudgetLedger());
       await _selectBudgetB2(tester, container);
       expect(container.read(selectedBudgetProvider), 'b2');
 
@@ -173,7 +174,7 @@ void main() {
   testWidgets(
     'a budget deleted while Money was unmounted leaves no stale detail',
     (tester) async {
-      final ledger = buildShellLedger();
+      final ledger = buildBudgetLedger();
       final container = await _pumpMoneyAndHistory(tester, ledger);
       await _selectBudgetB2(tester, container);
 
@@ -197,7 +198,7 @@ void main() {
     tester,
   ) async {
     final ledger = _noCapLedgerWithEntryToday();
-    final container = buildShellContainer(ledger: ledger);
+    final container = buildBudgetContainer(ledger: ledger);
     selectDestination(container, ShellDestination.overview);
     void openBudgets() =>
         container.read(shellNavigatorProvider).openMoney(MoneySegment.budgets);
@@ -237,7 +238,7 @@ void main() {
   ) async {
     final container = await _pumpOverviewWithKinds(tester);
 
-    await tester.tap(find.text(budgetShellFood.name));
+    await tester.tap(find.text(budgetFood.name));
     await tester.pumpAndSettle();
 
     expect(container.read(selectedDestinationProvider), ShellDestination.money);
@@ -274,7 +275,7 @@ void main() {
       mode: LayoutMode.open,
     );
 
-    await tester.tap(find.text(budgetShellFood.name));
+    await tester.tap(find.text(budgetFood.name));
     await tester.pumpAndSettle();
 
     expect(container.read(selectedDestinationProvider), ShellDestination.money);
@@ -384,9 +385,9 @@ Future<ProviderContainer> _pumpMoneyAndHistory(
   WidgetTester tester,
   Ledger ledger,
 ) async {
-  useShellWindow(tester, const Size(1024, 800));
-  final container = buildShellContainer(ledger: ledger);
-  container.read(budgetShellModeFixture.notifier).state = LayoutMode.open;
+  useWindow(tester, const Size(1024, 800));
+  final container = buildBudgetContainer(ledger: ledger);
+  container.read(budgetModeFixture.notifier).state = LayoutMode.open;
   selectDestination(container, ShellDestination.money);
   await pumpShellApp(
     tester,
@@ -423,8 +424,8 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
   LayoutMode mode = LayoutMode.phone,
   List<OverviewWidgetKind> shownKinds = const [OverviewWidgetKind.budgetWatch],
 }) async {
-  final ledger = buildShellLedger();
-  final container = buildShellContainer(
+  final ledger = buildBudgetLedger();
+  final container = buildBudgetContainer(
     ledger: ledger,
     overrides: [
       appPhaseProvider.overrideWithValue(const Ready()),
@@ -433,8 +434,8 @@ Future<ProviderContainer> _pumpOverviewWithKinds(
       ),
     ],
   );
-  if (mode == LayoutMode.open) useShellWindow(tester, _openWindow);
-  container.read(budgetShellModeFixture.notifier).state = mode;
+  if (mode == LayoutMode.open) useWindow(tester, _openWindow);
+  container.read(budgetModeFixture.notifier).state = mode;
   selectDestination(container, ShellDestination.overview);
   await tester.pumpWidget(
     UncontrolledProviderScope(

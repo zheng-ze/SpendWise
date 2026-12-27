@@ -15,6 +15,7 @@ import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_purge_dialog.dart'
 import 'package:spendwise/ui/settings/recycle_bin/recycle_bin_view_model.dart';
 import 'package:spendwise/ui/shell/selected_destination.dart';
 
+import '../../support/pump_app.dart';
 import '../../support/select_destination.dart';
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
@@ -64,7 +65,7 @@ Future<ProviderContainer> _pumpBoundShell(
   required Size size,
   Map<ShellDestination, WidgetBuilder>? bodies,
 }) async {
-  useShellWindow(tester, size);
+  useWindow(tester, size);
   final container = ProviderContainer(
     overrides: [
       platformInfoProvider.overrideWith(

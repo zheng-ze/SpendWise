@@ -11,7 +11,7 @@ import 'package:spendwise/ui/shell/selected_destination.dart';
 
 import '../../support/shell_sheet_harness.dart';
 import '../../support/ui_test_timeout.dart';
-import 'overview_fixture.dart';
+import '../overview/overview_fixture.dart';
 
 const _entryName = 'Coffee run';
 

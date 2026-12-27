@@ -15,7 +15,7 @@ import 'package:test_support/test_support.dart';
 import '../../../support/number_pad_support.dart';
 import '../../../support/pump_app.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _addLabel = 'Add budget';
 const _pickerTitle = 'Choose category';
@@ -126,14 +126,13 @@ void main() {
   testWidgets(
     'a live resize keeps the route and draft and swaps pad for field',
     (tester) async {
-      final container = await pumpBudgetShell(tester, mode: LayoutMode.open);
+      final container = await pumpBudgetHost(tester, mode: LayoutMode.open);
       await _openForm(tester);
       await _enterAmount(tester, '42');
       await _openPicker(tester);
       final state = tester.state(find.byType(BudgetForm));
 
-      container.read(budgetShellModeFixture.notifier).state =
-          LayoutMode.desktop;
+      container.read(budgetModeFixture.notifier).state = LayoutMode.desktop;
       await tester.pumpAndSettle();
       expect(find.text(_pickerTitle), findsOneWidget);
       await tester.tapAt(_outsideTap);

@@ -10,14 +10,13 @@ import 'package:spendwise/ui/common/lists/responsive_summary_card.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 import 'package:spendwise/ui/format/money_format.dart';
-import 'package:spendwise/ui/shell/app_shell.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/transactions/daily_list/transactions_summary.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
 import '../../support/ledger_overrides.dart';
-import '../../support/select_destination.dart';
-import '../../support/shell_sheet_harness.dart';
+import '../../support/phone_shell.dart';
+import '../../support/pump_app.dart';
+import '../../support/sheet_routes.dart';
 import '../../support/ui_test_timeout.dart';
 
 const _historySize = Size(640, 800);
@@ -26,7 +25,7 @@ void main() {
   testWidgets(
     'History retains its Flow and Navigator through sheet occupancy',
     (tester) async {
-      useShellWindow(
+      useWindow(
         tester,
         _historySize,
         padding: const FakeViewPadding(left: 54, right: 54),
@@ -39,12 +38,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      selectDestination(container, ShellDestination.history);
-      await pumpShellApp(
-        tester,
-        container,
-        bodies: {ShellDestination.history: (_) => const TransactionsFlow()},
-      );
+      await pumpWindowApp(tester, container, home: const TransactionsFlow());
       final flowFinder = find.byType(TransactionsFlow);
       final flow = tester.state(flowFinder);
       final navigatorFinder = find.descendant(
@@ -53,18 +47,18 @@ void main() {
       );
       final navigator = tester.state(navigatorFinder);
       final context = tester.element(flowFinder);
-      final sheet = pushShellSheet(
+      final sheet = pushTestSheet(
         context,
         builder: (_) =>
             const AppSheet(header: Text('Form'), body: Text('Draft')),
       );
       await tester.pumpAndSettle();
       expect(PaneScope.of(context).sheetPresented, isTrue);
-      final shellRoute = ModalRoute.of(tester.element(find.byType(AppShell)));
+      final hostRoute = ModalRoute.of(tester.element(find.byType(WindowShell)));
       expect(
         ProviderScope.containerOf(context)
             .read(sheetOccupancyProvider)
-            .isCovered(shellRoute),
+            .isCovered(hostRoute),
         isTrue,
       );
       expect(tester.state(flowFinder), same(flow));

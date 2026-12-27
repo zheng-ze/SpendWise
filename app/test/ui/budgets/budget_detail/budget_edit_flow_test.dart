@@ -11,7 +11,7 @@ import 'package:spendwise/ui/common/sheets/sheet_occupancy.dart';
 
 import '../../../support/shell_labels.dart';
 import '../../../support/ui_test_timeout.dart';
-import '../budget_shell_test_support.dart';
+import '../budget_host_support.dart';
 
 const _budgetID = 'b2';
 const _otherBudgetID = 'b1';
@@ -39,10 +39,10 @@ Future<ProviderContainer> _pumpWithActions(
   LayoutMode mode, {
   Ledger? ledger,
 }) async {
-  final container = await pumpBudgetShell(
+  final container = await pumpBudgetHost(
     tester,
     mode: mode,
-    ledger: ledger ?? buildShellLedger(),
+    ledger: ledger ?? buildBudgetLedger(),
   );
   await tapBudget(tester, _budgetID);
   await _openActions(tester, mode);
@@ -64,7 +64,7 @@ void main() {
     testWidgets(
       '${shellModeLabel(mode)}: dismissing the actions changes nothing',
       (tester) async {
-        final ledger = buildShellLedger();
+        final ledger = buildBudgetLedger();
         final container = await _pumpWithActions(tester, mode, ledger: ledger);
 
         await _dismissOutside(tester);
@@ -113,7 +113,7 @@ void main() {
 
   testWidgets('a replaced selection leaves nothing to choose and writes '
       'nothing', (tester) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     final container = await _pumpWithActions(
       tester,
       LayoutMode.open,
@@ -130,15 +130,15 @@ void main() {
 
   testWidgets('a replaced ledger leaves nothing to choose and writes '
       'nothing', (tester) async {
-    final oldLedger = buildShellLedger();
+    final oldLedger = buildBudgetLedger();
     final container = await _pumpWithActions(
       tester,
       LayoutMode.open,
       ledger: oldLedger,
     );
-    final replacement = buildShellLedger();
+    final replacement = buildBudgetLedger();
 
-    container.read(budgetShellLedgerFixture.notifier).state = replacement;
+    container.read(budgetLedgerFixture.notifier).state = replacement;
     await tester.pumpAndSettle();
 
     expect(_actionRows, findsNothing);
@@ -149,7 +149,7 @@ void main() {
 
   testWidgets('a budget deleted remotely while the actions are open closes '
       'them and opens no editor', (tester) async {
-    final ledger = buildShellLedger();
+    final ledger = buildBudgetLedger();
     await _pumpWithActions(tester, LayoutMode.open, ledger: ledger);
 
     ledger.commands.deleteBudget(_budgetID);

@@ -8,14 +8,12 @@ import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/common/entries/transaction_cell.dart';
 import 'package:spendwise/ui/common/layout/pane_host.dart';
-import 'package:spendwise/ui/shell/selected_destination.dart';
 import 'package:spendwise/ui/transactions/entry/entry_form_view_model.dart';
 import 'package:spendwise/ui/transactions/transactions_flow.dart';
 
-import 'edit_entry_harness.dart';
-import 'ledger_overrides.dart';
-import 'select_destination.dart';
-import 'shell_sheet_harness.dart';
+import '../../support/edit_entry_harness.dart';
+import '../../support/ledger_overrides.dart';
+import '../../support/pump_app.dart';
 
 const _rowScrollStep = 300.0;
 
@@ -98,7 +96,7 @@ Future<HistoryPane> pumpHistoryPane(
   required TargetPlatform platform,
   List<Entry>? entries,
 }) async {
-  useShellWindow(tester, size);
+  useWindow(tester, size);
   final seeded = entries ?? [editableEntry(), secondEditableEntry()];
   final container = ProviderContainer(
     overrides: [
@@ -112,12 +110,7 @@ Future<HistoryPane> pumpHistoryPane(
     ],
   );
   addTearDown(container.dispose);
-  selectDestination(container, ShellDestination.history);
-  await pumpShellApp(
-    tester,
-    container,
-    bodies: {ShellDestination.history: (_) => const TransactionsFlow()},
-  );
+  await pumpWindowApp(tester, container, home: const TransactionsFlow());
   return HistoryPane(container, seeded);
 }
 
@@ -144,7 +137,7 @@ Future<void> tapHistoryRow(
   await tester.pumpAndSettle();
 }
 
-Future<void> resizeShellWindow(WidgetTester tester, Size size) async {
+Future<void> resizeHistoryWindow(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetPhysicalSize);
   tester.view.physicalSize = size;
   await tester.pumpAndSettle();

@@ -11,7 +11,7 @@ void main() {
   testWidgets('a framework failure is reported and ends the session', (
     tester,
   ) async {
-    final harness = await pumpShell(tester);
+    final harness = await pumpEntryHost(tester);
     var completed = false;
 
     final opened = openNewEntry(
@@ -26,7 +26,7 @@ void main() {
   }, timeout: uiTestTimeout);
 
   testWidgets('any other error escapes the presenter', (tester) async {
-    final harness = await pumpShell(tester, failPush: true);
+    final harness = await pumpEntryHost(tester, failPush: true);
 
     final escaped = <Object>[];
 

@@ -7,10 +7,10 @@ import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ledger/ledger.dart';
 import 'package:spendwise/ui/common/base/id_selection.dart';
 import 'package:spendwise/ui/common/base/step_channel.dart';
+import 'package:spendwise/ui/common/layout/window_binding.dart';
 import 'package:spendwise/ui/common/navigation/selected_detail_controller.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet.dart';
 import 'package:spendwise/ui/common/sheets/app_sheet_route.dart';
-import 'package:spendwise/ui/shell/shell_app_content.dart';
 
 import '../../../support/ledger_overrides.dart';
 import '../../../support/ui_test_timeout.dart';
@@ -159,7 +159,7 @@ Future<_Harness> _pump(WidgetTester tester) async {
   });
   final app = MaterialApp(
     navigatorKey: harness.navigator,
-    builder: buildShellAppContent,
+    builder: (_, child) => WindowBinding(child: child),
     home: Builder(builder: harness.buildHome),
   );
   await tester.pumpWidget(

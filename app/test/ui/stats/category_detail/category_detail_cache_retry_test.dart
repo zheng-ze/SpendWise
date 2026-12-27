@@ -7,9 +7,9 @@ import 'package:spendwise/boot/app_boot_provider.dart';
 import 'package:spendwise/ledger/analysis_cache.dart';
 import 'package:spendwise/ui/stats/category_detail/category_detail_view_model.dart';
 
-import '../support/boot_ready.dart';
-import '../support/in_memory_ledger_store.dart';
-import '../support/pump_until.dart';
+import '../../../support/boot_ready.dart';
+import '../../../support/in_memory_ledger_store.dart';
+import '../../../support/pump_until.dart';
 
 const _readyTimeout = Duration(seconds: 5);
 
