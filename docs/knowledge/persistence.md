@@ -18,7 +18,7 @@ Lives in `app/lib/persistence/`.
   constants, state fields, `start`, `enqueue`, `seedIfFirstLaunch`, `flushNow`. Split into parts:
   `drift_store_loading.dart` (`loadChanges`), `drift_store_scheduling.dart` (debounce, save
   cycle, retry), `drift_store_writes.dart` (row keys, coalescing, applying changes) and
-  `store_failures.dart` (`PersistenceBarrierFailure`).
+  `store_failures.dart` (`PersistenceBarrierFailure`, `StoreDisposedFailure`).
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, the consumer that holds the latest
   `SaveBannerState` for the app. Overview's save notice maps `retrying` and `failedWillRetry` to its copy
   (`ledger-runtime.md`, `overview-ui.md`).
@@ -53,6 +53,7 @@ seeding.
 | `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches are buffered in call order. |
 | `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Writes enqueued later are not waited for. Throws `PersistenceBarrierFailure` if a save cycle gives up with a covered write still unsaved. See "Ordering rules". |
 | `setErrorHandler(h)` | Registers the single save-state callback; replaces it; no multicast. |
+| `dispose()` | Synchronous and idempotent. Cancels the store's timers, drops the error handler and starts no further save attempt. An open transaction may still commit or fail. A `flushNow` or seed that is waiting then completes. Later `enqueue`, `start`, `load`, `seedIfFirstLaunch` and `setErrorHandler` throw `StoreDisposedFailure`; a later `flushNow` returns when nothing is unsaved and otherwise throws `PersistenceBarrierFailure`. |
 | `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`save_banner_state.dart:SaveBannerState`, `SaveErrorHandler`) |
 
 Ledger-row conventions (tables mixing in `LedgerRow` in `tables.dart`): `LedgerRow` holds only
@@ -123,7 +124,7 @@ fixed length, and in longer random orders from fixed seeds:
 4. `flushNow` fails only if a batch enqueued before it is not on disk, and does not keep waiting
    once those batches are.
 5. If the app stays alive and the disk recovers, disk catches up with the ledger.
-6. After a boot Retry, the old store stops arming its retry and reporting. Known defect: #794.
+6. A store whose boot failed or was replaced arms no more retries and reports nothing more.
 7. The first-launch seed is saved at most once. Retry closes the old database before the new store
    reads `has_seeded`, so the old store can no longer commit its seed.
 8. Saved data never goes back to an earlier batch, except for an import rollback.

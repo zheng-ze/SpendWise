@@ -20,17 +20,14 @@ import '../support/ledger_database_file.dart';
 import '../support/persistence_ordering/gated_saves.dart';
 import '../support/persistence_ordering/virtual_clock.dart';
 
-const abandonedStoreTicket = '#794';
 const staleBannerTicket = '#795';
-const lateBootFailureTicket = '#796';
 
 const _seedAttempts = 3;
-const _abandonedCycles = 3;
 
 final _today = DateTime.utc(2026, 3, 14);
 
 enum _RetryPoint {
-  duringTimedRetryWait('during the timed-retry wait', GatePoint.beforeBegin),
+  duringBackoff('during the retry backoff', GatePoint.beforeBegin),
   beforeBegin('with its save parked before BEGIN', GatePoint.beforeBegin),
   beforeCommit('with its save parked before COMMIT', GatePoint.beforeCommit);
 
@@ -132,39 +129,31 @@ Future<void> _failSeedSave(_Boot boot, GatedSaves gate) async {
   }
 }
 
-Future<(_Boot, GatedSaves)> _bootWithFailedSeed(_RetryPoint point) async {
+Future<(_Boot, GatedSaves)> _bootSaving(_RetryPoint point) async {
   final boot = _Boot();
   final gate = GatedSaves(gate: point.gate);
   await boot.launch();
   await boot.connect(0, boot.file.open().interceptWith(gate));
-  await _failSeedSave(boot, gate);
-  expect(boot.phase, isA<Failed>());
-  expect(boot.banner, SaveBannerState.failedWillRetry);
-  expect(boot.stores.single.clock.armedCount, 1);
+  if (point == _RetryPoint.duringBackoff) {
+    gate.fail();
+    await pumpEventQueue();
+  }
+  expect(boot.phase, isA<Loading>());
   return (boot, gate);
 }
 
-Future<void> _park(_Boot boot, GatedSaves gate, _RetryPoint point) async {
-  if (point == _RetryPoint.duringTimedRetryWait) return;
-  await _fireNext(boot.stores.single.clock);
-  expect(gate.isWaiting, isTrue);
+Future<_Boot> _bootWithFailedSeed() async {
+  final (boot, gate) = await _bootSaving(_RetryPoint.beforeBegin);
+  await _failSeedSave(boot, gate);
+  expect(boot.phase, isA<Failed>());
+  expect(boot.banner, SaveBannerState.failedWillRetry);
+  return boot;
 }
 
-Future<void> _resumeOld(_Boot boot, GatedSaves gate, _RetryPoint point) async {
-  final clock = boot.stores.first.clock;
-  if (point == _RetryPoint.duringTimedRetryWait) {
-    if (clock.armedCount > 0) await _fireNext(clock);
-    return;
-  }
+Future<void> _resumeOld(GatedSaves gate) async {
+  if (!gate.isWaiting) return;
   gate.succeed();
   await pumpEventQueue();
-}
-
-Future<void> _driveAbandoned(_RecordingStore store) async {
-  for (var i = 0; i < _abandonedCycles * _seedAttempts; i++) {
-    if (store.clock.armedCount == 0) return;
-    await _fireNext(store.clock);
-  }
 }
 
 Object _row(LedgerChange change) => switch (change) {
@@ -193,54 +182,46 @@ void main() {
     for (final resumesFirst in [true, false]) {
       final order = resumesFirst ? 'before' : 'after';
       test('a Retry ${point.label}, the old save resuming $order the new '
-          'boot, stores the seed exactly once', () async {
-        final (boot, gate) = await _bootWithFailedSeed(point);
-        await _park(boot, gate, point);
+          'boot, stores the seed once and silences the old store', () async {
+        final (boot, gate) = await _bootSaving(point);
+        final abandoned = boot.stores.first;
 
         await boot.retry();
-        if (resumesFirst) await _resumeOld(boot, gate, point);
+        final armed = abandoned.clock.totalArmed;
+        final reported = abandoned.reports.length;
+        if (resumesFirst) await _resumeOld(gate);
         await boot.connect(1);
-        if (!resumesFirst) await _resumeOld(boot, gate, point);
-        await _driveAbandoned(boot.stores.first);
+        if (!resumesFirst) await _resumeOld(gate);
         final ready = boot.phase as LedgerReady;
         await ready.persistence.flush();
 
         final seed = seedChanges(today: _today).map(_row).toList();
         expect(await _storedRows(boot.file), unorderedEquals(seed));
+        expect(abandoned.clock.totalArmed, armed);
+        expect(abandoned.clock.armedCount, 0);
+        expect(abandoned.reports, hasLength(reported));
       });
     }
-
-    test('known defect $abandonedStoreTicket: the store abandoned by a Retry '
-        '${point.label} keeps arming timers and reporting failures', () async {
-      final (boot, gate) = await _bootWithFailedSeed(point);
-      await _park(boot, gate, point);
-      await boot.retry();
-      await boot.connect(1);
-      await _resumeOld(boot, gate, point);
-      final abandoned = boot.stores.first;
-      final armed = abandoned.clock.totalArmed;
-      final reported = abandoned.reports.length;
-
-      await _driveAbandoned(abandoned);
-
-      expect(boot.phase, isA<LedgerReady>());
-      expect(
-        abandoned.clock.totalArmed,
-        armed + _abandonedCycles * _seedAttempts,
-      );
-      expect(abandoned.clock.armedCount, 1);
-      expect(
-        abandoned.reports.skip(reported),
-        List.filled(_abandonedCycles, SaveBannerState.failedWillRetry),
-      );
-    });
   }
+
+  test('a failed boot leaves its store with no timer and nothing more to '
+      'report, before and after Retry', () async {
+    final boot = await _bootWithFailedSeed();
+    final abandoned = boot.stores.single;
+    final reported = abandoned.reports.length;
+    expect(abandoned.clock.armedCount, 0);
+
+    await boot.retry();
+    await boot.connect(1);
+
+    expect(boot.phase, isA<LedgerReady>());
+    expect(abandoned.clock.armedCount, 0);
+    expect(abandoned.reports, hasLength(reported));
+  });
 
   test('known defect $staleBannerTicket: the save banner stays '
       'failedWillRetry after a successful Retry and save', () async {
-    final (boot, _) = await _bootWithFailedSeed(
-      _RetryPoint.duringTimedRetryWait,
-    );
+    final boot = await _bootWithFailedSeed();
     await boot.retry();
     await boot.connect(1);
     final ready = boot.phase as LedgerReady;
@@ -253,19 +234,21 @@ void main() {
     expect(boot.banner, SaveBannerState.failedWillRetry);
   });
 
-  test('known defect $lateBootFailureTicket: a first Retry failing after a '
-      'second reached Ready overwrites Ready with Failed', () async {
-    final boot = _Boot();
-    await boot.launch();
-    await boot.failConnection(0);
-    expect(boot.phase, isA<Failed>());
+  test(
+    'a first Retry failing after a second reached Ready leaves Ready',
+    () async {
+      final boot = _Boot();
+      await boot.launch();
+      await boot.failConnection(0);
+      expect(boot.phase, isA<Failed>());
 
-    await boot.retry();
-    await boot.retry();
-    await boot.connect(2);
-    expect(boot.phase, isA<LedgerReady>());
-    await boot.failConnection(1);
+      await boot.retry();
+      await boot.retry();
+      await boot.connect(2);
+      expect(boot.phase, isA<LedgerReady>());
+      await boot.failConnection(1);
 
-    expect(boot.phase, isA<Failed>());
-  });
+      expect(boot.phase, isA<LedgerReady>());
+    },
+  );
 }

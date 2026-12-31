@@ -34,7 +34,7 @@ ProviderContainer sessionContainer(
   AnalysisRunner runner,
 ) {
   return bootContainer(
-    () => store,
+    store.reopened,
     overrides: [
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 1, 15)),

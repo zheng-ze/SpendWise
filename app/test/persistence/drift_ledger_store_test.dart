@@ -1430,6 +1430,47 @@ void main() {
     });
   });
 
+  group('dispose', () {
+    final change = UpsertAccount(testAccount());
+    const barrierFailure = TypeMatcher<PersistenceBarrierFailure>();
+
+    test('cancels the debounce timer and saves nothing', () async {
+      store
+        ..enqueue([change])
+        ..dispose()
+        ..dispose();
+
+      expect(clock.armedCount, 0);
+      expect(await loadChanges(db), isEmpty);
+    });
+
+    test('rejects every later call but dispose', () async {
+      store.dispose();
+      final disposed = throwsA(isA<StoreDisposedFailure>());
+
+      expect(() => store.enqueue([change]), disposed);
+      expect(() => store.enqueue(const []), disposed);
+      await expectLater(store.start(), disposed);
+      await expectLater(store.load(), disposed);
+      await expectLater(store.seedIfFirstLaunch([change]), disposed);
+      await expectLater(store.setErrorHandler((_) {}), disposed);
+    });
+
+    test('lets flushNow return when nothing is unsaved', () async {
+      store.dispose();
+
+      await expectLater(store.flushNow(), completes);
+    });
+
+    test('makes flushNow fail when a write is unsaved', () async {
+      store
+        ..enqueue([change])
+        ..dispose();
+
+      await expectLater(store.flushNow(), throwsA(barrierFailure));
+    });
+  });
+
   group('replace batch', () {
     final oldChanges = <LedgerChange>[
       UpsertAccount(account('ab01', 'old wallet')),

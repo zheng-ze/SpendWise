@@ -45,11 +45,18 @@ class DriftLedgerStore implements LedgerStore {
 
   bool _seedFlagPending = false;
 
+  bool _disposed = false;
+
+  AppTimer? _backoffTimer;
+
+  Completer<void>? _backoff;
+
   @visibleForTesting
   int get pendingCount => _pending.length;
 
   @override
   Future<void> start() async {
+    _checkUsable();
     if (_started) return;
     _started = true;
     if (_pending.isNotEmpty) _armDebounce();
@@ -57,6 +64,7 @@ class DriftLedgerStore implements LedgerStore {
 
   @override
   void enqueue(List<LedgerChange> changes) {
+    _checkUsable();
     if (changes.isEmpty) return;
     _pending.addAll(changes);
     if (_started) _armDebounce();
@@ -64,15 +72,34 @@ class DriftLedgerStore implements LedgerStore {
 
   @override
   Future<void> setErrorHandler(SaveErrorHandler handler) async {
+    _checkUsable();
     _handler = handler;
   }
 
   @override
-  Future<LedgerState> load() async =>
-      LedgerState.replaying(await loadChanges(db));
+  void dispose() {
+    _disposed = true;
+    _handler = null;
+    _debounceTimer?.cancel();
+    _retryTimer?.cancel();
+    _backoffTimer?.cancel();
+    _endBackoff();
+  }
+
+  void _checkUsable() {
+    if (_disposed) throw const StoreDisposedFailure();
+  }
+
+  @override
+  Future<LedgerState> load() async {
+    _checkUsable();
+    final changes = await loadChanges(db);
+    return LedgerState.replaying(changes);
+  }
 
   @override
   Future<void> seedIfFirstLaunch(List<LedgerChange> changes) async {
+    _checkUsable();
     final meta = await db.select(db.storeMeta).getSingleOrNull();
     if (meta?.hasSeeded ?? false) return;
 
@@ -90,6 +117,11 @@ class DriftLedgerStore implements LedgerStore {
     await _inFlightSave;
 
     while (_committed < target) {
+      if (_disposed) {
+        throw const PersistenceBarrierFailure(
+          'The store was disposed with writes still pending.',
+        );
+      }
       final failure = await _saveCycle();
       if (failure != null) {
         throw PersistenceBarrierFailure(
