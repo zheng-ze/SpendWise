@@ -1,17 +1,5 @@
 part of 'drift_ledger_store.dart';
 
-sealed class _IngestItem;
-
-final class _Barrier extends _IngestItem {
-  final Completer<void> reached = Completer<void>();
-}
-
-final class _ChangeBatch extends _IngestItem {
-  new(this.changes);
-
-  final List<LedgerChange> changes;
-}
-
 enum _RowKind { moneySources, categories, entries, plans, budgets }
 
 typedef _RowKey = (_RowKind, String);

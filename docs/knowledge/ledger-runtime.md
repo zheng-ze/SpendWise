@@ -1,6 +1,6 @@
 # Ledger Runtime
 
-Last reconciled: 2026-12-31
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -724,7 +724,7 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 - With `sync: true`, a subscriber callback runs inside `mutate`; subscribers must never call back
   into `Ledger.mutate` (Dart's synchronous controller throws on reentrant `add`). Neither ported
   subscriber does.
-- `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready. The initial launch fires no resume event. `dispose` cannot await, so it flushes first.
+- `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready. The initial launch fires no resume event. `dispose` cannot await, so it flushes first. `flushNow` covers only writes made before it, so teardown repeats the flush while anything new was published during it (`PersistenceProcessor.flushUntilIdle`), and only then closes the bus. Closing earlier would block the rollback of an import that fails during teardown.
 - Known defects around Retry, pinned in `app/test/boot/app_boot_retry_ordering_test.dart`: a store whose
   seed save failed keeps retrying after Retry (#794), the save notice stays up after a successful Retry
   (#795), and an older overlapping boot that fails late replaces `Ready` with `Failed` (#796).

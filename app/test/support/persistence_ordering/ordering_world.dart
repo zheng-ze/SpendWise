@@ -93,15 +93,15 @@ class OrderingWorld {
 
   int? _diskChanges;
 
-  int _outstandingFlushes = 0;
+  final List<int> _flushCalls = [];
+
+  int _explicitFlushes = 0;
 
   int _edits = 0;
 
   int _singleFailures = 0;
 
   int _failuresInCycle = 0;
-
-  bool _lastSaveGaveUp = false;
 
   bool _importStarted = false;
 
@@ -112,8 +112,6 @@ class OrderingWorld {
   int? _rollbackIndex;
 
   int? _importFailedAt;
-
-  String? _importFlushDefect;
 
   List<Violation> get violations => List.unmodifiable(_violations);
 
@@ -186,7 +184,7 @@ class OrderingWorld {
       checkSettled(
         diskMatchesLedger: sameContents(stored, _ledger.state),
         pendingChanges: _store.pendingCount,
-        unsettledFlushes: _outstandingFlushes,
+        unsettledFlushes: _flushCalls.length,
         importUnsettled: _importStarted && _importOutcome == null,
       ),
     );
@@ -202,7 +200,7 @@ class OrderingWorld {
     final next = _clock.untilNextDue;
     return switch (event) {
       OrderingEvent.edit => true,
-      OrderingEvent.flush => _outstandingFlushes < _maxOutstandingFlushes,
+      OrderingEvent.flush => _explicitFlushes < _maxOutstandingFlushes,
       OrderingEvent.import => !_importStarted,
       OrderingEvent.saveSucceeds => _saves.isWaiting,
       OrderingEvent.saveFails =>
@@ -256,23 +254,31 @@ class OrderingWorld {
   }
 
   Future<void> _flush() async {
-    _outstandingFlushes++;
+    _explicitFlushes++;
     try {
       await _checkedFlush();
     } on PersistenceBarrierFailure {
       return;
     } finally {
-      _outstandingFlushes--;
+      _explicitFlushes--;
     }
   }
 
   Future<void> _checkedFlush() async {
     final callIndex = _publishedIndex;
+    _flushCalls.add(callIndex);
     try {
       await _processor.flush();
     } on PersistenceBarrierFailure {
-      _record(_flushThrew(callIndex));
+      _record(
+        checkFlushThrew(
+          callIndex: callIndex,
+          committedIndex: _db.committedIndex,
+        ),
+      );
       rethrow;
+    } finally {
+      _flushCalls.remove(callIndex);
     }
     _record(
       checkFlushReturned(
@@ -281,13 +287,6 @@ class OrderingWorld {
       ),
     );
   }
-
-  Violation? _flushThrew(int callIndex) => checkFlushThrew(
-    callIndex: callIndex,
-    committedIndex: _db.committedIndex,
-    publishedIndex: _publishedIndex,
-    saveGaveUp: _lastSaveGaveUp,
-  );
 
   Future<void> _import() async {
     _importStarted = true;
@@ -305,11 +304,10 @@ class OrderingWorld {
   }
 
   Future<void> _importFlush() async {
-    final callIndex = _importIndex = _publishedIndex;
+    _importIndex = _publishedIndex;
     try {
       await _checkedFlush();
     } on PersistenceBarrierFailure {
-      _importFlushDefect = _flushThrew(callIndex)?.knownDefect;
       _importFailedAt = _publishedIndex;
       rethrow;
     }
@@ -333,13 +331,11 @@ class OrderingWorld {
 
   void _succeed() {
     _failuresInCycle = 0;
-    _lastSaveGaveUp = false;
     _saves.succeed();
   }
 
   void _fail() {
     _failuresInCycle = (_failuresInCycle + 1) % _attemptsPerCycle;
-    _lastSaveGaveUp = _failuresInCycle == 0;
     _saves.fail();
   }
 
@@ -366,6 +362,14 @@ class OrderingWorld {
         committedIndex: _db.committedIndex,
       ),
     );
+    for (final callIndex in _flushCalls) {
+      _record(
+        checkFlushWaiting(
+          callIndex: callIndex,
+          committedIndex: _db.committedIndex,
+        ),
+      );
+    }
     final outcome = _importOutcome;
     if (outcome == null) return;
     _record(
@@ -374,7 +378,6 @@ class OrderingWorld {
         importIndex: _importIndex ?? _publishedIndex,
         rollbackIndex: _rollbackIndex,
         committedIndex: _db.committedIndex,
-        flushDefect: _importFlushDefect,
       ),
     );
   }

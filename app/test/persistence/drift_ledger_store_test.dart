@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain/domain.dart';
 import 'package:domain/domain.dart' as domain;
 import 'package:drift/drift.dart' hide isNull;
@@ -131,7 +133,17 @@ void main() {
     await settle();
   }
 
-  group('ordered ingest and debounce', () {
+  Future<void> expectFlushFails() =>
+      expectLater(store.flushNow(), throwsA(isA<PersistenceBarrierFailure>()));
+
+  Future<void> fireTimers(int times) async {
+    for (var i = 0; i < times; i++) {
+      await settle();
+      clock.fire();
+    }
+  }
+
+  group('ordered buffer and debounce', () {
     test('enqueue buffers synchronously in arrival order', () async {
       store
         ..enqueue([UpsertAccount(account('a1', 'first'))])
@@ -523,17 +535,31 @@ void main() {
       expect((await db.select(db.accounts).get()).length, 2);
     });
 
-    test('the barrier rides the ingest queue behind earlier batches', () async {
+    test('flushNow covers a batch enqueued before the call', () async {
       store.enqueue([UpsertAccount(account('a1', 'v1'))]);
       final flush = store.flushNow();
-      store.enqueue([UpsertAccount(account('a2', 'after the barrier'))]);
+      store.enqueue([UpsertAccount(account('a2', 'after the call'))]);
 
       await flush;
 
-      final names = (await db.select(db.accounts).get())
-          .map((row) => row.name)
-          .toSet();
+      final names = (await db.select(db.accounts).get()).map((row) => row.name);
       expect(names, contains('v1'));
+
+      await debouncedSave();
+
+      expect((await db.select(db.accounts).get()).length, 2);
+      expect(store.pendingCount, 0);
+    });
+
+    test('a write made right after an idle flush stays scheduled', () async {
+      final flush = store.flushNow();
+      store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+
+      await flush;
+
+      expect(clock.armedCount, 1);
+      await debouncedSave();
+      expect(store.pendingCount, 0);
     });
 
     test('flushNow cancels the armed debounce timer', () async {
@@ -569,21 +595,47 @@ void main() {
     );
 
     test('flushNowCoversBatchBufferedDuringInFlightSave', () async {
-      store.enqueue([UpsertAccount(account('a1', 'v1'))]);
-      await settle();
-
-      clock.fire();
-
+      final outside = Zone.current;
+      Future<void>? flush;
       flaky.onTransactionBegin = () {
         store.enqueue([UpsertAccount(account('a2', 'v2'))]);
-        flaky.onTransactionBegin = () {
-          store.enqueue([UpsertAccount(account('a3', 'v3'))]);
-        };
+        flush = outside.run(store.flushNow);
+      };
+      store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+      await debouncedSave();
+
+      await flush;
+
+      expect((await db.select(db.accounts).get()).length, 2);
+      expect(store.pendingCount, 0);
+    });
+
+    test('only the flush that covers an unsaved batch throws', () async {
+      store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+      final outside = Zone.current;
+      Future<void>? later;
+      flaky.onTransactionBegin = () {
+        store.enqueue([UpsertAccount(account('a2', 'v2'))]);
+        later = outside.run(expectFlushFails);
+        flaky.onTransactionBegin = () => flaky.failures = 3;
       };
 
       await store.flushNow();
+      await fireTimers(2);
+      await later;
 
-      expect((await db.select(db.accounts).get()).length, 3);
+      expect((await db.select(db.accounts).getSingle()).name, 'v1');
+      expect(store.pendingCount, 1);
+    });
+
+    test('flushes that share one given up save both throw', () async {
+      flaky.failures = 3;
+      store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+      final flushes = [expectFlushFails(), expectFlushFails()];
+      await fireTimers(2);
+      await Future.wait(flushes);
+
+      expect(flaky.transactionAttempts, 3);
     });
 
     test(
@@ -616,6 +668,29 @@ void main() {
         expect(reported.last, SaveBannerState.failedWillRetry);
         expect(store.pendingCount, 1);
         expect(await db.select(db.accounts).get(), isEmpty);
+      },
+    );
+
+    test(
+      'flushNow returns although a batch enqueued after it cannot be saved',
+      () async {
+        store.enqueue([UpsertAccount(account('a1', 'v1'))]);
+        flaky.onTransactionBegin = () {
+          store.enqueue([UpsertAccount(account('a2', 'v2'))]);
+          flaky.onTransactionBegin = () => flaky.failures = 3;
+        };
+
+        await store.flushNow();
+
+        expect(store.pendingCount, 1);
+
+        for (var i = 0; i < 5; i++) {
+          await debouncedSave();
+        }
+
+        expect(reported, contains(SaveBannerState.failedWillRetry));
+        expect(reported.last, SaveBannerState.clear);
+        expect((await db.select(db.accounts).get()).length, 2);
       },
     );
 
@@ -1403,10 +1478,7 @@ void main() {
         store.flushNow(),
         throwsA(isA<PersistenceBarrierFailure>()),
       );
-      for (var i = 0; i < 2; i++) {
-        await settle();
-        clock.fire();
-      }
+      await fireTimers(2);
       await flush;
     }
 

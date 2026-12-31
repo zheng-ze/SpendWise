@@ -31,7 +31,7 @@ class InMemoryLedgerStore implements LedgerStore {
       List.unmodifiable(_enqueued.map(List<LedgerChange>.unmodifiable));
 
   @override
-  Future<LedgerState> load() async => _state;
+  Future<LedgerState> load() async => _state.snapshot();
 
   @override
   Future<void> seedIfFirstLaunch(List<LedgerChange> changes) async {
@@ -56,7 +56,7 @@ class InMemoryLedgerStore implements LedgerStore {
 
   @override
   Future<void> flushNow() async {
-    await start();
+    _started = true;
     _drain();
   }
 
