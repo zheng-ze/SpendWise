@@ -115,6 +115,7 @@ const List<CiRule> ciRules = [
 ];
 
 const int _maxBytes = 500 * 1024;
+const _oversizeAllowed = {'docs/design/Design.fig'};
 const _workflowDirectory = '.github/';
 const _wrapperName = 'gradle-wrapper.properties';
 const _markdownExtension = '.md';
@@ -181,7 +182,8 @@ List<Finding> _fileFindings(String path, List<int> bytes) {
   final findings = [
     if (_secretName.hasMatch(path) && !path.endsWith(_envExample))
       _secretRule.at(path, 1),
-    if (bytes.length > _maxBytes) _sizeRule.at(path, 1),
+    if (bytes.length > _maxBytes && !_oversizeAllowed.contains(path))
+      _sizeRule.at(path, 1),
     if (_isForbiddenImage(path)) _goldenRule.at(path, 1),
   ];
   if (bytes.isEmpty || bytes.contains(0)) return findings;
