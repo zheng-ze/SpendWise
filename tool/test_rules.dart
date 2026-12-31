@@ -12,6 +12,7 @@ const ioSeams = [
   'app/test/import/import_file_picker_service_test.dart',
   'app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart',
   'packages/ocr/test/fixtures_corpus_test.dart',
+  'app/test/support/ledger_database_file.dart',
 ];
 
 ConventionRule _testRule(

@@ -1,6 +1,6 @@
 # Persistence
 
-Last reconciled: 2026-12-21
+Last reconciled: 2026-12-31
 
 ## Feature overview
 
@@ -51,7 +51,7 @@ seeding.
 | `seedIfFirstLaunch(changes)` | Does nothing when `store_meta.has_seeded` is set; otherwise enqueues the seed changes and awaits `flushNow()` with the flag riding the first save. |
 | `start()` | Begins draining the ingest queue. Idempotent; safe to call from `flushNow`. |
 | `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches ingest in call order. |
-| `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Throws `PersistenceBarrierFailure` if a save cycle gives up with writes still pending. |
+| `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Throws `PersistenceBarrierFailure` if a save cycle gives up with writes still pending. See "Ordering rules". |
 | `setErrorHandler(h)` | Registers the single save-state callback; replaces it; no multicast. |
 | `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`save_banner_state.dart:SaveBannerState`, `SaveErrorHandler`) |
 
@@ -107,6 +107,43 @@ delete of a row that never reached disk. The debounce cycle armed by the rollbac
 which cancels the timed retry) commits that set, and the disk ends equal to the original. Tests:
 `app/test/persistence/drift_ledger_store_test.dart`, group `replace batch`. See
 `money-manager-import.md`.
+
+## Ordering rules
+
+The store, the importer and boot Retry are tested against these rules in every order of events up to a
+fixed length, and in longer random orders from fixed seeds:
+
+1. When `flushNow` returns normally, everything enqueued before it is on disk.
+2. After a crash, disk equals the ledger at some batch boundary.
+3. An import ends fully old or fully new, and a relaunch agrees with the outcome the user was told.
+   Known defect: #793.
+4. `flushNow` fails only if a batch enqueued before it is not on disk. Known defect: #793.
+5. If the app stays alive and the disk recovers, disk catches up with the ledger.
+6. After a boot Retry, the old store stops arming its retry and reporting. Known defect: #794.
+7. The first-launch seed is saved at most once. Retry closes the old database before the new store
+   reads `has_seeded`, so the old store can no longer commit its seed.
+8. Saved data never goes back to an earlier batch, except for an import rollback.
+
+Named exception: edits made while an import is saving are lost if it rolls back (#797).
+
+`NativeDatabase` runs on the main isolate, so a save commits before any timer or tap can run. #793
+needs an edit to land in the middle of a save, so it is not reachable with this connection. Moving the
+database to a background isolate would make it reachable. A test in
+`database_connection_native_test.dart` uses the app's connection and fails if a save starts yielding to
+the event loop.
+
+How the tests work:
+
+- `app/test/support/persistence_ordering/` holds the harness. `VirtualClock` fires only the earliest due
+  timer. `GatedSaves` holds each save until the test lets it succeed or fail. `OrderingWorld` runs the
+  real store, ledger and importer and checks rules 1 to 5 and 8 after every step. `ordering_rules.dart`
+  holds the rules.
+- `app/test/persistence/persistence_ordering_test.dart` runs the sequences.
+- `app/test/boot/app_boot_retry_ordering_test.dart` covers rules 6 and 7.
+- `app/test/persistence/store_crash_test.dart` copies a database file in the middle of a commit and
+  reopens it. It covers an app crash, not power loss.
+- A known defect has a test that pins today's wrong behavior and names its ticket. The fix makes that
+  test fail and must change it to the correct behavior.
 
 ## Deleting rows and load
 
@@ -224,7 +261,7 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
 ## Requirements
 
 - `flushNow` is a barrier: everything enqueued before the call is on disk when it returns.
-  (`ledger_store.dart`, `drift_ledger_store.dart` §4.5)
+  (`ledger_store.dart`, `drift_ledger_store.dart` §4.5; `persistence_ordering_test.dart`)
 - Batches ingest in call order; coalescing keeps only the last change per row key `(_RowKind, id)`.
   (`drift_store_writes.dart:_coalesce`)
 - Seeding is gated on `has_seeded`, not emptiness, and commits the flag atomically with the seed.

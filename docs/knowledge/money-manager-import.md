@@ -1,6 +1,6 @@
 # Money Manager Import
 
-Last reconciled: 2026-12-27
+Last reconciled: 2026-12-31
 
 ## Feature overview
 
@@ -178,7 +178,10 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
   is not shown again on reopen.
 - **Edits made during the save-retry window are discarded** if the save then fails, because the
   rollback restores the pre-import snapshot. The Overview save notice can appear alongside
-  the "Couldn't save the import" message until the timed retry commits the net result.
+  the "Couldn't save the import" message until the timed retry commits the net result. #797 proposes
+  blocking edits while an import runs.
+- **An import is fully old or fully new after a crash**, because the replace batch commits in one
+  transaction. See `persistence.md`, "Ordering rules".
 - **Debug builds are slower.** With asserts enabled, every mutator runs the full invariant sweep
   after it applies, and release builds skip it. In a measurement of `buildMoneyManagerLedger` on
   1057 synthetic rows (19 accounts, 22 categories), a run with asserts enabled took 184 ms and a
