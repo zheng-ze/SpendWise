@@ -63,7 +63,7 @@ the same PR.
 | TEST-6 | print in tests | remove them | regex | none | #727 | enforced |
 | TEST-7 | testWidgets without a named-constant timeout | set a timeout | regex | none | #727 | enforced |
 | TEST-8 | mutable state shared across tests | build state per test | regex | none | #727 | enforced |
-| TEST-9 | real network or disk access in unit tests | use an in-memory fake | regex | app/test/platform/orientation_config_test.dart, app/test/persistence/schema_snapshot_test.dart, app/test/persistence/database_connection_native_test.dart, app/test/import/import_file_picker_service_test.dart, app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart, packages/ocr/test/fixtures_corpus_test.dart | #727 | enforced |
+| TEST-9 | real network or disk access in unit tests | use an in-memory fake | regex | app/test/platform/orientation_config_test.dart, app/test/persistence/schema_snapshot_test.dart, app/test/persistence/database_connection_native_test.dart, app/test/import/import_file_picker_service_test.dart, app/test/ui/transactions/receipt_scan/receipt_scan_flow_test.dart, packages/ocr/test/fixtures_corpus_test.dart, app/test/support/ledger_database_file.dart | #727 | enforced |
 | TEST-10 | mockito and golden assertions | use hand-written fakes; no goldens during the UI revamp | regex | none | #727 | enforced |
 | TEST-11 | a test with no assertion | assert the observable result | regex | none | #727 | enforced |
 | TEST-12 | an assertion that cannot fail | assert a value the code under test produces | regex | none | #727 | enforced |
