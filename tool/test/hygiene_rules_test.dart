@@ -143,6 +143,16 @@ void main() {
     expect(found, contains('big.txt:1: [HYG-9]'));
   });
 
+  test('HYG-9 allows only the design source to exceed the limit', () async {
+    final found = await _findings({
+      'docs/design/Design.fig': '${'a' * _oversize}\n',
+      'docs/design/Other.fig': '${'a' * _oversize}\n',
+    });
+
+    expect(found, isNot(contains('docs/design/Design.fig')));
+    expect(found, contains('docs/design/Other.fig:1: [HYG-9]'));
+  });
+
   test('HYG-10 reports a merge conflict marker', () async {
     final found = await _findings({'a.txt': 'x\n$_conflictStart HEAD\n'});
 

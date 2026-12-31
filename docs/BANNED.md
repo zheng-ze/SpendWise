@@ -180,7 +180,7 @@ the same PR.
 | HYG-6 | an unrecorded, stale or non-permissive dependency | keep one complete row per hosted dependency in docs/DEPENDENCIES.md with a permissive licence | hygiene | none | #729 | enforced |
 | HYG-7 | a committed signing key, keystore or .env file | keep it outside git; commit a .env.example for the key names | hygiene | none | #729 | enforced |
 | HYG-8 | a secret anywhere in the git history | rotate the secret, then remove it | ci | none | #729 | enforced |
-| HYG-9 | a tracked file over 500 KB | shrink it or keep it outside git | hygiene | none | #729 | enforced |
+| HYG-9 | a tracked file over 500 KB | shrink it or keep it outside git | hygiene | docs/design/Design.fig | #729 | enforced |
 | HYG-10 | a merge conflict marker | resolve the conflict | hygiene | none | #729 | enforced |
 | HYG-11 | CR line endings, trailing whitespace or a missing final newline | use LF, trim line ends and end the file with a newline | hygiene | none | #729 | enforced |
 | HYG-12 | a GitHub action or container image referenced by tag | pin a commit SHA with a version comment, or an image digest | hygiene | none | #729 | enforced |
