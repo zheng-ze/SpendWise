@@ -6,31 +6,37 @@ import 'package:spendwise/boot/app_phase.dart';
 
 import '../support/recording_ledger_store.dart';
 
+class _Stores {
+  StoreCall? failOn;
+
+  late RecordingLedgerStore latest;
+
+  Future<RecordingLedgerStore> create() async =>
+      latest = RecordingLedgerStore(hasSeeded: true)..failOn = failOn;
+}
+
 void main() {
-  AppBoot boot(RecordingLedgerStore store) => AppBoot(
+  AppBoot boot(_Stores stores) => AppBoot(
     now: () => DateTime.utc(2026),
-    createStore: () async => store,
+    createStore: stores.create,
     seedChanges: () => const [],
   );
 
   test('retryReturnsToLoadingAndRerunsEveryStepInOrder', () async {
-    final store = RecordingLedgerStore(hasSeeded: true)
-      ..failOn = StoreCall.load;
-    final app = boot(store);
+    final stores = _Stores()..failOn = StoreCall.load;
+    final app = boot(stores);
     await app.start();
     expect(app.phase, isA<Failed>());
 
     final phases = <AppPhase>[];
     app.addListener(() => phases.add(app.phase));
-    store
-      ..failOn = null
-      ..calls.clear();
+    stores.failOn = null;
 
     await app.retry();
 
     expect(phases.first, isA<Loading>());
     expect(
-      store.calls.where((call) => call != StoreCall.start).toList(),
+      stores.latest.calls.where((call) => call != StoreCall.start).toList(),
       containsAllInOrder([
         StoreCall.setErrorHandler,
         StoreCall.seedIfFirstLaunch,
@@ -40,21 +46,20 @@ void main() {
   });
 
   test('retryAfterAFailureThatThenSucceedsReachesReady', () async {
-    final store = RecordingLedgerStore(hasSeeded: true)
-      ..failOn = StoreCall.load;
-    final app = boot(store);
+    final stores = _Stores()..failOn = StoreCall.load;
+    final app = boot(stores);
     await app.start();
     expect(app.phase, isA<Failed>());
 
-    store.failOn = null;
+    stores.failOn = null;
     await app.retry();
 
     expect(app.phase, isA<Ready>());
   });
 
   test('retryDisposesTheRuntimeFromASuccessfulBoot', () async {
-    final store = RecordingLedgerStore(hasSeeded: true);
-    final app = boot(store);
+    final stores = _Stores();
+    final app = boot(stores);
     await app.start();
     final stale = app.phase as LedgerReady;
 
@@ -71,8 +76,8 @@ void main() {
   });
 
   test('retryClosesTheBusFromTheDiscardedRuntime', () async {
-    final store = RecordingLedgerStore(hasSeeded: true);
-    final app = boot(store);
+    final stores = _Stores();
+    final app = boot(stores);
     await app.start();
     final stale = app.phase as LedgerReady;
 
@@ -91,34 +96,34 @@ void main() {
   test(
     'aBootThatFailedAfterMintingTheBusLeavesNothingWiredToTheStore',
     () async {
-      final store = RecordingLedgerStore(hasSeeded: true);
-      final app = boot(store);
-      store.failOn = StoreCall.start;
+      final stores = _Stores();
+      final app = boot(stores);
+      stores.failOn = StoreCall.start;
       await app.start();
       expect(app.phase, isA<Failed>());
 
-      store.failOn = null;
+      stores.failOn = null;
       await app.retry();
       expect(app.phase, isA<Ready>());
 
       (app.phase as LedgerReady).ledger.commands.addAccount(
         Account(name: 'after retry', type: AccountType.savings),
       );
-      await store.flushNow();
+      await stores.latest.flushNow();
 
-      expect(store.state.moneySources, hasLength(1));
+      expect(stores.latest.state.moneySources, hasLength(1));
     },
   );
 
   test(
     'aBootThatFailsResolvingPlansDisposesTheReadyRuntimeItMomentarilyHeld',
     () async {
-      final store = RecordingLedgerStore(hasSeeded: true);
+      final stores = _Stores();
       LedgerReady? momentarilyReady;
       var throwOnResolve = true;
 
       final app = AppBoot(
-        createStore: () async => store,
+        createStore: stores.create,
         seedChanges: () => const [],
         now: () {
           if (throwOnResolve) throw StateError('resolve failed');
@@ -147,18 +152,18 @@ void main() {
   );
 
   test('lifecycleActsThroughTheRuntimeFromTheLatestBoot', () async {
-    final store = RecordingLedgerStore(hasSeeded: true);
-    final app = boot(store);
+    final stores = _Stores();
+    final app = boot(stores);
     await app.start();
     final stale = app.phase as LedgerReady;
 
     await app.retry();
-    store.calls.clear();
+    stores.latest.calls.clear();
 
     app.handleLifecycle(AppLifecycleState.paused);
     await pumpEventQueue(times: 1);
 
-    expect(store.calls, contains(StoreCall.flushNow));
+    expect(stores.latest.calls, contains(StoreCall.flushNow));
     expect(
       (app.phase as LedgerReady).persistence,
       isNot(same(stale.persistence)),

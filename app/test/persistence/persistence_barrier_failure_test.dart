@@ -10,4 +10,13 @@ void main() {
     expect(failure.cause, cause);
     expect(failure.stackTrace, isNull);
   });
+
+  test('a disposed store failure names itself', () {
+    const failure = StoreDisposedFailure();
+
+    expect(
+      failure.toString(),
+      'StoreDisposedFailure: the ledger store is disposed.',
+    );
+  });
 }

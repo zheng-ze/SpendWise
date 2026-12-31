@@ -1,5 +1,7 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spendwise/persistence/store/drift_ledger_store.dart'
+    show StoreDisposedFailure;
 import 'package:test_support/test_support.dart';
 
 import 'in_memory_ledger_store.dart';
@@ -33,6 +35,16 @@ RecurringPlan _plan(String id) => RecurringPlan(
 );
 
 void main() {
+  test('a disposed store rejects later calls', () async {
+    final store = InMemoryLedgerStore()..dispose();
+    final disposed = throwsA(isA<StoreDisposedFailure>());
+
+    expect(store.isDisposed, isTrue);
+    expect(() => store.enqueue(const []), disposed);
+    await expectLater(store.load(), disposed);
+    await expectLater(store.flushNow(), completes);
+  });
+
   test('a drained upsert reaches the state of every kind', () async {
     final store = InMemoryLedgerStore()
       ..enqueue([

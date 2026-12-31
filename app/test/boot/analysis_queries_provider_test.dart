@@ -73,7 +73,7 @@ class _ManualRunner {
 }) {
   final store = InMemoryLedgerStore(state: state, hasSeeded: true);
   final container = bootContainer(
-    () => store,
+    store.reopened,
     overrides: [
       analysisComputeRunnerProvider.overrideWithValue(runner),
       clockProvider.overrideWithValue(clock),

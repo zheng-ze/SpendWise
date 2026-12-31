@@ -14,30 +14,11 @@ import 'package:spendwise/persistence/database/ledger_database.dart'
 import 'package:spendwise/persistence/store/drift_ledger_store.dart';
 import 'package:spendwise/persistence/store/ledger_store.dart';
 
+import '../support/gated_flush_store.dart';
 import '../support/in_memory_ledger_store.dart';
 import '../support/persistence_ordering/gated_saves.dart';
 import '../support/persistence_ordering/virtual_clock.dart';
 import '../support/recording_app_logger.dart';
-
-class _GatedFlushStore extends InMemoryLedgerStore {
-  new({super.hasSeeded});
-
-  Completer<void>? _gate;
-
-  int flushCompletions = 0;
-
-  void armGate() => _gate = Completer<void>();
-
-  void openGate() => _gate?.complete();
-
-  @override
-  Future<void> flushNow() async {
-    final gate = _gate;
-    if (gate != null) await gate.future;
-    await super.flushNow();
-    flushCompletions += 1;
-  }
-}
 
 const _driveSteps = 40;
 
@@ -68,7 +49,7 @@ void main() {
   );
 
   test('disposeAndFlushWaitsForAFlushInFlightSoTheWriteSurvives', () async {
-    final store = _GatedFlushStore(hasSeeded: true);
+    final store = GatedFlushStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
     (app.phase as LedgerReady).ledger.commands.addAccount(account);
@@ -126,11 +107,12 @@ void main() {
     await disposal;
 
     expect(await outcome, isA<ImportSaveFailed>());
-    expect((await store.load()).moneySources, isEmpty);
+    final saved = await loadChanges(database);
+    expect(saved.whereType<UpsertAccount>(), isEmpty);
   });
 
   test('disposeAndFlushIsSafeToCallTwice', () async {
-    final store = _GatedFlushStore(hasSeeded: true);
+    final store = GatedFlushStore(hasSeeded: true);
     final app = boot(store);
     await app.start();
 
@@ -143,7 +125,7 @@ void main() {
   test(
     'disposeAndFlushLeavesTheProviderContainersOwnDisposeCallHarmless',
     () async {
-      final store = _GatedFlushStore(hasSeeded: true);
+      final store = GatedFlushStore(hasSeeded: true);
       final app = boot(store);
       await app.start();
 

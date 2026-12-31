@@ -13,4 +13,6 @@ abstract class LedgerStore {
   Future<void> flushNow();
 
   Future<void> setErrorHandler(SaveErrorHandler handler);
+
+  void dispose();
 }

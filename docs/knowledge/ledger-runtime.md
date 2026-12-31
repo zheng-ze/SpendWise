@@ -602,9 +602,9 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
 
 Exact and verified against `app_boot.dart`:
 
-1. Create the store; any throw → `failed`.
+1. Create the store, one new store per boot; any throw → `failed`.
 2. `store.setErrorHandler(handler)` before seeding, so a failing seed save surfaces through the
-   save state.
+   save state. The handler forwards only while this boot is current.
 3. `store.seedIfFirstLaunch(sampleSeedChanges)`.
 4. `state = await store.load()`; throw → `failed`.
 5. Create the `EventBus`.
@@ -612,7 +612,13 @@ Exact and verified against `app_boot.dart`:
 7. Create `Ledger(state, bus)`.
 8. Phase → `LedgerReady(ledger, persistence)`, a subclass of the payload-free `Ready`.
 
-Any uncaught boot error lands in `failed(error)`; there is no partial-ready state. Provider
+Any uncaught boot error lands in `failed(error)`; there is no partial-ready state. Each boot owns its
+store, bus, processor and Ledger in a `BootAttempt` (`app/lib/boot/boot_attempt.dart`). A failed boot
+releases them at once: flush when persistence is wired, then dispose, and dispose the store even when
+an earlier step throws. A newer `start` or `retry`, or `AppBoot.dispose`, releases the older attempt
+the same way; the older boot then stops at its next step and leaves the phase alone, and a store that
+arrives late is disposed on arrival. `retry` shows `loading` at once and waits for outstanding releases
+before `onRetry` closes the database, so a release can still flush. Provider
 dependency direction is `appBootProvider → ledgerProvider → ledgerSessionProvider`;
 `appPhaseProvider`, `bootControlsProvider` and `persistenceProcessorProvider` also derive from
 `appBootProvider`. The cache follows Ledger identity across retries, while the save state is fed by
@@ -724,10 +730,9 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 - With `sync: true`, a subscriber callback runs inside `mutate`; subscribers must never call back
   into `Ledger.mutate` (Dart's synchronous controller throws on reentrant `add`). Neither ported
   subscriber does.
-- `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready. The initial launch fires no resume event. `dispose` cannot await, so it flushes first. `flushNow` covers only writes made before it, so teardown repeats the flush while anything new was published during it (`PersistenceProcessor.flushUntilIdle`), and only then closes the bus. Closing earlier would block the rollback of an import that fails during teardown.
-- Known defects around Retry, pinned in `app/test/boot/app_boot_retry_ordering_test.dart`: a store whose
-  seed save failed keeps retrying after Retry (#794), the save notice stays up after a successful Retry
-  (#795), and an older overlapping boot that fails late replaces `Ready` with `Failed` (#796).
+- `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready, so the failed boot releases it. The initial launch fires no resume event. `dispose` cannot await, so it flushes first. `flushNow` covers only writes made before it, so teardown repeats the flush while anything new was published during it (`PersistenceProcessor.flushUntilIdle`), and only then closes the bus. Closing earlier would block the rollback of an import that fails during teardown.
+- Known defect, pinned in `app/test/boot/app_boot_retry_ordering_test.dart`: the save notice stays up
+  after a successful Retry (#795).
 - `app/lib/ledger/event_bus.dart`: handlers run inside `publish` and must not mutate the ledger.
 - `app/lib/ledger/analysis_compute.dart`: the function sent to the isolate must not capture the calling instance, or it cannot be sent.
 
@@ -744,6 +749,8 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
 - Persistence attaches during boot; the nullable session provider owns and attaches the cache
   on acquisition for its ready Ledger and obtains source revisions from that Ledger
   (`app/lib/boot/app_boot.dart`, `app/lib/boot/analysis_runtime.dart:ledgerSessionProvider`).
+- A failed, replaced or torn-down boot leaves no store saving or reporting.
+  (`app/test/boot/app_boot_release_test.dart`, `app_boot_retry_ordering_test.dart`)
 - Seeding is gated on `hasSeeded`, not emptiness, and the flag commits atomically with the seed
   data. (`persistence.md` §7)
 - `resolvePlans` is called on entering `ready` and on resume, always with UTC midnight of the

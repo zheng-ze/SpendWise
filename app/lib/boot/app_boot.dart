@@ -5,6 +5,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:spendwise/boot/app_logger.dart';
 import 'package:spendwise/boot/app_phase.dart';
+import 'package:spendwise/boot/boot_attempt.dart';
 import 'package:spendwise/boot/save_banner_state.dart';
 import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -49,55 +50,90 @@ class AppBoot extends ChangeNotifier {
 
   AppPhase get phase => _phase;
 
-  EventBus? _bus;
+  BootAttempt? _attempt;
 
-  PersistenceProcessor? _persistence;
+  Future<void> _releases = Future<void>.value();
 
-  Ledger? _ledger;
+  bool _disposed = false;
 
   void launch() => unawaited(start());
 
-  Future<void> start() async {
-    await _teardown();
+  Future<void> start() => _boot(prepare: () => _setPhase(const Loading()));
+
+  Future<void> retry() async {
+    if (_disposed) return;
+    final booted = _boot(prepare: onRetry);
     _setPhase(const Loading());
+    await booted;
+  }
 
+  Future<void> _boot({void Function()? prepare}) async {
+    if (_disposed) return;
+    final released = _releaseCurrent();
+    final attempt = _attempt = BootAttempt(guardedFlush: _flushForTeardown);
+    await released;
+    if (attempt.isReleased) return;
     try {
-      final store = await createStore();
-      await store.setErrorHandler(_handleSaveState);
-      await store.seedIfFirstLaunch(seedChanges());
-
-      final state = await store.load();
-
-      final bus = _bus = EventBus();
-      final persistence = _persistence = PersistenceProcessor(
-        store: store,
-        bus: bus,
-      );
-      await persistence.start();
-
-      final ledger = _ledger = Ledger(state: state, bus: bus);
-
-      _setPhase(LedgerReady(ledger: ledger, persistence: persistence));
-
-      ledger.commands.resolvePlans(now());
+      prepare?.call();
+      await _wire(attempt);
     } on Object catch (error, stackTrace) {
-      logger.error(
-        'AppBoot failed to load',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      _setPhase(Failed(error, stackTrace));
+      _fail(attempt, error, stackTrace);
     }
   }
 
-  Future<void> retry() {
-    onRetry?.call();
-    return start();
+  Future<void> _wire(BootAttempt attempt) async {
+    if (attempt.isReleased) return;
+    final store = await createStore();
+    if (attempt.isReleased) return store.dispose();
+    attempt.store = store;
+    await store.setErrorHandler(_saveHandlerFor(attempt));
+    if (attempt.isReleased) return;
+    await store.seedIfFirstLaunch(seedChanges());
+    if (attempt.isReleased) return;
+
+    final state = await store.load();
+    if (attempt.isReleased) return;
+
+    final bus = attempt.bus = EventBus();
+    final persistence = attempt.persistence = PersistenceProcessor(
+      store: store,
+      bus: bus,
+    );
+    await persistence.start();
+    if (attempt.isReleased) return;
+
+    final ledger = attempt.ledger = Ledger(state: state, bus: bus);
+    _setPhase(LedgerReady(ledger: ledger, persistence: persistence));
+    if (attempt.isReleased) return;
+
+    ledger.commands.resolvePlans(now());
+  }
+
+  void _fail(BootAttempt attempt, Object error, StackTrace stackTrace) {
+    final isSuperseded = attempt.isReleased;
+    final message = isSuperseded
+        ? 'AppBoot superseded boot failed'
+        : 'AppBoot failed to load';
+    logger.error(message, error: error, stackTrace: stackTrace);
+    if (isSuperseded) return;
+
+    unawaited(_releaseCurrent());
+    _setPhase(Failed(error, stackTrace));
+  }
+
+  Future<void> _flushForTeardown(Future<void> Function() flush) =>
+      _runLogged(flush, 'AppBoot teardown flush failed');
+
+  Future<void> _releaseCurrent() {
+    final attempt = _attempt;
+    if (attempt == null || attempt.isReleased) return _releases;
+    final release = _runLogged(attempt.release, 'AppBoot teardown failed');
+    return _releases = Future.wait([_releases, release]);
   }
 
   void handleLifecycle(AppLifecycleState state) {
     final phase = _phase;
-    if (phase is! LedgerReady) return;
+    if (_disposed || phase is! LedgerReady) return;
 
     switch (state) {
       case AppLifecycleState.resumed:
@@ -106,7 +142,7 @@ class AppBoot extends ChangeNotifier {
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
         unawaited(
-          _flushLogged(
+          _runLogged(
             phase.persistence.flush,
             'AppBoot backgrounding flush failed',
           ),
@@ -116,28 +152,10 @@ class AppBoot extends ChangeNotifier {
     }
   }
 
-  Future<void> _teardown() async {
-    final persistence = _persistence;
-    if (persistence != null) {
-      await _flushLogged(
-        persistence.flushUntilIdle,
-        'AppBoot teardown flush failed',
-      );
-    }
-    await _bus?.dispose();
-    await persistence?.dispose();
-    _ledger?.dispose();
-    _bus = null;
-    _persistence = null;
-    _ledger = null;
-  }
-
-  bool _disposed = false;
-
   Future<void> disposeAndFlush() async {
     if (_disposed) return;
     _disposed = true;
-    await _teardown();
+    await _releaseCurrent();
     super.dispose();
   }
 
@@ -145,34 +163,24 @@ class AppBoot extends ChangeNotifier {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    unawaited(_teardownLogged());
+    unawaited(_releaseCurrent());
     super.dispose();
   }
 
-  Future<void> _flushLogged(
-    Future<void> Function() flush,
+  Future<void> _runLogged(
+    Future<void> Function() action,
     String failureMessage,
   ) async {
     try {
-      await flush();
+      await action();
     } on Object catch (error, stackTrace) {
       logger.error(failureMessage, error: error, stackTrace: stackTrace);
     }
   }
 
-  Future<void> _teardownLogged() async {
-    try {
-      await _teardown();
-    } on Object catch (error, stackTrace) {
-      logger.error(
-        'AppBoot dispose teardown failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  void _handleSaveState(SaveBannerState state) => onSaveState?.call(state);
+  SaveErrorHandler _saveHandlerFor(BootAttempt attempt) => (state) {
+    if (!attempt.isReleased) onSaveState?.call(state);
+  };
 
   void _setPhase(AppPhase phase) {
     _phase = phase;

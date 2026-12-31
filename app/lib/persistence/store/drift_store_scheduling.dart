@@ -4,6 +4,7 @@ typedef _SaveFailure = ({Object error, StackTrace stackTrace});
 
 extension _DriftStoreTimers on DriftLedgerStore {
   void _armDebounce() {
+    if (_disposed) return;
     _debounceTimer?.cancel();
     _retryTimer?.cancel();
     _retryTimer = null;
@@ -51,7 +52,7 @@ extension _DriftStoreSaving on DriftLedgerStore {
         if (attempt < _maxRetries) {
           if (!_inTimedRetry) _report(SaveBannerState.retrying);
           await _wait(_retryBackoff);
-          continue;
+          if (!_disposed) continue;
         }
         _report(SaveBannerState.failedWillRetry);
         _armTimedRetry();
@@ -68,6 +69,7 @@ extension _DriftStoreSaving on DriftLedgerStore {
   }
 
   void _armTimedRetry() {
+    if (_disposed) return;
     _retryTimer?.cancel();
     _retryTimer = _armTimer(_retryBackoff, () {
       _retryTimer = null;
@@ -77,8 +79,14 @@ extension _DriftStoreSaving on DriftLedgerStore {
   }
 
   Future<void> _wait(Duration delay) {
-    final completer = Completer<void>();
-    _armTimer(delay, completer.complete);
-    return completer.future;
+    if (_disposed) return Future<void>.value();
+    final backoff = _backoff = Completer<void>();
+    _backoffTimer = _armTimer(delay, _endBackoff);
+    return backoff.future;
+  }
+
+  void _endBackoff() {
+    _backoff?.complete();
+    _backoff = null;
   }
 }

@@ -12,3 +12,10 @@ final class PersistenceBarrierFailure implements Exception {
   @override
   String toString() => 'PersistenceBarrierFailure: $message';
 }
+
+final class StoreDisposedFailure implements Exception {
+  const new();
+
+  @override
+  String toString() => 'StoreDisposedFailure: the ledger store is disposed.';
+}

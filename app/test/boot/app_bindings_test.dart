@@ -66,10 +66,8 @@ Matcher _notBound(String name) {
   );
 }
 
-ProviderContainer _boundContainer() {
-  final store = InMemoryLedgerStore(hasSeeded: true);
-  return bootContainer(() => store);
-}
+ProviderContainer _boundContainer() =>
+    bootContainer(() => InMemoryLedgerStore(hasSeeded: true));
 
 void main() {
   for (final MapEntry(key: name, value: (provider, _)) in _bound.entries) {
