@@ -24,18 +24,12 @@ String _describe(List<OrderingEvent> events) =>
 class _Findings {
   String lastPath = '';
 
-  final Set<OrderingRule> knownRules = {};
+  final List<String> violations = [];
 
-  final List<String> unexpected = [];
-
-  void add(List<OrderingEvent> events, List<Violation> violations) {
+  void add(List<OrderingEvent> events, List<Violation> found) {
     final path = _describe(events);
-    for (final violation in violations) {
-      if (violation.knownDefect != null) {
-        knownRules.add(violation.rule);
-      } else {
-        unexpected.add('[$path] $violation');
-      }
+    for (final violation in found) {
+      violations.add('[$path] $violation');
     }
   }
 }
@@ -87,7 +81,7 @@ void main() {
     });
 
     for (final first in _firstEvents) {
-      final name = 'starting with ${first.name} breaks only known rules';
+      final name = 'starting with ${first.name} breaks no rule';
       test(name, timeout: _explorationTimeout, () async {
         final findings = _Findings();
 
@@ -95,68 +89,51 @@ void main() {
 
         await _explore([first], findings);
 
-        expect(findings.unexpected, isEmpty);
-        expect(findings.knownRules, {OrderingRule.r3, OrderingRule.r4});
+        expect(findings.violations, isEmpty);
       });
     }
   });
 
-  const randomName = 'seeded long sequences break only known rules';
+  const randomName = 'seeded long sequences break no rule';
   test(randomName, timeout: _explorationTimeout, () async {
     for (var seed = 0; seed < _seeds; seed++) {
       final findings = _Findings();
 
       await _runRandom(seed, findings);
 
-      expect(findings.unexpected, isEmpty, reason: 'seed $seed');
+      expect(findings.violations, isEmpty, reason: 'seed $seed');
     }
   });
 
-  group('known defects', () {
-    test('an import is reported failed although a relaunch shows it '
-        '($falseFailureTicket)', () async {
+  group('a later batch that cannot be saved', () {
+    test('leaves a saved import reported as succeeded', () async {
       final world = await _replay([
         OrderingEvent.import,
         OrderingEvent.edit,
         OrderingEvent.saveSucceeds,
+        OrderingEvent.timer,
         OrderingEvent.saveGivesUp,
       ]);
       addTearDown(world.close);
 
-      expect(world.importOutcome, isA<ImportSaveFailed>());
-      expect(world.violations, const [
-        Violation(
-          OrderingRule.r4,
-          'flush called at batch 1 threw with batch 1 committed and 2 published',
-          knownDefect: falseFailureTicket,
-        ),
-        Violation(
-          OrderingRule.r3,
-          'import at batch 1 reported failure but a relaunch shows it: '
-          'batch 1 committed, rollback is batch 3',
-          knownDefect: falseFailureTicket,
-        ),
-      ]);
+      expect(world.importOutcome, isA<ImportSucceeded>());
+      await world.finish();
+      expect(sameContents(await world.disk(), world.ledger), isTrue);
+      expect(world.violations, isEmpty);
     });
 
-    test('a flush throws although its own changes are saved '
-        '($falseFailureTicket)', () async {
+    test('does not fail a flush whose own changes are saved', () async {
       final world = await _replay([
         OrderingEvent.edit,
         OrderingEvent.flush,
         OrderingEvent.edit,
         OrderingEvent.saveSucceeds,
+        OrderingEvent.timer,
         OrderingEvent.saveGivesUp,
       ]);
       addTearDown(world.close);
 
-      expect(world.violations, const [
-        Violation(
-          OrderingRule.r4,
-          'flush called at batch 1 threw with batch 1 committed and 2 published',
-          knownDefect: falseFailureTicket,
-        ),
-      ]);
+      expect(world.violations, isEmpty);
     });
   });
 
@@ -208,50 +185,32 @@ void main() {
         importIndex: 1,
         rollbackIndex: null,
         committedIndex: 0,
-        flushDefect: null,
       );
 
       expect(violation?.rule, OrderingRule.r3);
-      expect(violation?.knownDefect, isNull);
     });
 
-    test('a failed import that a relaunch shows without a false flush '
-        'failure', () {
+    test('a failed import that a relaunch shows', () {
       final violation = checkImport(
         outcome: const ImportSaveFailed(),
         importIndex: 1,
         rollbackIndex: 2,
         committedIndex: 1,
-        flushDefect: null,
       );
 
       expect(violation?.rule, OrderingRule.r3);
-      expect(violation?.knownDefect, isNull);
     });
 
     test('a flush that throws with everything committed', () {
-      final violation = checkFlushThrew(
-        callIndex: 1,
-        committedIndex: 1,
-        publishedIndex: 1,
-        saveGaveUp: true,
-      );
+      final violation = checkFlushThrew(callIndex: 1, committedIndex: 1);
 
       expect(violation?.rule, OrderingRule.r4);
-      expect(violation?.knownDefect, isNull);
     });
 
-    test('a flush that throws with a later batch unsaved although no save '
-        'gave up', () {
-      final violation = checkFlushThrew(
-        callIndex: 1,
-        committedIndex: 1,
-        publishedIndex: 2,
-        saveGaveUp: false,
-      );
+    test('a flush that still waits after its batch is committed', () {
+      final violation = checkFlushWaiting(callIndex: 1, committedIndex: 1);
 
       expect(violation?.rule, OrderingRule.r4);
-      expect(violation?.knownDefect, isNull);
     });
 
     test('changes still pending after every save succeeded', () {

@@ -1,21 +1,8 @@
 part of 'drift_ledger_store.dart';
 
-extension _DriftStoreIngest on DriftLedgerStore {
-  void _drain() {
-    if (_ingest.isEmpty) return;
-    var buffered = false;
-    while (_ingest.isNotEmpty) {
-      switch (_ingest.removeFirst()) {
-        case _Barrier(:final reached):
-          reached.complete();
-        case _ChangeBatch(:final changes):
-          _pending.addAll(changes);
-          buffered = true;
-      }
-    }
-    if (buffered) _armDebounce();
-  }
+typedef _SaveFailure = ({Object error, StackTrace stackTrace});
 
+extension _DriftStoreTimers on DriftLedgerStore {
   void _armDebounce() {
     _debounceTimer?.cancel();
     _retryTimer?.cancel();
@@ -35,7 +22,7 @@ extension _DriftStoreSaving on DriftLedgerStore {
     _handler?.call(state);
   }
 
-  Future<void> _saveCycle() {
+  Future<_SaveFailure?> _saveCycle() {
     final running = _inFlightSave;
     if (running != null) return running;
 
@@ -44,12 +31,9 @@ extension _DriftStoreSaving on DriftLedgerStore {
     return cycle.whenComplete(() => _inFlightSave = null);
   }
 
-  Future<void> _runCycle() async {
-    _lastCycleGaveUp = false;
-    _lastFailure = null;
-    _lastFailureStack = null;
-    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
-      if (_pending.isEmpty && !_seedFlagPending) return;
+  Future<_SaveFailure?> _runCycle() async {
+    for (var attempt = 0; ; attempt++) {
+      if (_pending.isEmpty && !_seedFlagPending) return null;
 
       final taken = _pending.length;
       final coalesced = _coalesce(_pending.sublist(0, taken));
@@ -69,19 +53,17 @@ extension _DriftStoreSaving on DriftLedgerStore {
           await _wait(_retryBackoff);
           continue;
         }
-        _lastCycleGaveUp = true;
-        _lastFailure = error;
-        _lastFailureStack = stackTrace;
         _report(SaveBannerState.failedWillRetry);
         _armTimedRetry();
-        return;
+        return (error: error, stackTrace: stackTrace);
       }
 
       _pending.removeRange(0, taken);
+      _committed += taken;
       if (seedingThisCycle) _seedFlagPending = false;
       _report(SaveBannerState.clear);
       if (_pending.isNotEmpty && _debounceTimer == null) _armDebounce();
-      return;
+      return null;
     }
   }
 

@@ -3,27 +3,20 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:spendwise/boot/money_manager_import.dart';
 
-const falseFailureTicket = '#793';
-
 enum OrderingRule { r1, r2, r3, r4, r5 }
 
 class Violation extends Equatable {
-  const new(this.rule, this.detail, {this.knownDefect});
+  const new(this.rule, this.detail);
 
   final OrderingRule rule;
 
   final String detail;
 
-  final String? knownDefect;
+  @override
+  List<Object?> get props => [rule, detail];
 
   @override
-  List<Object?> get props => [rule, detail, knownDefect];
-
-  @override
-  String toString() {
-    final known = knownDefect == null ? '' : ' (known defect $knownDefect)';
-    return '${rule.name}$known: $detail';
-  }
+  String toString() => '${rule.name}: $detail';
 }
 
 bool sameContents(LedgerView a, LedgerView b) =>
@@ -49,16 +42,24 @@ Violation? checkFlushReturned({
 Violation? checkFlushThrew({
   required int callIndex,
   required int committedIndex,
-  required int publishedIndex,
-  required bool saveGaveUp,
 }) {
   if (committedIndex < callIndex) return null;
-  final isLaterBatchGivingUp = saveGaveUp && publishedIndex > committedIndex;
   return Violation(
     OrderingRule.r4,
     'flush called at batch $callIndex threw with batch $committedIndex '
-    'committed and $publishedIndex published',
-    knownDefect: isLaterBatchGivingUp ? falseFailureTicket : null,
+    'committed',
+  );
+}
+
+Violation? checkFlushWaiting({
+  required int callIndex,
+  required int committedIndex,
+}) {
+  if (committedIndex < callIndex) return null;
+  return Violation(
+    OrderingRule.r4,
+    'flush called at batch $callIndex still waits with batch '
+    '$committedIndex committed',
   );
 }
 
@@ -79,7 +80,6 @@ Violation? checkImport({
   required int importIndex,
   required int? rollbackIndex,
   required int committedIndex,
-  required String? flushDefect,
 }) {
   if (outcome is ImportSucceeded) {
     if (committedIndex >= importIndex) return null;
@@ -99,7 +99,6 @@ Violation? checkImport({
     OrderingRule.r3,
     'import at batch $importIndex reported failure but a relaunch shows it: '
     'batch $committedIndex committed, rollback is batch $rollbackIndex',
-    knownDefect: flushDefect,
   );
 }
 

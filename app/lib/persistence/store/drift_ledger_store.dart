@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:domain/domain.dart';
 import 'package:drift/drift.dart';
@@ -26,9 +25,9 @@ class DriftLedgerStore implements LedgerStore {
 
   final ArmTimer _armTimer;
 
-  final Queue<_IngestItem> _ingest = Queue();
-
   final List<LedgerChange> _pending = [];
+
+  int _committed = 0;
 
   SaveErrorHandler? _handler;
 
@@ -38,17 +37,11 @@ class DriftLedgerStore implements LedgerStore {
 
   AppTimer? _retryTimer;
 
-  Future<void>? _inFlightSave;
+  Future<_SaveFailure?>? _inFlightSave;
 
   bool _reportedNonClear = false;
 
   bool _inTimedRetry = false;
-
-  bool _lastCycleGaveUp = false;
-
-  Object? _lastFailure;
-
-  StackTrace? _lastFailureStack;
 
   bool _seedFlagPending = false;
 
@@ -59,14 +52,14 @@ class DriftLedgerStore implements LedgerStore {
   Future<void> start() async {
     if (_started) return;
     _started = true;
-    _drain();
+    if (_pending.isNotEmpty) _armDebounce();
   }
 
   @override
   void enqueue(List<LedgerChange> changes) {
     if (changes.isEmpty) return;
-    _ingest.add(_ChangeBatch(List<LedgerChange>.of(changes)));
-    if (_started) _drain();
+    _pending.addAll(changes);
+    if (_started) _armDebounce();
   }
 
   @override
@@ -90,24 +83,19 @@ class DriftLedgerStore implements LedgerStore {
 
   @override
   Future<void> flushNow() async {
-    await start();
-
-    final barrier = _Barrier();
-    _ingest.add(barrier);
-    _drain();
-    await barrier.reached.future;
-
+    _started = true;
+    final target = _committed + _pending.length;
     _debounceTimer?.cancel();
     _debounceTimer = null;
     await _inFlightSave;
 
-    while (_pending.isNotEmpty) {
-      await _saveCycle();
-      if (_lastCycleGaveUp) {
+    while (_committed < target) {
+      final failure = await _saveCycle();
+      if (failure != null) {
         throw PersistenceBarrierFailure(
           'The persistence barrier gave up with writes still pending.',
-          cause: _lastFailure,
-          stackTrace: _lastFailureStack,
+          cause: failure.error,
+          stackTrace: failure.stackTrace,
         );
       }
     }

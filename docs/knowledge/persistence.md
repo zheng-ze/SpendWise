@@ -1,11 +1,11 @@
 # Persistence
 
-Last reconciled: 2026-12-31
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
 The durable layer: a `LedgerStore` contract backed by Drift (SQLite), an in-memory implementation
-for tests, the ordered ingest pipeline with debounce and per-row coalescing, and the
+for tests, the ordered write pipeline with debounce and per-row coalescing, and the
 domain-to-row mapping. Ledger rows mirror the domain models 1:1 and must never leak past the store.
 Lives in `app/lib/persistence/`.
 
@@ -16,7 +16,7 @@ Lives in `app/lib/persistence/`.
   `SaveErrorHandler`; it lives in `boot/` so `app/lib/ui/` reads it without importing `persistence/`.
 - `app/lib/persistence/store/drift_ledger_store.dart` - the Drift implementation: configuration
   constants, state fields, `start`, `enqueue`, `seedIfFirstLaunch`, `flushNow`. Split into parts:
-  `drift_store_loading.dart` (`loadChanges`), `drift_store_scheduling.dart` (ingest, debounce, save
+  `drift_store_loading.dart` (`loadChanges`), `drift_store_scheduling.dart` (debounce, save
   cycle, retry), `drift_store_writes.dart` (row keys, coalescing, applying changes) and
   `store_failures.dart` (`PersistenceBarrierFailure`).
 - `app/lib/boot/save_state.dart` - `SaveStateNotifier`, the consumer that holds the latest
@@ -49,9 +49,9 @@ seeding.
 |---|---|
 | `load()` | Reads every row of every ledger table, maps to domain, rebuilds `LedgerState` by replay. Archived entry rows (lifecycle 1) replay into `binnedEntries`. Throws on failure, including an invariant violation in the stored rows. Boot-time only. |
 | `seedIfFirstLaunch(changes)` | Does nothing when `store_meta.has_seeded` is set; otherwise enqueues the seed changes and awaits `flushNow()` with the flag riding the first save. |
-| `start()` | Begins draining the ingest queue. Idempotent; safe to call from `flushNow`. |
-| `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches ingest in call order. |
-| `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Throws `PersistenceBarrierFailure` if a save cycle gives up with writes still pending. See "Ordering rules". |
+| `start()` | Lets saves be scheduled and arms the debounce if writes are already pending. Idempotent; `flushNow` also starts the store, but saves at once instead of arming the debounce. |
+| `enqueue(changes)` | Synchronous, non-blocking; empty list is a no-op; batches are buffered in call order. |
+| `flushNow()` | Barrier: everything enqueued before the call is on disk when it returns. Writes enqueued later are not waited for. Throws `PersistenceBarrierFailure` if a save cycle gives up with a covered write still unsaved. See "Ordering rules". |
 | `setErrorHandler(h)` | Registers the single save-state callback; replaces it; no multicast. |
 | `SaveBannerState` | `clear`, `retrying`, and `failedWillRetry`; the handler signature is `void Function(SaveBannerState)`. (`save_banner_state.dart:SaveBannerState`, `SaveErrorHandler`) |
 
@@ -68,9 +68,9 @@ limit).
 
 Constants: `debounce = 250 ms`, `maxRetries = 2`, `retryBackoff = 200 ms` (`drift_ledger_store.dart`).
 
-1. **Ordered ingest** - `enqueue` appends each batch to an unbounded FIFO; two enqueues stay in
-   sequence, which makes last-write-wins coalescing correct.
-2. **Debounce** - each batch buffered into `pending` cancels the previous timer and starts a fresh
+1. **Ordered buffer** - `enqueue` appends each batch to `pending` synchronously; two enqueues stay
+   in sequence, which makes last-write-wins coalescing correct.
+2. **Debounce** - once started, each enqueued batch cancels the previous timer and starts a fresh
    250 ms one; a burst produces one save about 250 ms after the last edit.
 3. **Coalescing** - at flush, keep only the last change per row key `(_RowKind, id)`, preserving
    survivor order. The row kinds are money sources (accounts and pockets share one kind), categories,
@@ -85,16 +85,20 @@ Constants: `debounce = 250 ms`, `maxRetries = 2`, `retryBackoff = 200 ms` (`drif
    removes its prefix from `pending`, so retries and later cycles recompute coalescing from the
    still-pending changes. A successful cycle reports `clear`, but only after a non-clear report.
    (`app/lib/persistence/store/drift_store_scheduling.dart:_runCycle`)
-5. **`flushNow` barrier** - calls `start()` defensively, pushes a barrier, cancels the debounce
-   timer, awaits any in-flight flush, then loops flush cycles until `pending` is empty. A cycle that
-   gives up makes `flushNow` throw `PersistenceBarrierFailure` carrying the last failure.
-   (`drift_ledger_store.dart:flushNow`, `drift_store_scheduling.dart:_runCycle`)
+5. **`flushNow` barrier** - starts the store if needed, records how many changes must be committed
+   to cover everything pending, and cancels the debounce timer, all before its first `await`; an
+   `await` between those steps could cancel the timer of a later write. It then awaits any in-flight
+   save and runs save cycles until that many changes are committed. A cycle still takes everything
+   pending, so a later write can share a transaction with a covered one. A cycle that gives up makes
+   `flushNow` throw `PersistenceBarrierFailure` carrying that cycle's failure. Later writes keep their
+   own debounce or timed retry. (`drift_ledger_store.dart:flushNow`,
+   `drift_store_scheduling.dart:_runCycle`)
 
 ## Replace-all batches and rollback
 
 The Money Manager import publishes one `Ledger.replaceContents` batch holding a delete for every
 current row and an upsert for every replacement row (`ledger_state_replace.dart`). The store needs
-no special case. `_drain` adds the whole batch to `pending` in one synchronous call, and the old and
+no special case. `enqueue` adds the whole batch to `pending` in one synchronous call, and the old and
 new ids differ, so coalescing keeps every delete and every upsert and the batch commits in one
 SQLite transaction. The import touches neither `store_meta` (so `has_seeded` stays set and a wiped
 ledger is not re-seeded) nor SharedPreferences.
@@ -116,8 +120,8 @@ fixed length, and in longer random orders from fixed seeds:
 1. When `flushNow` returns normally, everything enqueued before it is on disk.
 2. After a crash, disk equals the ledger at some batch boundary.
 3. An import ends fully old or fully new, and a relaunch agrees with the outcome the user was told.
-   Known defect: #793.
-4. `flushNow` fails only if a batch enqueued before it is not on disk. Known defect: #793.
+4. `flushNow` fails only if a batch enqueued before it is not on disk, and does not keep waiting
+   once those batches are.
 5. If the app stays alive and the disk recovers, disk catches up with the ledger.
 6. After a boot Retry, the old store stops arming its retry and reporting. Known defect: #794.
 7. The first-launch seed is saved at most once. Retry closes the old database before the new store
@@ -126,11 +130,10 @@ fixed length, and in longer random orders from fixed seeds:
 
 Named exception: edits made while an import is saving are lost if it rolls back (#797).
 
-`NativeDatabase` runs on the main isolate, so a save commits before any timer or tap can run. #793
-needs an edit to land in the middle of a save, so it is not reachable with this connection. Moving the
-database to a background isolate would make it reachable. A test in
-`database_connection_native_test.dart` uses the app's connection and fails if a save starts yielding to
-the event loop.
+`NativeDatabase` runs on the main isolate, so a save commits before any timer or tap can run. The
+ordering tests also place edits in the middle of a save, which a background isolate would allow. A
+test in `database_connection_native_test.dart` uses the app's connection and fails if a save starts
+yielding to the event loop.
 
 How the tests work:
 
@@ -242,8 +245,9 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
 
 ## Known defects fixed in the port
 
-- **`flushNow` early-return hole** - the port loops flush cycles until `pending` is empty instead of
-  running one trailing flush that could early-return. Pinned by the required test
+- **`flushNow` early-return hole** - the port loops save cycles until everything pending at the call
+  is committed instead of running one trailing flush that could early-return. Pinned by the required
+  test
   `flushNowCoversBatchBufferedDuringInFlightSave` (`persistence.md` §8.1).
 - **`failedWillRetry` scheduled nothing** - the port arms a timed retry at `retryBackoff` cadence
   that retries a normal flush cycle until success, keeping the save state `failedWillRetry` across
@@ -262,7 +266,7 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
 
 - `flushNow` is a barrier: everything enqueued before the call is on disk when it returns.
   (`ledger_store.dart`, `drift_ledger_store.dart` §4.5; `persistence_ordering_test.dart`)
-- Batches ingest in call order; coalescing keeps only the last change per row key `(_RowKind, id)`.
+- Batches are buffered in call order; coalescing keeps only the last change per row key `(_RowKind, id)`.
   (`drift_store_writes.dart:_coalesce`)
 - Seeding is gated on `has_seeded`, not emptiness, and commits the flag atomically with the seed.
   (`persistence.md` §7)
@@ -271,7 +275,7 @@ as the first flush so a crash before that save leaves the flag clear and reseeds
 - Archived entries persist as `lifecycle = 1` and reload into `binnedEntries`; restore persists
   `lifecycle = 0`; purge deletes the row. (`drift_store_loading.dart:loadChanges`)
 - A save that fails every attempt reports `failedWillRetry`, arms a timed retry, and leaves its
-  pending batch undrained until a cycle commits; `flushNow` then throws
+  pending batch unsaved until a cycle commits; a `flushNow` covering that batch then throws
   `PersistenceBarrierFailure`. (`drift_store_scheduling.dart:_runCycle`)
 - A replace-all batch commits in one transaction and leaves `has_seeded` untouched; after a failed
   flush, the rollback batch coalesces with it so the disk returns to the original rows.

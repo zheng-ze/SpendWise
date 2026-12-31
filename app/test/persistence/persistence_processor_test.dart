@@ -4,6 +4,8 @@ import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/ledger/event_bus.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/persistence/store/drift_ledger_store.dart'
+    show PersistenceBarrierFailure;
 import 'package:spendwise/persistence/store/persistence_processor.dart';
 import 'package:test_support/test_support.dart';
 
@@ -19,7 +21,46 @@ class _GatedStore extends InMemoryLedgerStore {
   }
 }
 
+class _FailingStore extends InMemoryLedgerStore {
+  int attempts = 0;
+
+  void Function()? duringFirstFlush;
+
+  @override
+  Future<void> flushNow() async {
+    attempts++;
+    if (attempts == 1) duringFirstFlush?.call();
+    throw const PersistenceBarrierFailure('disk failure');
+  }
+}
+
 void main() {
+  test('flushUntilIdle throws when nothing new was published', () async {
+    final store = _FailingStore();
+    final processor = PersistenceProcessor(store: store, bus: EventBus());
+    await processor.start();
+
+    await expectLater(
+      processor.flushUntilIdle(),
+      throwsA(isA<PersistenceBarrierFailure>()),
+    );
+    expect(store.attempts, 1);
+  });
+
+  test('flushUntilIdle retries a failure that new writes followed', () async {
+    final bus = EventBus();
+    final store = _FailingStore();
+    final processor = PersistenceProcessor(store: store, bus: bus);
+    await processor.start();
+    store.duringFirstFlush = () => bus.publish([UpsertAccount(testAccount())]);
+
+    await expectLater(
+      processor.flushUntilIdle(),
+      throwsA(isA<PersistenceBarrierFailure>()),
+    );
+    expect(store.attempts, 2);
+  });
+
   test('committedFactsReachTheStore', () async {
     final bus = EventBus();
     final store = InMemoryLedgerStore();

@@ -70,7 +70,7 @@ document is the wide-angle view that ties those entries together.
   `docs/knowledge/ocr-receipt-entry.md` and ADR-0051, ADR-0052, ADR-0056.
 - **Persistence** — a `LedgerStore` contract (`load` / `start` / `enqueue` / `flushNow` /
   `setErrorHandler`) backed by Drift (SQLite), with an in-memory implementation for tests. Writes
-  flow through an ordered ingest queue with a 250 ms debounce and per-row-key coalescing, so only the
+  flow through an ordered pending list with a 250 ms debounce and per-row-key coalescing, so only the
   last write to a given row within a batch is applied (see `docs/knowledge/persistence.md` for the pipeline). A failed write retries twice with backoff;
   the save-state machine (`clear` / `retrying` / `failedWillRetry`) reflects this, and
   `flushNow` provides a barrier that waits until every write enqueued before the call is on disk.
@@ -246,9 +246,9 @@ percent line and branch coverage gate as `packages/domain`.
 - **Decode fallback policy.** An unknown enum code decodes to a safe default
   (`AccountType.other`, `CategoryKind.expense`, `LifecycleState.active`,
   `RecurrenceFrequency.monthly`).
-- The write pipeline is a FIFO ingest queue with a 250 ms debounce (`Timer`), coalescing to the
+- The write pipeline is an ordered pending list with a 250 ms debounce (`Timer`), coalescing to the
   last change per row key (see `docs/knowledge/persistence.md`). A batch stays pending until its save succeeds, retries twice with 200 ms
-  backoff, then settles into `failedWillRetry`. `flushNow` loops until the pending queue is empty,
+  backoff, then settles into `failedWillRetry`. `flushNow` loops until everything pending at the call is committed,
   and a `clear` save state is only reported after a preceding non-clear state, so a client
   watching the save state never misses a transition. After `failedWillRetry`, the store schedules a
   timed re-flush on the same backoff cadence rather than waiting passively for the next mutation to

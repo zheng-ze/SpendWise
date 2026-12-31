@@ -105,7 +105,12 @@ class AppBoot extends ChangeNotifier {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
-        unawaited(_flushInBackground(phase.persistence));
+        unawaited(
+          _flushLogged(
+            phase.persistence.flush,
+            'AppBoot backgrounding flush failed',
+          ),
+        );
       case AppLifecycleState.detached:
         break;
     }
@@ -114,23 +119,17 @@ class AppBoot extends ChangeNotifier {
   Future<void> _teardown() async {
     final persistence = _persistence;
     if (persistence != null) {
-      try {
-        await persistence.flush();
-      } on Object catch (error, stackTrace) {
-        logger.error(
-          'AppBoot teardown flush failed',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-      await persistence.dispose();
+      await _flushLogged(
+        persistence.flushUntilIdle,
+        'AppBoot teardown flush failed',
+      );
     }
+    await _bus?.dispose();
+    await persistence?.dispose();
     _ledger?.dispose();
+    _bus = null;
     _persistence = null;
     _ledger = null;
-
-    await _bus?.dispose();
-    _bus = null;
   }
 
   bool _disposed = false;
@@ -150,15 +149,14 @@ class AppBoot extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> _flushInBackground(PersistenceProcessor persistence) async {
+  Future<void> _flushLogged(
+    Future<void> Function() flush,
+    String failureMessage,
+  ) async {
     try {
-      await persistence.flush();
+      await flush();
     } on Object catch (error, stackTrace) {
-      logger.error(
-        'AppBoot backgrounding flush failed',
-        error: error,
-        stackTrace: stackTrace,
-      );
+      logger.error(failureMessage, error: error, stackTrace: stackTrace);
     }
   }
 
