@@ -1,3 +1,4 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:analysis/percent_shares.dart';
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
@@ -19,7 +20,6 @@ void main() {
 
     final shares = largestRemainderSharePercents(
       amounts: amounts,
-      total: _sum(amounts),
       tieOrder: _byIndex,
     );
 
@@ -29,16 +29,13 @@ void main() {
 
   test('the leftover tenth goes to the first row in tie order', () {
     final amounts = _amounts(['1', '1', '1']);
-    final total = _sum(amounts);
 
     final ascending = largestRemainderSharePercents(
       amounts: amounts,
-      total: total,
       tieOrder: _byIndex,
     );
     final descending = largestRemainderSharePercents(
       amounts: amounts,
-      total: total,
       tieOrder: _byReverseIndex,
     );
 
@@ -49,7 +46,6 @@ void main() {
   test('empty input gives an empty list', () {
     final shares = largestRemainderSharePercents(
       amounts: const [],
-      total: Decimal.one,
       tieOrder: _byIndex,
     );
 
@@ -61,10 +57,25 @@ void main() {
 
     final shares = largestRemainderSharePercents(
       amounts: amounts,
-      total: _sum(amounts),
       tieOrder: _byIndex,
     );
 
     expect(shares, _amounts(['100.0', '0.0']));
   });
+
+  for (final (name, raw) in [
+    ('a negative amount', ['-1']),
+    ('a negative amount with a positive sum', ['3', '-1']),
+    ('a zero sum', ['0', '0']),
+  ]) {
+    test('$name throws InvalidAnalysisInput', () {
+      expect(
+        () => largestRemainderSharePercents(
+          amounts: _amounts(raw),
+          tieOrder: _byIndex,
+        ),
+        throwsA(isA<InvalidAnalysisInput>()),
+      );
+    });
+  }
 }

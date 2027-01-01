@@ -75,8 +75,10 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
   zero, each paired with its domain `CardStatement` and days to the cut, ordered by next cut, then
   account name, then account ID.
 - `packages/analysis/lib/percent_shares.dart` - `largestRemainderSharePercents`, the exact-Decimal
-  largest-remainder allocation of 1000 tenths. `categoryBreakdown` and `byAccount` both call it, so a
-  change to it changes both reads together.
+  largest-remainder allocation of 1000 tenths. It sums the amounts itself and throws
+  `InvalidAnalysisInput` for a negative amount or a zero sum. `categoryBreakdown` and `byAccount`
+  both call it, so a change to it changes both reads together. Its Lean model and theorems are in
+  `proofs/`; see `proofs/README.md`.
 - `packages/analysis/lib/summaries/biggest_entries.dart` - `biggestEntries`, the largest expense
   entries of a window.
 - `packages/analysis/lib/summaries/by_account.dart` - `byAccount`, spending and income per account
@@ -563,12 +565,15 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   account plus every non-active account with activity in the window. Each row's
   `spendingSharePercent` is its share of `totalSpent` to 1 decimal place by
   `largestRemainderSharePercents`, with equal remainders going to the lower account ID, and it is
-  null for every row when spending is zero. Rows are ordered by account type code, then name, then
-  ID. Row figures sum to the unscoped `periodSummary` totals, so they can differ from an
-  account-scoped `readPeriod` read, which counts every entry that touches the account
+  null for every row when spending is zero. The mutators store every transfer with a positive
+  amount, so a negative spent figure can only come from a stored row that bypassed them, and the
+  read then throws `InvalidAnalysisInput` when total spending is above zero. Rows are ordered by
+  account type code, then name, then ID. Row figures sum to the unscoped `periodSummary` totals, so
+  they can differ from an account-scoped `readPeriod` read, which counts every entry that touches the account
   (`packages/analysis/lib/summaries/by_account.dart:byAccount`;
   `app/test/ledger/analysis_by_account_test.dart`,
-  `packages/analysis/test/percent_shares_test.dart`).
+  `packages/analysis/test/percent_shares_test.dart`,
+  `packages/analysis/test/percent_shares_proof_cases_test.dart`).
 - `dayOfWeekPattern(items:, ledger:, window:, today:)` returns a `DayOfWeekPattern` with seven
   `WeekdayAverage` entries from Monday to Sunday and the `highestWeekday`. The counted range is
   `[window.start, min(window.end, today + 1 day))`, so today is included and later days are not. A

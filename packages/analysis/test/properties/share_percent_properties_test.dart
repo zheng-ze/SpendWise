@@ -44,11 +44,9 @@ void main() {
 
 void _expectWholeShares(List<int> cents) {
   final amounts = [for (final value in cents) Decimal.fromInt(value)];
-  final total = amounts.fold(Decimal.zero, (sum, amount) => sum + amount);
 
   final shares = largestRemainderSharePercents(
     amounts: amounts,
-    total: total,
     tieOrder: (a, b) => a.compareTo(b),
   );
 

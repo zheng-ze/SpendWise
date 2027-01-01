@@ -69,3 +69,6 @@ app/macos/Runner/Configs/Signing.local.xcconfig
 .env
 .env.*
 !.env.example
+
+# Lean build output
+proofs/.lake/

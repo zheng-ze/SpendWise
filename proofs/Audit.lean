@@ -1,0 +1,61 @@
+import Lean
+
+open Lean
+
+def sourceRoot : System.FilePath := "SpendWise"
+
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+def mainTheorems : List Name := [
+  `SpendWise.Shares.sharePercents_ok,
+  `SpendWise.Shares.shares_sum,
+  `SpendWise.Shares.share_close,
+  `SpendWise.Shares.sharePercents_scale,
+  `SpendWise.Shares.sharePercents_rejects
+]
+
+def sourceModules : IO (List Name) := do
+  let modules ← IO.mkRef []
+  forEachModuleInDir sourceRoot fun module => modules.modify ((`SpendWise ++ module) :: ·)
+  modules.get
+
+def declarationsIn (env : Environment) (modules : List Name) : List ConstantInfo :=
+  let indices := modules.filterMap env.getModuleIdx?
+  indices.flatMap fun index => (env.header.moduleData[index.toNat]!).constants.toList
+
+def axiomsOf (env : Environment) (name : Name) : IO (List Name) := do
+  let context : Core.Context := { fileName := "Audit.lean", fileMap := default }
+  let axioms ← (collectAxioms name : CoreM (Array Name)).toIO' context { env }
+  return axioms.toList
+
+def violationsOf (env : Environment) (name : Name) : IO (List String) := do
+  let axioms ← axiomsOf env name
+  let disallowed := axioms.filter fun used => !allowedAxioms.contains used
+  return disallowed.map fun used => s!"disallowed axiom: {name} uses {used}"
+
+def reportMainTheorem (env : Environment) (name : Name) : IO Bool := do
+  let some (.thmInfo _) := env.find? name
+    | IO.println s!"missing main theorem: {name}"
+      return false
+  IO.println s!"{name}: {← axiomsOf env name}"
+  return true
+
+def main (args : List String) : IO UInt32 := do
+  initSearchPath (← findSysroot)
+  let modules ← if args.isEmpty then sourceModules else pure (args.map String.toName)
+  let imports := modules.toArray.map fun module => { module : Import }
+  let env ← importModules imports {}
+  let declarations := declarationsIn env modules
+  let theorems := declarations.filter fun info => info matches .thmInfo _
+  if theorems.isEmpty then
+    IO.println "no theorems found to audit"
+    return 1
+  let violations := (← declarations.mapM fun info => violationsOf env info.name).flatten
+  violations.forM IO.println
+  IO.println s!"audited {declarations.length} declarations, {theorems.length} of them theorems, \
+    in {modules.length} modules"
+  let mut complete := true
+  if args.isEmpty then
+    for name in mainTheorems do
+      complete := (← reportMainTheorem env name) && complete
+  return if violations.isEmpty && complete then 0 else 1

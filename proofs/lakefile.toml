@@ -1,0 +1,13 @@
+name = "spendwise_proofs"
+defaultTargets = ["SpendWise"]
+
+[[lean_lib]]
+name = "SpendWise"
+globs = ["SpendWise.+"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "Canary"
+
+[[lean_lib]]
+name = "CanaryUnchecked"

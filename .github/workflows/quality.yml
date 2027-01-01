@@ -200,6 +200,7 @@ jobs:
       ocr-tests: ${{ steps.plan.outputs.ocr-tests }}
       app-tests: ${{ steps.plan.outputs.app-tests }}
       app-coverage: ${{ steps.plan.outputs.app-coverage }}
+      proofs: ${{ steps.plan.outputs.proofs }}
       packages: ${{ steps.plan.outputs.packages }}
       domain-files: ${{ steps.plan.outputs.domain-files }}
       analysis-files: ${{ steps.plan.outputs.analysis-files }}
@@ -536,6 +537,13 @@ jobs:
 
           echo "Generated code is up to date."
 
+  # The job has its own file so that editing another Quality job does not run it.
+  proofs:
+    name: Lean proofs
+    needs: changes
+    if: needs.changes.outputs.proofs == 'true'
+    uses: ./.github/workflows/proofs.yml
+
   gate:
     name: Quality
     needs:
@@ -552,6 +560,7 @@ jobs:
       - app-tests
       - app-coverage
       - generated-code
+      - proofs
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
