@@ -18,6 +18,8 @@ permissions:
   contents: read
 
 env:
+  # Local-date tests can only fail east of UTC.
+  TZ: Asia/Singapore
   DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^' }}
 
 jobs:
