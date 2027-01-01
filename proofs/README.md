@@ -22,17 +22,19 @@ tool/check_proofs.sh --update
 ```
 
 The first command builds the proofs, audits their axioms, replays every declaration through the
-kernel with `leanchecker` and fails when the committed cases differ from the model. `--update` does the same and rewrites the cases. The audit must
-also reject the three known violations in `Canary.lean`, and the replay must reject the unchecked
-theorem in `CanaryUnchecked.lean`, which shows that both work on each run. CI runs the first command in
-the `Lean proofs` job of the Quality workflow.
+kernel with `leanchecker` and fails when the committed cases differ from the model. `--update` does
+the same and rewrites the cases. The audit must also reject the three known violations in
+`Canary.lean`, and the replay must reject the unchecked theorem in `CanaryUnchecked.lean`, which
+shows that both work on each run. CI runs the first command in the `Lean proofs` job of the Quality
+workflow, on a pull request that changes the proofs, a generated case file, the script or
+`.github/workflows/proofs.yml`.
 
 ## Bumping the Lean version
 
 Change these two together:
 
 - the version in `proofs/lean-toolchain`;
-- `LEAN_SHA256` in `.github/workflows/quality.yml`, the SHA-256 of the
+- `LEAN_SHA256` in `.github/workflows/proofs.yml`, the SHA-256 of the
   `lean-<version>-linux.tar.zst` asset of that release.
 
 ## What is proved

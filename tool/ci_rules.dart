@@ -75,7 +75,7 @@ final RegExp arm64Paths = RegExp(
 );
 final RegExp proofPaths = RegExp(
   r'^proofs/(?!.*\.md$)|^packages/[^/]+/test/generated/'
-  r'|^tool/check_proofs\.sh$|^\.github/workflows/quality\.yml$',
+  r'|^tool/check_proofs\.sh$|^\.github/workflows/proofs\.yml$',
 );
 final RegExp lockfilePaths = RegExp(
   '$_pubspec|$_actions|^\\.github/workflows/security\\.yml\$',
@@ -118,7 +118,7 @@ final List<PathRule> pathRules = [
     reason: 'repository automation that needs only tool tests and hygiene',
     pattern: RegExp(
       r'^\.githooks/|^\.github/(ISSUE_TEMPLATE/|(dependabot|zizmor)\.yml$'
-      r'|workflows/(security|pull-request-text)\.yml$)',
+      r'|workflows/(security|pull-request-text|proofs)\.yml$)',
     ),
   ),
   PathRule(

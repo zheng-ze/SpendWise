@@ -234,8 +234,14 @@ void main() {
       expect(_quality({'packages/domain/lib/money.dart'})['proofs'], 'false');
     });
 
-    test('run without a base', () {
-      expect(_quality(null)['proofs'], 'true');
+    test('the proof workflow runs the proofs and not the package tests', () {
+      final outputs = _quality({'.github/workflows/proofs.yml'});
+
+      _expectOnly(outputs, {'proofs', 'hygiene', 'tool-tests'});
+    });
+
+    test('a push to main, which has no base, runs no proof', () {
+      expect(_quality(null)['proofs'], 'false');
     });
   });
 

@@ -372,7 +372,7 @@ CiPlan planFor({
     appCoverage: _editsLibrary(changes, appPath),
     planFlows: () => _flowPlan(changes, selection, withoutBase: withoutBase),
     arm64: withoutBase || changed.any(arm64Paths.hasMatch),
-    proofs: withoutBase || changed.any(proofPaths.hasMatch),
+    proofs: !withoutBase && changed.any(proofPaths.hasMatch),
     lockfileIntegrity: withoutBase || changed.any(lockfilePaths.hasMatch),
   );
 }

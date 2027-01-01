@@ -537,40 +537,12 @@ jobs:
 
           echo "Generated code is up to date."
 
+  # The job has its own file so that editing another Quality job does not run it.
   proofs:
     name: Lean proofs
     needs: changes
     if: needs.changes.outputs.proofs == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Download the Lean toolchain
-        shell: bash
-        run: |
-          version="$(sed -n 's/^leanprover\/lean4:v//p' proofs/lean-toolchain)"
-          test -n "$version"
-          archive="$RUNNER_TEMP/lean.tar.zst"
-          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
-            "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst"
-          echo "$LEAN_SHA256  $archive" | sha256sum --check --strict
-          mkdir -p "$RUNNER_TEMP/lean"
-          tar --zstd -xf "$archive" -C "$RUNNER_TEMP/lean" --strip-components=1
-
-      - name: Add Lean to the path
-        shell: bash
-        run: echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
-
-      - name: Check the proofs
-        run: tool/check_proofs.sh
-
-    env:
-      LEAN_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+    uses: ./.github/workflows/proofs.yml
 
   gate:
     name: Quality

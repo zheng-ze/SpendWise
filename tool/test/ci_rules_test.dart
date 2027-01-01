@@ -95,7 +95,7 @@ void main() {
       'packages/analysis/test/generated/share_cases.g.dart',
       'packages/domain/test/generated/balance_cases.g.dart',
       'tool/check_proofs.sh',
-      '.github/workflows/quality.yml',
+      '.github/workflows/proofs.yml',
     ]) {
       test('checks for $path', () {
         expect(proofPaths.hasMatch(path), isTrue);
@@ -105,6 +105,7 @@ void main() {
     for (final path in [
       'proofs/README.md',
       'packages/analysis/lib/percent_shares.dart',
+      '.github/workflows/quality.yml',
       '.github/workflows/security.yml',
     ]) {
       test('skips $path', () {
