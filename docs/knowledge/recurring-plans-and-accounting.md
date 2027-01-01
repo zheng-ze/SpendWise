@@ -13,6 +13,9 @@ classification from the entry log as pure static functions.
   `packages/domain/lib/src/entries/entry_template.dart`,
   `plan_scheduling.dart`, `occurrence_id.dart`, `plan_resolution.dart`, `plan_failure.dart` - plan
   types, occurrence math, deterministic IDs, and resolution.
+- `packages/domain/lib/src/plans/plan_sweep.dart` - `sweepPlan`, the per-plan resolution loop, and
+  `PlanOutcome`. `ledger_state/mutators/ledger_state_plan_resolution.dart` applies it to
+  `LedgerState`. Both have a Lean model in `proofs/SpendWise/PlanSweep/`.
 - `packages/domain/lib/src/plans/plan_generated_entries.dart` - `planGeneratedEntryIDs`, exported from
   `domain.dart`, which recognises the entries that plans made.
 - `packages/domain/lib/src/accounting.dart` - `balance`, `accountTotal`, `netWorth`, `applies`,
@@ -85,7 +88,7 @@ the same (plan, day) always mints the same entry id. Namespace `8b9e0c42-5f3a-4d
 id. A pinned test fixes the id for a given plan id and UTC day and pins the case-insensitive
 plan-id match and the time-of-day collapse (local vs UTC, any time of day) to the same id.
 
-**`resolvePlans(now)`** (`ledger_state_plans.dart`) iterates plans in sorted-id order. For each
+**`resolvePlans(now)`** (`ledger_state_plan_resolution.dart`) iterates plans in sorted-id order. For each
 plan it computes `occurrences(after: lastResolvedDate, upTo: now)`, builds each entry via
 `makeEntry`, skips silently if that id exists in `entries` or `binnedEntries`, runs full entry validation
 (`_validated`), stores on success, and appends a `PlanFailure` on error while continuing. The cursor
@@ -93,6 +96,18 @@ plan it computes `occurrences(after: lastResolvedDate, upTo: now)`, builds each 
 occurrence before that failure, then still attempts later dates. A failed occurrence is recorded in
 `failures` and retried on a later sweep. The plan is retired (removed + `DeletePlan`) if exhausted, else
 upserted if due, else left alone. A `PlanResolution` carries both `changes` and `failures`.
+
+The per-plan loop is `sweepPlan` (`packages/domain/lib/src/plans/plan_sweep.dart`), which takes an
+"is recorded" check and a `record` step and returns the failures and a `PlanOutcome`. `proofs/` holds
+its Lean model and the theorems: no occurrence is added twice; one accepting call records every
+occurrence due after the starting cursor; a plan retires only when those are recorded; and with the
+same validation answers, call timing does not change the entries. `_validated`
+(`ledger_state_entry_validation.dart`) never reads the entry date, so through `LedgerState` a plan's
+unrecorded occurrences all pass or all fail in one call.
+
+`isExhausted` compares the calendar day of `asOf` with `endDate`, as `occurrences` does, so a
+`DateTime` with a time of day gives the same answer as its day. The app passes UTC days
+(`app/lib/boot/app_boot_provider.dart`, `todayProvider` in `app/lib/boot/clock_providers.dart`).
 
 **`blockedPlans({required today})`** (`ledger_state_plan_attention.dart`) returns a `List<BlockedPlan>`
 in plan-id order (`packages/domain/lib/src/plans/blocked_plan.dart`: `planID`, `firstMissed`,
@@ -423,7 +438,8 @@ limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 - OccurrenceID is UUIDv5 over the **lowercase** normalized plan id and UTC day; all plan date math
   is UTC. (`occurrence_id.dart`)
 - `resolvePlans(now)` dedupes by deterministic id, **stops the cursor at the first failure** and
-  retries later dates, and retires an exhausted plan. (`ledger_state_plans.dart`)
+  retries later dates, and retires an exhausted plan, at any time of its end date. (`plan_sweep.dart`,
+  `recurring_plan.dart`: `isExhausted`, `ledger_state_plan_resolution.dart`)
 - `updatePlan` throws `StaleResolutionCursor` when the anchor/frequency changes after resolution;
   `_validatePlan` hoists the category-kind check and rejects `endDate < anchor` as `ExhaustedPlan`.
   (`ledger_state_plans.dart`)

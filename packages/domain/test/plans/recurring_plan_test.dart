@@ -225,6 +225,15 @@ void main() {
     });
   });
 
+  test('the end date is reached at any local time of that day', () {
+    final ending = plan(
+      endDate: DateTime.utc(2026, 3, 15),
+      lastResolvedDate: DateTime.utc(2026, 3, 15),
+    );
+
+    expect(ending.isExhausted(asOf: localDateTime(2026, 3, 15, 1)), isTrue);
+  });
+
   test('resolvedAt advances only the cursor', () {
     final original = plan(endDate: DateTime.utc(2026, 9));
     final advanced = original.resolvedAt(DateTime.utc(2026, 5));

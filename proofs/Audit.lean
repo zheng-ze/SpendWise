@@ -51,7 +51,18 @@ def mainTheorems : List Name := [
   `SpendWise.Budgets.capped_spend_counts_once,
   `SpendWise.Budgets.unscoped_eq_month,
   `SpendWise.Budgets.capped_spend_le_month,
-  `SpendWise.Budgets.spend_scale
+  `SpendWise.Budgets.spend_scale,
+  `SpendWise.PlanSweep.mem_added,
+  `SpendWise.PlanSweep.mem_failed,
+  `SpendWise.PlanSweep.retires_iff,
+  `SpendWise.PlanSweep.added_not_recorded,
+  `SpendWise.PlanSweep.added_nodup,
+  `SpendWise.PlanSweep.sweep_repeat,
+  `SpendWise.PlanSweep.nothing_lost,
+  `SpendWise.PlanSweep.retired_complete,
+  `SpendWise.PlanSweep.same_sweeps,
+  `SpendWise.PlanSweep.same_run,
+  `SpendWise.PlanSweep.timing_independent
 ]
 
 def sourceModules : IO (List Name) := do

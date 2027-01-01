@@ -205,6 +205,14 @@ theorem addMonths_spec (anchor : Date) (months : Int) (valid : anchor.Valid) :
   refine ⟨⟨by omega, by omega, ?_, ?_⟩, by omega⟩
   all_goals split <;> omega
 
+theorem stepFrom_valid (frequency : Frequency) (anchor : Date) (stepCount : Int)
+    (valid : anchor.Valid) : (stepFrom frequency anchor stepCount).Valid := by
+  unfold stepFrom
+  cases frequency
+  case weekly => exact (addDays_spec _ _ valid).1
+  case biweekly => exact (addDays_spec _ _ valid).1
+  all_goals exact (addMonths_spec _ _ valid).1
+
 theorem stepFrom_succ (frequency : Frequency) (anchor : Date) (stepCount : Int)
     (valid : anchor.Valid) :
     (stepFrom frequency anchor stepCount).number <

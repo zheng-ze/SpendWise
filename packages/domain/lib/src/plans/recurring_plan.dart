@@ -49,7 +49,7 @@ class RecurringPlan {
     final end = endDate;
     if (end == null) return false;
 
-    return !end.isAfter(asOf) && !lastResolvedDate.isBefore(end);
+    return !end.isAfter(startOfDayUtc(asOf)) && !lastResolvedDate.isBefore(end);
   }
 
   List<DateTime> occurrences({

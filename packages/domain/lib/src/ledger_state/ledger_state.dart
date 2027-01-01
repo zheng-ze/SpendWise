@@ -22,6 +22,7 @@ import 'package:domain/src/lifecycle_state.dart';
 import 'package:domain/src/plans/blocked_plan.dart';
 import 'package:domain/src/plans/plan_failure.dart';
 import 'package:domain/src/plans/plan_resolution.dart';
+import 'package:domain/src/plans/plan_sweep.dart';
 import 'package:domain/src/plans/recurring_plan.dart';
 import 'package:domain/src/time/calendar_day.dart';
 
