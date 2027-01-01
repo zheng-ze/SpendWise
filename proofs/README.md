@@ -43,6 +43,7 @@ Change these two together:
 | --- | --- | --- | --- |
 | `largestRemainderSharePercents` in `packages/analysis/lib/percent_shares.dart` | `SpendWise.Shares.sharePercents` in `SpendWise/Shares/Model.lean` | `SpendWise/Shares/Theorems.lean` | `packages/analysis/test/generated/share_cases.g.dart` |
 | `Accounting.applies` and `Accounting.balance` in `packages/domain/lib/src/accounting.dart` | `SpendWise.Balances.applies` and `SpendWise.Balances.balance` in `SpendWise/Balances/Model.lean` | `SpendWise/Balances/Theorems.lean` | `packages/domain/test/generated/balance_cases.g.dart` |
+| `Accounting.accountTotal`, `netWorth`, `totals` and `expensingType` in `packages/domain/lib/src/accounting.dart` | the same names in `SpendWise/NetWorth/Model.lean` | `SpendWise/NetWorth/Theorems.lean` | `packages/domain/test/generated/net_worth_cases.g.dart` |
 | `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
 | `RecurrenceFrequency.stepFrom` and `stepCountBefore` in `packages/domain/lib/src/plans/plan_scheduling.dart`, `RecurringPlan.nextOccurrence` and `occurrences` in `recurring_plan.dart` | the same names in `SpendWise/Recurrence/Steps.lean` and `Model.lean` | `SpendWise/Recurrence/Theorems.lean` | `packages/domain/test/generated/recurrence_cases.g.dart` |
 
@@ -78,10 +79,35 @@ as already lowercase, as the Dart `Entry` constructor makes them.
   balance.
 - `balance_scale`: multiplying every amount by a factor multiplies every balance by it.
 
-`accountTotal` and `netWorth` are not proved.
-
 The inputs of the cases are listed in `SpendWise/Balances/Cases.lean`.
 `packages/domain/test/accounting_balance_proof_cases_test.dart` runs them against the Dart functions.
+
+### Net worth and totals
+
+The model builds on the balance model, with amounts as integers at one shared decimal scale. It holds
+the money sources as a list, each under its own ID, and takes the source IDs of `totals` as a
+parameter, as the Dart function does. It takes every stored ID as already normalized, as the Dart
+constructors make them. The cutoff covers UTC instants only. A holding is an active account that is
+included in net worth, or an active pocket of one.
+
+- `netWorth_split`: assets are the sum of the positive account totals and liabilities the negated sum
+  of the negative ones, so the two are never netted. `netWorth_nonneg` and `netWorth_difference`
+  follow from it.
+- `transfer_changes_net`: a transfer between known holders, dated before the cutoff day, changes
+  assets minus liabilities by its amount times (destination is a holding - source is a holding). It
+  assumes normalized source IDs and unique holdings, which `holdings_nodup` derives from unique
+  source IDs and pocket links that name one pocket once and never name an account.
+- `netWorth_before` and `entry_outside_cutoff`: only entries dated before the cutoff day count.
+- `totals_skipped`, `totals_income`, `totals_expense` and `totals_transfer`: the exact result for
+  each entry.
+- `expensing_account`, `expensing_pocket` and `expensing_unknown`: which holders expense incoming
+  transfers.
+- `totals_nonneg`: income and expense are not negative when a transfer's amount is not negative,
+  which `assertInvariants` requires of a stored transfer.
+
+The inputs of the cases are listed in `SpendWise/NetWorth/Cases.lean`.
+`packages/domain/test/accounting_net_worth_proof_cases_test.dart` runs them against the Dart
+functions.
 
 ### Month windows
 
@@ -130,9 +156,10 @@ The cases are built in `SpendWise/Recurrence/Cases.lean`.
 - The `decimal` package.
 - Dart's list sorting. The model sorts with its own insertion sort.
 - Dart's `toLowerCase`. The cases use `String.toLower`, which changes ASCII letters only.
-- Dart's `Set`. The model takes the holder IDs as a list.
+- Dart's `Set` and `Map`. The models take holder IDs, money sources and entries as lists.
 - `DateTime`, including that `DateTime.utc` rolls month 13 into January and that `isBefore` orders
   UTC instants by their calendar fields.
+- `startOfDayUtc`. The net worth model assumes that it clears the time of a UTC instant.
 - `Duration.inDays` and reading the calendar fields of a local `DateTime`. The recurrence model's
   calendar has no first or last year.
 - The Lean compiler and kernel.

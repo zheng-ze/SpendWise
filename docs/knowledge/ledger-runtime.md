@@ -567,8 +567,8 @@ its previous successful value if it is still retained (`packages/analysis/lib/qu
   `spendingSharePercent` is its share of `totalSpent` to 1 decimal place by
   `largestRemainderSharePercents`, with equal remainders going to the lower account ID, and it is
   null for every row when spending is zero. The mutators store every transfer with a positive
-  amount, so a negative spent figure can only come from a stored row that bypassed them, and the
-  read then throws `InvalidAnalysisInput` when total spending is above zero. Rows are ordered by
+  amount and invariant clause 21 rejects a saved negative one at load, so a loaded ledger gives no
+  negative spent figure. Rows are ordered by
   account type code, then name, then ID. Row figures sum to the unscoped `periodSummary` totals, so
   they can differ from an account-scoped `readPeriod` read, which counts every entry that touches the account
   (`packages/analysis/lib/summaries/by_account.dart:byAccount`;

@@ -32,6 +32,15 @@ theorem balance_eq (normalize : Id → Id) (of : Id) (entries : List (Entry Id))
       (entries.map (change (normalize of) sourceIDs)).sum := by
   simp [balance, foldl_step]
 
+theorem sum_absent (holders : List Id) (target : Id) (amount : Int) (absent : target ∉ holders) :
+    (holders.map fun id => if target = id then amount else 0).sum = 0 := by
+  have zero : (holders.map fun id => if target = id then amount else 0) =
+      holders.map fun _ => 0 := by
+    refine List.map_congr_left fun id inHolders => ?_
+    have different : target ≠ id := fun equal => absent (equal ▸ inHolders)
+    simp [different]
+  rw [zero, sum_map_zero]
+
 theorem sum_single (holders : List Id) (target : Id) (amount : Int)
     (nodup : holders.Nodup) (member : target ∈ holders) :
     (holders.map fun id => if target = id then amount else 0).sum = amount := by
@@ -42,15 +51,19 @@ theorem sum_single (holders : List Id) (target : Id) (amount : Int)
     rw [List.map_cons, List.sum_cons]
     by_cases same : target = head
     · subst same
-      have rest : (tail.map fun id => if target = id then amount else 0) =
-          tail.map fun _ => 0 := by
-        refine List.map_congr_left fun id inTail => ?_
-        have different : target ≠ id := fun equal => nodup.1 (equal ▸ inTail)
-        simp [different]
-      simp [rest, sum_map_zero]
+      simp [sum_absent tail target amount nodup.1]
     · have inTail : target ∈ tail := (List.mem_cons.mp member).resolve_left same
       rw [hypothesis nodup.2 inTail]
       simp [same]
+
+theorem change_transfer (holderID : Id) (sourceIDs : List Id) (entry : Entry Id) (target : Id)
+    (isTransfer : entry.destinationID = some target)
+    (applied : applies entry sourceIDs = true) :
+    change holderID sourceIDs entry =
+      (if target = holderID then entry.amount else 0) +
+        (if entry.sourceID = holderID then -entry.amount else 0) := by
+  simp only [change, step, applied, isTransfer, Option.isSome_some, Option.some.injEq]
+  (repeat' split) <;> simp_all <;> omega
 
 /-- What one entry adds to the sum of all balances. -/
 def netAmount (sourceIDs : List Id) (entry : Entry Id) : Int :=
@@ -72,10 +85,8 @@ theorem sum_changes (entry : Entry Id) (sourceIDs : List Id) (nodup : sourceIDs.
         simpa [applies] using applied
       have each : (fun id => change id sourceIDs ⟨amount, source, some target⟩) =
           fun id => (if target = id then amount else 0) +
-            (if source = id then -amount else 0) := by
-        funext id
-        simp only [change, step, applied, Option.isSome_some, Option.some.injEq]
-        (repeat' split) <;> simp_all <;> omega
+            (if source = id then -amount else 0) :=
+        funext fun id => change_transfer id sourceIDs _ target rfl applied
       rw [each, sum_map_add, sum_single _ _ _ nodup known.2, sum_single _ _ _ nodup known.1]
       simp [netAmount, Int.add_right_neg]
 

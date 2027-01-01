@@ -27,7 +27,22 @@ def mainTheorems : List Name := [
   `SpendWise.Recurrence.nextOccurrence_some,
   `SpendWise.Recurrence.nextOccurrence_none,
   `SpendWise.Recurrence.occurrences_mem,
-  `SpendWise.Recurrence.occurrences_ascending
+  `SpendWise.Recurrence.occurrences_ascending,
+  `SpendWise.NetWorth.netWorth_split,
+  `SpendWise.NetWorth.netWorth_nonneg,
+  `SpendWise.NetWorth.netWorth_difference,
+  `SpendWise.NetWorth.holdings_nodup,
+  `SpendWise.NetWorth.transfer_changes_net,
+  `SpendWise.NetWorth.entry_outside_cutoff,
+  `SpendWise.NetWorth.netWorth_before,
+  `SpendWise.NetWorth.totals_skipped,
+  `SpendWise.NetWorth.totals_income,
+  `SpendWise.NetWorth.totals_expense,
+  `SpendWise.NetWorth.totals_transfer,
+  `SpendWise.NetWorth.expensing_account,
+  `SpendWise.NetWorth.expensing_pocket,
+  `SpendWise.NetWorth.expensing_unknown,
+  `SpendWise.NetWorth.totals_nonneg
 ]
 
 def sourceModules : IO (List Name) := do

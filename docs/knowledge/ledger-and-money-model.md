@@ -1,6 +1,6 @@
 # Ledger & Money Model
 
-Last reconciled: 2026-12-25
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -181,7 +181,8 @@ coherence (active and binned); no dangling plan reference; no stored exhausted p
 tombstone; `referenceOnly` implies referenced (recursively for categories); lifecycle monotonicity
 (`archived → active` is the only back-edge); statement-day range; plans reference no leaving row;
 a pocket may not outlive its account; no entry id sits in both `entries` and `binnedEntries` (18); at most one
-budget per scope (19). The reference-count clause for accounts is checked by calling
+budget per scope (19); a system entry has no destination (20); no stored transfer has a negative
+amount, live or binned (21), so a saved row that does fails the load. The reference-count clause for accounts is checked by calling
 the same helper the purge and sweep paths use, so the three can never drift.
 
 ## Gotchas and invariants
@@ -239,6 +240,10 @@ accepted or never declined. Daily and one-off plan resolution agree on everythin
 with theorems that a transfer leaves the sum of all balances unchanged. See `proofs/README.md` for
 the theorems and what they assume. `balance` normalizes the queried ID but `applies` compares holder
 IDs as given, so callers pass normalized IDs, as `moneySources` keys are.
+
+`accountTotal`, `netWorth`, `totals` and `expensingType` have a model in `proofs/SpendWise/NetWorth/`.
+Its theorems cover the asset and liability split, the effect of a transfer, the cutoff and the exact
+income and expense of each entry.
 
 ## Requirements
 

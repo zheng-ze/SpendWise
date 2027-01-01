@@ -39,9 +39,9 @@ Lives in `app/lib/persistence/`.
 `PersistenceProcessor` subscribes to the `EventBus` and forwards each `List<LedgerChange>` batch to
 `store.enqueue` with the same batch boundaries and no filtering. `Ledger` publishes through the bus;
 UI never touches it. `load()` rebuilds `LedgerState` via `LedgerState.replaying(changes)`, which
-bypasses validation by design: it never calls the domain mutators, so no `LedgerError`, no invariant
-sweep, no cascade runs (`persistence.md` §5). Replay is shared by `load()`, the in-memory double, and
-seeding.
+bypasses validation by design: it never calls the domain mutators, so no `LedgerError` and no cascade
+runs (`persistence.md` §5). It then runs `assertInvariants` in every build, so a corrupt stored row
+fails the load. Replay is shared by `load()`, the in-memory double, and seeding.
 
 ## `LedgerStore` contract
 

@@ -4,6 +4,7 @@ const _clauseEntriesActive = 9;
 const _clauseNoStoredTombstone = 10;
 const _clauseEntryInOneTable = 18;
 const _clauseSystemEntrySingleSided = 20;
+const _clauseTransferNotNegative = 21;
 
 extension LedgerStateEntryInvariants on LedgerState {
   void _assertEntriesActive() {
@@ -32,6 +33,17 @@ extension LedgerStateEntryInvariants on LedgerState {
         throw _violation(
           _clauseEntriesActive,
           'binned entry ${entry.id} is a system entry',
+        );
+      }
+    }
+  }
+
+  void _assertNoNegativeTransfer() {
+    for (final entry in _allEntries) {
+      if (entry.isTransfer && entry.amount < Decimal.zero) {
+        throw _violation(
+          _clauseTransferNotNegative,
+          'transfer ${entry.id} has a negative amount',
         );
       }
     }
