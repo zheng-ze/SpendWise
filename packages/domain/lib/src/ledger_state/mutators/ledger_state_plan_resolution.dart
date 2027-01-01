@@ -6,44 +6,49 @@ extension LedgerStatePlanResolution on LedgerState {
     final failures = <PlanFailure>[];
 
     for (final plan in _plansByID) {
-      final due = plan.occurrences(after: plan.lastResolvedDate, upTo: now);
-
-      var cursor = plan.lastResolvedDate;
-      var sawFailure = false;
-
-      for (final date in due) {
-        final entry = plan.template.makeEntry(plan.id, date);
-        if (_entries.containsKey(entry.id) ||
-            _binnedEntries.containsKey(entry.id)) {
-          if (!sawFailure) cursor = date;
-          continue;
-        }
-
-        try {
-          final stored = _validated(entry);
-          _entries[stored.id] = stored;
-          changes.add(UpsertEntry(stored));
-          if (!sawFailure) cursor = date;
-        } on LedgerError catch (error) {
-          failures.add(
-            PlanFailure(planID: plan.id, occurrence: date, error: error),
-          );
-          sawFailure = true;
-        }
+      final sweep = sweepPlan(
+        plan: plan,
+        now: now,
+        isRecorded: (entry) => _isRecorded(entry.id),
+        record: (entry) => _recordOccurrence(entry, changes),
+      );
+      for (final (:occurrence, :error) in sweep.failures) {
+        failures.add(
+          PlanFailure(planID: plan.id, occurrence: occurrence, error: error),
+        );
       }
-
-      final advanced = plan.resolvedAt(sawFailure ? cursor : now);
-      if (advanced.isExhausted(asOf: now)) {
-        _plans.remove(plan.id);
-        changes.add(DeletePlan(plan.id));
-      } else if (due.isNotEmpty) {
-        _plans[plan.id] = advanced;
-        changes.add(UpsertPlan(advanced));
-      }
+      _applyOutcome(plan.id, sweep.outcome, changes);
     }
 
     return _checkedResolution(
       PlanResolution(changes: changes, failures: failures),
     );
+  }
+
+  LedgerError? _recordOccurrence(Entry entry, List<LedgerChange> changes) {
+    try {
+      final stored = _validated(entry);
+      _entries[stored.id] = stored;
+      changes.add(UpsertEntry(stored));
+      return null;
+    } on LedgerError catch (error) {
+      return error;
+    }
+  }
+
+  void _applyOutcome(
+    String planID,
+    PlanOutcome outcome,
+    List<LedgerChange> changes,
+  ) {
+    switch (outcome) {
+      case PlanRetired():
+        _plans.remove(planID);
+        changes.add(DeletePlan(planID));
+      case PlanAdvanced(:final plan):
+        _plans[planID] = plan;
+        changes.add(UpsertPlan(plan));
+      case PlanUnchanged():
+    }
   }
 }
