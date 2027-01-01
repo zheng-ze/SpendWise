@@ -242,7 +242,9 @@ void main() {
       final ready = boot.phase as LedgerReady;
       final clock = boot.stores.last.clock;
 
-      ready.ledger.replaceContents(ready.ledger.state.snapshot());
+      await ready.ledger.runExclusive(
+        (replace) async => replace(ready.ledger.state.snapshot()),
+      );
       await pumpEventQueue();
       await _fireNext(clock);
       await _failSaveCycle(clock, gate);

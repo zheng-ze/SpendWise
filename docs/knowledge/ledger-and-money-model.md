@@ -152,7 +152,7 @@ is a no-op returning `[]`.
   pockets, parent categories before children, entries, binned entries, plans, budgets), applies them,
   and resets `_lifecycleAtLastCheck` to null so an id shared with an old row does not trip the one-way
   lifecycle check. Replacing an empty ledger with an empty one returns `[]`.
-  (`ledger_state_replace.dart`; `Ledger.replaceContents` wraps it in one batch and one revision bump)
+  (`ledger_state_replace.dart`; `Ledger.runExclusive` hands the importer a callback that applies it as one batch and one revision bump)
 - **`addPocket`** rejects a non-active parent (`inactiveReference`). **`addCategory`** and a
   reparenting `updateCategory` reject a category more alive than its parent the same way: an active
   subcategory cannot sit under a binned one, while an archived one can. Editing a saved row that

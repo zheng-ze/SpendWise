@@ -1,6 +1,6 @@
 # Money Manager Import
 
-Last reconciled: 2026-12-31
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -35,7 +35,10 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
 - `app/lib/ui/settings/settings_root_view_model.dart`, `settings_flow.dart`,
   `settings_root_screen.dart`, `import_errors_sheet.dart`, `import_error_text.dart` - the UI side.
 - `packages/domain/lib/src/ledger_state/mutators/ledger_state_replace.dart` and
-  `app/lib/ledger/ledger.dart` - `LedgerState.replaceContents` and `Ledger.replaceContents`.
+  `app/lib/ledger/ledger.dart`, `ledger_locked.dart` - `LedgerState.replaceContents`,
+  `Ledger.runExclusive` and `LedgerLocked`.
+- `app/lib/ui/settings/import_progress_dialog.dart`, `app/lib/ui/common/feedback/dialog_card.dart` -
+  the blocking progress and success dialog.
 - `app/macos/Runner/DebugProfile.entitlements`, `Release.entitlements` - the file-read entitlement.
 - `app/test/support/xlsx_fixture.dart` - builds synthetic `.xlsx` bytes for the tests; the real
   export is never committed.
@@ -51,16 +54,23 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
    `applyPickedFile(bytes:)` or `applyPickedFile(pickerError:)`.
    `FileSelectorImportFilePicker` calls `openFile` with `excelWorkbookTypeGroup` (extension `xlsx`,
    the OOXML spreadsheet MIME type and UTI) and reads the file bytes.
-3. **Confirm.** Picked bytes are kept in the ViewModel, the status becomes `confirming`, and
-   `ImportConfirmationRequested` makes `SettingsFlow._confirmImport` call
-   `showDestructiveConfirmation` (title "Replace all data?", confirm label "Replace"). The Flow
-   passes the result to `applyImportConfirmed`. Cancel or dismissal drops the bytes and returns to
-   `idle`.
-4. **Run.** `applyImportConfirmed(true)` takes `ref.keepAlive()`, sets `running`, awaits
-   `MoneyManagerImport.run` through `_runImport` (a throw becomes `ImportFailedUnexpectedly`),
-   returns to `idle`, and maps the outcome with `importErrorMessages`
-   (`import_error_text.dart`). An empty list closes the keep-alive link at once. A non-empty list
-   is stored in `importErrors`, emits `ImportErrorsRequested`, and keeps the link open until
+3. **Confirm.** Picked bytes are kept in the ViewModel, which takes `ref.keepAlive()`, the status
+   becomes `confirming`, and `ImportConfirmationRequested` makes `SettingsFlow._confirmImport` call
+   `showDestructiveConfirmation` (title "Replace all data?", confirm label "Replace",
+   `awaitExit: false`). The Flow passes the result to `applyImportConfirmed` as soon as the dialog
+   pops, without waiting for its exit animation, so no tap can land between "Replace" and the lock.
+   It captures the root navigator before awaiting, so a layout change that remounts `SettingsFlow`
+   does not drop the answer. Cancel or dismissal drops the bytes and returns to `idle`.
+4. **Run.** `applyImportConfirmed(true)` sets `running` and calls `MoneyManagerImport.run` through
+   `_runImport` (an `Exception` becomes `ImportFailedUnexpectedly`, and an `Error` shows the same
+   message before it propagates), which locks the
+   ledger before its first await. In the same turn the Flow pushes `showImportProgressDialog` on the
+   root navigator. The dialog watches `importStatus`: "Importing…" with a spinner while `running`,
+   "Import complete" with OK on `succeeded`, and it removes its own route on any other status.
+   Back, Esc and outside taps do nothing (`PopScope` and `showConfirmation(blocking: true)`), and the
+   dim covers the open-layout rail too. OK calls `dismissImportSuccess`, which returns to `idle` and
+   releases the keep-alive link. A failure stores `importErrorMessages` (`import_error_text.dart`)
+   in `importErrors`, returns to `idle`, emits `ImportErrorsRequested`, and keeps the link open until
    `dismissImportErrors`.
 5. **Errors sheet.** `SettingsFlow._showImportErrors` opens `showImportErrorsSheet` (an `AppSheet`
    titled "Couldn't import" with a list of messages and no Cancel) and calls
@@ -126,12 +136,12 @@ side (row, ViewModel state, Flow steps) is also described in `settings-ui.md`.
    - The entry name is the Note, else the Subcategory, else the Category, or `Transfer to <name>`
      for a transfer. The Description becomes the entry note.
 7. **Replace.** Back on the main isolate, `run` takes a snapshot of the current state (a new
-   `LedgerState` over the same six maps) and calls `Ledger.replaceContents(imported)` with no await
-   between them. Any throw before this point, including from the builder, the runner or an
+   `LedgerState` over the same six maps) and replaces the ledger through the `LedgerReplace`
+   callback of `Ledger.runExclusive`, with no await between them. Any throw before this point, including from the builder, the runner or an
    invariant check inside `replaceContents`, returns `ImportFailedUnexpectedly` with the ledger
    revision unchanged.
 8. **Save and roll back.** `_save` awaits `flush`, which is `PersistenceProcessor.flush` and so
-   `store.flushNow`. If the flush throws, `run` calls `Ledger.replaceContents(snapshot)` and returns
+   `store.flushNow`. If the flush throws, `run` replaces the ledger with the snapshot and returns
    `ImportSaveFailed`. Memory is restored at once, and the persistence rollback batch brings the
    disk back to the original (see `persistence.md`, "Replace-all batches and rollback").
 
@@ -146,8 +156,21 @@ applies them with `apply`, resets `_lifecycleAtLastCheck` to null so an id share
 does not trip the one-way lifecycle check, and returns the changes. Replacing an empty ledger with
 an empty one returns `[]`.
 
-`Ledger.replaceContents` wraps it in `_mutate`: one batch, one revision bump, one bus publication
+The replace callback applies it as one batch, one revision bump, one bus publication
 and one listener notification. An empty change list publishes nothing and keeps the revision.
+
+## Ledger lock
+
+`Ledger.runExclusive(body)` locks the ledger for the whole of `MoneyManagerImporter.run`: build,
+replace, save and rollback. It hands `body` the only way to replace the contents, and releases the
+lock when `body` returns or throws. While locked:
+
+- every command except `resolvePlans` throws `LedgerLocked` and changes nothing, and a second `runExclusive` fails the same
+  way;
+- `resolvePlans` returns no changes and is run once, with the latest `now`, in a microtask after
+  release, so a failure there cannot change the import's outcome. A disposed ledger skips it.
+
+The replace callback is refused after release.
 
 ## macOS entitlement
 
@@ -160,8 +183,8 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
 
 - **Display preferences are kept.** The import touches only the ledger and `store_meta` is not
   written, so `has_seeded` stays set and a wiped ledger is not re-seeded.
-- **No success message.** `importErrorMessages` returns an empty list for `ImportSucceeded`, so
-  Settings shows nothing on success; the new data appears in the other destinations.
+- **Success has no message text.** `importErrorMessages` returns an empty list for
+  `ImportSucceeded`, and the progress dialog shows "Import complete".
 - **Accounts are the union** of the Account column and the Category values of Transfer-Out rows
   (`_LedgerBuilder._accountID` is used for both), so a destination-only account is created too.
 - **Other once per kind.** Categories are keyed by kind, so "Other" exists once as an expense root
@@ -176,10 +199,8 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
 - **Errors survive leaving Settings as state only.** The keep-alive link is held until
   `dismissImportErrors`, and `applyPickedFile` returns early when `ref.mounted` is false. The sheet
   is not shown again on reopen.
-- **Edits made during the save-retry window are discarded** if the save then fails, because the
-  rollback restores the pre-import snapshot. The Overview save notice can appear alongside
-  the "Couldn't save the import" message until the timed retry commits the net result. #797 proposes
-  blocking edits while an import runs.
+- **The save notice can follow a failed save.** The Overview save notice can appear alongside the
+  "Couldn't save the import" message until the timed retry commits the net result.
 - **An import is fully old or fully new after a crash**, because the replace batch commits in one
   transaction. See `persistence.md`, "Ordering rules".
 - **Debug builds are slower.** With asserts enabled, every mutator runs the full invariant sweep
@@ -187,7 +208,8 @@ and `xml` are the pure-Dart parsing dependencies (`app/pubspec.yaml`).
   1057 synthetic rows (19 accounts, 22 categories), a run with asserts enabled took 184 ms and a
   run without asserts took 17 ms. At export size this cost is not a practical problem, and the
   build runs inside the isolate, off the main isolate.
-- `money_manager_importer.dart`: no await sits between taking the snapshot and the replace, so nothing can change the ledger in between.
+- `money_manager_importer.dart`: the ledger lock keeps every other write out from the first await to the
+  outcome, and a save that throws anything, `Error` included, rolls back in a `finally`.
 - `xlsx_reader.dart`: `archive` and `xml` throw many unrelated types. Every one surfaces as `XlsxReadFailure` with the cause kept.
 - `app/lib/ui/settings/settings_root_view_model.dart`: the picker future can complete after the Settings screen is gone. A throwing importer must not leave the status stuck on running. `settings_flow.dart` reports a plugin failure such as `PlatformException` to the view model as a picker error.
 

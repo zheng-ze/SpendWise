@@ -126,6 +126,8 @@ class OrderingWorld {
       if (_isEnabled(event)) event,
   ];
 
+  void attemptEdit() => _edit();
+
   Future<LedgerState> disk() async {
     final row = await _db
         .customSelect('SELECT total_changes() AS n')
@@ -199,7 +201,7 @@ class OrderingWorld {
   bool _isEnabled(OrderingEvent event) {
     final next = _clock.untilNextDue;
     return switch (event) {
-      OrderingEvent.edit => true,
+      OrderingEvent.edit => !_ledger.isLocked,
       OrderingEvent.flush => _explicitFlushes < _maxOutstandingFlushes,
       OrderingEvent.import => !_importStarted,
       OrderingEvent.saveSucceeds => _saves.isWaiting,

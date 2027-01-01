@@ -11,9 +11,11 @@ class LedgerCommands
         CategoryCommands,
         PlanCommands,
         BudgetCommands {
-  const new(this._commit);
+  const new(this._commit, this._commitWhenUnlocked);
 
   final LedgerCommit _commit;
+
+  final LedgerCommit _commitWhenUnlocked;
 
   @override
   List<LedgerChange> addAccount(Account account) =>
@@ -139,7 +141,7 @@ class LedgerCommands
 
   @override
   List<LedgerChange> resolvePlans(DateTime now) =>
-      _commit((state) => state.resolvePlans(now).changes);
+      _commitWhenUnlocked((state) => state.resolvePlans(now).changes);
 
   @override
   List<LedgerChange> addBudget(String? categoryID, Decimal limit) =>

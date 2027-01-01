@@ -18,7 +18,9 @@ Future<void> _import(FlowApp app) async {
   final transactions = TransactionsRobot(app);
   ImportRobot(app).pickWorkbook(note: _importedName);
 
-  await SettingsRobot(app).replaceFromMoneyManager();
+  final settings = SettingsRobot(app);
+  await settings.replaceFromMoneyManager();
+  await settings.acknowledgeImport();
 
   await app.verifyAcrossRelaunch(() async {
     final state = app.ledger.state;

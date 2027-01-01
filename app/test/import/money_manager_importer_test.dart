@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:domain/domain.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/money_manager_import.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
+import 'package:spendwise/ledger/ledger_locked.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/xlsx_fixture.dart';
@@ -200,6 +202,57 @@ void main() {
 
     expect(outcome, isA<ImportSaveFailed>());
     expect(flush.calls, 1);
+    _expectSameContents(ledger, before);
+  });
+
+  test('writesDuringTheBuildAndTheSaveAreRefused', () async {
+    final build = Completer<void>();
+    final save = Completer<void>();
+    final importer = MoneyManagerImporter(
+      ledger: ledger,
+      flush: () => save.future,
+      runner: (bytes) async {
+        await build.future;
+        return readAndBuildMoneyManagerLedger(bytes);
+      },
+    );
+    void write() => ledger.commands.addAccount(testAccount(name: 'Late'));
+
+    final running = importer.run(buildMoneyManagerXlsx());
+
+    expect(write, throwsA(isA<LedgerLocked>()));
+    build.complete();
+    await pumpEventQueue();
+    expect(write, throwsA(isA<LedgerLocked>()));
+    save.completeError(Exception('disk full'));
+    expect(await running, isA<ImportSaveFailed>());
+    _expectSameContents(ledger, before);
+    expect(ledger.isLocked, isFalse);
+  });
+
+  test('aBuildErrorPropagatesAndUnlocks', () async {
+    Future<ImportBuildResult> runner(Uint8List bytes) async {
+      throw StateError('isolate');
+    }
+
+    final running = _importer(ledger, flush, runner: runner).run(Uint8List(0));
+
+    await expectLater(running, throwsStateError);
+    expect(ledger.isLocked, isFalse);
+    expectUntouched();
+  });
+
+  test('aSaveErrorRollsBackAndUnlocks', () async {
+    final importer = MoneyManagerImporter(
+      ledger: ledger,
+      flush: () async => throw StateError('store'),
+      runner: syncImportBuildRunner,
+    );
+
+    final running = importer.run(buildMoneyManagerXlsx());
+
+    await expectLater(running, throwsStateError);
+    expect(ledger.isLocked, isFalse);
     _expectSameContents(ledger, before);
   });
 

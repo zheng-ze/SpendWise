@@ -60,7 +60,11 @@ final class MoneyManagerImporter implements MoneyManagerImport {
   final ImportBuildRunner _runner;
 
   @override
-  Future<ImportOutcome> run(Uint8List bytes) async {
+  Future<ImportOutcome> run(Uint8List bytes) {
+    return ledger.runExclusive((replace) => _run(bytes, replace));
+  }
+
+  Future<ImportOutcome> _run(Uint8List bytes, LedgerReplace replace) async {
     final LedgerState imported;
     final LedgerState snapshot;
     try {
@@ -72,20 +76,26 @@ final class MoneyManagerImporter implements MoneyManagerImport {
           imported = state;
       }
       snapshot = ledger.state.snapshot();
-      ledger.replaceContents(imported);
+      replace(imported);
     } on Exception catch (_) {
       return const ImportFailedUnexpectedly();
     }
-    final outcome = await _save(snapshot);
+    final outcome = await _save(snapshot, replace);
     return outcome;
   }
 
-  Future<ImportOutcome> _save(LedgerState snapshot) async {
+  Future<ImportOutcome> _save(
+    LedgerState snapshot,
+    LedgerReplace replace,
+  ) async {
+    var saved = false;
     try {
       await flush();
+      saved = true;
     } on Exception catch (_) {
-      ledger.replaceContents(snapshot);
       return const ImportSaveFailed();
+    } finally {
+      if (!saved) replace(snapshot);
     }
     return const ImportSucceeded();
   }

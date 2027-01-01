@@ -328,7 +328,8 @@ The app is phone-first with one shell whose phone or desktop layout is chosen by
   returns null. Open mode centers a dialog up to 308 dp over both panes, blocks the full window
   with a transparent barrier, and paints dim only over the pane region before the 72 dp rail
   gutter. Phone and desktop keep full-window centering. Delete and purge helpers map dismissal to
-  false.
+  false. A blocking confirmation (the import progress dialog) ignores barrier taps and Back, and
+  dims the rail too.
 - Screen-level state - selected month, selector mode, and similar per-screen state - lives
   in providers, never in widget-local state that a rebuild can silently recreate. Controllers that
   window on "now" take an injected clock, so statement and summary window logic can be pinned in

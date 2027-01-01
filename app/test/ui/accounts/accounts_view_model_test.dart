@@ -312,7 +312,7 @@ void main() {
 }
 
 class _ThrowingDeleteCommands extends LedgerCommands {
-  const new(super._commit);
+  const new(super._commit, super._commitWhenUnlocked);
 
   @override
   List<LedgerChange> deleteAccount(String rawID) =>
@@ -323,8 +323,10 @@ class ThrowingDeleteLedger extends Ledger {
   new(LedgerState state) : super(state: state);
 
   @override
-  LedgerCommands createCommands(LedgerCommit commit) =>
-      _ThrowingDeleteCommands(commit);
+  LedgerCommands createCommands(
+    LedgerCommit commit,
+    LedgerCommit commitWhenUnlocked,
+  ) => _ThrowingDeleteCommands(commit, commitWhenUnlocked);
 }
 
 class ListenerTrackingLedger extends Ledger {

@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spendwise/boot/display_preference_bindings.dart';
 import 'package:spendwise/boot/import_providers.dart';
+import 'package:spendwise/boot/money_manager_import.dart';
 import 'package:spendwise/boot/scan_strip_enabled_provider.dart';
 import 'package:spendwise/import/money_manager/money_manager_importer.dart';
 import 'package:spendwise/ledger/ledger.dart';
@@ -32,15 +32,14 @@ class _FlushProbe {
   }
 }
 
-class _RollbackFailingLedger extends Ledger {
-  int replaceCalls = 0;
+class _ThrowingImport implements MoneyManagerImport {
+  new(this.error);
+
+  final Object error;
 
   @override
-  List<LedgerChange> replaceContents(LedgerState replacement) {
-    replaceCalls++;
-    if (replaceCalls > 1) throw Exception('rollback failed');
-    return super.replaceContents(replacement);
-  }
+  Future<ImportOutcome> run(Uint8List bytes) =>
+      Future<ImportOutcome>.error(error);
 }
 
 base class _DisposalObserver extends ProviderObserver {
@@ -59,6 +58,7 @@ class _Harness {
     Ledger? ledger,
     ImportBuildRunner runner = syncImportBuildRunner,
     bool importerAvailable = true,
+    MoneyManagerImport? replacementImporter,
   }) {
     final seeded = ledger ?? _seededLedger();
     final flush = _FlushProbe();
@@ -73,7 +73,9 @@ class _Harness {
     final container = ProviderContainer(
       observers: [disposals],
       overrides: [
-        moneyManagerImporterProvider.overrideWithValue(importer),
+        moneyManagerImporterProvider.overrideWithValue(
+          replacementImporter ?? importer,
+        ),
         ...displayPreferenceBindings,
       ],
     );
@@ -224,12 +226,12 @@ void main() {
     _expectLedgerUnchanged(harness, revision);
   });
 
-  test('confirming replaces the ledger and ends idle without errors', () async {
+  test('confirming replaces the ledger and ends succeeded', () async {
     final harness = _Harness();
 
     await harness.importFile(buildMoneyManagerXlsx());
 
-    expect(harness.state.importStatus, ImportStatus.idle);
+    expect(harness.state.importStatus, ImportStatus.succeeded);
     expect(harness.state.importErrors, isEmpty);
     expect(harness.ledger.state.entries, hasLength(_importedEntries));
     expect(harness.flush.calls, 1);
@@ -259,14 +261,29 @@ void main() {
   });
 
   test('an importer that throws shows the unexpected message', () async {
-    final harness = _Harness(ledger: _RollbackFailingLedger());
-    harness.flush.shouldThrow = true;
+    final harness = _Harness(
+      replacementImporter: _ThrowingImport(StateError('boom')),
+    );
+
+    await expectLater(
+      harness.importFile(buildMoneyManagerXlsx()),
+      throwsStateError,
+    );
+
+    expect(harness.state.importStatus, ImportStatus.idle);
+    expect(harness.state.importErrors, [importUnexpectedMessage]);
+    expect(harness.steps.last, isA<ImportErrorsRequested>());
+  });
+
+  test('an importer exception ends normally with the message', () async {
+    final harness = _Harness(
+      replacementImporter: _ThrowingImport(Exception('boom')),
+    );
 
     await harness.importFile(buildMoneyManagerXlsx());
 
     expect(harness.state.importStatus, ImportStatus.idle);
     expect(harness.state.importErrors, [importUnexpectedMessage]);
-    expect(harness.steps.last, isA<ImportErrorsRequested>());
   });
 
   test('a missing importer shows the unexpected message', () async {
@@ -311,6 +328,37 @@ void main() {
 
     harness.notifier.dismissImportErrors();
 
+    expect(await harness.providerExists(), isFalse);
+  });
+
+  test('dismissing the success releases the kept-alive provider', () async {
+    final harness = _Harness();
+    await harness.importFile(buildMoneyManagerXlsx());
+    harness.subscription.close();
+    expect(await harness.providerExists(), isTrue);
+
+    harness.notifier.dismissImportSuccess();
+
+    expect(await harness.providerExists(), isFalse);
+  });
+
+  test('dismissImportSuccess outside success is ignored', () {
+    final harness = _Harness();
+    harness.notifier.requestImport();
+
+    harness.notifier.dismissImportSuccess();
+
+    expect(harness.state.importStatus, ImportStatus.picking);
+  });
+
+  test('a pending confirmation survives losing the only listener', () async {
+    final harness = _Harness();
+    await harness.confirmFile(buildMoneyManagerXlsx());
+
+    harness.subscription.close();
+
+    expect(await harness.providerExists(), isTrue);
+    await harness.notifier.applyImportConfirmed(confirmed: false);
     expect(await harness.providerExists(), isFalse);
   });
 

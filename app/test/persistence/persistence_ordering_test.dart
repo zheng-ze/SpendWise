@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendwise/boot/money_manager_import.dart';
+import 'package:spendwise/ledger/ledger_locked.dart';
 import 'package:test_support/test_support.dart';
 
 import '../support/persistence_ordering/ordering_rules.dart';
@@ -109,8 +110,8 @@ void main() {
     test('leaves a saved import reported as succeeded', () async {
       final world = await _replay([
         OrderingEvent.import,
-        OrderingEvent.edit,
         OrderingEvent.saveSucceeds,
+        OrderingEvent.edit,
         OrderingEvent.timer,
         OrderingEvent.saveGivesUp,
       ]);
@@ -137,15 +138,14 @@ void main() {
     });
   });
 
-  test('an edit made while an import is saving is gone after the import '
-      'rolls back', () async {
-    final world = await _replay([
-      OrderingEvent.import,
-      OrderingEvent.edit,
-      OrderingEvent.saveGivesUp,
-    ]);
+  test('an edit is refused while an import is saving', () async {
+    final world = await _replay([OrderingEvent.import]);
     addTearDown(world.close);
 
+    expect(world.enabled, isNot(contains(OrderingEvent.edit)));
+    expect(world.attemptEdit, throwsA(isA<LedgerLocked>()));
+
+    await world.apply(OrderingEvent.saveGivesUp);
     await world.finish();
 
     final stored = await world.disk();
