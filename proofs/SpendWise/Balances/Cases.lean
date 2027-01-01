@@ -79,9 +79,7 @@ def modelEntries (balanceCase : BalanceCase) : List (Entry String) :=
     amounts balanceCase.entries
 
 def dartEntry (entry : CaseEntry) : String :=
-  let destination := match entry.destination with
-    | some holder => quoted holder
-    | none => "null"
+  let destination := quotedOrNull entry.destination
   s!"(amount: {quoted (decimalText entry.amount)}, source: {quoted entry.source}, " ++
     s!"destination: {destination})"
 

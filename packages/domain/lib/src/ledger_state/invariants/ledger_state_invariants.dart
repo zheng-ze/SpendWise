@@ -22,6 +22,7 @@ extension LedgerStateInvariants on LedgerState {
     _assertBudgetLimitPositive();
     _assertBudgetScopeUnique();
     _assertEntryInOneTable();
+    _assertNoNegativeTransfer();
   }
 
   void _assertChecked() {

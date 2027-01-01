@@ -45,8 +45,8 @@ document is the wide-angle view that ties those entries together.
   pocket, it also leaves its parent's pocket list in the same step). A parent account counts as
   referenced while any of its pockets is alive or `referenceOnly` — purging the parent first does
   not orphan the pockets. Deleting the last entry that references a dangling `referenceOnly` holder
-  or category tombstones that holder or category. A 16-clause `assertInvariants()` sweep runs
-  after every mutation in debug builds to catch violations of these rules immediately.
+  or category tombstones that holder or category. An `assertInvariants()` sweep runs
+  after every mutation in debug builds, and on load and replace in every build, to catch violations of these rules.
 - **Accounting** — implemented as pure functions. Balances are derived from the entry log, never
   stored. Net worth splits assets from liabilities and excludes archived pockets from their
   parent's totals. A single-pass classification (`analysisItems`) resolves each entry to a category
@@ -176,8 +176,9 @@ separator input is a recorded non-goal until localization work begins.
 - `LedgerChange` is a sealed class with 11 cases — `UpsertAccount`, `UpsertPocket`, `UpsertCategory`,
   `UpsertEntry`, `UpsertPlan`, `UpsertBudget`, `DeleteMoneySource`, `DeleteCategory`, `DeleteEntry`,
   `DeletePlan`, `DeleteBudget` — plus a `targetID`.
-- `assertInvariants()` enforces 16 clauses and runs in debug builds via
-  `assert(() { state.assertInvariants(); return true; }())`; a separate monotonic-lifecycle check
+- `assertInvariants()` runs in debug builds after every mutation via
+  `assert(() { state.assertInvariants(); return true; }())`, and in every build from
+  `LedgerState.replaying` and `replaceContents`; a separate monotonic-lifecycle check
   runs alongside it in the same assertion, and the sweep stays snapshot-only so a mutation not yet
   checked is never asserted against a later snapshot.
 - The model has 10 account types; `loan` and `overdraft`, like savings, investment, insurance, and
