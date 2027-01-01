@@ -98,12 +98,13 @@ Set<String> reachableFrom(
 Set<String> importClosure(
   Iterable<String> roots,
   List<RepoPackage> packages,
-  RepoFiles files,
-) {
+  RepoFiles files, {
+  String? skip,
+}) {
   final byName = {for (final package in packages) package.name: package};
   return reachableFrom(
     roots,
-    (path) => _targetsOf(path, files.read(path) ?? '', byName),
+    (path) => _targetsOf(path, files.read(path) ?? '', byName)..remove(skip),
   );
 }
 

@@ -75,7 +75,8 @@ Map<String, String> _repository() => {
   'app/integration_test/app_test.dart': "import 'package:spendwise/main.dart';",
   'tool/ci_plan.dart': "import 'ci_rules.dart';",
   'tool/ci_rules.dart': '',
-  'tool/integration.dart': "import 'integration_devices.dart';",
+  'tool/integration.dart':
+      "import 'ci_plan.dart';\nimport 'integration_devices.dart';",
   'tool/integration_devices.dart': "import 'stop_process.dart';",
   'tool/stop_process.dart': '',
   'tool/conventions.dart': '',
@@ -297,10 +298,17 @@ void main() {
     });
   });
 
-  group('planner and flow runner imports run everything on every platform', () {
+  group('planner imports run everything, with the flows on Linux', () {
+    for (final path in ['tool/ci_plan.dart', 'tool/ci_rules.dart']) {
+      test(path, () {
+        _expectEverything(_quality({path}));
+        expect(_platformsOf({path}), ['linux']);
+      });
+    }
+  });
+
+  group('flow runner imports run everything on every platform', () {
     for (final path in [
-      'tool/ci_plan.dart',
-      'tool/ci_rules.dart',
       'tool/integration.dart',
       'tool/stop_process.dart',
       'tool/packages.txt',
@@ -356,6 +364,8 @@ void main() {
       '.github/workflows/security.yml',
       '.github/workflows/pull-request-text.yml',
       '.githooks/pre-commit',
+      '.gitignore',
+      'app/ios/.gitignore',
     ]) {
       test('$path runs tool tests and hygiene only', () {
         final outputs = _quality({path});
@@ -402,20 +412,32 @@ void main() {
     }
 
     test('has both tooling entry points', () {
-      expect(toolingEntryPoints.map(files.read), everyElement(isNotNull));
+      expect(
+        {plannerEntryPoint, runnerEntryPoint}.map(files.read),
+        everyElement(isNotNull),
+      );
     });
 
     for (final path in [
-      'tool/repo_files.dart',
       'tool/git_changed.dart',
+      'tool/integration_plan.dart',
+      'tool/flow_shards.dart',
+      'tool/stop_process.dart',
+    ]) {
+      test('runs the flows on every platform for $path', () {
+        expect(platformsFor(path), _allPlatforms);
+      });
+    }
+
+    for (final path in [
+      'tool/repo_files.dart',
       'tool/repo_packages.dart',
       'tool/line_matches.dart',
-      'tool/stop_process.dart',
       'tool/flow_selection.dart',
       'tool/ui_units.dart',
     ]) {
-      test('runs every flow for $path', () {
-        expect(platformsFor(path), _allPlatforms);
+      test('runs the flows on Linux for $path', () {
+        expect(platformsFor(path), ['linux']);
       });
     }
 

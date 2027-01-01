@@ -129,6 +129,23 @@ void main() {
     });
   }
 
+  group('integration.yml', () {
+    const file = 'integration.yml';
+
+    test('compares a push with the commit before it', () {
+      final steps = _jobs(file)['changes']!['steps'] as YamlList;
+      final environment = (steps.last as YamlMap)['env'] as YamlMap;
+
+      expect(environment['BASE'], contains('|| github.event.before }}'));
+    });
+
+    test('also runs on a schedule, which has no base', () {
+      final triggers = _workflow(file)['on'] as YamlMap;
+
+      expect(triggers['schedule'], isNotEmpty);
+    });
+  });
+
   group('$_analyzeScript rejects', () {
     for (final (arguments, message) in [
       (<String>[], 'usage:'),

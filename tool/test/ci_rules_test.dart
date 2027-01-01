@@ -1,12 +1,16 @@
 import 'package:test/test.dart';
 
 import '../ci_rules.dart';
+import '../integration_plan.dart';
 
 const _roots = ['packages/domain', 'packages/spendwise_lints', 'app', 'tool'];
 
-const _entryImports = {'tool/flow_shards.dart', 'tool/helper.md'};
+const Map<String, Set<String>> _toolingImports = {
+  runnerEntryPoint: {'tool/flow_shards.dart', 'tool/helper.md'},
+  plannerEntryPoint: {'tool/flow_shards.dart', 'tool/repo_files.dart'},
+};
 
-PathRule _rule(String path) => ruleFor(path, _roots, _entryImports);
+PathRule _rule(String path) => ruleFor(path, _roots, _toolingImports);
 
 void main() {
   group('the first matching rule wins', () {
@@ -14,11 +18,19 @@ void main() {
       expect(_rule('tool/README.md').isCode, isFalse);
     });
 
-    test('an entry point import runs the flows although it is under tool/', () {
+    test('a file the flow runner imports runs every platform, although the '
+        'planner imports it too', () {
       expect(_rule('tool/flow_shards.dart').flows, allPlatforms);
     });
 
-    test('documentation wins over an entry point import', () {
+    test('a file only the planner imports runs the flows on Linux', () {
+      final rule = _rule('tool/repo_files.dart');
+
+      expect(rule.flows, {FlowPlatform.linux});
+      expect(rule.selectsEverything, isTrue);
+    });
+
+    test('documentation wins over a flow runner import', () {
       expect(_rule('tool/helper.md').isCode, isFalse);
     });
 
@@ -59,7 +71,6 @@ void main() {
       'packages/unlisted/lib/a.dart',
       'app/stray.dart',
       'dart_test.yaml',
-      '.gitignore',
     ]) {
       test(path, () {
         expect(_rule(path), same(unrecognisedRule));

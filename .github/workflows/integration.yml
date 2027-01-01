@@ -10,6 +10,9 @@ on:
   merge_group:
     branches: [main]
 
+  schedule:
+    - cron: '17 18 * * *'
+
   workflow_dispatch:
 
 concurrency:
@@ -40,12 +43,12 @@ jobs:
       - name: Set up Dart
         uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
 
-      # Without a base (pushes and manual runs) the plan selects everything.
+      # Without a base (nightly and manual runs) the plan selects everything.
       - name: Select what to run
         id: plan
         shell: bash
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           dart tool/ci_plan.dart --workflow integration ${BASE:+--base "$BASE"} \
             --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
