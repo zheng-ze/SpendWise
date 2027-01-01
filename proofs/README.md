@@ -43,6 +43,7 @@ Change these two together:
 | --- | --- | --- | --- |
 | `largestRemainderSharePercents` in `packages/analysis/lib/percent_shares.dart` | `SpendWise.Shares.sharePercents` in `SpendWise/Shares/Model.lean` | `SpendWise/Shares/Theorems.lean` | `packages/analysis/test/generated/share_cases.g.dart` |
 | `Accounting.applies` and `Accounting.balance` in `packages/domain/lib/src/accounting.dart` | `SpendWise.Balances.applies` and `SpendWise.Balances.balance` in `SpendWise/Balances/Model.lean` | `SpendWise/Balances/Theorems.lean` | `packages/domain/test/generated/balance_cases.g.dart` |
+| `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
 
 ### Shares
 
@@ -81,15 +82,33 @@ as already lowercase, as the Dart `Entry` constructor makes them.
 The inputs of the cases are listed in `SpendWise/Balances/Cases.lean`.
 `packages/domain/test/accounting_balance_proof_cases_test.dart` runs them against the Dart functions.
 
+### Month windows
+
+The model holds a UTC `DateTime` as year, month, day and microsecond of the day, ordered field by
+field. It models no month lengths or leap years, because these functions compute neither. The
+theorems cover UTC instants only: `monthWindow` reads calendar fields and `contains` compares
+instants, so a local `DateTime` near a month boundary can fall outside its own window.
+
+- `window_nonempty`: every window starts before it ends.
+- `window_ends_at_next_start`: each window ends where the window of the following month starts.
+- `date_in_own_window`: a date with a month from 1 to 12 and a day of 1 or later is in the window of
+  its month.
+- `only_own_window`: a window holds such a date exactly when it is the window of the date's month.
+
+The inputs of the cases are listed in `SpendWise/MonthWindow/Cases.lean`.
+`packages/domain/test/time/month_window_proof_cases_test.dart` runs them against the Dart functions.
+Leap years and month lengths are checked only by these cases.
+
 ## Trusted and not proved
 
 - The match between the Lean model and the Dart code. It is kept by review and by the generated
   cases, which test it on those inputs only.
 - The `decimal` package.
 - Dart's list sorting. The model sorts with its own insertion sort.
-- `DateTime`.
 - Dart's `toLowerCase`. The cases use `String.toLower`, which changes ASCII letters only.
 - Dart's `Set`. The model takes the holder IDs as a list.
+- `DateTime`, including that `DateTime.utc` rolls month 13 into January and that `isBefore` orders
+  UTC instants by their calendar fields.
 - The Lean compiler and kernel.
 
 ## Rules
