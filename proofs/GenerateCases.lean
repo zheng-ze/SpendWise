@@ -1,4 +1,5 @@
 import SpendWise.Balances.Cases
+import SpendWise.Budgets.Cases
 import SpendWise.MonthWindow.Cases
 import SpendWise.NetWorth.Cases
 import SpendWise.Recurrence.Cases
@@ -6,6 +7,7 @@ import SpendWise.Shares.Cases
 
 def caseFiles : List (System.FilePath × String) := [
   ("packages/analysis/test/generated/share_cases.g.dart", SpendWise.Shares.Cases.dartFile),
+  ("packages/analysis/test/generated/budget_cases.g.dart", SpendWise.Budgets.Cases.dartFile),
   ("packages/domain/test/generated/balance_cases.g.dart", SpendWise.Balances.Cases.dartFile),
   ("packages/domain/test/generated/month_window_cases.g.dart",
     SpendWise.MonthWindow.Cases.dartFile),

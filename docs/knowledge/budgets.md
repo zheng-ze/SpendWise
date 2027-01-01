@@ -1,6 +1,6 @@
 # Budgets
 
-Last reconciled: 2026-12-27
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -150,10 +150,14 @@ the original entry and the sum of its matching expense contributions as a `Decim
 and transfer reclassification; the budget projection shares the same month and category predicate
 as `budgetSpend`. (`packages/analysis/lib/budgets/budget_counted_entries.dart`, `budget_spend.dart`)
 
-Transfers treated as expenses count toward an unscoped budget through their uncategorized expense
-items. A transfer that produces only income contributes no row; a transfer between two flagged
+Transfers treated as expenses count toward an unscoped budget through their expense items, which
+carry a synthetic transfer bucket. A transfer that produces only income contributes no row; a transfer between two flagged
 accounts appears once with its expense contribution. Category-scoped budgets exclude these
-uncategorized transfer items. (`packages/analysis/test/budget_counted_entries_test.dart`)
+transfer items. (`packages/analysis/test/budget_counted_entries_test.dart`)
+
+Lean theorems cover this math, `classify` and `derivedAllSpendingCap`, and generated cases run the
+Dart functions against the model (`proofs/README.md`, Budgets). A change to one of these functions
+updates the model in the same change.
 
 ## Detail rows and totals
 
@@ -550,6 +554,7 @@ The shared controller adds no timer or pane ownership to hide an asynchronous ga
 - Deleting a budget removes the row entirely - no tombstone, no restore.
 - Each month stands alone: spend compares to the one limit with no carry-over between months.
 - The overview cap counts a category budget only when its parent category has no budget of its own, so a parent and its child are never added together.
+- The derived cap adds the limit of a budget on a category excluded from analysis, unless its parent has a budget, although its spend is always zero. The budget form offers such categories.
 - A delete confirmation dialog that is open when the ledger is replaced or the shown budget changes is not dismissed by session retirement. Its Delete then does nothing, because `_editStillValid` fails after the dialog returns. Nothing in the app can change the ledger while the dialog blocks the screen.
 - `app/lib/ui/budgets/budget_list/budgets_flow.dart`: providers cannot be written during build, and the call can fire while the flow mounts. Retiring removes only the session's sheet route. An open delete confirmation is a plain modal route the Flow does not track, so it stays up and its Delete fails the gate without writing. Nothing can replace the ledger or change the shown budget while it blocks the screen.
 

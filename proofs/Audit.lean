@@ -42,7 +42,16 @@ def mainTheorems : List Name := [
   `SpendWise.NetWorth.expensing_account,
   `SpendWise.NetWorth.expensing_pocket,
   `SpendWise.NetWorth.expensing_unknown,
-  `SpendWise.NetWorth.totals_nonneg
+  `SpendWise.NetWorth.totals_nonneg,
+  `SpendWise.Budgets.spend_eq_cost,
+  `SpendWise.Budgets.counted_rows,
+  `SpendWise.Budgets.counted_total_eq_spend,
+  `SpendWise.Budgets.category_spend_splits,
+  `SpendWise.Budgets.cap_adds_unparented,
+  `SpendWise.Budgets.capped_spend_counts_once,
+  `SpendWise.Budgets.unscoped_eq_month,
+  `SpendWise.Budgets.capped_spend_le_month,
+  `SpendWise.Budgets.spend_scale
 ]
 
 def sourceModules : IO (List Name) := do
