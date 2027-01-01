@@ -24,6 +24,9 @@ extension LedgerQueries on Ledger {
       if (entry.name == name) entry,
   ];
 
+  List<DateTime> datesOf(String name) =>
+      [for (final entry in entriesNamed(name)) entry.date]..sort();
+
   Decimal balanceOf(String holderID) => Accounting.balance(
     of: holderID,
     entries: state.entries.values.toList(),

@@ -53,7 +53,9 @@ data.
 ## Which groups run
 
 CI plans a set of groups for each platform (`planFor` in `tool/ci_plan.dart`), as the union over the
-changed files. A rule in `tool/ci_rules.dart` either runs every group on its `flows` platforms, or
+changed files. The `core` group holds the few flows that guard saving, balances, recurrence, import,
+recovery and deletion. The other groups hold the rest of each feature's flows and run only when that
+feature changes. A rule in `tool/ci_rules.dart` either runs `core` on its `flows` platforms, or
 follows imports and asks `FlowSelection.groupsFor` (`tool/flow_selection.dart`) for its
 `flowsWhenReached` platforms. A push to `main` is compared with the commit before it, so it selects
 what its PR selected. Nightly and manual runs have no base and run every group on every platform.
@@ -61,23 +63,33 @@ what its PR selected. Nightly and manual runs have no base and run every group o
 `groupsFor` applies the first case that matches:
 
 1. **Shared** - the file is reached from the `app/lib` imports of `flow_app.dart` without entering a
-   feature, or from the test driver: every group.
+   feature, or from the test driver: `core`.
 2. **Feature** - the file is under a feature (a feature folder of `app/lib/ui/`, or
    `app/lib/import/`; `featureRootOf` in `tool/ui_units.dart`): the groups whose imports reached that
-   feature, also for a deleted file. When none did and the app uses the feature: every group.
-3. **Reached** - some group's flow file reaches the file: those groups. Reaching one file of a
-   feature reaches all of its files.
-4. **Uncovered** - the app uses the file and no group reaches it: every group.
-5. Otherwise no group. `app/integration_test/app_test.dart` is such a file, because CI passes
+   feature, also for a deleted file. When none did and the app uses the feature: `core`.
+3. **Common** - the file is outside every feature and outside `app/integration_test/`, and `core`
+   reaches it: `core` alone, even when other groups reach it too.
+4. **Reached** - some group's flow file reaches the file: those groups. Reaching one file of a
+   feature reaches all of its files. A robot or flow support file selects every group that uses it.
+5. **Uncovered** - the app uses the file and no group reaches it: `core`.
+6. Otherwise no group. `app/integration_test/app_test.dart` is such a file, because CI passes
    `--flow`; `tool/test/integration_registration_test.dart` checks it.
 
-The groups follow from the imports, so there is no table to maintain.
+The groups follow from the imports, so there is no table to maintain. A flow is a core flow when it
+is declared in `core_flows.dart`. Add one there only when it guards against lost data or wrong totals
+that no other core flow covers, because every shared change runs it.
+
+Android covers the phone layout and Linux the desktop layout. Domain, analysis, boot, ledger,
+persistence and settings code has no layout, so its groups run on Linux only.
+
 `tool/test/flow_guard_test.dart` checks the result against the real repository. A platform's shards
 are fixed (`flowShards` in `tool/flow_shards.dart`); CI filters each shard to the selected groups,
 keeps its number and drops an empty one. The job summary names each selected group with one reason.
 
 A regression in a feature that a flow only passes through, without its robot importing it, can first
-show in the nightly run. So can one that only iOS or macOS has, because few changes select them.
+show in the nightly run. So can a shared change that breaks a flow outside `core`, and a fault that
+only iOS, macOS or Windows has, because few changes select them. A change without UI can also break
+Android alone.
 Start the workflow by hand for a full run before a release.
 
 A green tip of `main` does not prove that the flows pass: a push that selects no flow is green even
@@ -101,7 +113,7 @@ closes: Android has kept the keyboard inset after the keyboard was gone. A robot
 
 For a new feature folder, add `robots/<folder>_robot.dart` that imports a file of the feature and no
 other feature (BOUND-27), then use it from a flow. Until a flow reaches the feature, a change to it
-runs every group.
+runs `core`, which does not test it.
 
 ## Key files
 
@@ -119,14 +131,14 @@ runs every group.
 - `tool/ci_gate.sh` - the `Quality`, `Integration` and `Security` summary checks. Each fails unless
   every job in its workflow passed, or was skipped because `changes` set the output named after that
   job to `false`.
-- `tool/ci_plan.dart` - picks the platforms and groups on a PR or a push to `main`: Dart changes
-  the app or flows reach run their groups on Android, Windows and Linux; `app/<platform>/` runs every
-  group on that platform; dependency, database, `platform_info` and
-  `ui/common/layout/layout_mode.dart` changes run every group on all five, as do
-  `tool/ci_gate.sh`, `tool/packages.txt`, the CI actions, `integration.yml`, and
+- `tool/ci_plan.dart` - picks the platforms and groups on a PR or a push to `main`. Dart changes the
+  app or flows reach run their groups on Linux, and on Android too unless the code has no layout.
+  `app/<platform>/` runs `core` on that platform. Dependency, database, `platform_info` and
+  `ui/common/layout/layout_mode.dart` changes run `core` on all five, as do `tool/ci_gate.sh`,
+  `tool/packages.txt`, the CI actions, `integration.yml`, unrecognised paths, and
   `tool/integration.dart` with what it imports other than through `tool/ci_plan.dart`.
-  `tool/ci_plan.dart` and what only it imports run every group on Linux, to prove that the planned
-  matrix still runs. Other tooling changes and `.gitignore` files run no flow.
+  `tool/ci_plan.dart` and what only it imports run `core` on Linux, to prove that the planned matrix
+  still runs. Other tooling changes and `.gitignore` files run no flow.
 
 ## Gotchas
 

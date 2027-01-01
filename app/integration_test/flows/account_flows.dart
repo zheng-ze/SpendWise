@@ -5,6 +5,7 @@ import '../support/flow_test.dart';
 import '../support/ledger_queries.dart';
 import '../support/robots/accounts_robot.dart';
 import '../support/robots/settings_robot.dart';
+import '../support/seed.dart';
 
 const _account = 'Flow wallet';
 const _pocket = 'Flow jar';
@@ -63,7 +64,7 @@ Future<void> _restoreThenPurge(
 
 Future<void> _edit(FlowApp app) async {
   final accounts = AccountsRobot(app);
-  final checking = app.ledger.accountNamed('DBS Checking');
+  final checking = app.ledger.accountNamed(checkingAccount);
   final balance = Decimal.fromInt(1234);
 
   await accounts.changeBalance(checking, balance);

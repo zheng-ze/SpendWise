@@ -6,12 +6,11 @@ import '../support/flow_test.dart';
 import '../support/ledger_queries.dart';
 import '../support/robots/plans_robot.dart';
 import '../support/robots/transactions_robot.dart';
+import '../support/seed.dart';
 
 const _name = 'Flow gym';
-const _checking = 'DBS Checking';
 
 void planFlows() {
-  flowTest('plan-recurrence', 'each occurrence exists once', _recurrence);
   flowTest(
     'plan-month-end',
     'keeps the month end',
@@ -28,39 +27,9 @@ Future<void> _addPlan(FlowApp app) => TransactionsRobot(app).addEntry(
   name: _name,
   amount: '30',
   category: 'Dining',
-  account: _checking,
+  account: checkingAccount,
   repeat: 'Every month',
 );
-
-List<DateTime> _dates(FlowApp app) =>
-    [for (final entry in app.ledger.entriesNamed(_name)) entry.date]..sort();
-
-Future<void> _advanceTo(FlowApp app, DateTime now) async {
-  app.now = now;
-  await app.background();
-  await app.resume();
-}
-
-Future<void> _recurrence(FlowApp app) async {
-  final march = DateTime.utc(2026, 3, 15);
-  final april = DateTime.utc(2026, 4, 15);
-  final may = DateTime.utc(2026, 5, 15);
-
-  await _addPlan(app);
-  expect(_dates(app), [march]);
-
-  await _advanceTo(app, localDateTime(2026, 4, 15, 12));
-  expect(_dates(app), [march, april]);
-  await app.relaunch();
-  await app.relaunch();
-  expect(_dates(app), [march, april]);
-
-  app.now = localDateTime(2026, 5, 16, 12);
-  await app.relaunch();
-  await app.relaunch();
-  expect(_dates(app), [march, april, may]);
-  await TransactionsRobot(app).expectInSearch(_name);
-}
 
 Future<void> _monthEnd(FlowApp app) async {
   await _addPlan(app);
@@ -68,7 +37,7 @@ Future<void> _monthEnd(FlowApp app) async {
   app.now = localDateTime(2026, 5, 31, 12);
   await app.relaunch();
 
-  expect(_dates(app), [
+  expect(app.ledger.datesOf(_name), [
     DateTime.utc(2026, 3, 31),
     DateTime.utc(2026, 4, 30),
     DateTime.utc(2026, 5, 31),
@@ -81,7 +50,7 @@ Future<void> _deleted(FlowApp app) async {
 
   await TransactionsRobot(app).swipeAwayEntry(generated.id);
 
-  await _advanceTo(app, localDateTime(2026, 3, 16, 12));
+  await app.advanceTo(localDateTime(2026, 3, 16, 12));
   await app.relaunch();
   expect(app.ledger.entriesNamed(_name), isEmpty);
 }
@@ -94,7 +63,7 @@ Future<void> _edited(FlowApp app) async {
   await transactions.enterAmount('31');
   await transactions.updateEntry();
 
-  await _advanceTo(app, localDateTime(2026, 3, 16, 12));
+  await app.advanceTo(localDateTime(2026, 3, 16, 12));
   await app.relaunch();
   final amounts = app.ledger.entriesNamed(_name).map((entry) => entry.amount);
   expect(amounts, [Decimal.fromInt(-31)]);
@@ -135,7 +104,7 @@ Future<void> _remove(FlowApp app) async {
   app.now = localDateTime(2026, 5, 16, 12);
   await app.relaunch();
 
-  expect(_dates(app), [DateTime.utc(2026, 3, 15)]);
+  expect(app.ledger.datesOf(_name), [DateTime.utc(2026, 3, 15)]);
   final names = app.ledger.state.plans.values.map((plan) => plan.template.name);
   expect(names, isNot(contains(_name)));
 }
