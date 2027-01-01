@@ -618,7 +618,8 @@ releases them at once: flush when persistence is wired, then dispose, and dispos
 an earlier step throws. A newer `start` or `retry`, or `AppBoot.dispose`, releases the older attempt
 the same way; the older boot then stops at its next step and leaves the phase alone, and a store that
 arrives late is disposed on arrival. `retry` shows `loading` at once and waits for outstanding releases
-before `onRetry` closes the database, so a release can still flush. Provider
+before `onRetry` closes the database, so a release can still flush. Each boot then reports the save
+state `clear` before step 1 (see "Save state"). Provider
 dependency direction is `appBootProvider → ledgerProvider → ledgerSessionProvider`;
 `appPhaseProvider`, `bootControlsProvider` and `persistenceProcessorProvider` also derive from
 `appBootProvider`. The cache follows Ledger identity across retries, while the save state is fed by
@@ -686,7 +687,9 @@ Settings recycle bin does not sweep; missed entries are added at the next sweep.
 
 `appBootProvider`'s `onSaveState` callback sets `SaveStateNotifier.value`, so every save report
 from the store's error handler (`persistence.md` §1) lands in `saveStateProvider`. The notifier starts at
-`clear` and is not `autoDispose`, so its last value survives leaving Overview. `SaveBannerState` has three
+`clear` and is not `autoDispose`, so its last value survives leaving Overview. `AppBoot` also reports `clear` when
+each new boot attempt begins, after the older attempt is released, because a new store reports `clear`
+only after a failure of its own and the released store can no longer report. `SaveBannerState` has three
 values. `retrying` and `failedWillRetry` make Overview show the save notice, titled "Couldn't save changes"
 with the body "Retrying.", and `clear` removes it. `overviewNoticesProvider` is the only reader, so no
 other screen shows the save state (`overview-ui.md`). Source: `app/lib/boot/save_state.dart`,
@@ -731,8 +734,6 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
   into `Ledger.mutate` (Dart's synchronous controller throws on reentrant `add`). Neither ported
   subscriber does.
 - `app/lib/boot/app_boot.dart`: a throw in the middle of start can wire persistence without reaching Ready, so the failed boot releases it. The initial launch fires no resume event. `dispose` cannot await, so it flushes first. `flushNow` covers only writes made before it, so teardown repeats the flush while anything new was published during it (`PersistenceProcessor.flushUntilIdle`), and only then closes the bus. Closing earlier would block the rollback of an import that fails during teardown.
-- Known defect, pinned in `app/test/boot/app_boot_retry_ordering_test.dart`: the save notice stays up
-  after a successful Retry (#795).
 - `app/lib/ledger/event_bus.dart`: handlers run inside `publish` and must not mutate the ledger.
 - `app/lib/ledger/analysis_compute.dart`: the function sent to the isolate must not capture the calling instance, or it cannot be sent.
 

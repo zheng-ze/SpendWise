@@ -20,9 +20,7 @@ import '../support/ledger_database_file.dart';
 import '../support/persistence_ordering/gated_saves.dart';
 import '../support/persistence_ordering/virtual_clock.dart';
 
-const staleBannerTicket = '#795';
-
-const _seedAttempts = 3;
+const _saveAttempts = 3;
 
 final _today = DateTime.utc(2026, 3, 14);
 
@@ -121,11 +119,11 @@ Future<void> _fireNext(VirtualClock clock) async {
   await pumpEventQueue();
 }
 
-Future<void> _failSeedSave(_Boot boot, GatedSaves gate) async {
-  for (var attempt = 1; attempt <= _seedAttempts; attempt++) {
+Future<void> _failSaveCycle(VirtualClock clock, GatedSaves gate) async {
+  for (var attempt = 1; attempt <= _saveAttempts; attempt++) {
     gate.fail();
     await pumpEventQueue();
-    if (attempt < _seedAttempts) await _fireNext(boot.stores.single.clock);
+    if (attempt < _saveAttempts) await _fireNext(clock);
   }
 }
 
@@ -144,7 +142,7 @@ Future<(_Boot, GatedSaves)> _bootSaving(_RetryPoint point) async {
 
 Future<_Boot> _bootWithFailedSeed() async {
   final (boot, gate) = await _bootSaving(_RetryPoint.beforeBegin);
-  await _failSeedSave(boot, gate);
+  await _failSaveCycle(boot.stores.single.clock, gate);
   expect(boot.phase, isA<Failed>());
   expect(boot.banner, SaveBannerState.failedWillRetry);
   return boot;
@@ -219,20 +217,39 @@ void main() {
     expect(abandoned.reports, hasLength(reported));
   });
 
-  test('known defect $staleBannerTicket: the save banner stays '
-      'failedWillRetry after a successful Retry and save', () async {
-    final boot = await _bootWithFailedSeed();
-    await boot.retry();
-    await boot.connect(1);
-    final ready = boot.phase as LedgerReady;
+  test(
+    'a successful Retry clears the save banner of the failed boot',
+    () async {
+      final boot = await _bootWithFailedSeed();
 
-    ready.ledger.replaceContents(ready.ledger.state.snapshot());
-    await pumpEventQueue();
-    await ready.persistence.flush();
+      await boot.retry();
+      await boot.connect(1);
 
-    expect(boot.stores.last.reports, isEmpty);
-    expect(boot.banner, SaveBannerState.failedWillRetry);
-  });
+      expect(boot.phase, isA<LedgerReady>());
+      expect(boot.banner, SaveBannerState.clear);
+    },
+  );
+
+  test(
+    'a save failing after a successful Retry shows the banner again',
+    () async {
+      final boot = await _bootWithFailedSeed();
+      final gate = GatedSaves();
+      await boot.retry();
+      await boot.connect(1, boot.file.open().interceptWith(gate));
+      gate.succeed();
+      await pumpEventQueue();
+      final ready = boot.phase as LedgerReady;
+      final clock = boot.stores.last.clock;
+
+      ready.ledger.replaceContents(ready.ledger.state.snapshot());
+      await pumpEventQueue();
+      await _fireNext(clock);
+      await _failSaveCycle(clock, gate);
+
+      expect(boot.banner, SaveBannerState.failedWillRetry);
+    },
+  );
 
   test(
     'a first Retry failing after a second reached Ready leaves Ready',
