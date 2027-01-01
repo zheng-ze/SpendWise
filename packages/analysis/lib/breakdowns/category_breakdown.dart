@@ -82,7 +82,7 @@ PeriodBreakdown categoryBreakdown({
           BreakdownLevel.subcategories => _subcategoryAmounts(selected, state),
         }.where((bucket) => bucket.amount > Decimal.zero).toList()
         ..sort(_compareSized);
-  final shares = _bucketShares(sized, total);
+  final shares = _bucketShares(sized);
   return PeriodBreakdown(
     window: window,
     kind: kind,
@@ -137,10 +137,9 @@ List<_SizedBucket> _subcategoryAmounts(
   ];
 }
 
-List<Decimal> _bucketShares(List<_SizedBucket> buckets, Decimal total) {
+List<Decimal> _bucketShares(List<_SizedBucket> buckets) {
   return largestRemainderSharePercents(
     amounts: [for (final bucket in buckets) bucket.amount],
-    total: total,
     tieOrder: (a, b) =>
         _compareBucketIdentity(buckets[a].bucketID, buckets[b].bucketID),
   );

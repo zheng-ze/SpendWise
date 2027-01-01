@@ -1,0 +1,74 @@
+# Proofs
+
+Lean 4 proofs about pure SpendWise functions. Each proved Dart function has a hand-written Lean
+model, theorems about that model, and Dart test cases computed by the model.
+
+## Setup
+
+Install [elan](https://github.com/leanprover/elan), the Lean version manager. It puts `lake` in
+`$HOME/.elan/bin`. If your shell does not have that folder on `PATH`, add it:
+
+```sh
+export PATH="$HOME/.elan/bin:$PATH"
+```
+
+elan reads `proofs/lean-toolchain` and downloads that Lean version on first use.
+
+## Checking
+
+```sh
+tool/check_proofs.sh
+tool/check_proofs.sh --update
+```
+
+The first command builds the proofs, audits their axioms, replays every declaration through the
+kernel with `leanchecker` and fails when the committed cases differ from the model. `--update` does the same and rewrites the cases. The audit must
+also reject the three known violations in `Canary.lean`, and the replay must reject the unchecked
+theorem in `CanaryUnchecked.lean`, which shows that both work on each run. CI runs the first command in
+the `Lean proofs` job of the Quality workflow.
+
+## Bumping the Lean version
+
+Change these two together:
+
+- the version in `proofs/lean-toolchain`;
+- `LEAN_SHA256` in `.github/workflows/quality.yml`, the SHA-256 of the
+  `lean-<version>-linux.tar.zst` asset of that release.
+
+## What is proved
+
+| Dart function | Lean definition | Theorems | Case file |
+| --- | --- | --- | --- |
+| `largestRemainderSharePercents` in `packages/analysis/lib/percent_shares.dart` | `SpendWise.Shares.sharePercents` in `SpendWise/Shares/Model.lean` | `SpendWise/Shares/Theorems.lean` | `packages/analysis/test/generated/share_cases.g.dart` |
+
+The model takes amounts as integers at one shared decimal scale and returns shares in tenths of a
+percent. The theorems hold for any tie order. The first three assume that no amount is negative and
+that the sum is above zero.
+
+- `sharePercents_ok`: the function returns one share per amount.
+- `shares_sum`: the shares add up to exactly 100.0 percent.
+- `share_close`: every share is less than one tenth of a percent away from the exact share.
+- `sharePercents_scale`: writing every amount with more decimal places changes nothing, including a
+  rejection.
+- `sharePercents_rejects`: a non-empty list is rejected exactly when an amount is negative or the sum
+  is zero.
+
+The inputs of the cases are listed in `SpendWise/Shares/Cases.lean`.
+`packages/analysis/test/percent_shares_proof_cases_test.dart` runs them against the Dart function.
+
+## Trusted and not proved
+
+- The match between the Lean model and the Dart code. It is kept by review and by the generated
+  cases, which test it on those inputs only.
+- The `decimal` package.
+- Dart's list sorting. The model sorts with its own insertion sort.
+- `DateTime`.
+- The Lean compiler and kernel.
+
+## Rules
+
+- The only allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The audit fails on any
+  other, including the ones behind `sorry` and `native_decide`.
+- Every declaration passes the kernel. The replay fails on one that skipped it, such as with
+  `debug.skipKernelTC`, which records no axiom.
+- No Mathlib or other Lean dependency without the owner's approval.

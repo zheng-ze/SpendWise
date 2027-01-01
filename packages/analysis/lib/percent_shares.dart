@@ -1,14 +1,16 @@
+import 'package:analysis/analysis_failure.dart';
 import 'package:domain/domain.dart';
 
 const _shareTenths = 1000;
 const _tenthsScale = -1;
+const _amountsName = 'amounts';
 
 List<Decimal> largestRemainderSharePercents({
   required List<Decimal> amounts,
-  required Decimal total,
   required int Function(int a, int b) tieOrder,
 }) {
   if (amounts.isEmpty) return [];
+  final total = _shareableTotal(amounts);
   final scaledAmounts = [
     for (final amount in amounts) amount * Decimal.fromInt(_shareTenths),
   ];
@@ -32,4 +34,16 @@ List<Decimal> largestRemainderSharePercents({
   return [
     for (final base in bases) Decimal.fromBigInt(base).shift(_tenthsScale),
   ];
+}
+
+Decimal _shareableTotal(List<Decimal> amounts) {
+  var total = Decimal.zero;
+  for (final amount in amounts) {
+    if (amount < Decimal.zero) {
+      throw InvalidAnalysisInput(amount, _amountsName, 'Must not be negative.');
+    }
+    total += amount;
+  }
+  if (total > Decimal.zero) return total;
+  throw InvalidAnalysisInput(total, _amountsName, 'Must not sum to zero.');
 }

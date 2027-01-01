@@ -79,6 +79,9 @@ Map<String, String> _repository() => {
   'tool/integration_devices.dart': "import 'stop_process.dart';",
   'tool/stop_process.dart': '',
   'tool/conventions.dart': '',
+  'packages/analysis/test/generated/share_cases.g.dart': '',
+  'packages/analysis/test/proof_cases_test.dart':
+      "import 'generated/share_cases.g.dart';",
 };
 
 CiPlan _plan(Set<String>? changed, {Map<String, String>? repository}) =>
@@ -121,7 +124,10 @@ List<Map<String, dynamic>> _shardsFor(int count) {
 void _expectEverything(Map<String, String> outputs) {
   expect(outputs['packages'], _everyPackage);
   expect(outputs['domain-files'], 'test/money_test.dart');
-  expect(outputs['analysis-files'], 'test/summary_test.dart');
+  expect(
+    outputs['analysis-files'],
+    'test/proof_cases_test.dart test/summary_test.dart',
+  );
   expect(
     outputs['ocr-files'],
     'test/fixtures_corpus_test.dart test/ocr_test.dart',
@@ -155,6 +161,7 @@ void _expectOnly(Map<String, String> outputs, Set<String> jobs) {
     'ocr-tests',
     'app-tests',
     'app-coverage',
+    'proofs',
   ]) {
     expect(outputs[key], '${jobs.contains(key)}', reason: key);
   }
@@ -196,6 +203,39 @@ void main() {
       expect(_platformsOf(null), _allPlatforms);
       expect(plan.outputs(Workflow.integration)['arm64'], 'true');
       expect(plan.outputs(Workflow.security), {'lockfile-integrity': 'true'});
+    });
+  });
+
+  group('Lean proofs', () {
+    test('a proof change runs the proofs and hygiene only', () {
+      const path = 'proofs/SpendWise/Shares/Model.lean';
+      final outputs = _quality({path});
+
+      _expectOnly(outputs, {'proofs', 'hygiene'});
+      expect(outputs['packages'], isEmpty);
+      expect(_platformsOf({path}), isEmpty);
+    });
+
+    test('the proofs guide runs no proof', () {
+      expect(_quality({'proofs/README.md'})['proofs'], 'false');
+    });
+
+    test('the generated cases run the proofs and the analysis tests', () {
+      final outputs = _quality({
+        'packages/analysis/test/generated/share_cases.g.dart',
+      });
+
+      expect(outputs['proofs'], 'true');
+      expect(outputs['analysis-tests'], 'true');
+      expect(outputs['analysis-files'], 'test/proof_cases_test.dart');
+    });
+
+    test('unrelated Dart runs no proof', () {
+      expect(_quality({'packages/domain/lib/money.dart'})['proofs'], 'false');
+    });
+
+    test('run without a base', () {
+      expect(_quality(null)['proofs'], 'true');
     });
   });
 

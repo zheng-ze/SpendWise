@@ -9,6 +9,8 @@ SpendWise is a personal finance app built in Flutter.
 - `packages/analysis/` is pure Dart analysis (queries, summaries, budget spend math) over the ledger.
   It depends on `domain` and `meta`, never on Flutter or `app/`.
 - `app/` is the Flutter app and depends on `domain` and `analysis` by path.
+- `proofs/` contains Lean models of pure Dart functions, their theorems and the generator of their
+  test cases. See `proofs/README.md`.
 - `app/lib/ui/` is layered and imports only point down: `shell` > `money` > features (every other
   folder) > `common` > `format`, `theme`, `strings`, `symbol_map.dart`. Features never import each
   other; they link through constructor callbacks (BOUND-24, BOUND-25 for tests).
@@ -96,6 +98,9 @@ apply to every file you edit, including violations that were already there; fix 
 change.
 
 `tool/test_changed.sh --staged` (or `--base <ref>`, `--all`) runs the tests CI would select.
+
+A PR that changes a Dart function with a proof updates its Lean model in the same PR and runs
+`tool/check_proofs.sh`. The table in `proofs/README.md` lists the proved functions.
 
 Banned patterns are tracked in `docs/BANNED.md` and enforced by `tool/conventions.dart` (regex) and
 `packages/spendwise_lints/` (analyzer plugin; run `dart test` there after changing a rule). A failure

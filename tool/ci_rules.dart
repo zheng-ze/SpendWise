@@ -73,6 +73,10 @@ const _integrationWorkflow = r'^\.github/workflows/integration\.yml$';
 final RegExp arm64Paths = RegExp(
   '^app/android/|^packages/ocr/|$_pubspec|$_actions|$_integrationWorkflow',
 );
+final RegExp proofPaths = RegExp(
+  r'^proofs/(?!.*\.md$)|^packages/[^/]+/test/generated/'
+  r'|^tool/check_proofs\.sh$|^\.github/workflows/quality\.yml$',
+);
 final RegExp lockfilePaths = RegExp(
   '$_pubspec|$_actions|^\\.github/workflows/security\\.yml\$',
 );
@@ -93,6 +97,11 @@ final List<PathRule> pathRules = [
   PathRule(
     reason: 'documentation',
     pattern: RegExp(r'^docs/|\.md$|^\.greptile/'),
+    isCode: false,
+  ),
+  PathRule(
+    reason: 'Lean proofs, checked by their own job',
+    pattern: RegExp('^proofs/'),
     isCode: false,
   ),
   PathRule(

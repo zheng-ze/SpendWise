@@ -86,6 +86,37 @@ void main() {
     });
   });
 
+  group('proofs', () {
+    for (final path in [
+      'proofs/SpendWise/Shares/Model.lean',
+      'proofs/lakefile.toml',
+      'proofs/lean-toolchain',
+      'proofs/lake-manifest.json',
+      'packages/analysis/test/generated/share_cases.g.dart',
+      'packages/domain/test/generated/balance_cases.g.dart',
+      'tool/check_proofs.sh',
+      '.github/workflows/quality.yml',
+    ]) {
+      test('checks for $path', () {
+        expect(proofPaths.hasMatch(path), isTrue);
+      });
+    }
+
+    for (final path in [
+      'proofs/README.md',
+      'packages/analysis/lib/percent_shares.dart',
+      '.github/workflows/security.yml',
+    ]) {
+      test('skips $path', () {
+        expect(proofPaths.hasMatch(path), isFalse);
+      });
+    }
+
+    test('are not code for the tool tests', () {
+      expect(_rule('proofs/lakefile.toml').isCode, isFalse);
+    });
+  });
+
   group('lockfile integrity', () {
     for (final path in [
       'app/pubspec.yaml',

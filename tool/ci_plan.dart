@@ -76,6 +76,7 @@ class CiPlan {
     required this.appCoverage,
     required this._planFlows,
     required this.arm64,
+    required this.proofs,
     required this.lockfileIntegrity,
   });
 
@@ -90,6 +91,7 @@ class CiPlan {
   final bool appCoverage;
   final FlowPlan Function() _planFlows;
   final bool arm64;
+  final bool proofs;
   final bool lockfileIntegrity;
 
   late final FlowPlan flows = _planFlows();
@@ -121,6 +123,7 @@ class CiPlan {
       'ocr-tests': '${runsTests(ocrPath)}',
       'app-tests': '${runsTests(appPath)}',
       'app-coverage': '$appCoverage',
+      'proofs': '$proofs',
       'packages': packages.join(' '),
       'domain-files': tests[domainPath]!.join(' '),
       'analysis-files': tests[analysisPath]!.join(' '),
@@ -369,6 +372,7 @@ CiPlan planFor({
     appCoverage: _editsLibrary(changes, appPath),
     planFlows: () => _flowPlan(changes, selection, withoutBase: withoutBase),
     arm64: withoutBase || changed.any(arm64Paths.hasMatch),
+    proofs: withoutBase || changed.any(proofPaths.hasMatch),
     lockfileIntegrity: withoutBase || changed.any(lockfilePaths.hasMatch),
   );
 }

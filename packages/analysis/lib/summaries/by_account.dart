@@ -151,7 +151,6 @@ List<Decimal>? _shares(
   if (totalSpent <= Decimal.zero) return null;
   return largestRemainderSharePercents(
     amounts: spendAmounts,
-    total: totalSpent,
     tieOrder: (a, b) => accounts[a].id.compareTo(accounts[b].id),
   );
 }
