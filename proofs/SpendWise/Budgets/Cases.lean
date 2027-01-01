@@ -1,5 +1,5 @@
 import SpendWise.Budgets.Model
-import SpendWise.DartText
+import SpendWise.NetWorth.Cases
 
 namespace SpendWise.Budgets.Cases
 
@@ -8,11 +8,9 @@ open SpendWise.MonthWindow (Instant)
 
 structure Holder where
   id : String
-  type : String := "cash"
+  type : NetWorth.AccountType := .cash
   flagged : Bool := false
   pocketOf : Option String := none
-  /-- Whether transfers into this holder count as expenses, stated by hand. -/
-  expenses : Bool := false
 
 structure CaseCategory where
   id : String
@@ -41,12 +39,12 @@ structure BudgetCase where
 
 def holders : List Holder := [
   { id := "cash" },
-  { id := "bank", type := "checking" },
-  { id := "savings", type := "savings", flagged := true, expenses := true },
-  { id := "broker", type := "investment", flagged := true, expenses := true },
-  { id := "unflagged", type := "savings" },
-  { id := "card", type := "card", flagged := true },
-  { id := "goal", flagged := true, pocketOf := some "savings", expenses := true },
+  { id := "bank", type := .checking },
+  { id := "savings", type := .savings, flagged := true },
+  { id := "broker", type := .investment, flagged := true },
+  { id := "unflagged", type := .savings },
+  { id := "card", type := .card, flagged := true },
+  { id := "goal", flagged := true, pocketOf := some "savings" },
   { id := "jar", flagged := true, pocketOf := some "bank" },
   { id := "envelope", pocketOf := some "savings" }
 ]
@@ -155,23 +153,33 @@ def modelEntries (budgetCase : BudgetCase) : List (Entry String) :=
   List.zipWith
     (fun amount entry =>
       let (year, month, day) := entry.date
-      ⟨amount, ⟨year, month, day, entry.time⟩, entry.source, entry.destination, entry.category,
-        entry.included⟩)
+      ⟨⟨⟨amount, entry.source, entry.destination⟩, ⟨year, month, day, entry.time⟩,
+        entry.included⟩, entry.category⟩)
     amounts budgetCase.entries
+
+def holderSource (holder : Holder) : NetWorth.Source String :=
+  match holder.pocketOf with
+  | some _ => .pocket ⟨holder.id, holder.flagged, .active⟩
+  | none =>
+    let pockets := (holders.filter (·.pocketOf == some holder.id)).map (·.id)
+    .account ⟨holder.id, holder.type, pockets, holder.flagged, true, .active⟩
+
+def holderLedger : NetWorth.Ledger String :=
+  ⟨holders.map holderSource, []⟩
 
 def modelState : State String where
   sourceIDs := holders.map (·.id)
   categories id :=
     (categories.find? (·.id == id)).map fun category => ⟨category.parent, category.included⟩
-  expenses id := holders.any fun holder => holder.id == id && holder.expenses
+  expenses id := (NetWorth.expensingType holderLedger (some id)).isSome
 
 def modelBudgets (budgetCase : BudgetCase) : List (Budget String) :=
   let limits := atOneScale (budgetCase.budgets.map (·.limit))
   List.zipWith (fun limit budget => ⟨budget.category, limit⟩) limits budgetCase.budgets
 
 def dartHolder (holder : Holder) : String :=
-  s!"(id: {quoted holder.id}, type: {quoted holder.type}, flagged: {holder.flagged}, " ++
-    s!"pocketOf: {quotedOrNull holder.pocketOf}, expenses: {holder.expenses})"
+  s!"(id: {quoted holder.id}, type: {quoted (NetWorth.Cases.typeName holder.type)}, flagged: {holder.flagged}, " ++
+    s!"pocketOf: {quotedOrNull holder.pocketOf})"
 
 def dartCategory (category : CaseCategory) : String :=
   s!"(id: {quoted category.id}, parent: {quotedOrNull category.parent}, " ++
@@ -219,7 +227,6 @@ def dartTypedef : String :=
   String type,
   bool flagged,
   String? pocketOf,
-  bool expenses,
 });
 
 typedef CategoryCase = ({

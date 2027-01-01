@@ -4,7 +4,7 @@ import SpendWise.Sums
 
 namespace SpendWise.Budgets
 
-open SpendWise.MonthWindow (Instant Before contains utc monthWindow)
+open SpendWise.MonthWindow (contains)
 
 variable {Id : Type} [DecidableEq Id]
 
@@ -36,32 +36,11 @@ theorem resolveCategory_eq (entry : Entry Id) (state : State Id) :
       have own : categoryOf state (some id) = some category := by simp [categoryOf, found]
       cases included : category.includeInAnalysis <;> simp [found, own, included, off]
 
-omit [DecidableEq Id] in
-theorem parentOf_eq (state : State Id) (id : Option Id) (category : Category Id)
-    (filed : categoryOf state id = some category) : parentOf state id = category.parentID := by
-  simp [parentOf, filed]
-
 theorem inScope_iff (scope : Id) (state : State Id) (categoryID : Option Id) :
     isInScope (some scope) state categoryID = true ↔
       (categoryOf state categoryID).isSome ∧
         (categoryID = some scope ∨ parentOf state categoryID = some scope) := by
   cases filed : categoryOf state categoryID <;> simp [isInScope, parentOf, filed]
-
-theorem budgetMatches_category (budget : Budget Id) (state : State Id) (id : Id)
-    (known : (state.categories id).isSome) (amount : Int) (date : Instant) (kind : Kind) :
-    budgetMatches budget ⟨some (.category id), amount, date, kind⟩ state =
-      isInScope budget.categoryID state (some id) := by
-  obtain ⟨category, found⟩ := Option.isSome_iff_exists.mp known
-  unfold budgetMatches isInScope parentOf
-  cases budget.categoryID <;> simp [categoryOf, found]
-
-theorem budgetMatches_uncategorized (budget : Budget Id) (state : State Id)
-    (categoryID : Option Id) (unknown : categoryOf state categoryID = none) (amount : Int)
-    (date : Instant) (kind : Kind) :
-    budgetMatches budget ⟨none, amount, date, kind⟩ state =
-      isInScope budget.categoryID state categoryID := by
-  unfold budgetMatches isInScope
-  cases budget.categoryID <;> simp [unknown]
 
 /-- The one item of an entry that a budget counts, when the product rules charge the entry. -/
 theorem matching_amounts (budget : Budget Id) (month : YearMonth) (state : State Id)
@@ -71,10 +50,10 @@ theorem matching_amounts (budget : Budget Id) (month : YearMonth) (state : State
   have window : contains (windowOf month) entry.date =
       (entry.date.year == month.year && entry.date.month == month.month) :=
     MonthWindow.contains_month month.year month.month entry.date real.1 real.2 dated
-  have applied : applies entry state.sourceIDs =
+  have applied : Balances.applies entry.toEntry state.sourceIDs =
       (state.sourceIDs.contains entry.sourceID &&
         entry.destinationID.all state.sourceIDs.contains) := by
-    unfold applies Balances.applies
+    unfold Balances.applies
     cases state.sourceIDs.contains entry.sourceID <;> cases entry.destinationID <;> simp
   have counts (bucket : Option (Bucket Id)) (amount : Int) (kind : Kind) :
       budgetCountsItem budget month state ⟨bucket, amount, entry.date, kind⟩ =
@@ -89,51 +68,27 @@ theorem matching_amounts (budget : Budget Id) (month : YearMonth) (state : State
     simp only [Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and, Bool.not_true,
       Bool.not_false, Bool.or_true, Bool.or_false, Bool.or_self, ite_true,
       Bool.false_eq_true, ite_false, List.filter_nil, List.map_nil]
-  cases inMonth : (entry.date.year == month.year && entry.date.month == month.month) with
-  | false =>
-    simp only [Bool.false_and, Bool.false_eq_true, ite_false, List.map_eq_nil_iff,
-      List.filter_eq_nil_iff]
-    intro item member
-    have dates : item.date = entry.date := by
-      revert member
-      unfold transferItems categorizedItems
-      cases entry.destinationID <;> dsimp only <;> (repeat' split) <;> intro member <;>
-        simp at member <;> (try rcases member with member | member) <;> simp_all
-    simp [budgetCountsItem, isMonthExpense, dates, window, inMonth]
-  | true =>
+  cases inMonth : (entry.date.year == month.year && entry.date.month == month.month) <;>
     cases destination : entry.destinationID with
-    | some holder =>
-      cases scope : budget.categoryID <;> cases toExpense : state.expenses holder <;>
-        cases fromExpense : state.expenses entry.sourceID <;>
-        simp [transferItems, toExpense, fromExpense, counts, inMonth, budgetMatches, scope]
-    | none =>
-      by_cases negative : entry.amount < 0
-      · have size : (entry.amount.natAbs : Int) = -entry.amount := by omega
-        simp only [categorizedItems, resolveCategory_eq, negative, decide_true,
-          Bool.true_and, size]
-        cases excluded : isExcluded state entry.categoryID with
-        | true => simp
-        | false =>
-          cases categoryID : entry.categoryID with
-          | none =>
-            have matched := budgetMatches_uncategorized budget state none rfl
-            cases inScope : isInScope budget.categoryID state none <;>
-              simp [counts, inMonth, matched, inScope]
-          | some id =>
-            cases found : state.categories id with
-            | none =>
-              have unknown : categoryOf state (some id) = none := by simp [categoryOf, found]
-              have matched := budgetMatches_uncategorized budget state (some id) unknown
-              cases inScope : isInScope budget.categoryID state (some id) <;>
-                simp [found, counts, inMonth, matched, inScope]
-            | some category =>
-              have known : (state.categories id).isSome := by simp [found]
-              have matched := budgetMatches_category budget state id known
-              cases inScope : isInScope budget.categoryID state (some id) <;>
-                simp [found, counts, inMonth, matched, inScope]
-      · simp only [categorizedItems, negative, decide_false, Bool.false_and,
-          Bool.and_false, Bool.false_eq_true, ite_false]
-        cases resolveCategory entry state <;> simp [counts, inMonth]
+  | some holder =>
+    cases scope : budget.categoryID <;> cases toExpense : state.expenses holder <;>
+      cases fromExpense : state.expenses entry.sourceID <;>
+      simp [transferItems, toExpense, fromExpense, counts, inMonth, budgetMatches, scope]
+  | none =>
+    by_cases negative : entry.amount < 0
+    · have size : (entry.amount.natAbs : Int) = -entry.amount := by omega
+      simp only [categorizedItems, resolveCategory_eq, negative, decide_true, Bool.true_and, size]
+      cases isExcluded state entry.categoryID <;> cases categoryID : entry.categoryID with
+      | none => cases scope : budget.categoryID <;>
+          simp [counts, inMonth, budgetMatches, isInScope, categoryOf, scope]
+      | some id =>
+        cases found : state.categories id <;> cases scope : budget.categoryID <;>
+          simp [found, counts, inMonth, budgetMatches, isInScope, parentOf, categoryOf, scope,
+            List.filter_cons] <;>
+          split <;> simp_all
+    · simp only [categorizedItems, negative, decide_false, Bool.false_and,
+        Bool.and_false, Bool.false_eq_true, ite_false]
+      cases resolveCategory entry state <;> simp [counts, inMonth]
 
 theorem total_classify (budget : Budget Id) (month : YearMonth) (state : State Id)
     (entry : Entry Id) (real : RealMonth month) (dated : Dated entry) :
@@ -263,10 +218,6 @@ theorem splits (parent : Id) (children : List Id) (month : YearMonth) (state : S
   exact List.map_congr_left fun entry _ =>
     entry_splits parent children month state entry top nodup ‹_› leaves
 
-theorem capped_subset (budgets : List (Budget Id)) (state : State Id) (budget : Budget Id)
-    (member : budget ∈ cappedBudgets budgets state) : budget ∈ budgets :=
-  (List.mem_filter.mp member).1
-
 theorem capped_distinct (budgets : List (Budget Id)) (state : State Id)
     (distinct : (budgetedScopes budgets).Nodup) :
     ((cappedBudgets budgets state).map (·.categoryID)).Nodup :=
@@ -350,7 +301,7 @@ theorem capped_covers (budgets : List (Budget Id)) (state : State Id)
   simp only [List.any_eq_true]
   constructor
   · rintro ⟨budget, member, covers⟩
-    exact ⟨budget, capped_subset budgets state budget member, covers⟩
+    exact ⟨budget, (List.mem_filter.mp member).1, covers⟩
   · rintro ⟨budget, member, covers⟩
     exact capped_covering budgets state allScoped shallow categoryID budget member covers
 
@@ -360,7 +311,7 @@ theorem capped_transfer_sum (budgets : List (Budget Id)) (month : YearMonth) (st
     ((cappedBudgets budgets state).map fun budget => cost budget month state entry).sum = 0 := by
   have zero : ∀ budget ∈ cappedBudgets budgets state, cost budget month state entry = 0 :=
     fun budget member => cost_of_transfer _ _ _ _ transfer
-      (allScoped budget (capped_subset budgets state budget member))
+      (allScoped budget ((List.mem_filter.mp member).1))
   rw [List.map_congr_left zero, sum_map_zero]
 
 end SpendWise.Budgets

@@ -176,8 +176,9 @@ The theorems about the cap assume budgets that each name a category. Given an al
 budgets.
 
 The model takes amounts as integers at one shared decimal scale and takes "transfers into this holder
-count as expenses" as a supplied function. The Dart test checks `Accounting.expensingType` against
-what the cases state for each holder.
+count as expenses" as a supplied function, which the cases take from the net worth model's
+`expensingType`. `assertInvariants` requires two category levels, one budget per scope and
+non-negative transfer amounts of a stored ledger.
 
 The inputs of the cases are listed in `SpendWise/Budgets/Cases.lean`.
 `packages/analysis/test/budget_proof_cases_test.dart` runs them against the Dart functions.
@@ -190,8 +191,7 @@ The inputs of the cases are listed in `SpendWise/Budgets/Cases.lean`.
 - Dart's list sorting. The model sorts with its own insertion sort.
 - Dart's `toLowerCase`. The cases use `String.toLower`, which changes ASCII letters only.
 - Dart's `Set` and `Map`. The models take holder IDs, money sources and entries as lists.
-- That no category ID equals the synthetic bucket ID of a transfer counted as an expense, and that
-  stored budget scopes are lowercase IDs.
+- That no category ID equals the synthetic bucket ID of a transfer counted as an expense.
 - `DateTime`, including that `DateTime.utc` rolls month 13 into January and that `isBefore` orders
   UTC instants by their calendar fields.
 - `startOfDayUtc`. The net worth model assumes that it clears the time of a UTC instant.

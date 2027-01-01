@@ -2,8 +2,6 @@ import SpendWise.Budgets.Lemmas
 
 namespace SpendWise.Budgets
 
-open SpendWise.MonthWindow (Instant)
-
 variable {Id : Type} [DecidableEq Id]
 
 /-- Budget spend is what the product rules charge the entries. -/
@@ -132,24 +130,20 @@ theorem capped_spend_le_month (budgets : List (Budget Id)) (month : YearMonth)
   unfold totalCost
   rw [sum_swap]
   refine sum_le_sum _ _ _ fun entry member => ?_
-  have nonneg : 0 ≤ cost unscoped month state entry := by
-    unfold cost
-    split
-    · rename_i charged
-      cases destination : entry.destinationID with
-      | some holder => simpa using transfers entry member (by simp [destination])
-      | none =>
-        simp only [isCharged, destination, Bool.and_eq_true, decide_eq_true_eq] at charged
-        simp only [Option.isSome_none, Bool.false_eq_true, ite_false]
-        omega
-    · omega
   cases destination : entry.destinationID with
   | none =>
-    rw [capped_entry_sum _ _ _ _ allScoped distinct destination]
-    split <;> omega
+    rw [capped_entry_sum _ _ _ _ allScoped distinct destination,
+      cost_of_spending _ _ _ _ destination]
+    simp only [isSpending, Bool.and_eq_true, decide_eq_true_eq]
+    repeat' split
+    all_goals omega
   | some holder =>
-    rw [capped_transfer_sum _ _ _ _ allScoped (by simp [destination])]
-    exact nonneg
+    have transfer : entry.destinationID.isSome := by simp [destination]
+    rw [capped_transfer_sum _ _ _ _ allScoped transfer]
+    have := transfers entry member transfer
+    unfold cost
+    simp only [transfer, ite_true]
+    split <;> omega
 
 /-- Writing every amount at a finer scale scales spend by the same factor. -/
 theorem spend_scale (budget : Budget Id) (month : YearMonth) (state : State Id)
@@ -194,8 +188,8 @@ def state : State Nat where
 def day : MonthWindow.Instant := ⟨2026, 3, 31, 0⟩
 
 def entries : List (Entry Nat) :=
-  [⟨-5, day, 1, none, some 10, true⟩, ⟨-7, day, 1, none, some 11, true⟩,
-    ⟨100, day, 1, some 2, none, true⟩]
+  [⟨⟨⟨-5, 1, none⟩, day, true⟩, some 10⟩, ⟨⟨⟨-7, 1, none⟩, day, true⟩, some 11⟩,
+    ⟨⟨⟨100, 1, some 2⟩, day, true⟩, none⟩]
 
 def month : YearMonth := ⟨2026, 3⟩
 

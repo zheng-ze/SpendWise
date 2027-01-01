@@ -159,18 +159,6 @@ void main() {
     }
   });
 
-  test('the holders count transfers as expenses as the cases state', () {
-    final ledger = _Case(budgetCases.first).ledger;
-
-    for (final holder in budgetHolders) {
-      expect(
-        Accounting.expensingType(holder.id, ledger) != null,
-        holder.expenses,
-        reason: holder.id,
-      );
-    }
-  });
-
   group('the proof cases', () {
     test('agree with the real spend and cap', () {
       expect(

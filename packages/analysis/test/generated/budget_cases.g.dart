@@ -6,7 +6,6 @@ typedef HolderCase = ({
   String type,
   bool flagged,
   String? pocketOf,
-  bool expenses,
 });
 
 typedef CategoryCase = ({
@@ -72,15 +71,15 @@ const budgetCases = <BudgetCase>[
 ];
 
 const budgetHolders = <HolderCase>[
-  (id: 'cash', type: 'cash', flagged: false, pocketOf: null, expenses: false),
-  (id: 'bank', type: 'checking', flagged: false, pocketOf: null, expenses: false),
-  (id: 'savings', type: 'savings', flagged: true, pocketOf: null, expenses: true),
-  (id: 'broker', type: 'investment', flagged: true, pocketOf: null, expenses: true),
-  (id: 'unflagged', type: 'savings', flagged: false, pocketOf: null, expenses: false),
-  (id: 'card', type: 'card', flagged: true, pocketOf: null, expenses: false),
-  (id: 'goal', type: 'cash', flagged: true, pocketOf: 'savings', expenses: true),
-  (id: 'jar', type: 'cash', flagged: true, pocketOf: 'bank', expenses: false),
-  (id: 'envelope', type: 'cash', flagged: false, pocketOf: 'savings', expenses: false),
+  (id: 'cash', type: 'cash', flagged: false, pocketOf: null),
+  (id: 'bank', type: 'checking', flagged: false, pocketOf: null),
+  (id: 'savings', type: 'savings', flagged: true, pocketOf: null),
+  (id: 'broker', type: 'investment', flagged: true, pocketOf: null),
+  (id: 'unflagged', type: 'savings', flagged: false, pocketOf: null),
+  (id: 'card', type: 'card', flagged: true, pocketOf: null),
+  (id: 'goal', type: 'cash', flagged: true, pocketOf: 'savings'),
+  (id: 'jar', type: 'cash', flagged: true, pocketOf: 'bank'),
+  (id: 'envelope', type: 'cash', flagged: false, pocketOf: 'savings'),
 ];
 
 const budgetCategories = <CategoryCase>[

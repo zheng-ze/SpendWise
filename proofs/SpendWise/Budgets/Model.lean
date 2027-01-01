@@ -1,18 +1,12 @@
-import SpendWise.Balances.Model
-import SpendWise.MonthWindow.Model
+import SpendWise.NetWorth.Model
 
 namespace SpendWise.Budgets
 
 open SpendWise.MonthWindow (Instant monthWindow contains utc)
 
 /-- The fields of the Dart `Entry` that the budget functions read. -/
-structure Entry (Id : Type) where
-  amount : Int
-  date : Instant
-  sourceID : Id
-  destinationID : Option Id
+structure Entry (Id : Type) extends toWorthEntry : NetWorth.Entry Id where
   categoryID : Option Id
-  includeInAnalysis : Bool
 
 structure Category (Id : Type) where
   parentID : Option Id
@@ -80,9 +74,6 @@ def resolveCategory (entry : Entry Id) (state : State Id) : Resolution Id :=
         .excluded
       else .inCategory categoryID
 
-def applies (entry : Entry Id) (sourceIDs : List Id) : Bool :=
-  Balances.applies ⟨entry.amount, entry.sourceID, entry.destinationID⟩ sourceIDs
-
 def transferItems (entry : Entry Id) (destination : Id) (state : State Id) : List (Item Id) :=
   (if state.expenses destination then
     [⟨some .transferExpense, entry.amount, entry.date, .expense⟩]
@@ -99,7 +90,7 @@ def categorizedItems (entry : Entry Id) (state : State Id) (kind : Kind) : List 
 
 /-- Mirrors `classify`. The branch on the destination is `Entry.kind`. -/
 def classify (state : State Id) (entry : Entry Id) : List (Item Id) :=
-  if !applies entry state.sourceIDs || !entry.includeInAnalysis then []
+  if !Balances.applies entry.toEntry state.sourceIDs || !entry.includeInAnalysis then []
   else
     match entry.destinationID with
     | some destination => transferItems entry destination state
