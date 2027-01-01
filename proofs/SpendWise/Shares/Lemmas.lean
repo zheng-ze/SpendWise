@@ -1,4 +1,5 @@
 import SpendWise.Shares.Model
+import SpendWise.Sums
 
 namespace SpendWise.Shares
 
@@ -317,12 +318,6 @@ theorem sharePercents_eq (amounts : List Int) (tieOrder : Nat → Nat → Int)
     simpa using nonneg amount member
   have notZero : amounts.sum ≠ 0 := Int.ne_of_gt positive
   simp [sharePercents, notEmpty, noNegative, notZero]
-
-theorem sum_map_mul (values : List Int) (factor : Int) :
-    (values.map (· * factor)).sum = values.sum * factor := by
-  induction values with
-  | nil => simp
-  | cons head tail hypothesis => simp [hypothesis, Int.add_mul]
 
 theorem floorQuotient_mul (numerator denominator factor : Int) (positive : 0 < factor) :
     floorQuotient (numerator * factor) (denominator * factor) =
