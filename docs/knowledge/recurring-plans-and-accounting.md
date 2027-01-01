@@ -85,7 +85,7 @@ the same (plan, day) always mints the same entry id. Namespace `8b9e0c42-5f3a-4d
 id. A pinned test fixes the id for a given plan id and UTC day and pins the case-insensitive
 plan-id match and the time-of-day collapse (local vs UTC, any time of day) to the same id.
 
-**`resolvePlans(now)`** (`ledger_state_plans.dart`) iterates plans in sorted-id order. For each
+**`resolvePlans(now)`** (`ledger_state_plan_resolution.dart`) iterates plans in sorted-id order. For each
 plan it computes `occurrences(after: lastResolvedDate, upTo: now)`, builds each entry via
 `makeEntry`, skips silently if that id exists in `entries` or `binnedEntries`, runs full entry validation
 (`_validated`), stores on success, and appends a `PlanFailure` on error while continuing. The cursor
@@ -93,6 +93,15 @@ plan it computes `occurrences(after: lastResolvedDate, upTo: now)`, builds each 
 occurrence before that failure, then still attempts later dates. A failed occurrence is recorded in
 `failures` and retried on a later sweep. The plan is retired (removed + `DeletePlan`) if exhausted, else
 upserted if due, else left alone. A `PlanResolution` carries both `changes` and `failures`.
+
+The per-plan loop is `sweepPlan` (`packages/domain/lib/src/plans/plan_sweep.dart`), which takes an
+"is recorded" check and a `record` step and returns the failures and a `PlanOutcome`. `proofs/` holds
+its Lean model and the theorems that no occurrence is added twice or lost, that a plan retires only
+when complete, and that call timing does not change the entries. Validation never reads the entry
+date, so through `LedgerState` a plan's unrecorded occurrences all pass or all fail in one call.
+
+`isExhausted` compares the calendar day of `asOf` with `endDate`. `now` is local in the app, and
+comparing instants kept a finished plan stored until the zone offset had passed on its end date.
 
 **`blockedPlans({required today})`** (`ledger_state_plan_attention.dart`) returns a `List<BlockedPlan>`
 in plan-id order (`packages/domain/lib/src/plans/blocked_plan.dart`: `planID`, `firstMissed`,

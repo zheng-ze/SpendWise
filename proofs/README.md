@@ -47,6 +47,7 @@ Change these two together:
 | `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
 | `RecurrenceFrequency.stepFrom` and `stepCountBefore` in `packages/domain/lib/src/plans/plan_scheduling.dart`, `RecurringPlan.nextOccurrence` and `occurrences` in `recurring_plan.dart` | the same names in `SpendWise/Recurrence/Steps.lean` and `Model.lean` | `SpendWise/Recurrence/Theorems.lean` | `packages/domain/test/generated/recurrence_cases.g.dart` |
 | `budgetSpend`, `monthExpenseSpend`, `derivedAllSpendingCap`, `budgetCountedEntries`, `budgetCountedTotal` and `classify` in `packages/analysis/lib/`, `resolveEntryCategory` in `packages/domain/lib/src/entries/` | the same names (`resolveCategory` for `resolveEntryCategory`) in `SpendWise/Budgets/Model.lean` | `SpendWise/Budgets/Theorems.lean` | `packages/analysis/test/generated/budget_cases.g.dart` |
+| `sweepPlan` in `packages/domain/lib/src/plans/plan_sweep.dart`, `RecurringPlan.isExhausted` in `recurring_plan.dart` | `SpendWise.PlanSweep.sweep` and `isExhausted` in `SpendWise/PlanSweep/Model.lean` | `SpendWise/PlanSweep/Theorems.lean` | `packages/domain/test/generated/plan_sweep_cases.g.dart` |
 
 ### Shares
 
@@ -183,6 +184,26 @@ non-negative transfer amounts of a stored ledger.
 The inputs of the cases are listed in `SpendWise/Budgets/Cases.lean`.
 `packages/analysis/test/budget_proof_cases_test.dart` runs them against the Dart functions.
 
+### Plan resolution
+
+The model covers one plan and identifies an entry by its occurrence day. `record` is any accept or
+reject answer for each occurrence and call, so entry validation is not modelled. The theorems assume
+a stored plan, a valid cursor and valid call days.
+
+- `mem_added`, `mem_failed` and `retires_iff`: one sweep adds exactly the due, unrecorded, accepted
+  occurrences, reports exactly the rejected ones, and retires the plan exactly when the end date has
+  arrived and nothing failed.
+- `added_not_recorded` and `added_nodup`: a sweep never adds a recorded occurrence or adds one twice.
+- `sweep_repeat`: the same call a second time leaves the recorded days, cursor and plan as they were.
+- `nothing_lost`: after any calls, one accepting call records every occurrence then due.
+- `retired_complete`: a retired plan has every occurrence up to its end date recorded.
+- `same_sweeps`, `same_run` and `timing_independent`: with fixed answers, calling at several times
+  and calling once at the latest time record the same days, and no later call can tell them apart.
+  The two cursors can differ.
+
+The cases are built in `SpendWise/PlanSweep/Cases.lean`.
+`packages/domain/test/plans/plan_sweep_proof_cases_test.dart` runs them against the Dart function.
+
 ## Trusted and not proved
 
 - The match between the Lean model and the Dart code. It is kept by review and by the generated
@@ -197,6 +218,9 @@ The inputs of the cases are listed in `SpendWise/Budgets/Cases.lean`.
 - `startOfDayUtc`. The net worth model assumes that it clears the time of a UTC instant.
 - `Duration.inDays` and reading the calendar fields of a local `DateTime`. The recurrence model's
   calendar has no first or last year.
+- For plan resolution: occurrence IDs never collide, and between calls no recorded entry is purged
+  and the plan is not edited.
+- Time-zone offsets. The recurrence and plan resolution models read calendar fields only.
 - The Lean compiler and kernel.
 
 ## Rules
