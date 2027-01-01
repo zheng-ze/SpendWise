@@ -177,17 +177,7 @@ List<Map<String, Object>> _flowJobs(
   FlowPlatform platform,
   Set<String> selected,
 ) {
-  final (name, runner, wrapper) = switch (platform) {
-    FlowPlatform.ios => ('iOS', 'macos-26', ''),
-    FlowPlatform.android => ('Android', 'ubuntu-24.04', ''),
-    FlowPlatform.macos => ('macOS', 'macos-26', ''),
-    FlowPlatform.linux => (
-      'Linux',
-      'ubuntu-24.04',
-      'xvfb-run --auto-servernum',
-    ),
-    FlowPlatform.windows => ('Windows', 'windows-2022', ''),
-  };
+  final (:name, :runner, :wrapper) = flowMachine(platform);
   return [
     for (final (index, shard) in flowShards(platform).indexed)
       if (shard.any(selected.contains))
@@ -210,15 +200,28 @@ class _Change {
   final String? package;
 }
 
+Map<String, Set<String>> _toolingImports(
+  List<RepoPackage> packages,
+  RepoFiles files,
+) => {
+  runnerEntryPoint: importClosure(
+    const {runnerEntryPoint},
+    packages,
+    files,
+    skip: plannerEntryPoint,
+  ),
+  plannerEntryPoint: importClosure(const {plannerEntryPoint}, packages, files),
+};
+
 List<_Change> _classify(
   Set<String> changed,
   List<String> packagePaths,
-  Set<String> entryImports,
+  Map<String, Set<String>> toolingImports,
 ) => [
   for (final path in changed.toList()..sort())
     _Change(
       path: path,
-      rule: ruleFor(path, packagePaths, entryImports),
+      rule: ruleFor(path, packagePaths, toolingImports),
       package: owningPackage(path, packagePaths),
     ),
 ];
@@ -334,8 +337,8 @@ CiPlan planFor({
   required RepoFiles files,
 }) {
   final packagePaths = [for (final package in packages) package.path];
-  final entryImports = importClosure(toolingEntryPoints, packages, files);
-  final changes = _classify(changed ?? const {}, packagePaths, entryImports);
+  final toolingImports = _toolingImports(packages, files);
+  final changes = _classify(changed ?? const {}, packagePaths, toolingImports);
   final withoutBase = changed == null;
   final everything =
       withoutBase || changes.any((change) => change.rule.selectsEverything);

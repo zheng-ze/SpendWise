@@ -1,6 +1,6 @@
 # Integration flows
 
-Last reconciled: 2026-12-27
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -55,7 +55,8 @@ data.
 CI plans a set of groups for each platform (`planFor` in `tool/ci_plan.dart`), as the union over the
 changed files. A rule in `tool/ci_rules.dart` either runs every group on its `flows` platforms, or
 follows imports and asks `FlowSelection.groupsFor` (`tool/flow_selection.dart`) for its
-`flowsWhenReached` platforms. Without a base, as on `main`, every group runs on every platform.
+`flowsWhenReached` platforms. A push to `main` is compared with the commit before it, so it selects
+what its PR selected. Nightly and manual runs have no base and run every group on every platform.
 
 `groupsFor` applies the first case that matches:
 
@@ -76,7 +77,11 @@ are fixed (`flowShards` in `tool/flow_shards.dart`); CI filters each shard to th
 keeps its number and drops an empty one. The job summary names each selected group with one reason.
 
 A regression in a feature that a flow only passes through, without its robot importing it, can first
-show on `main`.
+show in the nightly run. So can one that only iOS or macOS has, because few changes select them.
+Start the workflow by hand for a full run before a release.
+
+A green tip of `main` does not prove that the flows pass: a push that selects no flow is green even
+when the push before it failed. Check the latest nightly run instead.
 
 ## Robots
 
@@ -101,7 +106,7 @@ runs every group.
 ## Key files
 
 - `app/integration_test/app_test.dart` - runs every flow group.
-- `tool/flow_shards.dart` - the flow groups and each platform's shards.
+- `tool/flow_shards.dart` - the flow groups, and each platform's shards and CI machine.
 - `tool/flow_selection.dart` - the groups a changed file selects.
 - `tool/flow_rules.dart` - the robot rule (BOUND-27).
 - `app/integration_test/flows/` - the flows; `support/flow_test.dart` declares one.
@@ -114,20 +119,22 @@ runs every group.
 - `tool/ci_gate.sh` - the `Quality`, `Integration` and `Security` summary checks. Each fails unless
   every job in its workflow passed, or was skipped because `changes` set the output named after that
   job to `false`.
-- `tool/ci_plan.dart` - picks the platforms and groups on a PR: Dart changes the app or flows reach
-  run their groups on Android, Windows and Linux; `app/<platform>/` runs every group on that
-  platform; dependency, database, `platform_info` and `ui/common/layout/layout_mode.dart` changes run
-  every group on all five, as do `tool/ci_plan.dart`, `tool/integration.dart` and everything they
-  import, `tool/ci_gate.sh`, `tool/packages.txt`, the CI actions and `integration.yml`. Other tooling
-  changes run no flow. `main` always runs all five.
+- `tool/ci_plan.dart` - picks the platforms and groups on a PR or a push to `main`: Dart changes
+  the app or flows reach run their groups on Android, Windows and Linux; `app/<platform>/` runs every
+  group on that platform; dependency, database, `platform_info` and
+  `ui/common/layout/layout_mode.dart` changes run every group on all five, as do
+  `tool/ci_gate.sh`, `tool/packages.txt`, the CI actions, `integration.yml`, and
+  `tool/integration.dart` with what it imports other than through `tool/ci_plan.dart`.
+  `tool/ci_plan.dart` and what only it imports run every group on Linux, to prove that the planned
+  matrix still runs. Other tooling changes and `.gitignore` files run no flow.
 
 ## Gotchas
 
 - The Android jobs in CI restore Gradle's downloads and local build cache with
   `gradle/actions/setup-gradle`. Its `basic` provider is used because the default one is proprietary.
-  Only Android flow shard 1 on `main` saves. The key covers the Gradle files only and has no
-  fallback, so after a Flutter or plugin upgrade that leaves them unchanged, the new downloads stay
-  uncached until a Gradle file changes or the entry is deleted.
+  Only Android flow shard 1 on `main` saves, which includes the nightly run. The key covers the
+  Gradle files only and has no fallback, so after a Flutter or plugin upgrade that leaves them
+  unchanged, the new downloads stay uncached until a Gradle file changes or the entry is deleted.
 - With `--flow`, the runner writes a `--target` to `app/build/integration/flow_target.dart` that
   calls only those groups (`flowTargetSource` in `tool/flow_shards.dart`). A `--dart-define`
   filter is unavailable because `do_not_use_environment` (SEAM-12) bans reading one.

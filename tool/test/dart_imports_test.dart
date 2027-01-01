@@ -104,6 +104,23 @@ void main() {
       expect(found, {'tool/a.dart', 'tool/b.dart', 'tool/support/c.dart'});
     });
 
+    test('leaves out a skipped file and what only it imports', () {
+      const files = MemoryFiles({
+        'tool/a.dart': "import 'b.dart';\nimport 'shared.dart';",
+        'tool/b.dart': "import 'only_b.dart';\nimport 'shared.dart';",
+        'tool/only_b.dart': '',
+        'tool/shared.dart': '',
+      });
+      final found = importClosure(
+        ['tool/a.dart'],
+        _packages,
+        files,
+        skip: 'tool/b.dart',
+      );
+
+      expect(found, {'tool/a.dart', 'tool/shared.dart'});
+    });
+
     test('ends on an import cycle', () {
       final found = closure({
         'tool/a.dart': "import 'b.dart';",

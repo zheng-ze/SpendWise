@@ -9,7 +9,7 @@ class PathRule {
     required this.pattern,
     this.scope = RuleScope.anywhere,
     this.selectsEverything = false,
-    this.coversEntryImports = false,
+    this.entryPoint,
     this.isCode = true,
     this.testsLintPlugin = false,
     this.analyzesEveryPackage = false,
@@ -25,7 +25,7 @@ class PathRule {
   final RegExp pattern;
   final RuleScope scope;
   final bool selectsEverything;
-  final bool coversEntryImports;
+  final String? entryPoint;
   final bool isCode;
   final bool testsLintPlugin;
   final bool analyzesEveryPackage;
@@ -39,9 +39,9 @@ class PathRule {
   bool covers(
     String path,
     Iterable<String> packagePaths,
-    Set<String> entryImports,
+    Map<String, Set<String>> toolingImports,
   ) {
-    if (coversEntryImports && entryImports.contains(path)) return true;
+    if (toolingImports[entryPoint]?.contains(path) ?? false) return true;
     if (!pattern.hasMatch(path)) return false;
     if (scope == RuleScope.anywhere) return true;
     final owner = owningPackage(path, packagePaths);
@@ -54,7 +54,8 @@ class PathRule {
 String? owningPackage(String path, Iterable<String> packagePaths) =>
     packagePaths.where((root) => path.startsWith('$root/')).firstOrNull;
 
-const toolingEntryPoints = {'tool/ci_plan.dart', 'tool/integration.dart'};
+const plannerEntryPoint = 'tool/ci_plan.dart';
+const runnerEntryPoint = 'tool/integration.dart';
 const Set<FlowPlatform> _reachedPlatforms = {
   FlowPlatform.android,
   FlowPlatform.windows,
@@ -105,19 +106,27 @@ final List<PathRule> pathRules = [
     isCode: false,
   ),
   PathRule(
-    reason: 'dependencies, CI setup or flow tooling',
+    reason: 'dependencies, CI setup or the flow runner',
     pattern: RegExp(
       '$_pubspec|$_actions|$_integrationWorkflow'
       r'|^tool/(packages\.txt|ci_gate\.sh)$',
     ),
-    coversEntryImports: true,
+    entryPoint: runnerEntryPoint,
     selectsEverything: true,
     flows: allPlatforms,
   ),
   PathRule(
+    reason: 'the CI planner, which the flows on Linux exercise',
+    pattern: RegExp('^${RegExp.escape(plannerEntryPoint)}\$'),
+    entryPoint: plannerEntryPoint,
+    selectsEverything: true,
+    flows: const {FlowPlatform.linux},
+  ),
+  PathRule(
     reason: 'repository automation that needs only tool tests and hygiene',
     pattern: RegExp(
-      r'^\.githooks/|^\.github/(ISSUE_TEMPLATE/|(dependabot|zizmor)\.yml$'
+      r'(^|/)\.gitignore$|^\.githooks/'
+      r'|^\.github/(ISSUE_TEMPLATE/|(dependabot|zizmor)\.yml$'
       r'|workflows/(security|pull-request-text|proofs)\.yml$)',
     ),
   ),
@@ -188,8 +197,8 @@ final List<PathRule> pathRules = [
 PathRule ruleFor(
   String path,
   Iterable<String> packagePaths,
-  Set<String> entryImports,
+  Map<String, Set<String>> toolingImports,
 ) => pathRules.firstWhere(
-  (rule) => rule.covers(path, packagePaths, entryImports),
+  (rule) => rule.covers(path, packagePaths, toolingImports),
   orElse: () => unrecognisedRule,
 );

@@ -51,6 +51,28 @@ List<List<String>> flowShards(FlowPlatform platform) => switch (platform) {
   FlowPlatform.ios || FlowPlatform.macos => [flowGroups.keys.toList()],
 };
 
+typedef FlowMachine = ({String name, String runner, String wrapper});
+
+FlowMachine flowMachine(FlowPlatform platform) => switch (platform) {
+  FlowPlatform.ios => (name: 'iOS', runner: 'macos-26', wrapper: ''),
+  FlowPlatform.android => (
+    name: 'Android',
+    runner: 'ubuntu-24.04',
+    wrapper: '',
+  ),
+  FlowPlatform.macos => (name: 'macOS', runner: 'macos-26', wrapper: ''),
+  FlowPlatform.linux => (
+    name: 'Linux',
+    runner: 'ubuntu-24.04',
+    wrapper: 'xvfb-run --auto-servernum',
+  ),
+  FlowPlatform.windows => (
+    name: 'Windows',
+    runner: 'windows-2022',
+    wrapper: '',
+  ),
+};
+
 String flowTargetSource(Iterable<FlowGroup> groups) {
   final files = [for (final group in groups) group.file]..sort();
   final lines = [
