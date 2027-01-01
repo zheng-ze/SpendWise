@@ -100,8 +100,8 @@ its Lean model and the theorems that no occurrence is added twice or lost, that 
 when complete, and that call timing does not change the entries. Validation never reads the entry
 date, so through `LedgerState` a plan's unrecorded occurrences all pass or all fail in one call.
 
-`isExhausted` compares the calendar day of `asOf` with `endDate`. `now` is local in the app, and
-comparing instants kept a finished plan stored until the zone offset had passed on its end date.
+`isExhausted` compares the calendar day of `asOf` with `endDate`, as `occurrences` does, so a
+`DateTime` with a time of day gives the same answer as its day. The app passes UTC days.
 
 **`blockedPlans({required today})`** (`ledger_state_plan_attention.dart`) returns a `List<BlockedPlan>`
 in plan-id order (`packages/domain/lib/src/plans/blocked_plan.dart`: `planID`, `firstMissed`,

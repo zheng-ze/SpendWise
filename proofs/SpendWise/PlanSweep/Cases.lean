@@ -7,12 +7,6 @@ open SpendWise.DartText
 open SpendWise.Recurrence
 open SpendWise.Recurrence.Cases
 
-structure Subject where
-  name : String
-  frequency : Frequency
-  frequencyName : String
-  anchor : Anchor
-
 def subjects : List Subject := [
   ⟨"weekly", .weekly, "weekly", anchor 2024 2 22⟩,
   ⟨"biweekly", .biweekly, "biweekly", anchor 2023 12 18⟩,
@@ -20,9 +14,6 @@ def subjects : List Subject := [
   ⟨"quarterly", .quarterly, "quarterly", anchor 2023 11 30⟩,
   ⟨"yearly", .yearly, "yearly", anchor 2024 2 29⟩
 ]
-
-def Subject.step (subject : Subject) (count : Int) : Date :=
-  stepFrom subject.frequency subject.anchor.date count
 
 structure Input where
   now : Instant
@@ -35,7 +26,7 @@ structure Scenario where
   recorded : List Date
   calls : List Input
 
-def Subject.scenarios (subject : Subject) : List Scenario :=
+def scenarios (subject : Subject) : List Scenario :=
   let s := subject.step
   let start := (dayBefore (s 0)).date
   let on (count : Int) (rejected : List Date := []) : Input := ⟨midnight (s count), rejected⟩
@@ -78,21 +69,19 @@ def callRows (plan : Plan) : State → List Input → List String
     let call : Call := ⟨input.now, fun date => decide (date ∉ input.rejected)⟩
     let result := sweep plan state.recorded call.accepts state.cursor call.now
     let next := step plan state call
-    let added := if state.alive then result.added else []
-    let failed := if state.alive then result.failed else []
-    let outcome := if state.alive then outcomeName result.outcome else "gone"
+    let (added, failed, outcome) :=
+      if state.alive then (result.added, result.failed, outcomeName result.outcome)
+      else ([], [], "gone")
     let row := s!"    (now: {instantText input.now}, rejected: {daysText input.rejected}, " ++
       s!"added: {daysText added}, failed: {daysText failed}, outcome: {quoted outcome}, " ++
       s!"cursor: {dateText next.cursor}),\n"
     row :: callRows plan next rest
 
-def Subject.caseRow (subject : Subject) (scenario : Scenario) : String :=
+def caseRow (subject : Subject) (scenario : Scenario) : String :=
   let plan : Plan :=
     ⟨subject.frequency, subject.anchor.date, subject.anchor.valid, scenario.endDate⟩
   let state : State := ⟨scenario.recorded, scenario.cursor, true⟩
-  s!"  (name: {quoted (subject.name ++ ", " ++ scenario.name)}, " ++
-    s!"frequency: RecurrenceFrequency.{subject.frequencyName}, " ++
-    s!"anchor: {dateText subject.anchor.date}, endDate: {optionalText scenario.endDate}, " ++
+  s!"  ({subject.fields scenario.name}, endDate: {optionalText scenario.endDate}, " ++
     s!"cursor: {dateText scenario.cursor}, recorded: {daysText scenario.recorded}, calls: [\n" ++
     String.join (callRows plan state scenario.calls) ++ "  ]),\n"
 
@@ -123,6 +112,6 @@ typedef SweepCase = ({
 
 def dartFile : String :=
   caseFile "proofs/SpendWise/PlanSweep/Cases.lean" dartTypedefs "SweepCase" "sweepCases"
-    (subjects.flatMap fun subject => subject.scenarios.map subject.caseRow)
+    (subjects.flatMap fun subject => (scenarios subject).map (caseRow subject))
 
 end SpendWise.PlanSweep.Cases

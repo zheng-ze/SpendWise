@@ -36,7 +36,7 @@ typedef _Sweep =
       required LedgerError? Function(Entry entry) record,
     });
 
-typedef _Result = (List<DateTime>, List<DateTime>, String, DateTime);
+typedef _Result = List<Object>;
 
 class _Ledger {
   _Ledger(SweepCase sweepCase)
@@ -50,7 +50,7 @@ class _Ledger {
 
   _Result call(SweepCall sweepCall, _Sweep sweep) {
     final current = plan;
-    if (current == null) return (const [], const [], 'gone', cursor);
+    if (current == null) return [<DateTime>[], <DateTime>[], 'gone', cursor];
 
     final added = <DateTime>[];
     final rejected = {..._dates(sweepCall.rejected)};
@@ -66,7 +66,7 @@ class _Ledger {
       },
     );
     final failed = [for (final failure in result.failures) failure.occurrence];
-    return (added, failed, _apply(result.outcome), cursor);
+    return [added, failed, _apply(result.outcome), cursor];
   }
 
   String _apply(PlanOutcome outcome) {
@@ -84,33 +84,26 @@ class _Ledger {
   }
 }
 
-_Result _expected(SweepCall sweepCall) => (
+_Result _expected(SweepCall sweepCall) => [
   _dates(sweepCall.added),
   _dates(sweepCall.failed),
   sweepCall.outcome,
   _at(sweepCall.cursor),
-);
+];
 
 bool _disagrees(SweepCase sweepCase, _Sweep sweep) {
   final ledger = _Ledger(sweepCase);
   return sweepCase.calls.any(
     (sweepCall) => !equals(
-      _expected(sweepCall).toList(),
-    ).matches(ledger.call(sweepCall, sweep).toList(), {}),
+      _expected(sweepCall),
+    ).matches(ledger.call(sweepCall, sweep), {}),
   );
-}
-
-extension on _Result {
-  List<Object> toList() => [$1, $2, $3, $4];
 }
 
 void _expectCase(SweepCase sweepCase) {
   final ledger = _Ledger(sweepCase);
   for (final sweepCall in sweepCase.calls) {
-    expect(
-      ledger.call(sweepCall, sweepPlan).toList(),
-      _expected(sweepCall).toList(),
-    );
+    expect(ledger.call(sweepCall, sweepPlan), _expected(sweepCall));
   }
 }
 
@@ -129,7 +122,7 @@ enum _Mutation {
 _Sweep _mutant(_Mutation mutation) =>
     ({required plan, required now, required isRecorded, required record}) {
       final due = plan.occurrences(after: plan.lastResolvedDate, upTo: now);
-      final failures = <OccurrenceFailure>[];
+      final failures = <PlanFailure>[];
       var cursor = plan.lastResolvedDate;
 
       for (final date in due) {
@@ -138,7 +131,9 @@ _Sweep _mutant(_Mutation mutation) =>
             mutation != _Mutation.ignoresRecordedEntries && isRecorded(entry);
         final error = known ? null : record(entry);
         if (error != null) {
-          failures.add((occurrence: date, error: error));
+          failures.add(
+            PlanFailure(planID: plan.id, occurrence: date, error: error),
+          );
           if (mutation == _Mutation.stopsAtTheFirstFailure) break;
           continue;
         }
@@ -175,7 +170,7 @@ _Sweep _mutant(_Mutation mutation) =>
         _Mutation.ignoresRecordedEntries => advanced.isExhausted(asOf: now),
       };
       final reported = mutation == _Mutation.dropsFailures
-          ? <OccurrenceFailure>[]
+          ? <PlanFailure>[]
           : failures;
 
       if (retired) return (failures: reported, outcome: const PlanRetired());

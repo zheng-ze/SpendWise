@@ -12,11 +12,7 @@ extension LedgerStatePlanResolution on LedgerState {
         isRecorded: (entry) => _isRecorded(entry.id),
         record: (entry) => _recordOccurrence(entry, changes),
       );
-      for (final (:occurrence, :error) in sweep.failures) {
-        failures.add(
-          PlanFailure(planID: plan.id, occurrence: occurrence, error: error),
-        );
-      }
+      failures.addAll(sweep.failures);
       _applyOutcome(plan.id, sweep.outcome, changes);
     }
 

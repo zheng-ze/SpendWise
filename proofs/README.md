@@ -47,7 +47,7 @@ Change these two together:
 | `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
 | `RecurrenceFrequency.stepFrom` and `stepCountBefore` in `packages/domain/lib/src/plans/plan_scheduling.dart`, `RecurringPlan.nextOccurrence` and `occurrences` in `recurring_plan.dart` | the same names in `SpendWise/Recurrence/Steps.lean` and `Model.lean` | `SpendWise/Recurrence/Theorems.lean` | `packages/domain/test/generated/recurrence_cases.g.dart` |
 | `budgetSpend`, `monthExpenseSpend`, `derivedAllSpendingCap`, `budgetCountedEntries`, `budgetCountedTotal` and `classify` in `packages/analysis/lib/`, `resolveEntryCategory` in `packages/domain/lib/src/entries/` | the same names (`resolveCategory` for `resolveEntryCategory`) in `SpendWise/Budgets/Model.lean` | `SpendWise/Budgets/Theorems.lean` | `packages/analysis/test/generated/budget_cases.g.dart` |
-| `sweepPlan` in `packages/domain/lib/src/plans/plan_sweep.dart`, `RecurringPlan.isExhausted` in `recurring_plan.dart` | `SpendWise.PlanSweep.sweep` and `isExhausted` in `SpendWise/PlanSweep/Model.lean` | `SpendWise/PlanSweep/Theorems.lean` | `packages/domain/test/generated/plan_sweep_cases.g.dart` |
+| `sweepPlan` in `packages/domain/lib/src/plans/plan_sweep.dart`, `RecurringPlan.isExhausted` in `recurring_plan.dart`, and `_resolvePlans`, `_recordOccurrence` and `_applyOutcome` in `ledger_state_plan_resolution.dart` | `SpendWise.PlanSweep.sweep`, `isExhausted` and `step` in `SpendWise/PlanSweep/Model.lean` | `SpendWise/PlanSweep/Theorems.lean` | `packages/domain/test/generated/plan_sweep_cases.g.dart` |
 
 ### Shares
 
@@ -220,6 +220,8 @@ The cases are built in `SpendWise/PlanSweep/Cases.lean`.
   calendar has no first or last year.
 - For plan resolution: occurrence IDs never collide, and between calls no recorded entry is purged
   and the plan is not edited.
+- How `LedgerState` applies a sweep. The plan resolution cases run `sweepPlan` and apply its outcome
+  in the test.
 - Time-zone offsets. The recurrence and plan resolution models read calendar fields only.
 - The Lean compiler and kernel.
 

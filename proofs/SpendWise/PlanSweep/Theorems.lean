@@ -60,18 +60,14 @@ theorem retires_iff (plan : Plan) (recorded : List Date) (accepts : Date → Boo
         exact List.mem_cons_self ..
       obtain ⟨scheduled, after, upTo, unknown, rejected⟩ :=
         (mem_failed _ _ _ _ _ valid _).mp member
-      have open_ := scheduled.2
-      rw [ending] at open_
-      simp only [pastEnd, decide_eq_false_iff_not] at open_
+      have capped := scheduled_le_stop _ _ _ scheduled ending
       have behind : (loopOver plan recorded accepts cursor now).cursor.number < first.number := by
         apply Int.not_le.mp
         intro reached
         have isDue := (mem_due plan cursor now valid first).mpr ⟨scheduled, after, upTo⟩
         have spec := (cursor_spec plan recorded accepts cursor now valid).2.2 first isDue
-        rcases spec.mp reached first isDue (Int.le_refl _) with known | accepted
-        · exact unknown known
-        · rw [rejected] at accepted
-          contradiction
+        exact rejected_not_passes _ _ _ unknown rejected
+          (spec.mp reached first isDue (Int.le_refl _))
       have short : (loopOver plan recorded accepts cursor now).cursor.number < stop.number := by
         omega
       simp [short]
@@ -82,9 +78,6 @@ def Covered (plan : Plan) (recorded : List Date) (accepts : Date → Bool) (curs
   date.number ≤ now.date.number ∧
     ∀ other, Scheduled plan other → cursor.number < other.number → other.number ≤ date.number →
       Passes recorded accepts other
-
-private def nextCursor (plan : Plan) (state : State) (call : Call) : Date :=
-  (step plan state call).cursor
 
 private theorem step_dead (plan : Plan) (state : State) (call : Call)
     (dead : state.alive = false) : step plan state call = state := by
@@ -228,6 +221,25 @@ private theorem after_iff (plan : Plan) (state : State) (call : Call) (alive : s
       have member := isDue date scheduled after upTo
       exact (spec date member).mp behind other (isDue other known from_ (by omega)) low
 
+private theorem covered_of_not_after (plan : Plan) (state : State) (call : Call)
+    (alive : state.alive = true) (valid : state.cursor.Valid)
+    (stays : (step plan state call).alive = true) (date : Date) (scheduled : Scheduled plan date)
+    (after : state.cursor.number < date.number)
+    (behind : ¬(step plan state call).cursor.number < date.number) :
+    Covered plan state.recorded call.accepts state.cursor call.now date :=
+  Classical.byContradiction fun uncovered =>
+    behind ((after_iff plan state call alive valid stays date scheduled).mpr ⟨after, uncovered⟩)
+
+private theorem failed_after (plan : Plan) (state : State) (call : Call)
+    (alive : state.alive = true) (valid : state.cursor.Valid)
+    (stays : (step plan state call).alive = true) (date : Date) (scheduled : Scheduled plan date)
+    (after : state.cursor.number < date.number) (unknown : date ∉ state.recorded)
+    (rejected : call.accepts date = false) :
+    (step plan state call).cursor.number < date.number :=
+  (after_iff plan state call alive valid stays date scheduled).mpr ⟨after, fun covered =>
+    rejected_not_passes _ _ _ unknown rejected
+      (covered.2 date scheduled after (Int.le_refl _))⟩
+
 /-- A sweep never adds an occurrence that is already recorded. -/
 theorem added_not_recorded (plan : Plan) (recorded : List Date) (accepts : Date → Bool)
     (cursor : Date) (now : Instant) (valid : cursor.Valid) (date : Date)
@@ -363,13 +375,8 @@ theorem sweep_repeat (plan : Plan) (state : State) (call : Call) (valid : state.
       intro date failed
       obtain ⟨scheduled, after, upTo, unknown, rejected⟩ :=
         (mem_failed _ _ _ _ _ valid _).mp failed
-      have stillAfter : (step plan state call).cursor.number < date.number := by
-        refine (after_iff plan state call alive valid stays date scheduled).mpr ⟨after, ?_⟩
-        intro covered
-        rcases covered.2 date scheduled after (Int.le_refl _) with already | accepted
-        · exact unknown already
-        · rw [rejected] at accepted
-          contradiction
+      have stillAfter :=
+        failed_after plan state call alive valid stays date scheduled after unknown rejected
       have member := (mem_due plan _ call.now nextValid date).mpr ⟨scheduled, stillAfter, upTo⟩
       rw [empty] at member
       exact absurd member (List.not_mem_nil)
@@ -425,9 +432,7 @@ theorem complete_step (plan : Plan) (start : Date) (state : State) (call : Call)
       · exact keeps _ (upToCursor date scheduled after old)
       by_cases known : date ∈ state.recorded
       · exact keeps _ known
-      have open_ := scheduled.2
-      rw [ending] at open_
-      simp only [pastEnd, decide_eq_false_iff_not] at open_
+      have capped := scheduled_le_stop _ _ _ scheduled ending
       cases answer : call.accepts date
       case true =>
         exact (mem_step _ _ _ alive valid _).mpr
@@ -458,12 +463,8 @@ theorem complete_step (plan : Plan) (start : Date) (state : State) (call : Call)
     contradiction⟩
   by_cases old : date.number ≤ state.cursor.number
   · exact keeps _ (upToCursor date scheduled after old)
-  have covered : Covered plan state.recorded call.accepts state.cursor call.now date := by
-    apply Classical.byContradiction
-    intro uncovered
-    have := (after_iff plan state call alive valid stays date scheduled).mpr
-      ⟨by omega, uncovered⟩
-    omega
+  have covered := covered_of_not_after plan state call alive valid stays date scheduled (by omega)
+    (by omega)
   rcases covered.2 date scheduled (by omega) (Int.le_refl _) with known | accepted
   · exact keeps _ known
   · exact (mem_step _ _ _ alive valid _).mpr (.inr ⟨scheduled, by omega, covered.1, accepted⟩)
@@ -599,12 +600,8 @@ private theorem same_absorb (plan : Plan) (state : State) (early last : Call)
   case false =>
     have retired := (step_alive _ _ _ alive).mp stays
     obtain ⟨⟨stop, ending, arrived⟩, clean⟩ := (retires_iff _ _ _ _ _ valid).mp retired
-    have reached : ∀ date, Scheduled plan date → date.number ≤ early.now.date.number := by
-      intro date scheduled
-      have open_ := scheduled.2
-      rw [ending] at open_
-      simp only [pastEnd, decide_eq_false_iff_not] at open_
-      omega
+    have reached : ∀ date, Scheduled plan date → date.number ≤ early.now.date.number :=
+      fun date scheduled => Int.le_trans (scheduled_le_stop _ _ _ scheduled ending) arrived
     have lastClean : (sweep plan state.recorded last.accepts state.cursor last.now).failed = [] := by
       rw [List.eq_nil_iff_forall_not_mem]
       intro date failed
@@ -644,10 +641,8 @@ private theorem same_absorb (plan : Plan) (state : State) (early last : Call)
       · exact .inl (.inl known)
       by_cases beyond : (step plan state early).cursor.number < date.number
       · exact .inr ⟨scheduled, beyond, upTo, accepted⟩
-      have covered : Covered plan state.recorded early.accepts state.cursor early.now date := by
-        apply Classical.byContradiction
-        intro uncovered
-        exact beyond ((after date scheduled).mpr ⟨from_, uncovered⟩)
+      have covered :=
+        covered_of_not_after plan state early alive valid stays date scheduled from_ beyond
       exact .inl (.inr ⟨scheduled, from_, covered.1, accepted⟩)
   have passes : ∀ date, Passes (step plan state early).recorded last.accepts date ↔
       Passes state.recorded last.accepts date := by
@@ -670,18 +665,11 @@ private theorem same_absorb (plan : Plan) (state : State) (early last : Call)
     · intro none_ date failed
       obtain ⟨scheduled, from_, upTo, unknown, rejected⟩ :=
         (mem_failed _ _ _ _ _ valid _).mp failed
-      have beyond : (step plan state early).cursor.number < date.number := by
-        refine (after date scheduled).mpr ⟨from_, fun covered => ?_⟩
-        rcases covered.2 date scheduled from_ (Int.le_refl _) with known | accepted
-        · exact unknown known
-        · rw [answers, rejected] at accepted
-          contradiction
+      have beyond := failed_after plan state early alive valid stays date scheduled from_ unknown
+        (answers ▸ rejected)
       refine none_ date ((mem_failed _ _ _ _ _ nextValid _).mpr
         ⟨scheduled, beyond, upTo, fun stored => ?_, rejected⟩)
-      rcases (passes date).mp (.inl stored) with known | accepted
-      · exact unknown known
-      · rw [rejected] at accepted
-        contradiction
+      exact rejected_not_passes _ _ _ unknown rejected ((passes date).mp (.inl stored))
     · intro none_ date failed
       obtain ⟨scheduled, from_, upTo, unknown, rejected⟩ :=
         (mem_failed _ _ _ _ _ nextValid _).mp failed
@@ -706,10 +694,8 @@ private theorem same_absorb (plan : Plan) (state : State) (early last : Call)
     refine uncovered ⟨covered.1, fun other known above low => ?_⟩
     by_cases beyond : (step plan state early).cursor.number < other.number
     · exact (passes other).mp (covered.2 other known beyond low)
-    have before : Covered plan state.recorded early.accepts state.cursor early.now other := by
-      apply Classical.byContradiction
-      intro missed
-      exact beyond ((after other known).mpr ⟨above, missed⟩)
+    have before :=
+      covered_of_not_after plan state early alive valid stays other known above beyond
     exact answers ▸ before.2 other known above (Int.le_refl _)
 
 /-- With fixed answers, calling at several times and calling once at the latest time end in states
@@ -744,14 +730,13 @@ example : leapDay ∈ (step example_ (run example_ fresh []) accepting).recorded
     ⟨⟨1, by decide, by decide⟩, by decide⟩ (by decide) (by decide)
 
 example : (run example_ fresh [accepting]).alive = false := by
-  have dies : (step example_ fresh accepting).alive = false := by
-    refine (step_alive _ _ _ rfl).mpr ((retires_iff _ _ _ _ _ (by decide)).mpr
-      ⟨⟨leapDay, rfl, by decide⟩, ?_⟩)
-    rw [List.eq_nil_iff_forall_not_mem]
-    intro date failed
-    have rejected := ((mem_failed _ _ _ _ _ (by decide) _).mp failed).2.2.2.2
-    simp [accepting] at rejected
-  exact dies
+  show (step example_ fresh accepting).alive = false
+  refine (step_alive _ _ _ rfl).mpr ((retires_iff _ _ _ _ _ (by decide)).mpr
+    ⟨⟨leapDay, rfl, by decide⟩, ?_⟩)
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro date failed
+  have rejected := ((mem_failed _ _ _ _ _ (by decide) _).mp failed).2.2.2.2
+  simp [accepting] at rejected
 
 example : Same example_
     (run example_ fresh ((([⟨⟨2024, 2, 1⟩, 0⟩] : List Instant) ++ [accepting.now]).map

@@ -17,11 +17,24 @@ theorem scheduled_valid (plan : Plan) (date : Date) (scheduled : Scheduled plan 
     date.Valid := by
   obtain ⟨⟨n, _, value⟩, _⟩ := scheduled
   rw [← value]
-  unfold stepFrom
-  cases plan.frequency
-  case weekly => exact (addDays_spec _ _ plan.valid).1
-  case biweekly => exact (addDays_spec _ _ plan.valid).1
-  all_goals exact (addMonths_spec _ _ plan.valid).1
+  exact stepFrom_valid _ _ _ plan.valid
+
+theorem scheduled_le_stop (plan : Plan) (date stop : Date) (scheduled : Scheduled plan date)
+    (ending : plan.endDate = some stop) : date.number ≤ stop.number := by
+  have open_ := scheduled.2
+  rw [ending] at open_
+  simp only [pastEnd, decide_eq_false_iff_not] at open_
+  omega
+
+theorem not_passes_iff (recorded : List Date) (accepts : Date → Bool) (date : Date) :
+    ¬Passes recorded accepts date ↔ date ∉ recorded ∧ accepts date = false := by
+  unfold Passes
+  rw [not_or, Bool.not_eq_true]
+
+theorem rejected_not_passes (recorded : List Date) (accepts : Date → Bool) (date : Date)
+    (unknown : date ∉ recorded) (rejected : accepts date = false) :
+    ¬Passes recorded accepts date :=
+  (not_passes_iff _ _ _).mpr ⟨unknown, rejected⟩
 
 theorem mem_due (plan : Plan) (cursor : Date) (now : Instant) (valid : cursor.Valid)
     (date : Date) :
@@ -113,17 +126,10 @@ theorem foldl_cursor (recorded : List Date) (accepts : Date → Bool) (dates : L
         rcases List.mem_cons.mp member with rfl | inTail
         · exact Int.le_refl _
         · exact Int.le_of_lt (headFirst date inTail)
-      rcases passing head (List.mem_cons_self ..) headLow with known | accepted
-      · exact absurd known fails.1
-      · rw [fails.2] at accepted
-        contradiction
-    · have passes : Passes recorded accepts head := by
-        by_cases known : head ∈ recorded
-        · exact .inl known
-        · refine .inr ?_
-          cases answer : accepts head
-          · exact absurd ⟨known, answer⟩ fails
-          · rfl
+      exact absurd (passing head (List.mem_cons_self ..) headLow)
+        (rejected_not_passes _ _ _ fails.1 fails.2)
+    · have passes : Passes recorded accepts head :=
+        Classical.byContradiction fun missed => fails ((not_passes_iff _ _ _).mp missed)
       have kept : (visit recorded accepts loop head).failed = [] := by
         unfold visit
         rw [ite_eq_right fails]
