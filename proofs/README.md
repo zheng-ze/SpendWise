@@ -44,6 +44,7 @@ Change these two together:
 | `largestRemainderSharePercents` in `packages/analysis/lib/percent_shares.dart` | `SpendWise.Shares.sharePercents` in `SpendWise/Shares/Model.lean` | `SpendWise/Shares/Theorems.lean` | `packages/analysis/test/generated/share_cases.g.dart` |
 | `Accounting.applies` and `Accounting.balance` in `packages/domain/lib/src/accounting.dart` | `SpendWise.Balances.applies` and `SpendWise.Balances.balance` in `SpendWise/Balances/Model.lean` | `SpendWise/Balances/Theorems.lean` | `packages/domain/test/generated/balance_cases.g.dart` |
 | `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
+| `RecurrenceFrequency.stepFrom` and `stepCountBefore` in `packages/domain/lib/src/plans/plan_scheduling.dart`, `RecurringPlan.nextOccurrence` and `occurrences` in `recurring_plan.dart` | the same names in `SpendWise/Recurrence/Steps.lean` and `Model.lean` | `SpendWise/Recurrence/Theorems.lean` | `packages/domain/test/generated/recurrence_cases.g.dart` |
 
 ### Shares
 
@@ -99,6 +100,29 @@ The inputs of the cases are listed in `SpendWise/MonthWindow/Cases.lean`.
 `packages/domain/test/time/month_window_proof_cases_test.dart` runs them against the Dart functions.
 Leap years and month lengths are checked only by these cases.
 
+### Recurrence
+
+The theorems hold for all five frequencies, including month-end clamping and leap years. They assume
+that the anchor and the reference are real calendar days. The end date is optional and unrestricted.
+
+- `number_lt_iff`: the day number that the theorems compare orders days as the month window
+  model's `Before` orders them, by year, month and day.
+- `addDays_moves`: adding days moves a date that many days along, in both directions.
+- `before_estimate`: every step before `stepCountBefore` falls before the reference day.
+- `stepFrom_increasing`: a later step falls on a later day.
+- `nextOccurrence_some` and `nextOccurrence_none`: the function returns the earliest occurrence on or
+  after the reference day, or nothing when that occurrence is past the end date.
+- `occurrences_mem`: the list holds exactly the occurrences after `after`, up to `upTo` and the end
+  date.
+- `occurrences_ascending`: the list ascends strictly, so it holds each occurrence once.
+
+The model holds the anchor and end date as calendar days, as `RecurringPlan` stores them. Arguments
+of `nextOccurrence` and `occurrences` carry a time of day, which both drop. `stepFrom` and
+`stepCountBefore` are modelled for calendar days only.
+
+The cases are built in `SpendWise/Recurrence/Cases.lean`.
+`packages/domain/test/plans/recurrence_proof_cases_test.dart` runs them against the Dart functions.
+
 ## Trusted and not proved
 
 - The match between the Lean model and the Dart code. It is kept by review and by the generated
@@ -109,6 +133,8 @@ Leap years and month lengths are checked only by these cases.
 - Dart's `Set`. The model takes the holder IDs as a list.
 - `DateTime`, including that `DateTime.utc` rolls month 13 into January and that `isBefore` orders
   UTC instants by their calendar fields.
+- `Duration.inDays` and reading the calendar fields of a local `DateTime`. The recurrence model's
+  calendar has no first or last year.
 - The Lean compiler and kernel.
 
 ## Rules

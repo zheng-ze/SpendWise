@@ -36,11 +36,12 @@ class RecurringPlan {
 
   DateTime? nextOccurrence({required DateTime onOrAfter}) {
     final end = endDate;
-    final first = frequency.stepCountBefore(anchor, onOrAfter);
+    final from = startOfDayUtc(onOrAfter);
+    final first = frequency.stepCountBefore(anchor, from);
     for (var stepCount = first; ; stepCount++) {
       final date = frequency.stepFrom(anchor, stepCount);
       if (end != null && date.isAfter(end)) return null;
-      if (!date.isBefore(onOrAfter)) return date;
+      if (!date.isBefore(from)) return date;
     }
   }
 
@@ -56,15 +57,17 @@ class RecurringPlan {
     required DateTime upTo,
   }) {
     final end = endDate;
-    final ceiling = end == null || upTo.isBefore(end) ? upTo : end;
+    final floor = startOfDayUtc(after);
+    final last = startOfDayUtc(upTo);
+    final ceiling = end == null || last.isBefore(end) ? last : end;
     if (ceiling.isBefore(anchor)) return [];
 
     final dates = <DateTime>[];
-    final first = frequency.stepCountBefore(anchor, after);
+    final first = frequency.stepCountBefore(anchor, floor);
     for (var stepCount = first; ; stepCount++) {
       final date = frequency.stepFrom(anchor, stepCount);
       if (date.isAfter(ceiling)) return dates;
-      if (date.isAfter(after)) dates.add(date);
+      if (date.isAfter(floor)) dates.add(date);
     }
   }
 

@@ -66,7 +66,9 @@ A `RecurringPlan` is an `EntryTemplate` plus a `RecurrenceFrequency`, an `anchor
 **Occurrence generation** computes the k-th occurrence from the anchor, never by stepping from the
 previous one (`anchor + step(k)`), so the day recovers after a short month. `occurrences(after:upTo:)`
 is strictly-after on `after` and inclusive on `upTo` and `endDate`; `nextOccurrence(onOrAfter:)` is
-on-or-after and used by the UI, not resolution.
+on-or-after and used by the UI, not resolution. Both apply `startOfDayUtc` to their arguments, so a
+reference at any time of an occurrence day includes that day. `proofs/` holds the Lean model and the
+proof that neither skips an occurrence.
 
 **Month-end clamping** - Dart's `DateTime` silently rolls Feb 31 over to March, so stepped dates
 use `_addMonths` through `RecurrenceFrequency.stepFrom` (`plan_scheduling.dart`). Card cuts use

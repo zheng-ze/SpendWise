@@ -19,7 +19,15 @@ def mainTheorems : List Name := [
   `SpendWise.MonthWindow.window_nonempty,
   `SpendWise.MonthWindow.window_ends_at_next_start,
   `SpendWise.MonthWindow.date_in_own_window,
-  `SpendWise.MonthWindow.only_own_window
+  `SpendWise.MonthWindow.only_own_window,
+  `SpendWise.Recurrence.number_lt_iff,
+  `SpendWise.Recurrence.addDays_moves,
+  `SpendWise.Recurrence.before_estimate,
+  `SpendWise.Recurrence.stepFrom_increasing,
+  `SpendWise.Recurrence.nextOccurrence_some,
+  `SpendWise.Recurrence.nextOccurrence_none,
+  `SpendWise.Recurrence.occurrences_mem,
+  `SpendWise.Recurrence.occurrences_ascending
 ]
 
 def sourceModules : IO (List Name) := do

@@ -24,6 +24,27 @@ void main() {
     lastResolvedDate: lastResolvedDate ?? DateTime.utc(2026, 1, 15),
   );
 
+  group('reference times', () {
+    final monthly = plan();
+    final tenOClock = DateTime.utc(2026, 2, 15, 10);
+
+    test('next occurrence includes the reference day at any time', () {
+      expect(
+        monthly.nextOccurrence(onOrAfter: tenOClock),
+        DateTime.utc(2026, 2, 15),
+      );
+    });
+
+    test('occurrences judge both bounds by calendar day', () {
+      final dates = monthly.occurrences(
+        after: localDateTime(2026, 1, 15, 23, 30),
+        upTo: localDateTime(2026, 3, 15),
+      );
+
+      expect(dates, [DateTime.utc(2026, 2, 15), DateTime.utc(2026, 3, 15)]);
+    });
+  });
+
   group('date normalization', () {
     test('a local anchor is stored as the utc midnight of its own day', () {
       final stored = plan(anchor: localDateTime(2026, 3, 15, 23, 30));
