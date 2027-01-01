@@ -193,7 +193,7 @@ void main() {
     harness.app.dispose();
     report(SaveBannerState.failedWillRetry);
 
-    expect(harness.reports, isEmpty);
+    expect(harness.reports, [SaveBannerState.clear]);
   });
 
   test('a failing retry preparation lands in failed', () async {

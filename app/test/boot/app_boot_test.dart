@@ -163,7 +163,7 @@ void main() {
 
     store.errorHandler!(SaveBannerState.retrying);
 
-    expect(states, [SaveBannerState.retrying]);
+    expect(states, [SaveBannerState.clear, SaveBannerState.retrying]);
   });
 
   test('seedSaveFailureSurfacesThroughTheErrorHandler', () async {
@@ -178,7 +178,7 @@ void main() {
 
     await boot.start();
 
-    expect(states, [SaveBannerState.failedWillRetry]);
+    expect(states, [SaveBannerState.clear, SaveBannerState.failedWillRetry]);
   });
 }
 

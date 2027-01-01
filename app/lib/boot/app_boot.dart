@@ -73,6 +73,7 @@ class AppBoot extends ChangeNotifier {
     final attempt = _attempt = BootAttempt(guardedFlush: _flushForTeardown);
     await released;
     if (attempt.isReleased) return;
+    onSaveState?.call(SaveBannerState.clear);
     try {
       prepare?.call();
       await _wire(attempt);
