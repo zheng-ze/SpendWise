@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:test/test.dart';
+import 'package:test_support/test_support.dart';
 
 void main() {
   const accountID = '00000000-0000-4000-8000-000000000001';
@@ -100,4 +101,15 @@ void main() {
       expect(state.entries, hasLength(1));
     },
   );
+
+  test('retires a plan resolved early on its local end day', () {
+    final state = seeded();
+    final plan = monthly(endDate: DateTime.utc(2026, 2, 15));
+    state.addPlan(plan);
+
+    final result = state.resolvePlans(localDateTime(2026, 2, 15, 1));
+
+    expect(state.plans, isEmpty);
+    expect(result.changes.last, DeletePlan(plan.id));
+  });
 }
