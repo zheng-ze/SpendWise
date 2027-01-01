@@ -13,6 +13,9 @@ classification from the entry log as pure static functions.
   `packages/domain/lib/src/entries/entry_template.dart`,
   `plan_scheduling.dart`, `occurrence_id.dart`, `plan_resolution.dart`, `plan_failure.dart` - plan
   types, occurrence math, deterministic IDs, and resolution.
+- `packages/domain/lib/src/plans/plan_sweep.dart` - `sweepPlan`, the per-plan resolution loop, and
+  `PlanOutcome`. `ledger_state/mutators/ledger_state_plan_resolution.dart` applies it to
+  `LedgerState`. Both have a Lean model in `proofs/SpendWise/PlanSweep/`.
 - `packages/domain/lib/src/plans/plan_generated_entries.dart` - `planGeneratedEntryIDs`, exported from
   `domain.dart`, which recognises the entries that plans made.
 - `packages/domain/lib/src/accounting.dart` - `balance`, `accountTotal`, `netWorth`, `applies`,
@@ -96,12 +99,15 @@ upserted if due, else left alone. A `PlanResolution` carries both `changes` and 
 
 The per-plan loop is `sweepPlan` (`packages/domain/lib/src/plans/plan_sweep.dart`), which takes an
 "is recorded" check and a `record` step and returns the failures and a `PlanOutcome`. `proofs/` holds
-its Lean model and the theorems that no occurrence is added twice or lost, that a plan retires only
-when complete, and that call timing does not change the entries. Validation never reads the entry
-date, so through `LedgerState` a plan's unrecorded occurrences all pass or all fail in one call.
+its Lean model and the theorems: no occurrence is added twice; one accepting call records every
+occurrence due after the starting cursor; a plan retires only when those are recorded; and with the
+same validation answers, call timing does not change the entries. `_validated`
+(`ledger_state_entry_validation.dart`) never reads the entry date, so through `LedgerState` a plan's
+unrecorded occurrences all pass or all fail in one call.
 
 `isExhausted` compares the calendar day of `asOf` with `endDate`, as `occurrences` does, so a
-`DateTime` with a time of day gives the same answer as its day. The app passes UTC days.
+`DateTime` with a time of day gives the same answer as its day. The app passes UTC days
+(`app/lib/boot/app_boot_provider.dart`, `todayProvider` in `app/lib/boot/clock_providers.dart`).
 
 **`blockedPlans({required today})`** (`ledger_state_plan_attention.dart`) returns a `List<BlockedPlan>`
 in plan-id order (`packages/domain/lib/src/plans/blocked_plan.dart`: `planID`, `firstMissed`,
@@ -432,7 +438,8 @@ limits (`packages/domain/test/plans/plan_generated_entries_test.dart`).
 - OccurrenceID is UUIDv5 over the **lowercase** normalized plan id and UTC day; all plan date math
   is UTC. (`occurrence_id.dart`)
 - `resolvePlans(now)` dedupes by deterministic id, **stops the cursor at the first failure** and
-  retries later dates, and retires an exhausted plan. (`ledger_state_plans.dart`)
+  retries later dates, and retires an exhausted plan, at any time of its end date. (`plan_sweep.dart`,
+  `recurring_plan.dart`: `isExhausted`, `ledger_state_plan_resolution.dart`)
 - `updatePlan` throws `StaleResolutionCursor` when the anchor/frequency changes after resolution;
   `_validatePlan` hoists the category-kind check and rejects `endDate < anchor` as `ExhaustedPlan`.
   (`ledger_state_plans.dart`)

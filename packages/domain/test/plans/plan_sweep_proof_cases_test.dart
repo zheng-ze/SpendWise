@@ -119,7 +119,7 @@ enum _Mutation {
   checksTheEndDateOnTheOldPlan,
 }
 
-_Sweep _mutant(_Mutation mutation) =>
+_Sweep _mutant(_Mutation? mutation) =>
     ({required plan, required now, required isRecorded, required record}) {
       final due = plan.occurrences(after: plan.lastResolvedDate, upTo: now);
       final failures = <PlanFailure>[];
@@ -147,7 +147,8 @@ _Sweep _mutant(_Mutation mutation) =>
           _Mutation.ignoresRecordedEntries ||
           _Mutation.neverRetires ||
           _Mutation.retiresDespiteAFailure ||
-          _Mutation.checksTheEndDateOnTheOldPlan => failures.isEmpty,
+          _Mutation.checksTheEndDateOnTheOldPlan ||
+          null => failures.isEmpty,
         };
         if (moves) cursor = date;
       }
@@ -167,7 +168,8 @@ _Sweep _mutant(_Mutation mutation) =>
         _Mutation.movesTheCursorPastAFailure ||
         _Mutation.movesTheCursorForARecordedDateAfterAFailure ||
         _Mutation.leavesTheCursorAtTheLastOccurrence ||
-        _Mutation.ignoresRecordedEntries => advanced.isExhausted(asOf: now),
+        _Mutation.ignoresRecordedEntries ||
+        null => advanced.isExhausted(asOf: now),
       };
       final reported = mutation == _Mutation.dropsFailures
           ? <PlanFailure>[]
@@ -185,6 +187,16 @@ void main() {
     for (final sweepCase in sweepCases) {
       test(sweepCase.name, () => _expectCase(sweepCase));
     }
+  });
+
+  test('the unmutated copy of the sweep agrees with every case', () {
+    final sweep = _mutant(null);
+
+    final caught = sweepCases.where(
+      (sweepCase) => _disagrees(sweepCase, sweep),
+    );
+
+    expect(caught, isEmpty);
   });
 
   group('the proof cases catch a sweep that', () {

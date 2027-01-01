@@ -195,8 +195,10 @@ a stored plan, a valid cursor and valid call days.
   arrived and nothing failed.
 - `added_not_recorded` and `added_nodup`: a sweep never adds a recorded occurrence or adds one twice.
 - `sweep_repeat`: the same call a second time leaves the recorded days, cursor and plan as they were.
-- `nothing_lost`: after any calls, one accepting call records every occurrence then due.
-- `retired_complete`: a retired plan has every occurrence up to its end date recorded.
+- `nothing_lost`: after any calls, one accepting call records every occurrence then due after the
+  starting cursor.
+- `retired_complete`: a retired plan has every occurrence after the starting cursor and up to its
+  end date recorded.
 - `same_sweeps`, `same_run` and `timing_independent`: with fixed answers, calling at several times
   and calling once at the latest time record the same days, and no later call can tell them apart.
   The two cursors can differ.
@@ -222,7 +224,9 @@ The cases are built in `SpendWise/PlanSweep/Cases.lean`.
   and the plan is not edited.
 - How `LedgerState` applies a sweep. The plan resolution cases run `sweepPlan` and apply its outcome
   in the test.
-- Time-zone offsets. The recurrence and plan resolution models read calendar fields only.
+- Time-zone offsets. The recurrence and plan resolution models read calendar fields only, so the
+  plan resolution cases pass with or without `isExhausted` dropping the time of `asOf`. The
+  local-time tests east of UTC check that.
 - The Lean compiler and kernel.
 
 ## Rules

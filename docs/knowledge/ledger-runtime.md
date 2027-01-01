@@ -729,7 +729,7 @@ targets (`app/lib/boot/seed_data.dart`, `app/test/ledger/analysis_service_test.d
   `Ledger.revision` is zero. Cache publication counts (`itemsRevision`) are not Ledger revisions; use
   `itemsSourceRevision` for snapshot identity
   (`app/lib/ledger/analysis_cache.dart`, `app/lib/boot/analysis_runtime.dart:ledgerSessionProvider`).
-- `resolvePlans` has no calendar parameter; `ledger_state_plans.dart` works in fixed UTC, so the
+- `resolvePlans` has no calendar parameter; `ledger_state_plan_resolution.dart` works in fixed UTC, so the
   caller must pass UTC midnight of the correct *calendar day* at boot, on resume, and after plan
   creation - not merely any UTC-zoned instant. `.toUtc()` alone is the wrong normalizer here: it
   preserves the wall-clock instant, which shifts the day for a positive UTC offset. Use
