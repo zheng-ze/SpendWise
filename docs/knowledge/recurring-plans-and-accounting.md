@@ -1,6 +1,6 @@
 # Recurring Plans & Accounting
 
-Last reconciled: 2026-12-27
+Last reconciled: 2027-01-01
 
 The pure-domain plan and accounting logic in `packages/domain/lib/src/plans/` and
 `packages/domain/lib/src/accounting.dart`, plus the plan mutators on `LedgerState`. Plans expand
@@ -43,6 +43,9 @@ classification from the entry log as pure static functions.
   `daysInMonth` and `monthWindow` (half-open `[1st, next 1st)`), exported by `domain.dart`. They read
   the input's own year and month and ignore the day and time of day; there is no `toUtc` and no
   `startOfDayUtc`. The app and the analysis code use them instead of local copies.
+  `DateRange.contains` compares instants, so a local `DateTime` near a month boundary can fall
+  outside the window of its own month, and callers pass UTC dates. The Lean model and theorems for
+  `monthWindow` are in `proofs/` and cover UTC instants only; see `proofs/README.md`.
 
 ## Module interactions
 

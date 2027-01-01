@@ -15,7 +15,11 @@ def mainTheorems : List Name := [
   `SpendWise.Balances.balances_sum,
   `SpendWise.Balances.transfer_conserves_total,
   `SpendWise.Balances.unknown_transfer_changes_nothing,
-  `SpendWise.Balances.balance_scale
+  `SpendWise.Balances.balance_scale,
+  `SpendWise.MonthWindow.window_nonempty,
+  `SpendWise.MonthWindow.window_ends_at_next_start,
+  `SpendWise.MonthWindow.date_in_own_window,
+  `SpendWise.MonthWindow.only_own_window
 ]
 
 def sourceModules : IO (List Name) := do
