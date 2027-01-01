@@ -9,6 +9,7 @@ import 'package:spendwise/ui/common/base/step_channel.dart';
 import 'package:spendwise/ui/common/feedback/destructive_confirmation.dart';
 import 'package:spendwise/ui/common/navigation/app_page_route.dart';
 import 'package:spendwise/ui/settings/import_errors_sheet.dart';
+import 'package:spendwise/ui/settings/import_progress_dialog.dart';
 import 'package:spendwise/ui/settings/settings_root_screen.dart';
 import 'package:spendwise/ui/settings/settings_root_view_model.dart';
 import 'package:spendwise/ui/settings/settings_routes.dart';
@@ -63,14 +64,19 @@ class _SettingsFlowState extends FlowBaseState<SettingsStep, SettingsFlow> {
 
   Future<void> _confirmImport(BuildContext context) async {
     final notifier = ref.read(settingsRootViewModelProvider.notifier);
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
     final confirmed = await showDestructiveConfirmation(
       context,
       title: _importConfirmationTitle,
       body: _importConfirmationBody,
       confirmLabel: _importConfirmationLabel,
+      awaitExit: false,
     );
-    if (!mounted) return;
-    await notifier.applyImportConfirmed(confirmed: confirmed);
+    final running = notifier.applyImportConfirmed(confirmed: confirmed);
+    if (confirmed && rootContext.mounted) {
+      unawaited(showImportProgressDialog(rootContext));
+    }
+    await running;
   }
 
   Future<void> _showImportErrors(BuildContext context) async {

@@ -24,19 +24,26 @@ const Cubic _confirmationTransitionCurve = Curves.easeOut;
 Future<T?> showConfirmation<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool blocking = false,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  final route = _ConfirmationRoute<T>(builder: builder, themes: themes);
+  final route = _ConfirmationRoute<T>(
+    builder: builder,
+    themes: themes,
+    blocking: blocking,
+  );
   return pushAppRoute(context, route, rootNavigator: true);
 }
 
 class _ConfirmationRoute<T> extends ModalRoute<T> {
-  new({required this.builder, required this.themes});
+  new({required this.builder, required this.themes, required this.blocking});
 
   final WidgetBuilder builder;
 
   final CapturedThemes themes;
+
+  final bool blocking;
 
   @override
   Duration get transitionDuration =>
@@ -46,7 +53,7 @@ class _ConfirmationRoute<T> extends ModalRoute<T> {
   bool get opaque => false;
 
   @override
-  bool get barrierDismissible => true;
+  bool get barrierDismissible => !blocking;
 
   @override
   Color? get barrierColor => Colors.transparent;
@@ -75,7 +82,8 @@ class _ConfirmationRoute<T> extends ModalRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    return themes.wrap(_ConfirmationPage<T>(route: this));
+    final page = _ConfirmationPage<T>(route: this);
+    return themes.wrap(PopScope(canPop: !blocking, child: page));
   }
 
   @override
@@ -117,7 +125,7 @@ class _ConfirmationPage<T> extends StatelessWidget {
         : _confirmationPhoneDimOpacity;
     final dimColor = context.colors.text.withValues(alpha: dimOpacity);
     final dim = Positioned.fill(
-      right: railInset,
+      right: route.blocking ? 0.0 : railInset,
       child: IgnorePointer(child: ColoredBox(color: dimColor)),
     );
     final dialog = open

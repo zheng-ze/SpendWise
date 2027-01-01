@@ -110,7 +110,8 @@ in the app. `analysis_compute.dart` stays in the app: it only wraps `analysisIte
 
 ## Module interactions
 
-`Ledger._mutate` runs, in order: the domain mutator (throws `LedgerError` on rejection), the debug
+`Ledger._mutate` throws `LedgerLocked` while `runExclusive` holds the ledger (see
+`money-manager-import.md`, "Ledger lock"). Otherwise it runs, in order: the domain mutator (throws `LedgerError` on rejection), the debug
 invariant sweep, then `_commit`: for a non-empty batch it increments `Ledger.revision`,
 publishes one atomic batch, and notifies listeners (`ledger.dart`). `revision` starts at zero and
 counts committed batches rather than individual changes. Empty commits

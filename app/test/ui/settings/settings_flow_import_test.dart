@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +23,10 @@ const _replaceLabel = 'Replace';
 const _cancelLabel = 'Cancel';
 const _errorsSheetTitle = "Couldn't import";
 const _invalidCurrency = 'USD';
+const _importingTitle = 'Importing…';
+const _completeTitle = 'Import complete';
+const _okLabel = 'OK';
+const _dialogTransition = Duration(milliseconds: 400);
 const _outsideSheetTap = Offset(160, 10);
 const _viewSize = Size(320, 760);
 const _devicePixelRatio = 1.0;
@@ -39,13 +43,13 @@ class _CountingPicker implements ImportFilePicker {
 }
 
 class _Harness {
-  factory() {
+  factory({Future<void> Function()? flush}) {
     final picker = _CountingPicker();
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount(name: 'Pre-import'));
     final importer = MoneyManagerImporter(
       ledger: ledger,
-      flush: () async {},
+      flush: flush ?? () async {},
       runner: syncImportBuildRunner,
     );
     final container = ProviderContainer(
@@ -70,13 +74,29 @@ class _Harness {
       container.read(settingsRootViewModelProvider.notifier);
 }
 
+Future<void> _startImport(WidgetTester tester, _Harness harness) async {
+  await _pumpFlow(tester, harness);
+  await _pickAndOpenConfirmation(tester, harness, buildMoneyManagerXlsx());
+  await tester.tap(find.text(_replaceLabel));
+  await tester.pump();
+  await tester.pump(_dialogTransition);
+}
+
 Future<void> _pumpFlow(WidgetTester tester, _Harness harness) async {
   tester.view.devicePixelRatio = _devicePixelRatio;
   tester.view.physicalSize = _viewSize;
   addTearDown(tester.view.reset);
+  await _pumpApp(tester, harness, const SettingsFlow());
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester,
+  _Harness harness,
+  Widget home,
+) async {
   final app = MaterialApp(
     theme: buildSpendWiseTheme(Brightness.light),
-    home: phoneShell(const SettingsFlow()),
+    home: phoneShell(home),
   );
   await tester.pumpWidget(
     UncontrolledProviderScope(container: harness.container, child: app),
@@ -153,6 +173,75 @@ void main() {
 
       expect(find.text(_errorsSheetTitle), findsNothing);
       expect(harness.state.importErrors, isEmpty);
+    }, timeout: _flowTimeout);
+
+    testWidgets('the progress dialog cannot be dismissed', (tester) async {
+      final save = Completer<void>();
+      final harness = _Harness(flush: () => save.future);
+      await _startImport(tester, harness);
+
+      await tester.tapAt(_outsideSheetTap);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(find.text(_importingTitle), findsOneWidget);
+      save.complete();
+      await tester.pumpAndSettle();
+    }, timeout: _flowTimeout);
+
+    testWidgets('success shows a confirmation that OK closes', (tester) async {
+      final save = Completer<void>();
+      final harness = _Harness(flush: () => save.future);
+      await _startImport(tester, harness);
+
+      save.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(_importingTitle), findsNothing);
+      expect(find.text(_completeTitle), findsOneWidget);
+      await tester.tap(find.text(_okLabel));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_completeTitle), findsNothing);
+      expect(harness.state.importStatus, ImportStatus.idle);
+    }, timeout: _flowTimeout);
+
+    testWidgets('a failed save swaps the dialog for the errors sheet', (
+      tester,
+    ) async {
+      final save = Completer<void>();
+      final harness = _Harness(flush: () => save.future);
+      await _startImport(tester, harness);
+
+      save.completeError(Exception('disk full'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_importingTitle), findsNothing);
+      expect(find.text(_errorsSheetTitle), findsOneWidget);
+    }, timeout: _flowTimeout);
+
+    testWidgets('a resize while confirming still imports', (tester) async {
+      final harness = _Harness();
+      await _pumpFlow(tester, harness);
+      await _pickAndOpenConfirmation(tester, harness, buildMoneyManagerXlsx());
+
+      await _pumpApp(tester, harness, const SizedBox());
+      await tester.tap(find.text(_replaceLabel));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_completeTitle), findsOneWidget);
+    }, timeout: _flowTimeout);
+
+    testWidgets('OK does not bring the spinner back', (tester) async {
+      final harness = _Harness();
+      await _startImport(tester, harness);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(_okLabel));
+      await tester.pump();
+
+      expect(find.text(_importingTitle), findsNothing);
+      await tester.pumpAndSettle();
     }, timeout: _flowTimeout);
   });
 }

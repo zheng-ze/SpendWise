@@ -36,6 +36,11 @@ class SettingsRobot {
     await _driver.tapButton('Replace');
   }
 
+  Future<void> acknowledgeImport() async {
+    await _driver.waitFor(find.text('Import complete'));
+    await _driver.tapButton('OK');
+  }
+
   Future<void> expectImportFailure() => _driver.waitFor(
     _driver.shownText("Couldn't import", within: ImportErrorsSheet),
   );

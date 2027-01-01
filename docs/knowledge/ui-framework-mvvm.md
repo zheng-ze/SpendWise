@@ -443,7 +443,10 @@ value, which then overwrites it. (issue #38)
   use this route and map null to false, preserving their wording and results. The shared
   `showDestructiveConfirmation` (`app/lib/ui/common/feedback/destructive_confirmation.dart`) also uses
   it, for the budget delete, the plan delete and the recycle-bin purge. It is a plain modal route that
-  sheet occupancy does not track, and it returns only after the dialog route completes. The
+  sheet occupancy does not track, and it returns only after the dialog route completes unless the
+  caller passes `awaitExit: false`, as the import does. With `blocking: true` the route ignores
+  barrier taps and Back, and dims the rail too; the import progress dialog uses this. `DialogCard`
+  (`dialog_card.dart`) is the card both dialogs share. The
   `SwipeRow` confirmation (`showDeleteConfirmation`) is a separate custom Dialog and is not migrated.
   (`app/lib/ui/common/feedback/confirmation_route.dart`,
   `app/lib/ui/common/feedback/delete_confirmation.dart`,
@@ -474,8 +477,8 @@ under the confirmation helper.
   the visible segment's provider, with a `PopScope` that closes the pane.
 - **`showDestructiveConfirmation`** (`app/lib/ui/common/feedback/destructive_confirmation.dart`) shows a
   titled AlertDialog through `showConfirmation`, with Cancel and a filled error-token confirm
-  button. It returns false on Cancel, Back or an outside tap, and returns only after the dialog route
-  completes. Budget delete, plan delete and recycle-bin purge use it. Purge previously returned before
+  button. It returns false on Cancel, Back or an outside tap, and by default returns only after the
+  dialog route completes. Budget delete, plan delete and recycle-bin purge use it. Purge previously returned before
   the dialog finished its exit animation; now it waits.
 - **`DateBadge`** (`app/lib/ui/common/lists/date_badge.dart`) renders a day over a month in a column whose
   width scales with the text scaler, used by Overview's Coming up rows and by Plans rows.

@@ -66,7 +66,7 @@ LedgerState _state(RecurringPlan plan) => LedgerState(
 );
 
 class _SaveFailingCommands extends LedgerCommands {
-  const new(super._commit);
+  const new(super._commit, super._commitWhenUnlocked);
 
   @override
   List<LedgerChange> updatePlanAndResolve(RecurringPlan plan, DateTime now) =>
@@ -77,8 +77,10 @@ class _SaveFailingLedger extends Ledger {
   new({super.state});
 
   @override
-  LedgerCommands createCommands(LedgerCommit commit) =>
-      _SaveFailingCommands(commit);
+  LedgerCommands createCommands(
+    LedgerCommit commit,
+    LedgerCommit commitWhenUnlocked,
+  ) => _SaveFailingCommands(commit, commitWhenUnlocked);
 }
 
 Future<void> _pumpEdit(WidgetTester tester, Ledger ledger) async {

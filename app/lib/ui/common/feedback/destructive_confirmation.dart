@@ -3,19 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/boot/platform_info.dart';
 import 'package:spendwise/ui/common/feedback/confirmation_route.dart';
-import 'package:spendwise/ui/common/layout/layout_mode.dart';
-import 'package:spendwise/ui/common/layout/layout_mode_scope.dart';
+import 'package:spendwise/ui/common/feedback/dialog_card.dart';
 import 'package:spendwise/ui/theme/spendwise_text.dart';
 
 const _cancelLabel = 'Cancel';
 const _defaultConfirmLabel = 'Delete';
 const _dialogPadding = 16.0;
-const _phoneInset = 22.0;
-const _wideInset = 0.0;
-const _dialogMaxWidth = 360.0;
-const _dialogRadius = 14.0;
-const _dialogElevation = 0.0;
-const Color _transparent = Colors.transparent;
 const _titleBodyGap = 6.0;
 const _bodyActionsGap = 14.0;
 const _actionsGap = 12.0;
@@ -29,6 +22,7 @@ Future<bool> showDestructiveConfirmation(
   required String title,
   required String body,
   String confirmLabel = _defaultConfirmLabel,
+  bool awaitExit = true,
 }) async {
   ModalRoute<bool>? dialogRoute;
   final confirmed = await showConfirmation<bool>(
@@ -42,7 +36,7 @@ Future<bool> showDestructiveConfirmation(
       );
     },
   );
-  await dialogRoute?.completed;
+  if (awaitExit) await dialogRoute?.completed;
   return confirmed ?? false;
 }
 
@@ -62,7 +56,6 @@ class _DestructiveDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final phone = LayoutModeScope.maybeOf(context) == LayoutMode.phone;
     final isApple = ref.watch(platformInfoProvider).isApple;
     final navigator = Navigator.of(context);
     final actionText = context.text.body.copyWith(
@@ -142,24 +135,9 @@ class _DestructiveDialog extends ConsumerWidget {
       label: label,
       child: padded,
     );
-    final radius = BorderRadius.circular(_dialogRadius);
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.raised,
-        borderRadius: radius,
-        border: Border.all(color: colors.control),
-      ),
-      child: semantic,
-    );
-    final sized = SizedBox(width: _dialogMaxWidth, child: card);
-
-    return Dialog(
-      backgroundColor: _transparent,
-      elevation: _dialogElevation,
-      insetPadding: EdgeInsets.all(phone ? _phoneInset : _wideInset),
-      shape: RoundedRectangleBorder(borderRadius: radius),
+    return DialogCard(
       semanticsRole: SemanticsRole.alertDialog,
-      child: sized,
+      child: semantic,
     );
   }
 }

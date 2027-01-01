@@ -97,14 +97,14 @@ Constants: `debounce = 250 ms`, `maxRetries = 2`, `retryBackoff = 200 ms` (`drif
 
 ## Replace-all batches and rollback
 
-The Money Manager import publishes one `Ledger.replaceContents` batch holding a delete for every
+The Money Manager import publishes one replacement batch holding a delete for every
 current row and an upsert for every replacement row (`ledger_state_replace.dart`). The store needs
 no special case. `enqueue` adds the whole batch to `pending` in one synchronous call, and the old and
 new ids differ, so coalescing keeps every delete and every upsert and the batch commits in one
 SQLite transaction. The import touches neither `store_meta` (so `has_seeded` stays set and a wiped
 ledger is not re-seeded) nor SharedPreferences.
 
-If the barrier fails, `MoneyManagerImporter` calls `Ledger.replaceContents` with the pre-import
+If the barrier fails, `MoneyManagerImporter` replaces the ledger again with the pre-import
 snapshot. The failed transaction rolled back, so the disk still holds the original rows, and
 `pending` now holds the import batch followed by the rollback batch. Coalescing keeps only the last
 change per row: for each original id the re-upsert of the original row, and for each new id the
@@ -129,7 +129,8 @@ fixed length, and in longer random orders from fixed seeds:
    reads `has_seeded`, so the old store can no longer commit its seed.
 8. Saved data never goes back to an earlier batch, except for an import rollback.
 
-Named exception: edits made while an import is saving are lost if it rolls back (#797).
+The ledger is locked while an import runs, so no edit can be lost to a rollback (see
+`money-manager-import.md`, "Ledger lock").
 
 `NativeDatabase` runs on the main isolate, so a save commits before any timer or tap can run. The
 ordering tests also place edits in the middle of a save, which a background isolate would allow. A

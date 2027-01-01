@@ -1,6 +1,6 @@
 # Settings UI
 
-Last reconciled: 2026-12-27
+Last reconciled: 2027-01-01
 
 ## Feature overview
 
@@ -144,12 +144,14 @@ for every other preference. Source:
 - **Import from Money Manager** - the first row of the Data section, above Recycle Bin: an upload icon,
   the title "Import from Money Manager" and the subtitle "Replaces all ledger data". It is disabled
   unless `importStatus` is `idle` and shows an `InlineSpinner` while `running`. `SettingsRootViewState`
-  carries `importStatus` (`idle`, `picking`, `confirming`, `running`) and `importErrors`. The
+  carries `importStatus` (`idle`, `picking`, `confirming`, `running`,
+  `succeeded`) and `importErrors`. The
   notifier emits `ImportFileRequested`, `ImportConfirmationRequested` and `ImportErrorsRequested`;
   `SettingsFlow` performs each (the file picker, `showDestructiveConfirmation`, and the
   `AppSheet` errors sheet) and reports the raw result back through `applyPickedFile`,
-  `applyImportConfirmed` and `dismissImportErrors`. The notifier takes `ref.keepAlive()` for the run
-  and holds it until the errors are dismissed. The import errors sheet shows only when `ImportErrorsRequested`
+  `applyImportConfirmed` and `dismissImportErrors`. The notifier holds
+  `ref.keepAlive()` from `confirming` until the success dialog or the errors are dismissed. While an
+  import runs a blocking progress dialog covers the app (`import_progress_dialog.dart`). The import errors sheet shows only when `ImportErrorsRequested`
   reaches a mounted `SettingsFlow`; a step emitted while Settings is unmounted is dropped and is not
   shown when Settings reopens. The pipeline and
   persistence behavior are in `money-manager-import.md`.

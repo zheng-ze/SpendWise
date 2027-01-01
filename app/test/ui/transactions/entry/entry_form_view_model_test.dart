@@ -35,7 +35,7 @@ class _ImmediateScanCoordinator extends ReceiptEntryCoordinator {
 }
 
 class _UpdateFailingCommands extends LedgerCommands {
-  const new(super._commit);
+  const new(super._commit, super._commitWhenUnlocked);
 
   @override
   List<LedgerChange> updateEntry(Entry entry) => throw UnknownEntry(entry.id);
@@ -45,12 +45,14 @@ class _UpdateFailingLedger extends Ledger {
   new({super.state});
 
   @override
-  LedgerCommands createCommands(LedgerCommit commit) =>
-      _UpdateFailingCommands(commit);
+  LedgerCommands createCommands(
+    LedgerCommit commit,
+    LedgerCommit commitWhenUnlocked,
+  ) => _UpdateFailingCommands(commit, commitWhenUnlocked);
 }
 
 class _ArchiveFailingCommands extends LedgerCommands {
-  const new(super._commit);
+  const new(super._commit, super._commitWhenUnlocked);
 
   @override
   List<LedgerChange> archiveEntry(String rawID) => throw UnknownEntry(rawID);
@@ -60,8 +62,10 @@ class _ArchiveFailingLedger extends Ledger {
   new({super.state});
 
   @override
-  LedgerCommands createCommands(LedgerCommit commit) =>
-      _ArchiveFailingCommands(commit);
+  LedgerCommands createCommands(
+    LedgerCommit commit,
+    LedgerCommit commitWhenUnlocked,
+  ) => _ArchiveFailingCommands(commit, commitWhenUnlocked);
 }
 
 void main() {

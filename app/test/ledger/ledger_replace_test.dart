@@ -25,43 +25,47 @@ LedgerState _invalidReplacement() {
   return LedgerState(entries: {entry.id: entry});
 }
 
+Future<List<LedgerChange>> _replace(Ledger ledger, LedgerState replacement) {
+  return ledger.runExclusive((replace) async => replace(replacement));
+}
+
 void main() {
-  test('replaceContentsAdvancesRevisionOnce', () {
+  test('replaceContentsAdvancesRevisionOnce', () async {
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount());
     final before = ledger.revision;
 
-    ledger.replaceContents(_validReplacement());
+    await _replace(ledger, _validReplacement());
 
     expect(ledger.revision, before + 1);
   });
 
-  test('replaceContentsPublishesOneBatchAndNotifiesOnce', () {
+  test('replaceContentsPublishesOneBatchAndNotifiesOnce', () async {
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount());
     final probe = _Probe(ledger);
 
-    final changes = ledger.replaceContents(_validReplacement());
+    final changes = await _replace(ledger, _validReplacement());
 
     expect(probe.batches, [changes]);
     expect(probe.notifications, 1);
   });
 
-  test('replaceContentsSwapsTheLedgerContents', () {
+  test('replaceContentsSwapsTheLedgerContents', () async {
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount());
     final replacement = _validReplacement();
 
-    ledger.replaceContents(replacement);
+    await _replace(ledger, replacement);
 
     expect(ledger.state.moneySources, replacement.moneySources);
   });
 
-  test('emptyReplacementOfEmptyLedgerPublishesNothing', () {
+  test('emptyReplacementOfEmptyLedgerPublishesNothing', () async {
     final ledger = Ledger();
     final probe = _Probe(ledger);
 
-    final changes = ledger.replaceContents(LedgerState());
+    final changes = await _replace(ledger, LedgerState());
 
     expect(changes, isEmpty);
     expect(ledger.revision, 0);
@@ -69,13 +73,13 @@ void main() {
     expect(probe.notifications, 0);
   });
 
-  test('invalidReplacementLeavesRevisionAndPublishesNothing', () {
+  test('invalidReplacementLeavesRevisionAndPublishesNothing', () async {
     final ledger = Ledger();
     ledger.commands.addAccount(testAccount());
     final probe = _Probe(ledger);
 
-    expect(
-      () => ledger.replaceContents(_invalidReplacement()),
+    await expectLater(
+      _replace(ledger, _invalidReplacement()),
       throwsA(isA<LedgerInvariantViolation>()),
     );
 
