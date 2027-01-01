@@ -37,4 +37,14 @@ theorem only_own_window (date month : Instant) (valid : Valid date) :
     Instant.mk.injEq, and_true]
   omega
 
+/-- A real date is in a month's window exactly when it has that year and month. -/
+theorem contains_month (year month : Int) (date : Instant) (first : 1 ≤ month)
+    (last : month ≤ 12) (valid : Valid date) :
+    contains (monthWindow (utc year month)) date =
+      (date.year == year && date.month == month) := by
+  unfold Valid at valid
+  rw [Bool.eq_iff_iff, contains_iff]
+  simp only [monthWindow, startOfMonthUtc, utc, Before, Bool.and_eq_true, beq_iff_eq]
+  omega
+
 end SpendWise.MonthWindow

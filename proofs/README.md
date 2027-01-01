@@ -46,6 +46,7 @@ Change these two together:
 | `Accounting.accountTotal`, `netWorth`, `totals` and `expensingType` in `packages/domain/lib/src/accounting.dart` | the same names in `SpendWise/NetWorth/Model.lean` | `SpendWise/NetWorth/Theorems.lean` | `packages/domain/test/generated/net_worth_cases.g.dart` |
 | `monthWindow`, `startOfMonthUtc` and `DateRange.contains` in `packages/domain/lib/src/time/` | `monthWindow`, `startOfMonthUtc` and `contains` in `SpendWise/MonthWindow/Model.lean` | `SpendWise/MonthWindow/Theorems.lean` | `packages/domain/test/generated/month_window_cases.g.dart` |
 | `RecurrenceFrequency.stepFrom` and `stepCountBefore` in `packages/domain/lib/src/plans/plan_scheduling.dart`, `RecurringPlan.nextOccurrence` and `occurrences` in `recurring_plan.dart` | the same names in `SpendWise/Recurrence/Steps.lean` and `Model.lean` | `SpendWise/Recurrence/Theorems.lean` | `packages/domain/test/generated/recurrence_cases.g.dart` |
+| `budgetSpend`, `monthExpenseSpend`, `derivedAllSpendingCap`, `budgetCountedEntries`, `budgetCountedTotal` and `classify` in `packages/analysis/lib/`, `resolveEntryCategory` in `packages/domain/lib/src/entries/` | the same names (`resolveCategory` for `resolveEntryCategory`) in `SpendWise/Budgets/Model.lean` | `SpendWise/Budgets/Theorems.lean` | `packages/analysis/test/generated/budget_cases.g.dart` |
 
 ### Shares
 
@@ -149,6 +150,39 @@ of `nextOccurrence` and `occurrences` carry a time of day, which both drop. `ste
 The cases are built in `SpendWise/Recurrence/Cases.lean`.
 `packages/domain/test/plans/recurrence_proof_cases_test.dart` runs them against the Dart functions.
 
+### Budgets
+
+`SpendWise/Budgets/Spec.lean` states what an entry costs a budget without the classification that the
+model mirrors. The theorems about spend and the listed entries compare the model with it;
+`cap_adds_unparented` and `unscoped_eq_month` relate model functions to each other. The theorems that
+take a month assume one from 1 to 12 and entry dates that are real calendar days.
+
+- `spend_eq_cost`: spend is the sum of what the entries cost the budget.
+- `counted_rows`: the listed entries are exactly the charged ones, in order, each with its cost.
+- `counted_total_eq_spend`: the total under the list is the spend.
+- `category_spend_splits`: with two category levels, a budget on an existing top category counts the
+  entries filed under it plus what each of its subcategories' budgets would count.
+- `cap_adds_unparented`: the derived cap adds the limits of the budgets with no budget on their
+  parent.
+- `capped_spend_counts_once`: with two category levels and one budget per category, the budgets in
+  the cap count each expense in a budgeted category exactly once.
+- `capped_spend_le_month`: with one budget per category and non-negative transfer amounts, those
+  budgets never count more than the month's spend.
+- `unscoped_eq_month`: an all-spending budget's spend is the month's spend.
+- `spend_scale`: multiplying every amount by a positive factor multiplies spend by it.
+
+The theorems about the cap assume budgets that each name a category. Given an all-spending budget,
+`derivedAllSpendingCap` would leave out every top category; both callers, in `packages/analysis/lib/budgets/`, pass category
+budgets.
+
+The model takes amounts as integers at one shared decimal scale and takes "transfers into this holder
+count as expenses" as a supplied function, which the cases take from the net worth model's
+`expensingType`. `assertInvariants` requires two category levels, one budget per scope and
+non-negative transfer amounts of a stored ledger.
+
+The inputs of the cases are listed in `SpendWise/Budgets/Cases.lean`.
+`packages/analysis/test/budget_proof_cases_test.dart` runs them against the Dart functions.
+
 ## Trusted and not proved
 
 - The match between the Lean model and the Dart code. It is kept by review and by the generated
@@ -157,6 +191,7 @@ The cases are built in `SpendWise/Recurrence/Cases.lean`.
 - Dart's list sorting. The model sorts with its own insertion sort.
 - Dart's `toLowerCase`. The cases use `String.toLower`, which changes ASCII letters only.
 - Dart's `Set` and `Map`. The models take holder IDs, money sources and entries as lists.
+- That no category ID equals the synthetic bucket ID of a transfer counted as an expense.
 - `DateTime`, including that `DateTime.utc` rolls month 13 into January and that `isBefore` orders
   UTC instants by their calendar fields.
 - `startOfDayUtc`. The net worth model assumes that it clears the time of a UTC instant.
