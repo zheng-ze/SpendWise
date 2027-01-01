@@ -107,6 +107,12 @@ class FlowApp {
     await _tester.settle();
   }
 
+  Future<void> advanceTo(DateTime date) async {
+    now = date;
+    await background();
+    await resume();
+  }
+
   Future<void> relaunch() async {
     await background();
     final saved = databaseFile;

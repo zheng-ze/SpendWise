@@ -66,6 +66,40 @@ void main() {
     }
   });
 
+  group('Dart without UI or platform code runs reached flows on Linux', () {
+    for (final path in [
+      'packages/domain/lib/money.dart',
+      'app/lib/boot/app_boot.dart',
+      'app/lib/ledger/ledger.dart',
+      'app/lib/persistence/store/drift_ledger_store.dart',
+      'app/lib/settings/app_settings.dart',
+    ]) {
+      test(path, () {
+        final rule = _rule(path);
+
+        expect(rule.flowsWhenReached, {FlowPlatform.linux});
+        expect(rule.followsImports, isTrue);
+        expect(rule.marksPackage, isTrue);
+      });
+    }
+  });
+
+  group('other Dart runs reached flows on a phone and a desktop', () {
+    for (final path in [
+      'app/lib/main.dart',
+      'app/lib/ui/shell/app_shell.dart',
+      'app/lib/import/money_manager/money_manager_importer.dart',
+      'app/integration_test/support/flow_app.dart',
+    ]) {
+      test(path, () {
+        expect(_rule(path).flowsWhenReached, {
+          FlowPlatform.android,
+          FlowPlatform.linux,
+        });
+      });
+    }
+  });
+
   group('unrecognised paths', () {
     for (final path in [
       'packages/unlisted/lib/a.dart',

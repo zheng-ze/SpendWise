@@ -12,6 +12,7 @@ const _appLibRoot = 'app/lib/';
 const _sharedReason = 'is shared code';
 const _featureReason = 'is in a feature this group covers';
 const _reachedReason = "is reached by this group's flows";
+const _coreReason = 'is outside every feature and the core flows reach it';
 const _uncoveredReason = 'is used by the app and no flow group covers it';
 
 String _flowPath(FlowGroup group) => '$_integrationRoot/flows/${group.file}';
@@ -19,6 +20,8 @@ String _flowPath(FlowGroup group) => '$_integrationRoot/flows/${group.file}';
 String _unitOf(String path) => featureRootOf(path) ?? path;
 
 bool _isAppLib(String path) => path.startsWith(_appLibRoot);
+
+bool _isFlowCode(String path) => path.startsWith('$_integrationRoot/');
 
 Map<String, String> explained(Iterable<String> groups, String reason) => {
   for (final group in groups) group: reason,
@@ -40,16 +43,21 @@ class FlowSelection {
   };
 
   Map<String, String> groupsFor(String path) {
-    if (_shared.contains(path)) return _everyGroup(path, _sharedReason);
+    if (_shared.contains(path)) return _core(path, _sharedReason);
     final unit = _unitOf(path);
     final reaching = [
       for (final MapEntry(:key, :value) in _groupUnits.entries)
         if (value.contains(unit)) key,
     ];
-    final reason = unit == path ? _reachedReason : _featureReason;
+    final isFeature = unit != path;
+    final isCommon = !isFeature && !_isFlowCode(path);
+    if (isCommon && reaching.contains(coreGroup)) {
+      return _core(path, _coreReason);
+    }
+    final reason = isFeature ? _featureReason : _reachedReason;
     if (reaching.isNotEmpty) return _because(reaching, path, reason);
     if (!_appUnits.contains(unit)) return const {};
-    return _everyGroup(path, _uncoveredReason);
+    return _core(path, _uncoveredReason);
   }
 
   Set<String> _unitsFrom(
@@ -63,8 +71,8 @@ class FlowSelection {
     String reason,
   ) => explained(groups, '`$path` $reason');
 
-  Map<String, String> _everyGroup(String path, String reason) =>
-      _because(flowGroups.keys, path, reason);
+  Map<String, String> _core(String path, String reason) =>
+      _because(const [coreGroup], path, reason);
 
   Map<String, Set<String>> _checkedGraph() {
     final entries = [

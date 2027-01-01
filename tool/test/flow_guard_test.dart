@@ -12,7 +12,7 @@ const _files = RepositoryFiles();
 const _appLib = 'app/lib/';
 const _main = '${_appLib}main.dart';
 const _importer = '${_appLib}import/';
-const List<String> _importerGroups = ['imports'];
+const List<String> _importerGroups = [coreGroup, 'imports'];
 
 const List<String> _namedSharedFiles = [
   _main,
@@ -56,7 +56,8 @@ List<String> _offenders(
 bool _isNarrow(Set<String> groups) =>
     groups.isNotEmpty && groups.length < _everyGroup.length;
 
-bool _isEveryGroup(Set<String> groups) => groups.containsAll(_everyGroup);
+bool _isOnlyCore(Set<String> groups) =>
+    groups.length == 1 && groups.contains(coreGroup);
 
 void main() {
   test('every feature file selects some groups and fewer than all', () {
@@ -66,7 +67,7 @@ void main() {
     expect(_offenders(paths, _isNarrow), isEmpty);
   });
 
-  test('every importer file selects only the imports group', () {
+  test('every importer file selects only the core and imports groups', () {
     final paths = _graph.keys.where((path) => path.startsWith(_importer));
 
     expect(paths, isNotEmpty);
@@ -76,6 +77,13 @@ void main() {
     );
   });
 
+  test('every other group is selected by a feature file', () {
+    final features = _graph.keys.where((path) => featureRootOf(path) != null);
+    final selected = features.expand(_groups).toSet();
+
+    expect(selected, containsAll(_everyGroup.difference({coreGroup})));
+  });
+
   test('every app/lib file the app uses selects a group', () {
     final paths = _appLibFiles(reachableFrom([flowAppPath], _targets));
 
@@ -83,10 +91,10 @@ void main() {
     expect(_offenders(paths, (groups) => groups.isNotEmpty), isEmpty);
   });
 
-  test('code reached from main.dart outside features selects every group', () {
+  test('code reached from main.dart outside features selects only core', () {
     final paths = _appLibFiles(reachableFrom([_main], _outsideFeatures));
 
     expect(paths, containsAll(_namedSharedFiles));
-    expect(_offenders(paths, _isEveryGroup), isEmpty);
+    expect(_offenders(paths, _isOnlyCore), isEmpty);
   });
 }

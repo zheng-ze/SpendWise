@@ -30,7 +30,7 @@ const _orientationTest = 'test/platform/orientation_config_test.dart';
 const _schemaTest = 'test/persistence/schema_snapshot_test.dart';
 const _screenTest = 'test/screen_test.dart';
 const List<String> _everyAppTest = [_schemaTest, _orientationTest, _screenTest];
-const _reachedPlatforms = ['android', 'linux', 'windows'];
+const _reachedPlatforms = ['android', 'linux'];
 const _allPlatforms = ['ios', 'android', 'macos', 'linux', 'windows'];
 
 String _dependsOn(List<String> paths) => [
@@ -531,7 +531,7 @@ void main() {
       expect(_appTests({'app/test/screen_test.dart'}), [_screenTest]);
     });
 
-    test('runs three flow platforms when a flow reaches it', () {
+    test('runs the flows on a phone and a desktop when a flow reaches it', () {
       expect(_platformsOf({'app/lib/screen.dart'}), _reachedPlatforms);
     });
 
@@ -670,14 +670,14 @@ void main() {
     final jobs = _decoded(outputs['flow-matrix']!);
 
     expect(outputs['flows'], 'true');
-    expect(jobs.map((job) => job['shard']), [1, 2]);
+    expect(jobs.map((job) => job['shard']), [1]);
     expect(jobs.first, {
       'platform': 'linux',
       'name': 'Linux',
       'runner': 'ubuntu-24.04',
       'wrapper': 'xvfb-run --auto-servernum',
       'shard': 1,
-      'groups': 'entries,plans',
+      'groups': coreGroup,
     });
   });
 
@@ -714,28 +714,56 @@ void main() {
 
     test('drop empty shards and keep the number of the others', () {
       expect(jobs({budgetsScreen}), {
-        'android 1': ['entries'],
-        'android 3': ['budgets'],
-        'linux 1': ['entries'],
-        'linux 2': ['budgets'],
-        'windows 1': ['entries'],
-        'windows 2': ['budgets'],
+        'android 1': ['budgets'],
+        'android 2': ['entries'],
+        'linux 1': ['entries', 'budgets'],
       });
     });
 
-    test('are every group on a runner platform and not on the others', () {
+    test('are the core group on a runner platform and not on the others', () {
       final selected = jobs({'app/ios/Runner/file', budgetsScreen});
 
-      expect(selected['ios 1'], flowGroups.keys);
-      expect(selected['android 1'], ['entries']);
-      expect(selected['linux 2'], ['budgets']);
+      expect(selected['ios 1'], [coreGroup]);
+      expect(selected['android 2'], ['entries']);
+      expect(selected['linux 1'], ['entries', 'budgets']);
       expect(selected.keys, isNot(contains('macos 1')));
     });
 
-    test('are every group for platform-dependent Dart', () {
+    test('are the core group for platform-dependent Dart', () {
       final selected = jobs({'app/lib/persistence/database/database.dart'});
 
-      expect(selected['macos 1'], flowGroups.keys);
+      expect(selected['macos 1'], [coreGroup]);
+    });
+
+    test('are the core group on Linux for shared code without UI', () {
+      expect(jobs({'app/lib/ledger/ledger.dart'}), {
+        'linux 1': [coreGroup],
+      });
+    });
+
+    test('are the core group on a phone and a desktop for shared UI', () {
+      expect(jobs({'app/lib/ui/shell/shell.dart'}), {
+        'android 1': [coreGroup],
+        'linux 1': [coreGroup],
+      });
+    });
+
+    test('run on Linux only for analysis code of one feature', () {
+      expect(jobs({'packages/analysis/lib/budget_spend.dart'}), {
+        'linux 1': ['entries', 'budgets'],
+      });
+    });
+
+    test('are every group on every platform without a base', () {
+      final outputs = _plan(null).outputs(Workflow.integration);
+      final planned = <String, List<String>>{};
+      for (final job in _decoded(outputs['flow-matrix']!)) {
+        final groups = (job['groups'] as String).split(',');
+        (planned[job['platform'] as String] ??= []).addAll(groups);
+      }
+
+      expect(planned.keys, _allPlatforms);
+      expect(planned.values, everyElement(unorderedEquals(flowGroups.keys)));
     });
 
     test('leave the matrix empty when no group is affected', () {
@@ -775,7 +803,7 @@ void main() {
       expect('flows: '.allMatches(summary), hasLength(2));
     });
 
-    test('name the rule that runs every group', () {
+    test('name the rule that runs the core group', () {
       final summary = _plan({
         'app/ios/Runner/file',
       }).summary(Workflow.integration);
@@ -783,7 +811,7 @@ void main() {
       expect(
         summary,
         contains(
-          '- `boot` flows: `app/ios/Runner/file` runs every group: '
+          '- `core` flows: `app/ios/Runner/file` runs the core group: '
           'the ios runner folder.',
         ),
       );
@@ -792,7 +820,7 @@ void main() {
     test('say there was no base', () {
       expect(
         _plan(null).summary(Workflow.integration),
-        contains('- `boot` flows: no base to compare with'),
+        contains('- `core` flows: no base to compare with'),
       );
     });
 

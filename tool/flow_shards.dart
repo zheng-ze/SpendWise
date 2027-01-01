@@ -7,12 +7,14 @@ class FlowGroup {
   final String function;
 }
 
+const coreGroup = 'core';
+
 const flowGroups = <String, FlowGroup>{
+  coreGroup: FlowGroup(file: 'core_flows.dart', function: 'coreFlows'),
   'entries': FlowGroup(file: 'entry_flows.dart', function: 'entryFlows'),
   'plans': FlowGroup(file: 'plan_flows.dart', function: 'planFlows'),
   'imports': FlowGroup(file: 'import_flows.dart', function: 'importFlows'),
   'accounts': FlowGroup(file: 'account_flows.dart', function: 'accountFlows'),
-  'boot': FlowGroup(file: 'boot_flows.dart', function: 'bootFlows'),
   'budgets': FlowGroup(file: 'budget_flows.dart', function: 'budgetFlows'),
   'categories': FlowGroup(
     file: 'category_flows.dart',
@@ -27,28 +29,22 @@ const flowGroups = <String, FlowGroup>{
 
 const _flowsFromTarget = '../../integration_test/flows';
 
-const _threeShards = [
-  ['entries', 'imports', 'preferences'],
-  ['plans', 'categories'],
-  ['accounts', 'budgets', 'history', 'boot'],
-];
-const _twoShards = [
+const List<List<String>> _threeShards = [
+  [coreGroup, 'imports', 'budgets', 'preferences'],
   ['entries', 'plans'],
-  [
-    'imports',
-    'accounts',
-    'boot',
-    'budgets',
-    'categories',
-    'history',
-    'preferences',
-  ],
+  ['accounts', 'categories', 'history'],
+];
+const List<List<String>> _twoShards = [
+  [coreGroup, 'imports', 'budgets', 'preferences', 'history'],
+  ['entries', 'plans', 'accounts', 'categories'],
 ];
 
 List<List<String>> flowShards(FlowPlatform platform) => switch (platform) {
   FlowPlatform.android => _threeShards,
-  FlowPlatform.windows || FlowPlatform.linux => _twoShards,
-  FlowPlatform.ios || FlowPlatform.macos => [flowGroups.keys.toList()],
+  FlowPlatform.windows => _twoShards,
+  FlowPlatform.ios ||
+  FlowPlatform.macos ||
+  FlowPlatform.linux => [flowGroups.keys.toList()],
 };
 
 typedef FlowMachine = ({String name, String runner, String wrapper});

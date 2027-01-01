@@ -16,8 +16,8 @@ const _support = 'app/integration_test/support';
 const _flows = 'app/integration_test/flows';
 const _ui = 'app/lib/ui';
 const _budgetGroups = ['entries', 'budgets'];
-const _accountGroups = ['imports', 'accounts'];
-const _navigationGroups = ['plans', 'boot', 'categories', 'history'];
+const _accountGroups = ['core', 'accounts'];
+const _navigationGroups = ['plans', 'categories', 'history'];
 final List<String> _everyGroup = flowGroups.keys.toList();
 
 FlowSelection _selection(Map<String, String> repository) {
@@ -32,7 +32,7 @@ List<String> _groups(String path, {Map<String, String>? repository}) =>
     _reasons(path, repository: repository).keys.toList();
 
 void main() {
-  group('shared code selects every group', () {
+  group('shared code selects only the core group', () {
     for (final path in [
       'app/lib/main.dart',
       'app/lib/ledger/ledger.dart',
@@ -45,7 +45,7 @@ void main() {
       '$_support/report_keys.dart',
     ]) {
       test(path, () {
-        expect(_groups(path), _everyGroup);
+        expect(_groups(path), [coreGroup]);
         expect(_reasons(path).values.first, '`$path` is shared code');
       });
     }
@@ -68,7 +68,7 @@ void main() {
       ('$_ui/budgets/budgets_screen.dart', _budgetGroups),
       ('$_ui/accounts/accounts_screen.dart', _accountGroups),
       ('$_ui/settings/settings_screen.dart', ['preferences']),
-      ('app/lib/import/xlsx/reader.dart', ['imports']),
+      ('app/lib/import/xlsx/reader.dart', ['core', 'imports']),
     ]) {
       test(path, () {
         expect(_groups(path), groups);
@@ -102,14 +102,24 @@ void main() {
     expect(_groups('$_ui/common/header.dart'), _budgetGroups);
   });
 
-  group('a feature that no group reaches selects every group', () {
+  test('code outside features that the core flows reach selects only them', () {
+    const path = '$_ui/common/row.dart';
+
+    expect(_groups(path), [coreGroup]);
+    expect(
+      _reasons(path).values.first,
+      '`$path` is outside every feature and the core flows reach it',
+    );
+  });
+
+  group('a feature that no group reaches selects the core group', () {
     for (final path in [
       '$_ui/stats/stats_screen.dart',
       '$_ui/stats/deleted.dart',
       '$_ui/common/chart.dart',
     ]) {
       test(path, () {
-        expect(_groups(path), _everyGroup);
+        expect(_groups(path), [coreGroup]);
         expect(
           _reasons(path).values.first,
           '`$path` is used by the app and no flow group covers it',

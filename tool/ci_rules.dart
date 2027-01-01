@@ -58,7 +58,6 @@ const plannerEntryPoint = 'tool/ci_plan.dart';
 const runnerEntryPoint = 'tool/integration.dart';
 const Set<FlowPlatform> _reachedPlatforms = {
   FlowPlatform.android,
-  FlowPlatform.windows,
   FlowPlatform.linux,
 };
 final Set<FlowPlatform> allPlatforms = FlowPlatform.values.toSet();
@@ -183,6 +182,17 @@ final List<PathRule> pathRules = [
     scope: RuleScope.package,
     marksPackage: true,
     testsWholePackage: true,
+  ),
+  PathRule(
+    reason: 'Dart without UI or platform code, followed through imports',
+    pattern: RegExp(
+      '^(packages/(domain|analysis)|app/lib/(boot|ledger|persistence|settings))'
+      r'/.*\.dart$',
+    ),
+    scope: RuleScope.sources,
+    marksPackage: true,
+    followsImports: true,
+    flowsWhenReached: const {FlowPlatform.linux},
   ),
   PathRule(
     reason: 'Dart source, followed through imports',

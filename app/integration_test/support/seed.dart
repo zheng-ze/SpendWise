@@ -5,6 +5,10 @@ import 'flow_app.dart';
 import 'ledger_queries.dart';
 import 'settle.dart';
 
+const checkingAccount = 'DBS Checking';
+const savingsAccount = 'OCBC Savings';
+const savingsPocket = 'Holiday';
+
 Future<Entry> seedEntry(
   FlowApp app,
   String name,
@@ -17,13 +21,20 @@ Future<Entry> seedEntry(
     amount: dec(amount),
     name: name,
     categoryID: categoryID,
-    sourceID: app.ledger.accountNamed('DBS Checking').id,
+    sourceID: app.ledger.accountNamed(checkingAccount).id,
     destinationID: destinationID,
   );
   app.ledger.commands.addEntry(entry);
   await app.tester.settle();
   return entry;
 }
+
+Future<Entry> seedDining(FlowApp app, String name, String amount) => seedEntry(
+  app,
+  name,
+  amount,
+  categoryID: app.ledger.categoryNamed('Dining').id,
+);
 
 Future<void> seedBudget(FlowApp app, String categoryID, Decimal limit) async {
   app.ledger.commands.addBudget(categoryID, limit);

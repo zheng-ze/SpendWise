@@ -299,8 +299,8 @@ FlowPlan _flowPlan(
   }
   for (final _Change(:path, :rule) in changes) {
     if (rule.flows.isNotEmpty) {
-      final reason = '`$path` runs every group: ${rule.reason}';
-      plan.add(rule.flows, explained(flowGroups.keys, reason));
+      final reason = '`$path` runs the core group: ${rule.reason}';
+      plan.add(rule.flows, explained(const [coreGroup], reason));
     }
     if (rule.flowsWhenReached.isNotEmpty) {
       plan.add(rule.flowsWhenReached, selection.groupsFor(path));
