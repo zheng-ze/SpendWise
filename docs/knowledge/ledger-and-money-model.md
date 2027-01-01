@@ -233,6 +233,13 @@ A new public mutator needs a `LedgerOpKind`; the mutation property fails if a ki
 accepted or never declined. Daily and one-off plan resolution agree on everything except
 `lastResolvedDate`, which records the last due date in one and the resolve date in the other.
 
+## Proofs
+
+`Accounting.applies` and `Accounting.balance` have a Lean model in `proofs/SpendWise/Balances/`,
+with theorems that a transfer leaves the sum of all balances unchanged. See `proofs/README.md` for
+the theorems and what they assume. `balance` normalizes the queried ID but `applies` compares holder
+IDs as given, so callers pass normalized IDs, as `moneySources` keys are.
+
 ## Requirements
 
 - Money is `Decimal`, never `double`; IDs are normalized lowercase uuids; int-coded enums carry an

@@ -1,7 +1,9 @@
+import SpendWise.Balances.Cases
 import SpendWise.Shares.Cases
 
 def caseFiles : List (System.FilePath × String) := [
-  ("packages/analysis/test/generated/share_cases.g.dart", SpendWise.Shares.Cases.dartFile)
+  ("packages/analysis/test/generated/share_cases.g.dart", SpendWise.Shares.Cases.dartFile),
+  ("packages/domain/test/generated/balance_cases.g.dart", SpendWise.Balances.Cases.dartFile)
 ]
 
 def main (args : List String) : IO UInt32 := do

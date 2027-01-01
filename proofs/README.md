@@ -42,6 +42,9 @@ Change these two together:
 | Dart function | Lean definition | Theorems | Case file |
 | --- | --- | --- | --- |
 | `largestRemainderSharePercents` in `packages/analysis/lib/percent_shares.dart` | `SpendWise.Shares.sharePercents` in `SpendWise/Shares/Model.lean` | `SpendWise/Shares/Theorems.lean` | `packages/analysis/test/generated/share_cases.g.dart` |
+| `Accounting.applies` and `Accounting.balance` in `packages/domain/lib/src/accounting.dart` | `SpendWise.Balances.applies` and `SpendWise.Balances.balance` in `SpendWise/Balances/Model.lean` | `SpendWise/Balances/Theorems.lean` | `packages/domain/test/generated/balance_cases.g.dart` |
+
+### Shares
 
 The model takes amounts as integers at one shared decimal scale and returns shares in tenths of a
 percent. The theorems hold for any tie order. The first three assume that no amount is negative and
@@ -58,6 +61,26 @@ that the sum is above zero.
 The inputs of the cases are listed in `SpendWise/Shares/Cases.lean`.
 `packages/analysis/test/percent_shares_proof_cases_test.dart` runs them against the Dart function.
 
+### Balances
+
+The model takes amounts as integers at one shared decimal scale, holder IDs as a list and the
+normalization of the queried ID as a function. A transfer is an entry with a destination. The sum
+theorems assume holder IDs without duplicates that are already normalized. The model takes entry IDs
+as already lowercase, as the Dart `Entry` constructor makes them.
+
+- `balances_sum`: the balances of all holders add up to the amounts of the applied entries that are
+  not transfers.
+- `transfer_conserves_total`: a transfer added anywhere leaves that sum unchanged. It holds for every
+  transfer, including one between unknown holders, and for any sign of the amount.
+- `unknown_transfer_changes_nothing`: a transfer naming an unknown source or destination changes no
+  balance.
+- `balance_scale`: multiplying every amount by a factor multiplies every balance by it.
+
+`accountTotal` and `netWorth` are not proved.
+
+The inputs of the cases are listed in `SpendWise/Balances/Cases.lean`.
+`packages/domain/test/accounting_balance_proof_cases_test.dart` runs them against the Dart functions.
+
 ## Trusted and not proved
 
 - The match between the Lean model and the Dart code. It is kept by review and by the generated
@@ -65,6 +88,8 @@ The inputs of the cases are listed in `SpendWise/Shares/Cases.lean`.
 - The `decimal` package.
 - Dart's list sorting. The model sorts with its own insertion sort.
 - `DateTime`.
+- Dart's `toLowerCase`. The cases use `String.toLower`, which changes ASCII letters only.
+- Dart's `Set`. The model takes the holder IDs as a list.
 - The Lean compiler and kernel.
 
 ## Rules

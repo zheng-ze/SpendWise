@@ -11,7 +11,11 @@ def mainTheorems : List Name := [
   `SpendWise.Shares.shares_sum,
   `SpendWise.Shares.share_close,
   `SpendWise.Shares.sharePercents_scale,
-  `SpendWise.Shares.sharePercents_rejects
+  `SpendWise.Shares.sharePercents_rejects,
+  `SpendWise.Balances.balances_sum,
+  `SpendWise.Balances.transfer_conserves_total,
+  `SpendWise.Balances.unknown_transfer_changes_nothing,
+  `SpendWise.Balances.balance_scale
 ]
 
 def sourceModules : IO (List Name) := do
